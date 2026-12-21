@@ -22,14 +22,14 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color zebraAlt: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#343434" : "#eaeaea"
-    readonly property color colTick: dark ? "#414141" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#464544" : "#dcdcdc"
-    readonly property color segDiv: dark ? "#757474" : "#c1c1c1"
+    readonly property color zebraAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color colTick: dark ? "#424242" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color segDiv: dark ? "#696767" : "#b4b4b4"
 
     Rectangle {
         anchors.fill: parent
@@ -93,37 +93,37 @@ Item {
 
             // Header bottom hairline
             Rectangle { x: 1; y: 28; width: 471; height: 1; color: root.hdrSep }
-            Rectangle { visible: root.dark; x: 1; y: 29; width: 471; height: 0.5; color: root.hdrSubSep }
+            Rectangle { x: 1; y: 29; width: 471; height: 0.5; color: root.hdrSubSep }
         }
 
-        // + | - segmented control (14, 265, 64x24, r=6)
+        // + | - segmented control (14, 265, 64x24, r=7)
         Rectangle {
-            x: 14; y: 265; width: 64; height: 24; radius: 6
+            x: 14; y: 265; width: 64; height: 24; radius: 7
             color: root.btnBg
             Rectangle { x: 11; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
             Rectangle { x: 15.375; y: 7; width: 1.25; height: 10; radius: 0.5; color: root.ink }
-            Rectangle { x: 31.5; y: 5; width: 1; height: 14; color: root.segDiv }
+            Rectangle { x: 32; y: 5; width: 1; height: 14; color: root.segDiv }
             Rectangle { x: 43; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
             MouseArea { x: 0; y: 0; width: 32; height: 24; onClicked: root.addRequested() }
             MouseArea { x: 32; y: 0; width: 32; height: 24; onClicked: root.removeRequested() }
         }
 
         Rectangle {
-            x: 84; y: 265; width: 73; height: 24; radius: 6
+            x: 84; y: 265; width: 73; height: 24; radius: 7
             color: renMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "Rename"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: renMa; anchors.fill: parent; onClicked: root.renameRequested() }
         }
 
         Rectangle {
-            x: 163; y: 265; width: 76.5; height: 24; radius: 6
+            x: 163; y: 265; width: 76.5; height: 24; radius: 7
             color: scMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: scMa; anchors.fill: parent; onClicked: root.shortcutRequested() }
         }
 
         Rectangle {
-            x: 421; y: 265; width: 66; height: 24; radius: 6
+            x: 421; y: 265; width: 66; height: 24; radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted() }

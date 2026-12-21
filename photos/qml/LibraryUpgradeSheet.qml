@@ -10,7 +10,8 @@ Item {
     implicitWidth: 894
     implicitHeight: 577
     property var window: null
-    property bool activeControls: true
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property bool matchNib: false
     property alias cardItem: card
 
@@ -21,12 +22,12 @@ Item {
     property var onAlternate: null
     property var onConfirm: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open(title, detail, altText, confText, cbAlt, cbConf) {
         titleText = title || "Upgrade Library";
@@ -83,9 +84,9 @@ Item {
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
 
-        // AlternateButton (x=321, y=315.5, w=120, h=24, radius=6)
+        // AlternateButton (x=321, y=315.5, w=120, h=24, radius=7)
         Rectangle {
-            x: 321; y: 315.5; width: 120; height: 24; radius: 6
+            x: 321; y: 315.5; width: 120; height: 24; radius: 7
             color: altA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: sheet.alternateLabel; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea {
@@ -94,11 +95,13 @@ Item {
             }
         }
 
-        // ConfirmButton (x=453, y=315.5, w=120, h=24, radius=6, accent blue)
+        // ConfirmButton (x=453, y=315.5, w=120, h=24, radius=7)
         Rectangle {
-            x: 453; y: 315.5; width: 120; height: 24; radius: 6
-            color: confA.pressed ? "#0064d2" : "#017aff"
-            Text { anchors.centerIn: parent; text: sheet.confirmLabel; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13 }
+            x: 453; y: 315.5; width: 120; height: 24; radius: 7
+            color: confA.pressed
+                ? (sheet.activeControls ? "#0064d2" : sheet.ctrlPressed)
+                : (sheet.activeControls ? "#017aff" : sheet.ctrlFill)
+            Text { anchors.centerIn: parent; text: sheet.confirmLabel; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea {
                 id: confA; anchors.fill: parent
                 onClicked: { const cb = sheet.onConfirm; sheet.dismiss(); if (cb) cb(); }

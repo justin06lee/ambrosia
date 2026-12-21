@@ -10,8 +10,9 @@ Item {
     implicitWidth: 452
     implicitHeight: 340
     property var window: null
+    property bool dark: Theme.dark
     property bool matchNib: false
-    property bool activeControls: true
+    property bool activeControls: false
     property bool useAppIcon: !matchNib
     property bool showRows: !matchNib
     property alias cardItem: card
@@ -27,20 +28,20 @@ Item {
     signal requestOtherLibrary()
     signal requestCreateNew()
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSub: Theme.dark ? "#343434" : "#eaeaea"
-    readonly property color hdrSep: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color stripeFill: Theme.dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color disabledFill: Theme.dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color disabledInk: Theme.dark ? "#6d6c6c" : "#aeaeae"
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSub: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#424242" : "#e5e5e5"
+    readonly property color stripeFill: dark ? "#292929" : "#f4f5f5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color disabledFill: dark ? "#2c2a2a" : "#f5f5f5"
+    readonly property color disabledInk: dark ? "#6d6c6c" : "#aeaeae"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open() {
         selectedIndex = libraries.length > 0 ? 0 : -1;
@@ -153,7 +154,7 @@ Item {
                     x: 10; anchors.verticalCenter: parent.verticalCenter
                     text: "Library Name"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-                    color: Theme.dark ? "#fbfbfb" : "#343434"
+                    color: sheet.dark ? "#fbfbfb" : "#343434"
                     renderType: Text.NativeRendering
                 }
                 Rectangle { x: 225; y: 6; width: 1; height: 16; color: sheet.hdrSep }
@@ -161,7 +162,7 @@ Item {
                     x: 231; anchors.verticalCenter: parent.verticalCenter
                     text: "Last Modified"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-                    color: Theme.dark ? "#fbfbfb" : "#343434"
+                    color: sheet.dark ? "#fbfbfb" : "#343434"
                     renderType: Text.NativeRendering
                 }
             }
@@ -231,7 +232,7 @@ Item {
 
         // Bottom buttons: Other Library…, Create New…, Choose Library
         Rectangle {
-            x: 20; y: 294; width: 114; height: 24; radius: 6.5
+            x: 20; y: 294; width: 114; height: 24; radius: 7
             color: othMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -244,7 +245,7 @@ Item {
         }
 
         Rectangle {
-            x: 199.5; y: 294; width: 104.5; height: 24; radius: 6.5
+            x: 199.5; y: 294; width: 104.5; height: 24; radius: 7
             color: crMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -257,7 +258,7 @@ Item {
         }
 
         Rectangle {
-            x: 316; y: 294; width: 116; height: 24; radius: 6.5
+            x: 316; y: 294; width: 116; height: 24; radius: 7
             color: !sheet.hasSelection
                 ? sheet.disabledFill
                 : (chMa.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : (sheet.activeControls ? "#017aff" : sheet.ctrlFill))

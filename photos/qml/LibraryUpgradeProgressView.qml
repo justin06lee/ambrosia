@@ -6,19 +6,22 @@ import Ambrosia
 Rectangle {
     id: view
 
-    property bool activeControls: true
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property bool matchNib: false
     property string heading: "Updating Library…"
     property string statusText: ""
     property real progress: 0.0
     property string footerText: "iCloud Photos is not turned on. You can turn on iCloud Photos in Photos Preferences."
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color accentBlue: "#007aff"
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
-    width: 970
-    height: 711
+    implicitWidth: 970
+    implicitHeight: 711
+    width: implicitWidth
+    height: implicitHeight
     color: ground
 
     // Centered 24pt heading (x=286, y=309, w=398, h=28)
@@ -35,16 +38,21 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Centered progress bar (w=260, h=8, y=363)
+    // Centered progress bar (w=260, h=8, y=363, nested 0.5pt rim)
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round((parent.height - 93) / 2) + 54
         width: 260
         height: 8
         radius: 4
-        color: Theme.dark ? "#3b3a3a" : "#f3f3f3"
-        border.width: 0.5
-        border.color: Theme.dark ? "#454444" : "#e5e5e5"
+        color: view.dark ? "#3d3b3b" : "#dfdfdf"
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            radius: 3.5
+            color: view.dark ? "#353333" : "#f0f0f0"
+        }
 
         Rectangle {
             x: 0
