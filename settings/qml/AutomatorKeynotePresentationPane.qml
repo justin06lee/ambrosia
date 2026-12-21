@@ -10,7 +10,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property bool createNewPresentation: true
     property var documentSizes: ["default", "1024 x 768", "1280 x 720", "1920 x 1080"]
     property int documentSizeIndex: 0
@@ -24,13 +25,14 @@ Item {
     signal startModeSelected(int index)
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color ink: dk ? "#e5e5e5" : "#262626"
-    readonly property color btnBg: dk ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: dk ? "#e5e5e5" : "#303030"
-    readonly property color chevCol: dk ? "#d8d8d8" : "#303030"
-    readonly property color cbOff: dk ? "#403f3f" : "#ebebeb"
-    readonly property color cbOn: dk ? "#4c4b4b" : "#e2e2e2"
-    readonly property color tickCol: dk ? "#e5e5e5" : "#262626"
+    readonly property color ink: dk ? "#dedddd" : "#272727"
+    readonly property color headingInk: dk ? "#fafafa" : "#060606"
+    readonly property color btnBg: dk ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dk ? "#e0e0e0" : "#242424"
+    readonly property color chevCol: dk ? "#e0e0e0" : "#242424"
+    readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
+    readonly property color cbOn: dk ? "#434141" : "#dbdbdb"
+    readonly property color tickCol: dk ? "#e3e2e2" : "#212121"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -54,7 +56,7 @@ Item {
         onClicked: { root.createNewPresentation = !root.createNewPresentation; cb1.requestPaint(); root.optionToggled() }
     }
 
-    Text { x: 165; y: 13; text: "Document size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
+    Text { x: 165; y: 13; text: "Document size:"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
 
     // Document size popup (255, 10, 85x20, r=5)
     Rectangle {
