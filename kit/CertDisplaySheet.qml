@@ -10,19 +10,20 @@ Rectangle {
     implicitHeight: 215
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string certificateDetails: ""
 
     signal helpClicked()
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color boxFill: Theme.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
 
     Rectangle {
         x: 20; y: 19; width: 459; height: 133
