@@ -10,17 +10,18 @@ Rectangle {
     implicitHeight: 56
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string labelText: "Label"
     property string buttonLabel: "Button"
 
     signal actionClicked()
 
-    readonly property color iconFill: Theme.dark ? "#a8a8a8" : "#919191"
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color iconFill: dark ? "#9c9b9b" : "#7f7f7f"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     // Focus crescent-in-circle glyph (x=13, y=21.5, 13×13)
     Canvas {
@@ -59,9 +60,9 @@ Rectangle {
         elide: Text.ElideRight
     }
 
-    // Action button (x=width-76.5, y=16, w=64.5, h=24, r=6)
+    // Action button (x=width-76.5, y=16, w=64.5, h=24, r=7)
     Rectangle {
-        x: root.width - 76.5; y: 16; width: 64.5; height: 24; radius: 6
+        x: root.width - 76.5; y: 16; width: 64.5; height: 24; radius: 7
         color: root.btnFill
 
         Text {

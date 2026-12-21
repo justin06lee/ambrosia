@@ -7,6 +7,9 @@ import Ambrosia
 Item {
     id: sheet
 
+    implicitWidth: 511
+    implicitHeight: 356
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -20,21 +23,19 @@ Item {
     property int selectedRow: -1
     property var onShowMessages: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color tableRow0: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRow1: Theme.dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerLineSub: Theme.dark ? "#343434" : "#eaeaea"
-    readonly property color headerTick: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color disBtnFill: Theme.dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color disBtnInk: Theme.dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color tableRow0: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableRow1: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerLineSub: dark ? "#323232" : "#e8e8e8"
+    readonly property color headerTick: dark ? "#444444" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disBtnInk: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open(rows, used, avail) {
         mailboxes = rows || [
@@ -60,8 +61,9 @@ Item {
     z: 96
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: sheet.dismiss()
@@ -72,7 +74,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -88,7 +90,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         MouseArea { anchors.fill: parent; onClicked: {} }
@@ -313,7 +315,7 @@ Item {
                         width: parent.width
                         height: 16
                         color: sheet.selectedRow === index
-                            ? (Theme.dark ? "#067eff" : "#0078f9")
+                            ? (sheet.dark ? "#067eff" : "#0078f9")
                             : (index % 2 === 0 ? sheet.tableRow0 : sheet.tableRow1)
 
                         readonly property var rowData: index < sheet.mailboxes.length ? sheet.mailboxes[index] : null
