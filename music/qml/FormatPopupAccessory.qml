@@ -19,9 +19,9 @@ Rectangle {
 
     signal formatChanged(int index)
 
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 20; y: 5; width: 49; height: 17

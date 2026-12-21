@@ -24,17 +24,15 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color ctrlFill: activeControls
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color mutedInk: dark ? "#dcdcdc" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(main, other, list) {
         mainText = main || "Some items could not be processed.";
@@ -81,7 +79,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
         clip: true
 
         // Main text (x=92, y=20, w=348, h=16)
@@ -132,7 +130,7 @@ Item {
             Canvas {
                 x: 0; y: 1.5; width: 13; height: 13
                 property bool open: !sheet.matchNib && sheet.expanded
-                property color ink: Theme.dark ? "#808080" : "#bfbfbf"
+                property color ink: sheet.dark ? "#808080" : "#bfbfbf"
                 onOpenChanged: requestPaint(); onInkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d"); c.clearRect(0, 0, width, height);
