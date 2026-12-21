@@ -27,26 +27,31 @@ Rectangle {
         renderType: Text.QtRendering
     }
 
-    // Horizontal progress bar: x=89..294 (w=205), y=46..52 (h=6), r=3
+    // Horizontal progress bar: x=89..294 (w=205), y=47..53 (h=6), r=3
     Rectangle {
         id: track
         x: 89
-        y: 46
+        y: 47
         width: 205
         height: 6
         radius: 3
-        color: root.dark ? "#3b3a3a" : "#f3f3f3"
-        border.width: 0.5
-        border.color: root.dark ? "#454444" : "#e5e5e5"
-        clip: true
+        color: root.dark ? "#3d3b3b" : "#dfdfdf"
 
         Rectangle {
-            x: 0
-            y: 0
-            width: Math.max(3, Math.min(parent.width, parent.width * root.progress))
-            height: parent.height
-            radius: 3
-            color: "#aaaaaa"
+            anchors.fill: parent
+            anchors.margins: 0.5
+            radius: 2.5
+            color: root.dark ? "#353333" : "#f0f0f0"
+            clip: true
+
+            Rectangle {
+                x: 0
+                y: 0
+                width: Math.max(3, Math.min(parent.width, parent.width * root.progress))
+                height: parent.height
+                radius: 2.5
+                color: "#aaaaaa"
+            }
         }
     }
 }
