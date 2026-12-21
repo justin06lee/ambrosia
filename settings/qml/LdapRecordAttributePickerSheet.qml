@@ -19,16 +19,17 @@ Item {
     signal accepted(int index)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#242424"
-    readonly property color placeholderInk: dark ? "#a8a8a8" : "#808080"
-    readonly property color radioOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color radioOn: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color placeholderInk: dark ? "#a6a5a5" : "#828282"
+    readonly property color radioOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color radioOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color listBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -251,7 +252,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.ink
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -274,7 +275,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.ink
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
