@@ -1,4 +1,4 @@
-// AirPort Assistant Wi-Fi Network Selector Row (macOS 26 StepByStepNSViewController_ExtendWiredOrWireless-view-636x30)
+// AirPort Assistant Wi-Fi Network Selector Row (macOS 27.3 Golden Gate StepByStepNSViewController_ExtendWiredOrWireless, 636x30)
 // 636x30 pt Wi-Fi Network label + 228pt popup selector pill.
 import QtQuick
 import Ambrosia
@@ -15,10 +15,10 @@ Item {
 
     signal menuRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color pillColor: dark ? "#303030" : "#e3e3e3"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color pillColor: dark ? "#353333" : "#ebebeb"
     readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color fgColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color fgColor: dark ? "#e0e0e0" : "#242424"
 
     onDarkChanged: chevCanvas.requestPaint()
 
