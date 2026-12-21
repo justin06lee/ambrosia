@@ -1,4 +1,4 @@
-// SmartCardPairSheet — SmartCard user pairing confirmation sheet (macOS 26 BindDialog-win-438x215).
+// SmartCardPairSheet — SmartCard user pairing confirmation sheet (macOS 27.3 ctkbind.app/BindDialog, 438x215).
 import QtQuick
 import Ambrosia 1.0
 
@@ -8,8 +8,9 @@ Rectangle {
     implicitHeight: 215
     width: 438
     height: 215
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property int identityIndex: 0
     property var identities: [""]
     property string readerName: "Reader Name"
@@ -18,10 +19,11 @@ Rectangle {
     signal cancelled()
     signal pairRequested(int identityIndex)
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color secondaryInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color controlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color controlInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color secondaryInk: dark ? "#adadad" : "#8a8a8a"
+    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color controlPressedFill: dark ? "#4c4b4b" : "#dedede"
+    readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
 
     // Bold 2-line prompt
     Text {
@@ -36,6 +38,7 @@ Rectangle {
         wrapMode: Text.WordWrap
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
+        renderType: Text.QtRendering
     }
 
     // Card Identity: [PopUpButton]
@@ -49,6 +52,7 @@ Rectangle {
         font.pixelSize: 13
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -66,6 +70,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlInk
+            renderType: Text.QtRendering
         }
 
         Canvas {
@@ -74,7 +79,7 @@ Rectangle {
             y: 6
             width: 10
             height: 12
-            property bool darkMode: Theme.dark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -110,6 +115,7 @@ Rectangle {
         font.pixelSize: 13
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     Text {
@@ -123,6 +129,7 @@ Rectangle {
         color: root.secondaryInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.QtRendering
     }
 
     // Driver:
@@ -136,6 +143,7 @@ Rectangle {
         font.pixelSize: 13
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     Text {
@@ -149,6 +157,7 @@ Rectangle {
         color: root.secondaryInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.QtRendering
     }
 
     // Cancel button
@@ -158,7 +167,7 @@ Rectangle {
         width: 70
         height: 24
         radius: 6
-        color: root.controlFill
+        color: cancelMa.pressed ? root.controlPressedFill : root.controlFill
 
         Text {
             anchors.centerIn: parent
@@ -166,9 +175,11 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlInk
+            renderType: Text.QtRendering
         }
 
         MouseArea {
+            id: cancelMa
             anchors.fill: parent
             onClicked: root.cancelled()
         }
@@ -181,7 +192,7 @@ Rectangle {
         width: 70
         height: 24
         radius: 6
-        color: root.controlFill
+        color: pairMa.pressed ? root.controlPressedFill : root.controlFill
 
         Text {
             anchors.centerIn: parent
@@ -189,9 +200,11 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlInk
+            renderType: Text.QtRendering
         }
 
         MouseArea {
+            id: pairMa
             anchors.fill: parent
             onClicked: root.pairRequested(root.identityIndex)
         }
