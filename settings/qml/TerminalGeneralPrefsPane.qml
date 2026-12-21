@@ -1,4 +1,4 @@
-// macOS 26 Terminal Settings General tab pane (TTAppPreferences-General_t0i0-667x572).
+// macOS 27.3 Terminal Settings General tab pane (TTAppPreferences-General_t0i0-667x572).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 667
     implicitHeight: 572
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property int startupMode: 0
     property var profiles: ["Built-in", "Basic", "Pro", "Homebrew"]
     property int startupProfileIndex: 0
@@ -28,7 +29,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component RadioItem: Item {
@@ -43,14 +44,14 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: ri.checked
-                   ? (root.isDark ? "#484848" : "#e2e2e2")
-                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: ri.checked
                 anchors.centerIn: parent
                 width: 6; height: 6; radius: 3
-                color: root.isDark ? "#e7e7e7" : "#2c2c2c"
+                color: root.dark ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -58,7 +59,7 @@ Item {
             x: 22; y: 0.5
             text: ri.label
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -71,7 +72,7 @@ Item {
         signal triggered()
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 11.5
@@ -81,7 +82,7 @@ Item {
             text: pf.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -89,12 +90,12 @@ Item {
             id: pfChev
             width: 8; height: 12
             anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
-            property bool dk: root.isDark
+            property bool dk: root.dark
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(1.5, 4.5); ctx.lineTo(4, 2); ctx.lineTo(6.5, 4.5)
@@ -106,7 +107,7 @@ Item {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pf.triggered() }
     }
 
-    Text { x: 80; y: 20.5; width: 150; horizontalAlignment: Text.AlignRight; text: "On startup, open:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.isDark ? "#fbfbfb" : "#000000"; renderType: Text.QtRendering }
+    Text { x: 80; y: 20.5; width: 150; horizontalAlignment: Text.AlignRight; text: "On startup, open:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
 
     RadioItem { y: 20; label: "New window with profile:"; checked: root.startupMode === 0; onSelected: { root.startupMode = 0; root.settingChanged("startupMode", 0) } }
     PopupField {
@@ -126,32 +127,32 @@ Item {
         x: 238; y: 143.5
         text: "Startup windows are only opened when there are no windows restored."
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
-    Text { x: 80; y: 179.5; width: 150; horizontalAlignment: Text.AlignRight; text: "Shells open with:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.isDark ? "#fbfbfb" : "#000000"; renderType: Text.QtRendering }
+    Text { x: 80; y: 179.5; width: 150; horizontalAlignment: Text.AlignRight; text: "Shells open with:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
     RadioItem { y: 179; label: "Default login shell"; checked: root.shellMode === 0; onSelected: { root.shellMode = 0; root.settingChanged("shellMode", 0) } }
     RadioItem { y: 201; label: "Command (complete path):"; checked: root.shellMode === 1; onSelected: { root.shellMode = 1; root.settingChanged("shellMode", 1) } }
 
     Rectangle {
         x: 260; y: 224; width: 388; height: 26; radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#2e2c2c" : "#ebebeb"
 
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.customShellCommand
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#fafafa" : "#060606"
             selectByMouse: true; clip: true; renderType: Text.QtRendering
             onTextEdited: { root.customShellCommand = text; root.settingChanged("customShellCommand", text) }
         }
     }
 
-    Text { x: 60; y: 275; width: 170; horizontalAlignment: Text.AlignRight; text: "New windows open with:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.isDark ? "#fbfbfb" : "#000000"; renderType: Text.QtRendering }
+    Text { x: 60; y: 275; width: 170; horizontalAlignment: Text.AlignRight; text: "New windows open with:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
     PopupField {
         x: 238; y: 271; width: 204.5
         label: root.newWindowProfiles[root.newWindowProfileIndex]
@@ -163,7 +164,7 @@ Item {
         onTriggered: { root.newWindowDirIndex = (root.newWindowDirIndex + 1) % root.newWindowDirs.length; root.settingChanged("newWindowDirIndex", root.newWindowDirIndex) }
     }
 
-    Text { x: 60; y: 337; width: 170; horizontalAlignment: Text.AlignRight; text: "New tabs open with:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.isDark ? "#fbfbfb" : "#000000"; renderType: Text.QtRendering }
+    Text { x: 60; y: 337; width: 170; horizontalAlignment: Text.AlignRight; text: "New tabs open with:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
     PopupField {
         x: 238; y: 333; width: 204.5
         label: root.newWindowProfiles[root.newTabProfileIndex]
@@ -179,7 +180,7 @@ Item {
         x: 238.5; y: 393.5
         text: "Escape sequence..."
         font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#d2d2d2" : "#3f3f3f"
         renderType: Text.QtRendering
     }
 
@@ -187,17 +188,17 @@ Item {
         x: 238; y: 415; width: 260; height: 16
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
-            color: root.cmdNumberSwitchTabs ? (root.isDark ? "#484848" : "#e2e2e2") : (root.isDark ? "#3d3d3d" : "#ebebeb")
+            color: root.cmdNumberSwitchTabs ? (root.dark ? "#434141" : "#dbdbdb") : (root.dark ? "#393838" : "#e6e6e6")
             Canvas {
                 id: tabChkC
                 anchors.fill: parent
                 visible: root.cmdNumberSwitchTabs
-                property bool dk: root.isDark
+                property bool dk: root.dark
                 onDkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                    ctx.strokeStyle = dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.0, 4.8); ctx.stroke()
                 }
@@ -207,7 +208,7 @@ Item {
             x: 22; y: 0.5
             text: "Use \u2318-1 through \u2318-9 to switch tabs"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
         MouseArea {
@@ -218,8 +219,8 @@ Item {
 
     Rectangle {
         x: 623; y: 528; width: 24; height: 24; radius: 12
-        color: root.isDark ? "#363636" : "#efefef"
-        Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.isDark ? "#e6e6e6" : "#1f1f1f"; renderType: Text.QtRendering }
+        color: root.dark ? "#353333" : "#ebebeb"
+        Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#e0e0e0" : "#242424"; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpRequested() }
     }
 }
