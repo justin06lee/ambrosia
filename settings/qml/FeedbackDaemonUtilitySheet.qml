@@ -15,8 +15,8 @@ Rectangle {
     signal makeReadyClicked()
     signal pingDaemonClicked()
 
-    readonly property color btnInk: dark ? "#e5e5e5" : "#222222"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         x: 20; y: 20; width: 190; height: 24; radius: 6

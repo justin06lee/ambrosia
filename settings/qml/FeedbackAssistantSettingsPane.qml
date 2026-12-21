@@ -11,7 +11,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
-    property bool showMostRecentAtTop: false
+    property bool showMostRecentAtTop: true
     signal changeLanguageClicked()
     signal resetWarningsClicked()
     signal showMostRecentToggled(bool checked)
@@ -41,8 +41,8 @@ Item {
         height: 24
         radius: 6
         color: langMa.pressed
-               ? (root.dark ? "#484747" : "#d6d6d6")
-               : (root.dark ? "#3b3a3a" : "#efefef")
+               ? (root.dark ? "#444242" : "#dadada")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -50,7 +50,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -88,18 +88,20 @@ Item {
             height: 16
             radius: 4.5
             color: root.showMostRecentAtTop
-                   ? "#0a84ff"
-                   : (root.dark ? "#403f3f" : "#ebebeb")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cbCheck
                 anchors.fill: parent
                 visible: root.showMostRecentAtTop
+                property color tickColor: root.dark ? "#e3e2e2" : "#212121"
+                onTickColorChanged: requestPaint()
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = tickColor
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -119,7 +121,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -138,7 +140,7 @@ Item {
         y: 84.5
         width: 481
         height: 1
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     Text {
@@ -161,8 +163,8 @@ Item {
         height: 24
         radius: 6
         color: resetMa.pressed
-               ? (root.dark ? "#484747" : "#d6d6d6")
-               : (root.dark ? "#3b3a3a" : "#efefef")
+               ? (root.dark ? "#444242" : "#dadada")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -170,7 +172,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

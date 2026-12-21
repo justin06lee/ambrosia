@@ -40,8 +40,8 @@ Item {
         height: 24
         radius: 6
         color: btnMa.pressed
-               ? (root.dark ? "#484747" : "#d6d6d6")
-               : (root.dark ? "#3b3a3a" : "#efefef")
+               ? (root.dark ? "#444242" : "#dadada")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -49,7 +49,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
