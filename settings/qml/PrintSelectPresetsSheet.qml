@@ -19,12 +19,11 @@ Rectangle {
     signal cancelClicked()
     signal okClicked(int index)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
-    readonly property color tblBorder: dark ? "#3a3a3a" : "#e9e9e9"
-    readonly property color tblEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tblOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color tblBase: dark ? "#1e1e1e" : "#ffffff"
 
     Text {
         x: 20; y: 20; width: 130
@@ -36,17 +35,10 @@ Rectangle {
         x: 20; y: 44; width: 382; height: 319
         color: root.tblBorder
 
-        Item {
+        Rectangle {
             x: 1; y: 1; width: 380; height: 317
+            color: root.tblBase
             clip: true
-
-            Repeater {
-                model: 16
-                Rectangle {
-                    x: 0; y: index * 21; width: 380; height: 21
-                    color: (index % 2 === 0) ? root.tblEven : root.tblOdd
-                }
-            }
 
             ListView {
                 anchors.fill: parent
@@ -56,7 +48,7 @@ Rectangle {
                     required property var modelData
                     width: 380; height: 21
                     color: root.selectedIndex === index
-                           ? (root.dark ? "#1b59b5" : "#0063e1")
+                           ? Theme.accent
                            : "transparent"
                     Text {
                         x: 8; anchors.verticalCenter: parent.verticalCenter

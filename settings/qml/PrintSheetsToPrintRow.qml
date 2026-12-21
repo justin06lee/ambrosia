@@ -17,10 +17,10 @@ Item {
     readonly property string currentText: options[currentIndex] || "All Sheets"
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#ffffff" : "#000000"
-    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popupText: dark ? "#e5e5e5" : "#262626"
-    readonly property color chevColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popupText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevColor: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -39,54 +39,63 @@ Item {
         verticalAlignment: Text.AlignVCenter
     }
 
-    Rectangle {
-        x: 358
+    // macOS 27.3 borderless PMPopUpButton (right-aligned value + 20x20 circular chevron badge at 442.5, 5)
+    Item {
+        x: 310
         y: 3
-        width: 108
+        width: 156
         height: 24
-        radius: 6
-        color: root.popupFill
 
         Text {
-            x: 12
+            x: 0
             y: 4
-            width: parent.width - 28
+            width: 120.5
             height: 16
             text: root.currentText
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.popupText
+            horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
 
-        Canvas {
-            id: sheetsChev
-            x: parent.width - 17
-            y: 4
-            width: 12
-            height: 16
-            onPaint: {
-                var ctx = getContext("2d")
-                ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.chevColor
-                ctx.lineWidth = 1.4
-                ctx.lineCap = "round"
-                ctx.lineJoin = "round"
-                ctx.beginPath()
-                ctx.moveTo(3.0, 6.2)
-                ctx.lineTo(6.0, 3.2)
-                ctx.lineTo(9.0, 6.2)
-                ctx.stroke()
-                ctx.beginPath()
-                ctx.moveTo(3.0, 9.8)
-                ctx.lineTo(6.0, 12.8)
-                ctx.lineTo(9.0, 9.8)
-                ctx.stroke()
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { sheetsChev.requestPaint() }
+        Rectangle {
+            x: 132.5
+            y: 2
+            width: 20
+            height: 20
+            radius: 10
+            color: root.popupFill
+
+            Canvas {
+                id: sheetsChev
+                x: 4
+                y: 2
+                width: 12
+                height: 16
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.strokeStyle = root.chevColor
+                    ctx.lineWidth = 1.4
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(3.0, 6.2)
+                    ctx.lineTo(6.0, 3.2)
+                    ctx.lineTo(9.0, 6.2)
+                    ctx.stroke()
+                    ctx.beginPath()
+                    ctx.moveTo(3.0, 9.8)
+                    ctx.lineTo(6.0, 12.8)
+                    ctx.lineTo(9.0, 9.8)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { sheetsChev.requestPaint() }
+                }
             }
         }
 
