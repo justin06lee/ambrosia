@@ -26,7 +26,7 @@ Item {
         text: root.promptLabel
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -38,7 +38,7 @@ Item {
         radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -49,7 +49,7 @@ Item {
             onTextChanged: root.valueText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             clip: true
             renderType: Text.QtRendering
         }
@@ -61,14 +61,14 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -85,14 +85,14 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
