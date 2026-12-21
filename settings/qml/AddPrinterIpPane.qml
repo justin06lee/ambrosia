@@ -27,12 +27,12 @@ Rectangle {
         "HP Jetdirect - Socket"
     ]
 
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
-    readonly property color popupFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color disPopupFill: dark ? "#393737" : "#f1f1f1"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
+    readonly property color popupFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color disPopupFill: dark ? "#333232" : "#ededed"
     readonly property color popupText: dark ? "#e5e5e5" : "#303030"
     readonly property color disPopupText: dark ? "#7d7c7c" : "#a8a8a8"
 
@@ -62,7 +62,7 @@ Rectangle {
             y: 11
             width: 345.5
             height: 26
-            radius: 6
+            radius: 7.5
             color: root.fieldFill
             border.width: 1
             border.color: root.fieldBorder
@@ -107,7 +107,7 @@ Rectangle {
             y: 63
             width: 343.5
             height: 24
-            radius: 6
+            radius: 7
             color: root.popupFill
 
             Text {
@@ -161,7 +161,7 @@ Rectangle {
             y: 94
             width: 345.5
             height: 26
-            radius: 6
+            radius: 7.5
             color: root.fieldFill
             border.width: 1
             border.color: root.fieldBorder
@@ -208,7 +208,7 @@ Rectangle {
             color: root.labelText
         }
         Rectangle {
-            x: 81; y: 12; width: 342; height: 26; radius: 6
+            x: 81; y: 12; width: 342; height: 26; radius: 7.5
             color: root.fieldFill
             border.width: 1; border.color: root.fieldBorder
             TextInput {
@@ -230,7 +230,7 @@ Rectangle {
             color: root.labelText
         }
         Rectangle {
-            x: 81; y: 44; width: 342; height: 26; radius: 6
+            x: 81; y: 44; width: 342; height: 26; radius: 7.5
             color: root.fieldFill
             border.width: 1; border.color: root.fieldBorder
             TextInput {
@@ -252,7 +252,7 @@ Rectangle {
             color: root.labelText
         }
         Rectangle {
-            x: 83; y: 76; width: 338; height: 24; radius: 6
+            x: 83; y: 76; width: 338; height: 24; radius: 7
             color: root.inspectorEnabled ? root.popupFill : root.disPopupFill
 
             Text {

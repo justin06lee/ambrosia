@@ -8,6 +8,7 @@ Item {
     implicitHeight: 350
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string address: ""
     property var protocols: ["AirPrint", "Internet Printing Protocol - IPP", "Line Printer Daemon - LPD", "HP Jetdirect - Socket"]
     property int protocolIndex: 0
@@ -29,7 +30,7 @@ Item {
         width: 438
         height: 174
         radius: 10
-        color: root.isDark ? "#2d2c2c" : "#f9f9f9"
+        color: root.isDark ? "#2b2929" : "#f7f7f7"
     }
 
     Text {
@@ -49,10 +50,10 @@ Item {
         y: 35
         width: 345.5
         height: 26
-        radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        radius: 7.5
+        color: root.isDark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#474646" : "#dbdbdb"
+        border.color: root.isDark ? "#3f3d3d" : "#d2d2d2"
 
         TextInput {
             anchors.fill: parent
@@ -94,8 +95,8 @@ Item {
         y: 87
         width: 343.5
         height: 24
-        radius: 6
-        color: root.isDark ? "#424141" : "#e9e9e9"
+        radius: 7
+        color: root.isDark ? "#3b3939" : "#e4e4e4"
 
         Text {
             x: 12
@@ -162,10 +163,10 @@ Item {
         y: 118
         width: 345.5
         height: 26
-        radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        radius: 7.5
+        color: root.isDark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#474646" : "#dbdbdb"
+        border.color: root.isDark ? "#3f3d3d" : "#d2d2d2"
 
         TextInput {
             anchors.fill: parent
@@ -197,7 +198,7 @@ Item {
         width: 438
         height: 124
         radius: 10
-        color: root.isDark ? "#2d2c2c" : "#f9f9f9"
+        color: root.isDark ? "#2b2929" : "#f7f7f7"
 
         Text {
             x: 16; y: 17; width: 60
@@ -208,9 +209,9 @@ Item {
             renderType: Text.QtRendering
         }
         Rectangle {
-            x: 81; y: 12; width: 342; height: 26; radius: 6
-            color: root.isDark ? "#171717" : "#ffffff"
-            border.width: 1; border.color: root.isDark ? "#474646" : "#dbdbdb"
+            x: 81; y: 12; width: 342; height: 26; radius: 7.5
+            color: root.isDark ? "#181818" : "#ffffff"
+            border.width: 1; border.color: root.isDark ? "#3f3d3d" : "#d2d2d2"
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: TextInput.AlignVCenter
@@ -231,9 +232,9 @@ Item {
             renderType: Text.QtRendering
         }
         Rectangle {
-            x: 81; y: 44; width: 342; height: 26; radius: 6
-            color: root.isDark ? "#171717" : "#ffffff"
-            border.width: 1; border.color: root.isDark ? "#474646" : "#dbdbdb"
+            x: 81; y: 44; width: 342; height: 26; radius: 7.5
+            color: root.isDark ? "#181818" : "#ffffff"
+            border.width: 1; border.color: root.isDark ? "#3f3d3d" : "#d2d2d2"
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: TextInput.AlignVCenter
@@ -254,10 +255,10 @@ Item {
             renderType: Text.QtRendering
         }
         Rectangle {
-            x: 83; y: 76; width: 338; height: 24; radius: 6
+            x: 83; y: 76; width: 338; height: 24; radius: 7
             color: root.inspectorEnabled
-                ? (root.isDark ? "#424141" : "#e9e9e9")
-                : (root.isDark ? "#393737" : "#f1f1f1")
+                ? (root.isDark ? "#3b3939" : "#e4e4e4")
+                : (root.isDark ? "#333232" : "#ededed")
 
             Text {
                 x: 10; anchors.verticalCenter: parent.verticalCenter

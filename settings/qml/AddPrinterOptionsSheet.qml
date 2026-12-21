@@ -13,17 +13,17 @@ Rectangle {
 
     property bool dark: Theme.dark
     property string printerName: ""
-    property bool ready: false
+    property bool ready: true
     default property alias optionsContent: optionsHost.data
 
     signal cancelled()
     signal accepted()
 
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color disBtnText: dark ? "#6f6e6e" : "#9a9a9a"
 
     Text {
@@ -72,7 +72,7 @@ Rectangle {
         y: 321
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: root.ready ? root.btnFill : root.disBtnFill
 
         Text {
@@ -90,7 +90,7 @@ Rectangle {
         y: 321
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: root.ready ? root.btnFill : root.disBtnFill
 
         Text {
