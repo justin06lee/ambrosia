@@ -1,5 +1,5 @@
-// TouchAlternativesIntroSheet.qml — macOS 26 Touch & Motion Alternatives onboarding sheet
-// Nib: UIKitMacHelper.framework/ActiveInputAlternatives-view-708x390 (708x390)
+// TouchAlternativesIntroSheet.qml — macOS 27.3 Touch & Motion Alternatives onboarding sheet
+// Nib: UIKitMacHelper.framework/ActiveInputAlternatives (708x390)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,13 +9,14 @@ Rectangle {
     implicitHeight: 390
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     signal getStartedClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 0; y: 20; width: 708; height: 16

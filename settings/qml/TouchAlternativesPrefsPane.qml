@@ -2,27 +2,27 @@ import QtQuick
 import Ambrosia
 
 // Touch Alternatives Preferences pane (TouchPreferences, 453x330).
-// Pixel-matched against macOS 26 UIKitMacHelper.framework (TouchPreferences.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 UIKitMacHelper.framework (TouchPreferences.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 453
     implicitHeight: 330
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool touchAlternativesEnabled: false
     property var showModes: ["Selected Controls", "All Controls"]
     property int showModeIndex: 0
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#2b2b2b"
-    readonly property color radioOffFill: dark ? "#343434" : "#dedede"
-    readonly property color radioOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDot: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlText: dark ? "#dedddd" : "#272727"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color radioOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color radioOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
 
     Text {
         x: 120; y: 20; width: 121
