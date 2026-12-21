@@ -15,9 +15,9 @@ Rectangle {
     property string titleText: "Loading Clips..."
     property real progress: 0.0
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color barFill: "#aaaaaa"
 
     Text {

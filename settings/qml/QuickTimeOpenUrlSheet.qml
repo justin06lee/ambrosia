@@ -26,7 +26,7 @@ Rectangle {
         x: 20.5
         y: 24.5
         text: qsTr("Movie Location:")
-        color: root.dark ? "#e5e5e5" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -40,9 +40,9 @@ Rectangle {
         width: 358.5
         height: 26
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -66,7 +66,7 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.movieUrl
-            color: root.dark ? "#e5e5e5" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -82,7 +82,7 @@ Rectangle {
             width: 23.5
             height: 17.5
             radius: 4
-            color: root.dark ? "#343434" : "#ededed"
+            color: root.dark ? "#323232" : "#ececec"
 
             Canvas {
                 id: comboChevronCanvas
@@ -90,7 +90,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.dark ? "#e8e8e8" : "#292929"
+                    ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                     ctx.lineWidth = 1.4
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -116,12 +116,12 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Cancel")
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
@@ -141,12 +141,12 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Open")
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium

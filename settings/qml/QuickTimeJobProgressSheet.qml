@@ -18,12 +18,12 @@ Rectangle {
 
     signal canceled()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
-    readonly property color barFill: "#a9a9a9"
-    readonly property color btnFill: canCancel ? (dark ? "#3b3a3a" : "#efefef") : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color btnText: canCancel ? (dark ? "#e5e5e5" : "#262626") : (dark ? "#5c5c5c" : "#afafaf")
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color barFill: "#aaaaaa"
+    readonly property color btnFill: canCancel ? (dark ? "#353333" : "#ebebeb") : (dark ? "#2d2b2b" : "#f5f5f5")
+    readonly property color btnText: canCancel ? (dark ? "#e0e0e0" : "#242424") : (dark ? "#6d6d6d" : "#c3c3c3")
 
     Rectangle {
         x: 20; y: 20; width: 310; height: 8; radius: 4
