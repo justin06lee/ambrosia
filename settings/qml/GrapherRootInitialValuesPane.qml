@@ -24,7 +24,7 @@ Item {
         x: 31
         y: 9.5
         text: root.title
-        color: root.dark ? "#e7e7e7" : "#2c2c2c"
+        color: root.dark ? "#e3e2e2" : "#212121"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -36,7 +36,7 @@ Item {
         width: 260
         height: 63
         radius: 14
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         Text {
             visible: root.variableName.length > 0
@@ -45,7 +45,7 @@ Item {
             width: 84
             horizontalAlignment: Text.AlignRight
             text: root.variableName
-            color: root.dark ? "#e7e7e7" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -55,7 +55,7 @@ Item {
             x: 100
             y: 23.5
             text: "="
-            color: root.dark ? "#e7e7e7" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -67,9 +67,9 @@ Item {
             width: 135.5
             height: 26
             radius: 6.5
-            color: root.dark ? "#1a1a1a" : "#ffffff"
+            color: root.dark ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#474646" : "#dbdbdb"
+            border.color: root.dark ? "#3f3d3d" : "#d2d2d2"
 
             TextInput {
                 anchors.fill: parent
@@ -77,7 +77,7 @@ Item {
                 anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.valueText
-                color: root.dark ? "#e7e7e7" : "#2c2c2c"
+                color: root.dark ? "#e3e2e2" : "#212121"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.QtRendering

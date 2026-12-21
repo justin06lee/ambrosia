@@ -27,7 +27,7 @@ Item {
         width: 260
         height: 42
         radius: 11
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
     }
 
     Text {
@@ -36,7 +36,7 @@ Item {
         text: "Display"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e7e7e7" : "#2c2c2c"
+        color: root.dark ? "#e3e2e2" : "#212121"
         renderType: Text.QtRendering
     }
 
@@ -52,8 +52,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.showVector
-                   ? (root.dark ? "#525151" : "#dddddd")
-                   : (root.dark ? "#484747" : "#e5e5e5")
+                   ? (root.dark ? "#484646" : "#d5d5d5")
+                   : (root.dark ? "#3f3e3e" : "#dfdfdf")
 
             Canvas {
                 id: vecCheck
@@ -62,7 +62,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -81,7 +81,7 @@ Item {
             text: "Vector"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e7e7e7" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             renderType: Text.QtRendering
         }
 
