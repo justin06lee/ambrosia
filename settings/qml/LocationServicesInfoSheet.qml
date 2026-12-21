@@ -17,8 +17,8 @@ Rectangle {
     signal privacyClicked()
     signal okClicked()
 
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Canvas {
         id: locSpinner
@@ -27,8 +27,8 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var darkCols = ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
-            var lightCols = ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+            var darkCols = ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+            var lightCols = ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             var cols = root.dark ? darkCols : lightCols
             ctx.lineWidth = 3.5
             ctx.lineCap = "round"
