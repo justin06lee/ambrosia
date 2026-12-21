@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Notification Center Widget Search pane (NCWidgetSearchViewController-view-320x265, 320x265pt).
-// Measured against macOS 26 NotificationCenter NCWidgetSearchViewController in Dark and Light modes.
+// Notification Center Widget Search pane (NCWidgetSearchViewController, 320x265pt).
+// Measured against macOS 27.3 Golden Gate NotificationCenter NCWidgetSearchViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 320
@@ -11,21 +11,34 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
+    property string descriptionText: "Description"
     property string searchQuery: ""
     property var results: []
 
     signal resultPicked(int index)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color searchFill: dark ? "#161616" : "#ffffff"
-    readonly property color searchBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color descText: dark ? "#e0e0e0" : "#242424"
+    readonly property color searchFill: dark ? "#181818" : "#ffffff"
+    readonly property color searchBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color searchPlaceholder: dark ? "#9e9e9e" : "#767676"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     Rectangle {
         anchors.fill: parent
         color: root.bgColor
+    }
+
+    Text {
+        x: 34
+        y: 11
+        width: 254
+        text: root.descriptionText
+        visible: root.descriptionText.length > 0
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: root.descText
     }
 
     Rectangle {

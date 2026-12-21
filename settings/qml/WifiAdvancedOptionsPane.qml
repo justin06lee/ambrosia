@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Network ▸ Wi-Fi ▸ Advanced Options pane.
-// Pixel-matched against macOS 26 AirPortOptionsTabView-view-613x388 (613×388 pt) in Dark & Light.
+// macOS 27.3 Golden Gate System Settings ▸ Network ▸ Wi-Fi ▸ Advanced Options pane.
+// Pixel-matched against macOS 27.3 AirPortOptionsTabView (613×388 pt) in Dark & Light.
 import QtQuick
 import QtQuick.Controls
 import Ambrosia 1.0
@@ -22,18 +22,20 @@ Item {
     signal addNetworkRequested()
     signal removeNetworkRequested(int index)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
+    property bool showAutoOrderNote: false
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#dedddd" : "#272727"
+    readonly property color tblBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color tblFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrVLine: dark ? "#424242" : "#e5e5e5"
-    readonly property color pillFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color pillSep: dark ? "#646464" : "#adadad"
-    readonly property color chkCheckedFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkUncheckedFill: dark ? "#343434" : "#dedede"
-    readonly property color chkGlyph: dark ? "#dfdfdf" : "#232323"
+    readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrVLine: dark ? "#444444" : "#e5e5e5"
+    readonly property color pillFill: dark ? "#353333" : "#ebebeb"
+    readonly property color pillSep: dark ? "#646363" : "#b4b4b4"
+    readonly property color chkCheckedFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkUncheckedFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
@@ -70,12 +72,11 @@ Item {
             color: root.hdrLine
         }
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: "#2e2e2e"
+            color: root.dark ? "#323232" : "#e8e8e8"
         }
 
         // Column vertical dividers at table-relative x = 158, 311, 374, 437
@@ -243,6 +244,7 @@ Item {
     }
 
     Text {
+        visible: root.showAutoOrderNote
         x: 112
         y: 200
         text: "Preferred order is configured automatically."
