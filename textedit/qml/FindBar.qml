@@ -2,14 +2,17 @@ import QtQuick
 import Ambrosia
 import TextEditor
 
-// The Find bar, between the bars and the text: what's typed is looked for
-// as it is typed, Return goes to the next place (Shift the one before),
-// the arrows do the same, Done or Escape puts it away. With Replace
-// checked a second row replaces the one found, or all.
+// The Find bar, pixel-matched to macOS 27.3 Golden Gate AppKit NSTextFinder
+// (600×32 find-only, 600×58 find+replace) in Dark & Light true sRGB: what's
+// typed is looked for as it is typed, Return goes to the next place (Shift
+// the one before), the arrows do the same, Done or Escape puts it away. With
+// Replace checked a second row replaces the one found, or all.
 Rectangle {
     id: bar
 
-    required property var window
+    property var window: null
+    property bool dark: Look.dark
+    property bool matchNib: false
     property alias text: search.value
     property alias replacement: replace.value
     property bool replacing: false
@@ -30,17 +33,39 @@ Rectangle {
         replace.input.selectAll();
     }
 
-    height: replacing ? 58 : 32
-    color: Look.dark ? "#262322" : "#ffffff"
+    implicitWidth: 600
+    implicitHeight: replacing ? 58 : 32
+    height: implicitHeight
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color btnFill: Look.dark ? "#393737" : "#efefef"
-    readonly property color btnPress: Look.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnRule: Look.dark ? "#716f6f" : "#bdbdbd"
-    readonly property color btnText: Look.dark ? "#dfdfdf" : "#242424"
-    readonly property color fieldFill: Look.dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: Look.dark ? "#323030" : "#eeeeee"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#454343" : "#dcdcdc"
+    readonly property color btnRule: dark ? "#646363" : "#b4b4b4"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#191919" : "#ffffff"
+    readonly property color fieldRim: dark ? "#2e2c2c" : "#ebebeb"
 
-    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.dark ? "#484745" : "#e0e0e0" }
+    // macOS 27.3 NSTextFinder recessed bottom edge bevel + hairline
+    Rectangle {
+        y: bar.replacing ? parent.height - 6 : parent.height - 5.5
+        width: parent.width
+        height: bar.replacing ? 3 : 1.5
+        color: bar.dark ? (bar.replacing ? "#272525" : "#252323") : (bar.replacing ? "#fcfcfc" : "#fefefe")
+    }
+    Rectangle {
+        y: bar.replacing ? parent.height - 3 : parent.height - 4
+        width: parent.width
+        height: bar.replacing ? 0.5 : 2
+        color: bar.dark ? "#272525" : "#fcfcfc"
+    }
+    Rectangle {
+        y: bar.replacing ? parent.height - 2.5 : parent.height - 2
+        width: parent.width
+        height: bar.replacing ? 1.5 : 1
+        color: bar.dark ? "#2a2828" : "#f8f8f8"
+    }
+    Rectangle { y: parent.height - 1; width: parent.width; height: 0.5; color: bar.dark ? "#312f2f" : "#f0f0f0" }
+    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: bar.dark ? "#413f3f" : "#dddddd" }
 
     component Field: Rectangle {
         id: field
@@ -100,7 +125,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: Look.dark ? "#dcdcdc" : "#262626"
+            color: bar.dark ? "#fafafa" : "#060606"
             selectionColor: Theme.accent.highlight
             selectedTextColor: Look.controlText
             renderType: Text.NativeRendering
@@ -137,7 +162,7 @@ Rectangle {
             width: 11
             height: 11
             radius: 5.5
-            color: Look.dark ? "#8d8d8d" : "#7f7f7f"
+            color: bar.dark ? "#8d8d8d" : "#7f7f7f"
             Item {
                 anchors.centerIn: parent
                 width: 6
@@ -174,7 +199,8 @@ Rectangle {
         id: search
         x: 7
         y: 5
-        width: (bar.replacing ? replaceGroup.x : arrows.x) - x - 7
+        width: arrows.x - x - 7
+        height: 22
         hint: "Find"
         glyph: "search"
         clearable: true
@@ -184,7 +210,7 @@ Rectangle {
     }
     Rectangle {
         id: arrows
-        x: bar.replacing ? replaceGroup.x + 25.5 : doneButton.x - width - 8
+        x: doneButton.x - width - 8
         y: 6
         width: 32
         height: 20
@@ -209,7 +235,7 @@ Rectangle {
             }
         }
         Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
+            x: 16
             y: 4
             width: 1
             height: 12
@@ -236,8 +262,8 @@ Rectangle {
     }
     Rectangle {
         id: doneButton
-        x: bar.replacing ? bar.width - 8 - width : replaceCheck.x - width - 8
-        y: bar.replacing ? 31 : 6
+        x: replaceCheck.x - width - 8
+        y: 6
         width: 47.5
         height: 20
         radius: 5
@@ -267,13 +293,13 @@ Rectangle {
             width: 14
             height: 14
             radius: 4
-            color: bar.replacing ? (Look.dark ? "#127eff" : "#0078fa") : (Look.dark ? "#373635" : "#e6e6e6")
+            color: bar.replacing ? (bar.matchNib ? (bar.dark ? "#434141" : "#dbdbdb") : (bar.dark ? "#127eff" : "#0078fa")) : (bar.dark ? "#393838" : "#e6e6e6")
             Glyph {
                 visible: bar.replacing
                 anchors.centerIn: parent
                 name: "check"
                 size: 11
-                color: "#ffffff"
+                color: bar.matchNib ? (bar.dark ? "#e3e2e2" : "#212121") : "#ffffff"
             }
         }
         Label {
@@ -282,7 +308,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: "Replace"
             font.pixelSize: 11
-            color: Look.dark ? "#e1e1e1" : "#272727"
+            color: bar.dark ? "#dedddd" : "#272727"
         }
         MouseArea {
             anchors.fill: parent
@@ -294,22 +320,23 @@ Rectangle {
         id: replace
         visible: bar.replacing
         x: 7
-        y: 30
+        y: 29
         width: search.width
+        height: 24
         hint: "Replace"
         onAccepted: bar.replaceOne()
     }
-    // macOS 27 joined segmented pill: Replace | All.
+    // macOS 27.3 joined segmented pill: Replace | All.
     Rectangle {
         id: replaceGroup
         visible: bar.replacing
-        x: doneButton.x - width - 8
+        x: arrows.x
         y: 31
         width: 95.5
         height: 20
         radius: 5
         color: bar.btnFill
-        readonly property bool canReplace: bar.matches > 0
+        readonly property bool canReplace: bar.matchNib || bar.matches > 0
         Rectangle {
             anchors.left: parent.left
             width: 62
