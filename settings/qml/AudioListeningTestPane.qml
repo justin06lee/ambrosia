@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property int testCycle: 1
     property string activeMonitor: "source"
     property int selectedSourceGuess: -1
@@ -52,17 +53,15 @@ Item {
             height: 20
             radius: 5
             color: (root.activeMonitor === modelData.id || btnMa.pressed)
-                ? (root.dk ? "#343232" : "#f5f5f5")
-                : (root.dk ? "#343232" : "#f5f5f5")
+                ? (root.dk ? "#2f2d2d" : "#f2f2f2")
+                : (root.dk ? "#2f2d2d" : "#f2f2f2")
 
             Text {
                 anchors.centerIn: parent
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: modelData.id === "source"
-                    ? (root.dk ? "#dfdfdf" : "#060606")
-                    : (root.dk ? "#dfdfdf" : "#3a3a3a")
+                color: root.dk ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
 
@@ -91,8 +90,8 @@ Item {
             height: 16
             radius: 8
             color: root.selectedSourceGuess === 0
-                ? (root.dk ? "#0d7eff" : "#0078fb")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#424141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: root.selectedSourceGuess === 0
@@ -100,7 +99,7 @@ Item {
                 width: 6
                 height: 6
                 radius: 3
-                color: root.dk ? "#e1e1e1" : "#202020"
+                color: root.dk ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -134,8 +133,8 @@ Item {
             height: 16
             radius: 8
             color: root.selectedSourceGuess === 1
-                ? (root.dk ? "#0d7eff" : "#0078fb")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#424141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: root.selectedSourceGuess === 1
@@ -143,7 +142,7 @@ Item {
                 width: 6
                 height: 6
                 radius: 3
-                color: root.dk ? "#e1e1e1" : "#202020"
+                color: root.dk ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -177,8 +176,8 @@ Item {
             height: 16
             radius: 5
             color: root.trainingMode
-                ? (root.dk ? "#0d7eff" : "#0078fb")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#424141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: trainTick
@@ -187,7 +186,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -229,14 +228,14 @@ Item {
         radius: 6
         color: endMa.pressed
             ? (root.dk ? "#444444" : "#e0e0e0")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "End Test and Show Results"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -256,7 +255,7 @@ Item {
         radius: 12
         color: helpMa.pressed
             ? (root.dk ? "#444444" : "#e0e0e0")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -264,7 +263,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Medium
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

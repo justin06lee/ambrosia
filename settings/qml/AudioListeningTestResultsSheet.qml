@@ -21,13 +21,13 @@ Item {
     signal accepted(bool saveToFile)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color headerColor: dark ? "#808080" : "#8b8b8b"
-    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color cbLabelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbCheckedFill: dark ? "#0d7eff" : "#0078fb"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color headerColor: dark ? "#828181" : "#919191"
+    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color cbLabelColor: dark ? "#dedddd" : "#272727"
+    readonly property color cbFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbCheckedFill: dark ? "#424141" : "#dbdbdb"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -165,7 +165,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"

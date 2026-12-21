@@ -17,9 +17,9 @@ Item {
     property var instruments: ["-"]
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color popupFill: selectorEnabled ? (dark ? "#3b3a3a" : "#efefef") : (dark ? "#302f2f" : "#f7f7f7")
-    readonly property color popupText: selectorEnabled ? (dark ? "#e5e5e5" : "#303030") : (dark ? "#6f6e6e" : "#9a9a9a")
+    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color popupFill: selectorEnabled ? (dark ? "#353333" : "#ebebeb") : (dark ? "#2d2b2b" : "#f5f5f5")
+    readonly property color popupText: selectorEnabled ? (dark ? "#e5e5e5" : "#303030") : (dark ? "#616060" : "#b6b6b6")
 
     Rectangle {
         anchors.fill: parent

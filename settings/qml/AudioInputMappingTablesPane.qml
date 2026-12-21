@@ -21,12 +21,11 @@ Item {
     property bool dark: Theme.dark
     readonly property color gapBg: dark ? "#242222" : "#ffffff"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color borderColor: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color borderInnerColor: dark ? "#3a3a3a" : "#ededed"
-    readonly property color headerSepColor: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerShadowColor: dark ? "#343434" : "#eaeaea"
-    readonly property color colDivColor: dark ? "#414141" : "#e5e5e5"
-    readonly property color headerTextColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color borderColor: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerSepColor: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerShadowColor: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color colDivColor: dark ? "#424242" : "#e5e5e5"
+    readonly property color headerTextColor: dark ? "#ffffff" : "#272727"
     readonly property color rowTextColor: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color selRowBg: dark ? "#2a4a7a" : "#0a60ff"
 
@@ -49,16 +48,8 @@ Item {
         width: root.width
         height: 150
         color: root.tableBg
-        border.width: 0.5
+        border.width: 1
         border.color: root.borderColor
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 0.5
-            color: "transparent"
-            border.width: 0.5
-            border.color: root.borderInnerColor
-        }
 
         Rectangle {
             x: 1
