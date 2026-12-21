@@ -14,7 +14,7 @@ Item {
     property bool dark: Theme.dark
     property string selectedFile: "no file selected"
     property string sampleRateText: "192000 Hz"
-    property string lengthText: ""
+    property string lengthText: "00:00:00.000"
     property string timecodeText: "00:00:00"
     property bool autoplay: true
     property bool playing: false
@@ -25,22 +25,21 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowAlt: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color tableBorderInner: dark ? "#3a3a3a" : "#ededed"
-    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrLineSub: dark ? "#343434" : "#eaeaea"
-    readonly property color hdrDiv: dark ? "#414141" : "#e5e5e5"
-    readonly property color gridEven: dark ? "#424242" : "#eaeaea"
-    readonly property color gridOdd: dark ? "#4e4e4e" : "#dfe0e0"
-    readonly property color pillFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color rowAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrLineSub: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color hdrDiv: dark ? "#424242" : "#e5e5e5"
+    readonly property color gridEven: dark ? "#393939" : "#e5e5e5"
+    readonly property color gridOdd: dark ? "#434343" : "#dbdcdc"
+    readonly property color pillFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
     readonly property color cbLabelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color cbFillChecked: dark ? "#0d7eff" : "#0078fb"
-    readonly property color cbFillUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbFillChecked: dark ? "#424141" : "#dbdbdb"
+    readonly property color cbFillUnchecked: dark ? "#393838" : "#e6e6e6"
 
     Rectangle {
         anchors.fill: parent
@@ -57,15 +56,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: root.tableBg
-            border.width: 0.5
+            border.width: 1
             border.color: root.tableBorder
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 0.5
-                color: "transparent"
-                border.width: 0.5
-                border.color: root.tableBorderInner
-            }
         }
 
         // Header label & right divider
@@ -126,7 +118,7 @@ Item {
         color: root.pillFill
 
         Text {
-            x: 145
+            x: 5
             y: 4
             width: 64
             height: 11
@@ -135,12 +127,11 @@ Item {
             font.pixelSize: 9
             font.weight: Font.Bold
             color: root.labelColor
-            horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
         }
 
         Text {
-            x: 215
+            x: 72
             y: 4
             width: 55
             height: 11
@@ -152,9 +143,9 @@ Item {
         }
 
         Text {
-            x: 268
+            x: 204
             y: 4
-            width: 38
+            width: 42
             height: 11
             text: "Length:"
             font.family: Theme.uiFont
@@ -166,9 +157,9 @@ Item {
         }
 
         Text {
-            x: 309
+            x: 252
             y: 4
-            width: 64
+            width: 66
             height: 11
             visible: root.lengthText.length > 0
             text: root.lengthText
@@ -228,7 +219,7 @@ Item {
         y: 166
         width: 70.5
         height: 26
-        radius: 7
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -264,7 +255,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -310,15 +301,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             color: root.tableBg
-            border.width: 0.5
+            border.width: 1
             border.color: root.tableBorder
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 0.5
-                color: "transparent"
-                border.width: 0.5
-                border.color: root.tableBorderInner
-            }
         }
 
         // Column headers
@@ -333,7 +317,7 @@ Item {
             delegate: Item {
                 required property int modelData
                 Rectangle { x: modelData; y: 1; width: 1; height: 27; color: root.gridEven }
-                Rectangle { x: modelData; y: 7; width: 1; height: 16; color: root.dark ? "#464646" : "#cbcbcb" }
+                Rectangle { x: modelData; y: 7; width: 1; height: 16; color: root.dark ? "#464646" : "#e1e1e1" }
             }
         }
 

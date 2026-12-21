@@ -21,10 +21,10 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color capFill: "#aaaaaa"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnPress: dark ? "#464646" : "#e0e0e0"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
@@ -115,7 +115,7 @@ Item {
         signal clicked()
         y: 93
         height: 24
-        radius: 6
+        radius: 7
         color: sbMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent

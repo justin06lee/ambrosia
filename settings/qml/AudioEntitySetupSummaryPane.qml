@@ -59,16 +59,8 @@ Rectangle {
         width: 500
         height: 337
         color: root.dark ? "#1e1e1e" : "#ffffff"
-        border.width: 0.5
-        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 0.5
-            color: "transparent"
-            border.width: 0.5
-            border.color: root.dark ? "#3a3a3a" : "#ededed"
-        }
+        border.width: 1
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         ListView {
             anchors.fill: parent
