@@ -32,15 +32,15 @@ Rectangle {
         height: 20
         radius: 5
         color: cancelMa.pressed
-            ? (root.dark ? "#4a4949" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -61,15 +61,15 @@ Rectangle {
         height: 20
         radius: 5
         color: okMa.pressed
-            ? (root.dark ? "#4a4949" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

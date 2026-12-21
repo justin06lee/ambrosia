@@ -15,17 +15,17 @@ Rectangle {
     property var orientations: ["Horizontal", "Vertical"]
     property int orientationIndex: 0
     property var fontSizes: ["14", "16", "18", "24", "36"]
-    property int fontSizeIndex: -1
-    property bool predictiveCompletions: false
-    property bool showCandidatesWhileTyping: false
+    property int fontSizeIndex: 4
+    property bool predictiveCompletions: true
+    property bool showCandidatesWhileTyping: true
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlText: dark ? "#dedddd" : "#272727"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
 
     component CheckRow: Item {
         id: cr

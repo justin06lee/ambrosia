@@ -8,6 +8,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string portText: ""
     property bool useSsl: true
     property bool useKerberos: false
@@ -31,7 +32,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -60,8 +61,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.useSsl
-                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                   : (root.dk ? "#403f3f" : "#ebebeb")
+                   ? (root.dk ? "#434141" : "#dbdbdb")
+                   : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: sslCheck
@@ -70,7 +71,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.dk ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -89,7 +90,7 @@ Item {
             text: "Use SSL"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -115,8 +116,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.useKerberos
-                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                   : (root.dk ? "#403f3f" : "#ebebeb")
+                   ? (root.dk ? "#434141" : "#dbdbdb")
+                   : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: krbCheck
@@ -125,7 +126,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.dk ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -144,7 +145,7 @@ Item {
             text: "Use Kerberos v5 for authentication"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
