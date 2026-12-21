@@ -1,5 +1,5 @@
-// macOS 26 Apple Sound Bank Synthesizer (DLS) Audio Unit pane — pixel-matched to
-// DLSUI-view-518x243 (CoreAudioAUUI.bundle) in Dark & Light modes at 2x Retina.
+// macOS 27.3 Apple Sound Bank Synthesizer (DLS) Audio Unit pane — pixel-matched to
+// DLSUI (CoreAudioAUUI.bundle, 518x243) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -15,10 +15,10 @@ Item {
     property int bankIndex: 0
     property var soundBanks: ["QuickTime Music Synthesizer"]
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color popupFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
@@ -36,6 +36,7 @@ Item {
         font.weight: Font.Bold
         color: root.labelColor
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     Text {
@@ -49,12 +50,13 @@ Item {
         color: root.labelColor
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     // Sound Bank popup
     Rectangle {
         x: 134
-        y: 28
+        y: 27
         width: 194
         height: 20
         radius: 5
@@ -71,6 +73,7 @@ Item {
             color: root.popupText
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.QtRendering
         }
 
         Canvas {

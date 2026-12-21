@@ -1,3 +1,4 @@
+// macOS 27.3 AirPort Utility Speaker Name field row (AirPort Utility.app/NetworkAndDeviceNameNSViewController, 636x32).
 import QtQuick
 import Ambrosia
 
@@ -8,14 +9,15 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string speakerName: ""
     signal speakerNameEdited(string value)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Rectangle {
         anchors.fill: parent

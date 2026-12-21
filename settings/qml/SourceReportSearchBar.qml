@@ -1,5 +1,5 @@
-// SourceReportSearchBar.qml — Centered macOS 26 search capsule bar for source report views
-// Reference: macOS 26 SourceReportCollectionViewController-view-530x28 (530x28)
+// SourceReportSearchBar.qml — Centered macOS 27.3 search capsule bar for source report views
+// Reference: macOS 27.3 Console.app/SourceReportCollectionViewController (530x28)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,17 +10,18 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string query: ""
     property string placeholderText: "Search"
 
     signal searchSubmitted(string query)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color mutedColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color mutedColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color iconColor: dark ? "#a8a8a8" : "#808080"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
         anchors.fill: parent
@@ -47,7 +48,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.mutedColor
+                ctx.strokeStyle = root.iconColor
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -71,8 +72,9 @@ Item {
             visible: searchInput.text.length === 0
             text: root.placeholderText
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 11
             color: root.mutedColor
+            renderType: Text.QtRendering
         }
 
         TextInput {
@@ -86,8 +88,9 @@ Item {
             onTextEdited: root.query = text
             onAccepted: root.searchSubmitted(text)
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 11
             color: root.textColor
+            renderType: Text.QtRendering
             clip: true
         }
     }

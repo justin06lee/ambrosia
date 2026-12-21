@@ -1,5 +1,5 @@
-// macOS 26 Accessibility Speak Item Under Pointer Options sheet — pixel-matched to
-// AccessibilitySettingsExtension UAPSpokenContentViewController-win-397x188 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Accessibility Speak Item Under Pointer Options sheet — pixel-matched to
+// AccessibilitySettingsExtension UAPSpokenContentViewController (397x188) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property var speakModes: ["Only when zoomed", "Always"]
     property int speakModeIndex: 0
     property var verbosityLevels: ["Low", "Medium", "High"]
@@ -23,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // Row 1: Speak item under the pointer
@@ -33,8 +34,7 @@ Item {
         text: "Speak item under the pointer:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -44,7 +44,7 @@ Item {
         width: 163.5
         height: 24
         radius: 6
-        color: modeMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: modeMa.pressed ? (root.dk ? "#4c4b4b" : "#dedede") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 12
@@ -52,7 +52,7 @@ Item {
             text: root.speakModes[root.speakModeIndex] || "Only when zoomed"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -65,7 +65,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -91,8 +91,7 @@ Item {
         text: "Speech verbosity:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -102,7 +101,7 @@ Item {
         width: 163.5
         height: 24
         radius: 6
-        color: verbMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: verbMa.pressed ? (root.dk ? "#4c4b4b" : "#dedede") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 12
@@ -110,7 +109,7 @@ Item {
             text: root.verbosityLevels[root.verbosityIndex] || "Low"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -123,7 +122,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -149,8 +148,7 @@ Item {
         text: "After delay:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -166,7 +164,7 @@ Item {
             width: parent.width
             height: 6
             radius: 3
-            color: root.dk ? "#343434" : "#dedede"
+            color: root.dk ? "#393838" : "#e6e6e6"
         }
 
         Rectangle {
@@ -175,7 +173,7 @@ Item {
             width: Math.round(root.delayRatio * (parent.width - 19)) + 9.5
             height: 6
             radius: 3
-            color: root.dk ? "#515151" : "#bfbfbf"
+            color: root.dk ? "#565454" : "#c5c5c5"
         }
 
         Repeater {
@@ -187,7 +185,7 @@ Item {
                 width: 1.5
                 height: 1.5
                 radius: 0.75
-                color: root.dk ? "#4f4f4f" : "#bebebe"
+                color: root.dk ? "#5a5959" : "#bdbdbd"
             }
         }
 
@@ -217,8 +215,7 @@ Item {
         text: "Short"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -228,8 +225,7 @@ Item {
         text: "Long"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -240,13 +236,13 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: cancelMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: cancelMa.pressed ? (root.dk ? "#4c4b4b" : "#dedede") : (root.dk ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
         MouseArea {
@@ -262,13 +258,13 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dk ? "#3e3e3e" : "#d5d5d5") : (root.dk ? "#303030" : "#e3e3e3")
+        color: okMa.pressed ? (root.dk ? "#4c4b4b" : "#dedede") : (root.dk ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
         MouseArea {
