@@ -1,4 +1,4 @@
-// SaveToBooksSheet.qml — macOS 26 Books Share Extension Save to Books sheet
+// SaveToBooksSheet.qml — macOS 27.3 Books Share Extension Save to Books sheet
 // Nib: Books.app/BKShareViewController-view-468x272 (468x272)
 import QtQuick
 import Ambrosia 1.0
@@ -9,18 +9,20 @@ Rectangle {
     implicitHeight: 272
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string heading: "Save to Books"
     property string statusText: "Preparing PDF..."
     signal cancelClicked()
     signal saveClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color spinInk: Theme.dark ? "#5c5c5c" : "#b2b2b2"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color spinInk: dark ? "#6d6c6c" : "#c5c5c5"
 
     Text {
         x: 199.5; y: 13; width: 100; height: 17
@@ -56,7 +58,7 @@ Rectangle {
             }
         }
         Connections {
-            target: Theme
+            target: root
             function onDarkChanged() { booksSpinner.requestPaint() }
         }
     }

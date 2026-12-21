@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Safari Tabs Settings pane (TabsPreferences-view-715x351, 715x351pt).
-// Measured against macOS 26 Safari TabsPreferences in Dark and Light modes.
+// Measured against macOS 27.3 Safari TabsPreferences in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 715
@@ -21,16 +21,16 @@ Item {
 
     signal helpRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color controlText: dark ? "#e0e0e0" : "#222222"
-    readonly property color checkText: dark ? "#dddddd" : "#262626"
-    readonly property color checkUnchecked: dark ? "#343434" : "#dedede"
-    readonly property color checkChecked: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color controlText: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkText: dark ? "#e3e3e3" : "#343434"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkChecked: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4c4b4b" : "#dedede"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent

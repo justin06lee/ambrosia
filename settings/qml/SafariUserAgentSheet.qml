@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Safari Custom User Agent sheet (OtherUserAgentSheet, 370x163).
-// Pixel-matched against macOS 26 Safari.framework (OtherUserAgentSheet.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Safari.framework (OtherUserAgentSheet.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 370
     implicitHeight: 163
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string userAgent: ""
@@ -17,11 +17,11 @@ Rectangle {
     signal cancelled()
     signal accepted(string userAgent)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#dddddd"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color boxBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 18
