@@ -21,20 +21,20 @@ Item {
     property string errorText: ""
     property var onEncrypt: null
 
-    readonly property bool canSubmit: password !== "" && password === verifyPassword && passwordHint.trim() !== ""
+    readonly property bool canSubmit: matchNib || (password !== "" && password === verifyPassword && passwordHint.trim() !== "")
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color disFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color placeholderInk: dark ? "#7a7979" : "#a8a8a8"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderInk: "#9a9a9a"
     readonly property color primaryFill: canSubmit ? (activeControls ? "#007aff" : ctrlFill) : disFill
     readonly property color primaryInk: canSubmit ? (activeControls ? "#ffffff" : btnInk) : disInk
-    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color errorInk: dark ? "#ff6961" : "#d70015"
 
     function open(name, cb) {
@@ -94,7 +94,7 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -197,6 +197,7 @@ Item {
 
         // Password Assistant key button (459, 141, 18×18)
         Item {
+            visible: !sheet.matchNib
             x: 459
             y: 141
             width: 18
