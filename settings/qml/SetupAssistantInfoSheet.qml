@@ -1,4 +1,4 @@
-// macOS 26 Setup Assistant Info sheet (MacBuddyInfoSheet-win-528x296).
+// macOS 27.3 Setup Assistant Info sheet (Setup Assistant.app/MacBuddyInfoSheet, 528x296).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 296
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string infoText: ""
@@ -23,7 +23,7 @@ Rectangle {
         text: root.infoText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -35,15 +35,15 @@ Rectangle {
         height: 24
         radius: 6
         color: okMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dedede")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
