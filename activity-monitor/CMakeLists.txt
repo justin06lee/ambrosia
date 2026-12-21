@@ -74,6 +74,11 @@ qt_add_qml_module(ambrosia-activity-monitor
         qml/TerminalRemoteConnectionWindow.qml
         qml/TerminalFindPanel.qml
         qml/TerminalSaveGroupSheet.qml
+        qml/TerminalKeyMappingSheet.qml
+        qml/TerminalOpacityBlurPopover.qml
+        qml/TerminalSpacingPopover.qml
+        qml/TerminalRestoreColorBar.qml
+        qml/TerminalTitleHelpPopover.qml
         qml/glyphs.js
         qml/monitor.mjs
 )
