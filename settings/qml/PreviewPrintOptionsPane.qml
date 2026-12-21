@@ -34,8 +34,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: parent.checked
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chk
@@ -46,7 +46,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -63,7 +63,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -83,14 +83,14 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: parent.selected
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: parent.parent.selected
                 anchors.centerIn: parent
                 width: 6; height: 6; radius: 3
-                color: root.dark ? "#e7e7e7" : "#2c2c2c"
+                color: root.dark ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -100,7 +100,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -143,7 +143,7 @@ Item {
         x: 223; y: 47; width: 71; height: 26; radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -152,7 +152,7 @@ Item {
             text: root.scalePercent
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
             onTextEdited: { root.scalePercent = text; root.optionsChanged() }
         }
@@ -177,13 +177,13 @@ Item {
         text: "Copies per page:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 224; y: 122; width: 124; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 12; width: parent.width - 30
@@ -192,7 +192,7 @@ Item {
             text: root.copiesOptions[root.copiesIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -204,7 +204,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#2c2c2c"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

@@ -18,12 +18,12 @@ Rectangle {
     signal addRequested()
     signal removeRequested()
 
-    readonly property color emptyText: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color rowText: dark ? "#ffffff" : "#000000"
-    readonly property color segFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
-    readonly property color glyphColor: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color selBg: dark ? "#0a58ca" : "#0063e1"
+    readonly property color emptyText: dark ? "#e0e0e0" : "#242424"
+    readonly property color rowText: dark ? "#fbfbfb" : "#050505"
+    readonly property color segFill: dark ? "#353333" : "#ebebeb"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
+    readonly property color glyphColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color selBg: Theme.accent
 
     ListView {
         x: 0; y: 10; width: 320; height: 257
