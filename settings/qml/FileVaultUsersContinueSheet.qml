@@ -18,11 +18,12 @@ Item {
     signal continued()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color tblBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color tblBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -108,7 +109,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.textColor
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
@@ -129,7 +130,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Continue"
-            color: root.textColor
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
         }

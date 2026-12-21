@@ -15,18 +15,23 @@ Rectangle {
     property string promptText: ""
     property var users: []
     property int selectedIndex: -1
-    property bool canContinue: false
+    property bool canContinue: true
+    property bool volumePasswordMode: false
+    property alias volumePassword: volPwdInput.text
 
     signal cancelled()
     signal continueClicked(int selectedIndex)
+    signal authorizeClicked(string password)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e9e9e9"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
-    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disBtnText: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disBtnText: dark ? "#616060" : "#b6b6b6"
 
     Text {
         x: 18
@@ -40,6 +45,7 @@ Rectangle {
     }
 
     Rectangle {
+        visible: !root.volumePasswordMode
         x: 20
         y: 44
         width: 521
@@ -72,6 +78,49 @@ Rectangle {
                     onClicked: root.selectedIndex = index
                 }
             }
+        }
+    }
+
+    Item {
+        visible: root.volumePasswordMode
+        anchors.fill: parent
+
+        Text {
+            x: 18; y: 44; width: 111; height: 16
+            text: "Volume Password"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.labelText
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        Rectangle {
+            x: 135; y: 40; width: 305.5; height: 24; radius: 6
+            color: root.fieldFill
+            border.width: 1
+            border.color: root.fieldBorder
+            TextInput {
+                id: volPwdInput
+                anchors.fill: parent
+                anchors.leftMargin: 6; anchors.rightMargin: 6
+                verticalAlignment: TextInput.AlignVCenter
+                echoMode: TextInput.Password
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.labelText
+                clip: true
+                onAccepted: root.authorizeClicked(text)
+            }
+        }
+
+        Rectangle {
+            x: 448.5; y: 40; width: 92.5; height: 24; radius: 6
+            color: root.btnFill
+            Text {
+                anchors.centerIn: parent
+                text: "Authorize…"
+                font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.btnText
+            }
+            MouseArea { anchors.fill: parent; onClicked: root.authorizeClicked(root.volumePassword) }
         }
     }
 
