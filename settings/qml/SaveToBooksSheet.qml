@@ -19,10 +19,10 @@ Rectangle {
     signal saveClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color spinInk: dark ? "#6d6c6c" : "#c5c5c5"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color spinInk: dark ? "#605f5f" : "#b9b9b9"
 
     Text {
         x: 199.5; y: 13; width: 100; height: 17
