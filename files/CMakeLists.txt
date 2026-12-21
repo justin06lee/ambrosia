@@ -135,6 +135,9 @@ qt_add_qml_module(ambrosia-files
         qml/ArchivePasswordSheet.qml
         qml/ArchiveEncryptSheet.qml
         qml/AirDropProgressRow.qml
+        qml/ChooseAppAccessoryPane.qml
+        qml/AirDropInfoFooterPane.qml
+        qml/FinderBannerBar.qml
         qml/PushButton.qml
         qml/FileIcon.qml
         qml/TagDots.qml

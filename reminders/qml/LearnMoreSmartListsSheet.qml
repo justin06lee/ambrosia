@@ -13,8 +13,8 @@ Item {
     property alias cardItem: card
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -47,7 +47,7 @@ Item {
         width: 530
         height: 626
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(16, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(16, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -92,12 +92,12 @@ Item {
             x: 20; y: 206; spacing: 6
             Repeater {
                 model: [
-                    { bg: sheet.dark ? "#3b424c" : "#e5e8ec", fg: sheet.dark ? "#98a4b3" : "#5e6a78", glyph: "#" },
-                    { bg: sheet.dark ? "#4b2427" : "#fae0e1", fg: "#ff453a", glyph: "📅" },
-                    { bg: sheet.dark ? "#1e3750" : "#dcecfb", fg: "#0a84ff", glyph: "➤" },
-                    { bg: sheet.dark ? "#1e3750" : "#dcecfb", fg: "#0a84ff", glyph: "◷" },
-                    { bg: sheet.dark ? "#4a371f" : "#fcebd6", fg: "#ff9f0a", glyph: "⚑" },
-                    { bg: sheet.dark ? "#2c2a4d" : "#e3e2f7", fg: "#5e5ce6", glyph: "!" }
+                    { bg: sheet.dark ? "#313541" : "#dce5ef", fg: sheet.dark ? "#8e9bb0" : "#5e6a78", glyph: "#" },
+                    { bg: sheet.dark ? "#502324" : "#ffcfd2", fg: "#ff453a", glyph: "📅" },
+                    { bg: sheet.dark ? "#202c39" : "#e5f1ff", fg: "#0a84ff", glyph: "➤" },
+                    { bg: sheet.dark ? "#202c39" : "#e5f1ff", fg: "#0a84ff", glyph: "◷" },
+                    { bg: sheet.dark ? "#3a2e1f" : "#fff3e5", fg: "#ff9f0a", glyph: "⚑" },
+                    { bg: sheet.dark ? "#292837" : "#eeeefb", fg: "#5e5ce6", glyph: "!" }
                 ]
                 Rectangle {
                     required property var modelData
