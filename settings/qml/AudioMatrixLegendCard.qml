@@ -28,8 +28,8 @@ Item {
     ]
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color primaryText: dark ? "#fafafa" : "#060606"
 
     Rectangle {
         anchors.fill: parent
