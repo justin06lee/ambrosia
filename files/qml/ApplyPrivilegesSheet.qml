@@ -17,12 +17,10 @@ Item {
     property real progress: 0.0
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
-    readonly property color barFill: activeControls
-        ? (dark ? "#007aff" : "#007aff")
-        : (dark ? "#b2b2b2" : "#b8b8b8")
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color barFill: activeControls ? "#007aff" : "#aaaaaa"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
 
     function open(name) {
         folderName = name || "Folder";
@@ -60,11 +58,11 @@ Item {
         width: 424
         height: 60
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // Hand-drawn 32×32 metallic gear badge at (11, 14)
@@ -101,10 +99,15 @@ Item {
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
-        // Tahoe small 6pt progress bar (x=57, y=33, w=348, h=6, radius=3)
+        // Tahoe small 6pt progress bar (x=57, y=33, w=348, h=6, radius=3, nested 0.5pt rim)
         Rectangle {
             x: 57; y: 33; width: 348; height: 6; radius: 3
-            color: sheet.trackFill; border.width: 0.5; border.color: sheet.trackRim
+            color: sheet.trackRim
+            clip: true
+            Rectangle {
+                x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1
+                radius: 2.5; color: sheet.trackFill
+            }
             Item {
                 x: 0; y: 0
                 width: Math.max(3, Math.round(parent.width * Math.max(0, Math.min(1, sheet.progress))))

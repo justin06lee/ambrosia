@@ -19,11 +19,11 @@ Rectangle {
 
     signal cancelClicked()
 
-    readonly property color titleInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color detailInk: dark ? "#cccccc" : "#404040"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
-    readonly property color stopBg: dark ? "#676666" : "#cbcbcb"
+    readonly property color titleInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color detailInk: dark ? "#c6c5c5" : "#404040"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color stopBg: dark ? "#5e5d5d" : "#c3c3c3"
     readonly property color stopCross: dark ? "#242222" : "#ffffff"
 
     Text {
@@ -38,10 +38,13 @@ Rectangle {
 
     Rectangle {
         x: 62; y: 26; width: 261; height: 8; radius: 4
-        color: root.trackFill
-        border.width: 0.5
-        border.color: root.trackBorder
+        color: root.trackBorder
         clip: true
+
+        Rectangle {
+            x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1
+            radius: 3.5; color: root.trackFill
+        }
 
         Rectangle {
             x: 0; y: 0
