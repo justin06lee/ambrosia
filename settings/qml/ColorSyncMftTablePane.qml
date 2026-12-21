@@ -7,7 +7,8 @@ Item {
     implicitWidth: 588
     implicitHeight: 384
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var outputChannels: ["channel", "Channel 1", "Channel 2", "Channel 3"]
     property int outputChannelIndex: 0
     property int selectedChannel: -1
@@ -29,7 +30,7 @@ Item {
         text: "Graph output values of:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -39,7 +40,7 @@ Item {
         width: 95
         height: 24
         radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             x: 11.5
@@ -47,7 +48,7 @@ Item {
             text: root.outputChannels[root.outputChannelIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -63,7 +64,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -90,7 +91,7 @@ Item {
         text: "For input values of:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -112,8 +113,8 @@ Item {
                 height: 16
                 radius: 8
                 color: root.selectedChannel === chanRow.index
-                       ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
-                       : (root.isDark ? "#403f3f" : "#ebebeb")
+                       ? (root.isDark ? "#434141" : "#dbdbdb")
+                       : (root.isDark ? "#393838" : "#e6e6e6")
 
                 Rectangle {
                     visible: root.selectedChannel === chanRow.index
@@ -121,7 +122,7 @@ Item {
                     width: 6
                     height: 6
                     radius: 3
-                    color: root.isDark ? "#e7e7e7" : "#2c2c2c"
+                    color: root.isDark ? "#e3e2e2" : "#212121"
                 }
 
                 MouseArea {
@@ -140,7 +141,7 @@ Item {
                 text: "Channel " + (chanRow.index + 1)
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.isDark ? "#fbfbfb" : "#000000"
+                color: root.isDark ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
 
                 MouseArea {
@@ -161,7 +162,7 @@ Item {
                 text: String(root.channelValues[chanRow.index])
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.isDark ? "#fbfbfb" : "#000000"
+                color: root.isDark ? "#fafafa" : "#060606"
                 renderType: Text.QtRendering
             }
 
@@ -172,8 +173,8 @@ Item {
                 height: 24
                 radius: 6
                 color: chanRow.stepEnabled
-                       ? (root.isDark ? "#3b3a3a" : "#efefef")
-                       : (root.isDark ? "#302f2f" : "#f7f7f7")
+                       ? (root.isDark ? "#353333" : "#ebebeb")
+                       : (root.isDark ? "#2d2b2b" : "#f5f5f5")
 
                 Rectangle {
                     x: 3.5
@@ -181,8 +182,8 @@ Item {
                     width: 13
                     height: 1
                     color: chanRow.stepEnabled
-                           ? (root.isDark ? "#5b5b5b" : "#d5d5d5")
-                           : (root.isDark ? "#525151" : "#dddddd")
+                           ? (root.isDark ? "#514f4f" : "#cbcbcb")
+                           : (root.isDark ? "#484646" : "#d5d5d5")
                 }
 
                 Canvas {
@@ -196,8 +197,8 @@ Item {
                         var ctx = getContext("2d")
                         ctx.reset()
                         ctx.strokeStyle = en
-                            ? (dk ? "#aeaeae" : "#898989")
-                            : (dk ? "#626262" : "#c4c4c4")
+                            ? (dk ? "#a4a3a3" : "#767676")
+                            : (dk ? "#a1a0a0" : "#7b7b7b")
                         ctx.lineWidth = 1.35
                         ctx.lineCap = "round"
                         ctx.lineJoin = "round"

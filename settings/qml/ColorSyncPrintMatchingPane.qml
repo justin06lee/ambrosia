@@ -11,14 +11,15 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property bool autoRotate: false
+    property bool autoRotate: true
     property bool scaleToFit: false
-    property int fitMode: 0
+    property bool subRadiosEnabled: true
+    property int fitMode: 1
     property string scaleText: ""
-    property int colorIndex: 0
-    property bool intentEnabled: false
-    property int intentIndex: 0
-    property bool blackPointComp: false
+    property int colorIndex: 1
+    property bool intentEnabled: true
+    property int intentIndex: 3
+    property bool blackPointComp: true
 
     signal helpClicked()
 
@@ -27,19 +28,20 @@ Item {
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbDisBg: dark ? "#343232" : "#f5f5f5"
-    readonly property color radioDisBg: dark ? "#323131" : "#f5f5f5"
-    readonly property color popupBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popupDisBg: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
-    readonly property color disText: dark ? "#6f6f6f" : "#a6a6a6"
-    readonly property color colorPopText: dark ? "#6f6f6f" : "#a6a6a6"
-    readonly property color intentPopText: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color cbOffBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbDisBg: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color radioDisBg: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color popupBg: dark ? "#353333" : "#ebebeb"
+    readonly property color popupDisBg: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color checkLabelText: dark ? "#dedddd" : "#272727"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color disText: dark ? "#5a5959" : "#bdbdbd"
+    readonly property color colorPopText: ctrlText
+    readonly property color intentPopText: disText
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -131,15 +133,15 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: root.scaleToFit = true }
     }
 
-    // Sub-radios (disabled unless scaleToFit)
+    // Sub-radios
     Item {
         x: 111; y: 66; width: 135; height: 16
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
-            color: root.scaleToFit ? (root.fitMode === 0 ? root.cbOnBg : root.cbOffBg) : root.radioDisBg
+            color: (root.scaleToFit || root.subRadiosEnabled) ? (root.fitMode === 0 ? root.cbOnBg : root.cbOffBg) : root.radioDisBg
             Rectangle {
                 anchors.centerIn: parent; width: 6; height: 6; radius: 3
-                visible: root.scaleToFit && root.fitMode === 0
+                visible: (root.scaleToFit || root.subRadiosEnabled) && root.fitMode === 0
                 color: root.checkInk
             }
         }
@@ -147,18 +149,18 @@ Item {
             x: 22; y: 0
             text: "Print Entire Image"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.scaleToFit ? root.labelText : root.disText
+            color: (root.scaleToFit || root.subRadiosEnabled) ? root.checkLabelText : root.disText
         }
-        MouseArea { anchors.fill: parent; enabled: root.scaleToFit; onClicked: root.fitMode = 0 }
+        MouseArea { anchors.fill: parent; enabled: root.scaleToFit || root.subRadiosEnabled; onClicked: root.fitMode = 0 }
     }
     Item {
         x: 111; y: 84; width: 135; height: 16
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
-            color: root.scaleToFit ? (root.fitMode === 1 ? root.cbOnBg : root.cbOffBg) : root.radioDisBg
+            color: (root.scaleToFit || root.subRadiosEnabled) ? (root.fitMode === 1 ? root.cbOnBg : root.cbOffBg) : root.radioDisBg
             Rectangle {
                 anchors.centerIn: parent; width: 6; height: 6; radius: 3
-                visible: root.scaleToFit && root.fitMode === 1
+                visible: (root.scaleToFit || root.subRadiosEnabled) && root.fitMode === 1
                 color: root.checkInk
             }
         }
@@ -166,9 +168,9 @@ Item {
             x: 22; y: 0
             text: "Fill Entire Paper"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.scaleToFit ? root.labelText : root.disText
+            color: (root.scaleToFit || root.subRadiosEnabled) ? root.checkLabelText : root.disText
         }
-        MouseArea { anchors.fill: parent; enabled: root.scaleToFit; onClicked: root.fitMode = 1 }
+        MouseArea { anchors.fill: parent; enabled: root.scaleToFit || root.subRadiosEnabled; onClicked: root.fitMode = 1 }
     }
 
     // Color popup
@@ -249,18 +251,34 @@ Item {
         }
     }
 
-    // Use Black Point Compensation (disabled by default)
+    // Use Black Point Compensation
     Item {
         x: 66.5; y: 175; width: 220; height: 16
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.intentEnabled ? (root.blackPointComp ? root.cbOnBg : root.cbOffBg) : root.cbDisBg
+            Canvas {
+                id: bpcChk
+                anchors.fill: parent
+                visible: root.intentEnabled && root.blackPointComp
+                onVisibleChanged: requestPaint()
+                Connections { target: root; function onDarkChanged() { bpcChk.requestPaint() } }
+                onPaint: {
+                    const ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    ctx.strokeStyle = root.checkInk
+                    ctx.lineWidth = 1.75; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(3.8, 8.2); ctx.lineTo(6.7, 11.2); ctx.lineTo(12.2, 4.8)
+                    ctx.stroke()
+                }
+            }
         }
         Text {
             x: 22; y: 0
             text: "Use Black Point Compensation"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.intentEnabled ? root.labelText : root.disText
+            color: root.intentEnabled ? root.checkLabelText : root.disText
         }
         MouseArea {
             anchors.fill: parent; enabled: root.intentEnabled

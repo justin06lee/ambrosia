@@ -16,16 +16,16 @@ Item {
 
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color detailBg: dark ? "#242222" : "#ffffff"
-    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerSub: "#343434"
-    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
-    readonly property color splitLine: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSub: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
+    readonly property color splitLine: dark ? "#353535" : "#e5e5e5"
+    readonly property color labelText: dark ? "#ffffff" : "#272727"
 
     // Top tag table
     Rectangle { x: 0; y: 0; width: 500; height: 144; color: root.tableBg }
     Rectangle { x: 0; y: 27; width: 500; height: 1; color: root.headerLine }
-    Rectangle { x: 0; y: 28; width: 500; height: 0.5; visible: root.dark; color: root.headerSub }
+    Rectangle { x: 0; y: 28; width: 500; height: 0.5; color: root.headerSub }
 
     // Column separators
     Rectangle { x: 47; y: 6; width: 1; height: 15; color: root.headerSep }

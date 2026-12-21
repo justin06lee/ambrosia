@@ -15,14 +15,14 @@ Rectangle {
     property var values: []
     property int selectedIndex: -1
 
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrShadow: "#343434"
-    readonly property color colDiv: dark ? "#414141" : "#e5e5e5"
-    readonly property color hdrText: dark ? "#e5e5e5" : "#262626"
-    readonly property color rowText: dark ? "#e5e5e5" : "#262626"
-    readonly property color selBg: dark ? "#0a58ca" : "#0063e1"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrShadow: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color colDiv: dark ? "#424242" : "#e5e5e5"
+    readonly property color hdrText: dark ? "#ffffff" : "#272727"
+    readonly property color rowText: dark ? "#fafafa" : "#060606"
+    readonly property color selBg: Theme.accent
 
     Rectangle {
         x: 20; y: 20; width: 200; height: 150
@@ -48,7 +48,7 @@ Rectangle {
                 color: root.hdrText
             }
             Rectangle { x: 0; y: 27; width: 198; height: 1; color: root.hdrLine }
-            Rectangle { visible: root.dark; x: 0; y: 28; width: 198; height: 0.5; color: root.hdrShadow }
+            Rectangle { x: 0; y: 28; width: 198; height: 0.5; color: root.hdrShadow }
         }
 
         // Scrollable numeric rows
