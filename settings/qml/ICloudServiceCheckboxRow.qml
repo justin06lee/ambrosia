@@ -29,10 +29,10 @@ Item {
         height: 16
         radius: 4.5
         color: root.checked
-               ? "#0a84ff"
+               ? Theme.accent
                : (root.checkboxEnabled
-                  ? (root.dark ? "#403f3f" : "#ebebeb")
-                  : (root.dark ? "#343232" : "#f5f5f5"))
+                  ? (root.dark ? "#393838" : "#e6e6e6")
+                  : (root.dark ? "#2f2d2d" : "#f2f2f2"))
 
         Canvas {
             id: checkCanvas
@@ -66,7 +66,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#e5e5e5" : "#2c2c2c"
+        color: root.dark ? "#e3e2e2" : "#212121"
         renderType: Text.QtRendering
     }
 

@@ -16,9 +16,9 @@ Rectangle {
     property string errorMessage: ""
     signal submitted(string password)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text {
         x: -2; y: 24; width: 66; height: 16
@@ -53,7 +53,7 @@ Rectangle {
         visible: root.errorMessage.length > 0
         text: root.errorMessage
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: Theme.dark ? "#ff6961" : "#d70015"
+        color: root.dark ? "#ff6961" : "#d70015"
         verticalAlignment: Text.AlignVCenter
     }
 }
