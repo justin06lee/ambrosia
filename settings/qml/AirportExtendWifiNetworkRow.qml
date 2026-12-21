@@ -8,6 +8,7 @@ Item {
     implicitHeight: 30
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string labelText: "Wi-Fi Network:"
     property var networks: []
     property int currentIndex: -1
@@ -37,8 +38,8 @@ Item {
         y: 4
         width: 228
         height: 24
-        radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        radius: 7
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             visible: root.currentIndex >= 0 && root.currentIndex < root.networks.length

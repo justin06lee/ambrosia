@@ -25,13 +25,13 @@ Rectangle {
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#0d7eff" : "#0078fb"
-    readonly property color cbChkInk: "#ffffff"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#424141" : "#dbdbdb"
+    readonly property color cbChkInk: dark ? "#e3e2e2" : "#212121"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color segDiv: dark ? "#646464" : "#adadad"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color segDiv: dark ? "#696767" : "#b4b4b4"
 
     component AltCheck: Item {
         id: ac
@@ -81,14 +81,7 @@ Rectangle {
         x: 20; y: 44; width: 430; height: 150
         color: root.wellFill
         border.color: root.wellBorder
-        border.width: 0.5
-
-        Rectangle {
-            x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1
-            color: "transparent"
-            border.color: root.dark ? "#3a3a3a" : "#ededed"
-            border.width: 0.5
-        }
+        border.width: 1
 
         ListView {
             anchors.fill: parent; anchors.margins: 1
@@ -109,9 +102,9 @@ Rectangle {
         }
     }
 
-    // + | - | (...) 3-segment pill (20, 202, 69x24, r: 6)
+    // + | - | (...) 3-segment pill (20, 202, 69x24, r: 7)
     Rectangle {
-        x: 20; y: 202; width: 69; height: 24; radius: 6
+        x: 20; y: 202; width: 69; height: 24; radius: 7
         color: root.btnFill
 
         Canvas {
@@ -121,8 +114,8 @@ Rectangle {
                 var ctx = getContext("2d")
                 ctx.reset()
                 ctx.fillStyle = root.segDiv
-                ctx.fillRect(22.75, 5, 0.5, 14)
-                ctx.fillRect(45.75, 5, 0.5, 14)
+                ctx.fillRect(23.0, 5, 1.0, 14)
+                ctx.fillRect(46.0, 5, 1.0, 14)
 
                 ctx.strokeStyle = root.btnInk
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"
