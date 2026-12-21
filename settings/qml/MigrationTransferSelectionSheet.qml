@@ -15,10 +15,10 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -53,7 +53,7 @@ Item {
         width: 70
         height: 24
         radius: 6
-        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: cancelArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.btnFill
 
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: cancelArea; anchors.fill: parent; onClicked: root.cancelled() }
@@ -66,7 +66,7 @@ Item {
         width: 70
         height: 24
         radius: 6
-        color: okArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: okArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.btnFill
 
         Text { anchors.centerIn: parent; text: "OK"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: okArea; anchors.fill: parent; onClicked: root.accepted() }
