@@ -128,6 +128,8 @@ qt_add_qml_module(ambrosia-preview
         qml/VersionCoachingBanner.qml
         qml/PrintAccessoryPane.qml
         qml/InspectorImageInfoPane.qml
+        qml/FreeformExportProgressSheet.qml
+        qml/FreeformInsertProgressSheet.qml
         qml/InspectorPdfInfoPane.qml
         qml/Inspector3DFileInfoPane.qml
         qml/InspectorQuickLookInfoPane.qml
