@@ -17,14 +17,14 @@ Item {
     property int maxScale: 10000
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color stepEnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color stepDisFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color stepRule: dark ? "#5b5b5b" : "#d5d5d5"
-    readonly property color chevEnColor: dark ? "#b4b4b4" : "#6b6b6b"
-    readonly property color chevDisColor: dark ? "#8e8d8d" : "#a0a0a0"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color stepEnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color stepDisFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color stepRule: dark ? "#514f4f" : "#cbcbcb"
+    readonly property color chevEnColor: dark ? "#b5b5b5" : "#5c5c5c"
+    readonly property color chevDisColor: dark ? "#929191" : "#727272"
 
     Rectangle {
         anchors.fill: parent
