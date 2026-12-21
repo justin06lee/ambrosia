@@ -1,4 +1,4 @@
-// SyncResetConfirmSheet.qml — macOS 26 Sync Services reset confirmation sheet
+// SyncResetConfirmSheet.qml — macOS 27.3 Sync Services reset confirmation sheet
 // Nib: SyncServicesUI.framework/Airbag-win-494x198 (494x198)
 import QtQuick
 import Ambrosia 1.0
@@ -9,13 +9,35 @@ Rectangle {
     implicitHeight: 198
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property string titleText: ""
+    property string bodyText: ""
     signal cancelClicked()
     signal resetClicked()
 
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+
+    Text {
+        visible: root.titleText.length > 0
+        x: 44; y: 20; width: 428
+        wrapMode: Text.WordWrap
+        text: root.titleText
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        color: root.labelInk
+    }
+
+    Text {
+        visible: root.bodyText.length > 0
+        x: 44; y: 63; width: 428
+        wrapMode: Text.WordWrap
+        text: root.bodyText
+        font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.labelInk
+    }
 
     Rectangle {
         x: 316; y: 158; width: 82; height: 24; radius: 6
