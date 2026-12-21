@@ -6,6 +6,9 @@ import Ambrosia
 Rectangle {
     id: pane
 
+    implicitWidth: 512
+    implicitHeight: 353
+    property bool dark: Theme.dark
     property bool matchNib: false
     property string accountDescription: "<do not localize>"
     property string fullName: "<do not localize>"
@@ -16,12 +19,12 @@ Rectangle {
     property string outgoingServer: "<do not localize>"
     property string outgoingSsl: "<do not localize>"
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color valueInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color valueInk: dark ? "#fbfbfb" : "#050505"
 
-    width: 512
-    height: 353
+    width: implicitWidth
+    height: implicitHeight
     color: ground
 
     readonly property var rows: [

@@ -7,20 +7,23 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property bool filteringEnabled: false
+    property bool activeControls: false
+    property bool filteringEnabled: true
     property int actionIndex: 0   // 0 = leave in Inbox, 1 = move to Trash
 
     signal manageBlockedContacts()
     signal helpClicked()
 
-    width: 529
-    height: 411
+    implicitWidth: 529
+    implicitHeight: 411
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#ffffff" : "#000000"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
     readonly property color inkDisabled: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
 
     // Enable blocked mail filtering checkbox
     Item {
@@ -32,17 +35,19 @@ Rectangle {
         Rectangle {
             width: 16
             height: 16
-            radius: 4
+            radius: 4.5
             color: root.filteringEnabled
-                 ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                 : (root.dark ? "#403f3f" : "#ebebeb")
+                 ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#434141" : "#dbdbdb"))
+                 : (root.dark ? "#393838" : "#e6e6e6")
             Canvas {
                 visible: root.filteringEnabled
                 anchors.fill: parent
+                property color ink: root.activeControls ? "#ffffff" : (root.dark ? "#e3e2e2" : "#212121")
+                onInkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = root.dark ? "#e1e1e1" : "#1f1f1f";
+                    c.strokeStyle = ink;
                     c.lineWidth = 1.9;
                     c.lineCap = "round";
                     c.lineJoin = "round";
@@ -51,10 +56,6 @@ Rectangle {
                     c.lineTo(6.8, 11.4);
                     c.lineTo(12.2, 4.8);
                     c.stroke();
-                }
-                Connections {
-                    target: root
-                    function onDarkChanged() { parent.requestPaint(); }
                 }
             }
         }
@@ -99,8 +100,10 @@ Rectangle {
             height: 16
             radius: 8
             color: !rr.enabledRow
-                 ? (rr.chosen ? (root.dark ? "#3a3939" : "#f0f0f0") : (root.dark ? "#343232" : "#f5f5f5"))
-                 : (rr.chosen ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb"))
+                 ? (rr.chosen ? (root.dark ? "#343232" : "#ececec") : (root.dark ? "#2f2d2d" : "#f3f3f3"))
+                 : (rr.chosen
+                    ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#434141" : "#dbdbdb"))
+                    : (root.dark ? "#393838" : "#e6e6e6"))
 
             Rectangle {
                 visible: rr.chosen
@@ -110,7 +113,7 @@ Rectangle {
                 radius: 2.5
                 color: !rr.enabledRow
                      ? (root.dark ? "#737272" : "#bdbdbd")
-                     : (root.dark ? "#e5e5e5" : "#303030")
+                     : (root.activeControls ? "#ffffff" : (root.dark ? "#e3e2e2" : "#212121"))
             }
         }
 
@@ -154,7 +157,7 @@ Rectangle {
         y: 138
         width: 182.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {

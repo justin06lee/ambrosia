@@ -10,8 +10,10 @@ Rectangle {
     implicitHeight: 612
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property string messageFormat: "Rich Text"
     property string checkSpelling: "As I Type"
     property bool autoCopySelf: false
@@ -30,22 +32,22 @@ Rectangle {
 
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color subInk: Theme.dark ? "#d8d8d8" : "#2f2f2f"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color checkFill: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color radioOnFill: Theme.dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color radioOnDot: Theme.dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color phInk: Theme.dark ? "#a0a0a0" : "#767676"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color subInk: dark ? "#d8d8d8" : "#2f2f2f"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color radioOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color radioOnDot: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color phInk: dark ? "#a0a0a0" : "#767676"
 
     component MailPopup: Rectangle {
         property string label: ""
         signal clicked()
-        height: 24; radius: 6
+        height: 24; radius: 7
         color: root.ctrlFill
 
         Text {
