@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // QuickTime Player Open Image Sequence Preparing Video sheet (MGOpenImageSequenceViewController-view-390x150, 390x150).
-// Pixel-matched against macOS 26 QuickTime Player.app (MGOpenImageSequenceViewController.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuickTime Player.app (MGOpenImageSequenceViewController.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 390
     implicitHeight: 150
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string statusText: "Preparing video..."

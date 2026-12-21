@@ -1,5 +1,5 @@
 // RapportPairingCodeSheet.qml — 6-digit device authentication pairing code sheet
-// Reference: macOS 26 RapportUI_RPPairingUI_macOS_RPPairingWindowController-win-440x168 (440x172)
+// Reference: macOS 27.3 RapportUI_RPPairingUI_macOS_RPPairingWindowController-win-440x168 (440x172)
 import QtQuick
 import Ambrosia 1.0
 
@@ -11,19 +11,19 @@ Item {
     height: implicitHeight
     focus: true
 
+    property bool dark: Theme.dark
     property string promptText: "Enter the authentication code shown on the other device"
     property string code: ""
 
     signal cancelled()
     signal verified(string code)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color buttonBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color buttonText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disabledButtonBg: dark ? "#262626" : "#ececec"
-    readonly property color disabledButtonText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color buttonBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonText: dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledButtonBg: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledButtonText: dark ? "#6d6d6d" : "#c3c3c3"
     readonly property bool canVerify: code.length === 6
 
     Rectangle {
