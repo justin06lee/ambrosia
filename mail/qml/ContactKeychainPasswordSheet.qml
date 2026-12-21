@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 227
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string descriptionText: "<Panel Description>\n<Do Not Localize>"
     property string reasonText: "<Panel Reason>\n<Do Not Localize>"
     property string passwordText: ""
@@ -20,14 +21,14 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color chkOff: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOn: Theme.dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
 
     Canvas {
         x: 24; y: 16; width: 64; height: 64
@@ -102,12 +103,12 @@ Rectangle {
     }
 
     Rectangle {
-        x: 240; y: 184; width: 72; height: 24; radius: 6; color: root.ctrlFill
+        x: 240; y: 184; width: 72; height: 24; radius: 7; color: root.ctrlFill
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 324; y: 184; width: 72; height: 24; radius: 6; color: root.ctrlFill
+        x: 324; y: 184; width: 72; height: 24; radius: 7; color: root.ctrlFill
         Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked() }
     }
