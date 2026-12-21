@@ -8,6 +8,9 @@ import Mail
 Item {
     id: sheet
 
+    implicitWidth: 562
+    implicitHeight: 449
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property bool showEditors: true
@@ -22,19 +25,22 @@ Item {
 
     readonly property var modeChoices: ["Until disabled", "While scheduled"]
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color dpFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color dpRim: Theme.dark ? "#323131" : "#efefef"
-    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color checkUnchecked: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkChecked: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkTick: "#ffffff"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color dpFill: dark ? "#181818" : "#ffffff"
+    readonly property color dpRim: dark ? "#2e2c2c" : "#ebebeb"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color stepperDiv: dark ? "#514f4f" : "#cbcbcb"
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkChecked: activeControls
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkTick: activeControls
+        ? "#ffffff"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
 
     function open() {
         const now = new Date();
@@ -57,8 +63,9 @@ Item {
     z: 45
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -73,6 +80,11 @@ Item {
         signal stepDown()
         width: 17; height: 20; radius: 5.5
         color: sheet.ctrlFill
+
+        Rectangle {
+            x: 1; y: 9.5; width: parent.width - 2; height: 1
+            color: sheet.stepperDiv
+        }
 
         Canvas {
             anchors.fill: parent
@@ -112,12 +124,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -168,7 +180,7 @@ Item {
 
         Rectangle {
             id: modePop
-            x: 211; y: 20; width: 148; height: 24; radius: 6.5
+            x: 211; y: 20; width: 148; height: 24; radius: 7
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -203,7 +215,7 @@ Item {
         Canvas {
             visible: sheet.showSpinner
             x: 367; y: 24; width: 16; height: 16
-            property bool darkMode: Theme.dark
+            property bool darkMode: sheet.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
@@ -239,9 +251,9 @@ Item {
             border.width: 1
             border.color: startInput.activeFocus ? "#017aff" : sheet.dpRim
             Rectangle {
-                visible: Theme.dark && !startInput.activeFocus
+                visible: sheet.dark && !startInput.activeFocus
                 anchors.fill: parent; anchors.margins: 1; radius: 4.5
-                color: "transparent"; border.width: 2; border.color: "#181818"
+                color: "transparent"; border.width: 2; border.color: "#191919"
             }
             TextInput {
                 id: startInput
@@ -272,9 +284,9 @@ Item {
             border.width: 1
             border.color: endInput.activeFocus ? "#017aff" : sheet.dpRim
             Rectangle {
-                visible: Theme.dark && !endInput.activeFocus
+                visible: sheet.dark && !endInput.activeFocus
                 anchors.fill: parent; anchors.margins: 1; radius: 4.5
-                color: "transparent"; border.width: 2; border.color: "#181818"
+                color: "transparent"; border.width: 2; border.color: "#191919"
             }
             TextInput {
                 id: endInput

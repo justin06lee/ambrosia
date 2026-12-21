@@ -20,12 +20,12 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#343434" : "#ffffff"
-    readonly property color colTick: dark ? "#414141" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#464544" : "#d8d8d8"
+    readonly property color tableRim: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color hdrSep: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#323232" : "#e8e8e8"
+    readonly property color colTick: dark ? "#444444" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -64,7 +64,6 @@ Item {
                 color: root.hdrSep
             }
             Rectangle {
-                visible: root.dark
                 x: 1; y: 29
                 width: 304; height: 0.5
                 color: root.hdrSubSep
@@ -92,11 +91,11 @@ Item {
             }
         }
 
-        // "+" button (20, 187, 37.5x24, r=6)
+        // "+" button (20, 187, 37.5x24, r=7)
         Rectangle {
             x: 20; y: 187
             width: 37.5; height: 24
-            radius: 6
+            radius: 7
             color: addMa.pressed ? root.btnPressed : root.btnBg
 
             Rectangle {
@@ -119,11 +118,11 @@ Item {
             }
         }
 
-        // Cancel button (174, 187, 70x24, r=6)
+        // Cancel button (174, 187, 70x24, r=7)
         Rectangle {
             x: 174; y: 187
             width: 70; height: 24
-            radius: 6
+            radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
@@ -140,11 +139,11 @@ Item {
             }
         }
 
-        // OK button (256, 187, 70x24, r=6)
+        // OK button (256, 187, 70x24, r=7)
         Rectangle {
             x: 256; y: 187
             width: 70; height: 24
-            radius: 6
+            radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent

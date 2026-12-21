@@ -8,6 +8,9 @@ import Mail
 Item {
     id: sheet
 
+    implicitWidth: 418
+    implicitHeight: 165
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property bool useAppIcon: true
@@ -20,16 +23,14 @@ Item {
 
     signal added(string mailboxName)
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#0d7eff" : ctrlFill
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open() {
         const list = ["All Inboxes", "All Sent", "All Drafts", "Flagged", "Unread", "VIP", "Today", "Trash", "Archive", "Junk"];
@@ -58,8 +59,9 @@ Item {
     z: 45
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -77,12 +79,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -162,7 +164,7 @@ Item {
 
         Rectangle {
             id: mbPop
-            x: 109.5; y: 86; width: 288.5; height: 24; radius: 6.5
+            x: 109.5; y: 86; width: 288.5; height: 24; radius: 7
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -209,7 +211,7 @@ Item {
 
         // Bottom-right Cancel & OK
         Rectangle {
-            x: 254; y: 121; width: 66; height: 24; radius: 6.5
+            x: 254; y: 121; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -222,7 +224,7 @@ Item {
         }
 
         Rectangle {
-            x: 332; y: 121; width: 66; height: 24; radius: 6.5
+            x: 332; y: 121; width: 66; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
