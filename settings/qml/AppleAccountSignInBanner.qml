@@ -14,7 +14,7 @@ Rectangle {
     signal signInRequested()
 
     readonly property color primaryInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color buttonFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonFill: dark ? "#353333" : "#ebebeb"
     readonly property color buttonInk: dark ? "#e5e5e5" : "#303030"
 
     Text {
@@ -47,7 +47,7 @@ Rectangle {
         y: 43.5
         width: 65.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.buttonFill
 
         Text {

@@ -23,10 +23,10 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
     readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerInk: dark ? "#474646" : "#eaeaea"
+    readonly property color dividerInk: dark ? "#3f3d3d" : "#e5e5e5"
 
     // Header 2-line prompt
     Text {
@@ -61,7 +61,7 @@ Rectangle {
         y: 72
         width: 338.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.controlFill
 
         Text {
@@ -123,7 +123,7 @@ Rectangle {
         y: 103
         width: 340.5
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -171,7 +171,7 @@ Rectangle {
         y: 144
         width: 340.5
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -210,7 +210,7 @@ Rectangle {
         y: 184
         width: 340.5
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -249,7 +249,7 @@ Rectangle {
         y: 218
         width: 340.5
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -274,7 +274,7 @@ Rectangle {
         y: 263
         width: 84
         height: 24
-        radius: 6
+        radius: 7
         color: root.controlFill
 
         Text {
@@ -297,7 +297,7 @@ Rectangle {
         y: 263
         width: 139
         height: 24
-        radius: 6
+        radius: 7
         color: root.controlFill
 
         Text {

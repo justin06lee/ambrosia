@@ -17,9 +17,9 @@ Rectangle {
     signal forgotPasswordClicked()
 
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color accentFill: "#017aff"
+    readonly property color accentFill: dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 106; y: 17; width: 354
@@ -37,14 +37,14 @@ Rectangle {
     }
 
     Rectangle {
-        x: 106; y: 89; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 106; y: 89; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
         MouseArea { anchors.fill: parent; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
-        x: 327.5; y: 89; width: 132.5; height: 24; radius: 6; color: root.accentFill
-        Text { anchors.centerIn: parent; text: "Forgot Password?"; font.family: Theme.uiFont; font.pixelSize: 13; color: "#ffffff" }
+        x: 327.5; y: 89; width: 132.5; height: 24; radius: 7; color: root.accentFill
+        Text { anchors.centerIn: parent; text: "Forgot Password?"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
         MouseArea { anchors.fill: parent; onClicked: root.forgotPasswordClicked() }
     }
 }
