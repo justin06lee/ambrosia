@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS "hello" Screen Saver Options sheet (ConfigureSheet-view-240x158, 240x158pt).
+// macOS "hello" Screen Saver Options sheet (ConfigureSheet settled 240x166pt).
 // Measured against macOS 27.3 Hello Screen Saver ConfigureSheet in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 240
-    implicitHeight: 158
+    implicitHeight: 166
     width: implicitWidth
     height: implicitHeight
 
@@ -19,14 +19,14 @@ Item {
     signal accepted()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color primaryText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color checkText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkChecked: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#464545" : "#dfdfdf"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color primaryText: dark ? "#e3e2e2" : "#212121"
+    readonly property color checkText: dark ? "#e3e2e2" : "#212121"
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkChecked: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -159,7 +159,7 @@ Item {
 
     Rectangle {
         x: 76
-        y: 118
+        y: 122
         width: 66
         height: 24
         radius: 6
@@ -180,7 +180,7 @@ Item {
 
     Rectangle {
         x: 154
-        y: 114
+        y: 122
         width: 66
         height: 24
         radius: 6
