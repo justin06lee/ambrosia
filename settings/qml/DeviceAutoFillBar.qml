@@ -20,8 +20,8 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -109,7 +109,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Settings…"
+            text: "Settings..."
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.ctrlText

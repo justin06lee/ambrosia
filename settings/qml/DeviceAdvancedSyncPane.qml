@@ -17,10 +17,10 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color subInk: dark ? "#dad9d9" : "#515151"
-    readonly property color ctrlInk: dark ? "#e3e3e3" : "#343434"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
 
     component SyncCheckbox: Item {
         id: syncCb
