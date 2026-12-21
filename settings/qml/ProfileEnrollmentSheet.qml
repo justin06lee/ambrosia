@@ -17,8 +17,8 @@ Rectangle {
 
     readonly property color topFill: root.dark ? "#1e1e1e" : "#ffffff"
     readonly property color divColor: root.dark ? "#1a1a1a" : "#e6e6e6"
-    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
 
     // Upper enrollment content well
     Rectangle {

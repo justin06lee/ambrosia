@@ -17,13 +17,13 @@ Rectangle {
     signal cancelled()
     signal submitReport(string email, string comments)
 
-    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
-    readonly property color fieldFill: root.dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: root.dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#383636" : "#d9d9d9"
     readonly property color textAreaFill: root.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color textAreaBorder: root.dark ? "#414040" : "#eaeaea"
-    readonly property color buttonFill: root.dark ? "#3b3a3a" : "#efefef"
-    readonly property color buttonInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color textAreaBorder: root.dark ? "#3a3939" : "#e5e5e5"
+    readonly property color buttonFill: root.dark ? "#353333" : "#ebebeb"
+    readonly property color buttonInk: root.dark ? "#e0e0e0" : "#242424"
     readonly property int remainingChars: Math.max(0, 20 - root.comments.length)
 
     Text {
