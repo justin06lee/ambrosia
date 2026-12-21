@@ -14,8 +14,8 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color labelColor: dark ? "#868585" : "#919191"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color labelColor: dark ? "#868585" : "#878787"
 
     Rectangle {
         anchors.fill: parent

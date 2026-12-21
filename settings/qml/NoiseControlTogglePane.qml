@@ -15,11 +15,11 @@ Rectangle {
     property bool transparency: false
     property bool offMode: true
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color checkLabelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color boxUnchecked: dark ? "#403f3f" : "#ebebeb"
-    readonly property color boxChecked: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkLabelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color boxUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color boxChecked: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
 
     Text {
         x: 0.5
