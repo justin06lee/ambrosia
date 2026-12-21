@@ -17,8 +17,8 @@ Rectangle {
     signal privacyClicked()
     signal helpClicked()
 
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Item {
         id: host

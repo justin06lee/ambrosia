@@ -18,12 +18,12 @@ Rectangle {
     signal addClicked()
     signal removeClicked(int index)
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color segFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color segDivider: dark ? "#757474" : "#c1c1c1"
-    readonly property color segGlyph: dark ? "#e5e5e5" : "#262626"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color segFill: dark ? "#353333" : "#ebebeb"
+    readonly property color segDivider: dark ? "#646363" : "#b4b4b4"
+    readonly property color segGlyph: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 8

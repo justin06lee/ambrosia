@@ -18,12 +18,12 @@ Rectangle {
     signal cancelled()
     signal sendRequested(string recipients, string body)
 
-    readonly property color titleText: dark ? "#e5e5e5" : "#262626"
-    readonly property color secondaryText: dark ? "#b4b4b4" : "#5c5c5c"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color boxBorder: dark ? "#403f3f" : "#ebebeb"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color titleText: dark ? "#fbfbfb" : "#050505"
+    readonly property color secondaryText: dark ? "#adadad" : "#5c5c5c"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color boxBorder: dark ? "#393838" : "#e6e6e6"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 173.5

@@ -17,9 +17,9 @@ Rectangle {
 
     signal contactPicked(string contact)
 
-    readonly property color titleText: dark ? "#e5e5e5" : "#262626"
-    readonly property color secondaryText: dark ? "#b4b4b4" : "#5c5c5c"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color titleText: dark ? "#fbfbfb" : "#050505"
+    readonly property color secondaryText: dark ? "#adadad" : "#5c5c5c"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     Text {
         x: 143.5
