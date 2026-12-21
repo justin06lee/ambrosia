@@ -24,7 +24,7 @@ Rectangle {
         x: 20
         y: 20.5
         text: qsTr("Choose a Script to Attach:")
-        color: root.dark ? "#e5e5e5" : "#222222"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -39,7 +39,7 @@ Rectangle {
         height: 272
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         ListView {
             anchors.fill: parent
@@ -51,16 +51,14 @@ Rectangle {
                 required property var modelData
                 width: ListView.view.width
                 height: 22
-                color: index === root.selectedIndex
-                    ? (root.dk ? "#0a58ca" : "#0064e1")
-                    : "transparent"
+                color: index === root.selectedIndex ? Theme.accent : "transparent"
 
                 Text {
                     anchors.left: parent.left
                     anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     text: typeof modelData === "string" ? modelData : (modelData.name || "")
-                    color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#dfdfdf" : "#262626")
+                    color: index === root.selectedIndex ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     renderType: Text.QtRendering
@@ -84,12 +82,12 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Cancel")
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -108,12 +106,12 @@ Rectangle {
         width: 63.5
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Attach")
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering

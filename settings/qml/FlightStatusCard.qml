@@ -31,9 +31,9 @@ Item {
     property string baggageClaim: "–"
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color primaryColor: dark ? "#e5e5e5" : "#222222"
+    readonly property color primaryColor: dark ? "#fbfbfb" : "#050505"
     readonly property color secondaryColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color delayedColor: "#f1961d"
 
     Rectangle {
