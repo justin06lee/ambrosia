@@ -6,20 +6,22 @@ import Ambrosia
 Item {
     id: root
 
-    property bool dark: false
-    property bool printHeaderFooter: false
-    property bool showRewrap: false
-    property bool rewrapToFit: false
+    property bool dark: Theme.dark
+    property bool printHeaderFooter: true
+    property bool showRewrap: true
+    property bool rewrapToFit: true
     property bool activeControls: true
 
     implicitWidth: 406
     implicitHeight: 49
+    width: implicitWidth
+    height: implicitHeight
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     component CheckRow: Item {
         id: cr

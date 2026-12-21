@@ -2,15 +2,17 @@ import QtQuick
 import Ambrosia
 
 // Notes Settings General pane, pixel-matched to macOS 27.3 Notes'
-// Settings.storyboardc SettingsGeneral (548×745 pt).
+// Settings.storyboardc SettingsGeneral (548×751 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
+    property bool activeControls: true
     implicitWidth: 548
-    implicitHeight: 745
+    implicitHeight: 751
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string sortBy: "Date Edited"
     property string newNotesStartWith: "Title"
@@ -32,14 +34,17 @@ Rectangle {
     signal enterPasswordClicked()
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color checkInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color helperInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color sepColor: Theme.dark ? "#474646" : "#eaeaea"
-    readonly property color accentBlue: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color trackGray: Theme.dark ? "#403f3f" : "#e8e8e8"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color helperInk: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color checkOnFill: activeControls ? accentBlue : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color sliderFill: activeControls ? "#0d7eff" : (dark ? "#565454" : "#c5c5c5")
+    readonly property color trackGray: dark ? "#393838" : "#e6e6e6"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     component SettingPopup: Rectangle {
         property string label: ""
@@ -48,7 +53,7 @@ Rectangle {
         color: root.btnFill
 
         Text {
-            x: 10; width: parent.width - 30; height: parent.height
+            x: 12; width: parent.width - 30; height: parent.height
             text: parent.label
             visible: parent.label.length > 0
             color: root.btnInk
@@ -58,10 +63,12 @@ Rectangle {
 
         Canvas {
             x: parent.width - 20; y: 4; width: 14; height: 16
+            property color ink: root.btnInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.reset();
-                ctx.strokeStyle = root.btnInk;
+                ctx.strokeStyle = ink;
                 ctx.lineWidth = 1.4;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
@@ -83,16 +90,18 @@ Rectangle {
 
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 5
-            color: parent.checked ? root.accentBlue : root.trackGray
+            color: parent.checked ? root.checkOnFill : root.trackGray
 
             Canvas {
                 anchors.fill: parent
                 visible: parent.parent.checked
+                property color ink: root.checkOnTick
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
                     ctx.reset();
-                    ctx.strokeStyle = "#ffffff";
-                    ctx.lineWidth = 2.0;
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.8;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -112,6 +121,9 @@ Rectangle {
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
     }
+
+    Item {
+        x: 0; y: 6; width: root.width; height: 745
 
     // Section 1: Sort / Start With / Default Account
     Text { x: 18; y: 13; width: 131; height: 16; text: "Sort notes by:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
@@ -160,7 +172,7 @@ Rectangle {
                 x: 0; y: 0
                 width: Math.max(6, Math.round((root.textSizeStep / 6.0) * (parent.width - 20)) + 10)
                 height: 6; radius: 3
-                color: "#0d7eff"
+                color: root.sliderFill
             }
         }
 
@@ -171,7 +183,7 @@ Rectangle {
                 required property int index
                 x: Math.round(10 + (index / 6.0) * 351) - 1
                 y: 14; width: 2; height: 2; radius: 1
-                color: Theme.dark ? "#605f5f" : "#bcbcbc"
+                color: root.dark ? "#585656" : "#b8b8b8"
             }
         }
 
@@ -180,7 +192,7 @@ Rectangle {
             x: Math.round((root.textSizeStep / 6.0) * (parent.width - 20))
             y: 0; width: 20; height: 16; radius: 8
             color: "#ffffff"
-            border.width: Theme.dark ? 0 : 0.5
+            border.width: root.dark ? 0 : 0.5
             border.color: "#d4d4d4"
         }
 
@@ -232,5 +244,6 @@ Rectangle {
         color: root.btnFill
         Text { anchors.centerIn: parent; text: "?"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
+    }
     }
 }

@@ -2,32 +2,35 @@ import QtQuick
 import Ambrosia
 
 // Import Notes file-dialog accessory, pixel-matched to macOS 27.3 Notes'
-// ICMImportNotesAccessoryView.nib (730×38 pt).
+// ICMImportNotesAccessoryView.nib (730×40 pt).
 Rectangle {
     id: accessory
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property bool preserveFolders: true
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color accentBlue: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
     readonly property color checkOnFill: activeControls
         ? accentBlue
-        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#dfdfdf" : "#212121")
-    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
-    width: 730
-    height: 38
+    implicitWidth: 730
+    implicitHeight: 40
+    width: implicitWidth
+    height: implicitHeight
     color: ground
 
     Item {
         x: 12
-        y: 11
+        y: 12
         width: 240
         height: 16
 
@@ -40,9 +43,9 @@ Rectangle {
             Canvas {
                 anchors.fill: parent
                 visible: accessory.preserveFolders
-                property bool dark: Theme.dark
+                property bool isDark: accessory.dark
                 property bool act: accessory.activeControls
-                onDarkChanged: requestPaint()
+                onIsDarkChanged: requestPaint()
                 onActChanged: requestPaint()
                 onVisibleChanged: requestPaint()
                 onPaint: {
