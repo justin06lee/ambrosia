@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
 
     property string endpointUrl: ""
     property string soapAction: ""
@@ -17,9 +18,9 @@ Item {
     property string parameters: ""
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
-    readonly property color fieldFill: dk ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dk ? "#fafafa" : "#060606"
+    readonly property color fieldFill: dk ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
 
     Rectangle {
         anchors.fill: parent

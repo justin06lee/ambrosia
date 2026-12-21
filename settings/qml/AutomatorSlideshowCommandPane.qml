@@ -8,15 +8,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property var commands: ["Start slideshow", "Stop slideshow", "Next slide", "Previous slide", "Pause slideshow", "Resume slideshow"]
     property int commandIndex: 0
     signal commandSelected(int index)
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color ink: dk ? "#e5e5e5" : "#262626"
-    readonly property color btnBg: dk ? "#3b3a3a" : "#efefef"
-    readonly property color chevCol: dk ? "#d8d8d8" : "#303030"
+    readonly property color ink: dk ? "#fafafa" : "#060606"
+    readonly property color btnInk: dk ? "#e0e0e0" : "#242424"
+    readonly property color btnBg: dk ? "#353333" : "#ebebeb"
+    readonly property color chevCol: dk ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -33,7 +35,7 @@ Item {
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.commands[root.commandIndex]
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11
             renderType: Text.QtRendering
         }
         Canvas {
