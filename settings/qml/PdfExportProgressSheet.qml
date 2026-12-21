@@ -16,11 +16,11 @@ Rectangle {
     property real progress: 0.0
     signal cancelClicked()
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
-    readonly property color trackFill: root.dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: root.dark ? "#454444" : "#e5e5e5"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
+    readonly property color trackFill: root.dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: root.dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color barFill: "#aaaaaa"
 
     Text {

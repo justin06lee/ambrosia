@@ -30,7 +30,7 @@ Item {
         width: 90
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: root.captureMode * 30
@@ -38,7 +38,7 @@ Item {
             width: 30
             height: 24
             radius: 6
-            color: root.dark ? "#5a5959" : "#d6d6d6"
+            color: root.dark ? "#4f4d4d" : "#cdcdcd"
         }
 
         Repeater {
@@ -64,7 +64,7 @@ Item {
         width: 39
         height: 24
         radius: 6
-        color: shareMa.pressed ? (root.dark ? "#4b4a4a" : "#e0e0e0") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: shareMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
 
         Canvas {
             id: shareIcon
@@ -74,7 +74,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e4e4e4" : "#303030"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
