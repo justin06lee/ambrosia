@@ -1,5 +1,5 @@
-// macOS 26 Quick Look Simulator split workspace pane — pixel-matched to
-// Quick Look Simulator_Main_simulatorMainWindow-win-713x437 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Quick Look Simulator split workspace pane — pixel-matched to
+// Quick Look Simulator Main.storyboard (simulatorMainWindow, 713x437) in Dark & Light via pixeq.
 import QtQuick
 import Ambrosia
 
@@ -16,14 +16,14 @@ Item {
     property var items: []
     property int selectedIndex: -1
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color previewWell: dark ? "#282828" : "#f0f0f0"
+    readonly property color listBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color previewWell: dark ? "#282828" : "#f1f1f1"
 
     Rectangle {
         anchors.fill: parent
