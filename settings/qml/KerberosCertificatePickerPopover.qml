@@ -20,16 +20,16 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
-    readonly property color hdrRule: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color hdrSubRule: dark ? "#323232" : "#ffffff"
-    readonly property color hdrDiv: dark ? "#454545" : "#e5e5e5"
-    readonly property color hdrText: dark ? "#e5e5e5" : "#272727"
-    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disBtnText: dark ? "#6d6d6d" : "#c3c3c3"
-    readonly property color enBtnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color enBtnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color primaryText: dark ? "#e5e5e5" : "#242424"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSubRule: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color hdrDiv: dark ? "#424242" : "#e5e5e5"
+    readonly property color hdrText: dark ? "#ffffff" : "#2c2c2c"
+    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disBtnText: dark ? "#616060" : "#b8b8b8"
+    readonly property color enBtnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color enBtnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
         anchors.fill: parent
@@ -95,7 +95,6 @@ Item {
             width: 410
             height: 0.5
             color: root.hdrSubRule
-            visible: root.dark
         }
     }
 
