@@ -10,19 +10,20 @@ Rectangle {
     implicitHeight: 408
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property var languages: []
 
     signal cancelClicked()
     signal doneClicked()
 
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color listBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
 
     Text {
         x: 20; y: 20; width: 314; height: 48

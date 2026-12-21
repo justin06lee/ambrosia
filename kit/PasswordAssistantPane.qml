@@ -10,34 +10,36 @@ Rectangle {
     implicitHeight: 227
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property string passwordType: "Manual"
     property string suggestion: ""
     property int passwordLength: 12
     property int minLength: 8
     property int maxLength: 31
+    property real quality: 1.0
     property var tips: [
         "Small System Font Text",
         "Small System Font Text",
         "Small System Font Text"
     ]
 
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color comboBtnFill: Theme.dark ? "#343434" : "#ededed"
-    readonly property color trackFill: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
     readonly property color trackActive: activeControls
         ? "#007aff"
-        : (Theme.dark ? "#616060" : "#d0d0d0")
-    readonly property color tickColor: Theme.dark ? "#626161" : "#c8c8c8"
-    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
-    readonly property color tipsBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color tipsFill: Theme.dark ? "#636363" : "#ffffff"
+        : (dark ? "#565454" : "#c5c5c5")
+    readonly property color tickColor: dark ? "#626161" : "#c8c8c8"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color tipsBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color tipsFill: dark ? "#5f5f5f" : "#ffffff"
 
     Text { x: 10; y: 15; width: 64.5; height: 14; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
@@ -141,7 +143,7 @@ Rectangle {
             x: slider.frac * (slider.width - 10)
             y: 0; width: 10; height: 18; radius: 5
             color: "#ffffff"
-            border.width: Theme.dark ? 0 : 0.5
+            border.width: root.dark ? 0 : 0.5
             border.color: "#cccccc"
         }
 
@@ -167,6 +169,51 @@ Rectangle {
     }
 
     Text { x: 10; y: 102; width: 64.5; height: 14; text: "Quality:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+
+    // macOS 27.3 glossy red->orange->yellow->green password strength meter
+    Rectangle {
+        x: 81; y: 98.5; width: 254; height: 21; radius: 5
+        color: root.dark ? "#1e1e1e" : "#eeeeee"
+        border.width: 1
+        border.color: "#1a1919"
+        clip: true
+
+        Canvas {
+            anchors.fill: parent
+            anchors.margins: 1
+            property real q: Math.max(0, Math.min(1, root.quality))
+            onQChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                var fw = width * q
+                if (fw <= 0) return
+                // Full-height base red->orange->yellow->green spectrum
+                var bot = ctx.createLinearGradient(0, 0, width, 0)
+                bot.addColorStop(0.0, "#e52f13")
+                bot.addColorStop(0.25, "#ff6c41")
+                bot.addColorStop(0.50, "#ffc94e")
+                bot.addColorStop(0.72, "#dafc49")
+                bot.addColorStop(0.86, "#13fa38")
+                bot.addColorStop(1.0, "#02f732")
+                ctx.fillStyle = bot
+                ctx.fillRect(0, 0, fw, height)
+                // Glossy top-half highlight band
+                var top = ctx.createLinearGradient(0, 0, width, 0)
+                top.addColorStop(0.0, "#ec887f")
+                top.addColorStop(0.25, "#fea08e")
+                top.addColorStop(0.50, "#ffce9a")
+                top.addColorStop(0.72, "#fffba2")
+                top.addColorStop(0.86, "#c3fd99")
+                top.addColorStop(1.0, "#89fc95")
+                ctx.fillStyle = top
+                ctx.fillRect(0, 0, fw, height * 0.5)
+                // Top inner specular rim
+                ctx.fillStyle = "rgba(85, 85, 85, 0.55)"
+                ctx.fillRect(0, 0, width, 1)
+            }
+        }
+    }
 
     Rectangle { x: 0; y: 127.5; width: 348; height: 1; color: root.dividerColor }
 

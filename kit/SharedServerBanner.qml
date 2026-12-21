@@ -10,21 +10,22 @@ Rectangle {
     implicitHeight: 26
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string statusText: ""
     property bool actionsEnabled: false
 
     signal shareScreenClicked()
     signal connectAsClicked()
 
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color btnFill: actionsEnabled
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
+        ? (dark ? "#353333" : "#ebebeb")
+        : (dark ? "#2d2b2b" : "#f5f5f5")
     readonly property color btnInk: actionsEnabled
-        ? (Theme.dark ? "#e6e6e5" : "#262626")
-        : (Theme.dark ? "#7a7979" : "#b4b4b4")
+        ? (dark ? "#e0e0e0" : "#242424")
+        : (dark ? "#6d6d6d" : "#c3c3c3")
 
     Text {
         x: 10; y: 5.5; width: 226; height: 15
