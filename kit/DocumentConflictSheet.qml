@@ -10,19 +10,20 @@ Rectangle {
     implicitHeight: 303
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string promptText: "Modifications aren’t in sync. Choose which versions to keep."
     property var versions: []
 
     signal cancelClicked()
     signal keepSelectedClicked()
 
-    readonly property color titleInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color boxBorder: Theme.dark ? "#757575" : "#b8b8b8"
-    readonly property color boxFill: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color titleInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color boxBorder: dark ? "#707070" : "#b3b3b3"
+    readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
 
     Text {
         x: 18; y: 20; width: 404; height: 16
@@ -50,7 +51,7 @@ Rectangle {
             delegate: Rectangle {
                 width: ListView.view.width
                 height: 36
-                color: index % 2 === 0 ? root.boxFill : (Theme.dark ? "#262626" : "#eeeeee")
+                color: index % 2 === 0 ? root.boxFill : (root.dark ? "#262626" : "#eeeeee")
                 Text {
                     x: 10; anchors.verticalCenter: parent.verticalCenter
                     text: typeof modelData === "string" ? modelData : (modelData.label || "")
