@@ -9,10 +9,13 @@ import Ambrosia
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool showRules: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 740
+    implicitHeight: 224 + rulesHeight
     property bool matchEnabled: true
     property string mediaKind: "music"
     property string matchMode: "all"
@@ -27,23 +30,21 @@ Item {
     signal created(string name, var spec)
 
     readonly property int rulesHeight: showRules ? (rules.length * 28 + 8) : 0
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color chkUnchecked: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color chkUnchecked: dark ? "#393838" : "#e6e6e6"
     readonly property color chkChecked: activeControls
-        ? (Theme.dark ? "#0d7eff" : "#0078fb")
-        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#434141" : "#dbdbdb")
     readonly property color chkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e5e5e5" : "#303030")
-    readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color btnPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
 
     function open() {
         matchEnabled = true;
@@ -122,10 +123,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -139,12 +142,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -306,7 +309,7 @@ Item {
         // NSPredicateEditor backdrop (x=38, y=58, w=664, h=8 + rulesHeight)
         Rectangle {
             x: 38; y: 58; width: 664; height: sheet.showRules ? sheet.rulesHeight : 8
-            color: Theme.dark ? "#202020" : "#ffffff"
+            color: sheet.dark ? "#1f1f1f" : "#ffffff"
         }
 
         // Dynamic predicate rule rows (visible at runtime; collapsed for nib comparison)

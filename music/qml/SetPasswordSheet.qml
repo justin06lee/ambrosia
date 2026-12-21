@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string heading: ""
     property string detail: ""
     property string password: ""
@@ -22,12 +23,15 @@ Rectangle {
     height: 219
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color inkPrimary: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color accentBlue: "#017aff"
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Canvas {
         x: 17
@@ -126,16 +130,16 @@ Rectangle {
         width: 16
         height: 16
         radius: 4.5
-        color: root.rememberChecked
-             ? (root.dark ? "#0d7eff" : "#0078fb")
-             : (root.dark ? "#403f3f" : "#ebebeb")
+        color: root.rememberChecked ? root.chkOn : root.chkOff
         Canvas {
             visible: root.rememberChecked
             anchors.fill: parent
+            property color g: root.chkGlyph
+            onGChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
                 c.clearRect(0, 0, width, height);
-                c.strokeStyle = "#ffffff";
+                c.strokeStyle = g;
                 c.lineWidth = 1.9;
                 c.lineCap = "round";
                 c.lineJoin = "round";
@@ -144,10 +148,6 @@ Rectangle {
                 c.lineTo(6.8, 11.4);
                 c.lineTo(12.2, 4.8);
                 c.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
             }
         }
         MouseArea { anchors.fill: parent; onClicked: root.rememberChecked = !root.rememberChecked }
@@ -190,7 +190,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 229.5
+        x: 242.5
         y: 175
         width: 66
         height: 24
@@ -213,11 +213,11 @@ Rectangle {
         width: 132.5
         height: 24
         radius: 6
-        color: root.accentBlue
+        color: root.activeControls ? root.accentBlue : root.ctrlFill
         Text {
             anchors.centerIn: parent
             text: "Change Password"
-            color: "#ffffff"
+            color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering

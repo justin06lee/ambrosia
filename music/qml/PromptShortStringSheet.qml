@@ -3,30 +3,31 @@ import QtQuick.Effects
 import Ambrosia
 
 // Short string prompt sheet (e.g. Open Stream URL / Rename), pixel-matched to
-// macOS 27.3 Music's PromptForShortString.nib (360×103 pt).
+// macOS 27.3 Music's PromptForShortString.nib (360×105 pt).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 360
+    implicitHeight: 105
 
     property string promptLabel: "Prompt:"
     property string valueText: ""
     property var onAccept: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(label, initial, cb) {
         promptLabel = label || "Prompt:";
@@ -55,7 +56,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -66,7 +68,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -76,19 +78,19 @@ Item {
     Rectangle {
         id: card
         width: 360
-        height: 103
+        height: 105
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // Prompt label (20, 10, 320×16)
+        // Prompt label (20, 12, 320×16)
         Text {
             x: 20
-            y: 10
+            y: 12
             width: 320
             height: 16
             text: sheet.promptLabel
@@ -99,10 +101,10 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Outer-rim text field (19, 28, 322×24, r=6)
+        // Outer-rim text field (19, 30, 322×24, r=6)
         Rectangle {
             x: 19
-            y: 28
+            y: 30
             width: 322
             height: 24
             radius: 6
@@ -129,10 +131,10 @@ Item {
             }
         }
 
-        // Cancel button (182, 59, 66×24, r=6)
+        // Cancel button (182, 61, 66×24, r=6)
         Rectangle {
             x: 182
-            y: 59
+            y: 61
             width: 66
             height: 24
             radius: 6
@@ -153,14 +155,16 @@ Item {
             }
         }
 
-        // OK button (256, 59, 84×24, r=6)
+        // OK button (256, 61, 84×24, r=6)
         Rectangle {
             x: 256
-            y: 59
+            y: 61
             width: 84
             height: 24
             radius: 6
-            color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
+            color: !sheet.activeControls
+                ? (okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)
+                : (okArea.pressed ? sheet.accentPressed : sheet.accentBlue)
 
             Text {
                 anchors.centerIn: parent
