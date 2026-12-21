@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// Certificate Assistant Choose Issuer pane (ChooseIssuer, 620x325).
+// Certificate Assistant Choose Issuer pane (ChooseIssuer, 418x326).
 // Pixel-matched against macOS 27.3 Certificate Assistant.app (ChooseIssuer.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
-    implicitWidth: 620
-    implicitHeight: 325
+    implicitWidth: 418
+    implicitHeight: 326
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -18,30 +18,33 @@ Rectangle {
 
     signal learnMoreClicked()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color hdrText: dark ? "#ffffff" : "#272727"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerDivider: dark ? "#414141" : "#e5e5e5"
-    readonly property color headerBottom: dark ? "#393939" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerDivider: dark ? "#424242" : "#e5e5e5"
+    readonly property color headerBottom: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSub: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Text {
-        x: 14
+        x: 16
         y: 11
-        width: 592
+        width: 386
+        wrapMode: Text.WordWrap
         text: "Please choose an issuer for the certificate. An issuer signs the certificate you are going to create."
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
     }
 
-    // Upper issuer table (16, 45, 588x99)
+    // Upper issuer table (16, 61, 386x84)
     Rectangle {
         x: 16
-        y: 45
-        width: 588
-        height: 99
+        y: 61
+        width: 386
+        height: 84
         color: root.tableFill
         border.width: 1
         border.color: root.tableBorder
@@ -50,7 +53,7 @@ Rectangle {
         Item {
             x: 1
             y: 1
-            width: 586
+            width: 384
             height: 27
 
             Text {
@@ -64,11 +67,11 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.labelText
+                color: root.hdrText
             }
             Rectangle {
                 x: 227
-                y: 6
+                y: 6.5
                 width: 1
                 height: 16
                 color: root.headerDivider
@@ -76,7 +79,7 @@ Rectangle {
             Text {
                 x: 228
                 y: 0
-                width: 358
+                width: 156
                 height: 27
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -84,30 +87,29 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.labelText
+                color: root.hdrText
             }
         }
         Rectangle {
             x: 1
             y: 28
-            width: 586
+            width: 384
             height: 1
             color: root.headerBottom
         }
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
-            width: 586
+            width: 384
             height: 0.5
-            color: "#343434"
+            color: root.headerSub
         }
 
         ListView {
             x: 1
-            y: 29
-            width: 586
-            height: 69
+            y: 29.5
+            width: 384
+            height: 53.5
             clip: true
             model: root.issuers
             delegate: Rectangle {
@@ -141,11 +143,11 @@ Rectangle {
         }
     }
 
-    // Lower borderless certificate detail view (16, 151, 588x115)
+    // Lower borderless certificate detail view (16, 152, 386x115)
     Rectangle {
         x: 16
-        y: 151
-        width: 588
+        y: 152
+        width: 386
         height: 115
         color: root.tableFill
 
@@ -168,7 +170,7 @@ Rectangle {
 
     Rectangle {
         x: 16
-        y: 281
+        y: 282
         width: 103
         height: 24
         radius: 6
@@ -176,7 +178,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            text: "Learn More…"
+            text: "Learn More..."
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
