@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Setup Assistant Preferred Languages pane (MultilingualLanguageController-view-450x271, 450x271pt).
-// Measured against macOS 26 Setup Assistant MultilingualLanguageController in Dark and Light modes.
+// Setup Assistant Preferred Languages pane (Setup Assistant.app/MultilingualLanguageController, 450x271pt).
+// Pixel-matched against macOS 27.3 MultilingualLanguageController.nib in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 450
@@ -17,13 +17,13 @@ Item {
     signal addRequested()
     signal removeRequested(int index)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
-    readonly property color segDivider: dark ? "#5c5c5c" : "#b8b8b8"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color segDivider: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
         anchors.fill: parent
@@ -86,16 +86,16 @@ Item {
                 ctx.clearRect(0, 0, width, height);
                 // Vertical divider
                 ctx.fillStyle = div;
-                ctx.fillRect(24.0, 5, 1, 14);
+                ctx.fillRect(25.0, 5, 1, 14);
                 // Plus (+) on left
                 ctx.strokeStyle = fg;
                 ctx.lineWidth = 1.4;
                 ctx.lineCap = "round";
                 ctx.beginPath();
-                ctx.moveTo(12.2, 7.2); ctx.lineTo(12.2, 16.8);
-                ctx.moveTo(7.4, 12.0); ctx.lineTo(17.0, 12.0);
+                ctx.moveTo(12.5, 7.2); ctx.lineTo(12.5, 16.8);
+                ctx.moveTo(7.7, 12.0); ctx.lineTo(17.3, 12.0);
                 // Minus (-) on right
-                ctx.moveTo(32.0, 12.0); ctx.lineTo(41.6, 12.0);
+                ctx.moveTo(32.5, 12.0); ctx.lineTo(42.1, 12.0);
                 ctx.stroke();
             }
         }
@@ -119,5 +119,6 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.primaryText
+        renderType: Text.QtRendering
     }
 }

@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Service Run-State Admin Credentials form (ChangeRunState-view-394x68, 394x68pt).
-// Measured against macOS 26 CoreServices ChangeRunState in Dark and Light modes.
+// Service Run-State Admin Credentials form (RestartAuthorization.bundle/ChangeRunState, 394x68pt).
+// Pixel-matched against macOS 27.3 ChangeRunState.nib in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 394
@@ -14,10 +14,10 @@ Item {
     property string userName: ""
     property string password: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Rectangle {
         anchors.fill: parent
@@ -33,6 +33,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.primaryText
+        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -55,6 +56,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.primaryText
+            renderType: Text.QtRendering
             clip: true
         }
     }
@@ -68,6 +70,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.primaryText
+        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -91,6 +94,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.primaryText
+            renderType: Text.QtRendering
             clip: true
         }
     }
