@@ -17,14 +17,14 @@ Rectangle {
 
     signal selectSourcesClicked()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color popFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color popText: dark ? "#e5e5e5" : "#262626"
-    readonly property color chkOffFill: dark ? "#484747" : "#e5e5e5"
-    readonly property color chkOnFill: dark ? "#525151" : "#dddddd"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#fbfbfb" : "#050505"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color popFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkOffFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color chkOnFill: dark ? "#4a4848" : "#d3d3d3"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Text { x: 26; y: 6; text: "Midi Sources"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
     Rectangle { x: 17; y: 18; width: 266; height: 62; radius: 10; color: root.cardFill }
