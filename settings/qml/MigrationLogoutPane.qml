@@ -16,8 +16,8 @@ Rectangle {
     property string statusText: "Waiting for users to log out..."
 
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e9e9e9"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     // Active users list box (0,5 242×135)
     Rectangle {
@@ -32,8 +32,8 @@ Rectangle {
         Connections { target: root; function onDarkChanged() { fusSpinner.requestPaint() } }
         onPaint: {
             var ctx = getContext("2d"); ctx.reset()
-            var darkPalette = ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
-            var lightPalette = ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+            var darkPalette = ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+            var lightPalette = ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             var pal = root.dark ? darkPalette : lightPalette
             ctx.lineWidth = 1.8; ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {

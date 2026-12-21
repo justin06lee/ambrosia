@@ -33,7 +33,7 @@ Rectangle {
         x: 0.5
         y: 21
         text: "Make sure your other Mac is connected to this Mac or on the same network."
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -44,7 +44,7 @@ Rectangle {
         y: 53
         width: 644
         text: "Open the Applications folder, then the Utilities folder, open the Migration Assistant app and select \"From a\nMac\" to transfer information."
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -57,7 +57,7 @@ Rectangle {
         x: 0.5
         y: 104
         text: "Current Wireless Network:"
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -68,7 +68,7 @@ Rectangle {
         x: 165.5
         y: 104
         text: root.wirelessNetwork
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -84,8 +84,8 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.reset()
             var cols = root.dark
-                ? ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
-                : ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+                ? ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+                : ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             var cx = 8.0
             var cy = 8.0
             ctx.lineWidth = 1.8
@@ -106,7 +106,7 @@ Rectangle {
         x: 24
         y: 338
         text: root.statusText
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium

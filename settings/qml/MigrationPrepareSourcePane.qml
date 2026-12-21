@@ -30,7 +30,7 @@ Rectangle {
         height: 120
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         ListView {
             anchors.fill: parent
@@ -43,7 +43,7 @@ Rectangle {
                 width: ListView.view.width
                 height: 22
                 color: index === root.selectedIndex
-                    ? (root.dk ? "#0a58ca" : "#0064e1")
+                    ? Theme.accent
                     : "transparent"
 
                 Text {
@@ -81,8 +81,8 @@ Rectangle {
             ctx.clearRect(0, 0, width, height)
             var cx = 8
             var cy = 8
-            var darkPalette = ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
-            var lightPalette = ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+            var darkPalette = ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+            var lightPalette = ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             var pal = root.dark ? darkPalette : lightPalette
             ctx.lineCap = "round"
             ctx.lineWidth = 1.8
@@ -102,7 +102,7 @@ Rectangle {
         y: 153
         visible: root.preparing
         text: root.statusText
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Normal
