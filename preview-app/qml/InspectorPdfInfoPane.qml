@@ -25,9 +25,9 @@ Item {
     implicitHeight: 298
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
     readonly property color valInk: dark ? "#a8a8a8" : "#6b6b6b"
-    readonly property color divider: dark ? "#474646" : "#eaeaea"
+    readonly property color divider: dark ? "#3f3d3d" : "#e5e5e5"
 
     component InfoRow: Item {
         property string keyText: ""

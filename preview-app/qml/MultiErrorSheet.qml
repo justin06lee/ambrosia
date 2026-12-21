@@ -12,6 +12,8 @@ Item {
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 480
+    implicitHeight: 324
 
     property var errors: []
     property string otherLabel: "Other"
@@ -20,12 +22,12 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color mutedInk: dark ? "#a0a0a0" : "#666666"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(list, otherText, cbOther, cbOk) {
         errors = list || [];
@@ -67,11 +69,11 @@ Item {
         width: 480
         height: 324
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // Scrollable error table well (x=20, y=20, w=440, h=243)
