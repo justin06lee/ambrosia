@@ -14,12 +14,12 @@ Rectangle {
     property bool dark: Theme.dark
     property bool antialiasedEdges: false
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Item {
         x: 17; y: 20; width: 145; height: 14

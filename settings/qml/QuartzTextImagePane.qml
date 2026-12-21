@@ -21,16 +21,16 @@ Item {
     readonly property var vAlignItems: ["Justified", "Top", "Center", "Bottom"]
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color cardSep: dark ? "#4e4d4d" : "#e4e4e4"
-    readonly property color cardPopupBg: dark ? "#424141" : "#e9e9e9"
-    readonly property color radioOffBg: dark ? "#484747" : "#e5e5e5"
-    readonly property color radioOnBg: dark ? "#525151" : "#dddddd"
-    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cardSep: dark ? "#454343" : "#dedede"
+    readonly property color cardPopupBg: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color radioOffBg: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color radioOnBg: dark ? "#484646" : "#d5d5d5"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelText: dark ? "#e0e0e0" : "#242424"
     readonly property color dimNoteText: "#505050"
-    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#e0e0e0" : "#242424"
 
     component CardPopup: Item {
         id: pop

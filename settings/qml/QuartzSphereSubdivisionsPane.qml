@@ -15,10 +15,10 @@ Rectangle {
     property string slices: ""
     property string stacks: ""
 
-    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
-    readonly property color boxFill: root.dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color fieldFill: root.dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color boxFill: root.dark ? "#2b2929" : "#f7f7f7"
+    readonly property color fieldFill: root.dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#383636" : "#d9d9d9"
 
     Text {
         x: 17; y: 23; width: 104; height: 14
