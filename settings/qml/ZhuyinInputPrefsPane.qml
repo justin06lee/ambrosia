@@ -2,30 +2,31 @@ import QtQuick
 import Ambrosia
 
 // Traditional Chinese Zhuyin Input Source preferences pane (TCIMZhuyinPreferencesModule, 400x203).
-// Pixel-matched against macOS 26 CoreChineseEngine.framework (TCIMZhuyinPreferencesModule.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 CoreChineseEngine.framework (TCIMZhuyinPreferencesModule.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 400
     implicitHeight: 203
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var orientations: ["Horizontal", "Vertical"]
     property int orientationIndex: 0
     property var fontSizes: ["14", "16", "18", "24", "36"]
-    property int fontSizeIndex: -1
-    property bool predictiveCompletions: false
-    property bool adjustWordFrequency: false
+    property int fontSizeIndex: 4
+    property bool predictiveCompletions: true
+    property bool adjustWordFrequency: true
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#2b2b2b"
-    readonly property color chkOffFill: dark ? "#343434" : "#dedede"
-    readonly property color chkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlText: dark ? "#dedddd" : "#272727"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color sepColor: dark ? "#393838" : "#e6e6e6"
 
     component CheckRow: Item {
         id: cr
@@ -94,4 +95,9 @@ Rectangle {
 
     CheckRow { y: 114; label: "Show predictive completions"; checked: root.predictiveCompletions; onToggled: root.predictiveCompletions = !root.predictiveCompletions }
     CheckRow { y: 140; label: "Adjust word frequency"; checked: root.adjustWordFrequency; onToggled: root.adjustWordFrequency = !root.adjustWordFrequency }
+
+    Rectangle {
+        x: 39; y: 202; width: 322; height: 1
+        color: root.sepColor
+    }
 }
