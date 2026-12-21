@@ -48,7 +48,7 @@ Rectangle {
         radius: 4
         color: "transparent"
         border.width: 1
-        border.color: root.dark ? "#a8a8a8" : "#929292"
+        border.color: root.dark ? "#9c9b9b" : "#808080"
 
         Rectangle {
             visible: root.usedFraction > 0
@@ -57,7 +57,7 @@ Rectangle {
             width: Math.max(0, Math.min(parent.width - 2, (parent.width - 2) * root.usedFraction))
             height: parent.height - 2
             radius: 3
-            color: "#007aff"
+            color: Theme.accent
         }
 
         Text {
@@ -85,6 +85,6 @@ Rectangle {
         y: 111.5
         width: 568
         height: 1
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 }
