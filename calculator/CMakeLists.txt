@@ -90,6 +90,11 @@ qt_add_qml_module(ambrosia-calculator
         qml/GraphColorListSheet.qml
         qml/GraphConditionCountSheet.qml
         qml/GraphIntersectionDisplayPane.qml
+        qml/GraphEquationPaletteSheet.qml
+        qml/GraphEvaluatorInput3DPane.qml
+        qml/GraphEvaluatorOutputPane.qml
+        qml/GraphEvaluatorVectorDisplayPane.qml
+        qml/GraphIntersectionInitialValuesPane.qml
 )
 
 target_include_directories(ambrosia-calculator PRIVATE src)
