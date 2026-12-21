@@ -18,10 +18,10 @@ Rectangle {
     signal clearClicked()
 
     readonly property color topBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: dark ? "#424242" : "#eaeaea"
+    readonly property color sepColor: dark ? "#404040" : "#e8e8e8"
     readonly property color btnBg: dark ? "#242222" : "#ffffff"
-    readonly property color btnBorder: dark ? "#343232" : "#f5f5f5"
-    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color btnBorder: dark ? "#2f2d2d" : "#f2f2f2"
+    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
 
     // Scan results list area (0,0 574×160)
     Rectangle { x: 0; y: 0; width: 574; height: 160; color: root.topBg }

@@ -14,9 +14,9 @@ PreferencesWindow {
     forceActive: App.active
     wide: 500
     tabPill: false
-    strip: dark ? "#31302e" : "#ffffff"
-    ground: dark ? "#292626" : "#ffffff"
-    hairline: dark ? "#3a3838" : "#e8e8e8"
+    strip: dark ? "#2c2b2b" : "#ffffff"
+    ground: dark ? "#242222" : "#ffffff"
+    hairline: dark ? "#3f3d3d" : "#e5e5e5"
     title: tabs[current].title
     tabs: [
         { title: "General", glyph: "gear", page: general },
@@ -50,7 +50,7 @@ PreferencesWindow {
                 width: 46
                 height: 26
                 radius: 13
-                color: settings.dark ? "#414040" : "#e9e9e9"
+                color: settings.dark ? "#393838" : "#e6e6e6"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Window background"
                 Rectangle {
@@ -59,7 +59,7 @@ PreferencesWindow {
                     radius: height / 2
                     color: Prefs.ground !== "" ? Prefs.ground : (settings.dark ? "#1e1e1e" : "#ffffff")
                     border.width: 1
-                    border.color: settings.dark ? "#444444" : "#e3e3e3"
+                    border.color: settings.dark ? "#3f3d3d" : "#e5e5e5"
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -72,7 +72,7 @@ PreferencesWindow {
                 width: 58.5
                 height: 24
                 radius: 7
-                color: reset.pressed ? (settings.dark ? "#4a4848" : "#d8d8d8") : settings.dark ? "#3b3939" : "#efefef"
+                color: reset.pressed ? (settings.dark ? "#444343" : "#dcdcdc") : settings.dark ? "#353333" : "#ebebeb"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Reset"
                 Text {
@@ -108,9 +108,9 @@ PreferencesWindow {
                 width: 157
                 height: 25
                 radius: 7
-                color: settings.dark ? "#191919" : "#ffffff"
+                color: settings.dark ? "#181818" : "#ffffff"
                 border.width: nameInput.activeFocus ? 0 : 1
-                border.color: settings.dark ? "#353333" : "#e6e6e6"
+                border.color: settings.dark ? "#383636" : "#d9d9d9"
                 opacity: Prefs.addAnnotationName ? 1 : 0.45
                 Rectangle {
                     visible: nameInput.activeFocus
@@ -234,7 +234,7 @@ PreferencesWindow {
                 y: 96.5
                 width: 152.5
                 dark: settings.dark
-                color: settings.dark ? "#3b3939" : "#efefef"
+                color: settings.dark ? "#353333" : "#ebebeb"
                 items: [
                     { text: "Continuous Scroll", value: "continuous" },
                     { text: "Single Page", value: "single" },

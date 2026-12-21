@@ -21,13 +21,13 @@ Rectangle {
     signal dismissClicked()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color headingInk: dark ? "#e0e0e0" : "#242424"
     readonly property color detailInk: dark ? "#b4b4b4" : "#5c5c5c"
     readonly property color iconInk: dark ? "#9e9d9d" : "#707070"
     readonly property color closeInk: dark ? "#989797" : "#8c8c8c"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     width: newerVersion ? 1029 : 1024
     height: 31
