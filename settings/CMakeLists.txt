@@ -1523,6 +1523,9 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSyncHeadroomTagPane.qml
         qml/ColorSyncRawHexTagPane.qml
         qml/ColorSyncTextTagPane.qml
+        qml/VoiceOverVerbosityTextPane.qml
+        qml/VoiceOverWebGeneralPane.qml
+        qml/VoiceOverActivitiesSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
