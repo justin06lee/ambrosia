@@ -17,13 +17,13 @@ Item {
     signal inertialToggled(bool enabled)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color ink: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color popBg: dark ? "#424141" : "#e9e9e9"
-    readonly property color cbOff: dark ? "#484747" : "#e5e5e5"
-    readonly property color cbOn: dark ? "#525151" : "#dddddd"
-    readonly property color cbTick: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color chevCol: dark ? "#e5e5e5" : "#303030"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color popBg: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color cbOff: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color cbOn: dark ? "#484646" : "#d5d5d5"
+    readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent

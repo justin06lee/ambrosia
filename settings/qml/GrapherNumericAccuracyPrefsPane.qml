@@ -27,15 +27,15 @@ Item {
     property string miscMaxIter: "100"
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color divCol: dark ? "#474646" : "#eaeaea"
-    readonly property color popBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color trackLeft: dark ? "#626161" : "#d0d0d0"
-    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
-    readonly property color tickCol: dark ? "#666666" : "#c9c9c9"
-    readonly property color chevCol: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color divCol: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color popBg: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color trackLeft: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
+    readonly property color tickCol: dark ? "#5a5959" : "#bdbdbd"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
