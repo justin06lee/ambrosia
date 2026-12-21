@@ -2,19 +2,19 @@ import QtQuick
 import Ambrosia
 
 // Safari Start Page Empty Favorites Folder pane (StartPageEmptyFolderItem, 480x158).
-// Pixel-matched against macOS 26 Safari.framework (StartPageEmptyFolderItem.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Safari.framework (StartPageEmptyFolderItem.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 480
     implicitHeight: 158
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string message: "No Favorites"
 
-    readonly property color mutedText: dark ? "#808080" : "#878787"
+    readonly property color mutedText: dark ? "#909090" : "#9e9e9e"
 
     Text {
         x: 182.5

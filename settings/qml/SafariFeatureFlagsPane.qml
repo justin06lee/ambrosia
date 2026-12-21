@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Safari Feature Flags Settings pane (WebFeatureFlagSettings-view-774x512, 774x512pt).
-// Measured against macOS 26 Safari WebFeatureFlagSettings in Dark and Light modes.
+// Measured against macOS 27.3 Safari WebFeatureFlagSettings in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 774
@@ -17,16 +17,16 @@ Item {
     signal resetRequested()
     signal helpRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color searchFill: dark ? "#161616" : "#ffffff"
-    readonly property color searchBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color searchPlaceholder: dark ? "#9e9e9e" : "#767676"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color searchFill: dark ? "#171717" : "#ffffff"
+    readonly property color searchBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color searchPlaceholder: dark ? "#adadad" : "#8a8a8a"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#9a9a9a" : "#808080"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color wellBorder: dark ? "#a7a7a7" : "#929292"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4c4b4b" : "#dedede"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
