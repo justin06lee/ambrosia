@@ -16,15 +16,15 @@ Item {
     property bool disableColorCorrection: false
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
-    readonly property color fieldText: dark ? "#e5e5e5" : "#262626"
-    readonly property color cardCbOffBg: dark ? "#484747" : "#e5e5e5"
-    readonly property color cardCbOnBg: dark ? "#545353" : "#dcdcdc"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
+    readonly property color fieldText: dark ? "#fbfbfb" : "#050505"
+    readonly property color cardCbOffBg: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color cardCbOnBg: dark ? "#4a4848" : "#d3d3d3"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 

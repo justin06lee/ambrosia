@@ -16,8 +16,8 @@ Rectangle {
     property string statusText: ""
 
     readonly property color wellFill: root.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: root.dark ? "#414040" : "#eaeaea"
-    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color wellBorder: root.dark ? "#3a3939" : "#e5e5e5"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
         x: 20; y: 20; width: 260; height: 47

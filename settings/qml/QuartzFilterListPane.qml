@@ -21,13 +21,13 @@ Item {
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color barBg: dark ? "#242222" : "#ffffff"
     readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color headerSub: "#323232"
-    readonly property color helpFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color helpInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color headerSub: dark ? "#323232" : "#e8e8e8"
+    readonly property color helpFill: dark ? "#353333" : "#ebebeb"
+    readonly property color helpInk: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { x: 0; y: 0; width: 600; height: 249; color: root.listBg }
     Rectangle { x: 0; y: 27; width: 600; height: 1; color: root.headerLine }
-    Rectangle { x: 0; y: 28; width: 600; height: 0.5; visible: root.dark; color: root.headerSub }
+    Rectangle { x: 0; y: 28; width: 600; height: 0.5; color: root.headerSub }
 
     Rectangle { x: 0; y: 249; width: 600; height: 31; color: root.barBg }
 
@@ -43,17 +43,18 @@ Item {
             const ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             const darkBands = [
-                [1.0, 2.0, "#4e4d4d"],
-                [3.0, 3.0, "#4d4c4c"],
-                [6.0, 2.0, "#4c4b4b"],
-                [8.0, 2.0, "#4b4949"],
-                [10.0, 2.0, "#494949"],
-                [12.0, 2.5, "#494848"],
-                [14.5, 2.0, "#484747"],
-                [16.5, 3.5, "#474646"]
+                [1.0, 2.0, "#454343"],
+                [3.0, 3.0, "#444242"],
+                [6.0, 2.0, "#434141"],
+                [8.0, 2.0, "#424040"],
+                [10.0, 2.0, "#413f3f"],
+                [12.0, 2.5, "#403f3f"],
+                [14.5, 2.0, "#3f3e3e"],
+                [16.5, 3.5, "#3f3d3d"]
             ]
             const lightBands = [
-                [1.0, 6.5, "#f9f9f9"],
+                [1.0, 2.5, "#fafafa"],
+                [3.5, 4.0, "#f9f9f9"],
                 [7.5, 3.0, "#f8f8f8"],
                 [10.5, 3.5, "#f7f7f7"],
                 [14.0, 4.0, "#f6f6f6"],
@@ -64,8 +65,8 @@ Item {
                 ctx.fillStyle = b[2]
                 ctx.fillRect(1, b[0], 39, b[1])
             }
-            const borderCol = root.dark ? "#676666" : "#b4b4b4"
-            const midCol = root.dark ? "#919191" : "#b4b4b4"
+            const borderCol = root.dark ? "#5b5959" : "#b4b4b4"
+            const midCol = root.dark ? "#848383" : "#b4b4b4"
             ctx.fillStyle = borderCol
             ctx.fillRect(0, 0, 41, 1)
             ctx.fillRect(0, 20, 41, 1)
