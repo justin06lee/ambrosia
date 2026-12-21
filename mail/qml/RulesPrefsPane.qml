@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 432
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property var rules: []
     property int selectedIndex: -1
 
@@ -21,20 +22,20 @@ Rectangle {
     signal removeRuleClicked()
     signal helpClicked()
 
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerShadow: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color colDivider: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color headerInk: Theme.dark ? "#ffffff" : "#343434"
-    readonly property color bodyInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#323232" : "#e8e8e8"
+    readonly property color colDivider: dark ? "#444444" : "#e5e5e5"
+    readonly property color headerInk: dark ? "#ffffff" : "#343434"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     component RuleButton: Rectangle {
         property string label: ""
         signal clicked()
-        x: 433; width: 101; height: 24; radius: 6
+        x: 433; width: 101; height: 24; radius: 7
         color: root.btnFill
 
         Text {

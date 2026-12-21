@@ -7,31 +7,36 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property string incomingTitle: "Incoming Mail Server ()"
+    property bool activeControls: false
+    property string incomingTitle: ""
     property string inUser: ""
     property string inPass: ""
     property string inHost: ""
     property bool inAutoManage: true
     property string inPort: ""
-    property bool inTls: false
+    property bool inTls: true
     property string outUser: ""
     property string outPass: ""
     property string outHost: ""
     property bool outAutoManage: true
     property string outPort: ""
-    property bool outTls: false
+    property bool outTls: true
 
     signal advancedClicked()
+    signal saveClicked()
 
-    width: 371
-    height: 509
+    implicitWidth: 368.5
+    implicitHeight: 509
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
     readonly property color inkPlaceholder: dark ? "#868686" : "#9a9a9a"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     component SmallField: Rectangle {
         id: sf
@@ -71,14 +76,18 @@ Rectangle {
         height: 14
         Rectangle {
             width: 14; height: 14; radius: 4
-            color: sc.checked ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#403f3f" : "#ebebeb")
+            color: sc.checked
+                ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#434141" : "#dbdbdb"))
+                : (root.dark ? "#393838" : "#e6e6e6")
             Canvas {
                 visible: sc.checked
                 anchors.fill: parent
+                property color tick: root.activeControls ? "#ffffff" : (root.dark ? "#e3e2e2" : "#212121")
+                onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = "#ffffff";
+                    c.strokeStyle = tick;
                     c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath(); c.moveTo(3.5, 7.5); c.lineTo(6.0, 10.0); c.lineTo(10.8, 4.2); c.stroke();
                 }
@@ -139,13 +148,13 @@ Rectangle {
     Text { x: 100 - implicitWidth; y: 265; text: "Account:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 262 }
 
-    Rectangle { x: 20; y: 289.5; width: 331; height: 1; color: root.dark ? "#474646" : "#eaeaea" }
+    Rectangle { x: 20; y: 289.5; width: 328.5; height: 1; color: root.dark ? "#3f3d3d" : "#e5e5e5" }
 
     Text { x: 100 - implicitWidth; y: 303; text: "User Name:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 298; width: 242.5; placeholder: "optional"; value: root.outUser; onEdited: (v) => root.outUser = v }
+    SmallField { x: 107; y: 298; width: 242.5; value: root.outUser; onEdited: (v) => root.outUser = v }
 
     Text { x: 100 - implicitWidth; y: 333; text: "Password:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
-    SmallField { x: 107; y: 328; width: 242.5; secret: true; placeholder: "optional"; value: root.outPass; onEdited: (v) => root.outPass = v }
+    SmallField { x: 107; y: 328; width: 242.5; secret: true; value: root.outPass; onEdited: (v) => root.outPass = v }
 
     Text { x: 100 - implicitWidth; y: 363; text: "Host Name:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallField { x: 107; y: 358; width: 242.5; value: root.outHost; onEdited: (v) => root.outHost = v }
@@ -158,4 +167,17 @@ Rectangle {
 
     Text { x: 100 - implicitWidth; y: 444; text: "Authentication:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     SmallPopup { y: 441 }
+
+    Rectangle {
+        x: 303; y: 469; width: 45.5; height: 20; radius: 5
+        color: saveMa.pressed ? root.ctrlPressed : root.ctrlFill
+        Text {
+            anchors.centerIn: parent
+            text: "Save"
+            color: root.inkPrimary
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+        }
+        MouseArea { id: saveMa; anchors.fill: parent; onClicked: root.saveClicked() }
+    }
 }

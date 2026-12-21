@@ -7,14 +7,20 @@ import Ambrosia
 Item {
     id: sheet
 
+    implicitWidth: 480
+    implicitHeight: 273
+    property bool dark: Theme.dark
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
 
     property string infoText: "Mail Privacy Protection helps protect your privacy by preventing email senders from learning information about your Mail activity.\n\nWhen you receive an email, Mail hides your IP address so senders can't link it to your other online activity or determine your location, and prevents senders from seeing if and when you've opened their email."
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: Theme.dark ? "#424242" : "#eaeaea"
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#0f0f0f"
+    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color sepColor: dark ? "#404040" : "#e8e8e8"
+    readonly property color labelInk: dark ? "#fafafa" : "#0f0f0f"
+    readonly property color okBg: activeControls ? "#017aff" : (dark ? "#343434" : "#eeeeee")
+    readonly property color okInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
 
     function open() {
         visible = true;
@@ -29,8 +35,9 @@ Item {
     z: 96
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
     }
 
@@ -38,7 +45,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -54,7 +61,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         MouseArea { anchors.fill: parent; onClicked: {} }
@@ -101,12 +108,12 @@ Item {
             width: 46.5
             height: 28
             radius: 14
-            color: okArea.pressed ? "#0064d2" : "#017aff"
+            color: okArea.pressed ? (sheet.activeControls ? "#0064d2" : (sheet.dark ? "#444343" : "#dcdcdc")) : sheet.okBg
 
             Text {
                 anchors.centerIn: parent
                 text: "OK"
-                color: "#ffffff"
+                color: sheet.okInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Medium

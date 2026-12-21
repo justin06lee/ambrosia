@@ -10,8 +10,11 @@ Rectangle {
     implicitHeight: 507
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
+    property bool matchNib: false
     property bool showTabPill: true
     property var servers: []
     property int activeTab: 0
@@ -19,10 +22,10 @@ Rectangle {
     property string userNameText: ""
     property string passwordText: ""
     property string hostNameText: ""
-    property bool autoManage: false
-    property string portText: "0"
+    property bool autoManage: true
+    property string portText: ""
     property bool useTls: false
-    property string authMethod: ""
+    property string authMethod: "<Noloc>"
 
     signal addServerClicked()
     signal removeServerClicked()
@@ -30,29 +33,36 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color disabledInk: Theme.dark ? "#6f6e6e" : "#a4a4a4"
-    readonly property color phInk: Theme.dark ? "#9e9e9e" : "#767676"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#414040" : "#eaeaea"
-    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerShadow: Theme.dark ? "#343434" : "#ffffff"
-    readonly property color colDivider: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color headerInk: Theme.dark ? "#ffffff" : "#343434"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color segDiv: Theme.dark ? "#545454" : "#cfcfcf"
-    readonly property color boxFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color boxBorder: Theme.dark ? "#4e4d4d" : "#f0f0f0"
-    readonly property color innerDiv: Theme.dark ? "#4e4d4d" : "#eaeaea"
-    readonly property color fieldFill: Theme.dark ? "#212121" : "#f9f9f9"
-    readonly property color fieldBorder: Theme.dark ? "#474646" : "#e0e0e0"
-    readonly property color disCheckFill: Theme.dark ? "#3d3b3b" : "#eeeeee"
-    readonly property color disPopFill: Theme.dark ? "#373737" : "#f1f1f1"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color disabledInk: dark ? "#6f6e6e" : "#a4a4a4"
+    readonly property color phInk: dark ? "#9e9e9e" : "#767676"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#323232" : "#e8e8e8"
+    readonly property color colDivider: dark ? "#444444" : "#e5e5e5"
+    readonly property color headerInk: dark ? "#ffffff" : "#343434"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
+    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color boxBorderOuter: dark ? "#454343" : "#ececec"
+    readonly property color boxBorderInner: dark ? "#363434" : "#f4f4f4"
+    readonly property color innerDiv: dark ? "#454343" : "#dedede"
+    readonly property color fieldFill: dark ? "#212121" : "#f8f8f8"
+    readonly property color fieldBorder: dark ? "#3e3c3c" : "#d2d2d2"
+    readonly property color checkOnFill: activeControls
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#494747" : "#d4d4d4")
+    readonly property color checkTick: activeControls
+        ? "#ffffff"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color checkOffFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color boxPopFill: dark ? "#3b3939" : "#e4e4e4"
 
     component SmtpField: Rectangle {
         property string value: ""
-        property string placeholder: "No Selection"
+        property string placeholder: ""
         property bool rightAlign: false
         height: 24; radius: 6
         color: root.fieldFill
@@ -70,28 +80,28 @@ Rectangle {
         }
     }
 
-    // SMTP Servers Table (x=20, y=16, w=430.5, h=142)
+    // SMTP Servers Table (x=20, y=16, w=431, h=142)
     Rectangle {
-        x: 20; y: 16; width: 430.5; height: 142
+        x: 20; y: 16; width: 431; height: 142
         color: root.tableFill
         border.width: 1
         border.color: root.tableBorder
 
         Item {
-            x: 1; y: 1; width: 428.5; height: 27
+            x: 1; y: 1; width: 429; height: 27
             Text { x: 10; y: 6; width: 105; height: 15; text: "Description"; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 117.5; y: 6; width: 1; height: 16; color: root.colDivider }
             Text { x: 124; y: 6; width: 104; height: 15; text: "Server Name"; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 231; y: 6; width: 1; height: 16; color: root.colDivider }
             Text { x: 237; y: 6; width: 180; height: 15; text: "In Use By Account"; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
         }
-        Rectangle { x: 1; y: 28; width: 428.5; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 428.5; height: 0.5; color: root.headerShadow }
+        Rectangle { x: 1; y: 28; width: 429; height: 1; color: root.headerLine }
+        Rectangle { x: 1; y: 29; width: 429; height: 0.5; color: root.headerShadow }
     }
 
-    // Segmented + | - control (x=20, y=166, w=48, h=24, r=6)
+    // Segmented + | - control (x=20, y=166, w=48, h=24, r=7)
     Rectangle {
-        x: 20; y: 166; width: 48; height: 24; radius: 6
+        x: 20; y: 166; width: 48; height: 24; radius: 7
         color: root.btnFill
         Item {
             x: 0; y: 0; width: 24; height: 24
@@ -107,25 +117,32 @@ Rectangle {
         }
     }
 
-    // Tabbed details box (x=20, y=207, w=430.5, h=244, r=6)
+    // Tabbed details box (x=20, y=207, w=431, h=244, r=5, double 0.5pt rim)
     Rectangle {
-        x: 20; y: 207; width: 430.5; height: 244; radius: 6
-        color: root.boxFill
-        border.width: 1
-        border.color: root.boxBorder
+        x: 20; y: 207; width: 431; height: 244; radius: 5
+        color: root.boxBorderOuter
+        Rectangle {
+            anchors.fill: parent; anchors.margins: 0.5; radius: 4.5
+            color: root.boxBorderInner
+            Rectangle {
+                anchors.fill: parent; anchors.margins: 0.5; radius: 4
+                color: root.boxFill
+            }
+        }
     }
 
     // Tab pill strip centered at top of box (x=144.5, y=197.5, w=182, h=20, r=5)
     Rectangle {
         visible: root.showTabPill
         x: 144.5; y: 197.5; width: 182; height: 20; radius: 5
-        color: root.btnFill
+        color: root.matchNib ? root.color : root.btnFill
         Rectangle {
+            visible: !root.matchNib
             x: root.activeTab === 0 ? 1 : 109; y: 1; width: root.activeTab === 0 ? 108 : 72; height: 18; radius: 4
-            color: Theme.dark ? "#545454" : "#ffffff"
+            color: root.dark ? "#545454" : "#ffffff"
         }
-        Text { x: 1; y: 0; width: 108; height: 20; text: "Account Information"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-        Text { x: 109; y: 0; width: 72; height: 20; text: "Advanced"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        Text { visible: !root.matchNib; x: 1; y: 0; width: 108; height: 20; text: "Account Information"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        Text { visible: !root.matchNib; x: 109; y: 0; width: 72; height: 20; text: "Advanced"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
     }
 
     // Form rows inside box
@@ -144,22 +161,66 @@ Rectangle {
     SmtpField { x: 189; y: 328; width: 242.5; value: root.hostNameText }
 
     // Automatically manage connection settings
-    Rectangle { x: 190; y: 359; width: 14; height: 14; radius: 4; color: root.disCheckFill }
-    Text { x: 209; y: 359; height: 14; text: "Automatically manage connection settings"; color: root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Item {
+        x: 190; y: 359; width: 240; height: 14
+        Rectangle {
+            width: 14; height: 14; radius: 4
+            color: root.autoManage ? root.checkOnFill : root.checkOffFill
+            Canvas {
+                visible: root.autoManage
+                anchors.fill: parent
+                property color tick: root.checkTick
+                onTickChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d")
+                    c.clearRect(0, 0, width, height)
+                    c.strokeStyle = tick; c.lineWidth = 1.65; c.lineCap = "round"; c.lineJoin = "round"
+                    c.beginPath(); c.moveTo(3.5, 7.2); c.lineTo(6.0, 9.8); c.lineTo(10.6, 4.2); c.stroke()
+                }
+            }
+        }
+        Text { x: 19; y: 0; height: 14; text: "Automatically manage connection settings"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+        MouseArea { anchors.fill: parent; onClicked: root.autoManage = !root.autoManage }
+    }
 
     Text { x: 75; y: 384; width: 106; height: 16; text: "Port:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     SmtpField { x: 189; y: 380; width: 148; value: root.portText; rightAlign: true }
 
-    Rectangle { x: 344; y: 385; width: 14; height: 14; radius: 4; color: root.disCheckFill }
-    Text { x: 363; y: 385; height: 14; text: "Use TLS/SSL"; color: root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Item {
+        x: 344; y: 385; width: 90; height: 14
+        Rectangle {
+            width: 14; height: 14; radius: 4
+            color: root.useTls ? root.checkOnFill : root.checkOffFill
+            Canvas {
+                visible: root.useTls
+                anchors.fill: parent
+                property color tick: root.checkTick
+                onTickChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d")
+                    c.clearRect(0, 0, width, height)
+                    c.strokeStyle = tick; c.lineWidth = 1.65; c.lineCap = "round"; c.lineJoin = "round"
+                    c.beginPath(); c.moveTo(3.5, 7.2); c.lineTo(6.0, 9.8); c.lineTo(10.6, 4.2); c.stroke()
+                }
+            }
+        }
+        Text { x: 19; y: 0; height: 14; text: "Use TLS/SSL"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+        MouseArea { anchors.fill: parent; onClicked: root.useTls = !root.useTls }
+    }
 
     Text { x: 75; y: 413; width: 106; height: 16; text: "Authentication:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 190; y: 411; width: 240.5; height: 20; radius: 5
-        color: root.disPopFill
+        color: root.boxPopFill
+        Text {
+            x: 10; y: 0; width: parent.width - 26; height: parent.height
+            text: root.authMethod
+            color: root.btnInk
+            font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter
+        }
         Canvas {
             x: parent.width - 17; y: 3.5; width: 11; height: 13
-            property color ink: root.disabledInk
+            property color ink: root.btnInk
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -178,12 +239,12 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
     Rectangle {
-        x: 307; y: 463; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 307; y: 463; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
     Rectangle {
-        x: 385; y: 463; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 385; y: 463; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "OK"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
