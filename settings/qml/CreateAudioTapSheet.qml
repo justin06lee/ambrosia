@@ -25,27 +25,27 @@ Item {
     signal removeProcessRequested(int index)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelColor: dark ? "#e3e3e3" : "#343434"
-    readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color hdrTextColor: dark ? "#ffffff" : "#272727"
+    readonly property color labelColor: dark ? "#dedddd" : "#272727"
+    readonly property color placeholderColor: dark ? "#9e9e9e" : "#777777"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
-    readonly property color chevColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popupText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevColor: dark ? "#e0e0e0" : "#242424"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#424242" : "#eaeaea"
-    readonly property color headerRule: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerShadow: dark ? "#343434" : "#eaeaea"
-    readonly property color headerTick: dark ? "#414141" : "#e5e5e5"
-    readonly property color plusColor: dark ? "#e5e5e5" : "#303030"
-    readonly property color minusDisColor: dark ? "#6d6d6d" : "#c3c3c3"
-    readonly property color boxOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color boxOn: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkColor: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color btnEnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnDisFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color btnDisText: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color listBorder: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color plusColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color minusDisColor: dark ? "#5a5959" : "#bdbdbd"
+    readonly property color boxOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color boxOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkColor: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnEnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnDisFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color btnDisText: dark ? "#5a5959" : "#bdbdbd"
 
     Rectangle {
         anchors.fill: parent
@@ -193,16 +193,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
-            color: root.textColor
+            color: root.hdrTextColor
             verticalAlignment: Text.AlignVCenter
-        }
-
-        Rectangle {
-            x: parent.width - 2
-            y: 7
-            width: 1
-            height: 16
-            color: root.headerTick
         }
 
         Rectangle {

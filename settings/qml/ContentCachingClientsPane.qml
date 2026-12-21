@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var ipRanges: []
     property int selectedIndex: -1
     property bool dnsConfigEnabled: false
@@ -32,7 +33,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#fbfbfb" : "#050505"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -44,7 +45,7 @@ Item {
         height: 85
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dk ? "#353535" : "#e5e5e5"
         clip: true
 
         // Header
@@ -61,7 +62,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#343434"
+                color: root.dk ? "#ffffff" : "#272727"
                 renderType: Text.QtRendering
             }
 
@@ -70,7 +71,7 @@ Item {
                 y: 6
                 width: 1
                 height: 15
-                color: root.dk ? "#414141" : "#e5e5e5"
+                color: root.dk ? "#424242" : "#e5e5e5"
             }
 
             Text {
@@ -80,7 +81,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#343434"
+                color: root.dk ? "#ffffff" : "#272727"
                 renderType: Text.QtRendering
             }
         }
@@ -91,7 +92,7 @@ Item {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dk ? "#393939" : "#e5e5e5"
+            color: root.dk ? "#383838" : "#e5e5e5"
         }
 
         Rectangle {
@@ -99,7 +100,7 @@ Item {
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: root.dk ? "#343434" : "#ffffff"
+            color: root.dk ? "#2e2e2e" : "#e5e5e5"
         }
 
         ListView {
@@ -150,14 +151,14 @@ Item {
         width: 50
         height: 24
         radius: 6
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: 25
             y: 5
             width: 1
             height: 14
-            color: root.dk ? "#717070" : "#c1c1c1"
+            color: root.dk ? "#646363" : "#b4b4b4"
         }
 
         // Plus button
@@ -172,7 +173,7 @@ Item {
                 width: 9.5
                 height: 1.5
                 radius: 0.75
-                color: root.dk ? "#e5e5e5" : "#303030"
+                color: root.dk ? "#e0e0e0" : "#242424"
             }
             Rectangle {
                 x: 12
@@ -180,7 +181,7 @@ Item {
                 width: 1.5
                 height: 9.5
                 radius: 0.75
-                color: root.dk ? "#e5e5e5" : "#303030"
+                color: root.dk ? "#e0e0e0" : "#242424"
             }
             MouseArea {
                 anchors.fill: parent
@@ -201,8 +202,8 @@ Item {
                 height: 1.5
                 radius: 0.75
                 color: root.selectedIndex >= 0
-                    ? (root.dk ? "#e5e5e5" : "#303030")
-                    : (root.dk ? "#6d6d6d" : "#c3c3c3")
+                    ? (root.dk ? "#e0e0e0" : "#242424")
+                    : (root.dk ? "#5a5959" : "#bdbdbd")
             }
             MouseArea {
                 anchors.fill: parent
@@ -220,8 +221,8 @@ Item {
         height: 24
         radius: 6
         color: root.dnsConfigEnabled
-            ? (dnsMa.pressed ? (root.dk ? "#474646" : "#dfdfdf") : (root.dk ? "#3b3a3a" : "#efefef"))
-            : (root.dk ? "#302f2f" : "#f7f7f7")
+            ? (dnsMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb"))
+            : (root.dk ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
@@ -229,8 +230,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.dnsConfigEnabled
-                ? (root.dk ? "#e5e5e5" : "#303030")
-                : (root.dk ? "#6d6d6d" : "#c3c3c3")
+                ? (root.dk ? "#e0e0e0" : "#242424")
+                : (root.dk ? "#5a5959" : "#bdbdbd")
             renderType: Text.QtRendering
         }
 
