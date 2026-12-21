@@ -17,17 +17,18 @@ Rectangle {
     property var rowsModel: []
     signal structuralModeClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color hdrInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color hdrInk: dark ? "#ffffff" : "#272727"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellAlt: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
-    readonly property color colSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color wellAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
+    readonly property color subSep: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color colSep: dark ? "#424242" : "#e5e5e5"
 
     // Query input field (20, 20, 454x24 -> bezel 19, 19, 456x26)
     Rectangle {
@@ -82,7 +83,7 @@ Rectangle {
 
         // Header bottom border
         Rectangle { x: 1; y: 28; width: 452; height: 1; color: root.hdrSep }
-        Rectangle { x: 1; y: 29; width: 452; height: 0.5; color: root.dark ? "#343434" : "#eaeaea" }
+        Rectangle { x: 1; y: 29; width: 452; height: 0.5; color: root.subSep }
 
         // Alternating 19pt row stripes starting at y=29.5 (window y=75.5)
         Item {

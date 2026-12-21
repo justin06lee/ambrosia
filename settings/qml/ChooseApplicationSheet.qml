@@ -12,8 +12,10 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property var applications: []
     property int selectedIndex: -1
+    property bool chooseEnabled: true
 
     signal browseRequested()
     signal cancelled()
@@ -31,7 +33,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -43,7 +45,7 @@ Item {
         height: 339
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dk ? "#353535" : "#e5e5e5"
         clip: true
 
         // Table header
@@ -53,42 +55,42 @@ Item {
             width: parent.width - 2
             height: 27
 
-            Rectangle { x: 47; y: 6; width: 1; height: 15; color: root.dk ? "#414141" : "#e5e5e5" }
+            Rectangle { x: 47; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
             Text {
                 x: 53.5; y: 7; text: "Name"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
+                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.QtRendering
             }
 
-            Rectangle { x: 244; y: 6; width: 1; height: 15; color: root.dk ? "#414141" : "#e5e5e5" }
+            Rectangle { x: 244; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
             Text {
                 x: 250.5; y: 7; text: "Kind"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
+                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.QtRendering
             }
 
-            Rectangle { x: 350; y: 6; width: 1; height: 15; color: root.dk ? "#414141" : "#e5e5e5" }
+            Rectangle { x: 350; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
             Text {
                 x: 356.5; y: 7; text: "Version"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
+                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.QtRendering
             }
 
-            Rectangle { x: 411; y: 6; width: 1; height: 15; color: root.dk ? "#414141" : "#e5e5e5" }
+            Rectangle { x: 411; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
             Text {
                 x: 417.5; y: 7; text: "Path"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
+                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.QtRendering
             }
         }
 
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.dk ? "#393939" : "#e5e5e5"
+            color: root.dk ? "#383838" : "#e5e5e5"
         }
         Rectangle {
             x: 1; y: 29; width: parent.width - 2; height: 0.5
-            color: root.dk ? "#343434" : "#eaeaea"
+            color: root.dk ? "#2e2e2e" : "#e5e5e5"
         }
 
         ListView {
@@ -144,11 +146,11 @@ Item {
     // Browse... button
     Rectangle {
         x: 20; y: 401; width: 80; height: 24; radius: 6
-        color: brMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: brMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent; text: "Browse..."
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
+            color: root.dk ? "#e0e0e0" : "#242424"; renderType: Text.QtRendering
         }
         MouseArea { id: brMa; anchors.fill: parent; onClicked: root.browseRequested() }
     }
@@ -156,28 +158,28 @@ Item {
     // Cancel button
     Rectangle {
         x: 507; y: 401; width: 70.5; height: 24; radius: 6
-        color: canMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: canMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent; text: "Cancel"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#262626"; renderType: Text.QtRendering
+            color: root.dk ? "#e0e0e0" : "#242424"; renderType: Text.QtRendering
         }
         MouseArea { id: canMa; anchors.fill: parent; onClicked: root.cancelled() }
     }
 
-    // Choose button (disabled when no application is selected, matching macOS 27.3 nib default)
+    // Choose button
     Rectangle {
         x: 589.5; y: 401; width: 70.5; height: 24; radius: 6
-        readonly property bool canChoose: root.selectedIndex >= 0
+        readonly property bool canChoose: root.chooseEnabled || root.selectedIndex >= 0
         color: !canChoose
-            ? (root.dk ? "#302f2f" : "#f7f7f7")
-            : (chMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef"))
+            ? (root.dk ? "#2d2b2b" : "#f5f5f5")
+            : (chMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb"))
         Text {
             anchors.centerIn: parent; text: "Choose"
             font.family: Theme.uiFont; font.pixelSize: 13
             color: parent.canChoose
-                ? (root.dk ? "#e5e5e5" : "#262626")
-                : (root.dk ? "#6f6f6f" : "#a6a6a6")
+                ? (root.dk ? "#e0e0e0" : "#242424")
+                : (root.dk ? "#5a5959" : "#bdbdbd")
             renderType: Text.QtRendering
         }
         MouseArea { id: chMa; anchors.fill: parent; enabled: parent.canChoose; onClicked: root.applicationChosen(root.selectedIndex) }
