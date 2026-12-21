@@ -25,12 +25,12 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color leftRim: dark ? "#a7a7a7" : "#929292"
+    readonly property color leftRim: dark ? "#a3a3a3" : "#8b8b8b"
     readonly property color rightRim: "#f9f9fe"
-    readonly property color divider: dark ? "#424242" : "#eaeaea"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color innerBtnBg: dark ? "#363636" : "#efefef"
-    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color divider: dark ? "#404040" : "#e8e8e8"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color innerBtnBg: dark ? "#343434" : "#eeeeee"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -141,10 +141,10 @@ Item {
                     }
                 }
 
-                // Horizontal separator (x=236, y=142.5, w=517 in window)
+                // Horizontal separator (x=236, y=139.5, w=515 inside box)
                 Rectangle {
                     x: 1; y: 107.5
-                    width: 517; height: 1
+                    width: 515; height: 1
                     color: root.divider
                 }
 
@@ -175,7 +175,7 @@ Item {
         Rectangle {
             x: 200; y: 436
             width: 333; height: 24
-            radius: 6
+            radius: 7
             color: root.btnBg
 
             Text {
@@ -208,11 +208,11 @@ Item {
             }
         }
 
-        // More Extensions… button (581.5, 474, 134.5x24, r=6)
+        // More Extensions… button (581.5, 474, 134.5x24, r=7)
         Rectangle {
             x: 581.5; y: 474
             width: 134.5; height: 24
-            radius: 6
+            radius: 7
             color: moreMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent

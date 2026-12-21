@@ -6,12 +6,13 @@ import Ambrosia
 Rectangle {
     id: root
 
-    implicitWidth: 360
+    implicitWidth: 359.5
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string userName: ""
     property string password: ""
     property bool autoManage: true
@@ -20,16 +21,17 @@ Rectangle {
     property string outgoingAccount: ""
 
     signal advancedClicked()
+    signal saveClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: Theme.dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     component EwsField: Rectangle {
         property string value: ""
@@ -114,7 +116,7 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.advancedClicked() }
     }
 
-    Rectangle { x: 20; y: 189.5; width: 319.5; height: 1; color: root.dividerColor }
+    Rectangle { x: 12; y: 189.5; width: 335.5; height: 1; color: root.dividerColor }
 
     Text { x: 18; y: 202; width: 127; height: 14; text: "Outgoing Mail Account:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
@@ -149,5 +151,19 @@ Rectangle {
                 ctx.stroke()
             }
         }
+    }
+
+    Rectangle {
+        x: 294; y: 260; width: 45.5; height: 20; radius: 5
+        color: saveMa.pressed ? (root.dark ? "#444343" : "#dcdcdc") : root.ctrlFill
+        Text {
+            anchors.centerIn: parent
+            text: "Save"
+            color: root.ctrlInk
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.weight: Font.Medium
+        }
+        MouseArea { id: saveMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.saveClicked() }
     }
 }

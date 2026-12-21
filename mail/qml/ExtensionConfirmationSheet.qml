@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 383
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string extensionName: "Name"
     property string reasonText: "Reason"
     property string confirmationText: "Confirmation"
@@ -21,10 +22,10 @@ Rectangle {
     signal cancelled()
     signal enabledConfirmed()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color divCol: Theme.dark ? "#474646" : "#eaeaea"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color divCol: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 20; y: 20; width: 562; height: 17
@@ -59,9 +60,9 @@ Rectangle {
         color: root.divCol
     }
 
-    // Cancel button (x=20, y=343, w=66, h=24, r=6)
+    // Cancel button (x=20, y=343, w=66, h=24, r=7)
     Rectangle {
-        x: 20; y: 343; width: 66; height: 24; radius: 6
+        x: 20; y: 343; width: 66; height: 24; radius: 7
         color: root.btnFill
 
         Text {
@@ -80,9 +81,9 @@ Rectangle {
         }
     }
 
-    // Enable button (x=517, y=339, w=65, h=24, r=6)
+    // Enable button (x=517, y=339, w=65, h=24, r=7)
     Rectangle {
-        x: 517; y: 339; width: 65; height: 24; radius: 6
+        x: 517; y: 339; width: 65; height: 24; radius: 7
         color: root.btnFill
 
         Text {
