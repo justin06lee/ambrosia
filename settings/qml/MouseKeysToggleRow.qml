@@ -38,7 +38,7 @@ Item {
             radius: 5
             color: root.mouseKeysEnabled
                 ? Theme.accent
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: mkTick
@@ -70,7 +70,7 @@ Item {
             text: "Enable Mouse Keys"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -90,14 +90,14 @@ Item {
         width: 82
         height: 24
         radius: 6
-        color: optMa.pressed ? (root.dark ? "#4a4949" : "#d5d5d5") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: optMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Options\u2026"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -119,7 +119,7 @@ Item {
         font.weight: Font.Medium
         lineHeightMode: Text.FixedHeight
         lineHeight: 13
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 }
