@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property string noteName: "note"
     property bool useCurrentDate: false
 
@@ -30,7 +31,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -40,20 +41,43 @@ Item {
         width: 292
         height: 23
         radius: 5
-        color: root.dk ? "#1a1a1a" : "#ffffff"
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
+
+        Rectangle {
+            id: tokenPill
+            x: 11
+            y: 5.5
+            width: Math.max(55, tokenLabel.implicitWidth + 28)
+            height: 13
+            radius: 2.5
+            visible: !noteInput.activeFocus && root.noteName.length > 0
+            color: root.dk ? "#0f3f63" : "#abd8ff"
+
+            Text {
+                id: tokenLabel
+                anchors.centerIn: parent
+                text: root.noteName
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                color: root.dk ? "#fafafa" : "#060606"
+                renderType: Text.QtRendering
+            }
+        }
 
         TextInput {
+            id: noteInput
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.noteName
             enabled: !root.useCurrentDate
+            opacity: tokenPill.visible ? 0 : 1
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: {
@@ -76,8 +100,8 @@ Item {
             height: 14
             radius: 4.5
             color: root.useCurrentDate
-                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#434141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cbTick
@@ -86,7 +110,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -110,7 +134,7 @@ Item {
             text: "Use current date as name"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
