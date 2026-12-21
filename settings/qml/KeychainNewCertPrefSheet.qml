@@ -19,12 +19,13 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disText: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disText: dark ? "#616060" : "#b8b8b8"
 
     Rectangle {
         anchors.fill: parent
@@ -113,7 +114,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -150,7 +151,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.textColor
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
@@ -171,7 +172,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Add"
-            color: root.canAdd ? root.textColor : root.disText
+            color: root.canAdd ? root.ctrlInk : root.disText
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
