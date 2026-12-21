@@ -29,15 +29,15 @@ Item {
         height: 24
         radius: 6
         color: remMa.pressed
-            ? (root.dark ? "#474646" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Remove"
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -55,15 +55,15 @@ Item {
         height: 24
         radius: 6
         color: repMa.pressed
-            ? (root.dark ? "#474646" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Report"
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
