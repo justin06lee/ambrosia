@@ -41,7 +41,7 @@ Item {
             text: rowItem.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
 
@@ -55,7 +55,7 @@ Item {
             text: rowItem.value
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
             renderType: Text.QtRendering
@@ -82,7 +82,7 @@ Item {
             y: 32.5
             width: rowItem.insetDivider ? 460 : 476
             height: 1
-            color: root.dark ? "#474646" : "#eaeaea"
+            color: root.dark ? "#3f3d3d" : "#e5e5e5"
         }
     }
 
