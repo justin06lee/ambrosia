@@ -122,6 +122,7 @@ qt_add_qml_module(ambrosia-photos
         qml/Label.qml
         qml/glyphs.js
         qml/photos.mjs
+        qml/QuickTimePublishHeaderBar.qml
 )
 
 target_include_directories(ambrosia-photos PRIVATE src ../kit)
