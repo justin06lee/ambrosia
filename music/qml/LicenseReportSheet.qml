@@ -7,6 +7,7 @@ Item {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string headerLabel: "Safety Info:"
     property string headerValue: "Label"
     property string bodyText: ""
@@ -21,12 +22,12 @@ Item {
     height: implicitHeight
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color boxRim: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -94,8 +95,17 @@ Item {
 
         Rectangle {
             x: 510; y: 356; width: 70; height: 24; radius: 6
-            color: agrMa.pressed ? "#0066d6" : "#017aff"
-            Text { anchors.centerIn: parent; text: "Agree"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering }
+            color: !root.activeControls
+                ? (agrMa.pressed ? root.btnPressed : root.btnBg)
+                : (agrMa.pressed ? "#0066d6" : "#017aff")
+            Text {
+                anchors.centerIn: parent
+                text: "Agree"
+                color: root.activeControls ? "#ffffff" : root.btnInk
+                font.family: Theme.uiFont; font.pixelSize: 13
+                font.weight: root.activeControls ? Font.Medium : Font.Normal
+                renderType: Text.NativeRendering
+            }
             MouseArea { id: agrMa; anchors.fill: parent; onClicked: root.agreed() }
         }
     }
