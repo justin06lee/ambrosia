@@ -32,8 +32,8 @@ Item {
     Rectangle {
         x: 0; y: 0; width: 92; height: 24; radius: 6
         color: ordArea.pressed
-            ? (root.dark ? "#4c4b4b" : "#dedede")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 12
@@ -41,7 +41,7 @@ Item {
             text: root.ordinals[root.ordinalIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         Canvas {
@@ -50,7 +50,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -77,8 +77,8 @@ Item {
     Rectangle {
         x: 100; y: 0; width: 127; height: 24; radius: 6
         color: dayArea.pressed
-            ? (root.dark ? "#4c4b4b" : "#dedede")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 12
@@ -86,7 +86,7 @@ Item {
             text: root.weekdays[root.weekdayIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         Canvas {
@@ -95,7 +95,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

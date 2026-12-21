@@ -25,12 +25,12 @@ Item {
     signal cancelClicked()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnColor: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnColor: dark ? "#353333" : "#ebebeb"
     readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFg: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFg: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFg: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFg: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent

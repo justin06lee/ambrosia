@@ -22,10 +22,10 @@ Item {
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
     readonly property color subColor: dark ? "#9e9e9e" : "#6e6e6e"
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4c4b4b" : "#dedede"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent

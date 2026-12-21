@@ -16,7 +16,7 @@ Rectangle {
     signal clicked()
 
     color: mouseArea.pressed
-           ? (dark ? "#353434" : "#f0f0f0")
+           ? (dark ? "#353333" : "#ebebeb")
            : (dark ? "#242222" : "#ffffff")
 
     Text {
