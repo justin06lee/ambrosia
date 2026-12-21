@@ -17,14 +17,15 @@ Rectangle {
     signal cancelClicked()
     signal addClicked(int index)
 
-    readonly property color hdrInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color hdrInk: dark ? "#ffffff" : "#272727"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellAlt: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
-    readonly property color colSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color wellAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
+    readonly property color subSep: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color colSep: dark ? "#424242" : "#e5e5e5"
 
     Rectangle {
         x: 20; y: 20; width: 368; height: 143
@@ -43,7 +44,7 @@ Rectangle {
         }
 
         Rectangle { x: 1; y: 28; width: 366; height: 1; color: root.hdrSep }
-        Rectangle { visible: root.dark; x: 1; y: 29; width: 366; height: 0.5; color: "#343434" }
+        Rectangle { x: 1; y: 29; width: 366; height: 0.5; color: root.subSep }
 
         Item {
             x: 1; y: 29; width: 366; height: 113
@@ -52,9 +53,9 @@ Rectangle {
                 model: 7
                 Rectangle {
                     x: 0
-                    y: (index === 0 && root.dark) ? 0.5 : index * 19
+                    y: (index === 0) ? 0.5 : index * 19
                     width: 366
-                    height: (index === 0 && root.dark) ? 18.5 : 19
+                    height: (index === 0) ? 18.5 : 19
                     color: (index % 2 === 1) ? root.wellAlt : root.wellFill
                 }
             }

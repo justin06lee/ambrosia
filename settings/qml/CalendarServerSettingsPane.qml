@@ -6,6 +6,7 @@ Rectangle {
     id: root
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string serverAddress: ""
     property string serverPath: ""
     property string portText: ""
@@ -31,7 +32,7 @@ Rectangle {
         width: 111
         horizontalAlignment: Text.AlignRight
         text: qsTr("Server Address:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -46,7 +47,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -54,7 +55,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: srvAddrInput.text.length === 0
             text: qsTr("example.apple.com")
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -67,7 +68,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.serverAddress
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -85,7 +86,7 @@ Rectangle {
         width: 111
         horizontalAlignment: Text.AlignRight
         text: qsTr("Server Path:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -100,7 +101,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -108,7 +109,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: srvPathInput.text.length === 0
             text: qsTr("/calendars/user/")
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -121,7 +122,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.serverPath
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -139,7 +140,7 @@ Rectangle {
         width: 111
         horizontalAlignment: Text.AlignRight
         text: qsTr("Port:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -154,7 +155,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -162,7 +163,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: port1Input.text.length === 0
             text: qsTr("Auto")
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -175,7 +176,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.portText
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -192,7 +193,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.useSsl ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#403f3f" : "#ebebeb")
+        color: root.useSsl ? Theme.accent : (root.dk ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: ssl1Tick
@@ -226,7 +227,7 @@ Rectangle {
         x: 236.5
         y: 72
         text: qsTr("Use SSL")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dk ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -247,7 +248,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.useKerberos ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#403f3f" : "#ebebeb")
+        color: root.useKerberos ? Theme.accent : (root.dk ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: kerbTick
@@ -281,7 +282,7 @@ Rectangle {
         x: 138.5
         y: 98
         text: qsTr("Use Kerberos v5 for authentication")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dk ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -301,7 +302,7 @@ Rectangle {
         y: 119.5
         width: 323
         height: 1
-        color: root.dk ? "#474646" : "#eaeaea"
+        color: root.dk ? "#3f3d3d" : "#e5e5e5"
     }
 
     // Row 4: External Server
@@ -311,7 +312,7 @@ Rectangle {
         width: 111
         horizontalAlignment: Text.AlignRight
         text: qsTr("External Server:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -326,7 +327,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -334,7 +335,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: extSrvInput.text.length === 0
             text: qsTr("example.apple.com")
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -347,7 +348,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.externalServer
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -365,7 +366,7 @@ Rectangle {
         width: 111
         horizontalAlignment: Text.AlignRight
         text: qsTr("Server Path:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -380,7 +381,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -388,7 +389,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: extPathInput.text.length === 0
             text: qsTr("/calendars/user/")
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -401,7 +402,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.externalPath
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -419,7 +420,7 @@ Rectangle {
         width: 111
         horizontalAlignment: Text.AlignRight
         text: qsTr("Port:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -434,7 +435,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -442,7 +443,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: port2Input.text.length === 0
             text: qsTr("Auto")
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -455,7 +456,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.externalPortText
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -472,7 +473,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.externalUseSsl ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#403f3f" : "#ebebeb")
+        color: root.externalUseSsl ? Theme.accent : (root.dk ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: ssl2Tick
@@ -506,7 +507,7 @@ Rectangle {
         x: 236.5
         y: 185
         text: qsTr("Use SSL")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dk ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
