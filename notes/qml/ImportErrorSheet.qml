@@ -20,12 +20,12 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color ctrlPressed: dark ? "#444242" : "#dadada"
     readonly property color primaryFill: (activeControls && !matchNib) ? "#017aff" : ctrlFill
     readonly property color primaryInk: (activeControls && !matchNib) ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color chevronInk: dark ? "#808080" : "#bfbfbf"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
@@ -44,8 +44,9 @@ Item {
     z: 45
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
