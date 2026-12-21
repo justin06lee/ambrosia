@@ -15,11 +15,11 @@ Rectangle {
     property string searchQuery: "Search for"
     signal searchCleared()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
-    readonly property color glyphInk: dark ? "#a8a8a8" : "#808080"
+    readonly property color labelInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color glyphInk: dark ? "#9c9b9b" : "#7f7f7f"
 
     // Top search pill (x: 19, y: 6, 470x26, radius 13)
     Rectangle {
@@ -102,7 +102,7 @@ Rectangle {
             }
             Rectangle { x: 499.5; y: 5; width: 1; height: 16; color: "#e5e5e5" }
             Rectangle { x: 0; y: 27; width: 506; height: 1; color: "#e5e5e5" }
-            Rectangle { x: 0; y: 28; width: 506; height: 0.5; color: "#e9e9e9" }
+            Rectangle { x: 0; y: 28; width: 506; height: 0.5; color: "#e5e5e5" }
         }
     }
 
