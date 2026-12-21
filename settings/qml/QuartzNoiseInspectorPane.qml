@@ -15,10 +15,10 @@ Rectangle {
     property string dimensions: "2"
     property var dimensionOptions: ["1", "2", "3"]
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popText: dark ? "#e5e5e5" : "#262626"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
 
     Text { x: 19; y: 22; text: "Noise Dimensions:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
 
