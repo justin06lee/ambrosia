@@ -1,5 +1,5 @@
 // RulerMarkerAccessibilitySheet.qml — Text ruler marker type and value accessibility sheet
-// Reference: macOS 26 NSRulerViewAccessibilityPanel-win-531x348 (opaque 349x128)
+// Reference: macOS 27.3 NSRulerViewAccessibilityPanel (349x128)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,6 +10,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string markerType: "Right Tab Stop"
     property var markerTypes: ["Left Tab Stop", "Right Tab Stop", "Center Tab Stop", "Decimal Tab Stop"]
     property string markerValue: ""
@@ -17,13 +18,12 @@ Item {
     signal cancelled()
     signal accepted(string markerType, string markerValue)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color popupBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupText: dark ? "#dfdfdf" : "#232323"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color popupBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         anchors.fill: parent

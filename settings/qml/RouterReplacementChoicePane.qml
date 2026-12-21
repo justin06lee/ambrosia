@@ -1,5 +1,5 @@
 // RouterReplacementChoicePane.qml — Network setup assistant router replacement choice pane
-// Reference: macOS 26 StepByStepNSViewController_ReplaceChoice-view-636x90 (636x90)
+// Reference: macOS 27.3 StepByStepNSViewController_ReplaceChoice-view-636x90 (636x90)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,14 +10,14 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property int selectedChoice: 0 // 0 = AirPort base station, 1 = Device turned off, 2 = Non-Apple router
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#dddddd" : "#262626"
-    readonly property color radioOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioDotColor: dark ? "#e1e1e1" : "#202020"
-    readonly property color radioOffBg: dark ? "#343434" : "#dedede"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color radioOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioDotColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color radioOffBg: dark ? "#403f3f" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -49,9 +49,9 @@ Item {
 
                 Rectangle {
                     visible: root.selectedChoice === index
-                    width: 5
-                    height: 5
-                    radius: 2.5
+                    width: 6
+                    height: 6
+                    radius: 3
                     anchors.centerIn: parent
                     color: root.radioDotColor
                 }
