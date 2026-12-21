@@ -1,15 +1,16 @@
-// VoiceOverTrainingShell.qml — macOS 26 VoiceOver Quick Start training shell
-// Nib: ScreenReader.framework/VOTraining-win-800x592 (800x592)
+// VoiceOverTrainingShell.qml — macOS 27.3 VoiceOver Quick Start training shell
+// Nib: VOTraining.bundle/VOTraining.nib (800x592)
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
+    property bool dark: Theme.dark
     implicitWidth: 800
     implicitHeight: 592
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string stepHint: ""
     signal skipClicked()
@@ -17,9 +18,9 @@ Rectangle {
     signal continueClicked()
     signal startPracticeClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     component ActionBtn: Rectangle {
         property string label: ""
