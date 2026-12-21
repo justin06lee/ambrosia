@@ -10,8 +10,9 @@ Item {
     implicitWidth: 454
     implicitHeight: 98
     property var window: null
+    property bool dark: Theme.dark
     property bool matchNib: false
-    property bool activeControls: true
+    property bool activeControls: false
     property alias cardItem: card
 
     property string statusText: "Exporting Slideshow…"
@@ -21,14 +22,14 @@ Item {
     property var onCancelled: null
     property var onFinished: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackRim: Theme.dark ? "#454444" : "#e5e5e5"
-    readonly property color barFill: progress > 0 && activeControls ? "#017aff" : "#aaaaaa"
-    readonly property color titleInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color barFill: progress > 0 && activeControls ? "#017aff" : "#ababab"
+    readonly property color titleInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function start(thumbSrc, title, onDone, onAbort) {
         previewSource = thumbSrc || "";
@@ -138,49 +139,42 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Progress indicator (135, 43, 203×8 pt capsule track + fill).
-        Item {
+        // Progress indicator (135, 43, 203×8 pt nested 0.5pt rim + track + fill).
+        Rectangle {
+            id: track
             x: 135
             y: 43
             width: 203
             height: 8
+            radius: 4
+            color: sheet.trackRim
+            clip: true
 
             Rectangle {
-                id: track
                 anchors.fill: parent
-                radius: 4
+                anchors.margins: 0.5
+                radius: 3.5
                 color: sheet.trackFill
-                border.width: 0.5
-                border.color: sheet.trackRim
-                clip: true
+            }
 
-                Item {
-                    x: 0
-                    y: 0
-                    width: Math.max(4, Math.min(parent.width, Math.round(parent.width * sheet.progress)))
-                    height: parent.height
-                    clip: true
-
-                    Rectangle {
-                        x: 0
-                        y: 0
-                        width: Math.max(parent.height, parent.width)
-                        height: parent.height
-                        radius: 4
-                        color: sheet.barFill
-                    }
-                }
+            Rectangle {
+                x: 0
+                y: 0
+                width: Math.max(4, Math.min(parent.width, Math.round(parent.width * sheet.progress)))
+                height: parent.height
+                radius: 4
+                color: sheet.barFill
             }
         }
 
-        // Cancel button (358, 35, 76×24 pt, macOS 26 Tahoe push-button corner radius 6pt).
+        // Cancel button (358, 35, 76×24 pt, radius 7).
         Rectangle {
             id: cancelBtn
             x: 358
             y: 35
             width: 76
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {

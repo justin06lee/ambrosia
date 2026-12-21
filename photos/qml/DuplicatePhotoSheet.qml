@@ -10,6 +10,7 @@ Item {
     implicitWidth: 382
     implicitHeight: 312
     property var window: null
+    property bool dark: Theme.dark
     property bool matchNib: false
     property bool activeControls: !matchNib
     property bool showThumbs: !matchNib
@@ -23,21 +24,21 @@ Item {
     property bool applyToAll: false
     property var onDecide: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color checkUnchecked: Theme.dark ? "#403f3f" : "#ebebeb"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
     readonly property color checkChecked: activeControls
-        ? (Theme.dark ? "#0d7eff" : "#0078fb")
-        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#424141" : "#dbdbdb")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e5e5e5" : "#303030")
+        : (dark ? "#e3e2e2" : "#212121")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function ask(impName, impSrc, exName, exSrc, cb) {
         headingText = "Duplicate Photo";
@@ -208,9 +209,9 @@ Item {
             MouseArea { anchors.fill: parent; onClicked: sheet.applyToAll = !sheet.applyToAll }
         }
 
-        // Bottom buttons: Cancel, Don’t Import, Import (y=268, h=24, r=6.5)
+        // Bottom buttons: Cancel, Don’t Import, Import (y=268, h=24, r=7)
         Rectangle {
-            x: 20; y: 268; width: 66; height: 24; radius: 6.5
+            x: 20; y: 268; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -223,7 +224,7 @@ Item {
         }
 
         Rectangle {
-            x: 185.5; y: 268; width: 100.5; height: 24; radius: 6.5
+            x: 185.5; y: 268; width: 100.5; height: 24; radius: 7
             color: skipMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -236,7 +237,7 @@ Item {
         }
 
         Rectangle {
-            x: 298; y: 268; width: 64; height: 24; radius: 6.5
+            x: 298; y: 268; width: 64; height: 24; radius: 7
             color: impMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill

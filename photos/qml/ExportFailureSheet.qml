@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 535
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string heading: ""
     property string message: ""
     property string details: ""
@@ -22,15 +23,15 @@ Rectangle {
     signal revealClicked()
     signal accepted()
 
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerShadow: Theme.dark ? "#343434" : "#ffffff"
-    readonly property color colDivider: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color headerInk: Theme.dark ? "#fbfbfb" : "#343434"
-    readonly property color bodyInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color colDivider: dark ? "#424242" : "#e5e5e5"
+    readonly property color headerInk: dark ? "#fbfbfb" : "#343434"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     Text {
         visible: root.heading.length > 0
@@ -138,9 +139,9 @@ Rectangle {
         }
     }
 
-    // "Reveal in Finder" button (x=443, y=491, w=120, h=24, r=6)
+    // "Reveal in Finder" button (x=443, y=491, w=120, h=24, r=7)
     Rectangle {
-        x: 443; y: 491; width: 120; height: 24; radius: 6
+        x: 443; y: 491; width: 120; height: 24; radius: 7
         color: root.btnFill
 
         Text {
@@ -159,9 +160,9 @@ Rectangle {
         }
     }
 
-    // "OK" button (x=575, y=491, w=85, h=24, r=6)
+    // "OK" button (x=575, y=491, w=85, h=24, r=7)
     Rectangle {
-        x: 575; y: 491; width: 85; height: 24; radius: 6
+        x: 575; y: 491; width: 85; height: 24; radius: 7
         color: root.btnFill
 
         Text {

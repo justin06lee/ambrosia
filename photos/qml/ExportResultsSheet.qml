@@ -11,6 +11,7 @@ Item {
     implicitWidth: 680
     implicitHeight: 535
     property var window: null
+    property bool dark: Theme.dark
     property bool matchNib: false
     property bool activeControls: !matchNib
     property alias cardItem: card
@@ -21,19 +22,19 @@ Item {
     property var items: [] // [{ filename, error }]
     property var onReveal: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color bezelColor: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerDivColor: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color headerLineTop: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerLineBot: Theme.dark ? "#343434" : "#ffffff"
-    readonly property color rowAlt: Theme.dark ? "#292929" : "#f4f5f5"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color bezelColor: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerDivColor: dark ? "#424242" : "#e5e5e5"
+    readonly property color headerLineTop: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerLineBot: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color rowAlt: dark ? "#292929" : "#f4f5f5"
 
     function open(title, msg, tblMsg, failures, revealCb) {
         if (title !== undefined) dialogTitle = title;
@@ -242,13 +243,13 @@ Item {
             }
         }
 
-        // Reveal in Finder button (443, 491, 120×24 pt, radius 6).
+        // Reveal in Finder button (443, 491, 120×24 pt, radius 7).
         Rectangle {
             x: 443
             y: 491
             width: 120
             height: 24
-            radius: 6
+            radius: 7
             color: revArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -271,13 +272,13 @@ Item {
             }
         }
 
-        // OK primary button (575, 491, 85×24 pt, radius 6).
+        // OK primary button (575, 491, 85×24 pt, radius 7).
         Rectangle {
             x: 575
             y: 491
             width: 85
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
