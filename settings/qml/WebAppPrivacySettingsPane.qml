@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Safari Web App Privacy Settings pane (WebAppPrivacyPreferences-view-774x205, 774x205pt).
-// Measured against macOS 26 Safari WebAppPrivacyPreferences in Dark and Light modes.
+// Safari Web App Privacy Settings pane (WebAppPrivacyPreferences, 774x205pt).
+// Measured against macOS 27.3 Golden Gate Safari WebAppPrivacyPreferences in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 774
@@ -17,14 +17,14 @@ Item {
     signal notificationSettingsRequested()
     signal helpRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color cardBtnFill: dark ? "#363636" : "#dcdcdc"
-    readonly property color cardBtnPress: dark ? "#424242" : "#cfcfcf"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cardBtnFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color cardBtnPress: dark ? "#464444" : "#d8d8d8"
     readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#424040" : "#dedede"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
