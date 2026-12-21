@@ -10,11 +10,12 @@ Item {
     height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property bool matchNib: false
     property bool createMobileAccount: false
     property bool requireConfirmation: false
     property bool forceLocalHome: false
-    property bool useUncPath: true
+    property bool useUncPath: false
     property var protocols: ["afp:", "smb:"]
     property int protocolIndex: 0
     property bool customDefaultShell: false
@@ -36,14 +37,14 @@ Item {
         height: 16
 
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 4
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: !co.enabledOpt
                    ? (co.checked
                       ? (root.isDark ? "#3a3939" : "#f0f0f0")
                       : (root.isDark ? "#343232" : "#f5f5f5"))
                    : (co.checked
-                      ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
-                      : (root.isDark ? "#403f3f" : "#ebebeb"))
+                      ? (root.isDark ? "#434141" : "#dbdbdb")
+                      : (root.isDark ? "#393838" : "#e6e6e6"))
 
             Canvas {
                 id: tickC
@@ -103,7 +104,7 @@ Item {
         x: 40; y: 34; width: 370
         label: "Require confirmation before creating a mobile account"
         checked: root.requireConfirmation
-        enabledOpt: root.createMobileAccount
+        enabledOpt: true
         onToggled: function(next) {
             root.requireConfirmation = next
             root.optionChanged("requireConfirmation", next)
@@ -146,10 +147,10 @@ Item {
         y: 106
         width: 77.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.matchNib
-            ? (root.isDark ? "#302f2f" : "#f7f7f7")
-            : (root.isDark ? "#3b3a3a" : "#efefef")
+            ? (root.isDark ? "#2d2b2b" : "#f5f5f5")
+            : (root.isDark ? "#353333" : "#ebebeb")
 
         Text {
             x: 11.5
@@ -214,10 +215,10 @@ Item {
         y: 135
         width: 144.5
         height: 26
-        radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        radius: 7.5
+        color: root.isDark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.isDark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent

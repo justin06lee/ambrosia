@@ -12,9 +12,11 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property bool preferDomainServer: false
     property string domainServer: ""
     property bool allowAdminBy: false
+    property bool segEnabled: true
     property var adminGroups: []
     property int selectedGroupIndex: -1
     property bool allowAnyForestDomain: false
@@ -42,7 +44,7 @@ Item {
             radius: 5
             color: root.preferDomainServer
                 ? Theme.accent
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cb1Tick
@@ -89,10 +91,10 @@ Item {
         y: 9
         width: 269
         height: 26
-        radius: 6
-        color: root.dk ? "#171717" : "#ffffff"
+        radius: 7.5
+        color: root.dk ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             visible: root.domainServer.length === 0
@@ -146,7 +148,7 @@ Item {
             radius: 5
             color: root.allowAdminBy
                 ? Theme.accent
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cb2Tick
@@ -203,7 +205,7 @@ Item {
         width: 247
         height: 19
         radius: 6
-        color: root.dk ? "#2d2d2d" : "#f4f5f5"
+        color: root.dk ? "#2c2c2c" : "#f4f5f5"
 
         Text {
             visible: root.adminGroups.length > 0
@@ -225,33 +227,35 @@ Item {
         y: 118
         width: 45
         height: 20
-        property bool active: root.allowAdminBy
+        property bool active: root.segEnabled
+        property bool canRemove: root.selectedGroupIndex >= 0
         onActiveChanged: requestPaint()
+        onCanRemoveChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
             var g = ctx.createLinearGradient(0, 0, 0, height)
             if (root.dk) {
-                g.addColorStop(0.0, active ? "#4b4b4b" : "#3a3939")
-                g.addColorStop(1.0, active ? "#414141" : "#363535")
+                g.addColorStop(0.0, active ? "#454343" : "#3a3939")
+                g.addColorStop(1.0, active ? "#3f3d3d" : "#363535")
             } else {
                 g.addColorStop(0.0, active ? "#fafafa" : "#fcfcfc")
                 g.addColorStop(1.0, active ? "#f5f5f5" : "#f9f9f9")
             }
             ctx.fillStyle = g
             ctx.fillRect(0.5, 0.5, width - 1, height - 1)
-            ctx.strokeStyle = root.dk ? (active ? "#646464" : "#484747") : (active ? "#b4b4b4" : "#dadada")
+            ctx.strokeStyle = root.dk ? (active ? "#5b5959" : "#484747") : (active ? "#b4b4b4" : "#dadada")
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
             // Center vertical divider
-            ctx.fillStyle = root.dk ? (active ? "#909090" : "#646363") : (active ? "#b4b4b4" : "#c6c6c6")
+            ctx.fillStyle = root.dk ? (active ? "#848383" : "#646363") : (active ? "#b4b4b4" : "#c6c6c6")
             ctx.fillRect(22, 1, 1, height - 2)
             // Plus glyph
             ctx.fillStyle = root.dk ? (active ? "#e7e7e7" : "#807f7f") : (active ? "#313131" : "#989898")
             ctx.fillRect(6.5, 9.5, 10, 1)
             ctx.fillRect(11.0, 5.0, 1, 10)
             // Minus glyph
-            ctx.fillStyle = root.dk ? (active ? "#e7e7e7" : "#5e5d5d") : (active ? "#313131" : "#c8c8c8")
+            ctx.fillStyle = root.dk ? (canRemove ? "#e7e7e7" : "#807f7f") : (canRemove ? "#313131" : "#989898")
             ctx.fillRect(28.5, 9.5, 10, 1)
         }
         Connections {
@@ -298,7 +302,7 @@ Item {
             radius: 5
             color: root.allowAnyForestDomain
                 ? Theme.accent
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cb3Tick
