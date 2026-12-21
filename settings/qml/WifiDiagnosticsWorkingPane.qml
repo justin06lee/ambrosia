@@ -2,23 +2,23 @@ import QtQuick
 import Ambrosia
 
 // Wireless Diagnostics connection working as expected pane (WDNoProblem, 446x306).
-// Pixel-matched against macOS 26 Wireless Diagnostics.app (WDNoProblem.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Golden Gate Wireless Diagnostics.app (WDNoProblem.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 446
     implicitHeight: 306
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int choice: 0  // 0 = Monitor my Wi-Fi connection, 1 = Continue to summary
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color btnText: dark ? "#dedddd" : "#272727"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Text {
         x: 18

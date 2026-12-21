@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Wi-Fi Host Security Row — pixel-matched to CWHostAPDialog_SL-view-450x28-2 (450x32pt)
+// macOS 27.3 Golden Gate Wi-Fi Host Security Row — pixel-matched to CWHostAPDialog_SL (450x32pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -14,7 +14,7 @@ Rectangle {
     height: 32
     implicitWidth: 450
     implicitHeight: 32
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 110
@@ -22,7 +22,7 @@ Rectangle {
         text: root.label
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
     }
 
     Rectangle {
@@ -32,8 +32,8 @@ Rectangle {
         height: 24
         radius: 6
         color: secMa.pressed
-            ? (root.dark ? "#444444" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#464444" : "#dcdcdc")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             visible: root.selectedIndex >= 0 && root.selectedIndex < root.options.length
@@ -44,7 +44,7 @@ Rectangle {
             text: visible ? root.options[root.selectedIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e1e1e1" : "#202020"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         Canvas {
@@ -58,7 +58,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
