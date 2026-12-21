@@ -26,14 +26,16 @@ Rectangle {
     signal profileMenuClicked()
     signal helpClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color hdrInk: dark ? "#ffffff" : "#272727"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
-    readonly property color divColor: dark ? "#474646" : "#eaeaea"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSub: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
+    readonly property color divColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     // Left device outline table (0,0 268×369)
     Rectangle {
@@ -46,18 +48,18 @@ Rectangle {
             x: 1; y: 1; width: 266; height: 27; color: root.tableBg
             Text {
                 x: 19; y: 0; height: 27; text: "Device"
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
+                color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
             Rectangle { x: 207.5; y: 6; width: 1; height: 15; color: root.headerSep }
             Text {
                 x: 216; y: 0; height: 27; text: "Default"
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
+                color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
         }
         Rectangle { x: 1; y: 28; width: 266; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 266; height: 0.5; color: "#343434"; visible: root.dark }
+        Rectangle { x: 1; y: 29; width: 266; height: 0.5; color: root.headerSub }
     }
 
     // Right inspector
@@ -89,12 +91,14 @@ Rectangle {
     // Pull-down chevron pill (387.5,229.5 24×25 -> 20×20 pill centered)
     Rectangle {
         x: 389.5; y: 231.5; width: 20; height: 20; radius: 5
-        color: root.dark ? "#343232" : "#f5f5f5"
+        color: root.dark ? "#2f2d2d" : "#f2f2f2"
         Canvas {
             anchors.centerIn: parent; width: 9; height: 6
+            property bool darkMode: root.dark
+            onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = "#0a84ff"; ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.strokeStyle = Theme.accent.toString(); ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(1.5, 1.5); ctx.lineTo(4.5, 4.5); ctx.lineTo(7.5, 1.5); ctx.stroke()
             }
         }

@@ -19,9 +19,9 @@ Item {
     readonly property var channels: ["Red", "Green", "Blue"]
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color popupBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color popupBg: dark ? "#353333" : "#ebebeb"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 

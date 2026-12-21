@@ -17,9 +17,9 @@ Rectangle {
     property string macScriptName: ""
     property string macScriptCode: ""
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text { x: 60; y: 44; width: 105; horizontalAlignment: Text.AlignRight; text: "ASCII Name:"; font.family: Theme.uiFont; font.pixelSize: 12; color: root.labelText }
     Rectangle {
