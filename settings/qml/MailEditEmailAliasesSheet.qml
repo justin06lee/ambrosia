@@ -22,14 +22,14 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#414040" : "#eaeaea"
-    readonly property color headerRule: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
-    readonly property color headerText: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
-    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
-    readonly property color segDivider: dark ? "#717070" : "#c1c1c1"
+    readonly property color tableBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
+    readonly property color headerText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color segDivider: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
         anchors.fill: parent
@@ -91,13 +91,20 @@ Item {
             color: root.headerSep
         }
 
-        // Header bottom rule (y=48 absolute -> 28 relative)
+        // Header bottom rule (y=48 absolute -> 28 relative) + 0.5pt sub-rule
         Rectangle {
             x: 1
             y: 28
             width: parent.width - 2
             height: 1
             color: root.headerRule
+        }
+        Rectangle {
+            x: 1
+            y: 29
+            width: parent.width - 2
+            height: 0.5
+            color: root.dark ? "#2e2e2e" : "#e5e5e5"
         }
 
         ListView {
@@ -111,8 +118,8 @@ Item {
                 width: parent ? parent.width : 0
                 height: 22
                 color: index === root.selectedIndex
-                    ? (root.dark ? "#2b4d80" : "#0063e1")
-                    : (index % 2 === 1 ? (root.dark ? "#262626" : "#f5f5f5") : "transparent")
+                    ? Theme.accent
+                    : (index % 2 === 1 ? (root.dark ? "#292929" : "#f4f5f5") : "transparent")
                 Text {
                     x: 10
                     width: 170

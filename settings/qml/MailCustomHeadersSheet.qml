@@ -18,13 +18,14 @@ Item {
     signal accepted()
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#242424"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#414040" : "#eaeaea"
-    readonly property color hdrRule: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSep: dark ? "#414141" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color pillDiv: dark ? "#717070" : "#c1c1c1"
+    readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#424242" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color pillDiv: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
         anchors.fill: parent
@@ -76,18 +77,14 @@ Item {
             color: root.hdrSep
         }
 
-        // Bottom rule (y=28, h=1) + right NSTableCornerView rule/edge (x=288..304)
+        // Bottom rule (y=28, h=1) + 0.5pt sub-rule (y=29)
         Rectangle {
-            x: 1; y: 28; width: 287; height: 1
+            x: 1; y: 28; width: parent.width - 2; height: 1
             color: root.hdrRule
         }
         Rectangle {
-            x: 288; y: 28; width: 17; height: 1
-            color: root.dark ? "#3d3d3d" : "#eaeaea"
-        }
-        Rectangle {
-            x: 304; y: 1; width: 1; height: 27
-            color: root.dark ? "#484848" : "#eaeaea"
+            x: 1; y: 29; width: parent.width - 2; height: 0.5
+            color: root.dark ? "#2e2e2e" : "#e5e5e5"
         }
 
         ListView {
@@ -137,7 +134,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.ink
+                ctx.strokeStyle = root.btnInk
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 // +
@@ -170,7 +167,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.QtRendering
         }
         MouseArea {
@@ -185,7 +182,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.QtRendering
         }
         MouseArea {
