@@ -24,7 +24,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -49,8 +49,8 @@ Item {
                 height: 16
                 radius: 8
                 color: root.selectedOrientation === index
-                       ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                       : (root.dark ? "#403f3f" : "#ebebeb")
+                       ? (root.dark ? "#434141" : "#dbdbdb")
+                       : (root.dark ? "#393838" : "#e6e6e6")
 
                 Rectangle {
                     visible: root.selectedOrientation === index
@@ -58,7 +58,7 @@ Item {
                     width: 6
                     height: 6
                     radius: 3
-                    color: root.dark ? "#e7e7e7" : "#2c2c2c"
+                    color: root.dark ? "#e3e2e2" : "#212121"
                 }
             }
 
@@ -69,7 +69,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                color: root.dark ? "#e5e5e5" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
