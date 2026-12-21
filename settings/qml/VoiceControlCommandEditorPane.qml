@@ -1,5 +1,5 @@
-// VoiceControlCommandEditorPane.qml — macOS 26 Accessibility Voice Control command editor pane
-// Nib: AccessibilitySettingsExtension.appex/CommandEditingView-view-280x240 (293x240)
+// VoiceControlCommandEditorPane.qml — macOS 27.3 Accessibility Voice Control command editor pane
+// Nib: AccessibilitySettingsExtension.appex/CommandEditingView (293x240)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,19 +9,25 @@ Rectangle {
     implicitHeight: 240
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property alias phrase: phraseInput.text
     property string targetApp: "Any Application"
     property string actionName: "Choose…"
     signal targetAppClicked()
     signal actionClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+
+    onDarkChanged: {
+        appChev.requestPaint()
+        actChev.requestPaint()
+    }
 
     Text {
         x: -1; y: 7; width: 78; height: 16
