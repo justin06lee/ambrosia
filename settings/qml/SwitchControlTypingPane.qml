@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Accessibility — Switch Control > Typing tab (412×331)
+// macOS 27.3 Accessibility — Switch Control > Typing tab (412×331)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool showCurrentTextInKeyboardPanel: false
 
     signal optionToggled(bool enabled)
@@ -14,7 +15,7 @@ Rectangle {
     implicitHeight: 331
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     // Checkbox (20, 20, 16×16)
     Rectangle {
@@ -24,17 +25,19 @@ Rectangle {
         height: 16
         radius: 4.5
         color: root.showCurrentTextInKeyboardPanel
-            ? (root.dk ? "#0a84ff" : "#007aff")
-            : (root.dk ? "#3d3d3d" : "#ebebeb")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: typingCheckCanvas
             anchors.fill: parent
             visible: root.showCurrentTextInKeyboardPanel
+            property bool dk: root.dark
+            onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = "#ffffff"
+                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.8
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -59,7 +62,7 @@ Rectangle {
         x: 42.5
         y: 20
         text: qsTr("Show current text in keyboard panel")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dark ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -79,6 +82,6 @@ Rectangle {
         y: 47.5
         width: 372
         height: 1
-        color: root.dk ? "#424242" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 }

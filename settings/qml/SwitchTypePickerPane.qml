@@ -1,4 +1,4 @@
-// macOS 26 Accessibility Switch Type Picker pane — pixel-matched to
+// macOS 27.3 Accessibility Switch Type Picker pane — pixel-matched to
 // AccessibilitySettingsExtension UAPAlternateMouseButtonsViewController-view-327x114 in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -11,14 +11,15 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int switchType: 0 // 0 = Physical switch, 1 = Facial expression
 
     signal switchTypeSelected(int index)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -28,7 +29,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -51,8 +52,8 @@ Item {
                 height: 16
                 radius: 8
                 color: root.switchType === modelData.idx
-                    ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                    : (root.dk ? "#343434" : "#dedede")
+                    ? (root.dark ? "#434141" : "#dbdbdb")
+                    : (root.dark ? "#393838" : "#e6e6e6")
 
                 Rectangle {
                     visible: root.switchType === modelData.idx
@@ -60,7 +61,7 @@ Item {
                     width: 6
                     height: 6
                     radius: 3
-                    color: root.dk ? "#e1e1e1" : "#202020"
+                    color: root.dark ? "#e3e2e2" : "#212121"
                 }
             }
 
@@ -70,7 +71,7 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dk ? "#dfdfdf" : "#232323"
+                color: root.dark ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
 

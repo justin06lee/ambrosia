@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Accessibility ▸ Switch Control ▸ Add Switch Type sheet.
-// Pixel-matched against macOS 26 SwitchControl-view-303x118 (303×122 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Accessibility ▸ Switch Control ▸ Add Switch Type sheet.
+// Pixel-matched against macOS 27.3 SwitchControl-view-303x122 (303×122 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -15,11 +15,12 @@ Item {
     signal canceled()
     signal accepted(int switchType)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color radioFill: dark ? "#343434" : "#dedede"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#dedddd" : "#272727"
+    readonly property color btnTextColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color radioFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -81,7 +82,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.textColor
+            color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
@@ -102,7 +103,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.textColor
+            color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
