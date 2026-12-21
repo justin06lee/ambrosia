@@ -21,12 +21,12 @@ Rectangle {
     signal changePasswordClicked(string oldPw, string newPw)
     signal passwordAssistantClicked()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#242424"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
-    readonly property color keyInk: dark ? "#a8a8a8" : "#919191"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color keyInk: dark ? "#9d9d9d" : "#878787"
 
     onDarkChanged: keyCanvas.requestPaint()
 

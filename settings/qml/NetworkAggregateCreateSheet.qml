@@ -17,16 +17,16 @@ Rectangle {
     signal cancelClicked()
     signal createClicked(string name)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color hdrInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color hdrInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
-    readonly property color colSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
+    readonly property color colSep: dark ? "#424242" : "#e5e5e5"
 
     Text {
         x: 22; y: 22; width: 109.5; height: 16
@@ -87,7 +87,7 @@ Rectangle {
         }
 
         Rectangle { x: 1; y: 28; width: 366; height: 1; color: root.hdrSep }
-        Rectangle { visible: root.dark; x: 1; y: 29; width: 366; height: 0.5; color: "#343434" }
+        Rectangle { x: 1; y: 29; width: 366; height: 0.5; color: root.dark ? "#2e2e2e" : "#e5e5e5" }
     }
 
     Rectangle {

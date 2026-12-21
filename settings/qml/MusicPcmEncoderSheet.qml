@@ -38,13 +38,13 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
 
         Rectangle {
             x: 176; y: 0; width: 118.5; height: 24; radius: 6
-            color: root.dark ? "#3b3a3a" : "#efefef"
+            color: root.dark ? "#353333" : "#ebebeb"
 
             Text {
                 x: 12; width: parent.width - 30
@@ -53,7 +53,7 @@ Item {
                 text: parent.parent.items[parent.parent.currentIndex] || ""
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e5e5e5" : "#242424"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -65,7 +65,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
+                    ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                     ctx.lineWidth = 1.4
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -90,7 +90,7 @@ Item {
 
     Rectangle {
         x: 20; y: 144; width: 121.5; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
@@ -98,7 +98,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -114,7 +114,7 @@ Item {
 
     Rectangle {
         x: 224; y: 144; width: 66; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
@@ -122,7 +122,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -135,7 +135,7 @@ Item {
 
     Rectangle {
         x: 298; y: 144; width: 66; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
@@ -143,7 +143,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
