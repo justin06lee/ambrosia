@@ -22,10 +22,10 @@ Item {
     signal channelSelected(int index)
 
     readonly property color bgColor: dark ? "#282828" : "#f0f0f0"
-    readonly property color ctrlColor: dark ? "#3f3f3f" : "#e1e1e1"
+    readonly property color ctrlColor: dark ? "#3d3d3d" : "#e0e0e0"
     readonly property color textColor: dark ? "#e5e5e5" : "#4c4c4c"
-    readonly property color segTextColor: dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerColor: dark ? "#777777" : "#b4b4b4"
+    readonly property color segTextColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color dividerColor: dark ? "#747474" : "#afafaf"
     readonly property color closeBg: dark ? "#565656" : "#bbbbbb"
 
     onDarkChanged: {

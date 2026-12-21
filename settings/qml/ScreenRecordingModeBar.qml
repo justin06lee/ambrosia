@@ -22,11 +22,11 @@ Item {
     signal destinationClicked()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color pillColor: dark ? "#3b3a3a" : "#efefef"
-    readonly property color activeSegColor: dark ? "#5a5959" : "#d6d6d6"
-    readonly property color dividerColor: dark ? "#717070" : "#c1c1c1"
-    readonly property color iconColor: dark ? "#e5e5e5" : "#303030"
-    readonly property color activeIconColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color pillColor: dark ? "#353333" : "#ebebeb"
+    readonly property color activeSegColor: dark ? "#4f4d4d" : "#cdcdcd"
+    readonly property color dividerColor: dark ? "#646363" : "#b4b4b4"
+    readonly property color iconColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color activeIconColor: dark ? "#e3e2e2" : "#212121"
     readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
 
     onDarkChanged: iconsCanvas.requestPaint()

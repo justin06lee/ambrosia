@@ -41,16 +41,16 @@ Item {
     readonly property color textColor: dark ? "#fafafa" : "#060606"
     readonly property color titleColor: dark ? "#e8e8e8" : "#3a3a3a"
     readonly property color disabledTextColor: dark ? "#6e6e6e" : "#9c9c9c"
-    readonly property color divColor: dark ? "#494949" : "#dcdcdc"
-    readonly property color ctrlBg: dark ? "#3f3f3f" : "#e1e1e1"
+    readonly property color divColor: dark ? "#484848" : "#dbdbdb"
+    readonly property color ctrlBg: dark ? "#3d3d3d" : "#e0e0e0"
     readonly property color ctrlPressedBg: dark ? "#4e4e4e" : "#cecece"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
-    readonly property color chkUnsel: dark ? "#444444" : "#dddddd"
-    readonly property color chkSel: dark ? "#4f4f4f" : "#d5d5d5"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkUnsel: dark ? "#414141" : "#dcdcdc"
+    readonly property color chkSel: dark ? "#4b4b4b" : "#d3d3d3"
     readonly property color chkDis: dark ? "#363636" : "#e6e6e6"
-    readonly property color comboBg: dark ? "#171717" : "#ffffff"
-    readonly property color comboBorder: dark ? "#424242" : "#d2d2d2"
-    readonly property color wellOuter: dark ? "#444444" : "#dddddd"
+    readonly property color comboBg: dark ? "#181818" : "#ffffff"
+    readonly property color comboBorder: dark ? "#404040" : "#d0d0d0"
+    readonly property color wellOuter: dark ? "#414141" : "#dcdcdc"
     readonly property color splitBorder: dark ? "#1a1a1a" : "#e5e5e5"
     readonly property color closeBg: dark ? "#565656" : "#bbbbbb"
 
@@ -141,7 +141,7 @@ Item {
 
         Rectangle {
             x: parent.width - 17; y: 2; width: 15; height: 14; radius: 3
-            color: root.dark ? "#343434" : "#ededed"
+            color: root.dark ? "#313131" : "#ebebeb"
             Canvas {
                 id: cbArr
                 anchors.fill: parent
@@ -214,11 +214,11 @@ Item {
     }
 
     // Draw-call slider + stepper
-    Rectangle { x: 84; y: 76; width: 186; height: 4; radius: 2; color: root.dark ? "#555555" : "#d0d0d0" }
+    Rectangle { x: 84; y: 76; width: 186; height: 4; radius: 2; color: root.dark ? "#515151" : "#cecece" }
     Rectangle { x: 84 + root.drawCallProgress * 179; y: 70.5; width: 8; height: 15; radius: 4; color: "#ffffff" }
     Rectangle {
         x: 277; y: 70.5; width: 13; height: 16; radius: 4; color: root.ctrlBg
-        Rectangle { x: 0; y: 8; width: 13; height: 8; radius: 4; color: root.dark ? "#323232" : "#e8e8e8" }
+        Rectangle { x: 0; y: 8; width: 13; height: 8; radius: 4; color: root.dark ? "#323232" : "#e7e7e7" }
     }
     MiniCheck { x: 80; y: 85.5; enabledControl: false }
     Text { x: 96; y: 86; text: "isolate"; font.family: Theme.uiFont; font.pixelSize: 10; color: root.disabledTextColor }
@@ -282,7 +282,7 @@ Item {
         MouseArea { anchors.fill: parent; onClicked: root.playing = !root.playing }
     }
     Rectangle { x: 434; y: 149; width: 130; height: 4; radius: 2; color: root.chkUnsel }
-    Rectangle { x: 434; y: 149; width: Math.max(4, root.sceneTimeProgress * 122 + 4); height: 4; radius: 2; color: root.dark ? "#646464" : "#c4c4c4" }
+    Rectangle { x: 434; y: 149; width: Math.max(4, root.sceneTimeProgress * 122 + 4); height: 4; radius: 2; color: root.dark ? "#5f5f5f" : "#c1c1c1" }
     Rectangle { x: 434 + root.sceneTimeProgress * 122; y: 143.5; width: 8; height: 15; radius: 4; color: "#ffffff" }
     Rectangle {
         x: 571; y: 139.5; width: 30; height: 20; radius: 5; color: root.ctrlBg
@@ -311,14 +311,14 @@ Item {
     Rectangle {
         x: 125; y: 216; width: 38; height: 21; radius: 5
         color: root.dark ? "#0a0a0a" : "#f5f5f5"
-        border.width: 1.5; border.color: root.dark ? "#525252" : "#bfbfbf"
+        border.width: 1.5; border.color: root.dark ? "#515151" : "#c6c6c6"
         Rectangle { x: 0; y: 9; width: parent.width; height: 3.5; color: root.bgColor }
     }
     Text { x: 184; y: 221; text: "IBL"; font.family: Theme.uiFont; font.pixelSize: 10; color: root.textColor }
     Rectangle {
         x: 204; y: 216; width: 38; height: 21; radius: 5
         color: root.dark ? "#0a0a0a" : "#f5f5f5"
-        border.width: 1.5; border.color: root.dark ? "#525252" : "#bfbfbf"
+        border.width: 1.5; border.color: root.dark ? "#515151" : "#c6c6c6"
         Rectangle { x: 0; y: 9; width: parent.width; height: 3.5; color: root.bgColor }
     }
 
