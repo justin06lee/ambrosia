@@ -14,13 +14,13 @@ Rectangle {
     property bool expanded: false
     property string jackName: ""
     property string jackType: ""
-    property bool captive: false
+    property bool captive: true
 
     readonly property color disabledLabelInk: dark ? "#d1d1d1" : "#3e3e3e"
     readonly property color chevronInk: dark ? "#7d7d7d" : "#969696"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color disabledBoxFill: dark ? "#343232" : "#f5f5f5"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color disabledBoxFill: dark ? "#343232" : "#ececec"
     readonly property color disabledTextInk: dark ? "#6f6e6e" : "#9a9a9a"
 
     // Disclosure triangle
@@ -170,6 +170,22 @@ Rectangle {
         height: 14
         radius: 4
         color: root.disabledBoxFill
+        Canvas {
+            id: capTick
+            anchors.fill: parent
+            visible: root.captive
+            property bool dm: root.dark
+            onDmChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = root.disabledTextInk
+                ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(3.4, 7.2); ctx.lineTo(5.9, 10.0); ctx.lineTo(10.8, 4.2)
+                ctx.stroke()
+            }
+        }
     }
 
     Text {

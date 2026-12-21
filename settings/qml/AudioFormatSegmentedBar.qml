@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property int selectedIndex: 3 // 0=Channels, 1=Bit Depth, 2=Format, 3=Rate
 
     signal segmentSelected(int index)
@@ -35,7 +36,7 @@ Item {
         width: 240
         height: 20
         radius: 5
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         // Vertical dividers between unselected adjacent segments
         Rectangle {
@@ -44,7 +45,7 @@ Item {
             y: 4
             width: 1
             height: 12
-            color: root.dk ? "#717070" : "#c1c1c1"
+            color: root.dk ? "#696767" : "#b4b4b4"
         }
         Rectangle {
             visible: root.selectedIndex !== 1 && root.selectedIndex !== 2
@@ -52,7 +53,7 @@ Item {
             y: 4
             width: 1
             height: 12
-            color: root.dk ? "#717070" : "#c1c1c1"
+            color: root.dk ? "#696767" : "#b4b4b4"
         }
         Rectangle {
             visible: root.selectedIndex !== 2 && root.selectedIndex !== 3
@@ -60,7 +61,7 @@ Item {
             y: 4
             width: 1
             height: 12
-            color: root.dk ? "#717070" : "#c1c1c1"
+            color: root.dk ? "#696767" : "#b4b4b4"
         }
 
         // Selected segment highlight pill
@@ -70,7 +71,7 @@ Item {
             width: root.segs[root.selectedIndex].w
             height: 20
             radius: 5
-            color: root.dk ? "#0d7eff" : "#0078fb"
+            color: root.dk ? "#4f4d4d" : "#cdcdcd"
         }
 
         Repeater {
@@ -88,7 +89,7 @@ Item {
                     text: modelData.label
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#e5e5e5" : "#303030")
+                    color: root.dk ? "#e5e5e5" : "#303030"
                     renderType: Text.QtRendering
                 }
 
