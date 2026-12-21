@@ -8,21 +8,22 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string label: "Combine documents by:"
     property int selectedIndex: 0 // 0 = Appending pages, 1 = Shuffling pages
     signal modeChanged(int index)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 12
-        y: 21.5
+        y: 12.5
         text: root.label
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -45,8 +46,8 @@ Item {
             height: 14
             radius: 7
             color: rItem.checked
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: rItem.checked
@@ -54,7 +55,7 @@ Item {
                 width: 5
                 height: 5
                 radius: 2.5
-                color: root.dk ? "#e1e1e1" : "#202020"
+                color: root.dark ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -62,7 +63,7 @@ Item {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: rItem.label
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -75,14 +76,14 @@ Item {
     }
 
     RadioItem {
-        y: 19
+        y: 10
         label: "Appending pages"
         checked: root.selectedIndex === 0
         onPicked: { root.selectedIndex = 0; root.modeChanged(0) }
     }
 
     RadioItem {
-        y: 34
+        y: 25
         label: "Shuffling pages"
         checked: root.selectedIndex === 1
         onPicked: { root.selectedIndex = 1; root.modeChanged(1) }

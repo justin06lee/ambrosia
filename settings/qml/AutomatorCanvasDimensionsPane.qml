@@ -3,12 +3,13 @@ import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 352
+    implicitWidth: 353
     implicitHeight: 110
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string widthValue: ""
     property string heightValue: ""
     property bool scaleBeforePadding: false
@@ -17,14 +18,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10
         y: 10
         text: "Canvas dimensions:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -33,10 +34,10 @@ Item {
     Text {
         x: 10
         width: 50.5
-        y: 27.5
+        y: 36
         horizontalAlignment: Text.AlignRight
         text: "Width:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -46,11 +47,11 @@ Item {
         x: 69.5
         y: 31
         width: 48
-        height: 16
-        radius: 5
-        color: root.dk ? "#161616" : "#ffffff"
+        height: 24
+        radius: 6
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -58,7 +59,7 @@ Item {
             anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter
             text: root.widthValue
-            color: root.dk ? "#e1e1e1" : "#212121"
+            color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -73,10 +74,10 @@ Item {
     Text {
         x: 10
         width: 50.5
-        y: 58.5
+        y: 58
         horizontalAlignment: Text.AlignRight
         text: "Height:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -84,13 +85,13 @@ Item {
 
     Rectangle {
         x: 69.5
-        y: 53
+        y: 61
         width: 48
-        height: 24
-        radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        height: 16
+        radius: 5
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -98,7 +99,7 @@ Item {
             anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter
             text: root.heightValue
-            color: root.dk ? "#e1e1e1" : "#212121"
+            color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -106,6 +107,45 @@ Item {
             onTextEdited: {
                 root.heightValue = text
                 root.dimensionsEdited(root.widthValue, root.heightValue)
+            }
+        }
+    }
+
+    // Black padding canvas preview (203,10 119.5×90) with original Ambrosia sample frame
+    Rectangle {
+        x: 203
+        y: 10
+        width: 119.5
+        height: 90
+        color: "#000000"
+
+        Rectangle {
+            x: 34
+            y: 11
+            width: 51
+            height: 68
+            color: "#d8d8d8"
+            clip: true
+
+            Canvas {
+                anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.clearRect(0, 0, width, height)
+                    var bg = ctx.createLinearGradient(0, 0, 0, height)
+                    bg.addColorStop(0, "#c8c8c8")
+                    bg.addColorStop(1, "#e8e8e8")
+                    ctx.fillStyle = bg
+                    ctx.fillRect(0, 0, width, height)
+                    ctx.fillStyle = "#c9964c"
+                    ctx.beginPath()
+                    ctx.arc(27, 23, 11, 0, Math.PI * 2)
+                    ctx.fill()
+                    ctx.fillStyle = "#d4a65e"
+                    ctx.beginPath()
+                    ctx.ellipse(12, 30, 30, 34)
+                    ctx.fill()
+                }
             }
         }
     }
@@ -123,15 +163,15 @@ Item {
             height: 14
             radius: 4
             color: root.scaleBeforePadding
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
         }
 
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "Scale image before padding"
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
