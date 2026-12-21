@@ -15,9 +15,9 @@ Item {
     signal paperSizeSelected(int index)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#ffffff" : "#000000"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color chevCol: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -28,22 +28,26 @@ Item {
         renderType: Text.QtRendering
     }
 
-    // Popup button (408.5, 3, 57.5x24, r=6)
-    Rectangle {
-        x: 408.5; y: 3; width: 57.5; height: 24; radius: 6; color: root.btnBg
+    // macOS 27.3 borderless PMPopUpButton (right-aligned value + 20x20 circular chevron badge at 442.5, 5)
+    Item {
+        x: 200; y: 3; width: 266; height: 24
         Text {
-            x: 8; anchors.verticalCenter: parent.verticalCenter
+            x: 0; width: 230.5; anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignRight
             text: root.paperSizes[root.paperSizeIndex]
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.chevCol; font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.QtRendering
         }
-        Canvas {
-            id: sizeChev; x: 37.5; y: 4; width: 14; height: 16
-            onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
-                ctx.beginPath(); ctx.moveTo(3.5, 6.2); ctx.lineTo(7.0, 2.8); ctx.lineTo(10.5, 6.2); ctx.stroke()
-                ctx.beginPath(); ctx.moveTo(3.5, 9.8); ctx.lineTo(7.0, 13.2); ctx.lineTo(10.5, 9.8); ctx.stroke()
+        Rectangle {
+            x: 242.5; y: 2; width: 20; height: 20; radius: 10; color: root.btnBg
+            Canvas {
+                id: sizeChev; x: 3; y: 2; width: 14; height: 16
+                onPaint: {
+                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath(); ctx.moveTo(3.5, 6.2); ctx.lineTo(7.0, 2.8); ctx.lineTo(10.5, 6.2); ctx.stroke()
+                    ctx.beginPath(); ctx.moveTo(3.5, 9.8); ctx.lineTo(7.0, 13.2); ctx.lineTo(10.5, 9.8); ctx.stroke()
+                }
             }
         }
         MouseArea {

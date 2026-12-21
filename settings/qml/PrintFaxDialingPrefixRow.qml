@@ -14,9 +14,9 @@ Item {
     signal dialingPrefixEdited(string prefix)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#ffffff" : "#000000"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
