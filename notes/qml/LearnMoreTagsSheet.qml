@@ -8,14 +8,15 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool matchNib: false
     property alias cardItem: card
     signal openLearnMoreSmartFolders()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color linkBlue: Theme.dark ? "#0a84ff" : "#007aff"
+    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color linkBlue: dark ? "#3395ff" : "#0168da"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -24,8 +25,9 @@ Item {
     z: 96
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
     }
 
@@ -53,6 +55,20 @@ Item {
         clip: true
 
         MouseArea { anchors.fill: parent; onClicked: {} }
+
+        // Original Ambrosia golden-amber 5-hash cluster hero emblem (centered y=22..112)
+        Item {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 22
+            width: 150
+            height: 90
+            readonly property color gold: sheet.dark ? "#f9b800" : "#e5a300"
+            Text { anchors.centerIn: parent; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 82; font.weight: Font.Black }
+            Text { x: 8; y: 4; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 38; font.weight: Font.Bold }
+            Text { x: 106; y: 2; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 22; font.weight: Font.Bold }
+            Text { x: 14; y: 54; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 22; font.weight: Font.Bold }
+            Text { x: 96; y: 42; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 38; font.weight: Font.Bold }
+        }
 
         // "Why Tags?" (x=32, y=129, w=588, h=19)
         Text {
@@ -122,28 +138,50 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Sample tag pill cloud in live mode (y=486..556)
-        Flow {
-            visible: !sheet.matchNib
-            x: 32; y: 486; width: 588; spacing: 8
-            Repeater {
-                model: ["#Activities", "#Cooking", "#Hiring", "#Kids", "#Recipes", "#Taxes", "#Travel", "#Work"]
-                Rectangle {
-                    required property string modelData
-                    width: tagLbl.implicitWidth + 18
-                    height: 24
-                    radius: 12
-                    color: Theme.dark ? "#2c2c2e" : "#f0f0f2"
-                    border.width: 1
-                    border.color: Theme.dark ? "#3a3a3c" : "#d8d8dc"
-                    Text {
-                        id: tagLbl
-                        anchors.centerIn: parent
-                        text: modelData
-                        color: sheet.bodyInk
-                        font.family: Theme.uiFont; font.pixelSize: 12
-                    }
-                }
+        // Tag Browser preview card (x=32, y=477, 251.5×84, r=12)
+        Rectangle {
+            x: 32; y: 477; width: 251.5; height: 84; radius: 12
+            color: sheet.dark ? "#1c1c1f" : "#ffffff"
+            border.width: 1
+            border.color: sheet.dark ? "#424246" : "#dbdbdc"
+
+            // Row 1: grey pill, golden active # pill, compact # pill
+            Rectangle {
+                x: 12; y: 12; width: 72; height: 26; radius: 6
+                color: sheet.dark ? "#35353a" : "#e8e8ea"
+                Rectangle { x: 8; y: 9; width: 56; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
+            }
+            Rectangle {
+                x: 90; y: 12; width: 91; height: 26; radius: 6
+                color: sheet.dark ? "#e0af10" : "#e5b516"
+                Text { x: 7; y: 0; height: 26; text: "#"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { x: 20; y: 9; width: 62; height: 8; radius: 4; color: "#f3d879" }
+            }
+            Rectangle {
+                x: 187; y: 12; width: 52; height: 26; radius: 6
+                color: sheet.dark ? "#35353a" : "#e8e8ea"
+                Text { x: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { x: 20; y: 9; width: 24; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
+            }
+
+            // Row 2: 3 # pills
+            Rectangle {
+                x: 12; y: 45; width: 52; height: 26; radius: 6
+                color: sheet.dark ? "#35353a" : "#e8e8ea"
+                Text { x: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { x: 20; y: 9; width: 24; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
+            }
+            Rectangle {
+                x: 70; y: 45; width: 72; height: 26; radius: 6
+                color: sheet.dark ? "#35353a" : "#e8e8ea"
+                Text { x: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { x: 20; y: 9; width: 44; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
+            }
+            Rectangle {
+                x: 148; y: 45; width: 91; height: 26; radius: 6
+                color: sheet.dark ? "#35353a" : "#e8e8ea"
+                Text { x: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { x: 20; y: 9; width: 62; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
             }
         }
 

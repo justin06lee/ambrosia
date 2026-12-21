@@ -8,14 +8,15 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool matchNib: false
     property alias cardItem: card
     signal openLearnMoreTags()
 
-    readonly property color ground: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color linkBlue: Theme.dark ? "#0a84ff" : "#007aff"
+    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color linkBlue: dark ? "#3395ff" : "#0168da"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -24,8 +25,9 @@ Item {
     z: 96
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
     }
 
@@ -53,6 +55,43 @@ Item {
         clip: true
 
         MouseArea { anchors.fill: parent; onClicked: {} }
+
+        // Original Ambrosia golden-amber 8-tooth gear hero emblem (centered y=24..108)
+        Canvas {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 26
+            width: 84
+            height: 84
+            property bool isDark: sheet.dark
+            onIsDarkChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.translate(width / 2, height / 2);
+                const gold = isDark ? "#f9b800" : "#e5a300";
+                ctx.strokeStyle = gold;
+                ctx.fillStyle = gold;
+                // 8 gear teeth around outer ring
+                for (let i = 0; i < 8; i++) {
+                    ctx.save();
+                    ctx.rotate(i * Math.PI / 4);
+                    ctx.beginPath();
+                    ctx.roundedRect(-6.5, -39, 13, 14, 4, 4);
+                    ctx.fill();
+                    ctx.restore();
+                }
+                // Outer gear body ring
+                ctx.lineWidth = 10;
+                ctx.beginPath();
+                ctx.arc(0, 0, 26, 0, Math.PI * 2);
+                ctx.stroke();
+                // Inner hub ring
+                ctx.lineWidth = 6.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
 
         // "Why Smart Folders?" (x=32, y=129, w=516, h=19)
         Text {
