@@ -12,6 +12,8 @@ Item {
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 434
+    implicitHeight: 124
 
     property string heading: ""
     property string detail: ""
@@ -19,11 +21,11 @@ Item {
     property var onCancel: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(title, sub, cb) {
         heading = title || "";
@@ -70,11 +72,11 @@ Item {
         width: 434
         height: 124
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // Top bold 11pt status heading (16+2=18, y=20, 305×14)
@@ -92,16 +94,23 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Progress bar (17, 63, 305×8, r=4, 0.5pt rim)
+        // Progress bar (17, 63, 305×8, r=4, nested 0.5pt rim)
         Rectangle {
             x: 17
             y: 63
             width: 305
             height: 8
             radius: 4
-            color: sheet.dark ? "#3b3a3a" : "#f3f3f3"
-            border.width: 0.5
-            border.color: sheet.dark ? "#454444" : "#e5e5e5"
+            color: sheet.dark ? "#3d3b3b" : "#dfdfdf"
+
+            Rectangle {
+                x: 0.5
+                y: 0.5
+                width: parent.width - 1
+                height: parent.height - 1
+                radius: 3.5
+                color: sheet.dark ? "#353333" : "#f0f0f0"
+            }
 
             Rectangle {
                 x: 0
@@ -109,7 +118,7 @@ Item {
                 width: Math.max(4, Math.round(305 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
                 radius: 4
-                color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
+                color: sheet.activeControls ? sheet.accentBlue : "#ababab"
             }
         }
 
