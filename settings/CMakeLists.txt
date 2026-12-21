@@ -1516,6 +1516,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MailRuleHeaderCriterionRow.qml
         qml/AudioFormatSegmentedBar.qml
         qml/GrapherIntegrateRadialRow.qml
+        qml/ColorSyncParametricTagPane.qml
+        qml/ColorSyncViewingTagPane.qml
+        qml/ColorSyncXyzTagPane.qml
+        qml/ColorSyncMbaTagPane.qml
+        qml/ColorSyncHeadroomTagPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
