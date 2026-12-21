@@ -151,6 +151,9 @@ qt_add_qml_module(ambrosia-files
         qml/TagEditor.qml
         qml/Glyph.qml
         qml/glyphs.js
+        qml/NetworkVolumePasswordSheet.qml
+        qml/AppInstallProgressBar.qml
+        qml/InfoWindowBurningSection.qml
     RESOURCES
         art/folder.svg
         art/document.svg
