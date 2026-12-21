@@ -16,9 +16,9 @@ Rectangle {
     signal cancelClicked()
     signal doneClicked(string description)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 0; y: 20; width: 368; height: 17
