@@ -3,11 +3,12 @@ import QtQuick.Effects
 import Ambrosia
 
 // Create Blank Disk Image sheet, pixel-matched to macOS 27.3 Golden Gate Disk Utility's
-// Blank Image accessory & footer (431×252 pt, true sRGB Dark & Light).
+// CreateDiskImageAccessory.nib (448×202 pt accessory / 448×267 pt sheet, true sRGB Dark & Light).
 Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -25,16 +26,14 @@ Item {
     property var imageFormatOptions: ["RAW Image", "sparse disk image", "sparse bundle disk image"]
     property var onSave: null
 
-    readonly property color ground: Theme.dark ? "#2a2726" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3d3a39" : "#efefef")
-        : (Theme.dark ? "#33312f" : "#f6f6f6")
-    readonly property color ctrlPressed: Theme.dark ? "#4b4847" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#363332" : "#eeeeee"
-    readonly property color sepColor: Theme.dark ? "#484646" : "#e8e8e8"
-    readonly property color labelInk: Theme.dark ? "#f0efef" : "#1c1c1c"
-    readonly property color btnInk: Theme.dark ? "#ecebeb" : "#1c1c1c"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(formats, cb) {
         imageName = "Untitled";
@@ -83,8 +82,9 @@ Item {
     z: 96
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -95,7 +95,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -104,28 +104,28 @@ Item {
 
     Rectangle {
         id: card
-        width: 431
-        height: sheet.matchNib ? 187 : 252
+        width: 448
+        height: sheet.matchNib ? 202 : 267
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(0, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(0, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#434140" : "#e8e8e8"
+        border.color: sheet.dark ? "#434140" : "#e8e8e8"
         clip: true
 
-        // Exact macOS 27.3 Blank Image accessory view (431×187 pt)
+        // Exact macOS 27.3 CreateDiskImageAccessory.nib (448×202 pt)
         Rectangle {
             id: accessory
-            width: 431
-            height: 187
+            width: 448
+            height: 202
             color: sheet.ground
 
             // Name:
             Text {
                 x: 0
-                y: 9
-                width: 95
+                y: 24
+                width: 112
                 height: 14
                 text: "Name:"
                 color: sheet.labelInk
@@ -135,8 +135,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             Rectangle {
-                x: 101
-                y: 4
+                x: 118
+                y: 19
                 width: 311
                 height: 24
                 radius: 6
@@ -162,8 +162,8 @@ Item {
             // Size:
             Text {
                 x: 0
-                y: 36
-                width: 95
+                y: 51
+                width: 112
                 height: 14
                 text: "Size:"
                 color: sheet.labelInk
@@ -174,8 +174,8 @@ Item {
             }
             Rectangle {
                 visible: !sheet.matchNib
-                x: 101
-                y: 31
+                x: 118
+                y: 46
                 width: 311
                 height: 24
                 radius: 6
@@ -197,11 +197,11 @@ Item {
                 }
             }
 
-            // Format: (y=62 label, y=59 popup)
+            // Format: (y=77 label, y=74 popup)
             Text {
                 x: 0
-                y: 62
-                width: 95
+                y: 77
+                width: 112
                 height: 14
                 text: "Format:"
                 color: sheet.labelInk
@@ -211,8 +211,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             SmallPopup {
-                x: 102
-                y: 59
+                x: 119
+                y: 74
                 width: 309
                 value: sheet.selectedFormat
                 onCycle: {
@@ -221,20 +221,20 @@ Item {
                 }
             }
 
-            // 1pt horizontal separator (x=12, y=85.5, w=399, h=1)
+            // 1pt horizontal separator (x=12, y=100.5, w=416, h=1)
             Rectangle {
                 x: 12
-                y: 85.5
-                width: 399
+                y: 100.5
+                width: 416
                 height: 1
                 color: sheet.sepColor
             }
 
-            // Encryption: (y=97 label, y=94 popup)
+            // Encryption: (y=112 label, y=109 popup)
             Text {
                 x: 0
-                y: 97
-                width: 95
+                y: 112
+                width: 112
                 height: 14
                 text: "Encryption:"
                 color: sheet.labelInk
@@ -244,8 +244,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             SmallPopup {
-                x: 102
-                y: 94
+                x: 119
+                y: 109
                 width: 309
                 value: sheet.selectedEncryption
                 onCycle: {
@@ -254,11 +254,11 @@ Item {
                 }
             }
 
-            // Partitions: (y=124 label, y=121 popup)
+            // Partitions: (y=139 label, y=136 popup)
             Text {
                 x: 0
-                y: 124
-                width: 95
+                y: 139
+                width: 112
                 height: 14
                 text: "Partitions:"
                 color: sheet.labelInk
@@ -268,8 +268,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             SmallPopup {
-                x: 102
-                y: 121
+                x: 119
+                y: 136
                 width: 309
                 value: sheet.selectedPartitions
                 onCycle: {
@@ -278,11 +278,11 @@ Item {
                 }
             }
 
-            // Image Format: (y=151 label, y=148 popup)
+            // Image Format: (y=166 label, y=163 popup)
             Text {
                 x: 0
-                y: 151
-                width: 95
+                y: 166
+                width: 112
                 height: 14
                 text: "Image Format:"
                 color: sheet.labelInk
@@ -292,8 +292,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             SmallPopup {
-                x: 102
-                y: 148
+                x: 119
+                y: 163
                 width: 309
                 value: sheet.selectedImageFormat
                 onCycle: {
@@ -303,21 +303,21 @@ Item {
             }
         }
 
-        // Full-width footer divider at y=186.5
+        // Full-width footer divider at y=201.5
         Rectangle {
             visible: !sheet.matchNib
             x: 0
-            y: 186.5
+            y: 201.5
             width: parent.width
             height: 1
             color: sheet.sepColor
         }
 
-        // Live action buttons (Cancel / Save) below accessory (x=244.5 & 331.5, y=208, w=79, h=24)
+        // Live action buttons (Cancel / Save) below accessory (x=261.5 & 348.5, y=223, w=79, h=24)
         Rectangle {
             visible: !sheet.matchNib
-            x: 244.5
-            y: 208
+            x: 261.5
+            y: 223
             width: 79
             height: 24
             radius: 6
@@ -334,8 +334,8 @@ Item {
 
         Rectangle {
             visible: !sheet.matchNib
-            x: 331.5
-            y: 208
+            x: 348.5
+            y: 223
             width: 79
             height: 24
             radius: 6
