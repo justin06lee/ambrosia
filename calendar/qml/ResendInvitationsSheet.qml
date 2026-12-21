@@ -8,28 +8,29 @@ Item {
     id: sheet
 
     property var window: null
-    property bool activeControls: true
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 480
+    implicitHeight: 226
 
     property var invitees: []
     property var onResend: null
     property var onSharingSettings: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerLineSub: Theme.dark ? "#343434" : "#ffffff"
-    readonly property color headerTick: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerLineSub: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color headerTick: dark ? "#424242" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color defaultFill: activeControls ? "#017aff" : ctrlFill
     readonly property color defaultPressed: activeControls ? "#0066d6" : ctrlPressed
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
     readonly property color defaultInk: activeControls ? "#ffffff" : btnInk
 
     function open(people, cb, onShare) {
@@ -58,7 +59,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -69,7 +71,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -85,7 +87,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // Bold 18pt heading (NSTextField x=17 + 2pt = 19, y=13, h=21)
@@ -140,7 +142,6 @@ Item {
                 color: sheet.headerLine
             }
             Rectangle {
-                visible: Theme.dark
                 x: 0
                 y: 28
                 width: parent.width
@@ -167,7 +168,7 @@ Item {
                         width: 16
                         height: 16
                         radius: 4
-                        color: modelData.checked ? (Theme.dark ? "#0d7eff" : "#0078fb") : (Theme.dark ? "#403f3f" : "#ebebeb")
+                        color: modelData.checked ? (sheet.dark ? "#0d7eff" : "#0078fb") : (sheet.dark ? "#393838" : "#e6e6e6")
                     }
 
                     Text {
@@ -200,7 +201,7 @@ Item {
             y: 183
             width: 134.5
             height: 24
-            radius: 6
+            radius: 7
             color: shareArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -229,7 +230,7 @@ Item {
             y: 183
             width: 84
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -253,7 +254,7 @@ Item {
             y: 183
             width: 84
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.defaultPressed : sheet.defaultFill
 
             Text {
