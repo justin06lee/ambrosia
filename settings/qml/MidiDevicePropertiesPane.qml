@@ -37,8 +37,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: cc.checked
-                   ? (root.dark ? "#545353" : "#dcdcdc")
-                   : (root.dark ? "#484747" : "#e5e5e5")
+                   ? (root.dark ? "#4a4848" : "#d3d3d3")
+                   : (root.dark ? "#3f3e3e" : "#dfdfdf")
 
             Canvas {
                 id: ccTick
@@ -49,7 +49,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                    ctx.strokeStyle = dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -66,7 +66,7 @@ Item {
             text: cc.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.isDark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
 
@@ -86,7 +86,7 @@ Item {
         width: 380
         height: 16
         radius: 4
-        color: root.dark ? "#424141" : "#e9e9e9"
+        color: root.dark ? "#3b3939" : "#e4e4e4"
 
         Repeater {
             model: 16
@@ -111,7 +111,7 @@ Item {
                     text: String(index + 1)
                     font.family: Theme.uiFont
                     font.pixelSize: 10
-                    color: strip.states[index] ? "#ffffff" : (root.isDark ? "#e6e6e6" : "#1f1f1f")
+                    color: strip.states[index] ? "#ffffff" : (root.isDark ? "#e0e0e0" : "#242424")
                     renderType: Text.QtRendering
                 }
 
@@ -131,7 +131,7 @@ Item {
                 y: 3
                 width: 1
                 height: 10
-                color: root.dark ? "#767676" : "#bcbcbc"
+                color: root.dark ? "#6a6868" : "#aeaeae"
             }
         }
     }
@@ -149,7 +149,7 @@ Item {
 
     Rectangle {
         x: 20; y: 12; width: 481; height: 70; radius: 10
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         Text {
             x: 12; y: 13; width: 57
@@ -157,7 +157,7 @@ Item {
             lineHeightMode: Text.FixedHeight; lineHeight: 14
             text: "Channels\n(max 16)"
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.isDark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
 
@@ -201,7 +201,7 @@ Item {
 
     Rectangle {
         x: 20; y: 102; width: 481; height: 73; radius: 10
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         Text {
             x: 12; y: 12; width: 57
@@ -209,7 +209,7 @@ Item {
             lineHeightMode: Text.FixedHeight; lineHeight: 14
             text: "Channels\n(max 16)"
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.isDark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
 
@@ -253,7 +253,7 @@ Item {
 
     Rectangle {
         x: 20; y: 195; width: 481; height: 59; radius: 10
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         CardCheck {
             x: 52; y: 10; width: 110
@@ -277,7 +277,7 @@ Item {
             text: "System Exclusive ID:"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.isDark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
 
@@ -287,9 +287,9 @@ Item {
             width: 63
             height: 24
             radius: 6
-            color: root.dark ? "#1a1a1a" : "#ffffff"
+            color: root.dark ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#474646" : "#dbdbdb"
+            border.color: root.dark ? "#3f3d3d" : "#d2d2d2"
 
             TextInput {
                 anchors.fill: parent
@@ -299,7 +299,7 @@ Item {
                 text: root.sysExId
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.isDark ? "#fbfbfb" : "#000000"
+                color: root.isDark ? "#fbfbfb" : "#050505"
                 selectByMouse: true
                 clip: true
                 renderType: Text.QtRendering

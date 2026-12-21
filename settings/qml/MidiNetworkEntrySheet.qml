@@ -27,7 +27,7 @@ Rectangle {
         width: 71.5
         horizontalAlignment: Text.AlignRight
         text: qsTr("Name:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -40,9 +40,9 @@ Rectangle {
         width: 253
         height: 26
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -50,7 +50,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: nameInput.text.length === 0
             text: qsTr("entry name")
-            color: root.dk ? "#989898" : "#787878"
+            color: root.dk ? "#a6a5a5" : "#828282"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -63,7 +63,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.entryName
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -78,7 +78,7 @@ Rectangle {
         width: 71.5
         horizontalAlignment: Text.AlignRight
         text: qsTr("Address:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -91,9 +91,9 @@ Rectangle {
         width: 253
         height: 26
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -101,7 +101,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: addrInput.text.length === 0
             text: qsTr("host.example.com")
-            color: root.dk ? "#989898" : "#787878"
+            color: root.dk ? "#a6a5a5" : "#828282"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -114,7 +114,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.hostAddress
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -129,7 +129,7 @@ Rectangle {
         width: 71.5
         horizontalAlignment: Text.AlignRight
         text: qsTr("Port:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -142,9 +142,9 @@ Rectangle {
         width: 253
         height: 26
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -152,7 +152,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: portInput.text.length === 0
             text: qsTr("5004")
-            color: root.dk ? "#989898" : "#787878"
+            color: root.dk ? "#a6a5a5" : "#828282"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -165,7 +165,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.portNumber
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -180,12 +180,12 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Cancel")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
@@ -205,12 +205,12 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("OK")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium

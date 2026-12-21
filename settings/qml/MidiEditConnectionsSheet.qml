@@ -18,14 +18,14 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color hdrInk: dark ? "#ffffff" : "#5c5c5c"
-    readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color tickCol: dark ? "#454545" : "#e5e5e5"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color tickCol: dark ? "#424242" : "#e5e5e5"
 
     Text {
         x: 160; y: 20; width: 160.5; height: 16
@@ -53,7 +53,7 @@ Rectangle {
         Rectangle { x: 156; y: 7; width: 1; height: 16; color: root.tickCol }
         Rectangle { x: 406; y: 7; width: 1; height: 16; color: root.tickCol }
         Rectangle { x: 1; y: 28; width: 438; height: 1; color: root.hdrLine }
-        Rectangle { visible: root.dark; x: 1; y: 29; width: 438; height: 0.5; color: "#323232" }
+        Rectangle { x: 1; y: 29; width: 438; height: 0.5; color: root.dark ? "#2e2e2e" : "#e5e5e5" }
     }
 
     Rectangle {
