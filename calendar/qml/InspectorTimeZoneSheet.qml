@@ -168,20 +168,20 @@ Item {
                 Keys.onEscapePressed: sheet.dismiss()
             }
 
-            // Inner dropdown pill (width - 23.5, y=3.5, 19.5×15, r=3.5)
+            // Inner dropdown pill (width - 23.5, y=4, 19×14, r=4)
             Rectangle {
                 x: parent.width - 23.5
-                y: 3.5
-                width: 19.5
-                height: 15
-                radius: 3.5
+                y: 4
+                width: 19
+                height: 14
+                radius: 4
                 color: sheet.comboBtnFill
 
                 Canvas {
                     anchors.centerIn: parent
                     width: 10
                     height: 10
-                    property bool dark: Theme.dark
+                    property bool dark: sheet.dark
                     onDarkChanged: requestPaint()
                     onPaint: {
                         const c = getContext("2d");

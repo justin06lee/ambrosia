@@ -131,7 +131,7 @@ Item {
                 width: Math.max(4, Math.round(495 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
                 radius: 4
-                color: sheet.activeControls ? sheet.accentBlue : "#ababab"
+                color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
             }
         }
 
