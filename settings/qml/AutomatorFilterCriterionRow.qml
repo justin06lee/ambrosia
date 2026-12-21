@@ -29,7 +29,7 @@ Rectangle {
         radius: 5
         color: propArea.pressed
             ? (root.dark ? "#484747" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 9
@@ -37,7 +37,7 @@ Rectangle {
             text: root.properties[root.propertyIndex] || "property"
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         Canvas {
@@ -51,7 +51,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -84,7 +84,7 @@ Rectangle {
         radius: 5
         color: qualArea.pressed
             ? (root.dark ? "#484747" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 9
@@ -92,7 +92,7 @@ Rectangle {
             text: root.qualifiers[root.qualifierIndex] || "qualifier"
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         Canvas {
@@ -106,7 +106,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -139,7 +139,7 @@ Rectangle {
         radius: 5
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             id: valInput
@@ -162,7 +162,7 @@ Rectangle {
                 visible: valInput.text.length === 0
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dark ? "#9e9e9e" : "#767676"
+                color: root.dark ? "#9e9e9e" : "#777777"
             }
         }
     }
@@ -176,7 +176,7 @@ Rectangle {
         radius: 10
         color: remArea.pressed
             ? (root.dark ? "#484747" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Canvas {
             id: minusCanvas
@@ -186,7 +186,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.fillStyle = isDark ? "#dfdfdf" : "#232323"
+                ctx.fillStyle = isDark ? "#e0e0e0" : "#242424"
                 ctx.fillRect(7.5, 9.5, 5, 1.2)
             }
         }
@@ -207,7 +207,7 @@ Rectangle {
         radius: 10
         color: addArea.pressed
             ? (root.dark ? "#484747" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Canvas {
             id: plusCanvas
@@ -217,7 +217,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.fillStyle = isDark ? "#dfdfdf" : "#232323"
+                ctx.fillStyle = isDark ? "#e0e0e0" : "#242424"
                 ctx.fillRect(6.5, 9.4, 7, 1.2)
                 ctx.fillRect(9.4, 6.5, 1.2, 7)
             }

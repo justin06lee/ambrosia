@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property string filterLabel: "Filter:"
     property string whoseLabel: "Whose:"
     property string selectedFilter: ""
@@ -50,7 +51,7 @@ Item {
         radius: 5
         color: filterMa.pressed
             ? (root.dk ? "#484747" : "#dfdfdf")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 8
@@ -71,7 +72,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dedede" : "#222222"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -110,7 +111,7 @@ Item {
         width: 528.5
         height: 40
         radius: 10
-        color: root.dk ? "#2d2c2c" : "#f9f9f9"
+        color: root.dk ? "#2b2929" : "#f7f7f7"
 
         Text {
             x: 10
