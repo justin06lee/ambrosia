@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string monitorSourceKey: "1"
     property string codecKey: "2"
     property string clearClipKey: "delete"
@@ -67,7 +68,7 @@ Item {
         y: 78
         width: 42
         height: 16
-        color: root.dk ? "#585757" : "#ffffff"
+        color: root.dk ? "#4c4c4c" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -99,7 +100,7 @@ Item {
         y: 78
         width: 42
         height: 16
-        color: root.dk ? "#585757" : "#ffffff"
+        color: root.dk ? "#4c4c4c" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -131,7 +132,7 @@ Item {
         y: 104
         width: 42
         height: 16
-        color: root.dk ? "#585757" : "#ffffff"
+        color: root.dk ? "#4c4c4c" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 2
@@ -153,7 +154,7 @@ Item {
         y: 130.5
         width: 309
         height: 1
-        color: root.dk ? "#474646" : "#eaeaea"
+        color: root.dk ? "#3f3d3d" : "#e5e5e5"
     }
 
     // Section 2: Listening Test
@@ -183,7 +184,7 @@ Item {
         y: 167
         width: 42
         height: 16
-        color: root.dk ? "#585757" : "#ffffff"
+        color: root.dk ? "#4c4c4c" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -215,7 +216,7 @@ Item {
         y: 167
         width: 42
         height: 16
-        color: root.dk ? "#585757" : "#ffffff"
+        color: root.dk ? "#4c4c4c" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -247,7 +248,7 @@ Item {
         y: 167
         width: 42
         height: 16
-        color: root.dk ? "#585757" : "#ffffff"
+        color: root.dk ? "#4c4c4c" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -279,7 +280,7 @@ Item {
         y: 191
         width: 42
         height: 16
-        color: root.dk ? "#585757" : "#ffffff"
+        color: root.dk ? "#4c4c4c" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -311,7 +312,7 @@ Item {
         y: 191
         width: 42
         height: 16
-        color: root.dk ? "#585757" : "#ffffff"
+        color: root.dk ? "#4c4c4c" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -333,8 +334,8 @@ Item {
         y: 227
         width: 66
         height: 24
-        radius: 6
-        color: cancelMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#3b3a3a" : "#efefef")
+        radius: 7
+        color: cancelMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
@@ -355,8 +356,8 @@ Item {
         y: 227
         width: 66
         height: 24
-        radius: 6
-        color: okMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#3b3a3a" : "#efefef")
+        radius: 7
+        color: okMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "OK"

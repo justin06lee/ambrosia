@@ -26,18 +26,18 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color mutedInk: dark ? "#8b8b8b" : "#6c6c6c"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color segSelected: dark ? "#0d7eff" : "#0078fb"
-    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color segSelected: dark ? "#4f4d4d" : "#cdcdcd"
+    readonly property color disabledFill: dark ? "#2c2a2a" : "#f5f5f5"
     readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
 
     component PopUp: Rectangle {
         id: pu
         property string value: ""
-        height: 24; radius: 6; color: root.ctrlFill
+        height: 24; radius: 7; color: root.ctrlFill
         Text { x: 11; y: 0; width: parent.width - 28; height: 24; text: pu.value; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
         Canvas {
             x: parent.width - 19; y: 4.5; width: 12; height: 15
@@ -70,10 +70,10 @@ Rectangle {
 
     // Input | Output segmented control
     Rectangle {
-        x: 235; y: 98; width: 140; height: 24; radius: 6; color: root.ctrlFill
-        Rectangle { x: root.activeTab === 0 ? 0 : 70; y: 0; width: 70; height: 24; radius: 6; color: root.segSelected }
-        Text { x: 0; y: 0; width: 70; height: 24; text: "Input"; color: root.activeTab === 0 ? "#ffffff" : root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-        Text { x: 70; y: 0; width: 70; height: 24; text: "Output"; color: root.activeTab === 1 ? "#ffffff" : root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        x: 235; y: 98; width: 140; height: 24; radius: 7; color: root.ctrlFill
+        Rectangle { x: root.activeTab === 0 ? 0 : 70; y: 0; width: 70; height: 24; radius: 7; color: root.segSelected }
+        Text { x: 0; y: 0; width: 70; height: 24; text: "Input"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        Text { x: 70; y: 0; width: 70; height: 24; text: "Output"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
         MouseArea { x: 0; y: 0; width: 70; height: 24; cursorShape: Qt.PointingHandCursor; onClicked: root.activeTab = 0 }
         MouseArea { x: 70; y: 0; width: 70; height: 24; cursorShape: Qt.PointingHandCursor; onClicked: root.activeTab = 1 }
     }

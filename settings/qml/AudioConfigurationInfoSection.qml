@@ -6,7 +6,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 793
-    implicitHeight: 41
+    implicitHeight: 42
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -20,7 +20,7 @@ Item {
     readonly property color labelColor: dark ? "#d1d1d1" : "#3e3e3e"
     readonly property color inputText: dark ? "#e5e5e5" : "#262626"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color chevColor: dark ? "#808080" : "#9c9c9c"
 
     Rectangle {
@@ -94,7 +94,7 @@ Item {
     // Configuration Name input (outer 1pt border, y=18..42 clipped at y=41)
     Rectangle {
         x: 266
-        y: 18
+        y: 19
         width: 502
         height: 24
         radius: 6
