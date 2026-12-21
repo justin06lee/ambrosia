@@ -162,6 +162,7 @@ qt_add_qml_module(ambrosia-textedit
         qml/odt.mjs
         qml/html.mjs
         qml/xml.mjs
+        qml/ScriptSaveAccessoryPane.qml
 )
 
 target_include_directories(ambrosia-textedit PRIVATE src ../kit)

@@ -1521,6 +1521,8 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSyncXyzTagPane.qml
         qml/ColorSyncMbaTagPane.qml
         qml/ColorSyncHeadroomTagPane.qml
+        qml/ColorSyncRawHexTagPane.qml
+        qml/ColorSyncTextTagPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
