@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: false
     property string headingText: "<<do not localize>>"
     property string calendarName: ""
     property string calendarUrl: ""
@@ -20,13 +21,15 @@ Rectangle {
     height: 227
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color chkFill: dark ? "#0d7eff" : "#0078fb"
-    readonly property color accentBlue: "#017aff"
+    readonly property color inkPrimary: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color chkFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color accentBlue: "#0078fb"
 
     Canvas {
         x: 20
@@ -74,7 +77,7 @@ Rectangle {
         y: 44
         width: 258
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -99,7 +102,7 @@ Rectangle {
         y: 45
         width: 41
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Canvas {
@@ -142,16 +145,8 @@ Rectangle {
         width: 305
         height: 56
         color: root.dark ? "#1e1e1e" : "#ffffff"
-        border.width: 0.5
-        border.color: root.dark ? "#414040" : "#eaeaea"
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 0.5
-            color: "transparent"
-            border.width: 0.5
-            border.color: root.dark ? "#3f3e3e" : "#ededed"
-        }
+        border.width: 1
+        border.color: root.dark ? "#3a3939" : "#e5e5e5"
 
         TextEdit {
             anchors.fill: parent
@@ -178,14 +173,16 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: cr.checked ? root.chkFill : (root.dark ? "#403f3f" : "#ebebeb")
+            color: cr.checked ? root.chkFill : root.chkOff
             Canvas {
                 visible: cr.checked
                 anchors.fill: parent
+                property color tick: root.chkTick
+                onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = "#ffffff";
+                    c.strokeStyle = tick;
                     c.lineWidth = 1.9;
                     c.lineCap = "round";
                     c.lineJoin = "round";
@@ -237,7 +234,7 @@ Rectangle {
         y: 183
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
@@ -260,13 +257,13 @@ Rectangle {
         y: 183
         width: 72
         height: 24
-        radius: 6
-        color: root.accentBlue
+        radius: 7
+        color: root.activeControls ? root.accentBlue : root.ctrlFill
 
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: "#ffffff"
+            color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering

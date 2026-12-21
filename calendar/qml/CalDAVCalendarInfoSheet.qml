@@ -6,7 +6,7 @@ import Ambrosia
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string headingText: "<<do not localize>>"
     property string calendarName: ""
     property string calendarDescription: ""
@@ -19,21 +19,21 @@ Item {
     signal cancelled()
 
     implicitWidth: 525
-    implicitHeight: 229
+    implicitHeight: 237
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
-    readonly property color accentBlue: "#017aff"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color accentBlue: "#0078fb"
     readonly property color accentPressed: "#0066d6"
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     component CheckBoxRow: Item {
         id: cb
@@ -86,9 +86,9 @@ Item {
         anchors.fill: parent
         color: root.ground
 
-        // 64x64 folder icon (20, 12)
+        // 64x64 folder icon (20, 20)
         Canvas {
-            x: 20; y: 12
+            x: 20; y: 20
             width: 64; height: 64
             onPaint: {
                 var c = getContext("2d");
@@ -104,7 +104,7 @@ Item {
         }
 
         Text {
-            x: 92; y: 12
+            x: 92; y: 20
             text: root.headingText
             color: root.headingInk
             font.family: Theme.uiFont
@@ -114,7 +114,7 @@ Item {
         }
 
         Text {
-            x: 90; y: 41; width: 102
+            x: 90; y: 49; width: 102
             horizontalAlignment: Text.AlignRight
             text: "Name:"
             color: root.ink
@@ -123,11 +123,11 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Name field (198, 36, 254x26, r=6)
+        // Name field (198, 44, 254x26, r=7)
         Rectangle {
-            x: 198; y: 36
+            x: 198; y: 44
             width: 254; height: 26
-            radius: 6
+            radius: 7
             color: root.fieldBg
             border.width: 1
             border.color: root.fieldRim
@@ -145,11 +145,11 @@ Item {
             }
         }
 
-        // Color popup button (459, 37, 41x24, r=6)
+        // Color popup button (459, 45, 41x24, r=7)
         Rectangle {
-            x: 459; y: 37
+            x: 459; y: 45
             width: 41; height: 24
-            radius: 6
+            radius: 7
             color: root.btnBg
             Canvas {
                 x: 24; y: 6
@@ -169,7 +169,7 @@ Item {
         }
 
         Text {
-            x: 90; y: 69; width: 102
+            x: 90; y: 77; width: 102
             horizontalAlignment: Text.AlignRight
             text: "Description:"
             color: root.ink
@@ -178,11 +178,11 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Description field (198, 68, 303x64, r=6)
+        // Description field (198, 76, 303x64, r=7)
         Rectangle {
-            x: 198; y: 68
+            x: 198; y: 76
             width: 303; height: 64
-            radius: 6
+            radius: 7
             color: root.fieldBg
             border.width: 1
             border.color: root.fieldRim
@@ -201,22 +201,22 @@ Item {
         }
 
         CheckBoxRow {
-            x: 199; y: 139.5
+            x: 199; y: 147.5
             checked: root.ignoreAlerts
             label: "Ignore alerts"
             onToggled: root.ignoreAlerts = !root.ignoreAlerts
         }
 
         CheckBoxRow {
-            x: 199; y: 161.5
+            x: 199; y: 169.5
             checked: root.affectsAvailability
             label: "Events affect availability"
             onToggled: root.affectsAvailability = !root.affectsAvailability
         }
 
-        // Calendar Info… (20, 185, 120x24, r=6)
+        // Calendar Info… (20, 193, 120x24, r=7)
         Rectangle {
-            x: 20; y: 185; width: 120; height: 24; radius: 6
+            x: 20; y: 193; width: 120; height: 24; radius: 7
             color: infoMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
@@ -229,9 +229,9 @@ Item {
             MouseArea { id: infoMa; anchors.fill: parent; onClicked: root.calendarInfoRequested() }
         }
 
-        // Cancel (344, 185, 72x24, r=6)
+        // Cancel (344, 193, 72x24, r=7)
         Rectangle {
-            x: 344; y: 185; width: 72; height: 24; radius: 6
+            x: 344; y: 193; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
@@ -244,9 +244,9 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
-        // OK (428, 185, 72x24, r=6)
+        // OK (428, 193, 72x24, r=7)
         Rectangle {
-            x: 428; y: 185; width: 72; height: 24; radius: 6
+            x: 428; y: 193; width: 72; height: 24; radius: 7
             color: okMa.pressed ? root.accentPressed : (root.activeControls ? root.accentBlue : root.btnBg)
             Text {
                 anchors.centerIn: parent

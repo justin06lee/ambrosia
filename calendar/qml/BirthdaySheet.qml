@@ -9,6 +9,7 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property bool useAppIcon: true
@@ -17,20 +18,23 @@ Item {
     property bool ignoreAlerts: true
     signal openContactsRequested()
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color chkUnchecked: Theme.dark ? "#403f3f" : "#ebebeb"
+    implicitWidth: 525
+    implicitHeight: 148
+    width: implicitWidth
+    height: implicitHeight
+
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color chkUnchecked: dark ? "#393838" : "#e6e6e6"
     readonly property color chkChecked: activeControls
-        ? (Theme.dark ? "#0d7eff" : "#0078fb")
-        : (Theme.dark ? "#3e3e3e" : "#dbdbdb")
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#434141" : "#dbdbdb")
     readonly property color chkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e5e5e5" : "#303030")
-    readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color btnPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
 
     function open(titleText, ignore) {
         heading = titleText || "“Birthdays” Info";
@@ -50,7 +54,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
     }
     MouseArea {
         anchors.fill: parent
@@ -63,16 +68,16 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 525
-        height: 145
+        height: 148
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -83,17 +88,17 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // 64×64 Calendar app icon (x=20, y=17)
+        // 64×64 Calendar app icon (x=20, y=20)
         Image {
             visible: sheet.useAppIcon
-            x: 20; y: 17; width: 64; height: 64
+            x: 20; y: 20; width: 64; height: 64
             sourceSize: Qt.size(128, 128)
             source: "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
         }
 
-        // Bold 14 pt title (x=91, y=16.5)
+        // Bold 14 pt title (x=91, y=19.5)
         Text {
-            x: 91; y: 16.5; width: 414
+            x: 91; y: 19.5; width: 414
             elide: Text.ElideRight
             text: sheet.heading
             font.family: Theme.uiFont
@@ -103,9 +108,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Description (x=104, y=42.5, 11 pt Regular)
+        // Description (x=104, y=45.5, 11 pt Regular)
         Text {
-            x: 104; y: 42.5; width: 405
+            x: 104; y: 45.5; width: 405
             text: "This calendar automatically displays birthdays listed in your contacts."
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -114,9 +119,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Ignore alerts checkbox (x=104, y=62)
+        // Ignore alerts checkbox (x=104, y=65)
         Item {
-            x: 104; y: 62; width: 200; height: 16
+            x: 104; y: 65; width: 200; height: 16
             Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 4.5
                 color: sheet.ignoreAlerts ? sheet.chkChecked : sheet.chkUnchecked
@@ -156,9 +161,9 @@ Item {
             }
         }
 
-        // Open Contacts… button (x=20, y=101, w=125.5, h=24, r=6.5)
+        // Open Contacts… button (x=20, y=104, w=125.5, h=24, r=7)
         Rectangle {
-            x: 20; y: 101; width: 125.5; height: 24; radius: 6.5
+            x: 20; y: 104; width: 125.5; height: 24; radius: 7
             color: contactsMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -177,9 +182,9 @@ Item {
             }
         }
 
-        // OK button (x=433, y=101, w=72, h=24, r=6.5)
+        // OK button (x=433, y=104, w=72, h=24, r=7)
         Rectangle {
-            x: 433; y: 101; width: 72; height: 24; radius: 6.5
+            x: 433; y: 104; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : "#017aff"
             Text {

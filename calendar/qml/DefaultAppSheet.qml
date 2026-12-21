@@ -8,30 +8,34 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
 
+    implicitWidth: 476
+    implicitHeight: 174
+    width: implicitWidth
+    height: implicitHeight
+
     property bool dontShowAgain: false
     property var onConfirm: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
-    readonly property color accentBlue: "#017aff"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color accentBlue: "#0078fb"
     readonly property color accentPressed: "#0066d6"
     readonly property color checkOnFill: activeControls
-        ? (Theme.dark ? "#0d7eff" : "#0078fb")
-        : (Theme.dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e5e5e5" : "#303030")
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(cb) {
         dontShowAgain = false;
@@ -57,7 +61,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -68,7 +73,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -78,19 +83,19 @@ Item {
     Rectangle {
         id: card
         width: 476
-        height: 171
+        height: 174
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // 64×64 icon slot (20, 17)
+        // 64×64 icon slot (20, 20)
         Canvas {
             x: 20
-            y: 17
+            y: 20
             width: 64
             height: 64
             onPaint: {
@@ -113,10 +118,10 @@ Item {
             }
         }
 
-        // Bold 13pt heading (100, 17, 356×32)
+        // Bold 13pt heading (100, 20, 356×32)
         Text {
             x: 100
-            y: 17
+            y: 20
             width: 356
             text: "Would you like to make Calendar your default calendar application?"
             color: sheet.headingInk
@@ -128,10 +133,10 @@ Item {
             wrapMode: Text.WordWrap
         }
 
-        // 11pt body (100, 57, 356×28)
+        // 11pt body (100, 60, 356×28)
         Text {
             x: 100
-            y: 57
+            y: 60
             width: 356
             text: "Calendar will be used to open calendars, event invitations, and calendar subscriptions."
             color: sheet.bodyInk
@@ -142,10 +147,10 @@ Item {
             wrapMode: Text.WordWrap
         }
 
-        // Small checkbox (100, 93, 14×14, r=4) + 11pt label
+        // Small checkbox (100, 96, 14×14, r=4) + 11pt label
         Item {
             x: 100
-            y: 93
+            y: 96
             width: 190
             height: 14
 
@@ -196,13 +201,13 @@ Item {
             }
         }
 
-        // Cancel button (268, 127, 72×24, r=6)
+        // Cancel button (268, 130, 72×24, r=7)
         Rectangle {
             x: 268
-            y: 127
+            y: 130
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -220,13 +225,13 @@ Item {
             }
         }
 
-        // Make Default button (352, 127, 104×24, r=6)
+        // Make Default button (352, 130, 104×24, r=7)
         Rectangle {
             x: 352
-            y: 127
+            y: 130
             width: 104
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
