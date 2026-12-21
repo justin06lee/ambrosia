@@ -8,16 +8,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool folderChecked: false
     property bool movieChecked: false
     property bool slideshowChecked: false
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color cbOffFill: dk ? "#343434" : "#dedede"
-    readonly property color cbOnFill: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTickInk: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbTickInk: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
