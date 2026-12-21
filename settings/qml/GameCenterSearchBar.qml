@@ -18,10 +18,10 @@ Item {
     signal searchSubmitted(string text)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color inputText: dark ? "#e5e5e5" : "#222222"
-    readonly property color iconColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color inputText: dark ? "#fbfbfb" : "#050505"
+    readonly property color iconColor: dark ? "#9c9c9c" : "#808080"
 
     Rectangle {
         anchors.fill: parent

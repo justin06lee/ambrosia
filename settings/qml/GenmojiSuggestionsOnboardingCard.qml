@@ -16,12 +16,13 @@ Item {
     signal showSuggestionsRequested()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color iconColor: dark ? "#a8a8a8" : "#919191"
-    readonly property color closeFill: dark ? "#525151" : "#e0e0e0"
-    readonly property color closeGlyph: dark ? "#b8b8b8" : "#808080"
-    readonly property color titleColor: dark ? "#e5e5e5" : "#222222"
+    readonly property color iconColor: dark ? "#9c9b9b" : "#7f7f7f"
+    readonly property color closeFill: dark ? "#484646" : "#d9d9d9"
+    readonly property color closeGlyph: dark ? "#adacac" : "#6d6d6d"
+    readonly property color titleColor: dark ? "#fbfbfb" : "#050505"
     readonly property color subtitleColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color pillFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color pillFill: dark ? "#353333" : "#ebebeb"
+    readonly property color pillInk: dark ? "#e0e0e0" : "#242424"
 
     onDarkChanged: {
         peopleIcon.requestPaint()
@@ -151,12 +152,12 @@ Item {
         width: 248
         height: 28
         radius: 14
-        color: showArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.pillFill
+        color: showArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.pillFill
 
         Text {
             anchors.centerIn: parent
             text: "Show Suggestions"
-            color: root.titleColor
+            color: root.pillInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.DemiBold
