@@ -1,4 +1,4 @@
-// macOS 26 VoiceOver Utility Verbosity Braille table tab pane (Verbosity-BrailleTab-Braille_t0i0-552x370).
+// macOS 27.3 VoiceOver Utility Verbosity Braille table tab pane (Verbosity-BrailleTab.nib, 552×370).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 552
     implicitHeight: 370
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var verbosityOptions: ["Low", "Medium", "High"]
     property int verbosityIndex: 0
     property bool expanded: true
@@ -17,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -26,13 +27,13 @@ Item {
         text: "Default Braille Verbosity:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 291; y: 21; width: 96; height: 24; radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 12; width: parent.width - 30
@@ -41,19 +42,19 @@ Item {
             text: root.verbosityOptions[root.verbosityIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
         Canvas {
             id: vbChev
             x: parent.width - 19; y: 4; width: 13; height: 16
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -77,19 +78,19 @@ Item {
     // Disclosure button
     Rectangle {
         x: 395; y: 21; width: 24; height: 24; radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Canvas {
             id: discBtn
             anchors.fill: parent
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             property bool open: root.expanded
             onDarkModeChanged: requestPaint()
             onOpenChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.5
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -113,9 +114,9 @@ Item {
     // Striped 3-column table
     Rectangle {
         x: 20; y: 60; width: 512; height: 265
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
@@ -124,32 +125,32 @@ Item {
                 x: 10.5; anchors.verticalCenter: parent.verticalCenter
                 text: "Control"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 145; y: 5; width: 1; height: 17; color: root.isDark ? "#474747" : "#d0d0d0" }
+            Rectangle { x: 145; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
             Text {
                 x: 151; anchors.verticalCenter: parent.verticalCenter
                 text: "Verbosity"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 226; y: 5; width: 1; height: 17; color: root.isDark ? "#474747" : "#d0d0d0" }
+            Rectangle { x: 226; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
             Text {
                 x: 232.5; anchors.verticalCenter: parent.verticalCenter
                 text: "Description"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
         }
 
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.isDark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
 
         Item {
@@ -168,17 +169,17 @@ Item {
                         color: root.selectedIndex === index
                             ? Theme.accent
                             : (index % 2 === 1
-                                ? (root.isDark ? "#2d2d2d" : "#f4f5f5")
-                                : (root.isDark ? "#1e1e1e" : "#ffffff"))
+                                ? (root.dark ? "#2c2c2c" : "#f4f5f5")
+                                : (root.dark ? "#1e1e1e" : "#ffffff"))
 
                         Rectangle {
-                            visible: index === 0 && root.isDark
+                            visible: index === 0
                             x: 0; y: 0; width: parent.width; height: 0.5
-                            color: "#343434"
+                            color: root.dark ? "#323232" : "#e8e8e8"
                         }
 
-                        Rectangle { x: 145; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.isDark ? "#4e4e4e" : "#dfe0e0") : (root.isDark ? "#424242" : "#eaeaea") }
-                        Rectangle { x: 226; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.isDark ? "#4e4e4e" : "#dfe0e0") : (root.isDark ? "#424242" : "#eaeaea") }
+                        Rectangle { x: 145; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#4a4a4a" : "#dedfdf") : (root.dark ? "#404040" : "#e8e8e8") }
+                        Rectangle { x: 226; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#4a4a4a" : "#dedfdf") : (root.dark ? "#404040" : "#e8e8e8") }
 
                         MouseArea {
                             anchors.fill: parent

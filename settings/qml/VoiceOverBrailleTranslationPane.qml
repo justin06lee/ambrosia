@@ -1,13 +1,14 @@
-// macOS 26 VoiceOver Utility Braille Translation tab pane (LegacyBraille-TranslationTab-Translation_t0i0-576x380).
+// macOS 27.3 VoiceOver Utility Braille Translation tab pane (LegacyBraille-TranslationTab.nib, 576×360).
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 576
-    implicitHeight: 380
+    implicitHeight: 360
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var outputOptions: ["Eight Dot", "Six Dot", "Contracted"]
     property int outputIndex: 0
     property var inputOptions: ["Six Dot", "Eight Dot", "Contracted"]
@@ -23,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component PopupRow: Item {
@@ -40,13 +41,13 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#050505"
+            color: root.dark ? "#fafafa" : "#060606"
             renderType: Text.QtRendering
         }
 
         Rectangle {
             x: 187.5; y: 0; width: 172.5; height: 24; radius: 6
-            color: root.isDark ? "#363636" : "#efefef"
+            color: root.dark ? "#353333" : "#ebebeb"
 
             Text {
                 x: 12; width: parent.width - 30
@@ -55,19 +56,19 @@ Item {
                 text: parent.parent.items[parent.parent.currentIndex] || ""
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
             Canvas {
                 id: chev
                 x: parent.width - 19; y: 4; width: 13; height: 16
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#262626"
+                    ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                     ctx.lineWidth = 1.4
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -97,19 +98,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.nemethCode
-                ? (root.isDark ? "#484848" : "#e2e2e2")
-                : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: nemChk
                 anchors.fill: parent
                 visible: root.nemethCode
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#efefef" : "#222222"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -126,7 +127,7 @@ Item {
             text: "Equations use Nemeth Code"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -149,16 +150,16 @@ Item {
         font.pixelSize: 13
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     // Braille Table rotor list box
     Rectangle {
-        x: 87; y: 173; width: 402; height: 162
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        x: 87; y: 173; width: 402; height: 142
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         ListView {
             anchors.fill: parent
@@ -178,7 +179,7 @@ Item {
                     text: String(parent.modelData)
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    color: root.selectedTableIndex === index ? "#ffffff" : (root.isDark ? "#e3e3e3" : "#262626")
+                    color: root.selectedTableIndex === index ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
                     renderType: Text.QtRendering
                 }
 
@@ -192,23 +193,23 @@ Item {
 
     // Add / Remove segmented bar
     Rectangle {
-        x: 87; y: 343; width: 48; height: 24; radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        x: 87; y: 323; width: 48; height: 24; radius: 6
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: 23.5; y: 5; width: 1; height: 14
-            color: root.isDark ? "#595959" : "#d0d0d0"
+            color: root.dark ? "#5a5959" : "#cfcfcf"
         }
 
         Canvas {
             id: plusMinus
             anchors.fill: parent
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e3e3e3" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.beginPath()
