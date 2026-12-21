@@ -20,10 +20,10 @@ Rectangle {
     property alias indentSpaces: indentInput.text
     property bool escapeInStrings: false
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlBg: dark ? "#393838" : "#e6e6e6"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text { x: 18; y: 20; width: 109; height: 16; text: "Code completion:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 135; y: 20; width: 16; height: 16; radius: 4.5; color: root.ctrlBg; MouseArea { anchors.fill: parent; onClicked: root.suggestCompletions = !root.suggestCompletions } }
