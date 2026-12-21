@@ -8,20 +8,22 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property string slideText: "1"
     property bool lastSlide: false
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
-    readonly property color fieldFill: dk ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
-    readonly property color stepFill: dk ? "#3b3a3a" : "#efefef"
-    readonly property color stepDivider: dk ? "#5b5b5b" : "#d5d5d5"
-    readonly property color stepArrow: dk ? "#b6b6b6" : "#6c6c6c"
-    readonly property color cbOffFill: dk ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dk ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbTickInk: dk ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dk ? "#fafafa" : "#060606"
+    readonly property color cbInk: dk ? "#dedddd" : "#272727"
+    readonly property color fieldFill: dk ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
+    readonly property color stepFill: dk ? "#353333" : "#ebebeb"
+    readonly property color stepDivider: dk ? "#514f4f" : "#cbcbcb"
+    readonly property color stepArrow: dk ? "#a4a3a3" : "#767676"
+    readonly property color cbOffFill: dk ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dk ? "#434141" : "#dbdbdb"
+    readonly property color cbTickInk: dk ? "#e3e2e2" : "#212121"
 
     onDkChanged: {
         stepCanvas.requestPaint()
@@ -169,7 +171,7 @@ Item {
         text: "Last slide"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.labelInk
+        color: root.cbInk
         renderType: Text.QtRendering
     }
 }

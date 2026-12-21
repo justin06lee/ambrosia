@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property var cases: ["lowercase", "UPPERCASE", "Title Case"]
     property int currentIndex: 2
 
@@ -29,7 +30,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -40,8 +41,8 @@ Item {
         height: 20
         radius: 5
         color: ma.pressed
-            ? (root.dk ? "#474646" : "#e2e2e2")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            ? (root.dk ? "#454343" : "#dcdcdc")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -50,7 +51,7 @@ Item {
             text: root.cases[root.currentIndex] || "Title Case"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             elide: Text.ElideRight
             renderType: Text.QtRendering
         }
@@ -64,7 +65,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
