@@ -22,15 +22,15 @@ Rectangle {
     signal deleteClicked()
     signal saveClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackActive: dark ? "#626161" : "#d0d0d0"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackActive: dark ? "#565454" : "#c5c5c5"
 
     // Enabled checkbox
     Rectangle {
@@ -44,7 +44,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)

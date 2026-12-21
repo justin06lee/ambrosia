@@ -29,7 +29,7 @@ Item {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -40,9 +40,9 @@ Item {
         width: 297
         height: 8
         radius: 4
-        color: root.dark ? "#3b3a3a" : "#f3f3f3"
+        color: root.dark ? "#353333" : "#f0f0f0"
         border.width: 0.5
-        border.color: root.dark ? "#454444" : "#e5e5e5"
+        border.color: root.dark ? "#3d3b3b" : "#dfdfdf"
         clip: true
 
         Rectangle {
@@ -51,7 +51,7 @@ Item {
             width: Math.max(4, Math.min(parent.width, Math.round(root.progress * parent.width)))
             height: parent.height
             radius: 4
-            color: "#a9a9a9"
+            color: "#aaaaaa"
         }
     }
 
@@ -62,15 +62,15 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dark ? "#4a4949" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

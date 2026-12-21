@@ -18,8 +18,8 @@ Rectangle {
 
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     function dotColor(idx) {
         var st = statuses && idx < statuses.length ? statuses[idx] : 0
