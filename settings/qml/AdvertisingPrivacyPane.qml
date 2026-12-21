@@ -11,6 +11,7 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
+    property bool activeControls: false
     property bool personalizedAds: true
 
     signal aboutPrivacyRequested()
@@ -18,11 +19,11 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
-    readonly property color checkChecked: dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkGlyph: "#ffffff"
+    readonly property color checkChecked: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color checkText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnPress: dark ? "#4a4949" : "#dcdcdc"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
@@ -60,7 +61,7 @@ Item {
         y: 108
         width: 242
         height: 24
-        radius: 6
+        radius: 7
         color: aboutMa.pressed ? root.btnPress : root.btnFill
 
         Text {
@@ -95,7 +96,7 @@ Item {
         y: 194
         width: 217.5
         height: 24
-        radius: 6
+        radius: 7
         color: viewMa.pressed ? root.btnPress : root.btnFill
 
         Text {

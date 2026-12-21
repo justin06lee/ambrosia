@@ -10,12 +10,13 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     signal turnOnWifiRequested()
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color emblemInk: dk ? "#666666" : "#c9c9c9"
+    readonly property color emblemInk: dk ? "#5a5959" : "#bdbdbd"
     readonly property color titleInk: dk ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dk ? "#353333" : "#ebebeb"
     readonly property color btnInk: dk ? "#e5e5e5" : "#303030"
 
     onDkChanged: emblemCanvas.requestPaint()
@@ -93,7 +94,7 @@ Item {
         y: 234
         width: 108.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {

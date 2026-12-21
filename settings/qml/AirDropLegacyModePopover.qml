@@ -10,12 +10,13 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
-    property bool searchEnabled: false
+    property alias dark: root.dk
+    property bool searchEnabled: true
     signal searchOlderMacRequested()
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
     readonly property color ink: dk ? "#e5e5e5" : "#262626"
-    readonly property color btnBg: searchEnabled ? (dk ? "#3b3a3a" : "#efefef") : (dk ? "#302f2f" : "#f7f7f7")
+    readonly property color btnBg: searchEnabled ? (dk ? "#353333" : "#ebebeb") : (dk ? "#2d2b2b" : "#f5f5f5")
     readonly property color btnInk: searchEnabled ? (dk ? "#e5e5e5" : "#303030") : (dk ? "#6f6e6e" : "#9a9a9a")
 
     Rectangle { anchors.fill: parent; color: root.bg }
@@ -31,7 +32,7 @@ Item {
 
     // Search for an Older Mac button (45, 81, 171x24, r=6)
     Rectangle {
-        x: 45; y: 81; width: 171; height: 24; radius: 6; color: root.btnBg
+        x: 45; y: 81; width: 171; height: 24; radius: 7; color: root.btnBg
         Text {
             anchors.centerIn: parent
             text: "Search for an Older Mac"
