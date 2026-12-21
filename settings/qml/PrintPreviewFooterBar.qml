@@ -22,8 +22,8 @@ Rectangle {
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dark ? "#4c4b4b" : "#dedede")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 11
@@ -31,7 +31,7 @@ Rectangle {
             text: root.selectedView
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -44,7 +44,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
