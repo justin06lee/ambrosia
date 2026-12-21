@@ -42,8 +42,8 @@ Rectangle {
         height: 16
         radius: 4.5
         color: root.folderActionsEnabled
-            ? (root.dark ? "#0a84ff" : "#007aff")
-            : (root.dark ? "#403f3f" : "#ebebeb")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: faEnableTick
@@ -52,7 +52,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = "#ffffff"
+                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.8
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -77,7 +77,7 @@ Rectangle {
         x: 42.5
         y: 20
         text: qsTr("Enable Folder Actions")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dark ? "#e0e0e0" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -99,7 +99,7 @@ Rectangle {
         height: 243
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         Item {
             x: 1
@@ -113,7 +113,7 @@ Rectangle {
                 width: 47
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("On")
-                color: root.dark ? "#e5e5e5" : "#222222"
+                color: root.dark ? "#ffffff" : "#2c2c2c"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
@@ -127,14 +127,14 @@ Rectangle {
                 width: 1
                 height: 16
                 radius: 0.5
-                color: root.dark ? "#414141" : "#e5e5e5"
+                color: root.dark ? "#444444" : "#e5e5e5"
             }
 
             Text {
                 x: 53
                 y: 7.5
                 text: qsTr("Folders with Actions")
-                color: root.dark ? "#e5e5e5" : "#222222"
+                color: root.dark ? "#ffffff" : "#2c2c2c"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
@@ -148,7 +148,7 @@ Rectangle {
                 width: 1
                 height: 16
                 radius: 0.5
-                color: root.dark ? "#414141" : "#e5e5e5"
+                color: root.dark ? "#444444" : "#e5e5e5"
             }
         }
 
@@ -157,15 +157,14 @@ Rectangle {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: "#343434"
+            color: root.dark ? "#323232" : "#e8e8e8"
         }
     }
 
@@ -177,7 +176,7 @@ Rectangle {
         height: 243
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         Item {
             x: 1
@@ -191,7 +190,7 @@ Rectangle {
                 width: 47
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("On")
-                color: root.dark ? "#e5e5e5" : "#222222"
+                color: root.dark ? "#ffffff" : "#2c2c2c"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
@@ -205,14 +204,14 @@ Rectangle {
                 width: 1
                 height: 16
                 radius: 0.5
-                color: root.dark ? "#414141" : "#e5e5e5"
+                color: root.dark ? "#444444" : "#e5e5e5"
             }
 
             Text {
                 x: 53
                 y: 7.5
                 text: qsTr("Script")
-                color: root.dark ? "#e5e5e5" : "#222222"
+                color: root.dark ? "#ffffff" : "#2c2c2c"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
@@ -226,7 +225,7 @@ Rectangle {
                 width: 1
                 height: 16
                 radius: 0.5
-                color: root.dark ? "#414141" : "#e5e5e5"
+                color: root.dark ? "#444444" : "#e5e5e5"
             }
         }
 
@@ -235,15 +234,14 @@ Rectangle {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: "#343434"
+            color: root.dark ? "#323232" : "#e8e8e8"
         }
     }
 
@@ -254,7 +252,7 @@ Rectangle {
         width: 46
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Canvas {
             id: seg1Canvas
@@ -263,9 +261,9 @@ Rectangle {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
                 var dk = root.dark
-                ctx.fillStyle = dk ? "#717070" : "#c1c1c1"
+                ctx.fillStyle = dk ? "#646363" : "#b4b4b4"
                 ctx.fillRect(23, 5, 1, 14)
-                ctx.strokeStyle = dk ? "#e5e5e5" : "#222222"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.3
                 ctx.beginPath()
                 ctx.moveTo(11.5, 6.8)
@@ -296,15 +294,15 @@ Rectangle {
         height: 24
         radius: 6
         color: root.selectedFolderIndex >= 0
-            ? (root.dark ? "#3b3a3a" : "#efefef")
-            : (root.dark ? "#302f2f" : "#f7f7f7")
+            ? (root.dark ? "#353333" : "#ebebeb")
+            : (root.dark ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Show Folder")
             color: root.selectedFolderIndex >= 0
-                ? (root.dark ? "#e5e5e5" : "#222222")
-                : (root.dark ? "#6d6d6d" : "#c3c3c3")
+                ? (root.dark ? "#e0e0e0" : "#242424")
+                : (root.dark ? "#616060" : "#b6b6b6")
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -324,7 +322,7 @@ Rectangle {
         width: 46
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Canvas {
             id: seg2Canvas
@@ -333,9 +331,9 @@ Rectangle {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
                 var dk = root.dark
-                ctx.fillStyle = dk ? "#717070" : "#c1c1c1"
+                ctx.fillStyle = dk ? "#646363" : "#b4b4b4"
                 ctx.fillRect(23, 5, 1, 14)
-                ctx.strokeStyle = dk ? "#e5e5e5" : "#222222"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.3
                 ctx.beginPath()
                 ctx.moveTo(11.5, 6.8)
@@ -366,15 +364,15 @@ Rectangle {
         height: 24
         radius: 6
         color: root.selectedScriptIndex >= 0
-            ? (root.dark ? "#3b3a3a" : "#efefef")
-            : (root.dark ? "#302f2f" : "#f7f7f7")
+            ? (root.dark ? "#353333" : "#ebebeb")
+            : (root.dark ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Edit Script")
             color: root.selectedScriptIndex >= 0
-                ? (root.dark ? "#e5e5e5" : "#222222")
-                : (root.dark ? "#6d6d6d" : "#c3c3c3")
+                ? (root.dark ? "#e0e0e0" : "#242424")
+                : (root.dark ? "#616060" : "#b6b6b6")
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering

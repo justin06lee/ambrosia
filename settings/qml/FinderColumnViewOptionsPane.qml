@@ -30,7 +30,7 @@ Item {
         text: "Text size:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#222222"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -40,7 +40,7 @@ Item {
         width: 64
         height: 20
         radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 9
@@ -48,7 +48,7 @@ Item {
             text: root.textSizes[root.textSizeIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -64,7 +64,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -97,8 +97,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: sc.checked
-                   ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                   : (root.dark ? "#403f3f" : "#ebebeb")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: scTick
@@ -109,7 +109,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -126,7 +126,7 @@ Item {
             text: sc.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
