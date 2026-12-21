@@ -18,13 +18,13 @@ Rectangle {
     signal cacheModeClicked()
     signal optionsClicked()
 
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlInk: dark ? "#e3e3e3" : "#343434"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbChkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#dedddd" : "#272727"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbChkInk: dark ? "#e3e2e2" : "#212121"
 
     onDarkChanged: {
         ccSpin.requestPaint()
@@ -40,8 +40,8 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.reset()
             var cols = root.dark
-                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
-                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
+                ? ["#605f5f", "#2b2929", "#333131", "#3a3838", "#424040", "#4a4848", "#525050", "#595757"]
+                : ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c1c1c1"]
             ctx.lineWidth = 1.2; ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
                 var a = (i * Math.PI / 4) - Math.PI / 2

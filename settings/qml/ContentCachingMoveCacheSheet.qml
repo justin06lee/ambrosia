@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var volumes: []
     property int selectedIndex: -1
 
@@ -30,7 +31,7 @@ Item {
         height: 120
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dk ? "#353535" : "#e5e5e5"
         clip: true
 
         ListView {
@@ -52,7 +53,7 @@ Item {
                     text: String(modelData)
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
+                    color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#fafafa" : "#060606")
                     elide: Text.ElideRight
                     renderType: Text.QtRendering
                 }
@@ -72,15 +73,15 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dk ? "#474646" : "#dfdfdf")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            ? (root.dk ? "#434141" : "#dbdbdb")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -98,15 +99,15 @@ Item {
         height: 24
         radius: 6
         color: moveMa.pressed
-            ? (root.dk ? "#474646" : "#dfdfdf")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            ? (root.dk ? "#434141" : "#dbdbdb")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Move"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

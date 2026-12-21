@@ -14,22 +14,18 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrBorder: dark ? "#242424" : "#fcfcfc"
-    readonly property color botBorder: dark ? "#414040" : "#eaeaea"
-    readonly property color hdrInk: dark ? "#ffffff" : "#343434"
-    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrShadow: dark ? "#343434" : "#eaeaea"
-    readonly property color tickCol: dark ? "#414141" : "#e5e5e5"
-    readonly property color stripeBg: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color botBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color hdrInk: dark ? "#ffffff" : "#272727"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrShadow: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color tickCol: dark ? "#424242" : "#e5e5e5"
+    readonly property color stripeBg: dark ? "#292929" : "#f4f5f5"
 
     // Top Core Audio Bundle table (10,9 322×146.5)
     Rectangle {
         x: 10; y: 9; width: 322; height: 146.5
         color: root.boxBorder
-        // macOS 27.3 NSTableHeaderView top & left bezel tint
-        Rectangle { x: 0; y: 0; width: parent.width - 1; height: 1; color: root.hdrBorder }
-        Rectangle { x: 0; y: 0; width: 1; height: 29; color: root.hdrBorder }
         Item {
             x: 1; y: 1; width: 320; height: 144.5
             clip: true
@@ -64,10 +60,5 @@ Rectangle {
     Rectangle {
         x: 10; y: 163.5; width: 322; height: 146.5
         color: root.boxBg; border.width: 1; border.color: root.botBorder
-        // macOS 27.3 NSScrollView vertical scroller gutter (x=318..330.5)
-        Rectangle {
-            x: parent.width - 14; y: 1; width: 13; height: parent.height - 2
-            color: root.color
-        }
     }
 }
