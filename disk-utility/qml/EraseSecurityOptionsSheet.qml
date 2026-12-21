@@ -7,6 +7,7 @@ import Ambrosia
 Item {
     id: sheet
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property real cardRadius: 16
     property alias cardItem: card
@@ -22,16 +23,16 @@ Item {
         "This option meets the US Department of Defense (DOD) 5220-22 M standard for securely erasing magnetic media. It erases the information used to access your files and write over the data 7 times."
     ]
 
-    readonly property color ground: Theme.dark ? "#272727" : "#ffffff"
-    readonly property color ctrlFill: Theme.dark ? "#3e3e3e" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color trackFill: Theme.dark ? "#424242" : "#ebebeb"
-    readonly property color tickFill: Theme.dark ? "#626262" : "#c4c4c4"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color tickFill: dark ? "#585656" : "#b8b8b8"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(initialLevel, cb) {
         level = Math.max(0, Math.min(3, initialLevel || 0));
@@ -155,8 +156,8 @@ Item {
                 height: 16
                 radius: 8
                 color: "#ffffff"
-                border.width: Theme.dark ? 0 : 0.5
-                border.color: "#dcdcdc"
+                border.width: sheet.dark ? 0 : 0.5
+                border.color: "#d4d4d4"
             }
 
             MouseArea {

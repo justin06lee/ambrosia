@@ -8,6 +8,7 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -29,12 +30,12 @@ Item {
     ]
     property var onSave: null
 
-    readonly property color ground: Theme.dark ? "#272727" : "#ffffff"
-    readonly property color ctrlFill: Theme.dark ? "#3e3e3e" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color accentBlue: "#007aff"
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(path, cb) {
         folderPath = path || "";
@@ -114,7 +115,7 @@ Item {
             y: 4
             width: 12
             height: 12
-            property bool dark: Theme.dark
+            property bool dark: sheet.dark
             onDarkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");

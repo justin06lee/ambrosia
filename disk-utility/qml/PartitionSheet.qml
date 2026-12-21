@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import DiskUtility
 
 // Edit ▸ Partition… & Toolbar Partition button, pixel-matched to macOS 27.3
 // Golden Gate Disk Utility's SUPartitionSheetController (786×517 pt modal sheet:
@@ -11,7 +10,8 @@ import DiskUtility
 Item {
     id: sheet
 
-    required property var window
+    property var window: null
+    property bool dark: Theme.dark
     property alias cardItem: card
     property bool showPie: true
     property bool showIcon: true
@@ -36,19 +36,19 @@ Item {
 
     readonly property var currentPart: (selectedIndex >= 0 && selectedIndex < partitions.length)
         ? partitions[selectedIndex] : { name: "", format: "APFS", sizeGB: 0, usedGB: 0 }
-    readonly property color ground: Theme.dark ? "#292624" : "#ffffff"
-    readonly property color wellFill: Theme.dark ? "#272423" : "#f8f8f8"
-    readonly property color wellRim: Theme.dark ? "#222120" : "#e1e1e1"
-    readonly property color fieldFill: Theme.dark ? "#191818" : "#fefefe"
-    readonly property color fieldRim: Theme.dark ? "#33312f" : "#e7e7e7"
-    readonly property color btnFace: Theme.dark ? "#3b3938" : "#efefef"
-    readonly property color btnDisabled: Theme.dark ? "#32302e" : "#f6f6f6"
-    readonly property color wellBtnFace: Theme.dark ? "#3a3837" : "#e7e7e7"
-    readonly property color btnPressed: Theme.dark ? "#4b4847" : "#dcdcdc"
-    readonly property color divColor: Theme.dark ? "#6d6b6a" : "#bdbdbd"
-    readonly property color ink: Theme.dark ? "#f0efef" : "#1c1c1c"
-    readonly property color bodyInk: Theme.dark ? "#e6e5e5" : "#1c1c1c"
-    readonly property color disabledInk: Theme.dark ? "#747372" : "#b3b3b3"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color wellFill: dark ? "#232121" : "#f7f7f7"
+    readonly property color wellRim: dark ? "#211f1f" : "#e0e0e0"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color wellBtnFace: dark ? "#353333" : "#e5e5e5"
+    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color divColor: dark ? "#646363" : "#b4b4b4"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledInk: dark ? "#6e6d6d" : "#bcbcbc"
 
     function formatSizeLabel(sizeGB) {
         if (sizeUnit === "MB")
