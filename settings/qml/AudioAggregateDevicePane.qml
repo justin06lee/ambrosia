@@ -22,14 +22,14 @@ Rectangle {
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
     readonly property color dimInk: dark ? "#7a7a7a" : "#8e8e8e"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color segSel: dark ? "#0d7eff" : "#0078fb"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color segSel: dark ? "#4f4d4d" : "#cdcdcd"
     readonly property color splitTopBg: dark ? "#282828" : "#f0f0f0"
     readonly property color tblBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color hdrInk: dark ? "#ffffff" : "#5c5c5c"
-    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSub: dark ? "#343434" : "#eaeaea"
-    readonly property color tickCol: dark ? "#414141" : "#e5e5e5"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSub: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color tickCol: dark ? "#424242" : "#e5e5e5"
 
     Text {
         x: 18; y: 20; width: 84; height: 16
@@ -38,7 +38,7 @@ Rectangle {
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 108; y: 16; width: 80; height: 24; radius: 6; color: root.ctrlFill
+        x: 108; y: 16; width: 80; height: 24; radius: 7; color: root.ctrlFill
         Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.syncSource; color: root.dimInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         Canvas {
             id: syncChev
@@ -61,7 +61,7 @@ Rectangle {
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
-        x: 108; y: 46; width: 80; height: 24; radius: 6; color: root.ctrlFill
+        x: 108; y: 46; width: 80; height: 24; radius: 7; color: root.ctrlFill
         Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.sampleRate; color: root.dimInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         Canvas {
             id: srChev
@@ -79,15 +79,15 @@ Rectangle {
 
     // View mode segmented control (700,46 64×24)
     Rectangle {
-        x: 700; y: 46; width: 64; height: 24; radius: 6; color: root.ctrlFill
+        x: 700; y: 46; width: 64; height: 24; radius: 7; color: root.ctrlFill
         Rectangle {
-            x: root.viewMode === 0 ? 0 : 32; y: 0; width: 32; height: 24; radius: 6
+            x: root.viewMode === 0 ? 0 : 32; y: 0; width: 32; height: 24; radius: 7
             color: root.segSel
         }
         // Columns icon (left)
         Item {
             x: 7; y: 6.5; width: 18; height: 11
-            readonly property color ic: root.viewMode === 0 ? "#ffffff" : root.bodyInk
+            readonly property color ic: root.bodyInk
             Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: parent.ic }
             Rectangle { x: 6; y: 0; width: 1; height: 11; color: parent.ic }
             Rectangle { x: 12; y: 0; width: 1; height: 11; color: parent.ic }
@@ -95,7 +95,7 @@ Rectangle {
         // Rows icon (right)
         Item {
             x: 42.5; y: 4.5; width: 11; height: 15
-            readonly property color ic: root.viewMode === 1 ? "#ffffff" : root.bodyInk
+            readonly property color ic: root.bodyInk
             Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: parent.ic }
             Rectangle { x: 0; y: 5; width: 11; height: 1; color: parent.ic }
             Rectangle { x: 0; y: 10; width: 11; height: 1; color: parent.ic }

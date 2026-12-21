@@ -20,18 +20,18 @@ Rectangle {
 
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
     readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#424141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text { x: 50; y: 24; text: "Password:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }
 
     Rectangle {
-        x: 119; y: 19; width: 287; height: 26; radius: 7
+        x: 119; y: 19; width: 287; height: 26; radius: 7.5
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
@@ -67,13 +67,13 @@ Rectangle {
     }
 
     Rectangle {
-        x: 356; y: 88; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 356; y: 88; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
         MouseArea { anchors.fill: parent; onClicked: root.canceled() }
     }
 
     Rectangle {
-        x: 434; y: 88; width: 71; height: 24; radius: 6; color: root.btnFill
+        x: 434; y: 88; width: 71; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Encrypt"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
         MouseArea { anchors.fill: parent; onClicked: root.encryptRequested() }
     }
