@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Safari iCloud Tabs popover (CloudTabsPopoverView-view-319x239, 319x239pt).
-// Measured against macOS 26 Safari CloudTabsPopoverView in Dark and Light modes.
+// Measured against macOS 27.3 Safari CloudTabsPopoverView in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 319
@@ -15,9 +15,9 @@ Item {
 
     signal tabActivated(string url)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color cloudStroke: dark ? "#565656" : "#b6b6b6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#dad9d9" : "#515151"
+    readonly property color cloudStroke: dark ? "#666666" : "#c9c9c9"
 
     Rectangle {
         anchors.fill: parent
