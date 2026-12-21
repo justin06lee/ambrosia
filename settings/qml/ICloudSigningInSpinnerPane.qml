@@ -15,9 +15,9 @@ Item {
     property int phase: 0
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property var darkSpokes: ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
-    readonly property var lightSpokes: ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
+    readonly property color labelInk: dark ? "#e3e2e2" : "#212121"
+    readonly property var darkSpokes: ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+    readonly property var lightSpokes: ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
 
     onDarkChanged: spinnerCanvas.requestPaint()
     onPhaseChanged: spinnerCanvas.requestPaint()

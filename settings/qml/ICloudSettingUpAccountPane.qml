@@ -38,8 +38,8 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.reset()
             var cols = root.dark
-                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
-                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
+                ? ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+                : ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             var cx = 8.0
             var cy = 8.0
             ctx.lineWidth = 1.8
@@ -62,7 +62,7 @@ Rectangle {
         height: 16
         verticalAlignment: Text.AlignVCenter
         text: root.statusText
-        color: root.dark ? "#e5e5e5" : "#2c2c2c"
+        color: root.dark ? "#e3e2e2" : "#212121"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
