@@ -19,10 +19,10 @@ Rectangle {
 
     width: 475
     height: 182
-    color: dark ? "#272727" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3e3e3e" : "#efefef"
+    readonly property color inkPrimary: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 92
@@ -53,10 +53,17 @@ Rectangle {
         width: 363
         height: 8
         radius: 4
-        color: root.dark ? "#3e3e3e" : "#f3f3f3"
-        border.width: 0.5
-        border.color: root.dark ? "#474747" : "#e5e5e5"
+        color: root.dark ? "#3d3b3b" : "#dfdfdf"
         clip: true
+
+        Rectangle {
+            x: 0.5
+            y: 0.5
+            width: parent.width - 1
+            height: parent.height - 1
+            radius: 3.5
+            color: root.dark ? "#353333" : "#f0f0f0"
+        }
 
         Rectangle {
             x: 0
@@ -64,7 +71,7 @@ Rectangle {
             width: Math.max(4, Math.min(parent.width, parent.width * root.progress))
             height: parent.height
             radius: 4
-            color: root.progress > 0 ? (root.dark ? "#0a84ff" : "#007aff") : (root.dark ? "#b2b2b2" : "#b8b8b8")
+            color: root.progress > 0 ? (root.dark ? "#0a84ff" : "#007aff") : "#aaaaaa"
         }
     }
 
