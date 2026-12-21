@@ -1,4 +1,4 @@
-// QuartzSplitterPane.qml — Quartz Composer Input Splitter inspector pane
+// QuartzSplitterPane.qml — Quartz Composer Input Splitter inspector pane (macOS 27.3)
 // Nib: QuartzComposer.framework/QCSplitterUI-view-300x422 (300x422)
 import QtQuick
 import Ambrosia
@@ -20,27 +20,27 @@ Item {
         "Image", "Structure", "Mesh", "Interaction"
     ]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color cardSep: dark ? "#404040" : "#d6d6d6"
-    readonly property color cardPopupBg: dark ? "#363636" : "#dcdcdc"
-    readonly property color tabOuterRim: dark ? "#404040" : "#e4e4e4"
-    readonly property color tabInnerRim: dark ? "#313131" : "#ebebeb"
-    readonly property color radioOffBg: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color radioOnBg: dark ? "#444444" : "#cdcdcd"
-    readonly property color radioDot: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color tblBorder: dark ? "#3b3b3b" : "#dedede"
-    readonly property color tblHdrBg: dark ? "#252525" : "#f7f7f7"
-    readonly property color tblHdrBottom: dark ? "#3e3e3e" : "#dedede"
-    readonly property color tblHdrSep: dark ? "#484848" : "#dedede"
-    readonly property color tblRowEven: dark ? "#252525" : "#f7f7f7"
-    readonly property color tblRowOdd: dark ? "#303030" : "#eceded"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
-    readonly property color dimNoteText: "#515151"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardSep: dark ? "#4e4d4d" : "#e4e4e4"
+    readonly property color cardPopupBg: dark ? "#424141" : "#e9e9e9"
+    readonly property color tabOuterRim: dark ? "#4e4d4d" : "#f0f0f0"
+    readonly property color tabInnerRim: dark ? "#3d3b3b" : "#f6f6f6"
+    readonly property color radioOffBg: dark ? "#484747" : "#e5e5e5"
+    readonly property color radioOnBg: dark ? "#525252" : "#dcdcdc"
+    readonly property color radioDot: dark ? "#e8e8e8" : "#2b2b2b"
+    readonly property color tblBorder: dark ? "#414141" : "#e2e2e2"
+    readonly property color tblHdrBg: dark ? "#272727" : "#f8f8f8"
+    readonly property color tblHdrBottom: dark ? "#444444" : "#dfdfdf"
+    readonly property color tblHdrSep: dark ? "#4b4b4b" : "#dfdfdf"
+    readonly property color tblRowEven: dark ? "#272727" : "#f8f8f8"
+    readonly property color tblRowOdd: dark ? "#343434" : "#ededed"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color dimNoteText: "#505050"
     readonly property color sepHintText: dark ? "#565656" : "#4e4e4e"
-    readonly property color chevronInk: dark ? "#e0e0e0" : "#262626"
-    readonly property color signInk: dark ? "#fafafa" : "#0b0b0b"
+    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color signInk: dark ? "#e5e5e5" : "#262626"
 
     component SmallPlusBg: Canvas {
         id: btnBg
@@ -53,39 +53,26 @@ Item {
             const w = width
             const h = height
             ctx.clearRect(0, 0, w, h)
-            if (root.dark) {
-                ctx.fillStyle = "#5b5b5b"
-                ctx.fillRect(0, 0, w, h)
-                const bands = [
-                    [1.0, 2.5, "#464646"],
-                    [3.5, 2.0, "#454545"],
-                    [5.5, 1.5, "#444444"],
-                    [7.0, 2.0, "#434343"],
-                    [9.0, 1.5, "#424242"],
-                    [10.5, 1.5, "#414141"],
-                    [12.0, 2.5, "#404040"],
-                    [14.5, 2.5, "#3f3f3f"]
-                ]
-                for (let i = 0; i < bands.length; i++) {
-                    ctx.fillStyle = bands[i][2]
-                    ctx.fillRect(1, bands[i][0], w - 2, bands[i][1])
-                }
-            } else {
-                ctx.fillStyle = "#aeaeae"
-                ctx.fillRect(0, 0, w, h)
-                const bands = [
-                    [1.0, 2.5, "#f2f2f2"],
-                    [3.5, 3.5, "#f1f1f1"],
-                    [7.0, 2.5, "#f0f0f0"],
-                    [9.5, 2.0, "#efefef"],
-                    [11.5, 3.5, "#eeeeee"],
-                    [15.0, 2.0, "#ededed"]
-                ]
-                for (let i = 0; i < bands.length; i++) {
-                    ctx.fillStyle = bands[i][2]
-                    ctx.fillRect(1, bands[i][0], w - 2, bands[i][1])
-                }
+            const rows = root.dark ? [
+                "#6d6c6c","#6d6c6c","#555454","#555454","#555454","#555454","#555454","#545454",
+                "#545454","#545454","#545454","#525252","#525252","#525252","#525151","#525151",
+                "#525151","#525151","#515050","#515050","#515050","#504f4f","#504f4f","#504f4f",
+                "#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e","#4e4d4d","#4e4d4d","#4e4d4d",
+                "#4e4d4d","#4e4d4d","#6d6c6c","#6d6c6c"
+            ] : [
+                "#b0b0b0","#b0b0b0","#f3f3f3","#f3f3f3","#f3f3f3","#f3f3f3","#f3f3f3","#f2f2f2",
+                "#f2f2f2","#f2f2f2","#f2f2f2","#f2f2f2","#f2f2f2","#f1f1f1","#f1f1f1","#f1f1f1",
+                "#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1",
+                "#efefef","#efefef","#efefef","#efefef","#efefef","#eeeeee","#ededed","#ededed",
+                "#ededed","#ededed","#b0b0b0","#b0b0b0"
+            ]
+            for (let i = 0; i < rows.length; i++) {
+                ctx.fillStyle = rows[i]
+                ctx.fillRect(0, i * 0.5, w, 0.5)
             }
+            ctx.fillStyle = root.dark ? "#6d6c6c" : "#b0b0b0"
+            ctx.fillRect(0, 0, 1, h)
+            ctx.fillRect(w - 1, 0, 1, h)
         }
     }
 
@@ -290,11 +277,11 @@ Item {
                         }
                     }
                 }
-                // Dark hairline at y=28 (0.5pt #353535)
+                // Dark hairline at y=28 (0.5pt #3a3a3a)
                 Rectangle {
                     visible: root.dark
                     x: 0; y: 28; width: 246; height: 0.5
-                    color: "#353535"
+                    color: "#3a3a3a"
                 }
             }
         }

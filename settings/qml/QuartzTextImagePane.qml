@@ -1,4 +1,4 @@
-// QuartzTextImagePane.qml — Quartz Composer Image With String inspector pane
+// QuartzTextImagePane.qml — Quartz Composer Image With String inspector pane (macOS 27.3)
 // Nib: QuartzComposer.framework/QCTextImageUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia
@@ -20,17 +20,17 @@ Item {
     readonly property var hAlignItems: ["Justified", "Justified Left", "Justified Center", "Justified Right", "Left", "Center", "Right"]
     readonly property var vAlignItems: ["Justified", "Top", "Center", "Bottom"]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color cardSep: dark ? "#404040" : "#d6d6d6"
-    readonly property color cardPopupBg: dark ? "#363636" : "#dcdcdc"
-    readonly property color radioOffBg: dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color radioOnBg: dark ? "#434343" : "#cdcdcd"
-    readonly property color radioDot: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
-    readonly property color dimNoteText: "#515151"
-    readonly property color chevronInk: dark ? "#e0e0e0" : "#262626"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardSep: dark ? "#4e4d4d" : "#e4e4e4"
+    readonly property color cardPopupBg: dark ? "#424141" : "#e9e9e9"
+    readonly property color radioOffBg: dark ? "#484747" : "#e5e5e5"
+    readonly property color radioOnBg: dark ? "#525151" : "#dddddd"
+    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color dimNoteText: "#505050"
+    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
 
     component CardPopup: Item {
         id: pop

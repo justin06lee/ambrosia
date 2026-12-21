@@ -1,5 +1,5 @@
-// QuartzTimelineEditorPane.qml — macOS 26 Quartz Animation Curve Timeline Editor pane
-// Nib: Quartz.framework/QCTimeLineUI-view-800x600 (800x600)
+// QuartzTimelineEditorPane.qml — macOS 27.3 Quartz Animation Curve Timeline Editor pane
+// Nib: QuartzComposer.framework/QCTimeLineUI-view-800x600 (800x600)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,8 +9,9 @@ Rectangle {
     implicitHeight: 600
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: root.dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool showCurveHulls: false
     property bool showLegend: false
     signal fitSelectionClicked()
@@ -22,14 +23,14 @@ Rectangle {
     signal addTimelineClicked()
     signal deleteTimelineClicked()
 
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color sqFill: Theme.dark ? "#3e3e3e" : "#f9f9f9"
-    readonly property color sqBorder: Theme.dark ? "#565656" : "#b4b4b4"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color legendBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color legendBorder: Theme.dark ? "#353535" : "#dddddd"
-    readonly property color legendInk: Theme.dark ? "#8c8c8c" : "#666666"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color chkGlyph: root.dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color sqBorder: root.dark ? "#676666" : "#b4b4b4"
+    readonly property color cbOffFill: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color legendBg: root.dark ? "#1e1e1e" : "#ffffff"
+    readonly property color legendBorder: root.dark ? "#414040" : "#eaeaea"
+    readonly property color legendInk: root.dark ? "#8c8c8c" : "#666666"
 
     component SquareBtn: Item {
         property string label: ""
@@ -39,25 +40,31 @@ Rectangle {
         Canvas {
             id: sqBg
             anchors.fill: parent
+            property bool darkMode: root.dark
+            onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.fillStyle = root.sqBorder
-                ctx.fillRect(0, 0, width, height)
-                var g = ctx.createLinearGradient(0, 1, 0, height - 1)
-                if (Theme.dark) {
-                    g.addColorStop(0.0, "#404040")
-                    g.addColorStop(1.0, "#393939")
-                } else {
-                    g.addColorStop(0.0, "#fafafa")
-                    g.addColorStop(1.0, "#f5f5f5")
+                var rows = darkMode ? [
+                    "#676666","#676666","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4d4c4c",
+                    "#4d4c4c","#4d4c4c","#4d4c4c","#4c4b4b","#4c4b4b","#4c4b4b","#4b4949","#4b4949",
+                    "#4b4949","#4b4949","#494949","#494949","#494949","#494848","#494848","#494848",
+                    "#484747","#484747","#484747","#484747","#484747","#474646","#474646","#474646",
+                    "#474646","#474646","#676666","#676666"
+                ] : [
+                    "#b4b4b4","#b4b4b4","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9",
+                    "#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f8f8f8","#f8f8f8","#f8f8f8",
+                    "#f8f8f8","#f8f8f8","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7",
+                    "#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f5f5f5","#f5f5f5","#f5f5f5",
+                    "#f5f5f5","#f5f5f5","#b4b4b4","#b4b4b4"
+                ]
+                for (var i = 0; i < rows.length; i++) {
+                    ctx.fillStyle = rows[i]
+                    ctx.fillRect(0, i * 0.5, width, 0.5)
                 }
-                ctx.fillStyle = g
-                ctx.fillRect(1, 1, width - 2, height - 2)
-            }
-            Connections {
-                target: Theme
-                function onDarkChanged() { sqBg.requestPaint() }
+                ctx.fillStyle = root.sqBorder.toString()
+                ctx.fillRect(0, 0, 1, height)
+                ctx.fillRect(width - 1, 0, 1, height)
             }
         }
 
@@ -83,26 +90,24 @@ Rectangle {
         height: 14
 
         Rectangle {
-            x: 0; y: 0; width: 14; height: 14; radius: 3.5
+            x: 0; y: 0; width: 14; height: 14; radius: 4
             color: parent.checked ? root.cbOnFill : root.cbOffFill
             Canvas {
                 id: scChk
                 anchors.fill: parent
                 visible: parent.parent.checked
+                property bool darkMode: root.dark
+                onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.ctrlInk
+                    ctx.strokeStyle = root.chkGlyph
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(3.5, 7.2); ctx.lineTo(6.0, 10.0); ctx.lineTo(10.5, 4.2)
                     ctx.stroke()
-                }
-                Connections {
-                    target: Theme
-                    function onDarkChanged() { scChk.requestPaint() }
                 }
             }
         }
