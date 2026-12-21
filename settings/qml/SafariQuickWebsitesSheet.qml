@@ -20,14 +20,14 @@ Rectangle {
     signal doneClicked()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color emptyText: dark ? "#8e8e8e" : "#9e9e9e"
+    readonly property color emptyText: dark ? "#828282" : "#8c8c8c"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerDivider: dark ? "#414141" : "#e5e5e5"
-    readonly property color headerBottom: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerSub: dark ? "#343434" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerDivider: dark ? "#444444" : "#e5e5e5"
+    readonly property color headerBottom: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerSub: dark ? "#323232" : "#e8e8e8"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         x: 20

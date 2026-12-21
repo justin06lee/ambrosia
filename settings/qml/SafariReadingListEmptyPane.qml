@@ -13,7 +13,7 @@ Rectangle {
 
     property bool dark: Theme.dark
 
-    readonly property color mutedText: dark ? "#909090" : "#9e9e9e"
+    readonly property color mutedText: dark ? "#828282" : "#8c8c8c"
 
     Text {
         x: 103.5

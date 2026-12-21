@@ -20,16 +20,16 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerDivider: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerSubDivider: dark ? "#343434" : "#eaeaea"
-    readonly property color colDivider: dark ? "#414141" : "#e5e5e5"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerDivider: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerSubDivider: dark ? "#323232" : "#e8e8e8"
+    readonly property color colDivider: dark ? "#444444" : "#e5e5e5"
     readonly property color headerText: dark ? "#fbfbfb" : "#050505"
-    readonly property color emptyText: dark ? "#8e8e8e" : "#9e9e9e"
+    readonly property color emptyText: dark ? "#828282" : "#8c8c8c"
     readonly property color rowText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#4c4b4b" : "#dedede"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent

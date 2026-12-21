@@ -27,13 +27,13 @@ Rectangle {
     signal helpClicked()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkText: dark ? "#e3e3e3" : "#343434"
-    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color checkText: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color disBtnText: dark ? "#6d6d6d" : "#c3c3c3"
 
     component PopupBox: Rectangle {

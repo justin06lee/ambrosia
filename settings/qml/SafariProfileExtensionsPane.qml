@@ -18,7 +18,7 @@ Item {
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#474646" : "#eaeaea"
+    readonly property color wellBorder: dark ? "#3f3d3d" : "#e5e5e5"
 
     Rectangle {
         anchors.fill: parent
