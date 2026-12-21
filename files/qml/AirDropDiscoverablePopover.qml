@@ -14,10 +14,10 @@ Rectangle {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color checkInk: dark ? "#989797" : "#8c8c8c"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color hoverBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color hoverBg: dark ? "#353333" : "#ebebeb"
 
-    width: 117
+    width: 112
     height: 66
     color: ground
 

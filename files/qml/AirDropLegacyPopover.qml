@@ -1,45 +1,46 @@
 import QtQuick
 import Ambrosia
 
-// AirDrop "Don't see who you're looking for?" popover, pixel-matched to
-// macOS 27.3 Finder's AirDropLegacyModePopoverView.nib (208×77 pt).
+// AirDrop "Search for an Older Mac" popover, pixel-matched to
+// macOS 27.3 Finder's AirDropLegacyModePopoverView.nib (261×119 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 208
-    implicitHeight: 77
+    implicitWidth: 261
+    implicitHeight: 119
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property string message: "Don't see who you're looking for?"
+    property string message: "To share with someone using iOS, ask them to open Control Center and turn on AirDrop. On a Mac, ask them to go to AirDrop in the Finder"
     property string buttonTitle: "Search for an Older Mac"
-    property bool buttonEnabled: false
+    property bool buttonEnabled: true
 
     signal searchClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color btnFill: buttonEnabled
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
+        ? (dark ? "#353333" : "#ebebeb")
+        : (dark ? "#2d2b2b" : "#f5f5f5")
     readonly property color btnInk: buttonEnabled
-        ? (dark ? "#e5e5e5" : "#262626")
-        : (dark ? "#767575" : "#b8b8b8")
+        ? (dark ? "#e0e0e0" : "#242424")
+        : (dark ? "#6e6d6d" : "#bcbcbc")
 
     Text {
-        x: 12; y: 14; width: root.width - 24; height: 14
+        x: 16; y: 15; width: root.width - 32
         horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
+        wrapMode: Text.WordWrap
         text: root.message
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        elide: Text.ElideRight
+        lineHeight: 14
+        lineHeightMode: Text.FixedHeight
     }
 
     Rectangle {
-        x: 18.5; y: 39; width: 171; height: 24; radius: 7
+        x: 45; y: 81; width: 171; height: 24; radius: 7
         color: root.btnFill
 
         Text {
