@@ -1,4 +1,4 @@
-// macOS 26 Software Update completed restarting status pane (SoftwareUpdateViewController-view-422x108-2).
+// macOS 27.3 Software Update completed restarting status pane (Setup Assistant.app/SoftwareUpdateViewController, 422x108).
 import QtQuick
 import Ambrosia
 
@@ -6,13 +6,16 @@ Item {
     id: root
     implicitWidth: 422
     implicitHeight: 108
+    width: implicitWidth
+    height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string statusText: "Update completed. Restarting."
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Canvas {
@@ -26,32 +29,32 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var cx = 8.0
-            var cy = 8.0
-            ctx.lineCap = "round"
+            ctx.save()
+            ctx.translate(8, 8)
+            ctx.strokeStyle = root.isDark ? "#605f5f" : "#b9b9b9"
             ctx.lineWidth = 1.6
-            for (var i = 0; i < 12; i++) {
-                var a = (i * 30 - 90) * Math.PI / 180.0
-                var alpha = 0.18 + (i / 11.0) * 0.62
-                ctx.strokeStyle = root.isDark
-                    ? "rgba(180,180,180," + alpha.toFixed(2) + ")"
-                    : "rgba(110,110,110," + alpha.toFixed(2) + ")"
+            ctx.lineCap = "round"
+            for (var i = 0; i < 8; i++) {
+                ctx.save()
+                ctx.rotate(i * Math.PI / 4)
                 ctx.beginPath()
-                ctx.moveTo(cx + Math.cos(a) * 3.6, cy + Math.sin(a) * 3.6)
-                ctx.lineTo(cx + Math.cos(a) * 6.8, cy + Math.sin(a) * 6.8)
+                ctx.moveTo(0, -3.5)
+                ctx.lineTo(0, -6.8)
                 ctx.stroke()
+                ctx.restore()
             }
+            ctx.restore()
         }
     }
 
     Text {
         x: 44.5
-        y: 46.5
+        y: 46
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 }

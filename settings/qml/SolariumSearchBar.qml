@@ -1,4 +1,4 @@
-// macOS 26 Solarium pill Search bar — pixel-matched to SearchManagerSolarium-view-360x40
+// macOS 27.3 Solarium pill Search bar — pixel-matched to Shortcut.framework/SearchManagerSolarium (360x40)
 // in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
@@ -14,11 +14,12 @@ Item {
     property bool dark: Theme.dark
     property string query: ""
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color inputText: dark ? "#fafafa" : "#060606"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color inputText: dark ? "#fbfbfb" : "#050505"
+    readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color iconColor: dark ? "#a8a8a8" : "#808080"
 
     Rectangle {
         anchors.fill: parent
@@ -45,7 +46,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.placeholderColor
+                ctx.strokeStyle = root.iconColor
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -73,6 +74,7 @@ Item {
             font.pixelSize: 13
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
         }
 
         TextInput {
@@ -86,6 +88,7 @@ Item {
             font.pixelSize: 13
             color: root.inputText
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
             clip: true
             onTextEdited: root.query = text
         }
