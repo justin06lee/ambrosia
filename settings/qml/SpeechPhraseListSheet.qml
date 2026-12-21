@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Accessibility ▸ Spoken Content ▸ Edit Phrase List sheet.
-// Pixel-matched against macOS 26 SpeechPhraseListWindow-win-321x280 (321×280 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Accessibility ▸ Spoken Content ▸ Edit Phrase List sheet.
+// Pixel-matched against macOS 27.3 AccessibilitySettingsExtension SpeechPhraseListWindow (321×280 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,6 +10,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property var phrases: []
     property int selectedIndex: -1
 
@@ -18,12 +19,12 @@ Item {
     signal canceled()
     signal accepted()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color listBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
 
     Rectangle {
         anchors.fill: parent
@@ -58,6 +59,7 @@ Item {
                     color: index === root.selectedIndex ? "#ffffff" : root.textColor
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    renderType: Text.QtRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -74,15 +76,17 @@ Item {
         width: 72.5
         height: 24
         radius: 6
-        color: root.btnFill
+        color: actMa.pressed ? root.btnPressedFill : root.btnFill
         Text {
             anchors.centerIn: parent
             text: parent.label
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.QtRendering
         }
         MouseArea {
+            id: actMa
             anchors.fill: parent
             onClicked: parent.triggered()
         }
