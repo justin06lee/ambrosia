@@ -7,17 +7,20 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: false
     property var eraseChoices: ["", "Never", "After one day", "After one week", "After one month", "When quitting Mail"]
-    property int eraseJunkIndex: 0
-    property int eraseDeletedIndex: 0
+    property int eraseJunkIndex: 1
+    property int eraseDeletedIndex: 4
     property bool moveDeletedToTrash: true
 
-    width: 302
-    height: 300
+    implicitWidth: 317
+    implicitHeight: 300
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
 
     component SmallPopup: Rectangle {
         id: sp
@@ -58,14 +61,18 @@ Rectangle {
         x: 20; y: 76; width: 262; height: 14
         Rectangle {
             width: 14; height: 14; radius: 4
-            color: root.moveDeletedToTrash ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#403f3f" : "#ebebeb")
+            color: root.moveDeletedToTrash
+                ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#434141" : "#dbdbdb"))
+                : (root.dark ? "#393838" : "#e6e6e6")
             Canvas {
                 visible: root.moveDeletedToTrash
                 anchors.fill: parent
+                property color tick: root.activeControls ? "#ffffff" : (root.dark ? "#e3e2e2" : "#212121")
+                onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = "#ffffff";
+                    c.strokeStyle = tick;
                     c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath(); c.moveTo(3.5, 7.5); c.lineTo(6.0, 10.0); c.lineTo(10.8, 4.2); c.stroke();
                 }
