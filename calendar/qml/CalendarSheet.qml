@@ -11,15 +11,22 @@ Rectangle {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
+    property bool activeControls: true
     property bool matchNib: false
     property string headingOverride: ""
     // The calendar it is about.
     property string about: ""
     property string tint: Logic.blue
     property string descriptionText: ""
-    property bool ignoreAlerts: false
+    property bool ignoreAlerts: true
     property bool colorMenuOpen: false
     signal publishRequested(string calendarId)
+
+    implicitWidth: 526
+    implicitHeight: 224
+    width: implicitWidth
+    height: implicitHeight
 
     function edit(id) {
         const calendar = window ? window.calendarOf(id) : null;
@@ -68,7 +75,7 @@ Rectangle {
         width: 526
         height: 224
         radius: sheet.matchNib ? 0 : 16
-        color: sheet.matchNib ? (Theme.dark ? "#242222" : "#ffffff") : Look.cardFill
+        color: sheet.matchNib ? (sheet.dark ? "#242222" : "#ffffff") : Look.cardFill
         border.width: sheet.matchNib ? 0 : 1
         border.color: Look.formRim
         layer.enabled: !sheet.matchNib
@@ -106,7 +113,7 @@ Rectangle {
             text: sheet.headingOverride !== "" ? sheet.headingOverride : ("“" + ((sheet.window ? sheet.window.calendarOf(sheet.about)?.name : null) ?? name.text) + "” Info")
             font.pixelSize: 14
             font.weight: 700
-            color: sheet.matchNib ? (Theme.dark ? "#fbfbfb" : "#050505") : Look.text
+            color: sheet.matchNib ? (sheet.dark ? "#fafafa" : "#060606") : Look.text
         }
 
         Label {
@@ -114,7 +121,7 @@ Rectangle {
             y: 51
             text: "Name:"
             font.pixelSize: 13
-            color: sheet.matchNib ? (Theme.dark ? "#fbfbfb" : "#050505") : Look.text
+            color: sheet.matchNib ? (sheet.dark ? "#e0e0e0" : "#242424") : Look.text
         }
 
         Rectangle {
@@ -123,10 +130,10 @@ Rectangle {
             y: 46
             width: 277.5
             height: 26
-            radius: 6
-            color: sheet.matchNib ? (Theme.dark ? "#171717" : "#ffffff") : Look.field
+            radius: 7
+            color: sheet.matchNib ? (sheet.dark ? "#181818" : "#ffffff") : Look.field
             border.width: 1
-            border.color: name.activeFocus ? "transparent" : (sheet.matchNib ? (Theme.dark ? "#3f3e3e" : "#e0e0e0") : Look.fieldRim)
+            border.color: name.activeFocus ? "transparent" : (sheet.matchNib ? (sheet.dark ? "#383636" : "#d9d9d9") : Look.fieldRim)
             Rectangle {
                 visible: name.activeFocus
                 anchors.fill: parent
@@ -154,15 +161,15 @@ Rectangle {
             }
         }
 
-        // Color swatch pop-up button (x=465, y=46, 41×24, r=6)
+        // Color swatch pop-up button (x=465, y=46, 41×24, r=7)
         Rectangle {
             id: colorPop
             x: 465
             y: 46
             width: 41
             height: 24
-            radius: 6
-            color: colorMouse.pressed ? (Theme.dark ? "#4a4949" : "#dfdfdf") : (Theme.dark ? "#3b3a3a" : "#efefef")
+            radius: 7
+            color: colorMouse.pressed ? (sheet.dark ? "#444343" : "#dcdcdc") : (sheet.dark ? "#353333" : "#ebebeb")
             Accessible.role: Accessible.ComboBox
             Accessible.name: "Color"
 
@@ -180,10 +187,12 @@ Rectangle {
                 y: 0
                 width: 12
                 height: 24
+                property color ink: sheet.dark ? "#e0e0e0" : "#242424"
+                onInkChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
                     ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = Theme.dark ? "#e5e5e5" : "#303030";
+                    ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.4;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
@@ -205,7 +214,7 @@ Rectangle {
             y: 84
             text: "Description:"
             font.pixelSize: 13
-            color: sheet.matchNib ? (Theme.dark ? "#fbfbfb" : "#050505") : Look.text
+            color: sheet.matchNib ? (sheet.dark ? "#e0e0e0" : "#242424") : Look.text
         }
 
         Rectangle {
@@ -214,10 +223,10 @@ Rectangle {
             y: 80
             width: 328.5
             height: 58
-            radius: 6
-            color: sheet.matchNib ? (Theme.dark ? "#171717" : "#ffffff") : Look.field
+            radius: 7
+            color: sheet.matchNib ? (sheet.dark ? "#181818" : "#ffffff") : Look.field
             border.width: 1
-            border.color: descEdit.activeFocus ? "transparent" : (sheet.matchNib ? (Theme.dark ? "#3f3e3e" : "#e0e0e0") : Look.fieldRim)
+            border.color: descEdit.activeFocus ? "transparent" : (sheet.matchNib ? (sheet.dark ? "#383636" : "#d9d9d9") : Look.fieldRim)
             Rectangle {
                 visible: descEdit.activeFocus
                 anchors.fill: parent
@@ -260,14 +269,18 @@ Rectangle {
                 width: 16
                 height: 16
                 radius: 4.5
-                color: sheet.ignoreAlerts ? (Theme.dark ? "#0d7eff" : "#0078fb") : (Theme.dark ? "#403f3f" : "#ebebeb")
+                color: sheet.ignoreAlerts
+                    ? (sheet.activeControls ? (sheet.dark ? "#0d7eff" : "#0078fb") : (sheet.dark ? "#434141" : "#dbdbdb"))
+                    : (sheet.dark ? "#393838" : "#e6e6e6")
                 Canvas {
                     visible: sheet.ignoreAlerts
                     anchors.fill: parent
+                    property color tick: sheet.activeControls ? "#ffffff" : (sheet.dark ? "#e3e2e2" : "#212121")
+                    onTickChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
                         ctx.clearRect(0, 0, width, height);
-                        ctx.strokeStyle = "#ffffff";
+                        ctx.strokeStyle = tick;
                         ctx.lineWidth = 1.9;
                         ctx.lineCap = "round";
                         ctx.lineJoin = "round";
@@ -284,7 +297,7 @@ Rectangle {
                 y: 0.5
                 text: "Ignore alerts"
                 font.pixelSize: 13
-                color: sheet.matchNib ? (Theme.dark ? "#fbfbfb" : "#050505") : Look.text
+                color: sheet.matchNib ? (sheet.dark ? "#e0e0e0" : "#242424") : Look.text
             }
             MouseArea {
                 anchors.fill: parent
@@ -297,12 +310,12 @@ Rectangle {
             y: 180
             width: 79
             height: 24
-            radius: 6
-            color: pubMouse.pressed ? (Theme.dark ? "#4a4949" : "#dfdfdf") : (Theme.dark ? "#3b3a3a" : "#efefef")
+            radius: 7
+            color: pubMouse.pressed ? (sheet.dark ? "#444343" : "#dcdcdc") : (sheet.dark ? "#353333" : "#ebebeb")
             Text {
                 anchors.centerIn: parent
                 text: "Publish…"
-                color: Theme.dark ? "#e5e5e5" : "#303030"
+                color: sheet.dark ? "#e0e0e0" : "#242424"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
@@ -319,15 +332,15 @@ Rectangle {
             y: 180
             spacing: 12
             Rectangle {
-                width: 72; height: 24; radius: 6
-                color: cancelMouse.pressed ? (Theme.dark ? "#4a4949" : "#dfdfdf") : (Theme.dark ? "#3b3a3a" : "#efefef")
-                Text { anchors.centerIn: parent; text: "Cancel"; color: Theme.dark ? "#e5e5e5" : "#303030"; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+                width: 72; height: 24; radius: 7
+                color: cancelMouse.pressed ? (sheet.dark ? "#444343" : "#dcdcdc") : (sheet.dark ? "#353333" : "#ebebeb")
+                Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.dark ? "#e0e0e0" : "#242424"; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
                 MouseArea { id: cancelMouse; anchors.fill: parent; onClicked: sheet.finish(false) }
             }
             Rectangle {
-                width: 72; height: 24; radius: 6
-                color: okMouse.pressed ? "#0066d6" : "#017aff"
-                Text { anchors.centerIn: parent; text: "OK"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+                width: 72; height: 24; radius: 7
+                color: !sheet.activeControls ? (sheet.dark ? "#353333" : "#ebebeb") : (okMouse.pressed ? "#0066d6" : "#0078fb")
+                Text { anchors.centerIn: parent; text: "OK"; color: sheet.activeControls ? "#ffffff" : (sheet.dark ? "#e0e0e0" : "#242424"); font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
                 MouseArea { id: okMouse; anchors.fill: parent; onClicked: sheet.finish(true) }
             }
         }
