@@ -7,7 +7,8 @@ Item {
     implicitHeight: 543
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool richText: true
     property bool wrapToPage: false
     property string windowWidthChars: ""
@@ -36,7 +37,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     // Format section
@@ -47,7 +48,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -57,7 +58,7 @@ Item {
         text: "Use the Format menu to choose settings for an open document."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -73,8 +74,8 @@ Item {
             height: 14
             radius: 7
             color: root.richText
-                   ? (root.dk ? "#484848" : "#e2e2e2")
-                   : (root.dk ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dk ? "#434141" : "#dbdbdb")
+                   : (root.dk ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: root.richText
@@ -82,7 +83,7 @@ Item {
                 width: 6
                 height: 6
                 radius: 3
-                color: root.dk ? "#e7e7e7" : "#2c2c2c"
+                color: root.dk ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -92,7 +93,7 @@ Item {
             text: "Rich text"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -115,8 +116,8 @@ Item {
             height: 14
             radius: 4
             color: root.wrapToPage
-                   ? (root.dk ? "#484848" : "#e2e2e2")
-                   : (root.dk ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dk ? "#434141" : "#dbdbdb")
+                   : (root.dk ? "#393838" : "#e6e6e6")
         }
 
         Text {
@@ -125,7 +126,7 @@ Item {
             text: "Wrap to page"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -148,8 +149,8 @@ Item {
             height: 14
             radius: 7
             color: !root.richText
-                   ? (root.dk ? "#484848" : "#e2e2e2")
-                   : (root.dk ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dk ? "#434141" : "#dbdbdb")
+                   : (root.dk ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: !root.richText
@@ -157,7 +158,7 @@ Item {
                 width: 6
                 height: 6
                 radius: 3
-                color: root.dk ? "#e7e7e7" : "#2c2c2c"
+                color: root.dk ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -167,7 +168,7 @@ Item {
             text: "Plain text"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -186,7 +187,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -196,7 +197,7 @@ Item {
         text: "Width:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -208,7 +209,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -219,7 +220,7 @@ Item {
             onTextChanged: root.windowWidthChars = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
         }
@@ -231,7 +232,7 @@ Item {
         text: "characters"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -241,7 +242,7 @@ Item {
         text: "Height:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -253,7 +254,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -264,7 +265,7 @@ Item {
             onTextChanged: root.windowHeightLines = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
         }
@@ -276,7 +277,7 @@ Item {
         text: "lines"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -288,7 +289,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -298,7 +299,7 @@ Item {
         text: "Plain text font:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -308,14 +309,14 @@ Item {
         width: 70.5
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Change..."
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -332,7 +333,7 @@ Item {
         text: root.plainFontName
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -342,7 +343,7 @@ Item {
         text: "Rich text font:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -352,14 +353,14 @@ Item {
         width: 70.5
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Change..."
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -376,7 +377,7 @@ Item {
         text: root.richFontName
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -388,7 +389,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -402,7 +403,7 @@ Item {
         lineHeight: 14
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -412,7 +413,7 @@ Item {
         text: "Author:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -424,7 +425,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -435,7 +436,7 @@ Item {
             onTextChanged: root.author = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
         }
@@ -447,7 +448,7 @@ Item {
         text: "Organization:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -459,7 +460,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -470,7 +471,7 @@ Item {
             onTextChanged: root.organization = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
         }
@@ -482,7 +483,7 @@ Item {
         text: "Copyright:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -494,7 +495,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -505,7 +506,7 @@ Item {
             onTextChanged: root.copyrightText = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
         }
@@ -519,7 +520,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -551,8 +552,8 @@ Item {
                 height: 14
                 radius: 4
                 color: root[modelData.key]
-                       ? (root.dk ? "#484848" : "#e2e2e2")
-                       : (root.dk ? "#3d3d3d" : "#ebebeb")
+                       ? (root.dk ? "#434141" : "#dbdbdb")
+                       : (root.dk ? "#393838" : "#e6e6e6")
             }
 
             Text {
@@ -561,7 +562,7 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dk ? "#e6e6e6" : "#1f1f1f"
+                color: root.dk ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
 
