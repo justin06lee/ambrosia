@@ -24,7 +24,7 @@ Item {
     // Segmented control
     Rectangle {
         x: 74; y: 9; width: 172.5; height: 20; radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         // Active pill
         Rectangle {
@@ -33,19 +33,19 @@ Item {
             width: 57.5
             height: 20
             radius: 5
-            color: root.dark ? "#5a5959" : "#d6d6d6"
+            color: root.dark ? "#4f4d4d" : "#cdcdcd"
         }
 
         // Dividers between inactive segments
         Rectangle {
             visible: root.currentTab !== 0 && root.currentTab !== 1
             x: 57; y: 4.5; width: 1; height: 11
-            color: root.dark ? "#717070" : "#c1c1c1"
+            color: root.dark ? "#646363" : "#b4b4b4"
         }
         Rectangle {
             visible: root.currentTab !== 1 && root.currentTab !== 2
             x: 115; y: 4.5; width: 1; height: 11
-            color: root.dark ? "#717070" : "#c1c1c1"
+            color: root.dark ? "#646363" : "#b4b4b4"
         }
 
         Row {
@@ -60,7 +60,7 @@ Item {
                         font.family: Theme.uiFont
                         font.pixelSize: 11
                         font.weight: Font.Medium
-                        color: root.dark ? "#e5e5e5" : "#242424"
+                        color: root.dark ? "#e0e0e0" : "#242424"
                     }
                     MouseArea {
                         anchors.fill: parent

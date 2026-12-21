@@ -22,16 +22,16 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbChkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbChkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
 
     // require password checkbox + secure text field
     Rectangle {
@@ -136,7 +136,7 @@ Rectangle {
             model: root.playlistsModel
             delegate: Rectangle {
                 width: ListView.view.width; height: 24
-                color: index === root.selectedIndex ? (Theme.dark ? "#2c5aa0" : "#0063e1") : "transparent"
+                color: index === root.selectedIndex ? Theme.accent : "transparent"
                 Text {
                     anchors.left: parent.left; anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
