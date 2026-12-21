@@ -22,17 +22,18 @@ Rectangle {
     property bool appScriptsAtTop: false
     property bool appScriptsAtBottom: false
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlBg: dark ? "#403f3f" : "#ebebeb"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
 
     component PrefPopup: Rectangle {
         property string title: ""
         width: 182; height: 24; radius: 7; color: root.popFill
-        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: parent.title; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: parent.title; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         Canvas {
             x: parent.width - 18; y: 6; width: 12; height: 12
-            property color ink: root.labelInk
+            property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()

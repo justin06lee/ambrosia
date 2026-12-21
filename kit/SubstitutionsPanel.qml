@@ -6,11 +6,12 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 359
     implicitHeight: 126
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#232222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool smartDashes: true
     property bool smartLinks: false
@@ -23,12 +24,12 @@ Rectangle {
     signal replaceAllClicked()
     signal replaceInSelectionClicked()
 
-    readonly property color labelInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
-    readonly property color ctrlFill: Theme.dark ? "#373737" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
-    readonly property color checkOffFill: Theme.dark ? "#3e3d3d" : "#e9e9e9"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#e0e0e0"
-    readonly property color checkOnTick: Theme.dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
 
     component SubCheck: Item {
         property bool checked: false
