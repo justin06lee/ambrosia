@@ -17,15 +17,15 @@ Rectangle {
     property bool renderDoubleSided: false
     property real stereoComfort: 1.0
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
-    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackActive: dark ? "#616060" : "#d0d0d0"
-    readonly property color tickColor: dark ? "#666666" : "#c9c9c9"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackActive: dark ? "#565454" : "#c5c5c5"
+    readonly property color tickColor: dark ? "#5a5959" : "#bdbdbd"
 
     // Default Renderer row
     Text {
@@ -152,8 +152,8 @@ Rectangle {
             x: root.stereoComfort * (parent.width - width)
             y: 1; width: 22; height: 18; radius: 9
             color: "#ffffff"
-            border.width: Theme.dark ? 0 : 0.5
-            border.color: Theme.dark ? "transparent" : "#d5d5d5"
+            border.width: root.dark ? 0 : 0.5
+            border.color: root.dark ? "transparent" : "#d4d4d4"
         }
 
         MouseArea {

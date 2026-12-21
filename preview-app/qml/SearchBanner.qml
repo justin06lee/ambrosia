@@ -17,12 +17,12 @@ Rectangle {
     signal doneClicked()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color scopeOnFill: dark ? "#474646" : "#e5e5e5"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color sortInk: dark ? "#acacac" : "#6a6a6a"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color segDiv: dark ? "#757474" : "#c1c1c1"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color scopeOnFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color sortInk: dark ? "#a8a8a8" : "#6a6a6a"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
 
     width: 761
     height: 28

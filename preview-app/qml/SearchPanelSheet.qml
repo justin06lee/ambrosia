@@ -17,13 +17,13 @@ Item {
     property var onSearch: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color placeholderInk: dark ? "#8e8d8d" : "#787878"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(initial, cb) {
         query = initial || "";
@@ -48,6 +48,8 @@ Item {
 
     implicitWidth: 249
     implicitHeight: 87
+    width: implicitWidth
+    height: implicitHeight
     visible: false
     z: 96
 
@@ -77,11 +79,11 @@ Item {
         width: 249
         height: 87
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // "Search:" right-aligned label (17, 24, 42×14, 11pt)
@@ -114,8 +116,8 @@ Item {
                 y: 0
                 width: parent.width - 12
                 height: parent.height
-                visible: sheet.query === ""
-                text: sheet.matchNib ? "No Selection" : "Search"
+                visible: sheet.query === "" && !sheet.matchNib
+                text: "Search"
                 color: sheet.placeholderInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11

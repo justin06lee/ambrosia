@@ -8,25 +8,30 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
+    property bool matchNib: false
     property real cardRadius: 22
     property alias cardItem: card
+
+    implicitWidth: 184
+    implicitHeight: 100
+    width: implicitWidth
+    height: implicitHeight
 
     property string scaleText: ""
     property var onApply: null
 
-    readonly property color ground: Theme.dark ? "#312d2b" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#44403d" : "#efefef")
-        : (Theme.dark ? "#464240" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#544f4c" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#4a4644" : "#e0e0e0"
-    readonly property color focusRing: Theme.dark ? "#2c6f9d" : "#97b7fb"
-    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
+    readonly property color primaryFill: activeControls ? "#0078fb" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: Theme.dark ? "#e6e6e5" : "#262626"
-    readonly property color btnInk: Theme.dark ? "#e6e6e5" : "#303030"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(currentPercent, cb) {
         scaleText = currentPercent ? String(Math.round(currentPercent)) : "100";
@@ -55,7 +60,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
     }
     MouseArea {
         anchors.fill: parent
@@ -69,15 +75,15 @@ Item {
         anchors.centerIn: parent
         width: 184
         height: 100
-        radius: sheet.cardRadius
+        radius: sheet.matchNib ? 0 : sheet.cardRadius
         color: sheet.ground
-        border.width: sheet.cardRadius > 0 ? 1 : 0
-        border.color: Theme.dark ? "#464240" : "#e0e0e0"
-        layer.enabled: sheet.cardRadius > 0
+        border.width: (!sheet.matchNib && sheet.cardRadius > 0) ? 1 : 0
+        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
+        layer.enabled: !sheet.matchNib && sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
