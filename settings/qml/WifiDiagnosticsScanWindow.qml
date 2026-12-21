@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Wireless Diagnostics Wi-Fi Scanner window, pixel-matched to macOS 26
+// Wireless Diagnostics Wi-Fi Scanner window, pixel-matched to macOS 27.3 Golden Gate
 // Wireless Diagnostics.app WDWiFiScan.nib (1000×292 pt).
 Rectangle {
     id: root
@@ -10,21 +10,22 @@ Rectangle {
     implicitHeight: 292
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     signal scanNowClicked()
 
-    readonly property color tblBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrInk: Theme.dark ? "#ffffff" : "#5c5c5c"
-    readonly property color hdrLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSepFull: Theme.dark ? "#222222" : "#e5e5e5"
-    readonly property color hdrSepTick: Theme.dark ? "#464646" : "#cbcbcb"
-    readonly property color stripeBg: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color gridEven: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color gridOdd: Theme.dark ? "#434343" : "#dbdcdc"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color tblBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color hdrInk: dark ? "#fafafa" : "#5c5c5c"
+    readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrSepFull: dark ? "#232323" : "#fcfcfc"
+    readonly property color hdrSepTick: dark ? "#494949" : "#e1e1e1"
+    readonly property color stripeBg: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color gridEven: dark ? "#404040" : "#e8e8e8"
+    readonly property color gridOdd: dark ? "#4a4a4a" : "#dedfdf"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     // Left summary table (20,20 251×209)
     Rectangle {
@@ -71,7 +72,7 @@ Rectangle {
                 }
             }
             Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.hdrLine }
-            Rectangle { visible: Theme.dark; x: 0; y: 28; width: parent.width; height: 0.5; color: "#2e2e2e" }
+            Rectangle { x: 0; y: 28; width: parent.width; height: 0.5; color: root.dark ? "#323232" : "#e8e8e8" }
 
             // Alternating stripes with composited vertical gridlines
             Repeater {

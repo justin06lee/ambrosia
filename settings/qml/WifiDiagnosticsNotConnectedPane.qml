@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Wireless Diagnostics Not Connected instructions pane, pixel-matched to macOS 26
+// Wireless Diagnostics Not Connected instructions pane, pixel-matched to macOS 27.3 Golden Gate
 // Wireless Diagnostics.app WDNotConnected.nib (446×306 pt).
 Rectangle {
     id: root
@@ -10,9 +10,10 @@ Rectangle {
     implicitHeight: 306
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
+    property bool dark: Theme.dark
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
 
     Text {
         x: 18; y: 20; width: 410; height: 32
