@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string primaryText: "Primary"
     property string explanationText: "Explanation"
     property string checkLabel: ""
@@ -27,9 +28,12 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color inkPrimary: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color chkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     // Hand-drawn 64x64 Music note app badge (20, 20)
     Canvas {
@@ -94,16 +98,16 @@ Rectangle {
             width: 16
             height: 16
             radius: 4
-            color: root.checked
-                 ? (root.dark ? "#0d7eff" : "#0078fb")
-                 : (root.dark ? "#403f3f" : "#ebebeb")
+            color: root.checked ? root.chkOnFill : root.chkOffFill
             Canvas {
                 visible: root.checked
                 anchors.fill: parent
+                property color tick: root.chkMark
+                onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = "#ffffff";
+                    c.strokeStyle = tick;
                     c.lineWidth = 1.9;
                     c.lineCap = "round";
                     c.lineJoin = "round";

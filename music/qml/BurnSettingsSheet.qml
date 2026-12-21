@@ -29,21 +29,19 @@ Item {
     signal confirmed(string speed, int format, string gap, bool soundCheck, bool cdText)
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: dark ? "#4a4846" : "#dcdcdc"
-    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
     readonly property color checkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#4c4b4b" : "#e2e2e2")
+        : (dark ? "#434141" : "#dbdbdb")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color captionInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color captionInk: dark ? "#fafafa" : "#060606"
 
     function open() {
         selectedSpeed = "Maximum Possible";
@@ -186,7 +184,7 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true

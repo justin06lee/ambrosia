@@ -28,18 +28,18 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color checkLabelInk: root.dark ? "#e5e5e5" : "#262626"
-    readonly property color sepColor: root.dark ? "#474646" : "#eaeaea"
+    readonly property color labelInk: root.dark ? "#fafafa" : "#060606"
+    readonly property color checkLabelInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color sepColor: root.dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color checkedFill: root.matchNib
-        ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+        ? (root.dark ? "#434141" : "#dbdbdb")
         : (root.dark ? "#0d7eff" : "#0078fb")
     readonly property color checkTick: root.matchNib
-        ? (root.dark ? "#e7e7e7" : "#2c2c2c")
+        ? (root.dark ? "#e3e2e2" : "#212121")
         : "#ffffff"
-    readonly property color uncheckedFill: root.dark ? "#403f3f" : "#ebebeb"
-    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color uncheckedFill: root.dark ? "#393838" : "#e6e6e6"
+    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: root.dark ? "#e0e0e0" : "#242424"
 
     component PrefCheckbox: Item {
         property bool checked: false
