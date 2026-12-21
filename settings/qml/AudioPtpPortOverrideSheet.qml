@@ -25,16 +25,18 @@ Item {
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color controlBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color controlBg: dark ? "#353333" : "#ebebeb"
     readonly property color controlPressedBg: dark ? "#484747" : "#dfdfdf"
-    readonly property color controlText: dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledBtnBg: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disabledBtnText: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color chkBg: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkLabelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color chevronColor: dark ? "#d8d8d8" : "#282828"
+    readonly property color controlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledBtnBg: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disabledBtnText: dark ? "#616060" : "#b6b6b6"
+    readonly property color chkBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkCheckedBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkTickColor: dark ? "#e3e2e2" : "#212121"
+    readonly property color chkLabelColor: dark ? "#dedddd" : "#272727"
+    readonly property color chevronColor: dark ? "#e0e0e0" : "#242424"
 
     onDarkChanged: desiredChevron.requestPaint()
 
@@ -53,16 +55,18 @@ Item {
         width: 16
         height: 16
         radius: 4
-        color: box.checked ? "#0a84ff" : root.chkBg
+        color: box.checked ? root.chkCheckedBg : root.chkBg
 
         Canvas {
             id: tick
             anchors.fill: parent
             visible: box.checked
+            property bool dk: root.dark
+            onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = "#ffffff"
+                ctx.strokeStyle = root.chkTickColor
                 ctx.lineWidth = 1.8
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

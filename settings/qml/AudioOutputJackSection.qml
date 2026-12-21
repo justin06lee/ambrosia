@@ -14,14 +14,14 @@ Rectangle {
     property bool expanded: false
     property string jackName: ""
     property string jackType: ""
-    property bool captive: false
+    property bool captive: true
 
-    readonly property color disabledLabelInk: root.dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color disabledLabelInk: root.dark ? "#d2d2d2" : "#404040"
     readonly property color chevronInk: root.dark ? "#7d7d7d" : "#969696"
     readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color disabledBoxFill: root.dark ? "#343232" : "#f5f5f5"
-    readonly property color disabledTextInk: root.dark ? "#6f6e6e" : "#b6b6b6"
+    readonly property color fieldBorder: root.dark ? "#383636" : "#d9d9d9"
+    readonly property color disabledBoxFill: root.dark ? "#343232" : "#ececec"
+    readonly property color disabledTextInk: root.dark ? "#5a5959" : "#bdbdbd"
 
     // Disclosure triangle
     Canvas {
@@ -170,6 +170,25 @@ Rectangle {
         height: 14
         radius: 4
         color: root.disabledBoxFill
+
+        Canvas {
+            id: captiveTick
+            anchors.fill: parent
+            visible: root.captive
+            property bool dk: root.dark
+            onDkChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = dk ? "#888787" : "#a8a8a8"
+                ctx.lineWidth = 1.6
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(3.4, 7.2); ctx.lineTo(5.9, 9.8); ctx.lineTo(10.6, 4.2)
+                ctx.stroke()
+            }
+        }
     }
 
     Text {
