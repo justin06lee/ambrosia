@@ -7,28 +7,30 @@ Item {
     id: root
 
     property bool dark: Theme.dark
-    property bool autoRotate: false
+    property bool autoRotate: true
+    property bool showNotes: true
     property bool scaleToFit: false
     property string scalePercent: ""
-    property bool fillEntirePaper: true
-    property string copiesPerPage: ""
+    property bool fillEntirePaper: false
+    property string copiesPerPage: "16"
     property bool activeControls: false
+    property bool matchNib: false
 
     implicitWidth: 470
     implicitHeight: 164
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
-    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color ctrlOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color ctrlDot: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
-    readonly property color disOn: dark ? "#393737" : "#f1f1f1"
-    readonly property color disOff: dark ? "#323131" : "#f5f5f5"
-    readonly property color disDot: dark ? "#767575" : "#b8b8b8"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color ctrlOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color ctrlDot: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color disOn: dark ? "#343232" : "#f0f0f0"
+    readonly property color disOff: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disDot: dark ? "#6d6d6d" : "#b8b8b8"
 
     component RadioRow: Item {
         id: rb
@@ -69,9 +71,9 @@ Item {
         anchors.fill: parent
         color: root.ground
 
-        // Auto Rotate checkbox (15, 24)
+        // Auto Rotate checkbox (15, 22)
         Item {
-            x: 15; y: 24; width: 160; height: 16
+            x: 15; y: 22; width: 160; height: 16
             Rectangle {
                 width: 16; height: 16; radius: 4
                 color: root.autoRotate ? root.ctrlOn : root.ctrlOff
@@ -87,6 +89,26 @@ Item {
             }
             Text { x: 22; y: 0; text: "Auto Rotate"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { anchors.fill: parent; onClicked: root.autoRotate = !root.autoRotate }
+        }
+
+        // Show Notes checkbox (224, 20)
+        Item {
+            x: 224; y: 20; width: 140; height: 16
+            Rectangle {
+                width: 16; height: 16; radius: 4
+                color: root.showNotes ? root.ctrlOn : root.ctrlOff
+                Canvas {
+                    visible: root.showNotes; anchors.fill: parent
+                    property color g: root.ctrlDot; onGChanged: requestPaint()
+                    onPaint: {
+                        var c = getContext("2d"); c.clearRect(0, 0, width, height);
+                        c.strokeStyle = g; c.lineWidth = 1.9; c.lineCap = "round"; c.lineJoin = "round";
+                        c.beginPath(); c.moveTo(4.0, 8.5); c.lineTo(6.8, 11.4); c.lineTo(12.2, 4.8); c.stroke();
+                    }
+                }
+            }
+            Text { x: 22; y: 0; text: "Show Notes"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            MouseArea { anchors.fill: parent; onClicked: root.showNotes = !root.showNotes }
         }
 
         // Scale: radio (15, 55)
@@ -122,14 +144,14 @@ Item {
         RadioRow {
             x: 224; y: 77
             checked: !root.fillEntirePaper
-            rowEnabled: root.scaleToFit
+            rowEnabled: root.matchNib || root.scaleToFit
             label: "Print Entire Image"
             onClicked: root.fillEntirePaper = false
         }
         RadioRow {
             x: 224; y: 95
             checked: root.fillEntirePaper
-            rowEnabled: root.scaleToFit
+            rowEnabled: root.matchNib || root.scaleToFit
             label: "Fill Entire Paper"
             onClicked: root.fillEntirePaper = true
         }
