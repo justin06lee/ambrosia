@@ -26,7 +26,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -36,9 +36,9 @@ Item {
         width: 62
         height: 26
         radius: 6.5
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -49,7 +49,7 @@ Item {
             text: root.scalePercent + "%"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             onEditingFinished: {
                 var n = parseInt(text.replace("%", ""), 10)
                 if (!isNaN(n)) {
@@ -76,13 +76,13 @@ Item {
                 ctx.reset()
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, 6, 6)
-                ctx.fillStyle = darkMode ? "#3b3a3a" : "#efefef"
+                ctx.fillStyle = darkMode ? "#353333" : "#ebebeb"
                 ctx.fill()
 
-                ctx.fillStyle = darkMode ? "#5b5b5b" : "#d5d5d5"
+                ctx.fillStyle = darkMode ? "#514f4f" : "#cbcbcb"
                 ctx.fillRect(3, 11.5, width - 6, 1)
 
-                ctx.strokeStyle = darkMode ? "#b4b4b4" : "#6b6b6b"
+                ctx.strokeStyle = darkMode ? "#b5b5b5" : "#5c5c5c"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

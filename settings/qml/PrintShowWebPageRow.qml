@@ -22,7 +22,7 @@ Item {
         y: 0
         width: 456
         height: 0.5
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     Rectangle {
@@ -32,8 +32,8 @@ Item {
         height: 24
         radius: 6
         color: webMa.pressed
-               ? (root.dark ? "#4c4b4b" : "#dedede")
-               : (root.dark ? "#3b3a3a" : "#efefef")
+               ? (root.dark ? "#444242" : "#dadada")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -41,7 +41,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
