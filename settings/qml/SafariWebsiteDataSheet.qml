@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Safari Manage Website Data sheet (PrivacyPreferences-win-625x420, 625x420pt).
-// Measured against macOS 26 Safari PrivacyPreferences in Dark and Light modes.
+// Measured against macOS 27.3 Safari PrivacyPreferences in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 625
@@ -19,19 +19,19 @@ Item {
     signal removeAll()
     signal done()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color searchFill: dark ? "#161616" : "#ffffff"
-    readonly property color searchBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color searchPlaceholder: dark ? "#9e9e9e" : "#767676"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color searchFill: dark ? "#171717" : "#ffffff"
+    readonly property color searchBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color searchPlaceholder: dark ? "#adadad" : "#8a8a8a"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color emptyText: dark ? "#808080" : "#8c8c8c"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
-    readonly property color btnDisabledFill: dark ? "#262626" : "#ececec"
-    readonly property color btnDisabledText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color emptyText: dark ? "#8e8e8e" : "#9e9e9e"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4c4b4b" : "#dedede"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnDisabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color btnDisabledText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Rectangle {
         anchors.fill: parent
