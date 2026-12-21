@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// Grapher 3D Surface Evaluator Display card (Evaluator-view-300x223, 300x223).
+// Grapher 3D Surface Evaluator Display card (Evaluator.nib settled 304x232).
 // Pixel-matched against macOS 27.3 Grapher.app (Evaluator.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
-    implicitWidth: 300
-    implicitHeight: 223
+    implicitWidth: 304
+    implicitHeight: 232
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -19,29 +19,36 @@ Rectangle {
     property bool showNormal: true
     property color positionColor: "#ff2600"
     property color tangentPlaneColor: "#0433ff"
-    property color tangentUColor: "#008f50"
+    property color tangentUColor: "#009051"
     property color tangentVColor: "#ff9300"
     property color normalColor: "#fffb00"
 
     signal colorClicked(string key)
     signal strokeClicked()
 
-    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color ctrlText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color btnFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color btnText: dark ? "#e6e6e6" : "#2f2f2f"
-    readonly property color chkOffFill: dark ? "#484747" : "#e5e5e5"
-    readonly property color chkOnFill: dark ? "#525151" : "#dddddd"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color wellOuter: dark ? "#484747" : "#e5e5e5"
+    readonly property color labelText: dark ? "#e3e2e2" : "#212121"
+    readonly property color ctrlText: dark ? "#e3e2e2" : "#212121"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color btnFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkOffFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color chkOnFill: dark ? "#484646" : "#d5d5d5"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color wellOuter: dark ? "#3f3e3e" : "#dfdfdf"
+
+    function wellRimColor(c) {
+        var d = dark ? (32.0 / 255.0) : (-32.0 / 255.0)
+        return Qt.rgba(Math.min(1.0, Math.max(0.0, c.r + d)),
+                       Math.min(1.0, Math.max(0.0, c.g + d)),
+                       Math.min(1.0, Math.max(0.0, c.b + d)), 1.0)
+    }
 
     component CheckWellRow: Item {
         id: cwr
         property bool checked: true
         property string label: ""
         property color swatch: "#ff2600"
-        property color rim: root.dark ? "#ff523a" : "#e52100"
+        property color rim: root.wellRimColor(swatch)
         signal toggled()
         signal wellClicked()
         x: 34; width: 236; height: 20
@@ -88,18 +95,18 @@ Rectangle {
     Text { x: 31; y: 10; width: 56; text: "Display"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }
 
     Rectangle {
-        x: 20; y: 24; width: 264; height: 179; radius: 10
+        x: 20; y: 24; width: 264; height: 188; radius: 10
         color: root.cardFill
     }
 
-    CheckWellRow { y: 34; label: "Position"; checked: root.showPosition; swatch: root.positionColor; rim: root.dark ? "#ff523a" : "#e52100"; onToggled: root.showPosition = !root.showPosition; onWellClicked: root.colorClicked("position") }
-    CheckWellRow { y: 62; label: "Tangent Plane"; checked: root.showTangentPlane; swatch: root.tangentPlaneColor; rim: root.dark ? "#3d56ff" : "#032ce3"; onToggled: root.showTangentPlane = !root.showTangentPlane; onWellClicked: root.colorClicked("tangentPlane") }
-    CheckWellRow { y: 90; label: "Tangent"; checked: root.showTangentU; swatch: root.tangentUColor; rim: root.dark ? "#2eae73" : "#00702b"; onToggled: root.showTangentU = !root.showTangentU; onWellClicked: root.colorClicked("tangentU") }
-    CheckWellRow { y: 118; label: "Tangent"; checked: root.showTangentV; swatch: root.tangentVColor; rim: root.dark ? "#ffb240" : "#e57300"; onToggled: root.showTangentV = !root.showTangentV; onWellClicked: root.colorClicked("tangentV") }
-    CheckWellRow { y: 146; label: "Normal"; checked: root.showNormal; swatch: root.normalColor; rim: root.dark ? "#fffc52" : "#e3df00"; onToggled: root.showNormal = !root.showNormal; onWellClicked: root.colorClicked("normal") }
+    CheckWellRow { y: 34; label: "Position"; checked: root.showPosition; swatch: root.positionColor; onToggled: root.showPosition = !root.showPosition; onWellClicked: root.colorClicked("position") }
+    CheckWellRow { y: 62; label: "Tangent Plane"; checked: root.showTangentPlane; swatch: root.tangentPlaneColor; onToggled: root.showTangentPlane = !root.showTangentPlane; onWellClicked: root.colorClicked("tangentPlane") }
+    CheckWellRow { y: 90; label: "Tangent"; checked: root.showTangentU; swatch: root.tangentUColor; onToggled: root.showTangentU = !root.showTangentU; onWellClicked: root.colorClicked("tangentU") }
+    CheckWellRow { y: 118; label: "Tangent"; checked: root.showTangentV; swatch: root.tangentVColor; onToggled: root.showTangentV = !root.showTangentV; onWellClicked: root.colorClicked("tangentV") }
+    CheckWellRow { y: 146; label: "Normal"; checked: root.showNormal; swatch: root.normalColor; onToggled: root.showNormal = !root.showNormal; onWellClicked: root.colorClicked("normal") }
 
     Rectangle {
-        x: 115; y: 173.5; width: 74; height: 20; radius: 5; color: root.btnFill
+        x: 115; y: 178; width: 74; height: 20; radius: 5; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Stroke"; font.family: Theme.uiFont; font.pixelSize: 12; color: root.btnText }
         MouseArea { anchors.fill: parent; onClicked: root.strokeClicked() }
     }

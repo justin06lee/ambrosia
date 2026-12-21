@@ -23,7 +23,7 @@ Item {
         x: 31
         y: 9.5
         text: root.title
-        color: root.dark ? "#e7e7e7" : "#2c2c2c"
+        color: root.dark ? "#e3e2e2" : "#212121"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -35,7 +35,7 @@ Item {
         width: 260
         height: 63
         radius: 14
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         Text {
             visible: root.variableName.length > 0
@@ -44,7 +44,7 @@ Item {
             width: 84
             horizontalAlignment: Text.AlignRight
             text: root.variableName
-            color: root.dark ? "#e7e7e7" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -54,7 +54,7 @@ Item {
             x: 100
             y: 23.5
             text: "="
-            color: root.dark ? "#e7e7e7" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -67,7 +67,7 @@ Item {
             width: 134
             elide: Text.ElideRight
             text: root.resultText
-            color: root.dark ? "#e7e7e7" : "#2c2c2c"
+            color: root.dark ? "#e3e2e2" : "#212121"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering

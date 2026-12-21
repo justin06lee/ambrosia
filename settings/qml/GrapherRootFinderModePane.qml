@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 298
-    implicitHeight: 61
+    implicitHeight: 64
     width: implicitWidth
     height: implicitHeight
 
@@ -15,9 +15,9 @@ Item {
     signal modeSelected(int index)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color popBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color chevCol: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color popBg: dark ? "#353333" : "#ebebeb"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -26,7 +26,7 @@ Item {
 
     Text {
         x: 20
-        y: 23
+        y: 24
         text: "Find:"
         color: root.ink
         font.family: Theme.uiFont
@@ -36,7 +36,7 @@ Item {
 
     Rectangle {
         x: 56
-        y: 18.5
+        y: 20
         width: 222
         height: 24
         radius: 6
