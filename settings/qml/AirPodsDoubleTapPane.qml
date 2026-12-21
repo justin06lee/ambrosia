@@ -16,7 +16,7 @@ Rectangle {
     property var actions: ["Siri", "Play/Pause", "Next Track", "Previous Track", "Off"]
 
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
     readonly property color popupInk: dark ? "#e5e5e5" : "#303030"
 
     // Left Double-Tap:
@@ -38,7 +38,7 @@ Rectangle {
         y: 0
         width: 136.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.popupFill
 
         Text {
@@ -97,7 +97,7 @@ Rectangle {
         y: 34
         width: 136.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.popupFill
 
         Text {
