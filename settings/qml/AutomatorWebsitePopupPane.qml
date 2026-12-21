@@ -9,24 +9,25 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
 
-    property int siteSizeIndex: 0
+    property int siteSizeIndex: 1
     property var siteSizeOptions: ["Large", "Custom", "iPhone", "iPad", "Desktop"]
-    property string customWidth: "0"
-    property string customHeight: "0"
-    property int userAgentIndex: 0
+    property string customWidth: ""
+    property string customHeight: ""
+    property int userAgentIndex: 1
     property var userAgentOptions: ["Safari", "iPad", "iPhone"]
-    property int positionIndex: 0
+    property int positionIndex: 1
     property var positionOptions: ["Centered", "At Mouse Pointer", "Top Left"]
-    property int outputIndex: 0
+    property int outputIndex: 1
     property var outputOptions: ["Selected Text", "Current URL", "Original URL"]
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color labelInk: dk ? "#e5e5e5" : "#262626"
-    readonly property color popFill: dk ? "#3b3a3a" : "#efefef"
-    readonly property color popInk: dk ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: dk ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dk ? "#fafafa" : "#060606"
+    readonly property color popFill: dk ? "#353333" : "#ebebeb"
+    readonly property color popInk: dk ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dk ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
 
     onDkChanged: {
         sizeChev.requestPaint()

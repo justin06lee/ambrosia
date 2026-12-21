@@ -12,10 +12,11 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property var events: []
     property int selectedIndex: -1
-    property string applicationName: ""
-    property string userActionName: ""
+    property string applicationName: "An Application"
+    property string userActionName: "An Action"
     property int timeoutSeconds: 0
     property real playbackSpeed: 0.5 // 0..1 across 5 ticks (.1x .. 1x .. 10x)
 
@@ -39,7 +40,7 @@ Item {
         height: 137
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dk ? "#353535" : "#e5e5e5"
         clip: true
 
         Item {
@@ -54,16 +55,7 @@ Item {
                 y: 6
                 width: 1
                 height: 16
-                color: root.dk ? "#454545" : "#e5e5e5"
-            }
-
-            Rectangle {
-                visible: !root.dk
-                x: 338
-                y: 6
-                width: 1
-                height: 16
-                color: "#e5e5e5"
+                color: root.dk ? "#424242" : "#e5e5e5"
             }
 
             Text {
@@ -73,7 +65,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#ffffff" : "#272727"
                 renderType: Text.QtRendering
             }
         }
@@ -84,17 +76,16 @@ Item {
             width: parent.width - 2
             height: 1
             z: 2
-            color: root.dk ? "#3d3d3d" : "#e5e5e5"
+            color: root.dk ? "#383838" : "#e5e5e5"
         }
 
         Rectangle {
-            visible: root.dk
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
             z: 2
-            color: "#323232"
+            color: root.dk ? "#2e2e2e" : "#e5e5e5"
         }
 
         Item {
@@ -117,7 +108,7 @@ Item {
                         ? Theme.accent
                         : ((index % 2 === 0)
                             ? (root.dk ? "#1e1e1e" : "#ffffff")
-                            : (root.dk ? "#2c2c2c" : "#f4f5f5"))
+                            : (root.dk ? "#292929" : "#f4f5f5"))
 
                     Text {
                         visible: index < root.events.length
@@ -154,7 +145,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     Text {
@@ -163,7 +154,7 @@ Item {
         text: root.applicationName
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -177,7 +168,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     Text {
@@ -186,7 +177,7 @@ Item {
         text: root.userActionName
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -200,7 +191,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -210,9 +201,9 @@ Item {
         width: 38
         height: 24
         radius: 6
-        color: root.dk ? "#1a1a1a" : "#ffffff"
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -227,7 +218,7 @@ Item {
             }
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             renderType: Text.QtRendering
         }
     }
@@ -245,15 +236,15 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.fillStyle = root.dk ? "#302f2f" : "#f7f7f7"
+                ctx.fillStyle = root.dk ? "#353333" : "#ebebeb"
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, 17, 20, 5, 5)
                 ctx.fill()
                 // Center 1pt divider at y=9.5
-                ctx.fillStyle = root.dk ? "#525151" : "#dddddd"
+                ctx.fillStyle = root.dk ? "#514f4f" : "#cbcbcb"
                 ctx.fillRect(0, 9.5, 17, 1)
                 // Up & down chevrons
-                ctx.strokeStyle = root.dk ? "#adacac" : "#8e8e8e"
+                ctx.strokeStyle = root.dk ? "#a4a3a3" : "#767676"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -284,7 +275,7 @@ Item {
         text: "seconds"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -296,7 +287,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -314,18 +305,18 @@ Item {
                 var ctx = getContext("2d")
                 ctx.reset()
                 // Unfilled full track
-                ctx.fillStyle = root.dk ? "#403f3f" : "#ebebeb"
+                ctx.fillStyle = root.dk ? "#393838" : "#e6e6e6"
                 ctx.beginPath()
                 ctx.roundedRect(0, 10, 90, 4, 2, 2)
                 ctx.fill()
                 // Filled left half up to knob center
                 var kcx = 5 + root.playbackSpeed * 80
-                ctx.fillStyle = root.dk ? "#626161" : "#d0d0d0"
+                ctx.fillStyle = root.dk ? "#565454" : "#c5c5c5"
                 ctx.beginPath()
                 ctx.roundedRect(0, 10, kcx, 4, 2, 2)
                 ctx.fill()
                 // 5 tick dots
-                ctx.fillStyle = root.dk ? "#666666" : "#c9c9c9"
+                ctx.fillStyle = root.dk ? "#5a5959" : "#bdbdbd"
                 var ticks = [5, 25, 45, 65, 85]
                 for (var i = 0; i < ticks.length; i++) {
                     ctx.beginPath()
@@ -364,7 +355,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 10
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     Text {
@@ -374,7 +365,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 10
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     Text {
@@ -384,7 +375,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 10
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 }

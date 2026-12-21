@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property bool fullScreen: false
 
     signal fullScreenToggled(bool enabled)
@@ -34,8 +35,8 @@ Item {
             height: 14
             radius: 4.5
             color: root.fullScreen
-                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#434141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: tick
@@ -44,7 +45,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -68,7 +69,7 @@ Item {
             text: "Full screen"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
