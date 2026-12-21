@@ -23,17 +23,17 @@ Rectangle {
         height: 20
         radius: 5
         color: passMa.pressed
-            ? (root.dark ? "#343232" : "#efefef")
+            ? (root.dark ? "#2f2d2d" : "#ebebeb")
             : (root.dark ? "#242222" : "#ffffff")
         border.width: 1
-        border.color: root.dark ? "#343232" : "#f5f5f5"
+        border.color: root.dark ? "#2f2d2d" : "#f2f2f2"
 
         Text {
             anchors.centerIn: parent
             text: "Enter Password"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#bab9b9" : "#4d4d4d"
             renderType: Text.QtRendering
         }
 
@@ -54,7 +54,7 @@ Rectangle {
         font.pixelSize: 11
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 }

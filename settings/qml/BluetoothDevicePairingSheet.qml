@@ -17,10 +17,11 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color disabledBtnFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disabledTextColor: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color btnTextColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color disabledBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disabledTextColor: dark ? "#5a5959" : "#bdbdbd"
 
     Rectangle {
         anchors.fill: parent
@@ -114,12 +115,12 @@ Item {
         width: 72
         height: 24
         radius: 6
-        color: doneArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: doneArea.pressed ? (root.dark ? "#434141" : "#dbdbdb") : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: "Done"
-            color: root.textColor
+            color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
@@ -138,12 +139,12 @@ Item {
         width: 72
         height: 24
         radius: 6
-        color: root.canPair ? (pairArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill) : root.disabledBtnFill
+        color: root.canPair ? (pairArea.pressed ? (root.dark ? "#434141" : "#dbdbdb") : root.btnFill) : root.disabledBtnFill
 
         Text {
             anchors.centerIn: parent
             text: "Pair"
-            color: root.canPair ? root.textColor : root.disabledTextColor
+            color: root.canPair ? root.btnTextColor : root.disabledTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
