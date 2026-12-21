@@ -1,5 +1,5 @@
 // SpeechLanguageChooserSheet.qml — VoiceOver Speech language chooser sheet
-// Nib: VoiceOver Utility.app/Speech-LanguageChooserSheet-win-360x440 (360x440)
+// Nib: macOS 27.3 VoiceOver Utility.app/Speech-LanguageChooserSheet (360x440)
 import QtQuick
 import Ambrosia
 
@@ -17,12 +17,13 @@ Item {
     signal cancelClicked()
     signal addClicked(int index)
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -32,6 +33,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -52,6 +54,7 @@ Item {
                     text: String(modelData)
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: index === root.selectedIndex ? "#ffffff" : root.labelText
+                    renderType: Text.QtRendering
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
             }
@@ -60,25 +63,27 @@ Item {
 
     Rectangle {
         x: 196; y: 396; width: 66; height: 24; radius: 6
-        color: root.btnFill
+        color: cancelMa.pressed ? root.btnPressedFill : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.btnText
+            renderType: Text.QtRendering
         }
-        MouseArea { anchors.fill: parent; onClicked: root.cancelClicked() }
+        MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
         x: 274; y: 396; width: 66; height: 24; radius: 6
-        color: root.btnFill
+        color: addMa.pressed ? root.btnPressedFill : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "Add"
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.btnText
+            renderType: Text.QtRendering
         }
-        MouseArea { anchors.fill: parent; onClicked: root.addClicked(root.selectedIndex) }
+        MouseArea { id: addMa; anchors.fill: parent; onClicked: root.addClicked(root.selectedIndex) }
     }
 }
