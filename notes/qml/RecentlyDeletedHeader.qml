@@ -6,15 +6,16 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 276
     implicitHeight: 29
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string message: "Do not localize"
 
-    readonly property color messageInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color messageInk: dark ? "#d1d1d1" : "#3e3e3e"
 
     Text {
         x: 0; y: 7; width: root.width; height: 15

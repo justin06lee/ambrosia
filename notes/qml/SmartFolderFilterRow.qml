@@ -6,11 +6,12 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 695
     implicitHeight: 117
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string selectedType: "Tags"
     property alias contentSlot: slotArea.data
@@ -20,9 +21,9 @@ Rectangle {
     signal removeClicked()
     signal addClicked()
 
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color sepColor: Theme.dark ? "#474646" : "#eaeaea"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     // Filter type pop-up button (x=0, y=10, w=131, h=24, r=6)
     Rectangle {
@@ -30,7 +31,7 @@ Rectangle {
         color: root.btnFill
 
         Text {
-            x: 10; width: parent.width - 30; height: parent.height
+            x: 12; width: parent.width - 30; height: parent.height
             text: root.selectedType
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
@@ -39,10 +40,12 @@ Rectangle {
 
         Canvas {
             x: parent.width - 20; y: 4; width: 14; height: 16
+            property color ink: root.btnInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.reset();
-                ctx.strokeStyle = root.btnInk;
+                ctx.strokeStyle = ink;
                 ctx.lineWidth = 1.4;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";

@@ -6,7 +6,7 @@ import Ambrosia
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string folderName: "New Smart Folder"
     property bool makeSmart: false
     property string matchMode: "all"
@@ -17,18 +17,20 @@ Item {
 
     implicitWidth: 718
     implicitHeight: 330
+    width: implicitWidth
+    height: implicitHeight
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color divider: dark ? "#474646" : "#eaeaea"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4b4a4a" : "#dcdcdc"
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color divider: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
         anchors.fill: parent
