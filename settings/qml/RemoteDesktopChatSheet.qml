@@ -18,11 +18,11 @@ Rectangle {
 
     signal messageSubmitted(string message)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text {
         x: 18

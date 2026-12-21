@@ -26,12 +26,12 @@ Item {
 
     Rectangle {
         x: 0; y: 0; width: parent.width; height: 0.5
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     Rectangle {
         x: 0; y: 235.5; width: parent.width; height: 1
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     Item {
@@ -40,8 +40,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.keepChangesInOriginal
-                   ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                   : (root.dark ? "#403f3f" : "#ebebeb")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: keepChk
@@ -52,7 +52,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -68,7 +68,7 @@ Item {
             text: "Keep changes in original document"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -85,14 +85,14 @@ Item {
         y: 289
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea {
