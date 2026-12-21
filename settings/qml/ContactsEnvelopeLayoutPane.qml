@@ -7,7 +7,8 @@ Item {
     implicitWidth: 384
     implicitHeight: 275
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var layouts: ["Save", "No. 10", "DL", "Monarch", "Custom"]
     property int layoutIndex: 0
     property var units: ["Inches", "Centimeters", "Points"]
@@ -38,7 +39,7 @@ Item {
         signal triggered()
         height: 24
         radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             x: 11
@@ -46,7 +47,7 @@ Item {
             text: pop.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -62,7 +63,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -88,7 +89,7 @@ Item {
         radius: 6
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.isDark ? "#383636" : "#d9d9d9"
 
         TextInput {
             id: inp
@@ -98,7 +99,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#050505"
+            color: root.isDark ? "#fafafa" : "#060606"
             selectByMouse: true
             clip: true
             renderType: Text.QtRendering
@@ -113,7 +114,7 @@ Item {
         text: "Layout:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -158,7 +159,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -177,7 +178,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -206,7 +207,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -225,7 +226,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -244,7 +245,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -263,7 +264,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -292,7 +293,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -311,7 +312,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -330,7 +331,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {
@@ -349,7 +350,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
     MetricField {

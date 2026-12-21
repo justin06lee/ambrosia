@@ -23,15 +23,15 @@ Rectangle {
         height: 24
         radius: 6
         color: editMa.pressed
-            ? (root.dark ? "#424242" : "#dfdfdf")
-            : (root.dark ? "#363636" : "#efefef")
+            ? (root.dark ? "#3e3e3e" : "#dbdbdb")
+            : (root.dark ? "#303030" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: root.buttonText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e4e4e4" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         MouseArea {
