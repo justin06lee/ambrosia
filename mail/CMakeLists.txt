@@ -115,6 +115,11 @@ qt_add_qml_module(ambrosia-mail
         qml/ContactsVCardPrefsPane.qml
         qml/ContactsGeneralPrefsPane.qml
         qml/ContactsLayoutNameSheet.qml
+        qml/ContactsDuplicateProgressSheet.qml
+        qml/ContactsDuplicateReviewSheet.qml
+        qml/ContactsImportProgressSheet.qml
+        qml/ContactsImportConfirmSheet.qml
+        qml/ContactsEncodingAccessoryPane.qml
         qml/AccountInfoSheet.qml
         qml/RuleActionRow.qml
 )
