@@ -27,8 +27,8 @@ Rectangle {
         height: parent.height - 2
         radius: 5
         color: btnArea.pressed
-               ? (root.dark ? "#4a4949" : "#dfdfdf")
-               : (root.dark ? "#3b3a3a" : "#efefef")
+               ? (root.dark ? "#444242" : "#dadada")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -38,7 +38,7 @@ Rectangle {
             text: (root.currentIndex >= 0 && root.currentIndex < root.families.length)
                   ? root.families[root.currentIndex]
                   : "Font Family"
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
@@ -53,7 +53,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
