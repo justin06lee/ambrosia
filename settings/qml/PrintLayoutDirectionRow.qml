@@ -16,13 +16,13 @@ Item {
     property int directionIndex: 0
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#ffffff" : "#000000"
-    readonly property color capsuleFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color selFill: dark ? "#5a5959" : "#d6d6d6"
-    readonly property color divColor: dark ? "#717070" : "#c1c1c1"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color capsuleFill: dark ? "#353333" : "#ebebeb"
+    readonly property color selFill: dark ? "#4f4d4d" : "#cdcdcd"
+    readonly property color divColor: dark ? "#646363" : "#b4b4b4"
     readonly property color gridStroke: dark ? "#686767" : "#b4b4b4"
     readonly property color gridSelStroke: dark ? "#7a7979" : "#9e9e9e"
-    readonly property color arrowColor: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color arrowColor: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
