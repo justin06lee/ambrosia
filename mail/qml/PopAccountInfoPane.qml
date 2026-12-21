@@ -7,26 +7,29 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property bool canToggleEnable: false
-    property bool accountEnabled: false
+    property bool activeControls: false
+    property bool canToggleEnable: true
+    property bool accountEnabled: true
     property string statusText: ""
     property string accountDescription: ""
     property var emailAddresses: ["Edit Email Addresses…"]
     property int currentEmail: 0
-    property bool removeFromServer: false
+    property bool removeFromServer: true
     property var removeSchedules: ["", "Immediately", "After one day", "After one week", "After one month", "When moved from Inbox"]
-    property int currentRemoveSchedule: 0
+    property int currentRemoveSchedule: 5
     property string skipOverKb: ""
 
     signal removeNowClicked()
 
-    width: 338
-    height: 300
+    implicitWidth: 335.5
+    implicitHeight: 300
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
     readonly property color inkDisabled: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
 
     component SmallCheck: Item {
         id: sc
@@ -40,15 +43,19 @@ Rectangle {
         Rectangle {
             width: 14; height: 14; radius: 4
             color: !sc.enabledCtrl
-                 ? (root.dark ? "#343232" : "#f5f5f5")
-                 : (sc.checked ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#403f3f" : "#ebebeb"))
+                 ? (root.dark ? "#2e2c2c" : "#f3f3f3")
+                 : (sc.checked
+                    ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#434141" : "#dbdbdb"))
+                    : (root.dark ? "#393838" : "#e6e6e6"))
             Canvas {
                 visible: sc.checked
                 anchors.fill: parent
+                property color tick: root.activeControls ? "#ffffff" : (root.dark ? "#e3e2e2" : "#212121")
+                onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = root.dark ? "#e1e1e1" : "#1f1f1f";
+                    c.strokeStyle = tick;
                     c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath(); c.moveTo(3.5, 7.5); c.lineTo(6.0, 10.0); c.lineTo(10.8, 4.2); c.stroke();
                 }
@@ -71,7 +78,7 @@ Rectangle {
         property bool enabledCtrl: true
         signal chosen(int index)
         height: 20; radius: 5
-        color: sp.enabledCtrl ? root.ctrlFill : (root.dark ? "#2f2f2f" : "#f7f7f7")
+        color: sp.enabledCtrl ? root.ctrlFill : (root.dark ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             x: 7; width: parent.width - 23; anchors.verticalCenter: parent.verticalCenter
@@ -123,8 +130,8 @@ Rectangle {
     Text { x: 97.5 - implicitWidth; y: 70; text: "Description:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     Rectangle {
         x: 104.5; y: 65; width: 212; height: 24; radius: 5
-        color: root.dark ? "#171717" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#181818" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter
@@ -140,7 +147,7 @@ Rectangle {
         onChosen: (i) => root.currentEmail = i
     }
 
-    Rectangle { x: 20; y: 123.5; width: 295.5; height: 1; color: root.dark ? "#474646" : "#eaeaea" }
+    Rectangle { x: 12; y: 123.5; width: 311.5; height: 1; color: root.dark ? "#3f3d3d" : "#e5e5e5" }
 
     SmallCheck {
         x: 20; y: 133; width: 298
@@ -166,8 +173,8 @@ Rectangle {
     Text { x: 20; y: 187; text: "Prompt me to skip messages over"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
     Rectangle {
         x: 204.5; y: 182; width: 89; height: 24; radius: 5
-        color: root.dark ? "#171717" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#181818" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter

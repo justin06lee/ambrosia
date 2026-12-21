@@ -10,16 +10,17 @@ Rectangle {
     implicitHeight: 279
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string label: "Outgoing Mail Account:"
     property string selectedAccount: ""
 
     signal accountClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color popFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color popInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popInk: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 18; y: 23; width: 125; height: 14
@@ -47,10 +48,12 @@ Rectangle {
 
         Canvas {
             x: parent.width - 17; y: 3; width: 14; height: 14
+            property color ink: root.popInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.reset();
-                ctx.strokeStyle = root.popInk;
+                ctx.strokeStyle = ink;
                 ctx.lineWidth = 1.25;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";

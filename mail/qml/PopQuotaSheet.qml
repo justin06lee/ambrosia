@@ -6,6 +6,7 @@ import Ambrosia
 Rectangle {
     id: pane
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property string selectedFilter: "All messages on POP server"
@@ -20,25 +21,26 @@ Rectangle {
     property int selectedRow: -1
     signal removeFromServerRequested(int row)
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color disabledBtnFill: Theme.dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color disabledBtnInk: Theme.dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerBottom: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerTick: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color rowEven: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: Theme.dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color accentBlue: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color disabledBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disabledBtnInk: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color headerBottom: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerBottomSub: dark ? "#323232" : "#e8e8e8"
+    readonly property color headerTick: dark ? "#444444" : "#e5e5e5"
+    readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
-    width: 511
-    height: 356
+    implicitWidth: 511
+    implicitHeight: 356
+    width: implicitWidth
+    height: implicitHeight
     color: ground
 
     // Top filter row: "Show Messages:" (15, 19, 92×14) + SmallPopUp (131, 16, 245×20)
@@ -81,12 +83,12 @@ Rectangle {
             y: 4
             width: 12
             height: 12
-            property bool dark: Theme.dark
-            onDarkChanged: requestPaint()
+            property color ink: pane.btnInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
                 c.clearRect(0, 0, width, height);
-                c.strokeStyle = pane.btnInk;
+                c.strokeStyle = ink;
                 c.lineWidth = 1.25;
                 c.lineCap = "round";
                 c.lineJoin = "round";
@@ -144,8 +146,7 @@ Rectangle {
                 y: 28
                 width: parent.width
                 height: 0.5
-                visible: Theme.dark
-                color: "#343434"
+                color: pane.headerBottomSub
             }
 
             // Column ticks at global x = 49, 174, 304, 399 (relative to x=18: 31, 156, 286, 381)
