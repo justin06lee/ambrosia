@@ -10,19 +10,20 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string operatorLabel: ""
     property string minValue: ""
     property string maxValue: ""
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color comboBtnFill: Theme.dark ? "#343434" : "#ededed"
-    readonly property color comboChevron: Theme.dark ? "#e8e8e8" : "#292929"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
+    readonly property color comboChevron: dark ? "#e8e8e8" : "#292929"
 
     component ComboField: Rectangle {
         property string value: ""
@@ -65,7 +66,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 2; y: 2; width: 192.5; height: 24; radius: 6
+        x: 2; y: 2; width: 192.5; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {

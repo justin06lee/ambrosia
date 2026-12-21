@@ -7,7 +7,10 @@ import Ambrosia
 Item {
     id: sheet
 
+    implicitWidth: 369
+    implicitHeight: matchNib ? 110 : 154
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -27,14 +30,12 @@ Item {
     ]
     property var onExport: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#067eff" : "#0078f9"
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open(cb) {
         selectedOrientation = orientationOptions[0];
@@ -60,8 +61,9 @@ Item {
     z: 96
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -87,7 +89,7 @@ Item {
 
         width: 252
         height: 24
-        radius: 6
+        radius: 7
         color: popArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
         Text {
@@ -108,12 +110,12 @@ Item {
             y: 6
             width: 12
             height: 12
-            property bool dark: Theme.dark
-            onDarkChanged: requestPaint()
+            property color ink: sheet.btnInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
                 c.clearRect(0, 0, width, height);
-                c.strokeStyle = sheet.btnInk;
+                c.strokeStyle = ink;
                 c.lineWidth = 1.35;
                 c.lineCap = "round";
                 c.lineJoin = "round";

@@ -7,7 +7,10 @@ import Ambrosia
 Item {
     id: sheet
 
+    implicitWidth: 639
+    implicitHeight: 485
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -15,22 +18,20 @@ Item {
     property var items: [] // [{ filename, reason }]
     property bool showIcon: true
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color bezelColor: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerDivColor: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color headerLineTop: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerLineBot: Theme.dark ? "#343434" : "#eaeaea"
-    readonly property color rowAlt: Theme.dark ? "#292929" : "#f4f5f5"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color bezelColor: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerDivColor: dark ? "#444444" : "#e5e5e5"
+    readonly property color headerLineTop: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerLineBot: dark ? "#323232" : "#e8e8e8"
+    readonly property color rowAlt: dark ? "#292929" : "#f4f5f5"
 
     function open(unreadableList) {
         items = unreadableList || [];
@@ -46,8 +47,9 @@ Item {
     z: 45
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -174,7 +176,7 @@ Item {
                 }
 
                 Rectangle {
-                    x: 244
+                    x: 243
                     y: 6
                     width: 1
                     height: 16
@@ -255,13 +257,13 @@ Item {
             }
         }
 
-        // OK primary button (539, 441, 80×24 pt, radius 6).
+        // OK primary button (539, 441, 80×24 pt, radius 7).
         Rectangle {
             x: 539
             y: 441
             width: 80
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
