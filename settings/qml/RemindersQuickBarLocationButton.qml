@@ -1,5 +1,5 @@
-// RemindersQuickBarLocationButton.qml — macOS 26 Reminders quick bar "Add Location" picker button
-// Nib: RemindersUI / TTRMQuickBarLocationPickerView-view-132x22 (132x22)
+// RemindersQuickBarLocationButton.qml — macOS 27.3 Reminders quick bar "Add Location" picker button
+// Nib: RemindersUICore / TTRMQuickBarLocationPickerView-view-132x22 (132x22)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,20 +10,21 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string labelText: "Add Location"
     signal clicked()
 
     color: mouseArea.pressed
-           ? (isDark ? "#2a2a2a" : "#e8e8e8")
-           : (isDark ? "#1e1e1e" : "#f6f6f6")
+           ? (dark ? "#353434" : "#f0f0f0")
+           : (dark ? "#242222" : "#ffffff")
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.horizontalCenterOffset: -1.5
         y: 3.5
         text: root.labelText
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#dad9d9" : "#515151"
         font.family: Theme.uiFont
         font.pixelSize: 12
     }

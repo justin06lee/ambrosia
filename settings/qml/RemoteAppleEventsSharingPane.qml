@@ -1,5 +1,5 @@
 // RemoteAppleEventsSharingPane.qml — Remote Apple Events sharing access control pane
-// Reference: macOS 26 RemoteAEPassword-view-424x286 (opaque 424x282)
+// Reference: macOS 27.3 Sharing.appex/RemoteAEPassword.nib (424x282)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,25 +10,26 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string statusHeading: "Screen Sharing is On"
     property string descriptionText: "Remote Apple Events allows applications on other macOS computers to send Apple events to this computer."
-    property bool accessControlsEnabled: false
+    property bool accessControlsEnabled: true
     property int accessMode: 0 // 0 = All users, 1 = Only these users
     property var allowedUsers: []
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color disabledTextColor: dark ? "#565656" : "#b6b6b6"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color radioSelDisabledBg: dark ? "#2e2e2e" : "#e4e4e4"
-    readonly property color radioUnselDisabledBg: dark ? "#292929" : "#eaeaea"
-    readonly property color radioDisabledDot: dark ? "#7f7f7f" : "#9a9a9a"
-    readonly property color radioSelBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioUnselBg: dark ? "#343434" : "#dedede"
-    readonly property color radioDot: dark ? "#e1e1e1" : "#202020"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color radioTextColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color disabledTextColor: dark ? "#6d6d6d" : "#b6b6b6"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color radioSelDisabledBg: dark ? "#393737" : "#f1f1f1"
+    readonly property color radioUnselDisabledBg: dark ? "#323131" : "#f5f5f5"
+    readonly property color radioDisabledDot: dark ? "#858585" : "#9a9a9a"
+    readonly property color radioSelBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color radioUnselBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color listBorder: dark ? "#3e3e3e" : "#eaeaea"
 
     Rectangle {
         anchors.fill: parent
@@ -75,20 +76,20 @@ Item {
 
     // Radio 1: All users
     Rectangle {
-        x: 115
-        y: 112
-        width: 15
-        height: 15
-        radius: 7.5
+        x: 114.5
+        y: 110
+        width: 16
+        height: 16
+        radius: 8
         color: !root.accessControlsEnabled
                ? (root.accessMode === 0 ? root.radioSelDisabledBg : root.radioUnselDisabledBg)
                : (root.accessMode === 0 ? root.radioSelBg : root.radioUnselBg)
 
         Rectangle {
             visible: root.accessMode === 0
-            width: 5
-            height: 5
-            radius: 2.5
+            width: 6
+            height: 6
+            radius: 3
             anchors.centerIn: parent
             color: root.accessControlsEnabled ? root.radioDot : root.radioDisabledDot
         }
@@ -106,25 +107,25 @@ Item {
         text: "All users"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.accessControlsEnabled ? root.textColor : root.disabledTextColor
+        color: root.accessControlsEnabled ? root.radioTextColor : root.disabledTextColor
     }
 
     // Radio 2: Only these users:
     Rectangle {
-        x: 115
-        y: 130
-        width: 15
-        height: 15
-        radius: 7.5
+        x: 114.5
+        y: 128
+        width: 16
+        height: 16
+        radius: 8
         color: !root.accessControlsEnabled
                ? (root.accessMode === 1 ? root.radioSelDisabledBg : root.radioUnselDisabledBg)
                : (root.accessMode === 1 ? root.radioSelBg : root.radioUnselBg)
 
         Rectangle {
             visible: root.accessMode === 1
-            width: 5
-            height: 5
-            radius: 2.5
+            width: 6
+            height: 6
+            radius: 3
             anchors.centerIn: parent
             color: root.accessControlsEnabled ? root.radioDot : root.radioDisabledDot
         }
@@ -142,7 +143,7 @@ Item {
         text: "Only these users:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.accessControlsEnabled ? root.textColor : root.disabledTextColor
+        color: root.accessControlsEnabled ? root.radioTextColor : root.disabledTextColor
     }
 
     // Allowed users list box
