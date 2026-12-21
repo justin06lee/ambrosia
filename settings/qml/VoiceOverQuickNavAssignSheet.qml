@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // VoiceOver Utility Quick Nav Single-Key Assignment sheet (Commanders-QuickNavTab, 760x435).
-// Pixel-matched against macOS 26 VoiceOver Utility.app (Commanders-QuickNavTab.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 VoiceOver Utility.app (Commanders-QuickNavTab.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 760
     implicitHeight: 435
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int modeIndex: 0
@@ -22,18 +22,18 @@ Rectangle {
     signal helpClicked()
     signal doneClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color stripeBg: dark ? "#292929" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerTick: dark ? "#464646" : "#cbcbcb"
-    readonly property color colRuleBase: dark ? "#393939" : "#e5e5e5"
-    readonly property color colRuleStripe: dark ? "#434343" : "#dbdcdc"
-    readonly property color headerText: dark ? "#ffffff" : "#272727"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color segDivider: dark ? "#646464" : "#adadad"
+    readonly property color stripeBg: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerRule: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerTick: dark ? "#494949" : "#e1e1e1"
+    readonly property color colRuleBase: dark ? "#404040" : "#e8e8e8"
+    readonly property color colRuleStripe: dark ? "#4a4a4a" : "#dedfdf"
+    readonly property color headerText: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color segDivider: dark ? "#5a5959" : "#cfcfcf"
 
     // Header instruction
     Text {
@@ -64,10 +64,13 @@ Rectangle {
         }
 
         Canvas {
+            id: qnChev
             x: 98.5
             y: 5
             width: 14
             height: 14
+            property bool darkMode: root.dark
+            onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.reset();
@@ -79,10 +82,6 @@ Rectangle {
                 ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2);
                 ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
             }
         }
 
@@ -111,20 +110,19 @@ Rectangle {
             color: root.headerRule
         }
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: 718
             height: 0.5
-            color: "#2e2e2e"
+            color: root.dark ? "#323232" : "#e8e8e8"
         }
 
         // Header vertical divider tick (box-local x=98)
         Rectangle {
             x: 98
-            y: 7.5
+            y: 4
             width: 1
-            height: 15
+            height: 21
             color: root.headerTick
         }
 
