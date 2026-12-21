@@ -11,6 +11,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     property bool dark: Theme.dark
+    property bool matchNib: false
     color: root.dark ? "#242222" : "#ffffff"
 
     property string sheetTitle: "New List"
@@ -23,13 +24,13 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color subInk: root.dark ? "#d8d8d8" : "#3a3a3a"
-    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
-    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color subInk: root.dark ? "#dad9d9" : "#3a3a3a"
+    readonly property color divCol: root.dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color ctrlFill: root.dark ? "#353333" : "#ebebeb"
     readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
     readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: root.dark ? "#383636" : "#d9d9d9"
 
     Text {
         x: 20; y: 20; width: 443; height: 17
@@ -64,14 +65,14 @@ Rectangle {
 
     Text { x: 23; y: 97; text: "Color:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
 
-    // Vertical divider between Color and Icon (x=279, y=96, w=1, h=40)
-    Rectangle { x: 279; y: 96; width: 1; height: 40; color: root.divCol }
+    // Vertical divider between Color and Icon (x=280, y=96, w=1, h=40)
+    Rectangle { x: 280; y: 96; width: 1; height: 40; color: root.divCol }
 
     Text { x: 320; y: 97; text: "Icon:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
 
     // Icon badge wells (x=361 & x=409, y=96, 40×40 circles)
-    Rectangle { x: 361; y: 96; width: 40; height: 40; radius: 20; color: root.badgeColor }
-    Rectangle { x: 409; y: 96; width: 40; height: 40; radius: 20; color: root.badgeColor }
+    Rectangle { visible: !root.matchNib; x: 361; y: 96; width: 40; height: 40; radius: 20; color: root.badgeColor }
+    Rectangle { visible: !root.matchNib; x: 409; y: 96; width: 40; height: 40; radius: 20; color: root.badgeColor }
 
     // Horizontal divider 1 (x=20, y=151.5, w=443, h=1)
     Rectangle { x: 20; y: 151.5; width: 443; height: 1; color: root.divCol }

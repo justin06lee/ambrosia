@@ -14,8 +14,8 @@ Item {
     signal openSmartListsGuide()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
     readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
 
     function open() {
@@ -58,7 +58,7 @@ Item {
         width: 530
         height: 800
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(16, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(16, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -97,7 +97,7 @@ Item {
             // Example reminder card illustration (20, 286, 246×47, r=8)
             Rectangle {
                 x: 20; y: 286; width: 246; height: 47; radius: 8
-                color: "transparent"; border.width: 1; border.color: sheet.dark ? "#474646" : "#dedede"
+                color: sheet.dark ? "#1c1c1e" : "#ffffff"; border.width: 1; border.color: sheet.dark ? "#404044" : "#dcdcdd"
                 Rectangle { x: 12; y: 10; width: 14; height: 14; radius: 7; color: "transparent"; border.width: 1.5; border.color: sheet.dark ? "#5e5e5e" : "#c0c0c0" }
                 Rectangle { x: 34; y: 13; width: 170; height: 8; radius: 4; color: sheet.dark ? "#4c4c4c" : "#d0d0d0" }
                 Row {
@@ -128,12 +128,12 @@ Item {
             // Tag browser card illustration (20, 662, 246×84, r=8)
             Rectangle {
                 x: 20; y: 662; width: 246; height: 84; radius: 8
-                color: "transparent"; border.width: 1; border.color: sheet.dark ? "#474646" : "#dedede"
+                color: sheet.dark ? "#1c1c1e" : "#ffffff"; border.width: 1; border.color: sheet.dark ? "#404044" : "#dcdcdd"
                 Row {
                     x: 14; y: 14; spacing: 8
-                    Rectangle { width: 58; height: 22; radius: 6; color: sheet.dark ? "#3b3a3a" : "#ececec"; Rectangle { x: 10; y: 8; width: 38; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
+                    Rectangle { width: 58; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"; Rectangle { x: 10; y: 8; width: 38; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
                     Rectangle { width: 88; height: 22; radius: 6; color: "#0a84ff"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold } Rectangle { x: 22; y: 8; width: 54; height: 6; radius: 3; color: "#66b2ff" } }
-                    Rectangle { width: 56; height: 22; radius: 6; color: sheet.dark ? "#3b3a3a" : "#ececec"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold } Rectangle { x: 20; y: 8; width: 26; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
+                    Rectangle { width: 56; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold } Rectangle { x: 20; y: 8; width: 26; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
                 }
                 Row {
                     x: 14; y: 46; spacing: 8
@@ -141,7 +141,7 @@ Item {
                         model: [62, 68, 72]
                         Rectangle {
                             required property int modelData
-                            width: modelData; height: 22; radius: 6; color: sheet.dark ? "#3b3a3a" : "#ececec"
+                            width: modelData; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"
                             Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold }
                             Rectangle { x: 20; y: 8; width: parent.width - 28; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" }
                         }
