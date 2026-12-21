@@ -16,10 +16,10 @@ Item {
     property var accounts: ["iCloud", "Edit SMTP Server List…"]
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popPressed: dark ? "#4a4949" : "#dfdfdf"
-    readonly property color popText: dark ? "#e5e5e5" : "#242424"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popPressed: dark ? "#444242" : "#dadada"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
