@@ -16,11 +16,11 @@ Rectangle {
     property bool dontManageSpotColors: true
     property string policyMode: "Don't Change"
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Item {
         x: 6; y: 6; width: 290; height: 16

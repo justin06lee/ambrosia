@@ -14,18 +14,41 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property string destinationProfile: "Profile 1"
-    property bool addTrimbox: false
-    property bool addBleedbox: false
-    property bool flattenTransparency: false
-    property bool trapped: false
+    property bool addTrimbox: true
+    property bool addBleedbox: true
+    property bool flattenTransparency: true
+    property bool trapped: true
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e5e5e5" : "#262626"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+
+    component X3Check: Item {
+        property string label: ""
+        property bool checked: true
+        signal toggled()
+        x: 6; width: 196; height: 16
+        Rectangle {
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            color: parent.checked ? root.chkOn : root.chkOff
+            Canvas {
+                visible: parent.parent.checked; anchors.fill: parent
+                property color ink: root.chkGlyph
+                onInkChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d"); ctx.reset()
+                    ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
+                }
+            }
+        }
+        Text { x: 22; y: 0; height: 16; text: parent.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.toggled() }
+    }
 
     // Top 3 text field rows
     Repeater {
@@ -73,19 +96,10 @@ Rectangle {
     }
 
     // Bottom 4 checkboxes
-    Repeater {
-        model: [
-            { label: "Add Trimbox if needed", y: 190 },
-            { label: "Add Bleedbox if needed", y: 222 },
-            { label: "Flatten Transparency", y: 254 },
-            { label: "Trapped", y: 286 }
-        ]
-        Item {
-            x: 6; y: modelData.y; width: 196; height: 16
-            Rectangle { x: 0; y: 0; width: 16; height: 16; radius: 4.5; color: root.chkOff }
-            Text { x: 22; y: 0; height: 16; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
-        }
-    }
+    X3Check { y: 190; label: "Add Trimbox if needed"; checked: root.addTrimbox; onToggled: root.addTrimbox = !root.addTrimbox }
+    X3Check { y: 222; label: "Add Bleedbox if needed"; checked: root.addBleedbox; onToggled: root.addBleedbox = !root.addBleedbox }
+    X3Check { y: 254; label: "Flatten Transparency"; checked: root.flattenTransparency; onToggled: root.flattenTransparency = !root.flattenTransparency }
+    X3Check { y: 286; label: "Trapped"; checked: root.trapped; onToggled: root.trapped = !root.trapped }
 
     // Trimbox 4 fields (y=185) + Bleedbox 4 fields (y=217) + Transparency 2 fields (y=249)
     Repeater {
