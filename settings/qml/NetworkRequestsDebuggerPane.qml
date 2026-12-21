@@ -35,31 +35,31 @@ Item {
         text: "Time"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#e0e0e0" : "#242424"
     }
     Text {
         x: 130; y: 7.5
         text: "URL"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#e0e0e0" : "#242424"
     }
     Text {
         x: 511; y: 7.5
         text: "Method"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#e0e0e0" : "#242424"
     }
 
     // Column separators
-    Rectangle { x: 123.5; y: 6.5; width: 1; height: 15; color: root.dark ? "#414141" : "#e5e5e5" }
-    Rectangle { x: 504; y: 6.5; width: 1; height: 15; color: root.dark ? "#414141" : "#e5e5e5" }
-    Rectangle { x: 644.5; y: 6.5; width: 1; height: 15; color: root.dark ? "#414141" : "#e5e5e5" }
+    Rectangle { x: 123.5; y: 6.5; width: 1; height: 15; color: root.dark ? "#424242" : "#e5e5e5" }
+    Rectangle { x: 504; y: 6.5; width: 1; height: 15; color: root.dark ? "#424242" : "#e5e5e5" }
+    Rectangle { x: 644.5; y: 6.5; width: 1; height: 15; color: root.dark ? "#424242" : "#e5e5e5" }
 
     // Header bottom rule
-    Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.dark ? "#393939" : "#e5e5e5" }
-    Rectangle { x: 0; y: 28; width: parent.width; height: 0.5; color: root.dark ? "#343434" : "#eaeaea" }
+    Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.dark ? "#383838" : "#e5e5e5" }
+    Rectangle { x: 0; y: 28; width: parent.width; height: 0.5; color: root.dark ? "#2e2e2e" : "#e5e5e5" }
 
     // Section labels
     Text {
@@ -68,7 +68,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#e0e0e0" : "#242424"
     }
     Text {
         x: 350; y: 176.5
@@ -76,7 +76,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#e0e0e0" : "#242424"
     }
     Text {
         x: 5; y: 319.5
@@ -84,7 +84,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#e0e0e0" : "#242424"
     }
     Text {
         x: 350; y: 319.5
@@ -92,7 +92,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#e0e0e0" : "#242424"
     }
 
     // 4 inspector text surfaces
@@ -104,7 +104,7 @@ Item {
             text: root.requestHeaderText
             readOnly: true
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
     }
     Rectangle {
@@ -115,7 +115,7 @@ Item {
             text: root.responseHeaderText
             readOnly: true
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
     }
     Rectangle {
@@ -126,7 +126,7 @@ Item {
             text: root.requestBodyText
             readOnly: true
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
     }
     Rectangle {
@@ -137,7 +137,7 @@ Item {
             text: root.responseBodyText
             readOnly: true
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
     }
 }

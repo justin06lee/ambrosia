@@ -21,12 +21,12 @@ Rectangle {
     signal cancelClicked()
     signal doneClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
 
     onDarkChanged: {
         locBar.requestPaint()
@@ -52,9 +52,8 @@ Rectangle {
             color: root.hdrSep
         }
         Rectangle {
-            visible: root.dark
             x: 1; y: 29; width: 248; height: 0.5
-            color: "#343434"
+            color: root.dark ? "#2e2e2e" : "#e5e5e5"
         }
 
         ListView {
@@ -63,7 +62,7 @@ Rectangle {
             model: root.locationsModel
             delegate: Rectangle {
                 width: ListView.view.width; height: 24
-                color: index === root.selectedIndex ? (root.dark ? "#2c5aa0" : "#0063e1") : "transparent"
+                color: index === root.selectedIndex ? Theme.accent : "transparent"
                 Text {
                     anchors.left: parent.left; anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
@@ -83,15 +82,15 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var topRim = root.dark ? "#767676" : "#b4b4b4"
-            var rim = root.dark ? "#676666" : "#b4b4b4"
-            var ink = root.dark ? "#e5e5e5" : "#242424"
+            var topRim = root.dark ? "#686868" : "#b4b4b4"
+            var rim = root.dark ? "#5b5959" : "#b4b4b4"
+            var ink = root.dark ? "#e0e0e0" : "#242424"
 
             var bands = root.dark
-                ? [[1.0, 2.0, "#4e4d4d"], [3.0, 3.0, "#4d4c4c"], [6.0, 2.0, "#4c4b4b"],
-                   [8.0, 2.0, "#4b4949"], [10.0, 2.0, "#494949"], [12.0, 2.5, "#494848"],
-                   [14.5, 2.0, "#484747"], [16.5, 3.5, "#474646"]]
-                : [[1.0, 2.0, "#fafafa"], [3.0, 4.5, "#f9f9f9"], [7.5, 3.0, "#f8f8f8"],
+                ? [[1.0, 2.0, "#454343"], [3.0, 3.0, "#444242"], [6.0, 2.0, "#434141"],
+                   [8.0, 2.0, "#424040"], [10.0, 2.0, "#413f3f"], [12.0, 2.5, "#403f3f"],
+                   [14.5, 2.0, "#3f3e3e"], [16.5, 3.5, "#3f3d3d"]]
+                : [[1.0, 2.5, "#fafafa"], [3.5, 4.0, "#f9f9f9"], [7.5, 3.0, "#f8f8f8"],
                    [10.5, 3.5, "#f7f7f7"], [14.0, 4.0, "#f6f6f6"], [18.0, 2.0, "#f5f5f5"]]
             for (var b = 0; b < bands.length; b++) {
                 ctx.fillStyle = bands[b][2]
@@ -105,7 +104,7 @@ Rectangle {
             ctx.fillRect(0, 20, 250, 1)
             ctx.fillRect(0, 1, 1, 19)
             ctx.fillRect(249, 1, 1, 19)
-            ctx.fillStyle = root.dark ? "#919191" : rim
+            ctx.fillStyle = root.dark ? "#848383" : rim
             ctx.fillRect(25, 1, 1, 19)
             ctx.fillRect(50, 1, 1, 19)
             ctx.fillRect(79, 1, 1, 19)
@@ -154,8 +153,8 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.reset()
             var cols = root.dark
-                ? ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
-                : ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+                ? ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+                : ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             ctx.lineWidth = 1.8; ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
                 var a = (i * Math.PI / 4) - Math.PI / 2

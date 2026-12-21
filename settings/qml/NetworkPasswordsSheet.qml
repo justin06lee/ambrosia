@@ -16,10 +16,10 @@ Rectangle {
 
     signal doneClicked()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#242424"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 18
