@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string heading: "Dwell Triggers:"
     property var triggers: ["", "Left Click", "Right Click", "Double Click", "Drag"]
     property int currentIndex: 0
@@ -16,18 +17,18 @@ Item {
     signal triggerSelected(int index, string name)
     signal onlyOneTimeToggled(bool value)
 
-    onDkChanged: chevronCanvas.requestPaint()
+    onDarkChanged: chevronCanvas.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 20
         y: 8.5
         text: root.heading
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -40,8 +41,8 @@ Item {
         height: 24
         radius: 6
         color: popupArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#4c4b4b" : "#dedede")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 11
@@ -49,7 +50,7 @@ Item {
             width: parent.width - 30
             elide: Text.ElideRight
             text: root.triggers[root.currentIndex] || ""
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -64,7 +65,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -102,15 +103,15 @@ Item {
             height: 16
             radius: 4.5
             color: root.onlyOneTime
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
         }
 
         Text {
             x: 22.5
             anchors.verticalCenter: parent.verticalCenter
             text: "Only One Time"
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering

@@ -1,4 +1,4 @@
-// macOS 26 Accessibility Switch Control General tab pane (SwitchControl-General_t0i0-412x331).
+// macOS 27.3 Accessibility Switch Control General tab pane (SwitchControl-General_t0i0-412x331).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 412
     implicitHeight: 331
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool enableSwitchControl: false
     property bool hidePanelAfterInactivity: false
     property string inactivitySeconds: ""
@@ -20,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -32,7 +33,7 @@ Item {
         text: "Switch Control allows the computer to be controlled\nusing one or more switches. These can be mouse, keyboard,\ngamepad buttons or dedicated devices."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -47,19 +48,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: ci.checked
-                   ? (root.isDark ? "#484848" : "#e2e2e2")
-                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cTick
                 anchors.fill: parent
                 visible: ci.checked
-                property bool dk: root.isDark
+                property bool dk: root.dark
                 onDkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                    ctx.strokeStyle = dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -76,7 +77,7 @@ Item {
             text: ci.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -115,9 +116,9 @@ Item {
         width: 62
         height: 26
         radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -128,7 +129,7 @@ Item {
             text: root.inactivitySeconds
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#fafafa" : "#060606"
             selectByMouse: true
             clip: true
             renderType: Text.QtRendering
@@ -150,17 +151,17 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: 6
-            color: root.isDark ? "#363636" : "#efefef"
+            color: root.dark ? "#353333" : "#ebebeb"
         }
 
-        // Bottom half dims to #2b2b2b/#f7f7f7 when at minimum
+        // Bottom half dims to #2d2b2b/#f5f5f5 when at minimum
         Item {
             visible: !scStepBox.canDec
             x: 0; y: 12; width: 20; height: 12
             clip: true
             Rectangle {
                 x: 0; y: -12; width: 20; height: 24; radius: 6
-                color: root.isDark ? "#2b2b2b" : "#f7f7f7"
+                color: root.dark ? "#2d2b2b" : "#f5f5f5"
             }
         }
 
@@ -170,14 +171,14 @@ Item {
             width: 13
             height: 1
             color: scStepBox.canDec
-                   ? (root.isDark ? "#5b5b5b" : "#d5d5d5")
-                   : (root.isDark ? "#515151" : "#dddddd")
+                   ? (root.dark ? "#5b5b5b" : "#d5d5d5")
+                   : (root.dark ? "#4a4848" : "#d6d6d6")
         }
 
         Canvas {
             id: scStepChev
             anchors.fill: parent
-            property bool dk: root.isDark
+            property bool dk: root.dark
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -219,7 +220,7 @@ Item {
         text: "seconds"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -240,14 +241,14 @@ Item {
         width: 106
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Panel Editor..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

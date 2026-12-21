@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Accessibility ▸ Switch Control ▸ Timing sheet.
-// Pixel-matched against macOS 26 SwitchControl-win-372x195 (396×206 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Accessibility ▸ Switch Control ▸ Timing sheet.
+// Pixel-matched against macOS 27.3 SwitchControl-win-396x206 (396×206 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -17,14 +17,15 @@ Item {
 
     signal accepted()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color stepperDownFill: dark ? "#262626" : "#ececec"
-    readonly property color stepperSep: dark ? "#505050" : "#c3c3c3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color btnTextColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color stepperDownFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color stepperSep: dark ? "#4a4848" : "#d6d6d6"
 
     Rectangle {
         anchors.fill: parent
@@ -53,7 +54,6 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
         }
 
         // Field (x:237.5 w:62)
@@ -156,7 +156,6 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
         }
     }
 
@@ -204,7 +203,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.textColor
+            color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
