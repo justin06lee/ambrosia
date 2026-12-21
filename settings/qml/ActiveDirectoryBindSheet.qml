@@ -15,18 +15,19 @@ Rectangle {
     property string username: ""
     property string password: ""
     property string computerOU: ""
-    property bool useForAuthentication: false
-    property bool useForContacts: false
+    property bool useForAuthentication: true
+    property bool useForContacts: true
 
     signal cancelled()
     signal accepted()
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     // Username
@@ -45,7 +46,7 @@ Rectangle {
         y: 19
         width: 318.5
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.fieldBg
         border.width: 1
         border.color: root.fieldBorder
@@ -80,7 +81,7 @@ Rectangle {
         y: 51
         width: 318.5
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.fieldBg
         border.width: 1
         border.color: root.fieldBorder
@@ -116,7 +117,7 @@ Rectangle {
         y: 83
         width: 318.5
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.fieldBg
         border.width: 1
         border.color: root.fieldBorder
@@ -145,16 +146,26 @@ Rectangle {
         Rectangle {
             width: 16
             height: 16
-            radius: 4
+            radius: 4.5
             color: root.useForAuthentication ? root.checkActiveFill : root.checkFill
 
-            Text {
+            Canvas {
+                anchors.fill: parent
                 visible: root.useForAuthentication
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.dark ? "#e1e1e1" : "#202020"
+                property color ink: root.checkTick
+                onInkChanged: requestPaint()
+                onVisibleChanged: if (visible) requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = ink
+                    ctx.lineWidth = 1.8
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.0, 4.8)
+                    ctx.stroke()
+                }
             }
         }
         Text {
@@ -180,16 +191,26 @@ Rectangle {
         Rectangle {
             width: 16
             height: 16
-            radius: 4
+            radius: 4.5
             color: root.useForContacts ? root.checkActiveFill : root.checkFill
 
-            Text {
+            Canvas {
+                anchors.fill: parent
                 visible: root.useForContacts
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.dark ? "#e1e1e1" : "#202020"
+                property color ink: root.checkTick
+                onInkChanged: requestPaint()
+                onVisibleChanged: if (visible) requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = ink
+                    ctx.lineWidth = 1.8
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.0, 4.8)
+                    ctx.stroke()
+                }
             }
         }
         Text {
@@ -212,7 +233,7 @@ Rectangle {
         y: 174
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -235,7 +256,7 @@ Rectangle {
         y: 174
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {

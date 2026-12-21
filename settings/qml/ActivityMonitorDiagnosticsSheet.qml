@@ -6,6 +6,7 @@ Rectangle {
     id: root
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string headingText: qsTr("Running System Diagnostics...")
     property string messageText: qsTr("When the diagnostic is complete, a Finder window displays\nthe results.")
     property real progress: 0.0
@@ -57,11 +58,11 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
-            ctx.fillStyle = dk ? "#3b3a3a" : "#f3f3f3"
+            ctx.fillStyle = dk ? "#353333" : "#f0f0f0"
             ctx.beginPath()
             ctx.roundedRect(0.25, 0.25, width - 0.5, height - 0.5, 3.75, 3.75)
             ctx.fill()
-            ctx.strokeStyle = dk ? "#454444" : "#e5e5e5"
+            ctx.strokeStyle = dk ? "#3d3b3b" : "#dfdfdf"
             ctx.lineWidth = 0.5
             ctx.stroke()
 
@@ -74,14 +75,14 @@ Rectangle {
         }
     }
 
-    // Cancel button (363, 134, 66×24, r=6)
+    // Cancel button (363, 134, 66×24, r=7)
     Rectangle {
         x: 363
         y: 134
         width: 66
         height: 24
-        radius: 6
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        radius: 7
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent

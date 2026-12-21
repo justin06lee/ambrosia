@@ -6,7 +6,8 @@ Rectangle {
     id: root
 
     property bool dk: Theme.dark
-    property bool gidEnabled: false
+    property alias dark: root.dk
+    property bool gidEnabled: true
     property bool mapUid: false
     property bool mapUserGid: false
     property bool mapGroupGid: false
@@ -51,7 +52,7 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: root.mapUid ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#403f3f" : "#ebebeb")
+            color: root.mapUid ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cb0Tick
@@ -104,10 +105,10 @@ Rectangle {
             y: 0
             width: 263.5
             height: 26
-            radius: 6
-            color: root.dk ? "#171717" : "#ffffff"
+            radius: 7.5
+            color: root.dk ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+            border.color: root.dk ? "#383636" : "#d9d9d9"
 
             Text {
                 anchors.left: parent.left
@@ -155,7 +156,7 @@ Rectangle {
             radius: 4.5
             color: root.mapUserGid
                 ? (root.dk ? "#0a84ff" : "#007aff")
-                : (root.gidEnabled ? (root.dk ? "#403f3f" : "#ebebeb") : (root.dk ? "#343232" : "#f5f5f5"))
+                : (root.gidEnabled ? (root.dk ? "#393838" : "#e6e6e6") : (root.dk ? "#343232" : "#f5f5f5"))
 
             Canvas {
                 id: cb1Tick
@@ -208,10 +209,10 @@ Rectangle {
             y: 0
             width: 263.5
             height: 26
-            radius: 6
-            color: root.dk ? "#171717" : "#ffffff"
+            radius: 7.5
+            color: root.dk ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+            border.color: root.dk ? "#383636" : "#d9d9d9"
 
             Text {
                 anchors.left: parent.left
@@ -259,7 +260,7 @@ Rectangle {
             radius: 4.5
             color: root.mapGroupGid
                 ? (root.dk ? "#0a84ff" : "#007aff")
-                : (root.gidEnabled ? (root.dk ? "#403f3f" : "#ebebeb") : (root.dk ? "#343232" : "#f5f5f5"))
+                : (root.gidEnabled ? (root.dk ? "#393838" : "#e6e6e6") : (root.dk ? "#343232" : "#f5f5f5"))
 
             Canvas {
                 id: cb2Tick
@@ -312,10 +313,10 @@ Rectangle {
             y: 0
             width: 263.5
             height: 26
-            radius: 6
-            color: root.dk ? "#171717" : "#ffffff"
+            radius: 7.5
+            color: root.dk ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+            border.color: root.dk ? "#383636" : "#d9d9d9"
 
             Text {
                 anchors.left: parent.left
