@@ -1,4 +1,4 @@
-// macOS 26 Terminal Settings Encodings tab pane (TTAppPreferences-Encodings_t0i3-667x511).
+// macOS 27.3 Terminal Settings Encodings tab pane (TTAppPreferences-Encodings_t0i3-667x511).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 667
     implicitHeight: 511
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var encodings: []
 
     signal encodingToggled(int index, bool enabled)
@@ -18,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -27,7 +28,7 @@ Item {
         text: "Select the encodings you want to appear in text encoding menus."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -36,9 +37,9 @@ Item {
         y: 47
         width: 627
         height: 386
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         Item {
             x: 1
@@ -56,8 +57,8 @@ Item {
                     width: parent.width
                     height: 16
                     color: (index % 2 === 0)
-                           ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                           : (root.isDark ? "#2d2d2d" : "#f4f5f5")
+                           ? (root.dark ? "#1e1e1e" : "#ffffff")
+                           : (root.dark ? "#292929" : "#f4f5f5")
                 }
             }
 
@@ -76,7 +77,7 @@ Item {
                         elide: Text.ElideRight
                         text: modelData.name || ""
                         font.family: Theme.uiFont; font.pixelSize: 11
-                        color: root.isDark ? "#fbfbfb" : "#000000"
+                        color: root.dark ? "#fafafa" : "#060606"
                         renderType: Text.QtRendering
                     }
 
@@ -95,14 +96,14 @@ Item {
         signal triggered()
         height: 20
         radius: 5
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: sp.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -123,14 +124,14 @@ Item {
         width: 24
         height: 24
         radius: 12
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

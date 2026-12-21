@@ -1,4 +1,4 @@
-// Terminal Inspector Empty Pane (macOS 26 TTInspector-view-299x293)
+// Terminal Inspector Empty Pane (macOS 27.3 TTInspector-view-299x293)
 // 299x293 pt centered "Not Applicable" empty state for Terminal's Inspector tabs.
 import QtQuick
 import Ambrosia
@@ -13,8 +13,8 @@ Item {
     property bool dark: Theme.dark
     property string emptyText: "Not Applicable"
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fgColor: dark ? "#808080" : "#8b8b8b"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color fgColor: dark ? "#828181" : "#919191"
 
     Rectangle {
         anchors.fill: parent

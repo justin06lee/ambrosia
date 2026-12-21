@@ -4,11 +4,12 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 483
-    implicitHeight: 110
+    implicitHeight: 112
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string query: ""
     property bool ignoreCase: true
     property bool wrapAround: true
@@ -16,16 +17,18 @@ Item {
     signal findNext(string text)
     signal historyRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color arrowBg: dk ? "#2b2b2b" : "#e8e8e8"
-    readonly property color arrowInk: dk ? "#e2e2e2" : "#1f1f1f"
-    readonly property color cbOff: dk ? "#343434" : "#dedede"
-    readonly property color cbOn: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTick: dk ? "#e1e1e1" : "#202020"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color cbInk: dark ? "#dedddd" : "#272727"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color arrowBg: dark ? "#2c2c2c" : "#e9e9e9"
+    readonly property color arrowInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -36,7 +39,7 @@ Item {
         x: 20
         y: 22
         text: "Find:"
-        color: root.ink
+        color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -121,7 +124,7 @@ Item {
         Text {
             x: 23; y: 0; height: 16; verticalAlignment: Text.AlignVCenter
             text: "Ignore Case"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.QtRendering
         }
         MouseArea {
@@ -148,7 +151,7 @@ Item {
         Text {
             x: 22.5; y: 0; height: 16; verticalAlignment: Text.AlignVCenter
             text: "Wrap Around"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.QtRendering
         }
         MouseArea {
@@ -157,9 +160,9 @@ Item {
         }
     }
 
-    // Previous (298, 66, 76.5x24)
+    // Previous (298, 68, 76.5x24)
     Rectangle {
-        x: 298; y: 66; width: 76.5; height: 24; radius: 6; color: root.btnBg
+        x: 298; y: 68; width: 76.5; height: 24; radius: 6; color: root.btnBg
         Text {
             anchors.centerIn: parent
             text: "Previous"
@@ -172,9 +175,9 @@ Item {
         }
     }
 
-    // Next (386.5, 66, 76.5x24)
+    // Next (386.5, 68, 76.5x24)
     Rectangle {
-        x: 386.5; y: 66; width: 76.5; height: 24; radius: 6; color: root.btnBg
+        x: 386.5; y: 68; width: 76.5; height: 24; radius: 6; color: root.btnBg
         Text {
             anchors.centerIn: parent
             text: "Next"
@@ -187,7 +190,7 @@ Item {
         }
     }
 
-    onDkChanged: {
+    onDarkChanged: {
         dropArrow.requestPaint()
         tick1.requestPaint()
         tick2.requestPaint()
