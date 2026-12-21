@@ -19,10 +19,10 @@ Item {
     readonly property color ctrlFill: (activeControls && !matchNib)
         ? "#017aff"
         : (dark ? "#353333" : "#ebebeb")
-    readonly property color ctrlPressed: (activeControls && !matchNib) ? "#0066d6" : (dark ? "#454343" : "#dcdcdc")
+    readonly property color ctrlPressed: (activeControls && !matchNib) ? "#0066d6" : (dark ? "#444242" : "#dadada")
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: (activeControls && !matchNib) ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: (activeControls && !matchNib) ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
 
     function open(cb) {
         onContinue = cb || null;
@@ -38,8 +38,9 @@ Item {
     z: 96
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -109,7 +110,7 @@ Item {
                     ctx.clip();
 
                     // Window titlebar strip (y=45..72.5)
-                    ctx.fillStyle = isDark ? "#4b4c4d" : "#bcbdbe";
+                    ctx.fillStyle = isDark ? "#4b4c4e" : "#bcbdbe";
                     ctx.fillRect(0, 0, w, 27.5);
 
                     // Window body gradient (y=72.5..265)
@@ -141,7 +142,7 @@ Item {
                 width: 276
                 height: 64.5
                 radius: 22
-                color: sheet.dark ? "#4f5051" : "#ffffff"
+                color: sheet.dark ? "#4f4f50" : "#ffffff"
 
                 // Original Ambrosia miniature Notes pad icon (x=12, y=11.5, w=40.5, h=41.5, r=10)
                 Canvas {
