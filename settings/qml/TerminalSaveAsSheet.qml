@@ -8,20 +8,22 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property string saveName: ""
     signal canceled()
     signal saved(string name)
     signal recentRequested()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color arrowBg: dk ? "#2b2b2b" : "#e8e8e8"
-    readonly property color arrowInk: dk ? "#e2e2e2" : "#1f1f1f"
-    readonly property color wellBg: dk ? "#252525" : "#eeeeee"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color labelInk: dk ? "#fafafa" : "#060606"
+    readonly property color ink: dk ? "#e0e0e0" : "#242424"
+    readonly property color fieldBg: dk ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
+    readonly property color arrowBg: dk ? "#2c2c2c" : "#e9e9e9"
+    readonly property color arrowInk: dk ? "#e0e0e0" : "#242424"
+    readonly property color wellBg: dk ? "#2b2929" : "#f7f7f7"
+    readonly property color btnBg: dk ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -32,7 +34,7 @@ Item {
         x: 20
         y: 24
         text: "Save As:"
-        color: root.ink
+        color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering

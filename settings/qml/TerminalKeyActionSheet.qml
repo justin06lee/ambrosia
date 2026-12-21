@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Terminal Keyboard Action Editor sheet (TTAppPreferences-win-310x240, 310x270).
-// Pixel-matched against macOS 26 Terminal.app (TTAppPreferences.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Terminal.app (TTAppPreferences.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 310
     implicitHeight: 270
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int keyIndex: 0
@@ -25,12 +25,12 @@ Rectangle {
     readonly property var modifierOptions: ["modifiers", "None", "Shift", "Control", "Option"]
     readonly property var actionOptions: ["Send Text:", "Scroll to Top", "Scroll to Bottom", "Scroll Page Up", "Scroll Page Down"]
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color popFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlText: dark ? "#fafafa" : "#060606"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     component SmallPopUp: Rectangle {
         id: sp
