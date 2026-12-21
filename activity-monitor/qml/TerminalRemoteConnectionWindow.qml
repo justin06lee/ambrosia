@@ -29,21 +29,21 @@ Rectangle {
     signal removeServerClicked()
     signal connectClicked()
 
-    readonly property color labelText: dark ? "#e6e6e5" : "#262626"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color comboPillFill: dark ? "#343434" : "#ededed"
-    readonly property color comboChevron: dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color ruleColor: dark ? "#474646" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e6e6e5" : "#262626"
-    readonly property color disPopupFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color comboPillFill: dark ? "#2c2c2c" : "#e9e9e9"
+    readonly property color comboChevron: dark ? "#e5e5e5" : "#303030"
+    readonly property color ruleColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color disPopupFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color disPopupText: dark ? "#686868" : "#b2b2b2"
-    readonly property color sqBorder: dark ? "#565656" : "#b4b4b4"
-    readonly property color sqSharedDiv: dark ? "#808080" : "#b4b4b4"
-    readonly property color sqTop: dark ? "#404040" : "#fafafa"
-    readonly property color sqBot: dark ? "#393939" : "#f5f5f5"
-    readonly property color sqGlyph: dark ? "#e2e2e2" : "#252525"
+    readonly property color sqBorder: dark ? "#5b5959" : "#b4b4b4"
+    readonly property color sqSharedDiv: dark ? "#848383" : "#b4b4b4"
+    readonly property color sqTop: dark ? "#454343" : "#fafafa"
+    readonly property color sqBot: dark ? "#3f3d3d" : "#f5f5f5"
+    readonly property color sqGlyph: dark ? "#e5e5e5" : "#303030"
 
     // Column titles
     Text {

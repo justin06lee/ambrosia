@@ -20,9 +20,9 @@ Rectangle {
     signal cancelled()
     signal accepted(int index)
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 20
@@ -44,7 +44,7 @@ Rectangle {
         color: root.btnFill
 
         Text {
-            x: 10
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.items.length > 0 ? root.items[Math.min(root.selectedIndex, root.items.length - 1)] : ""
             font.family: Theme.uiFont
