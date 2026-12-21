@@ -13,7 +13,8 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    property string lineWidthText: "10.0"
+    property bool activeControls: false
+    property string lineWidthText: "10"
     property real lineWidthSlider: 0.20
     property int capStyle: 0
     property int joinStyle: 0
@@ -21,16 +22,16 @@ Rectangle {
     signal addPatternClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackFill: "#0d7eff"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackFill: activeControls ? "#0d7eff" : (dark ? "#565454" : "#c5c5c5")
     readonly property color tickColor: dark ? "#666666" : "#c9c9c9"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color presetBorder: dark ? "#414040" : "#eaeaea"
-    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color boxBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color presetBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color boxBg: dark ? "#2b2929" : "#f7f7f7"
 
     // Line Width row
     Text { x: 9; y: 9; height: 16; text: "Line Width:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
@@ -99,6 +100,40 @@ Rectangle {
             }
         }
         Rectangle { x: 1; y: 28; width: 179; height: 1; color: root.headerLine }
+        Rectangle { x: 1; y: 29; width: 179; height: 0.5; color: root.dark ? "#323232" : "#e8e8e8" }
+    }
+
+    component MatrixCell: Rectangle {
+        property bool selected: false
+        signal clicked()
+        height: 25
+        color: selected && root.dark ? "#878686" : "transparent"
+        border.width: 1
+        border.color: selected ? (root.dark ? "#878686" : "#afafaf") : (root.dark ? "#5b5959" : "#afafaf")
+
+        Canvas {
+            visible: !(parent.selected && root.dark)
+            x: 1; y: 1; width: parent.width - 2; height: parent.height - 2
+            property bool dark: root.dark
+            property bool sel: parent.selected
+            onDarkChanged: requestPaint()
+            onSelChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                var g = ctx.createLinearGradient(0, 0, 0, height)
+                if (sel) {
+                    g.addColorStop(0.0, "#c5c5c5")
+                    g.addColorStop(1.0, "#d9d9d9")
+                } else {
+                    g.addColorStop(0.0, dark ? "#3b3939" : "#e5e5e5")
+                    g.addColorStop(1.0, dark ? "#444242" : "#f6f6f6")
+                }
+                ctx.fillStyle = g
+                ctx.fillRect(0, 0, width, height)
+            }
+        }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
     }
 
     // Line cap 3-segment matrix (10,217 88×25)
@@ -106,15 +141,10 @@ Rectangle {
         x: 10; y: 217; width: 88; height: 25
         Repeater {
             model: 3
-            Rectangle {
-                width: index === 0 ? 30 : 29; height: 25
-                border.width: 1
-                border.color: root.capStyle === index ? (root.dark ? "#949393" : "#afafaf") : (root.dark ? "#676666" : "#afafaf")
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: root.capStyle === index ? (root.dark ? "#949393" : "#c5c5c5") : (root.dark ? "#424141" : "#e5e5e5") }
-                    GradientStop { position: 1.0; color: root.capStyle === index ? (root.dark ? "#949393" : "#dadada") : (root.dark ? "#4d4c4c" : "#f7f7f7") }
-                }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.capStyle = index }
+            MatrixCell {
+                width: index === 0 ? 30 : 29
+                selected: root.capStyle === index
+                onClicked: root.capStyle = index
             }
         }
     }
@@ -124,15 +154,10 @@ Rectangle {
         x: 106; y: 217; width: 85; height: 25
         Repeater {
             model: 3
-            Rectangle {
-                width: index === 0 ? 29 : 28; height: 25
-                border.width: 1
-                border.color: root.joinStyle === index ? (root.dark ? "#949393" : "#afafaf") : (root.dark ? "#676666" : "#afafaf")
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: root.joinStyle === index ? (root.dark ? "#949393" : "#c5c5c5") : (root.dark ? "#424141" : "#e5e5e5") }
-                    GradientStop { position: 1.0; color: root.joinStyle === index ? (root.dark ? "#949393" : "#dadada") : (root.dark ? "#4d4c4c" : "#f7f7f7") }
-                }
-                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.joinStyle = index }
+            MatrixCell {
+                width: index === 0 ? 29 : 28
+                selected: root.joinStyle === index
+                onClicked: root.joinStyle = index
             }
         }
     }

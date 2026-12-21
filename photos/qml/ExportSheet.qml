@@ -15,20 +15,20 @@ Item {
     property bool activeControls: false
     property alias cardItem: card
 
-    property string photoKind: matchNib ? "" : "JPEG"
+    property string photoKind: "JPEG"
     property string jpegQuality: "Low (smallest size)"
     property bool sixteenBit: true
-    property string colorProfile: matchNib ? "Original" : "Most Compatible"
+    property string colorProfile: "Most Compatible"
     property string sizeChoice: "Small"
     property string customDimension: "Width"
     property string customPixels: ""
-    property string movieQuality: matchNib ? "" : "4K"
+    property string movieQuality: "4K"
     property bool exportXmp: true
     property bool includeMetadata: true
     property bool includeLocation: true
-    property string fileNameFormat: matchNib ? "Use Title" : "Use File Name"
+    property string fileNameFormat: "Use File Name"
     property string sequentialPrefix: ""
-    property string subfolderFormat: matchNib ? "None" : "Moment Name"
+    property string subfolderFormat: "Moment Name"
     property bool expandedPhotos: !matchNib
     property string openMenu: ""
 
@@ -49,16 +49,17 @@ Item {
     readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
     readonly property color innerBoxFill: dark ? "#323030" : "#efefef"
     readonly property color outerPopFill: dark ? "#3b3939" : "#e4e4e4"
-    readonly property color innerPopFill: dark ? "#424040" : "#dddddd"
+    readonly property color innerPopFill: dark ? "#413f3f" : "#dddddd"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color innerFieldFill: dark ? "#181818" : "#fefefe"
     readonly property color outerFieldRim: dark ? "#3f3d3d" : "#d2d2d2"
     readonly property color innerFieldRim: dark ? "#454343" : "#cbcbcb"
-    readonly property color checkUnchecked: dark ? "#403f3f" : "#dfdfdf"
+    readonly property color checkUnchecked: dark ? "#3f3e3e" : "#dfdfdf"
     readonly property color checkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#494747" : "#d5d5d5")
+        : (dark ? "#484646" : "#d5d5d5")
     readonly property color checkTick: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
@@ -337,7 +338,7 @@ Item {
                 }
                 Rectangle {
                     x: 49; y: 40; width: 208; height: 26; radius: 7.5
-                    color: sheet.fieldFill
+                    color: sheet.innerFieldFill
                     border.width: 1
                     border.color: pxInput.activeFocus ? "#017aff" : sheet.innerFieldRim
                     TextInput {

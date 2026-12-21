@@ -13,16 +13,17 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
+    property bool activeControls: false
     property real arrowSize: 2.0 / 6.0
     property real arrowWidth: 2.0 / 4.0
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackFill: "#0d7eff"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackFill: activeControls ? "#0d7eff" : (dark ? "#565454" : "#c5c5c5")
     readonly property color tickInk: dark ? "#666666" : "#c9c9c9"
-    readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
 
     // Arrow presets table (10,10 178×112)
     Rectangle {

@@ -121,7 +121,7 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3a3a" : "#e8e8e8"
+        border.color: sheet.dark ? "#383636" : "#e8e8e8"
         clip: true
 
         // Hand-drawn stylized stacked aluminum RAID enclosures on the left (behind translucent content box)
@@ -734,7 +734,7 @@ Item {
             y: 385
             width: 76.5
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
