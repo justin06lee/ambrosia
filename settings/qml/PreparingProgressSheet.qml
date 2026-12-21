@@ -20,7 +20,7 @@ Rectangle {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 
     Rectangle {
@@ -30,9 +30,9 @@ Rectangle {
         width: 362
         height: 8
         radius: 4
-        color: root.dark ? "#3b3a3a" : "#f3f3f3"
+        color: root.dark ? "#353333" : "#f0f0f0"
         border.width: 0.5
-        border.color: root.dark ? "#454444" : "#e5e5e5"
+        border.color: root.dark ? "#3d3b3b" : "#dfdfdf"
         clip: true
 
         Rectangle {
@@ -41,7 +41,7 @@ Rectangle {
             width: Math.max(4, Math.round((track.width - 1) * root.progress))
             height: track.height - 1
             radius: 3.5
-            color: root.progress > 0 ? "#0a84ff" : "#aaaaaa"
+            color: root.progress > 0 ? Theme.accent : "#aaaaaa"
         }
     }
 }
