@@ -18,13 +18,13 @@ Item {
     signal cancelled()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
-    readonly property color fillColor: "#a9a9a9"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#454444" : "#e2e2e2"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color textColor: dark ? "#e3e2e2" : "#212121"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color fillColor: "#aaaaaa"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent

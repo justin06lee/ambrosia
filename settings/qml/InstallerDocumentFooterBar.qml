@@ -18,8 +18,8 @@ Rectangle {
     signal printClicked()
     signal saveClicked()
 
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     // Print... button (5, 6, 88x24)
     Rectangle {
