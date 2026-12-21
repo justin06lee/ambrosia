@@ -44,8 +44,8 @@ Rectangle {
         height: 14
         radius: 4
         color: root.accountEnabled
-            ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-            : (root.dk ? "#403f3f" : "#ebebeb")
+            ? (root.dk ? "#434141" : "#dbdbdb")
+            : (root.dk ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: calEnableTick
@@ -54,7 +54,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#e7e7e7" : "#2c2c2c"
+                ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.65
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -79,7 +79,7 @@ Rectangle {
         x: 146
         y: 11
         text: qsTr("Enable this account")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dk ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -100,7 +100,7 @@ Rectangle {
         width: 118.5
         horizontalAlignment: Text.AlignRight
         text: qsTr("Description:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -115,7 +115,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -123,7 +123,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: calDescInput.text.length === 0
             text: qsTr("Work, Personal")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -136,7 +136,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.descriptionText
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -154,7 +154,7 @@ Rectangle {
         width: 118.5
         horizontalAlignment: Text.AlignRight
         text: qsTr("User Name:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -169,7 +169,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.left: parent.left
@@ -177,7 +177,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: calUserInput.text.length === 0
             text: qsTr("janedoe")
-            color: root.dk ? "#adadad" : "#898989"
+            color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -190,7 +190,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.userName
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -208,7 +208,7 @@ Rectangle {
         width: 118.5
         horizontalAlignment: Text.AlignRight
         text: qsTr("Password:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -223,7 +223,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -232,7 +232,7 @@ Rectangle {
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
             text: root.password
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -250,7 +250,7 @@ Rectangle {
         width: 118.5
         horizontalAlignment: Text.AlignRight
         text: qsTr("Full Name:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -274,7 +274,7 @@ Rectangle {
         width: 118.5
         horizontalAlignment: Text.AlignRight
         text: qsTr("Refresh Calendars:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -287,13 +287,13 @@ Rectangle {
         width: 193.5
         height: 20
         radius: 5
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Text {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             text: root.refreshModes[Math.max(0, Math.min(root.refreshIndex, root.refreshModes.length - 1))]
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -309,7 +309,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#262626"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -338,7 +338,7 @@ Rectangle {
         x: 20
         y: 204.5
         text: qsTr("Availability:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -350,7 +350,7 @@ Rectangle {
         y: 204.5
         visible: root.fetchingAvailability
         text: qsTr("Fetching availability...")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -371,8 +371,8 @@ Rectangle {
             var cy = 8
             ctx.lineCap = "round"
             ctx.lineWidth = 1.5
-            var darkPal = ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
-            var lightPal = ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
+            var darkPal = ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+            var lightPal = ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             var pal = root.dk ? darkPal : lightPal
             for (var i = 0; i < 8; i++) {
                 var a = (i * Math.PI * 2) / 8 - Math.PI / 2
@@ -393,8 +393,8 @@ Rectangle {
         height: 14
         radius: 7
         color: root.availabilityMode === 0
-            ? (root.dk ? "#0a84ff" : "#007aff")
-            : (root.dk ? "#403f3f" : "#ebebeb")
+            ? Theme.accent
+            : (root.dk ? "#393838" : "#e6e6e6")
 
         Rectangle {
             anchors.centerIn: parent
@@ -440,8 +440,8 @@ Rectangle {
         height: 14
         radius: 7
         color: root.availabilityMode === 1
-            ? (root.dk ? "#0a84ff" : "#007aff")
-            : (root.dk ? "#403f3f" : "#ebebeb")
+            ? Theme.accent
+            : (root.dk ? "#393838" : "#e6e6e6")
 
         Rectangle {
             anchors.centerIn: parent
@@ -488,7 +488,7 @@ Rectangle {
         radius: 5
         color: root.dk ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#323131" : "#efefef"
+        border.color: root.dk ? "#2e2c2c" : "#ebebeb"
 
         Rectangle {
             visible: root.dk
@@ -503,7 +503,7 @@ Rectangle {
             anchors.rightMargin: 5
             anchors.verticalCenter: parent.verticalCenter
             text: root.startTime
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -521,13 +521,13 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
-            ctx.fillStyle = dk ? "#3b3a3a" : "#efefef"
+            ctx.fillStyle = dk ? "#353333" : "#ebebeb"
             ctx.beginPath()
             ctx.roundedRect(0, 0, width, height, 5, 5)
             ctx.fill()
-            ctx.fillStyle = dk ? "#5b5b5b" : "#d5d5d5"
+            ctx.fillStyle = dk ? "#4a4848" : "#d3d3d3"
             ctx.fillRect(2, 9.5, width - 4, 1)
-            ctx.strokeStyle = dk ? "#bdbdbd" : "#686868"
+            ctx.strokeStyle = dk ? "#a4a3a3" : "#767676"
             ctx.lineWidth = 1.2
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -546,7 +546,7 @@ Rectangle {
         x: 208
         y: 230.5
         text: qsTr("to")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -561,7 +561,7 @@ Rectangle {
         radius: 5
         color: root.dk ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#323131" : "#efefef"
+        border.color: root.dk ? "#2e2c2c" : "#ebebeb"
 
         Rectangle {
             visible: root.dk
@@ -576,7 +576,7 @@ Rectangle {
             anchors.rightMargin: 5
             anchors.verticalCenter: parent.verticalCenter
             text: root.endTime
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -594,13 +594,13 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
-            ctx.fillStyle = dk ? "#3b3a3a" : "#efefef"
+            ctx.fillStyle = dk ? "#353333" : "#ebebeb"
             ctx.beginPath()
             ctx.roundedRect(0, 0, width, height, 5, 5)
             ctx.fill()
-            ctx.fillStyle = dk ? "#5b5b5b" : "#d5d5d5"
+            ctx.fillStyle = dk ? "#4a4848" : "#d3d3d3"
             ctx.fillRect(2, 9.5, width - 4, 1)
-            ctx.strokeStyle = dk ? "#bdbdbd" : "#686868"
+            ctx.strokeStyle = dk ? "#a4a3a3" : "#767676"
             ctx.lineWidth = 1.2
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -622,12 +622,12 @@ Rectangle {
         width: 72
         height: 20
         radius: 5
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Edit...")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium

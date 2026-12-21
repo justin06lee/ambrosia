@@ -18,11 +18,11 @@ Rectangle {
     property var favoritesChoices: ["", "Favorites", "Bookmarks Bar"]
     property var openWithChoices: ["Empty Page", "Same Page", "Homepage", "Start Page"]
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popupInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popupInk: dark ? "#e0e0e0" : "#242424"
 
     // Row 1: Name: [TextField]
     Text {

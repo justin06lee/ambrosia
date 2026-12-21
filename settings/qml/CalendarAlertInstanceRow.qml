@@ -28,7 +28,7 @@ Rectangle {
         x: 12
         y: 4.5
         text: root.labelText
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
@@ -48,7 +48,7 @@ Rectangle {
             text: (root.currentIndex >= 0 && root.currentIndex < root.options.length)
                   ? root.options[root.currentIndex]
                   : ""
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
@@ -100,8 +100,8 @@ Rectangle {
         height: 9
         radius: 4.5
         color: plusArea.pressed
-               ? (root.isDark ? "#4a4949" : "#dcdcdc")
-               : (root.isDark ? "#3b3a3a" : "#efefef")
+               ? (root.isDark ? "#434141" : "#dbdbdb")
+               : (root.isDark ? "#353333" : "#ebebeb")
 
         Canvas {
             id: plusCanvas
@@ -109,7 +109,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.0
                 ctx.beginPath()
                 ctx.moveTo(1.0, 4.5)
