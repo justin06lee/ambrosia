@@ -21,17 +21,17 @@ Item {
     implicitHeight: 212
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
     readonly property color valInk: dark ? "#a8a8a8" : "#6b6b6b"
-    readonly property color divider: dark ? "#474646" : "#eaeaea"
+    readonly property color divider: dark ? "#3f3d3d" : "#e5e5e5"
 
     component InfoRow: Item {
         property string keyText: ""
         property string valText: "-"
         x: 0; width: 320; height: 14
         Text {
-            x: 16; width: 99
-            horizontalAlignment: Text.AlignRight
+            x: 117 - implicitWidth
+            y: 0.5
             text: parent.keyText
             color: root.ink
             font.family: Theme.uiFont

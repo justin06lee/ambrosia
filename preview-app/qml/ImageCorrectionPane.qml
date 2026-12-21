@@ -27,14 +27,14 @@ Rectangle {
     signal blackPointClicked()
     signal resetClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color divColor: dark ? "#474646" : "#eaeaea"
-    readonly property color wellRing: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackFill: dark ? "#616060" : "#d0d0d0"
-    readonly property color tickColor: dark ? "#666666" : "#c9c9c9"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color divColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color wellRing: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackFill: dark ? "#565454" : "#c5c5c5"
+    readonly property color tickColor: dark ? "#5a5959" : "#bdbdbd"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     component CorrSliderRow: Item {
         property string label: ""
@@ -82,7 +82,7 @@ Rectangle {
     }
 
     CorrSliderRow { y: 20; label: "Exposure:"; value: root.exposure; centerTick: false; onValueChanged: root.exposure = value }
-    Rectangle { x: 20; y: 45.5; width: 270; height: 1; color: root.divColor }
+    Rectangle { x: 12; y: 45.5; width: 286; height: 1; color: root.divColor }
 
     // White-Point color well
     Text { x: 18; y: 60; width: 96; height: 14; text: "White-Point:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
@@ -100,18 +100,18 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.blackPointClicked() }
     }
 
-    Rectangle { x: 20; y: 118.5; width: 270; height: 1; color: root.divColor }
+    Rectangle { x: 12; y: 118.5; width: 286; height: 1; color: root.divColor }
     CorrSliderRow { y: 128; label: "Gamma:"; value: root.gamma; onValueChanged: root.gamma = value }
 
-    Rectangle { x: 20; y: 153.5; width: 270; height: 1; color: root.divColor }
+    Rectangle { x: 12; y: 153.5; width: 286; height: 1; color: root.divColor }
     CorrSliderRow { y: 163; label: "Saturation:"; value: root.saturation; onValueChanged: root.saturation = value }
     CorrSliderRow { y: 189; label: "Contrast:"; value: root.contrast; centerTick: false; onValueChanged: root.contrast = value }
     CorrSliderRow { y: 215; label: "Brightness:"; value: root.brightness; onValueChanged: root.brightness = value }
 
-    Rectangle { x: 20; y: 240.5; width: 270; height: 1; color: root.divColor }
+    Rectangle { x: 12; y: 240.5; width: 286; height: 1; color: root.divColor }
     CorrSliderRow { y: 250; label: "Sharpness:"; value: root.sharpness; centerTick: false; onValueChanged: root.sharpness = value }
 
-    Rectangle { x: 20; y: 275.5; width: 270; height: 1; color: root.divColor }
+    Rectangle { x: 12; y: 275.5; width: 286; height: 1; color: root.divColor }
     CorrSliderRow { y: 285; label: "Sepia:"; value: root.sepia; onValueChanged: root.sepia = value }
 
     Rectangle {
