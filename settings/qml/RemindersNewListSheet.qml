@@ -1,4 +1,4 @@
-// macOS 26 Reminders New List sheet — pixel-matched to
+// macOS 27.3 Reminders New List sheet — pixel-matched to
 // Reminders_TTRMListDetailViewController_TTRMListDetailViewController-view-483x283
 // in Dark & Light modes at 2x Retina.
 import QtQuick
@@ -20,15 +20,15 @@ Item {
     signal cancelled()
     signal accepted()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color subLabelColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color subLabelColor: dark ? "#dad9d9" : "#515151"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dedede"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
 
     Rectangle {
         anchors.fill: parent

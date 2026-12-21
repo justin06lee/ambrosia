@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Reminders Custom Repeat Monthly Pane — pixel-matched to TTRMCustomRepeatMonthsView-view-257x219 (257x219pt)
+// macOS 27.3 Reminders Custom Repeat Monthly Pane — pixel-matched to TTRMCustomRepeatMonthsView-view-257x219 (257x219pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -13,7 +13,7 @@ Rectangle {
     height: 219
     implicitWidth: 257
     implicitHeight: 219
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     // Row 1: Each
     Item {
@@ -28,7 +28,7 @@ Rectangle {
             radius: 8
             color: root.selectedMode === 0
                 ? Theme.accent
-                : (root.dark ? "#343434" : "#dedede")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Rectangle {
                 anchors.centerIn: parent
@@ -46,7 +46,7 @@ Rectangle {
             text: "Each"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         MouseArea {
@@ -71,7 +71,7 @@ Rectangle {
             radius: 8
             color: root.selectedMode === 1
                 ? Theme.accent
-                : (root.dark ? "#343434" : "#dedede")
+                : (root.dark ? "#403f3f" : "#ebebeb")
 
             Rectangle {
                 anchors.centerIn: parent
@@ -89,7 +89,7 @@ Rectangle {
             text: "On the"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
         }
 
         MouseArea {
