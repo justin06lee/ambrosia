@@ -18,9 +18,9 @@ Item {
     signal autoFillClicked()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color btnColor: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnColor: dark ? "#353333" : "#ebebeb"
     readonly property color titleColor: dark ? "#fafafa" : "#060606"
-    readonly property color btnFgColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFgColor: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -60,12 +60,12 @@ Item {
     // AutoFill button (x=201, y=112, w=69, h=24, r=5)
     Rectangle {
         x: 201; y: 112; width: 69; height: 24; radius: 5
-        color: "#017aff"
+        color: root.btnColor
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
             text: "AutoFill"
-            color: "#ffffff"
+            color: root.btnFgColor
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal

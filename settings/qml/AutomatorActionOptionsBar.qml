@@ -12,15 +12,15 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool optionsEnabled: false
+    property bool optionsEnabled: true
     property bool ignoreInput: false
     property bool showWhenRun: false
     property bool showSelectedOnly: false
 
-    readonly property color checkFill: optionsEnabled ? (dark ? "#403f3f" : "#ebebeb") : (dark ? "#343232" : "#f5f5f5")
-    readonly property color checkActiveFill: optionsEnabled ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3a3939" : "#f0f0f0")
-    readonly property color checkGlyph: optionsEnabled ? "#ffffff" : (dark ? "#706f6f" : "#c0c0c0")
-    readonly property color checkText: optionsEnabled ? (dark ? "#e5e5e5" : "#232323") : (dark ? "#6f6e6e" : "#b6b6b6")
+    readonly property color checkFill: optionsEnabled ? (dark ? "#393838" : "#e6e6e6") : (dark ? "#2f2d2d" : "#f2f2f2")
+    readonly property color checkActiveFill: optionsEnabled ? (dark ? "#434141" : "#dbdbdb") : (dark ? "#343232" : "#ececec")
+    readonly property color checkGlyph: optionsEnabled ? (dark ? "#e3e2e2" : "#212121") : (dark ? "#888787" : "#a8a8a8")
+    readonly property color checkText: optionsEnabled ? (dark ? "#dedddd" : "#272727") : (dark ? "#5a5959" : "#bdbdbd")
 
     Item {
         x: 10

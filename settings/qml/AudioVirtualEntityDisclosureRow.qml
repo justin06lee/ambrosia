@@ -18,10 +18,10 @@ Item {
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color chevronColor: dark ? "#8e8e8e" : "#a0a0a0"
-    readonly property color headingColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color checkboxUncheckedBg: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkboxCheckedBg: dark ? "#0d7eff" : "#0078fb"
-    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color headingColor: dark ? "#d2d2d2" : "#404040"
+    readonly property color checkboxUncheckedBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkboxCheckedBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color labelColor: dark ? "#dedddd" : "#272727"
 
     onDarkChanged: {
         chevronCanvas.requestPaint()
@@ -100,7 +100,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = "#ffffff"
+                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.8
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

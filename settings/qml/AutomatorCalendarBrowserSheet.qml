@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property var items: []
     property int selectedIndex: -1
 
@@ -31,7 +32,7 @@ Item {
         height: 143
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dk ? "#353535" : "#e5e5e5"
         clip: true
 
         Item {
@@ -46,7 +47,7 @@ Item {
                 y: 6
                 width: 1
                 height: 16
-                color: root.dk ? "#414141" : "#e5e5e5"
+                color: root.dk ? "#424242" : "#e5e5e5"
             }
 
             Text {
@@ -67,16 +68,15 @@ Item {
             width: parent.width - 2
             height: 1
             z: 2
-            color: root.dk ? "#3d3d3d" : "#e5e5e5"
+            color: root.dk ? "#383838" : "#e5e5e5"
         }
         Rectangle {
-            visible: root.dk
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
             z: 2
-            color: "#323232"
+            color: root.dk ? "#2e2e2e" : "#e5e5e5"
         }
 
         Item {
@@ -99,7 +99,7 @@ Item {
                         ? Theme.accent
                         : ((index % 2 === 0)
                             ? (root.dk ? "#1e1e1e" : "#ffffff")
-                            : (root.dk ? "#2c2c2c" : "#f4f5f5"))
+                            : (root.dk ? "#292929" : "#f4f5f5"))
 
                     Text {
                         visible: index < root.items.length
@@ -134,14 +134,14 @@ Item {
         radius: 6
         color: cancelMa.pressed
             ? (root.dk ? "#484747" : "#dfdfdf")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -160,14 +160,14 @@ Item {
         radius: 6
         color: addMa.pressed
             ? (root.dk ? "#484747" : "#dfdfdf")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
