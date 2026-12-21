@@ -1,5 +1,5 @@
-// macOS 26 Spotlight Unit Conversion preview card (Spotlight).
-// Pixel-matched against macOS 26 SPConversionPreview+Legacy-view-376x355 (376×355 pt) in Dark & Light.
+// macOS 27.3 Spotlight Unit Conversion preview card (Spotlight).
+// Pixel-matched against macOS 27.3 SPConversionPreview+Legacy-view-376x355 (376×355 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -19,10 +19,10 @@ Item {
         { value: "382.77", unit: "yards" }
     ]
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryColor: dark ? "#fafafa" : "#060606"
-    readonly property color secondaryColor: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color secondaryColor: dark ? "#d2d2d2" : "#404040"
 
     Rectangle {
         anchors.fill: parent

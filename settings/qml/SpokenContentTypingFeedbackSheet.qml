@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool echoCharacters: true
     property bool echoWords: true
     property bool echoSelectionChanges: true
@@ -18,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component CheckRow: Item {
@@ -32,7 +33,7 @@ Item {
 
         Connections {
             target: root
-            function onDkChanged() { tickCanvas.requestPaint() }
+            function onDarkChanged() { tickCanvas.requestPaint() }
         }
         onCheckedChanged: tickCanvas.requestPaint()
 
@@ -43,8 +44,8 @@ Item {
             height: 16
             radius: 4.5
             color: rowItem.checked
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: tickCanvas
@@ -53,7 +54,7 @@ Item {
                     var ctx = getContext("2d")
                     ctx.reset()
                     if (!rowItem.checked) return
-                    ctx.strokeStyle = root.dk ? "#e1e1e1" : "#202020"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.9
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -70,7 +71,7 @@ Item {
             x: 23
             anchors.verticalCenter: parent.verticalCenter
             text: rowItem.label
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -124,13 +125,13 @@ Item {
         height: 24
         radius: 6
         color: cancelArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#4c4b4b" : "#dedede")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -150,13 +151,13 @@ Item {
         height: 24
         radius: 6
         color: okArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#4c4b4b" : "#dedede")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
