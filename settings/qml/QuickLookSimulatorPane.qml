@@ -17,13 +17,13 @@ Item {
     property int selectedIndex: -1
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#3a3a3a" : "#e9e9e9"
-    readonly property color previewWell: dark ? "#282828" : "#f1f1f1"
+    readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color previewWell: dark ? "#282828" : "#f0f0f0"
 
     Rectangle {
         anchors.fill: parent
@@ -115,7 +115,7 @@ Item {
                 width: parent ? parent.width : 0
                 height: 24
                 color: index === root.selectedIndex
-                    ? (root.dark ? "#2b4d80" : "#0063e1")
+                    ? Theme.accent
                     : "transparent"
                 Text {
                     x: 10

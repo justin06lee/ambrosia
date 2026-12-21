@@ -52,7 +52,7 @@ Item {
         text: root.title
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -64,7 +64,7 @@ Item {
         text: root.dueDate
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#b4b4b4" : "#5c5c5c"
+        color: root.dark ? "#dad9d9" : "#515151"
         renderType: Text.QtRendering
     }
 }

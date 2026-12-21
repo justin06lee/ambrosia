@@ -17,15 +17,15 @@ Item {
     property real friction: 0.5
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color winSep: dark ? "#474646" : "#eaeaea"
-    readonly property color trackFilled: dark ? "#626161" : "#d0d0d0"
-    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
-    readonly property color tickDot: dark ? "#605f5f" : "#d0d0d0"
-    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color winSep: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color trackFilled: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
+    readonly property color tickDot: dark ? "#545353" : "#c5c5c5"
+    readonly property color cbOffBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelText: dark ? "#e0e0e0" : "#242424"
 
     component TickedSlider: Item {
         id: sld
