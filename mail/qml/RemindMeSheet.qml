@@ -9,6 +9,7 @@ Item {
     id: root
 
     property bool dark: false
+    property bool activeControls: true
     property string title: "Remind Me"
     property string subtitle: "Set a reminder for when Mail should remind you to reply to this message."
     property int year: 2026
@@ -16,7 +17,7 @@ Item {
     property int selectedDay: 3
     property int todayYear: 2026
     property int todayMonth: 12
-    property int todayDay: 17
+    property int todayDay: 21
     property int hour12: 12         // 1..12
     property int minute: 52         // 0..59
     property bool isPM: true
@@ -32,20 +33,21 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#323131" : "#efefef"
-    readonly property color calBg: dark ? "#2f2f2f" : "#ffffff"
-    readonly property color calTopRim: dark ? "#464545" : "#efefef"
-    readonly property color calBotRim: dark ? "#696868" : "#cdcdcd"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#2e2c2c" : "#ebebeb"
+    readonly property color calBg: dark ? "#2d2d2d" : "#ffffff"
+    readonly property color calTopRim: dark ? "#414040" : "#e9e9e9"
+    readonly property color calBotRim: dark ? "#5d5b5b" : "#c8c8c8"
     readonly property color calHeaderInk: dark ? "#e5e5e5" : "#303030"
     readonly property color calWeekdayInk: dark ? "#9a9a9a" : "#7f7f7f"
     readonly property color calDimInk: dark ? "#767676" : "#a8a8a8"
     readonly property color calSelFill: dark ? "#464646" : "#dcdcdc"
     readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
-    readonly property color primaryBtnBg: "#0175e3"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#464544" : "#d8d8d8"
-    readonly property color stepDiv: dark ? "#505050" : "#bababa"
+    readonly property color primaryBtnBg: activeControls ? "#0175e3" : btnBg
+    readonly property color primaryBtnInk: activeControls ? "#ffffff" : ink
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color stepDiv: dark ? "#514f4f" : "#cbcbcb"
     readonly property color stepArrow: dark ? "#a2a2a2" : "#6d6d6d"
 
     readonly property var monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -188,7 +190,7 @@ Item {
             Rectangle {
                 visible: root.dark
                 anchors.fill: parent; anchors.margins: 1; radius: 5
-                color: "transparent"; border.width: 2; border.color: "#181818"
+                color: "transparent"; border.width: 2; border.color: "#191919"
             }
             Text {
                 anchors.centerIn: parent
@@ -216,7 +218,7 @@ Item {
             Rectangle {
                 visible: root.dark
                 anchors.fill: parent; anchors.margins: 1; radius: 5
-                color: "transparent"; border.width: 2; border.color: "#181818"
+                color: "transparent"; border.width: 2; border.color: "#191919"
             }
             Text {
                 anchors.centerIn: parent
@@ -233,24 +235,23 @@ Item {
             onStepped: (d) => root.stepMinute(d)
         }
 
-        // Graphical Month Calendar (36.5, 115.5, 137.5x147)
+        // Graphical Month Calendar (Dark: 37, 116, 136.5x146; Light: 36.5, 115.5, 137.5x147.5)
         Rectangle {
             x: root.dark ? 37 : 36.5
             y: root.dark ? 116 : 115.5
             width: root.dark ? 136.5 : 137.5
             height: root.dark ? 146 : 147.5
             color: root.calBg
-            border.width: 1
-            border.color: root.calTopRim
 
-            // Bottom rim accent
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: 1
-                color: root.calBotRim
-            }
+            // Exact 0.5pt outer + inner borders matching AppKit graphical NSDatePicker
+            Rectangle { x: 0; y: 0; width: parent.width; height: 0.5; color: root.dark ? "#413f3f" : "#ebebeb" }
+            Rectangle { visible: root.dark; x: 0.5; y: 0.5; width: parent.width - 1; height: 0.5; color: "#2c2a2a" }
+            Rectangle { x: 0; y: 0.5; width: 0.5; height: parent.height - 1; color: root.dark ? "#393838" : "#ebebeb" }
+            Rectangle { visible: root.dark; x: 0.5; y: 1; width: 0.5; height: parent.height - 2; color: "#2f2d2d" }
+            Rectangle { x: parent.width - 0.5; y: 0.5; width: 0.5; height: parent.height - 1; color: root.dark ? "#393838" : "#ebebeb" }
+            Rectangle { visible: root.dark; x: parent.width - 1; y: 1; width: 0.5; height: parent.height - 2; color: "#2f2d2d" }
+            Rectangle { x: 0; y: parent.height - 1; width: parent.width; height: 0.5; color: root.dark ? "#3f3e3e" : "#c2c2c2" }
+            Rectangle { x: 0; y: parent.height - 0.5; width: parent.width; height: 0.5; color: root.dark ? "#5d5b5b" : "#e0e0e0" }
 
             // Month header + navigation
             Text {
@@ -316,7 +317,7 @@ Item {
             Rectangle {
                 x: 3; y: 36.5
                 width: parent.width - 6; height: 1
-                color: root.dark ? "#494949" : "#ebebeb"
+                color: root.dark ? "#464646" : "#e9e9e9"
             }
 
             // 6x7 day grid
@@ -460,12 +461,12 @@ Item {
             }
         }
 
-        // Remove button (36, 283, 72.5x24, r=6)
+        // Remove button (36, 283, 72.5x24, r=7)
         Rectangle {
             visible: root.showRemove
             x: 36; y: 283
             width: 72.5; height: 24
-            radius: 6
+            radius: 7
             color: remMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
@@ -482,11 +483,11 @@ Item {
             }
         }
 
-        // Cancel button (182.5, 283, 66x24, r=6)
+        // Cancel button (182.5, 283, 66x24, r=7)
         Rectangle {
             x: 182.5; y: 283
             width: 66; height: 24
-            radius: 6
+            radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
@@ -503,16 +504,16 @@ Item {
             }
         }
 
-        // Schedule button (256.5, 283, 80.5x24, r=6)
+        // Schedule button (256.5, 283, 80.5x24, r=7)
         Rectangle {
             x: 256.5; y: 283
             width: 80.5; height: 24
-            radius: 6
-            color: schedMa.pressed ? "#0060c0" : root.primaryBtnBg
+            radius: 7
+            color: schedMa.pressed ? (root.activeControls ? "#0060c0" : root.btnPressed) : root.primaryBtnBg
             Text {
                 anchors.centerIn: parent
                 text: root.confirmLabel
-                color: "#ffffff"
+                color: root.primaryBtnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Medium

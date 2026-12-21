@@ -10,23 +10,24 @@ Rectangle {
     implicitHeight: 231
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property var headers: []
 
     signal addHeaderClicked()
     signal cancelled()
     signal accepted()
 
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color headerShadow: Theme.dark ? "#343434" : "#ffffff"
-    readonly property color colDivider: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color headerInk: Theme.dark ? "#ffffff" : "#343434"
-    readonly property color bodyInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#323232" : "#e8e8e8"
+    readonly property color colDivider: dark ? "#444444" : "#e5e5e5"
+    readonly property color headerInk: dark ? "#ffffff" : "#343434"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     // Header table (x=20, y=20, w=306, h=157)
     Rectangle {
@@ -74,9 +75,9 @@ Rectangle {
         }
     }
 
-    // Plus button (x=20, y=187, w=37.5, h=24, r=6)
+    // Plus button (x=20, y=187, w=37.5, h=24, r=7)
     Rectangle {
-        x: 20; y: 187; width: 37.5; height: 24; radius: 6
+        x: 20; y: 187; width: 37.5; height: 24; radius: 7
         color: root.btnFill
 
         Rectangle { anchors.centerIn: parent; width: 10; height: 1.3; radius: 0.65; color: root.btnInk }
@@ -89,9 +90,9 @@ Rectangle {
         }
     }
 
-    // Cancel button (x=174, y=187, w=70, h=24, r=6)
+    // Cancel button (x=174, y=187, w=70, h=24, r=7)
     Rectangle {
-        x: 174; y: 187; width: 70; height: 24; radius: 6
+        x: 174; y: 187; width: 70; height: 24; radius: 7
         color: root.btnFill
 
         Text {
@@ -110,9 +111,9 @@ Rectangle {
         }
     }
 
-    // OK button (x=256, y=187, w=70, h=24, r=6)
+    // OK button (x=256, y=187, w=70, h=24, r=7)
     Rectangle {
-        x: 256; y: 187; width: 70; height: 24; radius: 6
+        x: 256; y: 187; width: 70; height: 24; radius: 7
         color: root.btnFill
 
         Text {

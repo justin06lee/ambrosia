@@ -19,9 +19,9 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#414040" : "#eaeaea"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#464544" : "#d8d8d8"
+    readonly property color boxRim: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -58,11 +58,11 @@ Item {
             }
         }
 
-        // Cancel button (248, 205, 66x24, r=6)
+        // Cancel button (248, 205, 66x24, r=7)
         Rectangle {
             x: 248; y: 205
             width: 66; height: 24
-            radius: 6
+            radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
@@ -79,11 +79,11 @@ Item {
             }
         }
 
-        // OK button (326, 205, 70x24, r=6)
+        // OK button (326, 205, 70x24, r=7)
         Rectangle {
             x: 326; y: 205
             width: 70; height: 24
-            radius: 6
+            radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
