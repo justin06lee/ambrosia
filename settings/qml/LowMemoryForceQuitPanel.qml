@@ -28,7 +28,7 @@ Item {
         font.pixelSize: 13
         font.weight: Font.Medium
         lineHeight: 1.18
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -38,7 +38,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 10
         lineHeight: 1.22
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -47,7 +47,7 @@ Item {
         x: 20; y: 100; width: 352; height: 266
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         ListView {
             anchors.fill: parent
@@ -67,7 +67,7 @@ Item {
                     text: typeof parent.modelData === "string" ? parent.modelData : (parent.modelData.name || "")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    color: root.selectedIndex === parent.index ? "#ffffff" : (root.dark ? "#e5e5e5" : "#242424")
+                    color: root.selectedIndex === parent.index ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
                     renderType: Text.QtRendering
                 }
 
@@ -82,14 +82,14 @@ Item {
     // Capsule Resume button
     Rectangle {
         x: 185; y: 382; width: 91.5; height: 28; radius: 14
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Resume"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -103,14 +103,14 @@ Item {
     // Capsule Force Quit button
     Rectangle {
         x: 284.5; y: 382; width: 91.5; height: 28; radius: 14
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Force Quit"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
