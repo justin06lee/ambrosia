@@ -21,11 +21,11 @@ Rectangle {
     signal cancelClicked()
     signal selectClicked(int index)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disabledInk: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disabledInk: dark ? "#5a5959" : "#bdbdbd"
 
     // Bluetooth squircle icon (64×64 frame at 20,15; inner glyph 52×52 at 26,21)
     Rectangle {
@@ -69,7 +69,7 @@ Rectangle {
             visible: root.devices.length > 0
             delegate: Rectangle {
                 width: ListView.view.width; height: 24; radius: 4
-                color: index === root.selectedIndex ? "#0a84ff" : "transparent"
+                color: index === root.selectedIndex ? Theme.accent : "transparent"
                 Text {
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     text: typeof modelData === "string" ? modelData : (modelData.name || "")
