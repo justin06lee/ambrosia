@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Show All Footer Row — pixel-matched to GKShowMoreView-view-320x55 (320x55pt)
+// macOS 27.3 Show All Footer Row — pixel-matched to GameCenterUI.framework/GKShowMoreView (320x55pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,7 +12,7 @@ Rectangle {
     height: 55
     implicitWidth: 320
     implicitHeight: 55
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 2
@@ -20,7 +20,8 @@ Rectangle {
         text: root.label
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#d1d1d1" : "#3d3d3d"
+        color: root.dark ? "#d2d2d2" : "#3f3f3f"
+        renderType: Text.QtRendering
     }
 
     MouseArea {
