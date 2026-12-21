@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: false
     property string dateText: "1/  1/2001"
 
     signal showDate(string value)
@@ -18,10 +19,10 @@ Rectangle {
     height: 126
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color accentBlue: "#017aff"
+    readonly property color inkPrimary: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color accentBlue: "#0078fb"
 
     // Hand-drawn 64x64 folder/calendar badge (24, 15)
     Canvas {
@@ -70,9 +71,9 @@ Rectangle {
         width: 91.5
         height: 26
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#2e2c2c" : "#ebebeb"
 
         TextInput {
             anchors.fill: parent
@@ -95,15 +96,14 @@ Rectangle {
         width: 20
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#ffffff"
+        color: root.btnFill
 
         Rectangle {
-            visible: root.dark
             x: 3
             y: 11.5
             width: parent.width - 6
             height: 1
-            color: "#505050"
+            color: root.dark ? "#585757" : "#c4c4c4"
         }
 
         Canvas {
@@ -147,7 +147,7 @@ Rectangle {
         y: 83
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -170,13 +170,13 @@ Rectangle {
         y: 83
         width: 72
         height: 24
-        radius: 6
-        color: root.accentBlue
+        radius: 7
+        color: root.activeControls ? root.accentBlue : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: "Show"
-            color: "#ffffff"
+            color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
