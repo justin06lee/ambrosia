@@ -11,25 +11,26 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     signal cancelRequested()
     signal openSafariRequested()
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
     readonly property color ink: dk ? "#e5e5e5" : "#303030"
-    readonly property color btnBg: dk ? "#3b3a3a" : "#efefef"
+    readonly property color btnBg: dk ? "#353333" : "#ebebeb"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     // Cancel (192.5, 275, 90x24, r=6)
     Rectangle {
-        x: 192.5; y: 275; width: 90; height: 24; radius: 6; color: root.btnBg
+        x: 192.5; y: 275; width: 90; height: 24; radius: 7; color: root.btnBg
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelRequested() }
     }
 
     // Open Safari (289.5, 275, 95.5x24, r=6)
     Rectangle {
-        x: 289.5; y: 275; width: 95.5; height: 24; radius: 6; color: root.btnBg
+        x: 289.5; y: 275; width: 95.5; height: 24; radius: 7; color: root.btnBg
         Text { anchors.centerIn: parent; text: "Open Safari"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openSafariRequested() }
     }

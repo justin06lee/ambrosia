@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property bool signInEnabled: false
 
     signal cancelClicked()
@@ -28,10 +29,10 @@ Item {
         y: 25
         width: 90
         height: 24
-        radius: 6
+        radius: 7
         color: cancelMa.pressed
             ? (root.dk ? "#454444" : "#dcdcdc")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -55,10 +56,10 @@ Item {
         y: 25
         width: 90
         height: 24
-        radius: 6
+        radius: 7
         color: root.signInEnabled
-            ? (signInMa.pressed ? (root.dk ? "#454444" : "#dcdcdc") : (root.dk ? "#3b3a3a" : "#efefef"))
-            : (root.dk ? "#302f2f" : "#f7f7f7")
+            ? (signInMa.pressed ? (root.dk ? "#454444" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb"))
+            : (root.dk ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent

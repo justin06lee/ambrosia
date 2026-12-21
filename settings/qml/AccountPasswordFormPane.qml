@@ -19,10 +19,10 @@ Item {
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#ffffff" : "#000000"
     readonly property color errorColor: "#ff2600"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color secureFill: dark ? "#181818" : "#ffffff"
-    readonly property color secureBorder: dark ? "#323131" : "#efefef"
+    readonly property color secureBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
 
     Rectangle {
@@ -48,7 +48,7 @@ Item {
         y: 0
         width: 272
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.secureFill
         border.width: 1
         border.color: root.secureBorder
@@ -112,7 +112,7 @@ Item {
         y: 44
         width: 301
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.secureFill
         border.width: 1
         border.color: root.secureBorder
@@ -174,7 +174,7 @@ Item {
         y: 88
         width: 301
         height: 48
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
