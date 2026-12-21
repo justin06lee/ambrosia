@@ -14,14 +14,14 @@ Rectangle {
 
     property bool dark: Theme.dark
     property string encryptedSummary: "Yes. Unlocked with the user password."
-    property bool canEdit: false
+    property bool canEdit: true
 
     signal editClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color disFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
     readonly property color checkBlue: dark ? "#0091ff" : "#0088ff"
 
     // Encrypted status header
@@ -35,7 +35,7 @@ Rectangle {
     Text { x: 18; y: 87; width: 83.5; height: 20; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 107.5; y: 83; width: 47.5; height: 24; radius: 7
-        color: root.canEdit ? (root.dark ? "#3b3a3a" : "#efefef") : root.disFill
+        color: root.canEdit ? (root.dark ? "#353333" : "#ebebeb") : root.disFill
         Text { anchors.centerIn: parent; text: "Edit"; color: root.canEdit ? root.labelInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { enabled: root.canEdit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editClicked() }
     }
