@@ -8,6 +8,7 @@ Item {
     implicitHeight: 434
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property var palettes: ["Spectrum", "Custom Image…"]
     property int paletteIndex: 0
     property real pickX: 0.5
@@ -23,7 +24,7 @@ Item {
 
     Rectangle {
         x: 0; y: 0; width: 184; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             x: 12
@@ -33,7 +34,7 @@ Item {
             text: root.palettes[root.paletteIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -45,7 +46,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#262626"
+                ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -68,7 +69,7 @@ Item {
 
     Rectangle {
         x: 192; y: 0; width: 25; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Canvas {
             id: dotsCanvas
@@ -78,7 +79,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.fillStyle = root.isDark ? "#e5e5e5" : "#262626"
+                ctx.fillStyle = root.isDark ? "#e0e0e0" : "#242424"
                 var xs = [7.75, 12.5, 17.25]
                 for (var i = 0; i < xs.length; ++i) {
                     ctx.beginPath()
@@ -100,7 +101,7 @@ Item {
         x: 0; y: 34; width: 217; height: 400; radius: 6
         color: root.isDark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3d3d3d" : "#ebebeb"
+        border.color: root.isDark ? "#343434" : "#e6e6e6"
 
         Canvas {
             id: reticle

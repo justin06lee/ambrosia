@@ -19,15 +19,15 @@ Rectangle {
     signal verifyClicked()
     signal helpClicked()
 
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     // Scrollable profile verification log area (0,0 600×374)
     Rectangle {
         x: 0; y: 0; width: 600; height: 374
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         Text {
             x: 10; y: 8; width: 580; height: 358
