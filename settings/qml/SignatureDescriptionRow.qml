@@ -1,4 +1,4 @@
-// macOS 26 Markup Signature Description row (AKSignatureDescriptionView-view-252x20).
+// macOS 27.3 Markup Signature Description row (AnnotationKit.framework/AKSignatureDescriptionView, 252x24).
 import QtQuick
 import Ambrosia
 
@@ -8,10 +8,10 @@ Rectangle {
     implicitHeight: 24
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property var options: ["None", "Initials", "Full Name", "Custom..."]
+    property var options: ["None", "Full Name", "Given Name", "Family Name", "Nickname", "Initials", "Custom\u2026"]
     property int currentIndex: 0
     signal optionChanged(int index)
 
@@ -21,7 +21,7 @@ Rectangle {
         text: "Description:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -34,8 +34,8 @@ Rectangle {
         height: 24
         radius: 6
         color: popupMa.pressed
-            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dedede")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 12.5
@@ -43,7 +43,7 @@ Rectangle {
             text: root.options[root.currentIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -56,7 +56,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

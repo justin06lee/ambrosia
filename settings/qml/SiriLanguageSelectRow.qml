@@ -1,5 +1,5 @@
-// SiriLanguageSelectRow.qml — macOS 26 Siri setup language selection row
-// Nib: SiriUI.framework/SiriUISetupAlert-view-228x30 (228x34)
+// SiriLanguageSelectRow.qml — macOS 27.3 Siri setup language selection row
+// Nib: SiriUI.framework/SiriUISetupAlert (228x34)
 import QtQuick
 import Ambrosia 1.0
 
@@ -11,23 +11,24 @@ Rectangle {
     height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string labelText: "Ask Siri in:"
     property var languages: []
     property int currentIndex: -1
     signal languageSelected(int index)
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: isDark ? "#242222" : "#ffffff"
 
     onIsDarkChanged: chevronCanvas.requestPaint()
 
     Text {
         x: 49.5
-        y: 10
+        y: 9
         text: root.labelText
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -38,8 +39,8 @@ Rectangle {
         height: 24
         radius: 6
         color: popupArea.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d5d5d5")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.isDark ? "#4c4b4b" : "#dedede")
+               : (root.isDark ? "#353333" : "#ebebeb")
 
         Text {
             x: 8
@@ -49,9 +50,10 @@ Rectangle {
             text: (root.currentIndex >= 0 && root.currentIndex < root.languages.length)
                   ? root.languages[root.currentIndex]
                   : ""
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.isDark ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.QtRendering
         }
 
         Canvas {
@@ -63,7 +65,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
