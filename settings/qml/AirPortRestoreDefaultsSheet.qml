@@ -17,9 +17,9 @@ Rectangle {
     signal continueClicked()
 
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color defaultBtnFill: "#017aff"
+    readonly property color defaultBtnFill: dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 86
@@ -53,7 +53,7 @@ Rectangle {
         y: 160
         width: 78.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.defaultBtnFill
 
         Text {
@@ -61,7 +61,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: "#ffffff"
+            color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
     }
@@ -71,7 +71,7 @@ Rectangle {
         y: 160
         width: 78.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {

@@ -32,10 +32,10 @@ Rectangle {
         y: 4
         width: 228
         height: 24
-        radius: 6
+        radius: 7
         color: popArea.pressed
             ? (root.dark ? "#4a4949" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 10

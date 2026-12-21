@@ -12,18 +12,18 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool suppressWarning: false
+    property bool suppressWarning: true
 
     signal cancelled()
     signal continueClicked(bool suppressWarning)
 
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color defaultBtnFill: "#017aff"
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkGlyph: "#ffffff"
+    readonly property color defaultBtnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#424141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Text {
         x: 86
@@ -50,13 +50,27 @@ Rectangle {
             height: 16
             radius: 4
             color: root.suppressWarning ? root.checkActiveFill : root.checkFill
-            Text {
+            Canvas {
+                id: tick
                 visible: root.suppressWarning
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.checkGlyph
+                anchors.fill: parent
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = root.checkGlyph
+                    ctx.lineWidth = 1.8
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.4, 8.4)
+                    ctx.lineTo(6.9, 11.1)
+                    ctx.lineTo(11.6, 4.9)
+                    ctx.stroke()
+                }
+                Connections {
+                    target: root
+                    function onDarkChanged() { tick.requestPaint() }
+                }
             }
         }
         Text {
@@ -75,7 +89,7 @@ Rectangle {
         y: 97
         width: 78.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.defaultBtnFill
 
         Text {
@@ -83,7 +97,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: "#ffffff"
+            color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
     }
@@ -93,7 +107,7 @@ Rectangle {
         y: 97
         width: 78.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
