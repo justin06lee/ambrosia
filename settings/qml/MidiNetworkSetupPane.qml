@@ -32,21 +32,21 @@ Item {
     readonly property var routingDevices: ["-"]
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color cardCtrlBg: dark ? "#424141" : "#e9e9e9"
-    readonly property color cardDisBtnBg: dark ? "#393737" : "#f1f1f1"
-    readonly property color cardFieldBg: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color cardFieldBorder: dark ? "#474646" : "#dbdbdb"
-    readonly property color winPopupBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cardCtrlBg: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color cardDisBtnBg: dark ? "#333232" : "#ededed"
+    readonly property color cardFieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color cardFieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
+    readonly property color winPopupBg: dark ? "#353333" : "#ebebeb"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
-    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color headerSub: "#323232"
-    readonly property color headerSep: dark ? "#454545" : "#e5e5e5"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#242424"
-    readonly property color labelText: dark ? "#e5e5e5" : "#242424"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#242424"
-    readonly property color disText: dark ? "#686767" : "#b4b4b4"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSub: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
+    readonly property color labelBold: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelText: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color disText: dark ? "#616060" : "#b8b8b8"
     readonly property color glyphInk: dark ? "#9d9d9d" : "#777777"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
@@ -267,7 +267,7 @@ Item {
             border.width: 1; border.color: root.tableBorder
             // Header divider
             Rectangle { x: 1; y: 28; width: 253; height: 1; color: root.headerLine }
-            Rectangle { x: 1; y: 29; width: 253; height: 0.5; visible: root.dark; color: root.headerSub }
+            Rectangle { x: 1; y: 29; width: 253; height: 0.5; color: root.headerSub }
             // Column header separator at x = 689 - 441.5 - 108.5 = 139
             Rectangle { x: 139; y: 7; width: 1; height: 15; color: root.headerSep }
             Text {

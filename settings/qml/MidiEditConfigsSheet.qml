@@ -20,10 +20,10 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color listBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color listBorder: dark ? "#3a3939" : "#e5e5e5"
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
