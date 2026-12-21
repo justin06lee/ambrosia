@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string serverAddress: ""
     property var servers: []
     property int selectedIndex: -1
@@ -31,7 +32,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -44,7 +45,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -54,7 +55,7 @@ Item {
             text: root.serverAddress
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: root.serverAddress = text
@@ -70,7 +71,7 @@ Item {
         height: 129
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dk ? "#353535" : "#e5e5e5"
         clip: true
 
         ListView {
@@ -110,13 +111,13 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: canMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: canMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea { id: canMa; anchors.fill: parent; onClicked: root.cancelled() }
@@ -128,13 +129,13 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dk ? "#464545" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: okMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.serverAddress) }

@@ -8,6 +8,7 @@ Item {
     implicitHeight: 490
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property real hdrBoost: 0.5
     property real opacityValue: 0.5
     property string hdrPercent: "100%"
@@ -40,19 +41,19 @@ Item {
 
         Rectangle {
             x: 0; y: 10; width: parent.width; height: 4; radius: 2
-            color: root.isDark ? "#403f3f" : "#ebebeb"
+            color: root.isDark ? "#393838" : "#e6e6e6"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.round(root.hdrBoost * (parent.width - 10)) + 5
                 height: parent.height
                 radius: 2
-                color: root.isDark ? "#525151" : "#dddddd"
+                color: root.isDark ? "#484646" : "#d5d5d5"
             }
         }
 
-        Rectangle { x: 4; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#666666" : "#c9c9c9" }
-        Rectangle { x: parent.width - 5.5; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#666666" : "#c9c9c9" }
+        Rectangle { x: 4; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#5a5959" : "#bdbdbd" }
+        Rectangle { x: parent.width - 5.5; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#5a5959" : "#bdbdbd" }
 
         Rectangle {
             x: Math.round(root.hdrBoost * (parent.width - width))
@@ -79,7 +80,7 @@ Item {
         x: 383; y: 290; width: 52; height: 24; radius: 6
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.isDark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -134,7 +135,7 @@ Item {
                 ctx.closePath()
                 ctx.clip()
 
-                var cA = root.isDark ? "#323232" : "#e5e5e5"
+                var cA = root.isDark ? "#333333" : "#e5e5e5"
                 var cB = "#ffffff"
                 var cell = 7.5
                 var rows = Math.ceil(h / cell) + 1
@@ -195,7 +196,7 @@ Item {
         x: 383; y: 336; width: 52; height: 24; radius: 6
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.isDark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -214,7 +215,7 @@ Item {
     // Horizontal divider
     Rectangle {
         x: 20; y: 370.5; width: 414; height: 1
-        color: root.isDark ? "#474646" : "#eaeaea"
+        color: root.isDark ? "#3f3d3d" : "#e5e5e5"
     }
 
     // Active color well
@@ -222,7 +223,7 @@ Item {
         x: 20; y: 383; width: 32; height: 28; radius: 6
         color: root.currentColor
         border.width: root.isDark ? 0 : 1
-        border.color: "#c9c9c9"
+        border.color: "#bdbdbd"
     }
 
     // Eyedropper button
@@ -279,7 +280,7 @@ Item {
             width: 17; height: 17; radius: 4
             color: "transparent"
             border.width: 1
-            border.color: root.selectedSwatch === index ? Theme.accent : (root.isDark ? "#666666" : "#c9c9c9")
+            border.color: root.selectedSwatch === index ? Theme.accent : (root.isDark ? "#5a5959" : "#bdbdbd")
 
             MouseArea {
                 anchors.fill: parent
@@ -295,7 +296,7 @@ Item {
     // Cancel & OK buttons
     Rectangle {
         x: 290; y: 446; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
@@ -303,7 +304,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -316,7 +317,7 @@ Item {
 
     Rectangle {
         x: 368; y: 446; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
@@ -324,7 +325,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

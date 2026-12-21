@@ -23,12 +23,12 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color disabledLabel: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
+    readonly property color primaryText: dark ? "#fafafa" : "#060606"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#464545" : "#e2e2e2"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#434141" : "#dbdbdb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
     readonly property color chevColor: dark ? "#7d7d7d" : "#969696"
 
     Rectangle {

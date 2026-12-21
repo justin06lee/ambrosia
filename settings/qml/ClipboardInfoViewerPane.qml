@@ -11,6 +11,7 @@ Rectangle {
     height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string heading: "Informational Text"
     property alias contentText: contentEdit.text
 
@@ -20,7 +21,7 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 3
         text: root.heading
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -33,7 +34,7 @@ Rectangle {
         height: 188
         color: root.isDark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.isDark ? "#353535" : "#e5e5e5"
 
         Flickable {
             anchors.fill: parent
