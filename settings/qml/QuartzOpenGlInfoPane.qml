@@ -14,14 +14,14 @@ Item {
     property var extensionRows: []
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color tblBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color tblBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color tblHdrBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color tblHdrBottom: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color tblHdrSep: dark ? "#454545" : "#e5e5e5"
+    readonly property color tblHdrSep: dark ? "#444444" : "#e5e5e5"
     readonly property color tblRowEven: dark ? "#1e1e1e" : "#ffffff"
     readonly property color tblRowOdd: dark ? "#2c2c2c" : "#f4f5f5"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
-    readonly property color signInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
+    readonly property color signInk: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -61,9 +61,8 @@ Item {
                 }
             }
             Rectangle {
-                visible: root.dark
                 x: 0; y: 28; width: 258; height: 0.5
-                color: "#323232"
+                color: root.dark ? "#323232" : "#e8e8e8"
             }
         }
     }
@@ -83,12 +82,12 @@ Item {
                 const w = width, h = height
                 ctx.clearRect(0, 0, w, h)
                 const rows = root.dark ? [
-                    "#676666","#676666","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4d4c4c","#4d4c4c",
-                    "#4d4c4c","#4d4c4c","#4c4b4b","#4c4b4b","#4b4949","#4b4949","#4b4949","#4b4949",
-                    "#494949","#494949","#494949","#494848","#484747","#484747","#484747","#484747",
-                    "#484747","#474646","#474646","#474646","#474646","#474646","#676666","#676666"
+                    "#5b5959","#5b5959","#454343","#454343","#454343","#454343","#444242","#444242",
+                    "#444242","#444242","#434141","#434141","#424040","#424040","#424040","#424040",
+                    "#413f3f","#413f3f","#413f3f","#403f3f","#3f3e3e","#3f3e3e","#3f3e3e","#3f3e3e",
+                    "#3f3e3e","#3f3d3d","#3f3d3d","#3f3d3d","#3f3d3d","#3f3d3d","#5b5959","#5b5959"
                 ] : [
-                    "#b4b4b4","#b4b4b4","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9",
+                    "#b4b4b4","#b4b4b4","#fafafa","#fafafa","#fafafa","#fafafa","#fafafa","#f9f9f9",
                     "#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f8f8f8","#f8f8f8","#f8f8f8","#f8f8f8",
                     "#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7","#f6f6f6","#f6f6f6","#f6f6f6",
                     "#f6f6f6","#f5f5f5","#f5f5f5","#f5f5f5","#f5f5f5","#f5f5f5","#b4b4b4","#b4b4b4"
@@ -97,10 +96,10 @@ Item {
                     ctx.fillStyle = rows[i]
                     ctx.fillRect(0, i * 0.5, w, 0.5)
                 }
-                ctx.fillStyle = root.dark ? "#676666" : "#b4b4b4"
+                ctx.fillStyle = root.dark ? "#5b5959" : "#b4b4b4"
                 ctx.fillRect(0, 0, 1, h)
                 ctx.fillRect(w - 1, 0, 1, h)
-                ctx.fillStyle = root.dark ? "#919191" : "#b4b4b4"
+                ctx.fillStyle = root.dark ? "#848383" : "#b4b4b4"
                 ctx.fillRect(17, 0, 1, h)
             }
         }
