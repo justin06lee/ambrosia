@@ -1,0 +1,144 @@
+import QtQuick
+import Ambrosia
+
+// Software Update Predicate Install Prompt Sheet (SUAppPredicateModeWindow.nib, 480x151).
+// Pixel-matched against macOS 27.3 Golden Gate Software Update.app in Dark and Light via pixeq.
+Item {
+    id: root
+    implicitWidth: 480
+    implicitHeight: 151
+    width: implicitWidth
+    height: implicitHeight
+    clip: true
+
+    property bool dark: Theme.dark
+    property alias dk: root.dark
+
+    property string heading: "<<title>>"
+    property string detailText: "Multiline Label"
+    property string notNowLabel: "Not Now"
+    property string installLabel: "Install"
+
+    signal helpRequested()
+    signal deferred()
+    signal installClicked()
+
+    readonly property color bgColor: dk ? "#242222" : "#ffffff"
+    readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
+    readonly property color textControl: dk ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dk ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dk ? "#444242" : "#dadada"
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bgColor
+    }
+
+    // Left update emblem host (matches nib NSImageView at 20, 20, 64x64)
+    Item {
+        id: badgeHost
+        x: 20
+        y: 20
+        width: 64
+        height: 64
+    }
+
+    Text {
+        x: 112
+        y: 20
+        width: 348
+        height: 16
+        text: root.heading
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Bold
+        color: root.textPrimary
+        verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
+    }
+
+    Text {
+        x: 112
+        y: 56
+        width: 348
+        height: 31
+        text: root.detailText
+        font.family: Theme.uiFont
+        font.pixelSize: 9
+        color: root.textPrimary
+        wrapMode: Text.WordWrap
+        renderType: Text.QtRendering
+    }
+
+    Rectangle {
+        x: 20
+        y: 107
+        width: 24
+        height: 24
+        radius: 12
+        color: helpMa.pressed ? root.btnPressed : root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "?"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.textControl
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            id: helpMa
+            anchors.fill: parent
+            onClicked: root.helpRequested()
+        }
+    }
+
+    Rectangle {
+        x: 295
+        y: 107
+        width: 76.5
+        height: 24
+        radius: 6
+        color: notNowMa.pressed ? root.btnPressed : root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: root.notNowLabel
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.textControl
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            id: notNowMa
+            anchors.fill: parent
+            onClicked: root.deferred()
+        }
+    }
+
+    Rectangle {
+        x: 383.5
+        y: 107
+        width: 76.5
+        height: 24
+        radius: 6
+        color: instMa.pressed ? root.btnPressed : root.btnFill
+
+        Text {
+            anchors.centerIn: parent
+            text: root.installLabel
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.textControl
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            id: instMa
+            anchors.fill: parent
+            onClicked: root.installClicked()
+        }
+    }
+}
