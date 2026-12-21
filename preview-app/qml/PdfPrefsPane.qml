@@ -20,12 +20,12 @@ Rectangle {
 
     signal defaultViewClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color offFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color onFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color onInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color offFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color onFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color onInk: dark ? "#e3e2e2" : "#212121"
 
     component PdfRadio: Item {
         property bool selected: false

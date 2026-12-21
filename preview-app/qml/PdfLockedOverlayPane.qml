@@ -17,10 +17,10 @@ Rectangle {
 
     signal unlockSubmitted(string pw)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color phInk: dark ? "#8e8d8d" : "#787878"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     // Minimal lock glyph (196.5,164.5 13×15)
     Canvas {

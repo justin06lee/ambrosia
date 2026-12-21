@@ -13,14 +13,19 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
+    implicitWidth: 420
+    implicitHeight: 169
+    width: implicitWidth
+    height: implicitHeight
+
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#0078fb" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }

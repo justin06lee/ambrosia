@@ -10,6 +10,7 @@ Item {
     id: sheet
 
     required property var window
+    property bool dark: Theme.dark
     property bool activeControls: true
     property alias cardItem: card
     property string profile: "Existing Profile in Image"
@@ -27,13 +28,13 @@ Item {
     property bool menuOpen: false
     signal assigned(string profileName)
 
-    readonly property color ground: Theme.dark ? "#322e2a" : "#ffffff"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#45413d" : "#efefef")
-        : (Theme.dark ? "#3b3733" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#54504c" : "#dcdcdc"
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#262626"
+        ? (dark ? "#353333" : "#ebebeb")
+        : (dark ? "#353333" : "#ebebeb")
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
 
     function open(currentProfile) {
         profile = currentProfile || "Existing Profile in Image";

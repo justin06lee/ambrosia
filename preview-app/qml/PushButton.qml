@@ -10,14 +10,14 @@ Rectangle {
     property string text
     property bool primary: false
     property bool onAlert: false
-    property color face: Theme.dark ? "#3d3a39" : "#efefef"
+    property color face: Theme.dark ? "#353333" : "#ebebeb"
     signal clicked()
 
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
-    radius: 6
-    color: primary ? (tap.pressed ? "#0064d6" : "#007aff")
-                   : (tap.pressed ? (Theme.dark ? "#4a4746" : "#d6d5d4") : (onAlert ? (Theme.dark ? "#565656" : "#e2e2e2") : face))
+    radius: 7
+    color: primary ? (tap.pressed ? "#0064d6" : "#0078fb")
+                   : (tap.pressed ? (Theme.dark ? "#444343" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#434141" : "#dbdbdb") : face))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: text

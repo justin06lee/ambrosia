@@ -10,20 +10,21 @@ Rectangle {
     implicitHeight: 128
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#232221" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool openEachInOwnWindow: false
     property bool pixelEqualsPoint: true
     property bool activeControls: true
 
-    readonly property color labelInk: Theme.dark ? "#e2e1e1" : "#2b2b2b"
-    readonly property color radioOffFill: Theme.dark ? "#3e3d3b" : "#e9e9e9"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color radioOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color radioOnFill: activeControls
-        ? (Theme.dark ? "#147eff" : "#0078fa")
-        : (Theme.dark ? "#484848" : "#dbdbdb")
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#434141" : "#dbdbdb")
     readonly property color radioOnDot: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e0e0e0" : "#353535")
+        : (dark ? "#e3e2e2" : "#212121")
 
     component ImgRadio: Item {
         property bool selected: false
@@ -38,7 +39,7 @@ Rectangle {
             Rectangle {
                 visible: parent.parent.selected
                 anchors.centerIn: parent
-                width: 6; height: 6; radius: 3
+                width: 5; height: 5; radius: 2.5
                 color: root.radioOnDot
             }
         }
