@@ -25,16 +25,16 @@ Rectangle {
 
     readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
     readonly property color inkPlaceholder: dark ? "#9a9a9a" : "#787878"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Rectangle {
         x: 23
         y: 10
         width: 152
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
@@ -48,6 +48,7 @@ Rectangle {
         }
 
         Canvas {
+            id: chevCanvas
             x: parent.width - 18
             y: 6
             width: 10
@@ -70,7 +71,7 @@ Rectangle {
             }
             Connections {
                 target: root
-                function onDarkChanged() { parent.requestPaint(); }
+                function onDarkChanged() { chevCanvas.requestPaint(); }
             }
         }
 
@@ -85,7 +86,7 @@ Rectangle {
         y: 10
         width: 34
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         MouseArea {
@@ -105,6 +106,7 @@ Rectangle {
         border.color: root.fieldBorder
 
         Canvas {
+            id: searchCanvas
             x: 9
             y: 4.5
             width: 13
@@ -125,7 +127,7 @@ Rectangle {
             }
             Connections {
                 target: root
-                function onDarkChanged() { parent.requestPaint(); }
+                function onDarkChanged() { searchCanvas.requestPaint(); }
             }
         }
 

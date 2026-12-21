@@ -10,15 +10,16 @@ Rectangle {
     implicitHeight: 19
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string dateText: "Taken on October 3, 2013 at 11:48 AM"
     property string actionLabel: "Adjust"
 
     signal adjustClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color linkInk: Theme.dark ? "#419cff" : "#0068da"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color linkInk: dark ? "#419cff" : "#0068da"
 
     Text {
         x: 11; y: 0; width: 220; height: 14

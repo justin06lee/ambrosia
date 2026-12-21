@@ -10,15 +10,16 @@ Rectangle {
     implicitHeight: 21
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property alias text: input.text
     property string placeholder: "Add a Title"
 
     signal committed(string title)
 
-    readonly property color placeholderInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color inputInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color placeholderInk: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color inputInk: dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 11; y: 5; width: root.width - 37; height: 14
