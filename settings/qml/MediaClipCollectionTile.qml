@@ -24,7 +24,7 @@ Rectangle {
         anchors.horizontalCenterOffset: -1
         y: 184
         text: root.clipTitle
-        color: root.dark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#d2d2d2" : "#404040"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -35,7 +35,7 @@ Rectangle {
         anchors.horizontalCenterOffset: -1
         y: 201.5
         text: root.clipSubtitle
-        color: root.dark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#d2d2d2" : "#404040"
         font.family: Theme.uiFont
         font.pixelSize: 11
     }

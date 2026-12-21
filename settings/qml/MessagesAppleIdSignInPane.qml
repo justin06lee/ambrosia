@@ -18,11 +18,11 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color placeholderColor: dark ? "#a8a8a8" : "#828282"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderColor: dark ? "#a6a5a5" : "#828282"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color linkColor: "#007aff"
 
     Rectangle {
@@ -99,7 +99,7 @@ Item {
         width: 111
         height: 20
         radius: 5
-        color: createArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: createArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.btnFill
 
         Text {
             anchors.centerIn: parent
@@ -123,7 +123,7 @@ Item {
         width: 111
         height: 20
         radius: 5
-        color: nextArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: nextArea.pressed ? (root.dark ? "#444242" : "#dadada") : root.btnFill
 
         Text {
             anchors.centerIn: parent

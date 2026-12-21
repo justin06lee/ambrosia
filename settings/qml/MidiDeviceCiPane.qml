@@ -44,8 +44,8 @@ Rectangle {
             var cx = 8
             var cy = 8
             var spokes = 8
-            var darkPalette = ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
-            var lightPalette = ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+            var darkPalette = ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+            var lightPalette = ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             var pal = root.dark ? darkPalette : lightPalette
             ctx.lineCap = "round"
             ctx.lineWidth = 1.8
@@ -65,7 +65,7 @@ Rectangle {
         y: 12
         visible: root.retrieving
         text: root.statusText
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -85,7 +85,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.fillStyle = root.dk ? "#a7a7a7" : "#919191"
+                ctx.fillStyle = root.dk ? "#9d9d9d" : "#878787"
                 ctx.beginPath()
                 ctx.arc(6.5, 6.5, 6.2, 0, Math.PI * 2)
                 ctx.fill()
@@ -115,7 +115,7 @@ Rectangle {
         x: 30
         y: 40
         text: qsTr("Source:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -130,7 +130,7 @@ Rectangle {
         width: 129
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 12
@@ -138,7 +138,7 @@ Rectangle {
             text: root.sources.length > 0
                 ? root.sources[Math.max(0, Math.min(root.selectedSourceIndex, root.sources.length - 1))]
                 : ""
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -153,7 +153,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#262626"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -184,7 +184,7 @@ Rectangle {
         x: 30
         y: 70
         text: qsTr("Protocols")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -197,13 +197,13 @@ Rectangle {
         width: 221.5
         height: 36
         radius: 10
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         Text {
             x: 20
             anchors.verticalCenter: parent.verticalCenter
             text: root.protocolsText
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -215,7 +215,7 @@ Rectangle {
         x: 260
         y: 70
         text: qsTr("Properties")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -228,13 +228,13 @@ Rectangle {
         width: 221.5
         height: 36
         radius: 10
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         Text {
             x: 20
             anchors.verticalCenter: parent.verticalCenter
             text: root.propertiesText
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -246,7 +246,7 @@ Rectangle {
         x: 30
         y: 130
         text: qsTr("Profiles")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -259,13 +259,13 @@ Rectangle {
         width: 451
         height: 36
         radius: 10
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         Text {
             x: 20
             anchors.verticalCenter: parent.verticalCenter
             text: root.profilesText
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
