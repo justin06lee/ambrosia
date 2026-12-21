@@ -1,4 +1,4 @@
-// WifiJoinIdentityRow — macOS 26 CWJoinDialog_SL-view-450x22
+// WifiJoinIdentityRow — macOS 27.3 Golden Gate CWJoinDialog_SL (450x24)
 // Wi-Fi enterprise join identity selection row with popup selector and disclosure button.
 import QtQuick
 import Ambrosia
@@ -10,21 +10,22 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property var identities: ["", "Work Certificate", "Personal Certificate"]
     property int currentIndex: 0
     property bool expanded: false
     signal identityChanged(int index, string name)
     signal disclosureToggled(bool expanded)
 
-    onIsDarkChanged: {
+    onDarkChanged: {
         idChev.requestPaint()
         discChev.requestPaint()
     }
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -33,14 +34,14 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
     }
 
     Rectangle {
         x: 172; y: 0; width: 229; height: 24; radius: 6
         color: popArea.pressed
-            ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-            : (root.isDark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#464444" : "#dcdcdc")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -48,7 +49,7 @@ Item {
             text: root.identities[root.currentIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         Canvas {
@@ -57,7 +58,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -83,8 +84,8 @@ Item {
     Rectangle {
         x: 407.5; y: 0; width: 24; height: 24; radius: 6
         color: discArea.pressed
-            ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-            : (root.isDark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#464444" : "#dcdcdc")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Canvas {
             id: discChev
@@ -92,7 +93,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
