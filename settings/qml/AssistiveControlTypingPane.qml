@@ -19,9 +19,9 @@ Rectangle {
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#0d7eff" : "#0078fb"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#424141" : "#dbdbdb"
 
     component TypingCheck: Item {
         id: tc
@@ -40,7 +40,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
@@ -83,7 +83,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 112.5; y: 146; width: 145.5; height: 24; radius: 6
+        x: 112.5; y: 146; width: 145.5; height: 24; radius: 7
         color: root.btnFill
         Text {
             anchors.centerIn: parent; text: "Keyboard Settings..."

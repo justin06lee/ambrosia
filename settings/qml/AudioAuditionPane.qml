@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property int monitorIndex: 1 // 0 = Source, 1 = Encoded
     property bool leftClipped: false
     property bool rightClipped: false
@@ -44,16 +45,16 @@ Item {
         y: 13.5
         width: 144.5
         height: 24
-        radius: 6
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        radius: 7
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: root.monitorIndex === 0 ? 0 : 67
             y: 0
             width: root.monitorIndex === 0 ? 67 : 77.5
             height: 24
-            radius: 6
-            color: root.dk ? "#0d7eff" : "#0078fb"
+            radius: 7
+            color: root.dk ? "#4f4d4d" : "#cdcdcd"
         }
 
         Item {
@@ -66,7 +67,7 @@ Item {
                 text: "Source"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.monitorIndex === 0 ? "#ffffff" : (root.dk ? "#e5e5e5" : "#303030")
+                color: root.dk ? "#e5e5e5" : "#303030"
                 renderType: Text.QtRendering
             }
             MouseArea {
@@ -88,7 +89,7 @@ Item {
                 text: "Encoded"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.monitorIndex === 1 ? "#ffffff" : (root.dk ? "#e5e5e5" : "#303030")
+                color: root.dk ? "#e5e5e5" : "#303030"
                 renderType: Text.QtRendering
             }
             MouseArea {
@@ -119,9 +120,9 @@ Item {
         width: 55
         height: 16
         radius: 3
-        color: root.leftClipped ? "#ff3b30" : (root.dk ? "#414040" : "#f1f1f1")
+        color: root.leftClipped ? "#ff3b30" : (root.dk ? "#3a3939" : "#ededed")
         border.width: 0.5
-        border.color: root.leftClipped ? "#d70015" : (root.dk ? "#3a3939" : "#d7d7d7")
+        border.color: root.leftClipped ? "#d70015" : (root.dk ? "#323232" : "#cecece")
         MouseArea {
             anchors.fill: parent
             onClicked: root.leftClipped = !root.leftClipped
@@ -134,9 +135,9 @@ Item {
         width: 55
         height: 16
         radius: 3
-        color: root.rightClipped ? "#ff3b30" : (root.dk ? "#414040" : "#f1f1f1")
+        color: root.rightClipped ? "#ff3b30" : (root.dk ? "#3a3939" : "#ededed")
         border.width: 0.5
-        border.color: root.rightClipped ? "#d70015" : (root.dk ? "#3a3939" : "#d7d7d7")
+        border.color: root.rightClipped ? "#d70015" : (root.dk ? "#323232" : "#cecece")
         MouseArea {
             anchors.fill: parent
             onClicked: root.rightClipped = !root.rightClipped
@@ -149,7 +150,7 @@ Item {
         width: 50
         height: 20
         radius: 5
-        color: resetMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: resetMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -233,7 +234,7 @@ Item {
         width: 24
         height: 24
         radius: 12
-        color: helpMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: helpMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent

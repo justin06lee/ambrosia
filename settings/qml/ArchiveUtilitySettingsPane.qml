@@ -29,18 +29,18 @@ Rectangle {
 
     readonly property color labelText: dark ? "#e5e5e5" : "#262626"
     readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
     readonly property color popText: dark ? "#e5e5e5" : "#303030"
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color divColor: dark ? "#474646" : "#eaeaea"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#424141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color divColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     component PopUp: Rectangle {
         id: pop
         property string text: ""
         signal cycled()
-        height: 24; radius: 6; color: root.popFill
+        height: 24; radius: 7; color: root.popFill
         Text {
             x: 12; width: parent.width - 30; anchors.verticalCenter: parent.verticalCenter
             text: pop.text; font.family: Theme.uiFont; font.pixelSize: 13; color: root.popText

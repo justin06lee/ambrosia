@@ -12,14 +12,33 @@ Rectangle {
     property bool dark: Theme.dark
     color: dark ? "#242222" : "#ffffff"
 
+    property string description: "Description"
+    property string additionalDescription: "Additional description"
     property real progress: 0.0
     signal stopClicked()
 
+    readonly property color labelInk: dark ? "#d1d1d1" : "#3e3e3e"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color barFill: "#aaaaaa"
+
+    Text {
+        x: 20; y: 20; width: 364
+        text: root.description
+        font.family: Theme.uiFont
+        font.pixelSize: 14
+        color: root.labelInk
+    }
+
+    Text {
+        x: 20; y: 40; width: 364
+        text: root.additionalDescription
+        font.family: Theme.uiFont
+        font.pixelSize: 12
+        color: root.labelInk
+    }
 
     // Progress bar track (x: 20..315.5, y: 70, h: 8, 0.5pt rim)
     Rectangle {
@@ -40,7 +59,7 @@ Rectangle {
 
     // Stop button
     Rectangle {
-        x: 331.5; y: 62; width: 52.5; height: 24; radius: 6
+        x: 331.5; y: 62; width: 52.5; height: 24; radius: 7
         color: root.btnFill
         Text {
             anchors.centerIn: parent
