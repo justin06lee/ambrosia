@@ -15,8 +15,8 @@ Item {
     property string adminPassword: ""
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color labelText: dark ? "#fafafa" : "#060606"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }

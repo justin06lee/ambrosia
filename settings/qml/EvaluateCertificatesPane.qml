@@ -24,18 +24,18 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color hdrRule: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color hdrSubRule: dark ? "#323232" : "#ffffff"
-    readonly property color hdrDiv: dark ? "#454545" : "#e5e5e5"
-    readonly property color hdrText: dark ? "#ffffff" : "#272727"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#484747" : "#d6d6d6"
-    readonly property color btnText: dark ? "#e5e5e5" : "#222222"
-    readonly property color checkChecked: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color checkText: dark ? "#e3e3e3" : "#262626"
+    readonly property color hdrSubRule: dark ? "#323232" : "#e8e8e8"
+    readonly property color hdrDiv: dark ? "#444444" : "#e5e5e5"
+    readonly property color hdrText: dark ? "#ffffff" : "#2c2c2c"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkChecked: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color checkText: dark ? "#e0e0e0" : "#242424"
     readonly property color primaryText: dark ? "#fafafa" : "#060606"
 
     Rectangle {
@@ -102,7 +102,6 @@ Item {
             width: 381
             height: 0.5
             color: root.hdrSubRule
-            visible: root.dark
         }
     }
 
@@ -122,31 +121,31 @@ Item {
                 var ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
                 if (isDark) {
-                    ctx.fillStyle = "#424141"; ctx.fillRect(1, 1, width - 2, 1.5);
-                    ctx.fillStyle = "#444242"; ctx.fillRect(1, 2.5, width - 2, 2);
-                    ctx.fillStyle = "#454444"; ctx.fillRect(1, 4.5, width - 2, 1.5);
-                    ctx.fillStyle = "#464545"; ctx.fillRect(1, 6, width - 2, 1.5);
-                    ctx.fillStyle = "#474646"; ctx.fillRect(1, 7.5, width - 2, 1);
-                    ctx.fillStyle = "#484747"; ctx.fillRect(1, 8.5, width - 2, 1);
-                    ctx.fillStyle = "#494848"; ctx.fillRect(1, 9.5, width - 2, 2);
-                    ctx.fillStyle = "#494949"; ctx.fillRect(1, 11.5, width - 2, 1);
-                    ctx.fillStyle = "#4b4949"; ctx.fillRect(1, 12.5, width - 2, 2);
-                    ctx.fillStyle = "#4c4b4b"; ctx.fillRect(1, 14.5, width - 2, 1);
-                    ctx.fillStyle = "#4d4c4c"; ctx.fillRect(1, 15.5, width - 2, 2);
-                    ctx.fillStyle = "#4e4d4d"; ctx.fillRect(1, 17.5, width - 2, 0.5);
+                    ctx.fillStyle = "#3b3939"; ctx.fillRect(1, 1, width - 2, 1.5);
+                    ctx.fillStyle = "#3c3a3a"; ctx.fillRect(1, 2.5, width - 2, 2);
+                    ctx.fillStyle = "#3d3b3b"; ctx.fillRect(1, 4.5, width - 2, 1.5);
+                    ctx.fillStyle = "#3e3c3c"; ctx.fillRect(1, 6, width - 2, 1.5);
+                    ctx.fillStyle = "#3f3d3d"; ctx.fillRect(1, 7.5, width - 2, 1);
+                    ctx.fillStyle = "#3f3e3e"; ctx.fillRect(1, 8.5, width - 2, 1);
+                    ctx.fillStyle = "#403f3f"; ctx.fillRect(1, 9.5, width - 2, 2);
+                    ctx.fillStyle = "#413f3f"; ctx.fillRect(1, 11.5, width - 2, 1);
+                    ctx.fillStyle = "#424040"; ctx.fillRect(1, 12.5, width - 2, 2);
+                    ctx.fillStyle = "#434141"; ctx.fillRect(1, 14.5, width - 2, 1);
+                    ctx.fillStyle = "#444242"; ctx.fillRect(1, 15.5, width - 2, 2);
+                    ctx.fillStyle = "#454343"; ctx.fillRect(1, 17.5, width - 2, 0.5);
                 } else {
                     ctx.fillStyle = "#e3e3e3"; ctx.fillRect(1, 1, width - 2, 0.5);
                     ctx.fillStyle = "#e4e4e4"; ctx.fillRect(1, 1.5, width - 2, 0.5);
                     ctx.fillStyle = "#e5e5e5"; ctx.fillRect(1, 2, width - 2, 1);
                     ctx.fillStyle = "#e6e6e6"; ctx.fillRect(1, 3, width - 2, 0.5);
-                    ctx.fillStyle = "#e7e7e7"; ctx.fillRect(1, 3.5, width - 2, 0.5);
-                    ctx.fillStyle = "#e8e8e8"; ctx.fillRect(1, 4, width - 2, 0.5);
+                    ctx.fillStyle = "#e7e7e7"; ctx.fillRect(1, 3.5, width - 2, 1);
                     ctx.fillStyle = "#e9e9e9"; ctx.fillRect(1, 4.5, width - 2, 1);
                     ctx.fillStyle = "#ebebeb"; ctx.fillRect(1, 5.5, width - 2, 1);
                     ctx.fillStyle = "#ececec"; ctx.fillRect(1, 6.5, width - 2, 0.5);
                     ctx.fillStyle = "#ededed"; ctx.fillRect(1, 7, width - 2, 1);
-                    ctx.fillStyle = "#eeeeee"; ctx.fillRect(1, 8, width - 2, 1);
-                    ctx.fillStyle = "#f1f1f1"; ctx.fillRect(1, 9, width - 2, 2);
+                    ctx.fillStyle = "#efefef"; ctx.fillRect(1, 8, width - 2, 1);
+                    ctx.fillStyle = "#f0f0f0"; ctx.fillRect(1, 9, width - 2, 0.5);
+                    ctx.fillStyle = "#f1f1f1"; ctx.fillRect(1, 9.5, width - 2, 1.5);
                     ctx.fillStyle = "#f2f2f2"; ctx.fillRect(1, 11, width - 2, 1);
                     ctx.fillStyle = "#f3f3f3"; ctx.fillRect(1, 12, width - 2, 1);
                     ctx.fillStyle = "#f4f4f4"; ctx.fillRect(1, 13, width - 2, 1);
@@ -154,14 +153,14 @@ Item {
                     ctx.fillStyle = "#f6f6f6"; ctx.fillRect(1, 15.5, width - 2, 1.5);
                     ctx.fillStyle = "#f7f7f7"; ctx.fillRect(1, 17, width - 2, 1);
                 }
-                ctx.fillStyle = isDark ? "#676666" : "#b0b0b0";
+                ctx.fillStyle = isDark ? "#5b5959" : "#afafaf";
                 ctx.fillRect(0, 0, width, 1);
                 ctx.fillRect(0, height - 1, width, 1);
                 ctx.fillRect(0, 0, 1, height);
                 ctx.fillRect(width - 1, 0, 1, height);
-                ctx.fillStyle = isDark ? "#919191" : "#b0b0b0";
+                ctx.fillStyle = isDark ? "#848383" : "#afafaf";
                 ctx.fillRect(23, 1, 1, height - 2);
-                ctx.fillStyle = isDark ? "#e7e7e7" : "#252525";
+                ctx.fillStyle = isDark ? "#e3e2e2" : "#2a2a2a";
                 // + glyph at center (12, 9.5)
                 ctx.fillRect(6.5, 8.75, 11, 1.5);
                 ctx.fillRect(11.25, 4, 1.5, 11);
