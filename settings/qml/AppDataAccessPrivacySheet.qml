@@ -5,9 +5,9 @@ import Ambrosia 1.0
 Rectangle {
     id: root
     property bool dark: Theme.dark
-    implicitWidth: 659
+    implicitWidth: 586
     implicitHeight: 283
-    width: 659
+    width: 586
     height: 283
     color: dark ? "#242222" : "#ffffff"
 
@@ -18,10 +18,9 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#414040" : "#eaeaea"
-    readonly property color listInnerBorder: dark ? "#3f3e3e" : "#ededed"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color cardButtonFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color listBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cardButtonFill: dark ? "#3b3939" : "#e4e4e4"
     readonly property color cardButtonInk: dark ? "#e5e5e5" : "#303030"
 
     // 2-line prompt header
@@ -45,22 +44,15 @@ Rectangle {
         width: 200
         height: 200
         color: root.listFill
-        border.width: 0.5
+        border.width: 1
         border.color: root.listBorder
-
-        Rectangle {
-            x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1
-            color: "transparent"
-            border.width: 0.5
-            border.color: root.listInnerBorder
-        }
     }
 
     // Right rounded guidance card
     Rectangle {
         x: 228
         y: 63
-        width: 411
+        width: 338
         height: 200
         radius: 10
         color: root.cardFill
@@ -68,13 +60,14 @@ Rectangle {
         Text {
             x: 20
             y: 20
-            width: 371
-            height: 16
+            width: 298
             text: root.cardMessage
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.labelInk
-            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.WordWrap
+            lineHeight: 16
+            lineHeightMode: Text.FixedHeight
         }
 
         Rectangle {
@@ -82,12 +75,12 @@ Rectangle {
             y: 156
             width: 169.5
             height: 24
-            radius: 6
+            radius: 7
             color: root.cardButtonFill
 
             Text {
                 anchors.centerIn: parent
-                text: "Open System Settings…"
+                text: "Open System Settings..."
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: root.cardButtonInk

@@ -24,10 +24,10 @@ Item {
     signal listMenuRequested()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color pillColor: dark ? "#3b3a3a" : "#efefef"
-    readonly property color disabledPillColor: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color pillColor: dark ? "#353333" : "#ebebeb"
+    readonly property color disabledPillColor: dark ? "#2b2929" : "#f7f7f7"
     readonly property color fgColor: dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerColor: dark ? "#646464" : "#adadad"
+    readonly property color dividerColor: dark ? "#696767" : "#b4b4b4"
 
     onDarkChanged: {
         alignCanvas.requestPaint()
