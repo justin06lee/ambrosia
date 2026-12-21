@@ -16,10 +16,10 @@ Rectangle {
     property var blendingModes: ["Linear", "Chromatic", "Inverse Chromatic"]
     signal reverseClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#222222"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#222222"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
 
     // Color list table well
     Rectangle {
@@ -49,6 +49,11 @@ Rectangle {
             visible: !root.dark
             x: 1; y: 28; width: 398; height: 1
             color: "#e5e5e5"
+        }
+        Rectangle {
+            visible: !root.dark
+            x: 1; y: 29; width: 398; height: 0.5
+            color: "#e8e8e8"
         }
     }
 

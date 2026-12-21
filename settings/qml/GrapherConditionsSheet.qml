@@ -17,10 +17,11 @@ Item {
     signal accepted(string count)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -71,7 +72,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.textColor
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
@@ -92,7 +93,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.textColor
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
