@@ -16,15 +16,15 @@ Rectangle {
     property string variabilityText: "88.88"
     property bool usePerlinNoise: false
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
     readonly property color readoutText: "#505050"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color activeTrack: dark ? "#626161" : "#d0d0d0"
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color activeTrack: dark ? "#565454" : "#c5c5c5"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Text { x: 19; y: 20; text: "Variability:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
 

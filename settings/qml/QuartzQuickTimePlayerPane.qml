@@ -23,18 +23,18 @@ Item {
     readonly property var scalingItems: ["Stretch", "Fit", "Fill"]
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color cardSep: dark ? "#4e4d4d" : "#e4e4e4"
-    readonly property color cardPopupBg: dark ? "#424141" : "#e9e9e9"
-    readonly property color cardCbOffBg: dark ? "#484747" : "#e5e5e5"
-    readonly property color cardCbOnBg: dark ? "#525151" : "#dddddd"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
-    readonly property color cbLabelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cardSep: dark ? "#454343" : "#dedede"
+    readonly property color cardPopupBg: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color cardCbOffBg: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color cardCbOnBg: dark ? "#484646" : "#d5d5d5"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
+    readonly property color cbLabelText: dark ? "#e0e0e0" : "#242424"
     readonly property color dimNoteText: "#505050"
-    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#e0e0e0" : "#242424"
 
     component CardCheck: Item {
         id: chk
