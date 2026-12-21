@@ -1,4 +1,4 @@
-// macOS 26 Safari Show Features for Web Developers toggle row (EnableDevelopMenuButtonServiceViewController-view-247x36).
+// macOS 27.3 Golden Gate Safari Show Features for Web Developers toggle row (EnableDevelopMenuButtonServiceViewController, 247x36).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 36
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool checked: true
@@ -23,8 +23,8 @@ Rectangle {
         height: 16
         radius: 4
         color: root.checked
-            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
-            : (root.dark ? "#343434" : "#dedede")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: chkCanvas
@@ -33,7 +33,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e1e1e1" : "#202020"
+                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -57,7 +57,7 @@ Rectangle {
         text: "Show features for web developers"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#dddddd" : "#262626"
+        color: root.dark ? "#dedddd" : "#272727"
         renderType: Text.QtRendering
     }
 

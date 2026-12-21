@@ -1,4 +1,4 @@
-// macOS 26 Apple Watch Unlock authentication setup sheet (CSKAuthenticationController-win-497x195).
+// macOS 27.3 Golden Gate Apple Watch Unlock authentication setup sheet (CSKAuthenticationController, 497x195).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 497
     implicitHeight: 195
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property string userName: ""
     property string password: ""
     signal cancelClicked()
@@ -15,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -63,9 +64,9 @@ Item {
         width: 230
         height: 26
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Text {
             visible: userInput.text.length === 0
@@ -111,9 +112,9 @@ Item {
         width: 230
         height: 26
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Text {
             visible: passInput.text.length === 0
@@ -147,14 +148,14 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -171,14 +172,14 @@ Item {
         width: 78.5
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Continue"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

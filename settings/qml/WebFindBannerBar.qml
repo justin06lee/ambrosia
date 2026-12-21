@@ -1,5 +1,5 @@
-// macOS 26 WebKit / Safari Wide Find Banner bar — pixel-matched to
-// WideFindBanner-view-704x43 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Golden Gate WebKit / Safari Wide Find Banner bar — pixel-matched to
+// WideFindBanner (704x43) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -20,14 +20,14 @@ Item {
     signal findNext()
     signal doneClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlText: dark ? "#dfdfdf" : "#232323"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#191919" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#2e2c2c" : "#ebebeb"
     readonly property color inputText: dark ? "#fafafa" : "#060606"
     readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color segDividerColor: dark ? "#646464" : "#adadad"
+    readonly property color segDividerColor: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
         anchors.fill: parent
@@ -130,9 +130,9 @@ Item {
         }
 
         Text {
-            x: 20
+            x: 24
             y: 4
-            width: 254
+            width: 250
             height: 14
             text: "Search"
             visible: findInput.text.length === 0
@@ -144,9 +144,9 @@ Item {
 
         TextInput {
             id: findInput
-            x: 20
+            x: 24
             y: 4
-            width: 254
+            width: 250
             height: 14
             text: root.query
             font.family: Theme.uiFont
