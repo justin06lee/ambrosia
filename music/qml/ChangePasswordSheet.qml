@@ -28,17 +28,17 @@ Item {
     height: implicitHeight
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color primaryBg: activeControls ? "#017aff" : btnBg
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
         anchors.fill: parent
@@ -141,7 +141,7 @@ Item {
         }
 
         Rectangle {
-            x: 229.5; y: 209; width: 66; height: 24; radius: 6
+            x: 239.5; y: 209; width: 66; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }

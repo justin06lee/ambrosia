@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     implicitWidth: 423
     implicitHeight: 715
     width: implicitWidth
@@ -20,9 +21,11 @@ Rectangle {
     signal doneClicked()
 
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepTop: dark ? "#424242" : "#eaeaea"
-    readonly property color sepBot: dark ? "#474646" : "#eaeaea"
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color sepTop: dark ? "#393939" : "#e5e5e5"
+    readonly property color sepBot: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color doneBg: activeControls ? "#017aff" : (dark ? "#353333" : "#ebebeb")
+    readonly property color doneInk: activeControls ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
 
     // Header area (y=20..466, h=446)
     Item {
@@ -63,12 +66,12 @@ Rectangle {
     // Primary pill "Done" button (x=353, y=677, w=60, h=28, r=14)
     Rectangle {
         x: root.width - 70; y: root.height - 38; width: 60; height: 28; radius: 14
-        color: "#017aff"
+        color: root.doneBg
 
         Text {
             anchors.centerIn: parent
             text: root.doneLabel
-            color: "#ffffff"
+            color: root.doneInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
