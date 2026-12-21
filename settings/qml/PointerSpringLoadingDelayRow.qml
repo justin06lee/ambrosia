@@ -14,13 +14,13 @@ Item {
     property int delayIndex: 2 // 0..10 (11 ticks)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbTickInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color trackLeft: dark ? "#626161" : "#d0d0d0"
-    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
-    readonly property color tickFill: dark ? "#666666" : "#c9c9c9"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbTickInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color trackLeft: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
+    readonly property color tickFill: dark ? "#545353" : "#c5c5c5"
 
     onDarkChanged: cbTick.requestPaint()
 

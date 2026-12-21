@@ -24,12 +24,12 @@ Rectangle {
         width: 142
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Trackpad Options...")
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
@@ -49,12 +49,12 @@ Rectangle {
         width: 142
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Mouse Options...")
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium

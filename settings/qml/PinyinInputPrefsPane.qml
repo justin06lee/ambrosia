@@ -17,9 +17,9 @@ Rectangle {
     signal orientationClicked()
     signal fontSizeClicked()
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 53.5; y: 20; width: 200; height: 16
