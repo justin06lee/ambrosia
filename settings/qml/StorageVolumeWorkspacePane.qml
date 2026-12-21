@@ -1,4 +1,4 @@
-// StorageVolumeWorkspacePane.qml — macOS 26 Disk Utility compact volume workspace header pane
+// StorageVolumeWorkspacePane.qml — macOS 27.3 Disk Utility compact volume workspace header pane
 // Nib: StorageUI / SUVolumeWorkspaceViewController-view-632x389 (632x389)
 import QtQuick
 import Ambrosia 1.0
@@ -10,20 +10,22 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string volumeName: "Volume Name"
     property string volumeDescription: "Basic Volume Description"
     property string systemVersion: "System Version"
+    property string sizeText: "Size"
     property string sharingInfo: "Sharing Info"
     property real usedFraction: 0.0
 
-    color: isDark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 114
         y: 23.5
         text: root.volumeName
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 24
         font.weight: Font.Bold
@@ -33,7 +35,7 @@ Rectangle {
         x: 114.5
         y: 52
         text: root.volumeDescription
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#d2d2d2" : "#404040"
         font.family: Theme.uiFont
         font.pixelSize: 13
     }
@@ -42,7 +44,7 @@ Rectangle {
         x: 114.5
         y: 69.5
         text: root.systemVersion
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#d2d2d2" : "#404040"
         font.family: Theme.uiFont
         font.pixelSize: 11
     }
@@ -56,7 +58,7 @@ Rectangle {
         radius: 4
         color: "transparent"
         border.width: 1
-        border.color: root.isDark ? "#9a9a9a" : "#7b7b7b"
+        border.color: root.dark ? "#9c9b9b" : "#808080"
 
         Rectangle {
             visible: root.usedFraction > 0
@@ -67,6 +69,14 @@ Rectangle {
             radius: 3
             color: "#007aff"
         }
+
+        Text {
+            anchors.centerIn: parent
+            text: root.sizeText
+            color: root.dark ? "#d2d2d2" : "#404040"
+            font.family: Theme.uiFont
+            font.pixelSize: 18
+        }
     }
 
     Text {
@@ -75,7 +85,7 @@ Rectangle {
         width: 120
         horizontalAlignment: Text.AlignHCenter
         text: root.sharingInfo
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 10
     }
@@ -85,6 +95,6 @@ Rectangle {
         y: 111.5
         width: 568
         height: 1
-        color: root.isDark ? "#393939" : "#dddddd"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 }
