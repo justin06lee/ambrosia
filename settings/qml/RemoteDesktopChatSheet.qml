@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Remote Desktop Text Chat window (Remote Desktop Message UIAgent, 480x246).
-// Pixel-matched against macOS 26 Remote Desktop Message.app (UIAgent.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Remote Desktop Message.app (UIAgent.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 480
     implicitHeight: 246
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string peerName: ""
@@ -20,9 +20,9 @@ Rectangle {
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 18
