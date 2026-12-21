@@ -1,3 +1,4 @@
+// macOS 27.3 Server Connection Browser Add Sheet (Terminal.app/ServiceBrowser, 310x136).
 import QtQuick
 import Ambrosia
 
@@ -8,16 +9,19 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string serverAddress: ""
     signal canceled()
     signal accepted(string address)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressedBg: dark ? "#4c4b4b" : "#dedede"
 
     Rectangle {
         anchors.fill: parent
@@ -70,18 +74,19 @@ Item {
         width: 70
         height: 24
         radius: 6
-        color: root.btnBg
+        color: cancelMa.pressed ? root.btnPressedBg : root.btnBg
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.ink
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
         }
 
         MouseArea {
+            id: cancelMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: root.canceled()
@@ -94,18 +99,19 @@ Item {
         width: 70
         height: 24
         radius: 6
-        color: root.btnBg
+        color: okMa.pressed ? root.btnPressedBg : root.btnBg
 
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.ink
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
         }
 
         MouseArea {
+            id: okMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: root.accepted(root.serverAddress)
