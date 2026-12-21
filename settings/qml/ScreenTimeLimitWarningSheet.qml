@@ -8,16 +8,18 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property string timeRemaining: "14:59"
     property var timeOptions: ["Add More Time...", "15 Minutes", "30 Minutes", "1 Hour", "Until Tomorrow"]
     property int selectedIndex: 0
     signal addTimeSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
-    readonly property color chevCol: dk ? "#dcdcdc" : "#262626"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -55,7 +57,7 @@ Item {
         Text {
             x: 12; anchors.verticalCenter: parent.verticalCenter
             text: root.timeOptions[root.selectedIndex]
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
             renderType: Text.QtRendering
         }
         Canvas {
@@ -72,5 +74,5 @@ Item {
         }
     }
 
-    onDkChanged: downChev.requestPaint()
+    onDarkChanged: downChev.requestPaint()
 }

@@ -1,4 +1,4 @@
-// Screenshot Capture Mode Bar (macOS 26 CommandShift4-view-1269x21)
+// Screenshot Capture Mode Bar (macOS 27.3 CommandShift4-view-1269x21)
 // 1269x21 pt screenshot control strip: entire screen button, 2-way window/selection
 // segmented control, and "Save to: Desktop" destination pill.
 import QtQuick
@@ -19,11 +19,11 @@ Item {
     signal modeSelected(int mode)
     signal destinationClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color pillColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color activeSegColor: dark ? "#4a4a4a" : "#c7c7c7"
-    readonly property color iconColor: dark ? "#dfdfdf" : "#232323"
-    readonly property color activeIconColor: dark ? "#e3e3e3" : "#1e1e1e"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color pillColor: dark ? "#353333" : "#ebebeb"
+    readonly property color activeSegColor: dark ? "#4f4d4d" : "#cdcdcd"
+    readonly property color iconColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color activeIconColor: dark ? "#e5e5e5" : "#1f1f1f"
     readonly property color labelColor: dark ? "#fafafa" : "#060606"
 
     onDarkChanged: iconsCanvas.requestPaint()

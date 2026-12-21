@@ -1,4 +1,4 @@
-// Screenshot Save Location Strip (macOS 26 LocationViewController-view-1011x30)
+// Screenshot Save Location Strip (macOS 27.3 LocationViewController-view-1011x30)
 // 1011x30 pt 6-button save destination strip: Desktop, Documents, Clipboard, Preview, Mail, Messages.
 import QtQuick
 import Ambrosia
@@ -16,10 +16,10 @@ Item {
 
     signal locationSelected(string name)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color pillColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color activePillColor: dark ? "#4a4a4a" : "#c7c7c7"
-    readonly property color fgColor: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color pillColor: dark ? "#353333" : "#ebebeb"
+    readonly property color activePillColor: dark ? "#4f4d4d" : "#cdcdcd"
+    readonly property color fgColor: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
