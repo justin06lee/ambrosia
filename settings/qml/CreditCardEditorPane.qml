@@ -19,9 +19,9 @@ Item {
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderColor: dark ? "#a8a8a8" : "#8a8a8a"
 
     Rectangle {
         anchors.fill: parent
@@ -41,8 +41,8 @@ Item {
             var r = 3.5, w = width, h = height
             var grad = ctx.createLinearGradient(0, 0, w, h)
             grad.addColorStop(0.0, "#c7c7d7")
-            grad.addColorStop(0.6, "#b4b4c6")
-            grad.addColorStop(1.0, "#9e9eb3")
+            grad.addColorStop(0.6, "#bdbecf")
+            grad.addColorStop(1.0, "#b4b4c4")
             ctx.fillStyle = grad
             ctx.beginPath()
             ctx.moveTo(r, 0); ctx.lineTo(w - r, 0); ctx.arcTo(w, 0, w, r, r)

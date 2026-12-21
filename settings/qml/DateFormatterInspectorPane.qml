@@ -20,16 +20,16 @@ Rectangle {
     property var formatStyles: ["Custom", "Short", "Medium", "Long", "Full"]
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkLabelInk: dark ? "#e3e3e3" : "#343434"
-    readonly property color boxUnchecked: dark ? "#403f3f" : "#ebebeb"
-    readonly property color boxChecked: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkLabelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color boxUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color boxChecked: dark ? "#444242" : "#dadada"
     readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popupInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerInk: dark ? "#474646" : "#eaeaea"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popupInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color dividerInk: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
 
     // Custom Time Zone checkbox (sz=1)
     Item {
