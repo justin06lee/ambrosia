@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: false
     property string title: "<Title string>"
     property int activeTab: 0
     property string cancelLabel: "Cancel"
@@ -23,10 +24,10 @@ Rectangle {
 
     readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
     readonly property color inkMuted: dark ? "#9a9a9a" : "#6b6b6b"
-    readonly property color tabActiveFill: dark ? "#474646" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color primaryFill: "#017aff"
-    readonly property color primaryInk: "#ffffff"
+    readonly property color tabActiveFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color primaryFill: activeControls ? "#017aff" : btnFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : inkPrimary
 
     readonly property var tabSpec: [
         { label: "All Items", x: 8, w: 73 },
@@ -76,7 +77,7 @@ Rectangle {
         y: 4
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
@@ -99,7 +100,7 @@ Rectangle {
         y: 4
         width: 78.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.primaryFill
 
         Text {

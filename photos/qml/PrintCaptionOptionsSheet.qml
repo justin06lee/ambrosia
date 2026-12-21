@@ -10,6 +10,7 @@ Item {
     implicitWidth: 446
     implicitHeight: 438
     property var window: null
+    property bool dark: Theme.dark
     property bool matchNib: false
     property bool activeControls: !matchNib
     property alias cardItem: card
@@ -29,16 +30,16 @@ Item {
     property bool showFlash: true
     property var onAccept: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color chkOnFill: activeControls
-        ? (Theme.dark ? "#0d7eff" : "#0078fb")
-        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color chkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkMark: activeControls ? "#ffffff" : (Theme.dark ? "#e5e5e5" : "#303030")
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open(cb) {
         onAccept = cb || null;
@@ -91,7 +92,7 @@ Item {
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Rectangle {
-            x: 183.5; y: 24; width: 120; height: 24; radius: 6
+            x: 183.5; y: 24; width: 120; height: 24; radius: 7
             color: popA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 x: 10; width: parent.width - 28; height: parent.height
@@ -152,7 +153,7 @@ Item {
 
         // Cancel (282, 406, 66×24)
         Rectangle {
-            x: 282; y: 406; width: 66; height: 24; radius: 6
+            x: 282; y: 406; width: 66; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
@@ -160,7 +161,7 @@ Item {
 
         // OK (360, 406, 66×24)
         Rectangle {
-            x: 360; y: 406; width: 66; height: 24; radius: 6
+            x: 360; y: 406; width: 66; height: 24; radius: 7
             color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
             MouseArea {
