@@ -26,7 +26,7 @@ Rectangle {
         width: 112
         horizontalAlignment: Text.AlignRight
         text: qsTr("Maximum Value:")
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -39,9 +39,9 @@ Rectangle {
         width: 116
         height: 21
         radius: 5
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -49,7 +49,7 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.maximumValue
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -67,7 +67,7 @@ Rectangle {
         width: 112
         horizontalAlignment: Text.AlignRight
         text: qsTr("Minimum Value:")
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -80,9 +80,9 @@ Rectangle {
         width: 116
         height: 21
         radius: 5
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -90,7 +90,7 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.minimumValue
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
