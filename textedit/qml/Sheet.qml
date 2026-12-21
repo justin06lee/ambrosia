@@ -3,23 +3,27 @@ import QtQuick.Effects
 import Ambrosia
 import TextEditor
 
-// One of AppKit's small sheets over a document window, as the Link
-// Destination sheet was measured (LinkSheet.qml): the window dims a
-// little and a card in its middle asks, small controls all. What goes on
-// the card is written inside; Return is `accepted`, Escape `cancelled`,
-// whichever of its fields has the keys.
+// One of AppKit's small sheets over a document window, pixel-matched to
+// macOS 27.3 Golden Gate: the window dims a little and a card in its middle
+// asks, small controls all. What goes on the card is written inside; Return
+// is `accepted`, Escape `cancelled`, whichever of its fields has the keys.
 Rectangle {
     id: sheet
 
-    required property var window
+    property var window: null
+    property bool dark: Theme.dark
+    property bool matchNib: false
     property real cardWidth: 300
     property real cardHeight: 200
     property real cardRadius: 16
-    property color cardColor: Theme.dark ? "#2a2727" : "#ffffff"
+    property color cardColor: dark ? "#242222" : "#ffffff"
     property bool cardBorder: true
     default property alias content: card.data
     signal accepted()
     signal cancelled()
+
+    implicitWidth: cardWidth
+    implicitHeight: cardHeight
 
     function show(first) {
         visible = true;
@@ -27,29 +31,30 @@ Rectangle {
     }
     function hide() {
         visible = false;
-        window.takeKeys();
+        if (window && window.takeKeys)
+            window.takeKeys();
     }
 
-    visible: false
-    radius: window.corner
-    color: Theme.dark ? "#20000000" : "#2d000000"
+    visible: matchNib
+    radius: matchNib ? 0 : (window ? window.corner : 0)
+    color: matchNib ? cardColor : (dark ? "#20000000" : "#2d000000")
     // Nothing under the card takes a click while it asks.
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
+    MouseArea { visible: !sheet.matchNib; anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
     Rectangle {
         id: card
         anchors.centerIn: parent
         width: sheet.cardWidth
         height: sheet.cardHeight
-        radius: sheet.cardRadius
+        radius: sheet.matchNib ? 0 : sheet.cardRadius
         color: sheet.cardColor
-        border.width: sheet.cardBorder ? 1 : 0
-        border.color: Theme.dark ? "#434141" : "#e8e8e8"
+        border.width: !sheet.matchNib && sheet.cardBorder ? 1 : 0
+        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
         focus: true
         Keys.onReturnPressed: sheet.accepted()
         Keys.onEnterPressed: sheet.accepted()
         Keys.onEscapePressed: sheet.cancelled()
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"

@@ -57,7 +57,7 @@ Window {
     Rectangle {
         anchors.fill: parent
         radius: 14
-        color: panel.dark ? "#272626" : "#ffffff"
+        color: panel.dark ? "#242222" : "#ffffff"
         border.width: 0
         clip: true
 
@@ -67,8 +67,8 @@ Window {
             dark: panel.dark
             standard: true
             forceActive: panel.forceActive
-            band: panel.dark ? "#31302e" : "#ffffff"
-            line: panel.dark ? "#393838" : "#e8e8e8"
+            band: panel.dark ? "#2d2c2c" : "#ffffff"
+            line: panel.dark ? "#3f3d3d" : "#e5e5e5"
         }
 
         Item {
@@ -76,7 +76,7 @@ Window {
             width: parent.width
             height: parent.height - panel.titleBar
 
-            // AppKit's field in macOS 26 draws a point outside its frame:
+            // AppKit's field in macOS 27.3 draws a point outside its frame:
             // 142.5 by 26, corners 8, true sRGB fill & focus ring.
             Rectangle {
                 x: 19
@@ -85,9 +85,9 @@ Window {
                 height: 26
                 radius: 8
                 readonly property bool lit: (input.activeFocus && panel.active) || panel.forceActive
-                color: panel.dark ? "#191919" : "#ffffff"
+                color: panel.dark ? "#181818" : "#ffffff"
                 border.width: 1
-                border.color: lit ? (panel.dark ? "#2c709f" : "#8daef2") : (panel.dark ? "#313030" : "#eeeeee")
+                border.color: lit ? (panel.dark ? "#2c709f" : "#8daef2") : (panel.dark ? "#383636" : "#d9d9d9")
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: -2
@@ -112,7 +112,7 @@ Window {
                     visible: input.text === ""
                     text: "Line number"
                     font: input.font
-                    color: panel.dark ? "#989898" : "#7e7e7e"
+                    color: panel.dark ? "#adadad" : "#8a8a8a"
                     renderType: Text.NativeRendering
                 }
                 TextInput {
@@ -125,7 +125,7 @@ Window {
                     focus: true
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    color: panel.dark ? "#e0e0e0" : "#2b2b2b"
+                    color: panel.dark ? "#fafafa" : "#060606"
                     selectionColor: Theme.accent.bg
                     selectedTextColor: Theme.accent.fg
                     selectByMouse: true
@@ -142,14 +142,14 @@ Window {
                 radius: 7
                 readonly property bool isPrimary: panel.active || panel.forceActive
                 color: isPrimary ? (selectTap.pressed ? "#0062cc" : "#007aff")
-                                 : (selectTap.pressed ? (panel.dark ? "#464544" : "#dcdcdc") : (panel.dark ? "#373736" : "#efefef"))
+                                 : (selectTap.pressed ? (panel.dark ? "#454343" : "#dcdcdc") : (panel.dark ? "#353333" : "#ebebeb"))
                 Text {
                     anchors.centerIn: parent
                     text: "Select"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: Font.Medium
-                    color: selectBtn.isPrimary ? "#ffffff" : (panel.dark ? "#dddddd" : "#272727")
+                    color: selectBtn.isPrimary ? "#ffffff" : (panel.dark ? "#e0e0e0" : "#242424")
                     renderType: Text.NativeRendering
                 }
                 MouseArea {

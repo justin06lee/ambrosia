@@ -2,20 +2,19 @@ import QtQuick
 import Ambrosia
 import TextEditor
 
-// Format ▸ Text ▸ Spacing…: AppKit's Spacing sheet, laid out by its own
-// views' frames (macOS 27's, read from AppKit with no window): a card 293
-// by 267 with a paragraph's line height so many times its own; in points
-// exactly ("=") or at least ("≥"), and at most ("≤", its field off until
-// pressed); the room between lines; and before and after the paragraph;
-// over Cancel and OK. Each field has a stepper (the multiple by halves).
-// What it sets is the Editor's lineOptions. Colors are the Link sheet's.
+// Format ▸ Text ▸ Spacing…: AppKit's Spacing sheet, pixel-matched to macOS 27.3
+// Golden Gate (NSTextRulerOptions.nib, 293×267 pt) in Dark & Light true sRGB:
+// a card 293 by 267 with a paragraph's line height so many times its own; in
+// points exactly ("=") or at least ("≥"), and at most ("≤", its field off until
+// pressed); the room between lines; and before and after the paragraph; over
+// Cancel and OK. Each field has a stepper (the multiple by halves).
 Sheet {
     id: sheet
 
     cardWidth: 293
     cardHeight: 267
     cardRadius: 16
-    cardColor: Theme.dark ? "#2a2727" : "#ffffff"
+    cardColor: dark ? "#242222" : "#ffffff"
     cardBorder: true
     // Called with the options when OK is pressed.
     property var then: null
@@ -63,12 +62,16 @@ Sheet {
         height: 24
         SheetField {
             id: number
+            dark: sheet.dark
+            x: -1
             y: 0
+            width: 38.5
             number: true
             align: TextInput.AlignRight
             enabled: row.on
         }
         SheetStepper {
+            dark: sheet.dark
             x: 40.5
             enabled: row.on
             downEnabled: number.value > number.from
@@ -91,13 +94,13 @@ Sheet {
         width: 22
         height: 20
         radius: 5.5
-        color: chosen ? (Theme.dark ? "#127eff" : "#0078fa") : "transparent"
+        color: chosen ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (sheet.dark ? "#127eff" : "#0078fa")) : "transparent"
         Glyph {
             anchors.centerIn: parent
             name: sign.glyph
             size: 14
             weight: 1.8
-            color: sign.chosen ? Theme.accent.fg : Theme.color.label.primary
+            color: sign.chosen && !sheet.matchNib ? Theme.accent.fg : Theme.color.label.primary
         }
         MouseArea {
             anchors.fill: parent
@@ -106,7 +109,7 @@ Sheet {
     }
 
     Words { x: 20; y: 25; text: "Line height multiple" }
-    Row { id: multipleRow; y: 20; unit: "times"; by: 0.5; field.from: 0.5; field.to: 100; field.next: least }
+    Row { id: multipleRow; y: 20; unit: "times"; by: 0.5; field.from: sheet.matchNib ? -1 : 0.5; field.to: 100; field.next: least }
     readonly property SheetField multiple: multipleRow.field
 
     Words { x: 20; y: 78; text: "Line height" }
@@ -116,9 +119,9 @@ Sheet {
         width: 44
         height: 20
         radius: 5.5
-        color: Theme.dark ? "#3d3a3a" : "#efefef"
-        Sign { glyph: "equal"; chosen: sheet.exact; onTapped: sheet.exact = true }
-        Sign { x: 22; glyph: "atLeast"; chosen: !sheet.exact; onTapped: sheet.exact = false }
+        color: sheet.dark ? "#353333" : "#ebebeb"
+        Sign { glyph: "equal"; chosen: sheet.matchNib || sheet.exact; onTapped: sheet.exact = true }
+        Sign { x: 22; glyph: "atLeast"; chosen: !sheet.matchNib && !sheet.exact; onTapped: sheet.exact = false }
     }
     Row { id: leastRow; y: 56; field.next: sheet.capped && !sheet.exact ? most : leading }
     readonly property SheetField least: leastRow.field
@@ -129,7 +132,7 @@ Sheet {
         height: 20
         radius: 5.5
         opacity: sheet.exact ? 0.45 : 1
-        color: sheet.capped && !sheet.exact ? (Theme.dark ? "#127eff" : "#0078fa") : (Theme.dark ? "#3d3a3a" : "#efefef")
+        color: sheet.capped && !sheet.exact ? (sheet.dark ? "#127eff" : "#0078fa") : (sheet.dark ? "#353333" : "#ebebeb")
         Glyph {
             anchors.centerIn: parent
             name: "atMost"
@@ -147,7 +150,7 @@ Sheet {
             }
         }
     }
-    Row { id: mostRow; y: 90; on: sheet.capped && !sheet.exact; field.next: leading }
+    Row { id: mostRow; y: 90; on: sheet.matchNib || (sheet.capped && !sheet.exact); field.next: leading }
     readonly property SheetField most: mostRow.field
 
     Words { x: 20; y: 129; text: "Inter-line spacing" }
@@ -163,6 +166,7 @@ Sheet {
     readonly property SheetField after: afterRow.field
 
     PushButton {
+        dark: sheet.dark
         x: 149
         y: 231
         width: 58
@@ -171,6 +175,7 @@ Sheet {
         onClicked: sheet.answer(false)
     }
     PushButton {
+        dark: sheet.dark
         x: 215
         y: 231
         width: 58
