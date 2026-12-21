@@ -22,12 +22,12 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
     readonly property color divider: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color btnPressed: dark ? "#444242" : "#dadada"
     readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
     readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")

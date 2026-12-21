@@ -22,7 +22,7 @@ Rectangle {
     signal addClicked()
 
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     // Filter type pop-up button (x=0, y=10, w=131, h=24, r=6)
