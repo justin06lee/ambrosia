@@ -24,18 +24,18 @@ Rectangle {
     property int passwordLength: 12
     property var tips: ["Small System Font Text", "Small System Font Text", "Small System Font Text"]
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: root.dark ? "#353333" : "#ebebeb"
     readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color comboBtnFill: root.dark ? "#343434" : "#ededed"
-    readonly property color comboGlyph: root.dark ? "#e2e2e2" : "#1f1f1f"
-    readonly property color trackEmpty: root.dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackFill: root.dark ? "#626161" : "#d0d0d0"
-    readonly property color tickInk: root.dark ? "#605f5f" : "#d0d0d0"
-    readonly property color sepColor: root.dark ? "#474646" : "#eaeaea"
-    readonly property color tipsBg: root.dark ? "#636363" : "#ffffff"
-    readonly property color tipsBorder: root.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color fieldBorder: root.dark ? "#383636" : "#d9d9d9"
+    readonly property color comboBtnFill: root.dark ? "#2c2c2c" : "#e9e9e9"
+    readonly property color comboGlyph: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color trackEmpty: root.dark ? "#393838" : "#e6e6e6"
+    readonly property color trackFill: root.dark ? "#565454" : "#c5c5c5"
+    readonly property color tickInk: root.dark ? "#545353" : "#c5c5c5"
+    readonly property color sepColor: root.dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color tipsBg: root.dark ? "#565656" : "#ffffff"
+    readonly property color tipsBorder: root.dark ? "#353535" : "#e5e5e5"
 
     // Type row
     Text {
@@ -109,7 +109,7 @@ Rectangle {
         }
         Rectangle {
             x: 39; y: 0; width: 10; height: 18; radius: 5; color: "#ffffff"
-            border.width: root.dark ? 0 : 0.5; border.color: "#e2e2e2"
+            border.width: root.dark ? 0 : 0.5; border.color: "#dcdcdc"
         }
     }
     Text {
@@ -153,34 +153,38 @@ Rectangle {
             rrect(0.5, 0.5, w - 1, h - 1, r)
             ctx.clip()
 
-            // Top glossy half (y: 1.5..10.5) — slight diagonal tilt matching SFEntropyBarView
+            // Top glossy half (y: 1.5..10.5) — slight diagonal tilt matching SFEntropyBarView (.deviceRGB)
             var gTop = ctx.createLinearGradient(0, 1.5, w, 19.5)
-            gTop.addColorStop(0.0, "#eb837f")
-            gTop.addColorStop(0.25, "#fb9f8f")
-            gTop.addColorStop(0.50, "#ffd29a")
-            gTop.addColorStop(0.72, "#fffb9f")
-            gTop.addColorStop(0.84, "#d3fc97")
-            gTop.addColorStop(0.92, "#92fb93")
-            gTop.addColorStop(1.0, "#88fb8f")
+            gTop.addColorStop(0.0, "#eb7c6a")
+            gTop.addColorStop(0.25, "#fd9d86")
+            gTop.addColorStop(0.50, "#ffd092")
+            gTop.addColorStop(0.65, "#fff196")
+            gTop.addColorStop(0.72, "#fffd98")
+            gTop.addColorStop(0.80, "#e0fd92")
+            gTop.addColorStop(0.88, "#a2fc8c")
+            gTop.addColorStop(0.94, "#66fc86")
+            gTop.addColorStop(1.0, "#66fb85")
             ctx.fillStyle = gTop
             ctx.fillRect(0, 1.5, w, 9.0)
 
-            // Bottom saturated half (y: 10.5..19.5) — slight diagonal tilt matching SFEntropyBarView
+            // Bottom saturated half (y: 10.5..19.5) — slight diagonal tilt matching SFEntropyBarView (.deviceRGB)
             var gBot = ctx.createLinearGradient(0, 1.5, w, 19.5)
-            gBot.addColorStop(0.0, "#e2280b")
-            gBot.addColorStop(0.25, "#fc6238")
-            gBot.addColorStop(0.50, "#ffcb4d")
-            gBot.addColorStop(0.68, "#fefc53")
-            gBot.addColorStop(0.80, "#9afa42")
-            gBot.addColorStop(0.89, "#02f934")
-            gBot.addColorStop(1.0, "#00f731")
+            gBot.addColorStop(0.0, "#e32b0d")
+            gBot.addColorStop(0.25, "#ff6b3f")
+            gBot.addColorStop(0.50, "#ffc74d")
+            gBot.addColorStop(0.65, "#fff753")
+            gBot.addColorStop(0.72, "#dffc4b")
+            gBot.addColorStop(0.80, "#83fb43")
+            gBot.addColorStop(0.88, "#00f936")
+            gBot.addColorStop(0.94, "#00f834")
+            gBot.addColorStop(1.0, "#00f532")
             ctx.fillStyle = gBot
             ctx.fillRect(0, 10.5, w, 9.0)
 
             // Top bevel highlight + bottom black shadow inside clip
-            ctx.fillStyle = "#5d5d5d"
+            ctx.fillStyle = "#4b4b4b"
             ctx.fillRect(0, 0.5, w, 0.5)
-            ctx.fillStyle = "#797979"
+            ctx.fillStyle = "#666666"
             ctx.fillRect(0, 1.0, w, 0.5)
             ctx.fillStyle = "#000000"
             ctx.fillRect(0, h - 1.5, w, 1.5)
@@ -188,7 +192,7 @@ Rectangle {
 
             // Side + outer dark rim
             rrect(0.5, 0.5, w - 1, h - 1, r)
-            ctx.strokeStyle = root.dark ? "#1a1818" : "#5d5d5d"
+            ctx.strokeStyle = root.dark ? "#1a1919" : "#bbbbbb"
             ctx.lineWidth = 1
             ctx.stroke()
         }

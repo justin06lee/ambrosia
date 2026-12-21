@@ -27,30 +27,30 @@ Item {
     signal autoconfigureFromProtocolRequested()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color primaryText: dark ? "#ffffff" : "#000000"
-    readonly property color checkText: dark ? "#e6e6e6" : "#1f1f1f"
-    readonly property color checkUnchecked: dark ? "#484747" : "#e5e5e5"
-    readonly property color checkChecked: dark ? "#525151" : "#d2d2d2"
-    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color popupFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color popupText: dark ? "#e6e6e6" : "#1f1f1f"
-    readonly property color bottomPopupFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color bottomPopupText: dark ? "#e6e6e6" : "#1f1f1f"
-    readonly property color inlineBtnFill: dark ? "#343232" : "#f5f5f5"
-    readonly property color inlineBtnText: dark ? "#e6e6e6" : "#1f1f1f"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkText: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkUnchecked: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color checkChecked: dark ? "#4a4848" : "#d3d3d3"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color popupFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color popupText: dark ? "#e0e0e0" : "#242424"
+    readonly property color bottomPopupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color bottomPopupText: dark ? "#e0e0e0" : "#242424"
+    readonly property color inlineBtnFill: dark ? "#2f2d2d" : "#f2f2f2"
+    readonly property color inlineBtnText: dark ? "#e0e0e0" : "#242424"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellStripe: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrRule: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSubRule: dark ? "#343434" : "#ffffff"
-    readonly property color hdrDiv: dark ? "#414141" : "#e5e5e5"
-    readonly property color hdrText: dark ? "#ffffff" : "#272727"
-    readonly property color segBorder: dark ? "#6d6c6c" : "#b4b4b4"
-    readonly property color segMidDiv: dark ? "#959494" : "#b4b4b4"
+    readonly property color wellStripe: dark ? "#292929" : "#f4f5f5"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrSubRule: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color hdrDiv: dark ? "#424242" : "#e5e5e5"
+    readonly property color hdrText: dark ? "#fbfbfb" : "#272727"
+    readonly property color segBorder: dark ? "#605f5f" : "#b4b4b4"
+    readonly property color segMidDiv: dark ? "#888787" : "#b4b4b4"
     readonly property color segGlyph: dark ? "#fbfbfb" : "#1a1a1a"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
 
     Rectangle {
         anchors.fill: parent
@@ -176,7 +176,6 @@ Item {
                     width: 230
                     height: 0.5
                     color: root.hdrSubRule
-                    visible: root.dark
                 }
 
                 // Alternating row stripes (y=29.5..80 -> rows at +45..61 and +77..80)
@@ -212,14 +211,14 @@ Item {
                         var ctx = getContext("2d");
                         ctx.clearRect(0, 0, width, height);
                         if (isDark) {
-                            ctx.fillStyle = "#555454"; ctx.fillRect(1, 1, width - 2, 2);
-                            ctx.fillStyle = "#545454"; ctx.fillRect(1, 3, width - 2, 2);
-                            ctx.fillStyle = "#525252"; ctx.fillRect(1, 5, width - 2, 1);
-                            ctx.fillStyle = "#525151"; ctx.fillRect(1, 6, width - 2, 2);
-                            ctx.fillStyle = "#515050"; ctx.fillRect(1, 8, width - 2, 1.5);
-                            ctx.fillStyle = "#504f4f"; ctx.fillRect(1, 9.5, width - 2, 0.5);
-                            ctx.fillStyle = "#4f4e4e"; ctx.fillRect(1, 10, width - 2, 2.5);
-                            ctx.fillStyle = "#4e4d4d"; ctx.fillRect(1, 12.5, width - 2, 2.5);
+                            ctx.fillStyle = "#4b4949"; ctx.fillRect(1, 1, width - 2, 2);
+                            ctx.fillStyle = "#4a4848"; ctx.fillRect(1, 3, width - 2, 2);
+                            ctx.fillStyle = "#494747"; ctx.fillRect(1, 5, width - 2, 1);
+                            ctx.fillStyle = "#484646"; ctx.fillRect(1, 6, width - 2, 2);
+                            ctx.fillStyle = "#474646"; ctx.fillRect(1, 8, width - 2, 1.5);
+                            ctx.fillStyle = "#464545"; ctx.fillRect(1, 9.5, width - 2, 0.5);
+                            ctx.fillStyle = "#454444"; ctx.fillRect(1, 10, width - 2, 2.5);
+                            ctx.fillStyle = "#454343"; ctx.fillRect(1, 12.5, width - 2, 2.5);
                         } else {
                             ctx.fillStyle = "#fafafa"; ctx.fillRect(1, 1, width - 2, 2);
                             ctx.fillStyle = "#f9f9f9"; ctx.fillRect(1, 3, width - 2, 3.5);
@@ -229,13 +228,13 @@ Item {
                             ctx.fillStyle = "#f5f5f5"; ctx.fillRect(1, 13, width - 2, 2);
                         }
                         // Outer 1pt border
-                        ctx.fillStyle = isDark ? "#6d6c6c" : "#b4b4b4";
+                        ctx.fillStyle = isDark ? "#605f5f" : "#b4b4b4";
                         ctx.fillRect(0, 0, width, 1);
                         ctx.fillRect(0, height - 1, width, 1);
                         ctx.fillRect(0, 0, 1, height);
                         ctx.fillRect(width - 1, 0, 1, height);
                         // Center divider at x=17 (global x=49)
-                        ctx.fillStyle = isDark ? "#959494" : "#b4b4b4";
+                        ctx.fillStyle = isDark ? "#888787" : "#b4b4b4";
                         ctx.fillRect(17, 1, 1, height - 2);
                         // + glyph centered at (9, 8)
                         ctx.fillStyle = isDark ? "#fbfbfb" : "#1a1a1a";

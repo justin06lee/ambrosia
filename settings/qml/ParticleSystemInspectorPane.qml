@@ -15,14 +15,14 @@ Item {
     property string startUpDelay: ""
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color primaryText: dark ? "#ffffff" : "#000000"
-    readonly property color checkText: dark ? "#e6e6e6" : "#1f1f1f"
-    readonly property color checkUnchecked: dark ? "#484747" : "#e5e5e5"
-    readonly property color checkChecked: dark ? "#525151" : "#d2d2d2"
-    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkText: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkUnchecked: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color checkChecked: dark ? "#4a4848" : "#d3d3d3"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Rectangle {
         anchors.fill: parent
