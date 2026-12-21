@@ -8,6 +8,7 @@ Item {
     implicitHeight: 369
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property var domains: []
     property int selectedIndex: -1
     signal cancelClicked()
@@ -26,7 +27,7 @@ Item {
         height: 285
         color: root.isDark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.isDark ? "#353535" : "#e5e5e5"
 
         // Header
         Item {
@@ -42,16 +43,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
-                color: root.isDark ? "#e5e5e5" : "#262626"
+                color: root.isDark ? "#ffffff" : "#272727"
                 renderType: Text.QtRendering
-            }
-
-            Rectangle {
-                x: 439
-                y: 6
-                width: 1
-                height: 16
-                color: root.isDark ? "#454545" : "#e5e5e5"
             }
         }
 
@@ -61,15 +54,23 @@ Item {
             y: 28
             width: 440
             height: 1
-            color: root.isDark ? "#3d3d3d" : "#e5e5e5"
+            color: root.isDark ? "#383838" : "#e5e5e5"
+        }
+
+        Rectangle {
+            x: 1
+            y: 29
+            width: 440
+            height: 0.5
+            color: root.isDark ? "#2e2e2e" : "#e5e5e5"
         }
 
         // Zebra table rows
         Item {
             x: 1
-            y: 29
+            y: 29.5
             width: 440
-            height: 255
+            height: 254.5
             clip: true
 
             Repeater {
@@ -77,14 +78,14 @@ Item {
                 Rectangle {
                     required property int index
                     x: 0
-                    y: index * 18
+                    y: index === 0 ? 0 : 17.5 + (index - 1) * 18
                     width: 440
-                    height: 18
+                    height: index === 0 ? 17.5 : 18
                     color: (root.selectedIndex === index && index < root.domains.length)
-                           ? "#0a84ff"
+                           ? Theme.accent
                            : (index % 2 === 0
                               ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                              : (root.isDark ? "#2c2c2c" : "#f4f5f5"))
+                              : (root.isDark ? "#292929" : "#f4f5f5"))
 
                     Text {
                         visible: index < root.domains.length
@@ -115,8 +116,8 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-               ? (root.isDark ? "#474646" : "#e2e2e2")
-               : (root.isDark ? "#3b3a3a" : "#efefef")
+               ? (root.isDark ? "#434141" : "#dbdbdb")
+               : (root.isDark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -124,7 +125,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -144,8 +145,8 @@ Item {
         height: 24
         radius: 6
         color: addMa.pressed
-               ? (root.isDark ? "#474646" : "#e2e2e2")
-               : (root.isDark ? "#3b3a3a" : "#efefef")
+               ? (root.isDark ? "#434141" : "#dbdbdb")
+               : (root.isDark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -153,7 +154,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
