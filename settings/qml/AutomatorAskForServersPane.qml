@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property bool allowUrlEntry: false
     property bool directoryServices: false
     property bool fileServers: false
@@ -36,15 +37,17 @@ Item {
 
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4.5
-            color: root.allowUrlEntry ? (root.dk ? "#0d7eff" : "#0078fb") : (root.dk ? "#403f3f" : "#ebebeb")
+            color: root.allowUrlEntry ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
             Canvas {
                 id: topTick
                 anchors.fill: parent
                 visible: root.allowUrlEntry
+                property bool dkMode: root.dk
+                onDkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -65,7 +68,7 @@ Item {
             text: "Allow the user to enter a URL in dialog"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -108,7 +111,7 @@ Item {
 
             Rectangle {
                 x: 0; y: 0; width: 14; height: 14; radius: 4.5
-                color: root[modelData.key] ? (root.dk ? "#0d7eff" : "#0078fb") : (root.dk ? "#403f3f" : "#ebebeb")
+                color: root[modelData.key] ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
             }
 
             Text {
@@ -117,7 +120,7 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dk ? "#dfdfdf" : "#232323"
+                color: root.dk ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
 

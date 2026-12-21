@@ -33,14 +33,14 @@ Rectangle {
         radius: 6
         color: cancelMa.pressed
             ? (root.dark ? "#484747" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -60,14 +60,16 @@ Rectangle {
         width: 66.5
         height: 24
         radius: 6
-        color: unlockMa.pressed ? "#0064d6" : "#017aff"
+        color: unlockMa.pressed
+            ? (root.dark ? "#484747" : "#dfdfdf")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Unlock"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: "#ffffff"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
