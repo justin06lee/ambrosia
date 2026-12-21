@@ -17,10 +17,11 @@ Item {
     signal confirmRequested(string userName, string password)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -67,21 +68,21 @@ Item {
     // Switch User… button (20, 172, 116x24, r=6)
     Rectangle {
         x: 20; y: 172; width: 116; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "Switch User\u2026"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Switch User\u2026"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.switchUserRequested() }
     }
 
     // Cancel button (275, 172, 68x24, r=6)
     Rectangle {
         x: 275; y: 172; width: 68; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelRequested() }
     }
 
     // OK button (355, 172, 68x24, r=6)
     Rectangle {
         x: 355; y: 172; width: 68; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.confirmRequested(root.userName, root.password) }
     }
 }
