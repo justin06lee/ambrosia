@@ -18,17 +18,17 @@ Item {
     signal showColorsClicked()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     readonly property var swatches: [
-        ["#ffffff", "#ffffff", "#ebebeb", "#d6d6d6", "#c0c0c0", "#aaaaaa", "#929292", "#7a7a7a", "#606060", "#444444", "#222222", "#000000"],
-        ["#00374a", "#001e57", "#11053b", "#2e063e", "#3c081b", "#5c0600", "#5a1c00", "#583400", "#553d00", "#666100", "#4f5503", "#263e0f"],
-        ["#004d65", "#002e7a", "#1b0a53", "#440e59", "#561029", "#831000", "#7c2a00", "#7a4a00", "#785700", "#8d8600", "#6f7608", "#375719"],
-        ["#006d8f", "#0042aa", "#2c1376", "#61177c", "#791a3d", "#b51b00", "#ad3e00", "#a96800", "#a77b00", "#c4bc00", "#9aa60d", "#4f7a27"],
-        ["#008cb4", "#0056d6", "#371a94", "#7b219f", "#9a244f", "#e32400", "#d95000", "#d48400", "#d29d00", "#f5ec00", "#c3d017", "#669c34"],
-        ["#00a3d7", "#0061ff", "#4d22b3", "#9929bd", "#b92d5d", "#ff4014", "#ff6a00", "#ffaa00", "#fec700", "#fffc40", "#d9eb37", "#77bb41"],
-        ["#00c7fc", "#3a88fe", "#5e30eb", "#be38f3", "#e63b7a", "#ff6250", "#ff8647", "#ffb43f", "#fecb3e", "#fff76b", "#e4ef65", "#96d35f"],
+        ["#ffffff", "#ffffff", "#ebebeb", "#d6d6d6", "#c0c0c0", "#aaaaaa", "#929292", "#7a7a7a", "#606060", "#444444", "#232323", "#000000"],
+        ["#00364a", "#001e57", "#11053b", "#2e073e", "#3c081b", "#5c0700", "#5a1c00", "#583400", "#553d00", "#666100", "#4f5503", "#263e0f"],
+        ["#004d65", "#002e7a", "#1a0a53", "#450e59", "#561029", "#831100", "#7c2a00", "#7a4a00", "#785700", "#8d8600", "#6f7608", "#38571a"],
+        ["#006d8f", "#0042aa", "#2c1376", "#61177c", "#791a3e", "#b51a00", "#ad3e00", "#a96800", "#a77b00", "#c4bc00", "#9aa60e", "#4f7a28"],
+        ["#008cb4", "#0056d6", "#371a94", "#7b219f", "#9a244f", "#e32400", "#d95000", "#d58400", "#d29d00", "#f5ec00", "#c3d117", "#669c35"],
+        ["#00a3d7", "#0061ff", "#4d22b3", "#9929bd", "#b92d5d", "#ff4013", "#ff6a00", "#ffaa00", "#fec700", "#fffc41", "#d9eb37", "#77bb41"],
+        ["#00c7fc", "#3a88fe", "#5e30eb", "#be38f3", "#e63b7a", "#ff6251", "#ff8647", "#ffb43f", "#fecb3e", "#fff76b", "#e4ef65", "#96d35f"],
         ["#53d5fd", "#74a7fe", "#874efe", "#d357fe", "#ed719e", "#ff8c82", "#ffa57d", "#ffc677", "#ffd877", "#fff995", "#ebf38f", "#b1dd8c"],
         ["#94e3fe", "#a8c6fe", "#b18cfe", "#e392fe", "#f4a4c0", "#ffb5af", "#ffc4ab", "#ffd9a8", "#ffe4a8", "#fffbb9", "#f2f7b7", "#cce8b5"],
         ["#caf0fe", "#d4e3fe", "#d9cafe", "#f1c9fe", "#f9d3e0", "#ffdad8", "#ffe2d6", "#ffecd5", "#fff2d5", "#fefcdd", "#f8fadb", "#e0edd4"]
@@ -107,7 +107,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Show Colors…"
+            text: "Show Colors..."
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.btnText

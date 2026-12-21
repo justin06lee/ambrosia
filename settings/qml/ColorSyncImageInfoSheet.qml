@@ -5,9 +5,10 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 383
-    implicitHeight: 205
+    implicitHeight: 204
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string imageSize: ""
     property string imageDpi: ""
     property string colorModel: ""
@@ -28,7 +29,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -41,7 +42,7 @@ Item {
         text: root.imageSize
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -54,7 +55,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -67,7 +68,7 @@ Item {
         text: root.imageDpi
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -80,7 +81,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -93,7 +94,7 @@ Item {
         text: root.colorModel
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -106,7 +107,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -119,24 +120,24 @@ Item {
         text: root.colorSyncProfile
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 293
-        y: 161
+        y: 160
         width: 70
         height: 24
         radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
