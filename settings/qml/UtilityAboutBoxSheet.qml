@@ -1,4 +1,4 @@
-// macOS 26 Utility About Box sheet (AUAboutBox-win-261x178).
+// macOS 27.3 Utility About Box sheet (AUAboutBox, 261x178).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 178
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string appName: "AirPort Utility"

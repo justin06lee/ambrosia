@@ -1,8 +1,8 @@
 import QtQuick
 import Ambrosia
 
-// Print Panel Vendor Printer Options sheet (PMVendorPrinterOptionsWindow-win-580x205, 580x205pt).
-// Measured against macOS 26 PrintingPrivate PMVendorPrinterOptionsWindow in Dark and Light modes.
+// Print Panel Vendor Printer Options sheet (PMVendorPrinterOptionsWindow, 580x205pt).
+// Measured against macOS 27.3 PrintingPrivate PMVendorPrinterOptionsWindow in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 580
@@ -16,11 +16,11 @@ Item {
     signal cancelRequested()
     signal okRequested()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPress: dark ? "#3b3b3b" : "#d6d6d6"
-    readonly property color btnText: dark ? "#dfdfdf" : "#1d1d1d"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#434141" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
