@@ -21,14 +21,14 @@ Item {
 
     Rectangle {
         x: 282; y: 400; width: 82.5; height: 28; radius: 14
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Continue"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         MouseArea {
