@@ -11,10 +11,12 @@ Rectangle {
     height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string volumeName: "Volume Name"
     property string volumeDescription: "Basic Volume Description"
     property string systemVersion: "System Version"
     property string sharingInfo: "Sharing Info"
+    property string sizeText: "Size"
     property real usedFraction: 0.0
 
     color: isDark ? "#242222" : "#ffffff"
@@ -56,7 +58,7 @@ Rectangle {
         radius: 4
         color: "transparent"
         border.width: 1
-        border.color: root.isDark ? "#a8a8a8" : "#929292"
+        border.color: root.isDark ? "#9c9b9b" : "#808080"
 
         Rectangle {
             visible: root.usedFraction > 0
@@ -66,6 +68,14 @@ Rectangle {
             height: parent.height - 2
             radius: 3
             color: "#007aff"
+        }
+
+        Text {
+            anchors.centerIn: parent
+            text: root.sizeText
+            color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+            font.family: Theme.uiFont
+            font.pixelSize: 18
         }
     }
 
@@ -85,6 +95,6 @@ Rectangle {
         y: 111.5
         width: 568
         height: 1
-        color: root.isDark ? "#474646" : "#eaeaea"
+        color: root.isDark ? "#3f3d3d" : "#e5e5e5"
     }
 }

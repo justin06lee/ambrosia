@@ -10,14 +10,15 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property bool suppressWarning: false
     signal suppressWarningToggled(bool checked)
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
     readonly property color ink: dk ? "#e5e5e5" : "#262626"
-    readonly property color cbOff: dk ? "#403f3f" : "#ebebeb"
-    readonly property color cbOn: dk ? "#0d7eff" : "#0078fb"
-    readonly property color tickCol: "#ffffff"
+    readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
+    readonly property color cbOn: dk ? "#424141" : "#dbdbdb"
+    readonly property color tickCol: dk ? "#e3e2e2" : "#212121"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 

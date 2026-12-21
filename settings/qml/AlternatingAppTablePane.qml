@@ -9,20 +9,13 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#1e1e1e" : "#ffffff"
-    border.width: 0.5
-    border.color: dark ? "#3e3e3e" : "#eaeaea"
+    border.width: 1
+    border.color: dark ? "#353535" : "#e5e5e5"
 
     property bool dark: Theme.dark
     property var items: []
     property int selectedIndex: -1
     signal rowSelected(int index)
-
-    Rectangle {
-        x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1
-        color: "transparent"
-        border.width: 0.5
-        border.color: root.dark ? "#3a3a3a" : "#ededed"
-    }
 
     Item {
         x: 1
@@ -43,7 +36,7 @@ Rectangle {
                     ? (root.dark ? "#2a4f8a" : "#0063e1")
                     : (index % 2 === 0
                         ? (root.dark ? "#1e1e1e" : "#ffffff")
-                        : (root.dark ? "#2d2d2d" : "#f4f5f5"))
+                        : (root.dark ? "#292929" : "#f4f5f5"))
 
                 Text {
                     visible: index < root.items.length

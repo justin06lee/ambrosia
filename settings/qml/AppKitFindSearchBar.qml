@@ -12,7 +12,7 @@ Item {
 
     property string query: ""
     property string placeholderText: "Find"
-    property bool showReplace: true
+    property bool showReplace: false
     property bool replaceEnabled: false
 
     signal findPrevious()
@@ -22,16 +22,16 @@ Item {
     signal replaceToggled(bool enabled)
 
     property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#202020" : "#ffffff"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#2f2d2d" : "#efefef"
+    readonly property color fieldBorder: dark ? "#2e2c2c" : "#ebebeb"
     readonly property color mutedColor: dark ? "#9a9a9a" : "#929292"
     readonly property color textColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color pillBg: dark ? "#363636" : "#f0f0f0"
+    readonly property color pillBg: dark ? "#353333" : "#ebebeb"
     readonly property color pillText: dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerColor: dark ? "#6e6e6e" : "#c2c2c2"
-    readonly property color cbOff: dark ? "#3d3d3d" : "#ebebeb"
-    readonly property color cbOn: dark ? "#0d7eff" : "#0078fb"
+    readonly property color dividerColor: dark ? "#696767" : "#b4b4b4"
+    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOn: dark ? "#424141" : "#dbdbdb"
     readonly property color replaceInk: dark ? "#e3e3e3" : "#343434"
 
     Rectangle {
