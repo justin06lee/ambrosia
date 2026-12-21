@@ -10,7 +10,8 @@ Rectangle {
     implicitHeight: 220
     width: implicitWidth
     height: implicitHeight
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property bool isDark: dark
     color: root.isDark ? "#242222" : "#ffffff"
 
     property string primaryDevice: "None"
@@ -19,13 +20,14 @@ Rectangle {
     signal configureSpeakersClicked()
 
     readonly property color labelInk: root.isDark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: root.isDark ? "#e5e5e5" : "#303030"
-    readonly property color dimInk: root.isDark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color ctrlFill: root.isDark ? "#3b3a3a" : "#efefef"
+    readonly property color bodyInk: root.isDark ? "#e0e0e0" : "#242424"
+    readonly property color dimInk: root.isDark ? "#616060" : "#aeaeae"
+    readonly property color ctrlFill: root.isDark ? "#353333" : "#ebebeb"
+    readonly property color hdrBg: root.isDark ? "#232121" : "#ffffff"
     readonly property color tblBg: root.isDark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrInk: root.isDark ? "#ffffff" : "#343434"
-    readonly property color hdrLine: root.isDark ? "#393939" : "#e5e5e5"
-    readonly property color tickCol: root.isDark ? "#414141" : "#e5e5e5"
+    readonly property color hdrInk: root.isDark ? "#ffffff" : "#272727"
+    readonly property color hdrLine: root.isDark ? "#3d3b3b" : "#e5e5e5"
+    readonly property color tickCol: root.isDark ? "#474646" : "#e5e5e5"
 
     Text {
         x: 18; y: 20; width: 99.5; height: 16
@@ -82,6 +84,7 @@ Rectangle {
     // Device table (0,111 754×44)
     Rectangle {
         x: 0; y: 111; width: 754; height: 44; color: root.tblBg
+        Rectangle { x: 0; y: 0; width: parent.width; height: 27; color: root.hdrBg }
         Repeater {
             model: [
                 { x: 26, label: "Use" },

@@ -1,12 +1,12 @@
-// macOS 27 Audio Network Send pane — pixel-matched to AUNetSend-view-343x205
+// macOS 27.3 Golden Gate Audio Network Send pane — pixel-matched to AUNetSend-view-353x216
 // (CoreAudioAUUI.bundle) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 343
-    implicitHeight: 205
+    implicitWidth: 353
+    implicitHeight: 216
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -35,12 +35,12 @@ Item {
     signal disconnectClicked()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
     readonly property color labelColor: dark ? "#fafafa" : "#060606"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
-    readonly property color ctrlFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color ctrlText: dark ? "#e6e6e6" : "#303030"
+    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
+    readonly property color ctrlFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color ctrlText: dark ? "#e1e1e1" : "#232323"
 
     Rectangle {
         anchors.fill: parent
@@ -50,8 +50,8 @@ Item {
     // Top grouped card (Status, Data Format, Port)
     Rectangle {
         x: 12
-        y: -1
-        width: 328.5
+        y: 10
+        width: 329
         height: 94
         radius: 10
         color: root.boxFill
@@ -59,8 +59,8 @@ Item {
 
     Text {
         x: 22
-        y: 10
-        width: 70
+        y: 21
+        width: 72
         height: 14
         text: "Status:"
         font.family: Theme.uiFont
@@ -72,7 +72,7 @@ Item {
 
     Text {
         x: 98
-        y: 10
+        y: 21
         width: 140
         height: 14
         text: root.statusText
@@ -83,8 +83,8 @@ Item {
     }
 
     Rectangle {
-        x: 249
-        y: 7
+        x: 249.5
+        y: 18
         width: 79.5
         height: 20
         radius: 5
@@ -109,8 +109,8 @@ Item {
 
     Text {
         x: 22
-        y: 35
-        width: 70
+        y: 46
+        width: 72
         height: 14
         text: "Data Format:"
         font.family: Theme.uiFont
@@ -123,8 +123,8 @@ Item {
     // Data Format popup
     Rectangle {
         x: 98
-        y: 32
-        width: 229.5
+        y: 43
+        width: 230
         height: 20
         radius: 5
         color: root.ctrlFill
@@ -182,8 +182,8 @@ Item {
 
     Text {
         x: 22
-        y: 63
-        width: 70
+        y: 74
+        width: 72
         height: 14
         text: "Port:"
         font.family: Theme.uiFont
@@ -195,8 +195,8 @@ Item {
 
     Rectangle {
         x: 97
-        y: 58
-        width: 99.5
+        y: 69
+        width: 100
         height: 24
         radius: 7
         color: root.fieldFill
@@ -220,7 +220,7 @@ Item {
     // Options header
     Text {
         x: 19
-        y: 101
+        y: 112
         width: 49
         height: 14
         text: "Options"
@@ -234,8 +234,8 @@ Item {
     // Bottom grouped card (Bonjour name, Password)
     Rectangle {
         x: 12
-        y: 113
-        width: 328.5
+        y: 124
+        width: 329
         height: 80
         radius: 10
         color: root.boxFill
@@ -243,8 +243,8 @@ Item {
 
     Text {
         x: 30
-        y: 130
-        width: 91
+        y: 141
+        width: 93
         height: 14
         text: "Bonjour name:"
         font.family: Theme.uiFont
@@ -255,8 +255,8 @@ Item {
     }
 
     Rectangle {
-        x: 126.5
-        y: 127
+        x: 127
+        y: 138
         width: 202
         height: 22
         radius: 7
@@ -280,8 +280,8 @@ Item {
 
     Text {
         x: 30
-        y: 162
-        width: 91
+        y: 173
+        width: 93
         height: 14
         text: "Password:"
         font.family: Theme.uiFont
@@ -292,8 +292,8 @@ Item {
     }
 
     Rectangle {
-        x: 126.5
-        y: 155
+        x: 127
+        y: 166
         width: 203
         height: 24
         radius: 7

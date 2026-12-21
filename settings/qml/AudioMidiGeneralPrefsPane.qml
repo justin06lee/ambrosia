@@ -7,7 +7,8 @@ Item {
     implicitWidth: 455
     implicitHeight: 142
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property bool isDark: dark
     property int launchMode: 0 // 0 = reopen last session, 1 = specific windows
     property bool openAudioDevices: true
     property bool openMidiStudio: false
@@ -45,14 +46,14 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: ro.checked
-                   ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
-                   : (root.isDark ? "#403f3f" : "#ebebeb")
+                   ? (root.isDark ? "#434141" : "#dbdbdb")
+                   : (root.isDark ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: ro.checked
                 anchors.centerIn: parent
                 width: 6; height: 6; radius: 3
-                color: root.isDark ? "#e7e7e7" : "#2c2c2c"
+                color: root.isDark ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -62,7 +63,7 @@ Item {
             text: ro.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.isDark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -106,8 +107,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: sc.active
-                   ? (sc.checked ? (root.isDark ? "#4c4b4b" : "#e2e2e2") : (root.isDark ? "#403f3f" : "#ebebeb"))
-                   : (sc.checked ? (root.isDark ? "#3a3939" : "#f0f0f0") : (root.isDark ? "#343232" : "#f5f5f5"))
+                   ? (sc.checked ? (root.isDark ? "#434141" : "#dbdbdb") : (root.isDark ? "#393838" : "#e6e6e6"))
+                   : (sc.checked ? (root.isDark ? "#343232" : "#ececec") : (root.isDark ? "#2f2d2d" : "#f2f2f2"))
 
             Canvas {
                 id: tickC
@@ -121,8 +122,8 @@ Item {
                     var ctx = getContext("2d")
                     ctx.reset()
                     ctx.strokeStyle = act
-                        ? (dk ? "#efefef" : "#222222")
-                        : (dk ? "#888888" : "#c0c0c0")
+                        ? (dk ? "#e3e2e2" : "#212121")
+                        : (dk ? "#888787" : "#a8a8a8")
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -140,8 +141,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: sc.active
-                   ? (root.isDark ? "#fbfbfb" : "#000000")
-                   : (root.isDark ? "#636363" : "#c9c9c9")
+                   ? (root.isDark ? "#dedddd" : "#272727")
+                   : (root.isDark ? "#5a5959" : "#bdbdbd")
             renderType: Text.QtRendering
         }
 
