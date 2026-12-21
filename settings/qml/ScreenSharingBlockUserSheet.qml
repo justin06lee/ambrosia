@@ -4,7 +4,9 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 390
-    implicitHeight: 100
+    implicitHeight: 112
+    width: implicitWidth
+    height: implicitHeight
     clip: true
 
     property bool dark: Theme.dark
@@ -36,9 +38,9 @@ Item {
         width: 254.5
         height: 26
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Text {
             visible: root.emailAddress.length === 0
@@ -68,18 +70,18 @@ Item {
 
     Rectangle {
         x: 218
-        y: 56
+        y: 68
         width: 70
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -92,13 +94,13 @@ Item {
 
     Rectangle {
         x: 300
-        y: 56
+        y: 68
         width: 70
         height: 24
         radius: 6
         color: root.canBlock
-               ? (root.dark ? "#3b3a3a" : "#efefef")
-               : (root.dark ? "#302f2f" : "#f7f7f7")
+               ? (root.dark ? "#353333" : "#ebebeb")
+               : (root.dark ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
@@ -106,7 +108,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.canBlock
-                   ? (root.dark ? "#e5e5e5" : "#303030")
+                   ? (root.dark ? "#e0e0e0" : "#242424")
                    : (root.dark ? "#6d6d6d" : "#c3c3c3")
             renderType: Text.QtRendering
         }

@@ -38,8 +38,8 @@ Rectangle {
         height: 16
         radius: 4.5
         color: root.allowRequests
-            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-            : (root.dark ? "#403f3f" : "#ebebeb")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: allowTickCanvas
@@ -48,7 +48,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.8
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -73,7 +73,7 @@ Rectangle {
         x: 38
         y: 15
         text: qsTr("Allow screen sharing requests from:")
-        color: root.dark ? "#e3e3e3" : "#343434"
+        color: root.dark ? "#e0e0e0" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -94,13 +94,13 @@ Rectangle {
         width: 124.5
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.requestModes[Math.max(0, Math.min(root.requestModeIndex, root.requestModes.length - 1))]
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -115,7 +115,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -159,7 +159,7 @@ Rectangle {
         height: 244
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#424242" : "#eaeaea"
+        border.color: root.dark ? "#404040" : "#e8e8e8"
         clip: true
 
         // 7 alternating 36pt zebra bands inside border
@@ -179,7 +179,7 @@ Rectangle {
                     width: parent.width
                     height: 36
                     color: (index % 2 === 1)
-                        ? (root.dark ? "#2d2d2d" : "#f4f5f5")
+                        ? (root.dark ? "#2c2c2c" : "#f4f5f5")
                         : (root.dark ? "#1e1e1e" : "#ffffff")
                 }
             }
@@ -233,8 +233,8 @@ Rectangle {
                 var dk = root.dark
                 var grad = ctx.createLinearGradient(0, 1, 0, height - 1)
                 if (dk) {
-                    grad.addColorStop(0, "#4e4d4d")
-                    grad.addColorStop(1, "#474646")
+                    grad.addColorStop(0, "#454343")
+                    grad.addColorStop(1, "#3f3d3d")
                 } else {
                     grad.addColorStop(0, "#fafafa")
                     grad.addColorStop(1, "#f5f5f5")
@@ -242,16 +242,16 @@ Rectangle {
                 ctx.fillStyle = grad
                 ctx.fillRect(0.5, 0.5, width - 1, height - 1)
 
-                ctx.strokeStyle = dk ? "#676666" : "#b4b4b4"
+                ctx.strokeStyle = dk ? "#5b5959" : "#b4b4b4"
                 ctx.lineWidth = 1
                 ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
 
                 // Center divider
-                ctx.fillStyle = dk ? "#919191" : "#b4b4b4"
+                ctx.fillStyle = dk ? "#848383" : "#b4b4b4"
                 ctx.fillRect(22, 1, 1, height - 2)
 
                 // + glyph
-                ctx.strokeStyle = dk ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.beginPath()
                 ctx.moveTo(11.25, 5.0)
