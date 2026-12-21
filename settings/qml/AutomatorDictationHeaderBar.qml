@@ -15,13 +15,13 @@ Rectangle {
     property string commandPhrase: ""
     property bool commandEnabled: false
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkGlyph: "#ffffff"
-    readonly property color checkText: dark ? "#e5e5e5" : "#232323"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color checkText: dark ? "#dedddd" : "#272727"
 
     Text {
         x: 0
