@@ -28,7 +28,7 @@ Item {
         signal picked(int idx)
         height: 20
         radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 10
@@ -38,7 +38,7 @@ Item {
             text: (parent.currentIndex >= 0 && parent.currentIndex < parent.items.length) ? parent.items[parent.currentIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -53,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -93,7 +93,7 @@ Item {
         x: 279; y: -2; width: 70; height: 22; radius: 5.5
         color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#323131" : "#efefef"
+        border.color: root.dark ? "#2e2c2c" : "#ebebeb"
 
         Rectangle {
             visible: root.dark
@@ -112,7 +112,7 @@ Item {
             text: root.dateValue
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
             onTextEdited: { root.dateValue = text; root.ruleChanged() }
         }
@@ -120,11 +120,11 @@ Item {
 
     Rectangle {
         x: 352; y: -1; width: 17; height: 20; radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: 3; y: 9.5; width: parent.width - 6; height: 1
-            color: root.dark ? "#5b5b5b" : "#d5d5d5"
+            color: root.dark ? "#514f4f" : "#cbcbcb"
         }
 
         Canvas {
