@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// AVB Audio Unit configuration section (AACManagementAudioUnitInfoViewController-view-793x87).
-// Measured against macOS 27 AVB Audio Configuration AACManagementAudioUnitInfoViewController in Dark and Light modes.
+// AVB Audio Unit configuration section (AACManagementAudioUnitInfoViewController-view-793x90).
+// Measured against macOS 27.3 AVB Audio Configuration AACManagementAudioUnitInfoViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 793
-    implicitHeight: 87
+    implicitHeight: 90
     width: implicitWidth
     height: implicitHeight
 
@@ -20,12 +20,12 @@ Item {
     property bool loadingRate: true
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color disabledLabel: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color disabledLabel: dark ? "#d2d2d2" : "#404040"
     readonly property color primaryText: dark ? "#fafafa" : "#060606"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popupText: dark ? "#e0e0e0" : "#242424"
     readonly property color chevColor: dark ? "#7d7d7d" : "#969696"
 
     Rectangle {
@@ -121,7 +121,7 @@ Item {
 
         Text {
             x: 19
-            y: 21
+            y: 24
             width: 242
             height: 14
             horizontalAlignment: Text.AlignRight
@@ -134,7 +134,7 @@ Item {
 
         Rectangle {
             x: 266
-            y: 16
+            y: 19
             width: 502
             height: 24
             radius: 6
@@ -158,13 +158,13 @@ Item {
 
         MiniSpinner {
             x: 775
-            y: 16
+            y: 19
             visible: root.loadingName
         }
 
         Text {
             x: 19
-            y: 50
+            y: 53
             width: 242
             height: 14
             horizontalAlignment: Text.AlignRight
@@ -172,12 +172,12 @@ Item {
             text: "Sampling Rate:"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.primaryText
+            color: root.disabledLabel
         }
 
         Rectangle {
             x: 267
-            y: 47
+            y: 50
             width: 500
             height: 20
             radius: 5
@@ -226,13 +226,13 @@ Item {
 
         MiniSpinner {
             x: 775
-            y: 45
+            y: 48
             visible: root.loadingRate
         }
 
         Text {
             x: 19
-            y: 73
+            y: 76
             width: 242
             height: 14
             horizontalAlignment: Text.AlignRight
@@ -245,7 +245,7 @@ Item {
 
         Text {
             x: 267
-            y: 73
+            y: 76
             width: 500
             height: 14
             verticalAlignment: Text.AlignVCenter
