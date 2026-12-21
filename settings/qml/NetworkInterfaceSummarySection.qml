@@ -18,8 +18,8 @@ Item {
     property string macAddress: "placeholder"
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color valueColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color labelColor: dark ? "#d2d2d2" : "#404040"
+    readonly property color valueColor: dark ? "#fbfbfb" : "#050505"
     readonly property color chevColor: dark ? "#8c8b8b" : "#969696"
 
     Rectangle {

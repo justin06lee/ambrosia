@@ -19,14 +19,14 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color tblBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color tblFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrVLine: dark ? "#414141" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrVLine: dark ? "#424242" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -97,12 +97,11 @@ Item {
             color: root.hdrLine
         }
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: "#343434"
+            color: root.dark ? "#2e2e2e" : "#e5e5e5"
         }
 
         // Vertical column dividers at table-relative x = 73 (abs 92) and x = 340 (abs 359)
