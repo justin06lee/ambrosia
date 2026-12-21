@@ -1,4 +1,4 @@
-// macOS 26 VoiceOver Utility Speech Pronunciation table tab pane (Speech-PronunciationTab-Pronunciation_t0i0-552x370).
+// macOS 27.3 VoiceOver Utility Speech Pronunciation table tab pane (Speech-PronunciationTab.nib, 552×370).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 552
     implicitHeight: 370
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var rules: []
     property int selectedIndex: -1
     signal addClicked()
@@ -15,15 +16,15 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     // Striped 4-column table
     Rectangle {
         x: 20; y: 20; width: 512; height: 298
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
@@ -32,41 +33,41 @@ Item {
                 x: 10; anchors.verticalCenter: parent.verticalCenter
                 text: "Text"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 126; y: 5; width: 1; height: 17; color: root.isDark ? "#474747" : "#d0d0d0" }
+            Rectangle { x: 126; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
             Text {
                 x: 132; anchors.verticalCenter: parent.verticalCenter
                 text: "Substitution"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 285; y: 5; width: 1; height: 17; color: root.isDark ? "#474747" : "#d0d0d0" }
+            Rectangle { x: 285; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
             Text {
                 x: 291; anchors.verticalCenter: parent.verticalCenter
                 text: "Application"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
-            Rectangle { x: 419; y: 5; width: 1; height: 17; color: root.isDark ? "#474747" : "#d0d0d0" }
+            Rectangle { x: 419; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
             Text {
                 x: 425.5; anchors.verticalCenter: parent.verticalCenter
                 text: "Ignore Case"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
         }
 
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.isDark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
 
         Item {
@@ -85,18 +86,18 @@ Item {
                         color: root.selectedIndex === index
                             ? Theme.accent
                             : (index % 2 === 1
-                                ? (root.isDark ? "#2d2d2d" : "#f4f5f5")
-                                : (root.isDark ? "#1e1e1e" : "#ffffff"))
+                                ? (root.dark ? "#2c2c2c" : "#f4f5f5")
+                                : (root.dark ? "#1e1e1e" : "#ffffff"))
 
                         Rectangle {
-                            visible: index === 0 && root.isDark
+                            visible: index === 0
                             x: 0; y: 0; width: parent.width; height: 0.5
-                            color: "#343434"
+                            color: root.dark ? "#323232" : "#e8e8e8"
                         }
 
-                        Rectangle { x: 126; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.isDark ? "#4e4e4e" : "#dfe0e0") : (root.isDark ? "#424242" : "#eaeaea") }
-                        Rectangle { x: 285; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.isDark ? "#4e4e4e" : "#dfe0e0") : (root.isDark ? "#424242" : "#eaeaea") }
-                        Rectangle { x: 419; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.isDark ? "#4e4e4e" : "#dfe0e0") : (root.isDark ? "#424242" : "#eaeaea") }
+                        Rectangle { x: 126; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#4a4a4a" : "#dedfdf") : (root.dark ? "#404040" : "#e8e8e8") }
+                        Rectangle { x: 285; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#4a4a4a" : "#dedfdf") : (root.dark ? "#404040" : "#e8e8e8") }
+                        Rectangle { x: 419; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#4a4a4a" : "#dedfdf") : (root.dark ? "#404040" : "#e8e8e8") }
 
                         MouseArea {
                             anchors.fill: parent
@@ -111,22 +112,22 @@ Item {
     // Bottom + | - segmented control
     Rectangle {
         x: 20; y: 326; width: 48; height: 24; radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: 23.5; y: 5; width: 1; height: 14
-            color: root.isDark ? "#595959" : "#d0d0d0"
+            color: root.dark ? "#5a5959" : "#cfcfcf"
         }
 
         Canvas {
             id: pmCanvas
             anchors.fill: parent
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e3e3e3" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.beginPath()

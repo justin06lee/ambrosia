@@ -1,4 +1,4 @@
-// macOS 26 VoiceOver Utility Visuals Touch Background Transparency tab pane (Visuals-TouchTab-Touch_t0i0-546x342).
+// macOS 27.3 VoiceOver Utility Visuals Touch Background Transparency tab pane (Visuals-TouchTab.nib, 546×342).
 import QtQuick
 import Ambrosia
 
@@ -7,13 +7,14 @@ Item {
     implicitWidth: 546
     implicitHeight: 342
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property real transparency: 0.402
     signal transparencyEdited(real value)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -22,7 +23,7 @@ Item {
         text: "Background Transparency:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -32,13 +33,13 @@ Item {
 
         Rectangle {
             x: 0; y: 5; width: parent.width; height: 6; radius: 3
-            color: root.isDark ? "#3d3d3d" : "#ebebeb"
+            color: root.dark ? "#393838" : "#e6e6e6"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(6, Math.min(parent.width, (parent.width - 20) * root.transparency + 10))
                 height: 6; radius: 3
-                color: root.isDark ? "#5d5d5d" : "#d0d0d0"
+                color: root.dark ? "#565454" : "#c5c5c5"
             }
         }
 
@@ -49,7 +50,7 @@ Item {
                 x: 9.2 + index * (196.0 / 20.0)
                 y: 13.5
                 width: 1.5; height: 1.5; radius: 0.75
-                color: root.isDark ? "#5c5c5c" : "#bebebe"
+                color: root.dark ? "#5a5959" : "#bdbdbd"
             }
         }
 
@@ -57,7 +58,7 @@ Item {
             x: (parent.width - 20) * root.transparency
             y: 0; width: 20; height: 16; radius: 8
             color: "#ffffff"
-            border.width: root.isDark ? 0 : 0.5
+            border.width: root.dark ? 0 : 0.5
             border.color: "#e6e6e6"
         }
 
@@ -79,7 +80,7 @@ Item {
         text: "0%"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -89,7 +90,7 @@ Item {
         text: "100%"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 }
