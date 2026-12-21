@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property var viewModes: ["Icon View", "List View", "Column View"]
     property int viewModeIndex: 0
     property string iconSizeText: "48"
@@ -49,7 +50,7 @@ Item {
         width: 108
         height: 20
         radius: 5
-        color: viewMa.pressed ? (root.dk ? "#474646" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: viewMa.pressed ? (root.dk ? "#454343" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -57,7 +58,7 @@ Item {
             text: root.viewModes[root.viewModeIndex] || "Icon View"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -70,7 +71,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -97,7 +98,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -109,7 +110,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -120,7 +121,7 @@ Item {
             text: root.iconSizeText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: root.iconSizeText = text
@@ -140,7 +141,7 @@ Item {
             width: parent.width
             height: 4
             radius: 2
-            color: root.dk ? "#403f3f" : "#ebebeb"
+            color: root.dk ? "#393838" : "#e6e6e6"
         }
 
         Rectangle {
@@ -149,7 +150,7 @@ Item {
             width: Math.round(root.iconSizeRatio * (parent.width - 10) * 2) / 2 + 5
             height: 4
             radius: 2
-            color: root.dk ? "#626161" : "#d0d0d0"
+            color: root.dk ? "#565454" : "#c5c5c5"
         }
 
         Repeater {
@@ -161,7 +162,7 @@ Item {
                 width: 1.5
                 height: 1.5
                 radius: 0.75
-                color: root.dk ? "#605f5f" : "#d0d0d0"
+                color: root.dk ? "#5a5959" : "#bdbdbd"
             }
         }
 
@@ -193,7 +194,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -203,7 +204,7 @@ Item {
         width: 66
         height: 20
         radius: 5
-        color: txtMa.pressed ? (root.dk ? "#474646" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: txtMa.pressed ? (root.dk ? "#454343" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -211,7 +212,7 @@ Item {
             text: root.textSizes[root.textSizeIndex] || "12 pt"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -224,7 +225,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -251,7 +252,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -270,13 +271,13 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: 14; height: 14; radius: 7
                 color: root.labelPosition === modelData.idx
-                    ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                    : (root.dk ? "#403f3f" : "#ebebeb")
+                    ? (root.dk ? "#434141" : "#dbdbdb")
+                    : (root.dk ? "#393838" : "#e6e6e6")
                 Rectangle {
                     visible: root.labelPosition === modelData.idx
                     anchors.centerIn: parent
                     width: 5; height: 5; radius: 2.5
-                    color: root.dk ? "#e5e5e5" : "#262626"
+                    color: root.dk ? "#e3e2e2" : "#212121"
                 }
             }
             Text {
@@ -285,7 +286,7 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
             MouseArea {
@@ -314,8 +315,8 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: 14; height: 14; radius: 4
                 color: checked
-                    ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                    : (root.dk ? "#403f3f" : "#ebebeb")
+                    ? (root.dk ? "#434141" : "#dbdbdb")
+                    : (root.dk ? "#393838" : "#e6e6e6")
 
                 Canvas {
                     id: midTick
@@ -324,7 +325,7 @@ Item {
                     onPaint: {
                         var ctx = getContext("2d")
                         ctx.reset()
-                        ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                        ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                         ctx.lineWidth = 1.65
                         ctx.lineCap = "round"
                         ctx.lineJoin = "round"
@@ -343,7 +344,7 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
             MouseArea {
@@ -360,7 +361,7 @@ Item {
         width: 113.5
         height: 20
         radius: 5
-        color: arrMa.pressed ? (root.dk ? "#474646" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: arrMa.pressed ? (root.dk ? "#454343" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -368,7 +369,7 @@ Item {
             text: root.arrangeModes[root.arrangeModeIndex] || "Name"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -381,7 +382,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -408,7 +409,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -428,13 +429,13 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: 14; height: 14; radius: 7
                 color: root.backgroundMode === modelData.idx
-                    ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                    : (root.dk ? "#403f3f" : "#ebebeb")
+                    ? (root.dk ? "#434141" : "#dbdbdb")
+                    : (root.dk ? "#393838" : "#e6e6e6")
                 Rectangle {
                     visible: root.backgroundMode === modelData.idx
                     anchors.centerIn: parent
                     width: 5; height: 5; radius: 2.5
-                    color: root.dk ? "#e5e5e5" : "#262626"
+                    color: root.dk ? "#e3e2e2" : "#212121"
                 }
             }
             Text {
@@ -443,7 +444,7 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
             MouseArea {
@@ -460,7 +461,7 @@ Item {
         width: 40
         height: 23
         radius: 11.5
-        color: root.dk ? "#403f3f" : "#ebebeb"
+        color: root.dk ? "#393838" : "#e6e6e6"
 
         Rectangle {
             x: 3
@@ -487,7 +488,7 @@ Item {
         height: 14
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
-            color: root.applyWindowProps ? (root.dk ? "#4c4b4b" : "#e2e2e2") : (root.dk ? "#403f3f" : "#ebebeb")
+            color: root.applyWindowProps ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
         }
         Text {
             x: 18.5
@@ -495,7 +496,7 @@ Item {
             text: "Apply window properties"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.applyWindowProps = !root.applyWindowProps }
@@ -519,8 +520,8 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: 14; height: 14; radius: 4
                 color: dis
-                    ? (checked ? (root.dk ? "#3a3939" : "#f0f0f0") : (root.dk ? "#343232" : "#f5f5f5"))
-                    : (checked ? (root.dk ? "#4c4b4b" : "#e2e2e2") : (root.dk ? "#403f3f" : "#ebebeb"))
+                    ? (checked ? (root.dk ? "#343232" : "#ececec") : (root.dk ? "#2f2d2d" : "#f2f2f2"))
+                    : (checked ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6"))
 
                 Canvas {
                     id: subTick
@@ -530,8 +531,8 @@ Item {
                         var ctx = getContext("2d")
                         ctx.reset()
                         ctx.strokeStyle = dis
-                            ? (root.dk ? "#706f6f" : "#9e9e9e")
-                            : (root.dk ? "#e5e5e5" : "#262626")
+                            ? (root.dk ? "#888787" : "#a8a8a8")
+                            : (root.dk ? "#e3e2e2" : "#212121")
                         ctx.lineWidth = 1.65
                         ctx.lineCap = "round"
                         ctx.lineJoin = "round"
@@ -555,8 +556,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: dis
-                    ? (root.dk ? "#706f6f" : "#9e9e9e")
-                    : (root.dk ? "#e5e5e5" : "#262626")
+                    ? (root.dk ? "#5a5959" : "#bdbdbd")
+                    : (root.dk ? "#dedddd" : "#272727")
                 renderType: Text.QtRendering
             }
             MouseArea {
@@ -575,7 +576,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -588,8 +589,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.applyWindowProps
-                ? (root.dk ? "#e5e5e5" : "#262626")
-                : (root.dk ? "#706f6f" : "#9e9e9e")
+                ? (root.dk ? "#fafafa" : "#060606")
+                : (root.dk ? "#5a5959" : "#bdbdbd")
             clip: true
             renderType: Text.QtRendering
             onTextEdited: root.sidebarWidthText = text
@@ -609,7 +610,7 @@ Item {
             width: parent.width
             height: 4
             radius: 2
-            color: root.dk ? "#403f3f" : "#ebebeb"
+            color: root.dk ? "#393838" : "#e6e6e6"
         }
 
         Rectangle {
@@ -619,8 +620,8 @@ Item {
             height: 4
             radius: 2
             color: root.applyWindowProps
-                ? (root.dk ? "#626161" : "#d0d0d0")
-                : (root.dk ? "#525151" : "#dddddd")
+                ? (root.dk ? "#565454" : "#c5c5c5")
+                : (root.dk ? "#484646" : "#d5d5d5")
         }
 
         Repeater {
@@ -633,8 +634,8 @@ Item {
                 height: 1.5
                 radius: 0.75
                 color: root.applyWindowProps
-                    ? (root.dk ? "#605f5f" : "#d0d0d0")
-                    : (root.dk ? "#3e3d3d" : "#ededed")
+                    ? (root.dk ? "#5a5959" : "#bdbdbd")
+                    : (root.dk ? "#393838" : "#e6e6e6")
             }
         }
 
@@ -666,7 +667,7 @@ Item {
         height: 14
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
-            color: root.applyToSubfolders ? (root.dk ? "#4c4b4b" : "#e2e2e2") : (root.dk ? "#403f3f" : "#ebebeb")
+            color: root.applyToSubfolders ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
         }
         Text {
             x: 18.5
@@ -674,7 +675,7 @@ Item {
             text: "Apply Changes to Sub-folders"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.applyToSubfolders = !root.applyToSubfolders }
