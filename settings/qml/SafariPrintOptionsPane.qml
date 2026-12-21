@@ -2,21 +2,21 @@ import QtQuick
 import Ambrosia
 
 // Safari Print Accessory Options pane (PrintingAccessoryView, 420x78).
-// Pixel-matched against macOS 26 Safari.framework (PrintingAccessoryView.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Safari.framework (PrintingAccessoryView.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 420
     implicitHeight: 78
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool printBackgrounds: false
     property bool printHeadersAndFooters: false
 
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkText: dark ? "#dddddd" : "#262626"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkText: dark ? "#e3e3e3" : "#343434"
 
     Item {
         x: 122.5

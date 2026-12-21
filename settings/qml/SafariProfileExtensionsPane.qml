@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // Safari Profile Extensions Settings pane (ExtensionsProfilesPreferencesViewController-view-561x230, 561x230pt).
-// Measured against macOS 26 Safari ExtensionsProfilesPreferencesViewController in Dark and Light modes.
+// Measured against macOS 27.3 Safari ExtensionsProfilesPreferencesViewController in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 561
@@ -15,10 +15,10 @@ Item {
 
     signal extensionToggled(int index, bool enabled)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#393939" : "#dddddd"
+    readonly property color wellBorder: dark ? "#474646" : "#eaeaea"
 
     Rectangle {
         anchors.fill: parent
