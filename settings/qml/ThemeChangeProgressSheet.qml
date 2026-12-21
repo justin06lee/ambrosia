@@ -1,5 +1,5 @@
-// ThemeChangeProgressSheet.qml — macOS 26 PhotoPrintProduct Changing Theme progress sheet
-// Nib: PhotoPrintProduct.framework/KHProjectUpdateWindowController-win-320x72 (320x72)
+// ThemeChangeProgressSheet.qml — macOS 27.3 PhotoPrintProduct Changing Theme progress sheet
+// Nib: PhotoPrintProduct.framework/KHProjectUpdateWindowController (320x72)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,12 +9,15 @@ Rectangle {
     implicitHeight: 72
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string statusText: "Changing Theme..."
     property int phase: 0
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+
+    onDarkChanged: themeSpin.requestPaint()
 
     Canvas {
         id: themeSpin
@@ -22,9 +25,9 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var darkCols = ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
-            var lightCols = ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
-            var cols = Theme.dark ? darkCols : lightCols
+            var darkCols = ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+            var lightCols = ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
+            var cols = root.dark ? darkCols : lightCols
             ctx.lineWidth = 3.5
             ctx.lineCap = "round"
             var cx = 16, cy = 16
@@ -38,7 +41,6 @@ Rectangle {
                 ctx.stroke()
             }
         }
-        Connections { target: Theme; function onDarkChanged() { themeSpin.requestPaint() } }
     }
 
     Text {

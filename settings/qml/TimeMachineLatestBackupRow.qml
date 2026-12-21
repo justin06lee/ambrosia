@@ -1,5 +1,5 @@
 // TimeMachineLatestBackupRow.qml — Time Machine latest backup status and continue footer
-// Reference: macOS 26 TimeMachineBackupView-view-480x105 (480x109)
+// Reference: macOS 27.3 TimeMachineBackupView (480x109)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,18 +10,18 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string headingText: "Latest Backup:"
     property string backupDateText: ""
     property string continueLabel: "Continue"
     signal continueClicked()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
     readonly property color secondaryColor: dark ? "#a8a8a8" : "#666666"
-    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPressedBg: dark ? "#3e3e3e" : "#d3d3d3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressedBg: dark ? "#434141" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
