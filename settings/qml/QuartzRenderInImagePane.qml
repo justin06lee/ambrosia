@@ -21,14 +21,14 @@ Item {
     ]
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color winPopupBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color winPopupBg: dark ? "#353333" : "#ebebeb"
+    readonly property color cbOffBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevronInk: dark ? "#e0e0e0" : "#242424"
 
     component WinCheck: Item {
         id: chk
