@@ -22,12 +22,12 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#464544" : "#d8d8d8"
+    readonly property color boxRim: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent

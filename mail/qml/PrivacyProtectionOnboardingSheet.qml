@@ -20,7 +20,7 @@ Item {
     readonly property color ink: dark ? "#dfdfdf" : "#000000"
     readonly property color linkInk: dark ? "#d1d1d1" : "#454545"
     readonly property color accentBlue: dark ? "#0091ff" : "#007aff"
-    readonly property color disabledBtnBg: dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color disabledBtnBg: dark ? "#282828" : "#f6f6f6"
     readonly property color disabledBtnInk: dark ? "#6f6e6e" : "#b6b6b6"
 
     Rectangle {
