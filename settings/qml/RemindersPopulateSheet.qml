@@ -1,4 +1,4 @@
-// Reminders Populate Form Sheet (macOS 26 TTRMDebugPopulateWindowController-win-317x241)
+// Reminders Populate Form Sheet (macOS 27.3 TTRMDebugPopulateWindowController-win-317x241)
 // 317x241 pt Accounts / Lists / Reminders count form with computed Total, OK and Cancel buttons.
 import QtQuick
 import Ambrosia
@@ -24,13 +24,13 @@ Item {
     signal okClicked()
     signal cancelClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color fieldFg: dark ? "#e1e1e1" : "#212121"
-    readonly property color btnFg: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnColor: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFg: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFg: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
