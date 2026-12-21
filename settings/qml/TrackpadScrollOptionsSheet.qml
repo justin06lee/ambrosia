@@ -1,5 +1,5 @@
-// macOS 26 System Settings ▸ Accessibility ▸ Pointer Control ▸ Trackpad Options sheet.
-// Pixel-matched against macOS 26 PointerControl-win-336x152 (336×156 pt) in Dark & Light.
+// macOS 27.3 System Settings ▸ Accessibility ▸ Pointer Control ▸ Trackpad Options sheet.
+// Pixel-matched against macOS 27.3 PointerControl (336×156 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -17,15 +17,17 @@ Item {
     signal canceled()
     signal accepted()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color trackFilled: dark ? "#515151" : "#bfbfbf"
-    readonly property color trackUnfilled: dark ? "#343434" : "#dedede"
-    readonly property color tickColor: dark ? "#5c5c5c" : "#b8b8b8"
-    readonly property color chkCheckedFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkUncheckedFill: dark ? "#343434" : "#dedede"
-    readonly property color ctrlFill: dark ? "#303030" : "#e3e3e3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color chkTextColor: dark ? "#dedddd" : "#272727"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackFilled: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackUnfilled: dark ? "#393838" : "#e6e6e6"
+    readonly property color tickColor: dark ? "#5a5959" : "#bdbdbd"
+    readonly property color chkCheckedFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkUncheckedFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -36,7 +38,7 @@ Item {
         x: 21.5
         y: 21
         text: "Scrolling speed:"
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -117,7 +119,7 @@ Item {
         x: 122.5
         y: 37.5
         text: "Slow"
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -127,7 +129,7 @@ Item {
         x: 293.5
         y: 37.5
         text: "Fast"
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -149,7 +151,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.9
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -175,7 +177,7 @@ Item {
         x: 43.5
         y: 77
         text: "Scrolling"
-        color: root.textColor
+        color: root.chkTextColor
         font.family: Theme.uiFont
         font.pixelSize: 13
     }
@@ -207,7 +209,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

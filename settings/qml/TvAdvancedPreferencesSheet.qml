@@ -1,5 +1,5 @@
-// TV App Advanced Preferences Sheet (macOS 26 TV_VAPreferences_NSWindowController-B8D-0N-5wS-win-500x500)
-// 500x236 pt preferences sheet (cropped to opaque bounds): paired remotes reset,
+// TV App Advanced Preferences Sheet (macOS 27.3 TV.app VAPreferences B8D-0N-5wS, 500x236)
+// 500x236 pt preferences sheet: paired remotes reset,
 // dialog warnings & TV Store cache resets, always-on-top video checkbox, and Help/Cancel/OK footer.
 import QtQuick
 import Ambrosia
@@ -21,13 +21,14 @@ Item {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color btnColor: dark ? "#303030" : "#e3e3e3"
-    readonly property color dividerColor: dark ? "#393939" : "#dddddd"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color btnColor: dark ? "#353333" : "#ebebeb"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color labelColor: dark ? "#fafafa" : "#060606"
-    readonly property color btnFgColor: dark ? "#dfdfdf" : "#232323"
-    readonly property color checkBoxBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkTextColor: dark ? "#dddddd" : "#262626"
+    readonly property color btnFgColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkBoxBg: keepVideoOnTop ? (dark ? "#434141" : "#dbdbdb") : (dark ? "#393838" : "#e6e6e6")
+    readonly property color checkMarkColor: dark ? "#e3e2e2" : "#212121"
+    readonly property color checkTextColor: dark ? "#dedddd" : "#272727"
 
     onDarkChanged: checkCanvas.requestPaint()
     onKeepVideoOnTopChanged: checkCanvas.requestPaint()
@@ -151,7 +152,7 @@ Item {
                 var ctx = getContext("2d")
                 ctx.reset()
                 if (!root.keepVideoOnTop) return
-                ctx.strokeStyle = root.checkTextColor
+                ctx.strokeStyle = root.checkMarkColor
                 ctx.lineWidth = 1.6
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

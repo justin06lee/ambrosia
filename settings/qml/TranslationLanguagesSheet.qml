@@ -1,5 +1,5 @@
-// macOS 26 System Settings Translation Languages download sheet (TranslationUI).
-// Pixel-matched against macOS 26 LTUITranslationSheet-win-533x475 (533×479 pt) in Dark & Light.
+// macOS 27.3 System Settings Translation Languages download sheet (TranslationUI).
+// Pixel-matched against macOS 27.3 LTUITranslationSheet (533×479 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -15,15 +15,17 @@ Item {
     signal privacyRequested()
     signal doneRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color chkTextColor: dark ? "#dedddd" : "#272727"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color chkFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkUnchecked: dark ? "#343434" : "#dedede"
-    readonly property color chkMark: dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color chkFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkMark: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     onDarkChanged: chkCanvas.requestPaint()
     onOnDeviceModeChanged: chkCanvas.requestPaint()
@@ -37,7 +39,7 @@ Item {
         x: 20
         y: 21
         text: "Languages available for download:"
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
@@ -92,7 +94,7 @@ Item {
         x: 42
         y: 358
         text: "On-Device Mode"
-        color: root.textColor
+        color: root.chkTextColor
         font.family: Theme.uiFont
         font.pixelSize: 13
         MouseArea { anchors.fill: parent; onClicked: root.onDeviceMode = !root.onDeviceMode }
@@ -104,7 +106,7 @@ Item {
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         text: "Always translate offline using downloaded languages. Offline translations may not be as\naccurate as online translations. Siri and Safari will always process translations online."
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -117,7 +119,7 @@ Item {
         width: 161
         height: 24
         radius: 6
-        color: privArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: privArea.pressed ? (root.dark ? "#434141" : "#dcdcdc") : root.btnFill
 
         Text { anchors.centerIn: parent; text: "Translation & Privacy..."; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: privArea; anchors.fill: parent; onClicked: root.privacyRequested() }
@@ -130,7 +132,7 @@ Item {
         width: 56
         height: 24
         radius: 6
-        color: doneArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: doneArea.pressed ? (root.dark ? "#434141" : "#dcdcdc") : root.btnFill
 
         Text { anchors.centerIn: parent; text: "Done"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: doneArea; anchors.fill: parent; onClicked: root.doneRequested() }
