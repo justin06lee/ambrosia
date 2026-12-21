@@ -11,7 +11,14 @@ import Files
 Item {
     id: sheet
 
-    required property var finder
+    property var finder: null
+    property bool dark: Theme.dark
+    property bool matchNib: false
+    property alias cardItem: card
+    property string modeLabelOverride: ""
+    property string exampleOverride: ""
+    property alias findText: findInput.text
+    property alias replaceText: replaceInput.text
     // Array of { url, name, isDir } for selected items.
     property var targets: []
     property string mode: "replace"        // "replace" | "add" | "format"
@@ -20,16 +27,16 @@ Item {
     property string formatWhere: "after"   // "after" | "before"
     property string openPopup: ""          // "" | "mode" | "addWhere" | "formatKind" | "formatWhere"
 
-    readonly property color ground: Theme.dark ? "#2a2726" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#363332" : "#eeeeee"
-    readonly property color btnFace: Theme.dark ? "#3d3a39" : "#efefef"
-    readonly property color btnPressed: Theme.dark ? "#4b4847" : "#dcdcdc"
-    readonly property color hairline: Theme.dark ? "#484646" : "#e8e8e8"
-    readonly property color headInk: Theme.dark ? "#8b8988" : "#808080"
-    readonly property color ink: Theme.dark ? "#f0efef" : "#1c1c1c"
-    readonly property color btnInk: Theme.dark ? "#ecebeb" : "#1c1c1c"
-    readonly property color focusRing: Theme.dark ? "#286d9b" : "#97b7fb"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color hairline: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color headInk: "#868686"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color focusRing: dark ? "#286d9b" : "#97b7fb"
 
     readonly property int bodyHeight: mode === "replace" ? 67 : (mode === "add" ? 38 : 96)
     readonly property int cardHeight: 25 + bodyHeight + 40
@@ -70,6 +77,7 @@ Item {
     }
 
     readonly property string exampleText: {
+        if (exampleOverride !== "") return exampleOverride;
         const sample = targets.length > 0 ? targets[0] : { name: "photo-this text.jpg", isDir: false };
         return "Example: " + computeName(sample.name, !!sample.isDir, 0);
     }
@@ -116,9 +124,10 @@ Item {
     visible: false
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
         radius: Finder.windowRadius
-        color: Theme.dark ? "#2e000000" : "#22000000"
+        color: sheet.dark ? "#2e000000" : "#22000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -171,7 +180,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: mf.placeholder
             font.pixelSize: 11
-            color: Theme.dark ? "#767676" : "#9c9c9c"
+            color: sheet.dark ? "#767676" : "#9c9c9c"
         }
     }
 
@@ -225,7 +234,7 @@ Item {
             width: Math.max(mp.width, 136)
             height: popCol.implicitHeight + 8
             radius: 8
-            color: Theme.dark ? "#2c2c2c" : "#ffffff"
+            color: sheet.dark ? "#2c2c2c" : "#ffffff"
             border.width: 0.5
             border.color: sheet.fieldRim
             z: 30
@@ -263,15 +272,15 @@ Item {
         anchors.centerIn: parent
         width: 489
         height: sheet.cardHeight
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#434140" : "#e8e8e8"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -293,14 +302,16 @@ Item {
         }
         Rectangle { x: 0; y: 24.5; width: parent.width; height: 1; color: sheet.hairline }
 
-        // Mode pop-up (x=20, y=35, w=106.5, h=20)
+        // Mode pop-up (x=20, y=35, w=148.5, h=20)
         MiniPop {
             key: "mode"
             x: 20
             y: 35
-            width: 106.5
+            width: sheet.modeLabelOverride !== "" ? 148.5 : 106.5
             z: sheet.openPopup === "mode" ? 25 : 5
-            label: sheet.mode === "replace" ? "Replace Text" : (sheet.mode === "add" ? "Add Text" : "Format")
+            label: sheet.modeLabelOverride !== ""
+                ? sheet.modeLabelOverride
+                : (sheet.mode === "replace" ? "Replace Text" : (sheet.mode === "add" ? "Add Text" : "Format"))
             items: [
                 { text: "Replace Text", value: "replace" },
                 { text: "Add Text", value: "add" },
@@ -338,10 +349,10 @@ Item {
         Item {
             visible: sheet.mode === "format"
             x: 0; y: 25; width: parent.width; height: 96
-            Label { x: 20; y: 44; text: "Name Format:"; font.pixelSize: 11; color: sheet.ink }
+            Label { x: 20; y: 40; text: "Name Format:"; font.pixelSize: 11; color: sheet.ink }
             MiniPop {
                 key: "formatKind"
-                x: 112; y: 41; width: 139
+                x: 112; y: 37; width: 139
                 z: sheet.openPopup === "formatKind" ? 25 : 5
                 label: sheet.formatKind === "index" ? "Name and Index"
                      : sheet.formatKind === "counter" ? "Name and Counter" : "Name and Date"
@@ -352,19 +363,19 @@ Item {
                 ]
                 onPicked: (v) => sheet.formatKind = v
             }
-            Label { x: 272; y: 44; text: "Where:"; font.pixelSize: 11; color: sheet.ink }
+            Label { x: 272; y: 40; text: "Where:"; font.pixelSize: 11; color: sheet.ink }
             MiniPop {
                 key: "formatWhere"
-                x: 372; y: 41; width: 106
+                x: 372; y: 37; width: 106
                 z: sheet.openPopup === "formatWhere" ? 25 : 5
                 label: sheet.formatWhere === "after" ? "after name" : "before name"
                 items: [{ text: "after name", value: "after" }, { text: "before name", value: "before" }]
                 onPicked: (v) => sheet.formatWhere = v
             }
-            Label { x: 20; y: 74; text: "Custom Format:"; font.pixelSize: 11; color: sheet.ink }
-            MiniField { id: customInput; x: 112; y: 69; width: 139; height: 22 }
-            Label { x: 272; y: 74; text: "Start numbers at:"; font.pixelSize: 11; color: sheet.ink }
-            MiniField { id: startInput; x: 372; y: 69; width: 106; height: 22; placeholder: "1" }
+            Label { x: 20; y: 70; text: "Custom Format:"; font.pixelSize: 11; color: sheet.ink }
+            MiniField { id: customInput; x: 112; y: 66; width: 139; height: 22 }
+            Label { x: 272; y: 70; text: "Start numbers at:"; font.pixelSize: 11; color: sheet.ink }
+            MiniField { id: startInput; x: 372; y: 66; width: 106; height: 22; placeholder: "1" }
         }
 
         // Footer (h=40): divider, live Example preview, Cancel & Rename buttons
@@ -407,13 +418,17 @@ Item {
                 width: 73
                 height: 24
                 radius: 6
-                color: !sheet.canRename ? (Theme.dark ? "#33312f" : "#f6f6f6") : (renMa.pressed ? "#0064d6" : "#017aff")
+                color: sheet.matchNib
+                    ? sheet.btnFace
+                    : (!sheet.canRename ? (sheet.dark ? "#2b2a2a" : "#f4f4f4") : (renMa.pressed ? "#0064d6" : "#017aff"))
                 Label {
                     anchors.centerIn: parent
                     text: "Rename"
                     font.pixelSize: 13
-                    font.weight: sheet.canRename ? 500 : 400
-                    color: sheet.canRename ? "#ffffff" : (Theme.dark ? "#6d6b69" : "#b8b8b8")
+                    font.weight: (!sheet.matchNib && sheet.canRename) ? 500 : 400
+                    color: sheet.matchNib
+                        ? sheet.btnInk
+                        : (sheet.canRename ? "#ffffff" : (sheet.dark ? "#6d6d6d" : "#c3c3c3"))
                 }
                 MouseArea { id: renMa; anchors.fill: parent; enabled: sheet.canRename; onClicked: sheet.applyRename() }
             }
