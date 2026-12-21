@@ -1,13 +1,13 @@
-// AudioVideoUnitSection — AVB Video Unit inspector section (macOS 27 AACManagementVideoUnitInfoViewController-view-793x61).
+// AudioVideoUnitSection — AVB Video Unit inspector section (macOS 27.3 AACManagementVideoUnitInfoViewController-view-793x62).
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
     implicitWidth: 793
-    implicitHeight: 61
+    implicitHeight: 62
     width: 793
-    height: 61
+    height: 62
     property bool dark: Theme.dark
     color: root.dark ? "#242222" : "#ffffff"
 
@@ -15,10 +15,10 @@ Rectangle {
     property string videoUnitName: ""
     property string clockDomain: ""
 
-    readonly property color disabledLabelInk: root.dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color disabledLabelInk: root.dark ? "#d2d2d2" : "#404040"
     readonly property color chevronInk: root.dark ? "#7d7d7d" : "#969696"
     readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: root.dark ? "#383636" : "#d9d9d9"
 
     Canvas {
         id: disclosureArrow
@@ -66,7 +66,7 @@ Rectangle {
 
     Text {
         x: 17
-        y: 23
+        y: 24
         width: 244
         height: 14
         text: "Video Unit Name:"
@@ -79,7 +79,7 @@ Rectangle {
 
     Rectangle {
         x: 266
-        y: 18
+        y: 19
         width: 502
         height: 24
         radius: 6
@@ -104,7 +104,7 @@ Rectangle {
     Canvas {
         id: nameSpinner
         x: 775
-        y: 18
+        y: 19
         width: 16
         height: 16
         property bool darkMode: root.dark
@@ -131,7 +131,7 @@ Rectangle {
 
     Text {
         x: 17
-        y: 47
+        y: 48
         width: 244
         height: 14
         text: "Clock Domain:"
@@ -144,7 +144,7 @@ Rectangle {
 
     Text {
         x: 267
-        y: 47
+        y: 48
         width: 500
         height: 14
         text: root.clockDomain

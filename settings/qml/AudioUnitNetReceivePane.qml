@@ -23,13 +23,12 @@ Rectangle {
     signal selectHostClicked(int index)
 
     readonly property color labelInk: root.dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: root.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
     readonly property color wellFill: root.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellAlt: root.dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color wellOuterBorder: root.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color wellInnerBorder: root.dark ? "#3a3a3a" : "#ededed"
-    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
+    readonly property color wellAlt: root.dark ? "#292929" : "#f4f5f5"
+    readonly property color wellBorder: root.dark ? "#353535" : "#e5e5e5"
+    readonly property color divCol: root.dark ? "#3f3d3d" : "#e5e5e5"
 
     Text {
         x: 18; y: 23; width: 45; height: 14
@@ -83,6 +82,8 @@ Rectangle {
     Rectangle {
         x: 20; y: 107; width: 298; height: 135
         color: root.wellFill
+        border.width: 1
+        border.color: root.wellBorder
         clip: true
 
         Item {
@@ -96,16 +97,6 @@ Rectangle {
                 }
             }
         }
-
-        // 2-ring Retina NSScrollView bezel (outer 0.5pt + inner 0.5pt)
-        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 0.5; color: root.wellOuterBorder }
-        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 0.5; color: root.wellOuterBorder }
-        Rectangle { anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 0.5; color: root.wellOuterBorder }
-        Rectangle { anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom; width: 0.5; color: root.wellOuterBorder }
-        Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: 0.5; color: root.wellInnerBorder }
-        Rectangle { x: 0.5; y: parent.height - 1; width: parent.width - 1; height: 0.5; color: root.wellInnerBorder }
-        Rectangle { x: 0.5; y: 0.5; width: 0.5; height: parent.height - 1; color: root.wellInnerBorder }
-        Rectangle { x: parent.width - 1; y: 0.5; width: 0.5; height: parent.height - 1; color: root.wellInnerBorder }
     }
 
     // Small-square + button (21, 248, 23x22)
@@ -117,11 +108,11 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var rim = dk ? "#676666" : "#b4b4b4"
-            var ink = dk ? "#e5e5e5" : "#272727"
+            var rim = dk ? "#5b5959" : "#b4b4b4"
+            var ink = dk ? "#e0e0e0" : "#272727"
             var g = ctx.createLinearGradient(0, 1, 0, 21)
-            g.addColorStop(0, dk ? "#4e4d4d" : "#fafafa")
-            g.addColorStop(1, dk ? "#474646" : "#f5f5f5")
+            g.addColorStop(0, dk ? "#454343" : "#fafafa")
+            g.addColorStop(1, dk ? "#3f3d3d" : "#f5f5f5")
             ctx.fillStyle = g
             ctx.fillRect(1, 1, 21, 20)
             ctx.strokeStyle = rim; ctx.lineWidth = 1
@@ -147,11 +138,11 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.reset()
             var en = sel >= 0
-            var rim = en ? (dk ? "#676666" : "#b4b4b4") : (dk ? "#484747" : "#dadada")
-            var ink = en ? (dk ? "#e5e5e5" : "#272727") : (dk ? "#6f6e6e" : "#b8b8b8")
+            var rim = en ? (dk ? "#5b5959" : "#b4b4b4") : (dk ? "#3f3e3e" : "#d9d9d9")
+            var ink = en ? (dk ? "#e0e0e0" : "#272727") : (dk ? "#616060" : "#b8b8b8")
             var g = ctx.createLinearGradient(0, 1, 0, 21)
-            g.addColorStop(0, en ? (dk ? "#4e4d4d" : "#fafafa") : (dk ? "#3a3939" : "#fcfcfc"))
-            g.addColorStop(1, en ? (dk ? "#474646" : "#f5f5f5") : (dk ? "#363535" : "#f9f9f9"))
+            g.addColorStop(0, en ? (dk ? "#454343" : "#fafafa") : (dk ? "#343232" : "#fcfcfc"))
+            g.addColorStop(1, en ? (dk ? "#3f3d3d" : "#f5f5f5") : (dk ? "#323030" : "#f9f9f9"))
             ctx.fillStyle = g
             ctx.fillRect(1, 1, 21, 20)
             ctx.strokeStyle = rim; ctx.lineWidth = 1

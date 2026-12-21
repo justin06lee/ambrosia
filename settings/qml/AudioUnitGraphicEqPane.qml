@@ -16,8 +16,8 @@ Rectangle {
     signal flattenEqClicked()
     signal bandModeClicked()
 
-    readonly property color btnInk: root.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 290; y: 6; width: 156; height: 20
