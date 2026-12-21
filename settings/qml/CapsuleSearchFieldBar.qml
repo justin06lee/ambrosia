@@ -11,6 +11,7 @@ Rectangle {
     height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property alias text: searchInput.text
     property string placeholderText: "Search"
     signal accepted(string query)
@@ -28,7 +29,7 @@ Rectangle {
         radius: 13
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.isDark ? "#383636" : "#d9d9d9"
 
         Canvas {
             id: magCanvas
@@ -68,7 +69,7 @@ Rectangle {
             y: 5.5
             width: pill.width - 36
             height: 17
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 13
             selectByMouse: true

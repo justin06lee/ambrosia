@@ -1,11 +1,11 @@
 import QtQuick
 import Ambrosia
 
-// Certificate Assistant Set Default CA pane (SetDefaultCA, 622x325).
+// Certificate Assistant Set Default CA pane (SetDefaultCA, 418x325).
 // Pixel-matched against macOS 27.3 Certificate Assistant.app (SetDefaultCA.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
-    implicitWidth: 622
+    implicitWidth: 418
     implicitHeight: 325
     width: implicitWidth
     height: implicitHeight
@@ -18,16 +18,17 @@ Rectangle {
     signal addAuthorityClicked()
     signal learnMoreClicked()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Text {
-        x: 14
+        x: 16
         y: 11
-        width: 591
+        width: 386
+        wrapMode: Text.WordWrap
         text: "Please select a Certificate Authority (CA) from the list. Your selection will become the default CA."
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -37,7 +38,7 @@ Rectangle {
     Rectangle {
         x: 17
         y: 91
-        width: 584.5
+        width: 381
         height: 134
         color: root.boxFill
         border.width: 1
@@ -68,7 +69,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 213.5
+        x: 111.5
         y: 235
         width: 195.5
         height: 24
@@ -95,7 +96,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            text: "Learn More…"
+            text: "Learn More..."
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
