@@ -16,11 +16,11 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkLabelColor: dark ? "#e3e3e3" : "#343434"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbCheckColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color checkLabelColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbCheckColor: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent

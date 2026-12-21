@@ -16,8 +16,8 @@ Rectangle {
     property string noteText: ""
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text {
         x: 20; y: 20; width: 380; height: 14

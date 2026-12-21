@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 420
-    implicitHeight: 333
+    implicitHeight: 328
     width: implicitWidth
     height: implicitHeight
 
@@ -17,9 +17,9 @@ Item {
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
     readonly property color ink: dk ? "#fbfbfb" : "#050505"
-    readonly property color trackLeft: dk ? "#626161" : "#d0d0d0"
-    readonly property color trackRight: dk ? "#403f3f" : "#ebebeb"
-    readonly property color tickCol: dk ? "#666666" : "#c9c9c9"
+    readonly property color trackLeft: dk ? "#565454" : "#c5c5c5"
+    readonly property color trackRight: dk ? "#393838" : "#e6e6e6"
+    readonly property color tickCol: dk ? "#5a5959" : "#bdbdbd"
 
     readonly property real frac: Math.max(0, Math.min(1, (gammaValue - minGamma) / (maxGamma - minGamma)))
 
@@ -30,7 +30,7 @@ Item {
 
     Text {
         x: 20
-        y: 26
+        y: 21
         width: 392
         text: "This step is used to determine the gamma of the display's native\nluminance response curve."
         color: root.ink
@@ -44,7 +44,7 @@ Item {
 
     Text {
         x: 20
-        y: 62
+        y: 57
         width: 396
         text: "Move the slider until the grey shape in the middle matches the\nbackground as much as possible.  It may help to squint or sit back from\nthe display."
         color: root.ink
@@ -60,7 +60,7 @@ Item {
     Item {
         id: sliderArea
         x: 150
-        y: 247
+        y: 242
         width: 120
         height: 20
 
@@ -97,13 +97,13 @@ Item {
             }
         }
 
-        // White pill knob (20x16, radius 8)
+        // White pill knob (20x12, radius 6)
         Rectangle {
             x: Math.round(root.frac * 100)
-            y: 0
+            y: 2
             width: 20
-            height: 16
-            radius: 8
+            height: 12
+            radius: 6
             color: "#ffffff"
         }
 
@@ -123,7 +123,7 @@ Item {
 
     Text {
         x: 151
-        y: 268
+        y: 263
         text: "1.0"
         color: root.ink
         font.family: Theme.uiFont
@@ -133,7 +133,7 @@ Item {
 
     Text {
         x: 254
-        y: 268
+        y: 263
         text: "3.5"
         color: root.ink
         font.family: Theme.uiFont
@@ -143,7 +143,7 @@ Item {
 
     Text {
         x: 20
-        y: 300
+        y: 295
         width: 380
         horizontalAlignment: Text.AlignRight
         text: "After you have done this step, click the Continue button."

@@ -15,10 +15,10 @@ Item {
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
     readonly property color ink: dk ? "#fbfbfb" : "#050505"
-    readonly property color checkInk: dk ? "#e3e3e3" : "#343434"
-    readonly property color cbOff: dk ? "#403f3f" : "#ebebeb"
-    readonly property color cbOn: dk ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbTick: dk ? "#e7e7e7" : "#2c2c2c"
+    readonly property color checkInk: dk ? "#e0e0e0" : "#242424"
+    readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
+    readonly property color cbOn: dk ? "#434141" : "#dbdbdb"
+    readonly property color cbTick: dk ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
