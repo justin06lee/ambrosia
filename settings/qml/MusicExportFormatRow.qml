@@ -31,7 +31,7 @@ Item {
         text: "Format:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -42,8 +42,8 @@ Item {
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dark ? "#474646" : "#e2e2e2")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 12
@@ -54,7 +54,7 @@ Item {
                 : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             elide: Text.ElideRight
             renderType: Text.QtRendering
         }
@@ -68,7 +68,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#242424"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

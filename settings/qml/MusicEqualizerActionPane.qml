@@ -19,15 +19,15 @@ Item {
     signal readCurrentSettingsRequested()
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbTickInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color trackUpper: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackLower: dark ? "#626161" : "#d0d0d0"
-    readonly property color tickFill: dark ? "#666666" : "#c9c9c9"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbTickInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackUpper: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackLower: dark ? "#565454" : "#c5c5c5"
+    readonly property color tickFill: dark ? "#5b5a5a" : "#bdbdbd"
 
     onDarkChanged: {
         presetChev.requestPaint()

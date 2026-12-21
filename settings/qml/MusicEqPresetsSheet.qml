@@ -33,7 +33,7 @@ Item {
         height: 250
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         ListView {
             anchors.fill: parent
@@ -45,7 +45,7 @@ Item {
                 required property var modelData
                 width: ListView.view.width
                 height: 20
-                color: root.selectedIndex === index ? (root.dk ? "#2c5fa8" : "#0063e1") : "transparent"
+                color: root.selectedIndex === index ? Theme.accent : "transparent"
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -73,15 +73,15 @@ Item {
         height: 24
         radius: 6
         color: renameMa.pressed
-            ? (root.dark ? "#4a4949" : "#d4d4d4")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Rename..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -100,15 +100,15 @@ Item {
         height: 24
         radius: 6
         color: deleteMa.pressed
-            ? (root.dark ? "#4a4949" : "#d4d4d4")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Delete"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -127,15 +127,15 @@ Item {
         height: 24
         radius: 6
         color: doneMa.pressed
-            ? (root.dark ? "#4a4949" : "#d4d4d4")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
