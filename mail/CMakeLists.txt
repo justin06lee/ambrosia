@@ -125,6 +125,7 @@ qt_add_qml_module(ambrosia-mail
         qml/ContactsTextImportSheet.qml
         qml/ContactsListPrintPane.qml
         qml/ContactsCardMergeBanner.qml
+        qml/ContactsCleanHeaderRow.qml
         qml/AccountInfoSheet.qml
         qml/RuleActionRow.qml
 )
