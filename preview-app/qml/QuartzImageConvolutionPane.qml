@@ -15,10 +15,10 @@ Rectangle {
 
     property string convolutionType: "None"
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
-    readonly property color tickInk: dark ? "#666666" : "#c9c9c9"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
+    readonly property color tickInk: dark ? "#5a5959" : "#bdbdbd"
 
     Text {
         x: 4; y: 10; width: 35.5; height: 16
