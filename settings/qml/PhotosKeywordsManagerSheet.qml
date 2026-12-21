@@ -19,15 +19,16 @@ Item {
     signal doneRequested()
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#ffffff" : "#000000"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color stripeBg: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrRule: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrShadow: "#343434"
-    readonly property color colDiv: dark ? "#414141" : "#e5e5e5"
-    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
+    readonly property color stripeBg: dark ? "#292929" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrShadow: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color colDiv: dark ? "#424242" : "#e5e5e5"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -60,7 +61,7 @@ Item {
             }
         }
         Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: root.hdrRule }
-        Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: root.hdrShadow; visible: root.dark }
+        Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: root.hdrShadow }
 
         // Zebra alternating rows (start y=29.5 inside box, 19pt rows; odd rows 1,3,5,7,9 at y=48,86,124,162,200)
         Repeater {
@@ -83,7 +84,7 @@ Item {
                 width: 471; height: 19
                 Rectangle {
                     anchors.fill: parent
-                    color: root.selectedIndex === index ? (root.dk ? "#2c5496" : "#0063e1") : "transparent"
+                    color: root.selectedIndex === index ? Theme.accent : "transparent"
                 }
                 Text {
                     x: 10; anchors.verticalCenter: parent.verticalCenter
@@ -111,7 +112,7 @@ Item {
                 var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
                 ctx.fillStyle = root.segDiv
                 ctx.fillRect(32.0, 5, 1, 14)
-                ctx.strokeStyle = root.ink; ctx.lineWidth = 1.3; ctx.lineCap = "round"
+                ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.3; ctx.lineCap = "round"
                 ctx.beginPath(); ctx.moveTo(11, 12); ctx.lineTo(21, 12); ctx.moveTo(16, 7); ctx.lineTo(16, 17); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(43, 12); ctx.lineTo(53, 12); ctx.stroke()
             }
@@ -123,21 +124,21 @@ Item {
     // Rename button (84, 265, 73x24, r=6)
     Rectangle {
         x: 84; y: 265; width: 73; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "Rename"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Rename"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.renameKeywordRequested(root.selectedIndex) }
     }
 
     // Shortcut button (163, 265, 76.5x24, r=6)
     Rectangle {
         x: 163; y: 265; width: 76.5; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Shortcut"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.assignShortcutRequested(root.selectedIndex) }
     }
 
     // OK button (421, 265, 66x24, r=6)
     Rectangle {
         x: 421; y: 265; width: 66; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneRequested() }
     }
 

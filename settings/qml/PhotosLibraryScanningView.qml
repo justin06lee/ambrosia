@@ -16,9 +16,9 @@ Item {
     property real progress: 0.0
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#ffffff" : "#000000"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color capFill: "#aaaaaa"
 
     Rectangle {

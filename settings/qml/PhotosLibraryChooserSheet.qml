@@ -27,7 +27,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 14
         font.weight: Font.Normal
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -41,7 +41,7 @@ Item {
         font.weight: Font.Normal
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -52,7 +52,7 @@ Item {
         height: 167
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#414040" : "#eaeaea"
+        border.color: root.dark ? "#3a3939" : "#e5e5e5"
 
         // Column header texts
         Text {
@@ -62,7 +62,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            color: root.dark ? "#ffffff" : "#262626"
+            color: root.dark ? "#fbfbfb" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -71,7 +71,7 @@ Item {
             y: 7.5
             width: 1
             height: 15
-            color: root.dark ? "#414141" : "#e5e5e5"
+            color: root.dark ? "#424242" : "#e5e5e5"
         }
 
         Text {
@@ -81,7 +81,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            color: root.dark ? "#ffffff" : "#262626"
+            color: root.dark ? "#fbfbfb" : "#262626"
             renderType: Text.QtRendering
         }
 
@@ -90,7 +90,7 @@ Item {
             y: 7.5
             width: 1
             height: 15
-            color: root.dark ? "#414141" : "#e5e5e5"
+            color: root.dark ? "#424242" : "#e5e5e5"
         }
 
         // Header bottom rule
@@ -99,16 +99,15 @@ Item {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#383838" : "#e5e5e5"
         }
 
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: "#343434"
+            color: root.dark ? "#2e2e2e" : "#e5e5e5"
         }
 
         ListView {
@@ -122,7 +121,7 @@ Item {
                 width: ListView.view.width
                 height: 22
                 color: index === root.selectedIndex
-                    ? "#0064e1"
+                    ? Theme.accent
                     : "transparent"
 
                 Text {
@@ -163,14 +162,14 @@ Item {
         width: 114
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Other Library..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -187,14 +186,14 @@ Item {
         width: 104.5
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Create New..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -212,8 +211,8 @@ Item {
         height: 24
         radius: 6
         color: root.selectedIndex >= 0
-            ? (root.dark ? "#3b3a3a" : "#efefef")
-            : (root.dark ? "#302f2f" : "#f7f7f7")
+            ? (root.dark ? "#353333" : "#ebebeb")
+            : (root.dark ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
@@ -221,8 +220,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.selectedIndex >= 0
-                ? (root.dark ? "#ffffff" : "#000000")
-                : (root.dark ? "#686767" : "#b8b8b8")
+                ? (root.dark ? "#e0e0e0" : "#242424")
+                : (root.dark ? "#616060" : "#b8b8b8")
             renderType: Text.QtRendering
         }
 
