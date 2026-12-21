@@ -31,7 +31,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -43,7 +43,7 @@ Item {
         radius: 6.5
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -53,7 +53,7 @@ Item {
             text: root.presetName
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             clip: true
             onTextEdited: root.presetName = text
         }
@@ -68,7 +68,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -89,14 +89,14 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 8
                 color: root.scopeIndex === index
-                       ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                       : (root.dark ? "#403f3f" : "#ebebeb")
+                       ? (root.dark ? "#434141" : "#dbdbdb")
+                       : (root.dark ? "#393838" : "#e6e6e6")
 
                 Rectangle {
                     visible: root.scopeIndex === index
                     anchors.centerIn: parent
                     width: 6; height: 6; radius: 3
-                    color: root.dark ? "#e7e7e7" : "#2c2c2c"
+                    color: root.dark ? "#e3e2e2" : "#212121"
                 }
             }
 
@@ -106,7 +106,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                color: root.dark ? "#e5e5e5" : "#2c2c2c"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -127,7 +127,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -148,14 +148,14 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 8
                 color: root.typeIndex === index
-                       ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                       : (root.dark ? "#403f3f" : "#ebebeb")
+                       ? (root.dark ? "#434141" : "#dbdbdb")
+                       : (root.dark ? "#393838" : "#e6e6e6")
 
                 Rectangle {
                     visible: root.typeIndex === index
                     anchors.centerIn: parent
                     width: 6; height: 6; radius: 3
-                    color: root.dark ? "#e7e7e7" : "#2c2c2c"
+                    color: root.dark ? "#e3e2e2" : "#212121"
                 }
             }
 
@@ -165,7 +165,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                color: root.dark ? "#e5e5e5" : "#2c2c2c"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -179,12 +179,12 @@ Item {
 
     Rectangle {
         x: 299; y: 148; width: 66; height: 24; radius: 6
-        color: cMa.pressed ? (root.dark ? "#4a4949" : "#dcdcdc") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: cMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea { id: cMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
@@ -192,12 +192,12 @@ Item {
 
     Rectangle {
         x: 377; y: 148; width: 66; height: 24; radius: 6
-        color: okMa.pressed ? (root.dark ? "#4a4949" : "#dcdcdc") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: okMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#2c2c2c"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea {

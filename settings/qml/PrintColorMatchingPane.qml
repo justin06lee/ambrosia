@@ -17,11 +17,12 @@ Rectangle {
     property string profileName: "Profile Name"
     property var profiles: ["Automatic", "Other Profiles\u2026"]
 
-    readonly property color labelInk: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color radioOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color radioOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color radioOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color radioOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
 
     component RadioItem: Item {
         property string label: ""
@@ -38,7 +39,7 @@ Rectangle {
                 visible: parent.parent.checked
                 anchors.centerIn: parent
                 width: 6; height: 6; radius: 3
-                color: root.ctrlInk
+                color: root.radioDot
             }
         }
         Text {
