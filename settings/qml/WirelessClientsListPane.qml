@@ -8,15 +8,16 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property var clients: []
     property int selectedIndex: -1
     signal clientSelected(int index)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#fafafa" : "#060606"
     readonly property color boxBg: dk ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dk ? "#353535" : "#e5e5e5"
+    readonly property color boxBorder: dk ? "#3a3a3a" : "#e8e8e8"
 
     Rectangle {
         anchors.fill: parent

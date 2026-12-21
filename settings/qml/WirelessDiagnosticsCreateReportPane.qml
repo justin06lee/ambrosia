@@ -1,4 +1,4 @@
-// macOS 26 Wireless Diagnostics create-report progress pane (WDCreateReport-view-446x306).
+// macOS 27.3 Wireless Diagnostics create-report progress pane (WDCreateReport-view-446x306).
 import QtQuick
 import Ambrosia
 
@@ -7,13 +7,14 @@ Item {
     implicitWidth: 446
     implicitHeight: 306
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string statusText: "Creating diagnostics report..."
     property real progress: 0.0
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -25,7 +26,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -36,7 +37,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -47,7 +48,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -57,9 +58,9 @@ Item {
         width: 366
         height: 8
         radius: 4
-        color: root.isDark ? "#303030" : "#e8e8e8"
+        color: root.dark ? "#353333" : "#f0f0f0"
         border.width: 0.5
-        border.color: root.isDark ? "#383838" : "#d8d8d8"
+        border.color: root.dark ? "#3d3b3b" : "#dfdfdf"
 
         Rectangle {
             x: 0

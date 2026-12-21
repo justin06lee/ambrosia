@@ -1,4 +1,4 @@
-// macOS 26 Wireless Diagnostics assistant shell window (WDWindow-win-624x412).
+// macOS 27.3 Wireless Diagnostics assistant shell window (WDWindow-win-624x412).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 624
     implicitHeight: 412
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string titleText: "Wireless Diagnostics"
     property bool canGoBack: false
     signal goBackClicked()
@@ -15,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -25,7 +26,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -34,7 +35,7 @@ Item {
         y: 45
         width: 446
         height: 303
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
         border.color: "#aaaaaa"
     }
@@ -46,8 +47,8 @@ Item {
         height: 24
         radius: 6
         color: backMa.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#454343" : "#dcdcdc")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -55,7 +56,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -74,8 +75,8 @@ Item {
         height: 24
         radius: 6
         color: contMa.pressed
-               ? (root.isDark ? "#3c3c3c" : "#d6d6d6")
-               : (root.isDark ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#454343" : "#dcdcdc")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -83,7 +84,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
