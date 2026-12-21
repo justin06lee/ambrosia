@@ -34,7 +34,7 @@ Item {
             y: 9.5
             width: 9
             height: 1
-            color: root.dark ? "#a8a8a8" : "#919191"
+            color: root.dark ? "#999898" : "#838383"
         }
 
         MouseArea {
@@ -56,7 +56,7 @@ Item {
             width: parent.width
             height: 4
             radius: 2
-            color: root.dark ? "#403f3f" : "#ebebeb"
+            color: root.dark ? "#393838" : "#e6e6e6"
         }
 
         Rectangle {
@@ -66,7 +66,7 @@ Item {
             width: Math.round(root.zoom * (parent.width - 18)) + 9
             height: 4
             radius: 2
-            color: root.dark ? "#626161" : "#d0d0d0"
+            color: root.dark ? "#565454" : "#c5c5c5"
         }
 
         Rectangle {
@@ -101,14 +101,14 @@ Item {
             y: 9.5
             width: 9
             height: 1
-            color: root.dark ? "#a8a8a8" : "#919191"
+            color: root.dark ? "#999898" : "#838383"
         }
         Rectangle {
             x: 9.5
             y: 5.5
             width: 1
             height: 9
-            color: root.dark ? "#a8a8a8" : "#919191"
+            color: root.dark ? "#999898" : "#838383"
         }
 
         MouseArea {
@@ -132,7 +132,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#a8a8a8" : "#919191"
+                ctx.strokeStyle = root.dark ? "#999898" : "#838383"
                 ctx.lineWidth = 1.0
                 ctx.lineJoin = "round"
                 var cx = 7.0, cy = 7.2, rOuter = 5.8, rInner = 2.5

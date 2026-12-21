@@ -16,12 +16,12 @@ Rectangle {
     signal cancelClicked()
     signal goClicked(string url)
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
     readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color comboBtnFill: root.dark ? "#343434" : "#ededed"
+    readonly property color fieldBorder: root.dark ? "#383636" : "#d9d9d9"
+    readonly property color comboBtnFill: root.dark ? "#2c2c2c" : "#e9e9e9"
 
     Text {
         x: 20; y: 20; width: 70; height: 16
