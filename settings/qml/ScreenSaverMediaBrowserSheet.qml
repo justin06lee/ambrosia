@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Screen Saver Photo Slideshow Media Browser sheet, pixel-matched to macOS 26
+// Screen Saver Photo Slideshow Media Browser sheet, pixel-matched to macOS 27.3
 // ScreenSaver.framework MediaBrowserPanel.nib (597×388 pt).
 Rectangle {
     id: root
@@ -10,14 +10,16 @@ Rectangle {
     implicitHeight: 388
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     signal cancelClicked()
     signal chooseClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 23; y: 20; width: 320; height: 16

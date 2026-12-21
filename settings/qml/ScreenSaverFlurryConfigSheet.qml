@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property int colorIndex: 0
     property var colorOptions: ["Red", "Magenta", "Blue", "Cyan", "Green", "Yellow", "Slow Cycling", "Rainbow", "RGB", "Psychedelic"]
     property real streamsValue: 0.5
@@ -17,15 +18,15 @@ Item {
     signal canceled()
     signal accepted()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color btnFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color btnInk: dk ? "#dfdfdf" : "#232323"
-    readonly property color trackLeft: dk ? "#515151" : "#bfbfbf"
-    readonly property color trackRight: dk ? "#343434" : "#dedede"
-    readonly property color tickFill: dk ? "#565656" : "#b6b6b6"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color trackLeft: dark ? "#626161" : "#d0d0d0"
+    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
+    readonly property color tickFill: dark ? "#666666" : "#c9c9c9"
 
-    onDkChanged: colorChev.requestPaint()
+    onDarkChanged: colorChev.requestPaint()
 
     Rectangle {
         anchors.fill: parent
