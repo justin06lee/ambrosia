@@ -1,4 +1,4 @@
-// macOS 26 Quick Look Reminder preview row (QLReminderView-view-354x50).
+// macOS 27.3 Quick Look Reminder preview row (QLReminderView.nib, 354x50).
 import QtQuick
 import Ambrosia
 
@@ -7,13 +7,41 @@ Item {
     implicitWidth: 354
     implicitHeight: 50
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string title: "Reminders Title"
     property string dueDate: "Due Date"
+    property bool completed: true
+    property color ringColor: "#000000"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
+    }
+
+    Rectangle {
+        x: 10
+        y: 13.5
+        width: 16
+        height: 16
+        radius: 8
+        color: "transparent"
+        border.width: 1
+        border.color: root.ringColor
+
+        Rectangle {
+            visible: root.completed
+            anchors.centerIn: parent
+            width: 10
+            height: 10
+            radius: 5
+            color: root.ringColor
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.completed = !root.completed
+        }
     }
 
     Text {
@@ -24,7 +52,7 @@ Item {
         text: root.title
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#e5e5e5" : "#262626"
         renderType: Text.QtRendering
     }
 
@@ -36,7 +64,7 @@ Item {
         text: root.dueDate
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#b4b4b4" : "#5c5c5c"
         renderType: Text.QtRendering
     }
 }

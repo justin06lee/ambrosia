@@ -1,4 +1,4 @@
-// QuartzTrackBallPane.qml — Quartz Composer Trackball inspector pane
+// QuartzTrackBallPane.qml — Quartz Composer Trackball inspector pane (macOS 27.3)
 // Nib: QuartzComposer.framework/QCTrackBallUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia
@@ -16,16 +16,16 @@ Item {
     property real inertia: 0.44411765
     property real friction: 0.5
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color winSep: dark ? "#393939" : "#dddddd"
-    readonly property color trackFilled: dark ? "#515151" : "#bfbfbf"
-    readonly property color trackEmpty: dark ? "#343434" : "#dedede"
-    readonly property color tickDot: dark ? "#4f4f4f" : "#bebebe"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkInk: dark ? "#e1e1e1" : "#202020"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color winSep: dark ? "#474646" : "#eaeaea"
+    readonly property color trackFilled: dark ? "#626161" : "#d0d0d0"
+    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
+    readonly property color tickDot: dark ? "#605f5f" : "#d0d0d0"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
 
     component TickedSlider: Item {
         id: sld

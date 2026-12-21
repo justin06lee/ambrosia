@@ -1,5 +1,5 @@
-// QuickActionExtensionsBar.qml — Quick Actions empty bar with Configure in Extensions Settings button
-// Reference: macOS 26 NSQuickActionTouchBarNoItemsView-view-434x20 (434x24)
+// QuickActionExtensionsBar.qml — Quick Actions empty bar with Configure in Extensions Settings button (macOS 27.3)
+// Reference: macOS 27.3 NSQuickActionTouchBarNoItemsView.nib (434x24)
 import QtQuick
 import Ambrosia 1.0
 
@@ -10,16 +10,16 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
+    property bool dark: Theme.dark
     property string labelText: "Configure in:"
     property string buttonLabel: "Extensions Settings"
 
     signal configureClicked()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color buttonBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color buttonText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#b4b4b4" : "#5c5c5c"
+    readonly property color buttonBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
