@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 VoiceOver Utility — Braille > Displays USB detail inspector (296×265)
+// macOS 27.3 VoiceOver Utility — Braille > Displays USB detail inspector (296×265)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string displayTitle: qsTr("ACME Braille Display")
     property bool primaryDisplay: true
     property string statusValue: qsTr("Disconnected")
@@ -20,9 +21,9 @@ Rectangle {
     implicitHeight: 265
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
-    onDkChanged: usbPrimaryTick.requestPaint()
+    onDarkChanged: usbPrimaryTick.requestPaint()
     onPrimaryDisplayChanged: usbPrimaryTick.requestPaint()
 
     // Title
@@ -32,7 +33,7 @@ Rectangle {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: root.displayTitle
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
@@ -46,12 +47,12 @@ Rectangle {
         width: 147
         height: 24
         radius: 6
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Assign Commands...")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
@@ -72,8 +73,8 @@ Rectangle {
         height: 14
         radius: 4
         color: root.primaryDisplay
-            ? (root.dk ? "#484848" : "#e2e2e2")
-            : (root.dk ? "#3d3d3d" : "#ebebeb")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: usbPrimaryTick
@@ -82,7 +83,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.65
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -107,7 +108,7 @@ Rectangle {
         x: 100
         y: 88
         text: qsTr("Primary braille display")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dark ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -142,7 +143,7 @@ Rectangle {
                 width: 139
                 horizontalAlignment: Text.AlignRight
                 text: modelData.k
-                color: root.dk ? "#7e7e7e" : "#7f7f7f"
+                color: "#7e7e7e"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
@@ -153,7 +154,7 @@ Rectangle {
                 x: 148.5
                 y: 0
                 text: modelData.v
-                color: root.dk ? "#dfdfdf" : "#000000"
+                color: root.dark ? "#fafafa" : "#060606"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
