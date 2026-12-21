@@ -10,20 +10,21 @@ Item {
     implicitWidth: 492
     implicitHeight: 84
     property var window: null
-    property bool activeControls: true
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property bool matchNib: false
     property alias cardItem: card
 
     property string statusText: "Repairing library permissions…"
     property real progress: 0.0
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackRim: Theme.dark ? "#454444" : "#e5e5e5"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color barFill: progress > 0 && activeControls
         ? "#007aff"
         : "#aaaaaa"
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     function open() {
         progress = 0.0;
@@ -76,21 +77,23 @@ Item {
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
-        // Tahoe 8pt progress bar (x=20, y=50, w=452, h=8, radius=4)
+        // 8pt progress bar (x=20, y=50, w=452, h=8, nested 0.5pt rim)
         Rectangle {
             x: 20; y: 50; width: 452; height: 8; radius: 4
-            color: sheet.trackFill; border.width: 0.5; border.color: sheet.trackRim
-            Item {
+            color: sheet.trackRim
+            clip: true
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.5
+                radius: 3.5
+                color: sheet.trackFill
+            }
+            Rectangle {
                 x: 0; y: 0
                 width: Math.max(4, Math.round(parent.width * Math.max(0, Math.min(1, sheet.progress))))
                 height: parent.height
-                clip: true
-                Rectangle {
-                    width: Math.max(parent.height, parent.width)
-                    height: parent.height
-                    radius: 4
-                    color: sheet.barFill
-                }
+                radius: 4
+                color: sheet.barFill
             }
         }
     }

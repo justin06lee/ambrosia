@@ -10,23 +10,30 @@ Rectangle {
     implicitHeight: 91
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property real progress: 0.0
     property string statusText: "Loading Clips…"
 
     signal cancelClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: Theme.dark ? "#454444" : "#e5e5e5"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         x: 20; y: 13; width: 310; height: 8; radius: 4
-        color: root.trackFill; border.width: 0.5; border.color: root.trackBorder
+        color: root.trackBorder
         clip: true
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            radius: 3.5
+            color: root.trackFill
+        }
         Rectangle {
             x: 0; y: 0; width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.progress))); height: 8; radius: 4
             color: root.progress > 0 ? "#0088ff" : "#aaaaaa"
@@ -41,7 +48,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 264; y: 47; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 264; y: 47; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
