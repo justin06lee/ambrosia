@@ -19,17 +19,17 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color radioTextColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color radioTextColor: dark ? "#e0e0e0" : "#242424"
     readonly property color disabledTextColor: dark ? "#6d6d6d" : "#b6b6b6"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color radioSelDisabledBg: dark ? "#393737" : "#f1f1f1"
-    readonly property color radioUnselDisabledBg: dark ? "#323131" : "#f5f5f5"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color radioSelDisabledBg: dark ? "#343232" : "#eeeeee"
+    readonly property color radioUnselDisabledBg: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color radioDisabledDot: dark ? "#858585" : "#9a9a9a"
-    readonly property color radioSelBg: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color radioUnselBg: dark ? "#403f3f" : "#ebebeb"
-    readonly property color radioDot: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color radioSelBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioUnselBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
 
     Rectangle {
         anchors.fill: parent

@@ -18,9 +18,9 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popPressed: dark ? "#4c4b4b" : "#dedede"
-    readonly property color popText: dark ? "#e5e5e5" : "#303030"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popPressed: dark ? "#444242" : "#dadada"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
