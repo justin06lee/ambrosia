@@ -17,12 +17,12 @@ Rectangle {
     signal accepted(bool fullConfig)
 
     readonly property color primaryInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkboxLabelInk: dark ? "#e3e3e3" : "#343434"
-    readonly property color checkboxFillChecked: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkboxFillUnchecked: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color buttonFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color buttonInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkboxLabelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkboxFillChecked: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkboxFillUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color buttonFill: dark ? "#353333" : "#ebebeb"
+    readonly property color buttonInk: dark ? "#e0e0e0" : "#242424"
 
     // Header instruction
     Text {

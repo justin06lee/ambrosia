@@ -17,11 +17,11 @@ Item {
     property bool sortAscending: true
 
     readonly property color wellBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerRule: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerShadow: "#343434"
-    readonly property color colSep: dark ? "#414141" : "#e5e5e5"
-    readonly property color headerText: dark ? "#ffffff" : "#343434"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerRule: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#323232" : "#e8e8e8"
+    readonly property color colSep: dark ? "#444444" : "#e5e5e5"
+    readonly property color headerText: dark ? "#ffffff" : "#2c2c2c"
     readonly property color rowText: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
@@ -116,7 +116,7 @@ Item {
         }
     }
 
-    // Header bottom rule + Dark-only 0.5pt shadow
+    // Header bottom rule + 0.5pt sub-line
     Rectangle {
         x: 1
         y: 28
@@ -125,7 +125,6 @@ Item {
         color: root.headerRule
     }
     Rectangle {
-        visible: root.dark
         x: 1
         y: 29
         width: parent.width - 2
