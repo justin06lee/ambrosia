@@ -15,9 +15,9 @@ Rectangle {
     property string heading: "Supply Levels"
     property string disclaimer: ""
 
-    readonly property color labelInk: dark ? "#ffffff" : "#000000"
-    readonly property color cardFill: dark ? "#2c2b2b" : "#f9f9f9"
-    readonly property color cardBorder: dark ? "#353434" : "#f4f4f4"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color cardFill: dark ? "#2a2828" : "#f8f8f8"
+    readonly property color cardBorder: dark ? "#302e2e" : "#f1f1f1"
 
     Text {
         x: 8; y: 0; width: 120; height: 16

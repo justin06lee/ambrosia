@@ -36,8 +36,8 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var darkPal = ["#747373", "#313030", "#3a3939", "#434242", "#4c4b4b", "#565555", "#605f5f", "#6a6969"]
-            var lightPal = ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
+            var darkPal = ["#605f5f", "#2c2a2a", "#333131", "#3a3838", "#424040", "#4a4848", "#525050", "#595858"]
+            var lightPal = ["#b9b9b9", "#f6f6f6", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c1c1c1"]
             var pal = root.dark ? darkPal : lightPal
             ctx.lineWidth = 2.0
             ctx.lineCap = "round"
@@ -65,7 +65,7 @@ Rectangle {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -82,8 +82,8 @@ Rectangle {
             var cx = 7.5
             var cy = 7.5
             ctx.fillStyle = stopMa.pressed
-                ? (root.dark ? "#b8b8b8" : "#707070")
-                : (root.dark ? "#a8a8a8" : "#919191")
+                ? (root.dark ? "#aeaeae" : "#666666")
+                : (root.dark ? "#9c9b9b" : "#7f7f7f")
             ctx.beginPath()
             ctx.arc(cx, cy, 6.0, 0, Math.PI * 2)
             ctx.fill()
