@@ -2,27 +2,29 @@ import QtQuick
 import Ambrosia
 
 // Quartz Composer Random Generator Inspector pane (QCRandomUI-view-300x400, 300x400).
-// Pixel-matched against macOS 26 QuartzComposer.framework (QCRandomUI.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuartzComposer.framework (QCRandomUI.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 300
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property real variability: 0.0
+    property string variabilityText: "88.88"
     property bool usePerlinNoise: false
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color trackFill: dark ? "#343434" : "#dedede"
-    readonly property color activeTrack: dark ? "#515151" : "#bfbfbf"
-    readonly property color chkOffFill: dark ? "#343434" : "#dedede"
-    readonly property color chkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
+    readonly property color readoutText: "#505050"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color activeTrack: dark ? "#626161" : "#d0d0d0"
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
 
     Text { x: 19; y: 20; text: "Variability:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
 
@@ -46,9 +48,24 @@ Rectangle {
         }
         MouseArea {
             anchors.fill: parent
-            onPressed: function(m) { root.variability = Math.max(0, Math.min(1, (m.x - 9) / (141 - 18))); }
-            onPositionChanged: function(m) { if (pressed) root.variability = Math.max(0, Math.min(1, (m.x - 9) / (141 - 18))); }
+            onPressed: function(m) {
+                root.variability = Math.max(0, Math.min(1, (m.x - 9) / (141 - 18)));
+                root.variabilityText = root.variability.toFixed(2);
+            }
+            onPositionChanged: function(m) {
+                if (pressed) {
+                    root.variability = Math.max(0, Math.min(1, (m.x - 9) / (141 - 18)));
+                    root.variabilityText = root.variability.toFixed(2);
+                }
+            }
         }
+    }
+
+    Text {
+        x: 245; y: 21
+        text: root.variabilityText
+        font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.readoutText
     }
 
     Rectangle {
