@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property string findText: ""
     property string replaceText: ""
     property var targetScopes: ["full name", "basename only", "extension only"]
@@ -30,7 +31,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -42,7 +43,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
@@ -50,7 +51,7 @@ Item {
             visible: root.findText.length === 0
             text: "this text"
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             renderType: Text.QtRendering
         }
 
@@ -62,7 +63,7 @@ Item {
             text: root.findText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: root.findText = text
@@ -76,7 +77,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -86,7 +87,7 @@ Item {
         width: 118.5
         height: 20
         radius: 5
-        color: scMa.pressed ? (root.dk ? "#474646" : "#e2e2e2") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: scMa.pressed ? (root.dk ? "#454343" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -94,7 +95,7 @@ Item {
             text: root.targetScopes[root.scopeIndex] || "full name"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -107,7 +108,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -134,7 +135,7 @@ Item {
 
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
-            color: root.ignoreCase ? (root.dk ? "#4c4b4b" : "#e2e2e2") : (root.dk ? "#403f3f" : "#ebebeb")
+            color: root.ignoreCase ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: ignTick
@@ -143,7 +144,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.65; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(3.4, 7.2); ctx.lineTo(5.9, 10.0); ctx.lineTo(10.6, 4.1)
@@ -163,7 +164,7 @@ Item {
             text: "Ignore Case"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -180,7 +181,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -192,7 +193,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
@@ -200,7 +201,7 @@ Item {
             visible: root.replaceText.length === 0
             text: "with this text"
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             renderType: Text.QtRendering
         }
 
@@ -212,7 +213,7 @@ Item {
             text: root.replaceText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: root.replaceText = text

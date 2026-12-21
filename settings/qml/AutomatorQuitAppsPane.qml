@@ -10,7 +10,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property bool askToSave: true
     property var excludedApps: []
     property int selectedIndex: -1
@@ -34,8 +35,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: root.askToSave
-                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                   : (root.dk ? "#403f3f" : "#ebebeb")
+                   ? (root.dk ? "#434141" : "#dbdbdb")
+                   : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: askTick
@@ -44,7 +45,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.65
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -66,7 +67,7 @@ Item {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: "Ask to save changes"
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -85,7 +86,7 @@ Item {
         x: 27
         y: 31
         text: "Do not quit:"
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
@@ -102,12 +103,8 @@ Item {
         color: root.dk ? "#1e1e1e" : "#ffffff"
         clip: true
 
-        // Top & header-left subtle border (#242424/#fcfcfc) + body left/right/bottom 1pt (#3e3e3e/#eaeaea)
-        Rectangle { x: 0; y: 0; width: parent.width; height: 1; color: root.dk ? "#242424" : "#fcfcfc"; z: 2 }
-        Rectangle { x: 0; y: 1; width: 1; height: 27; color: root.dk ? "#242424" : "#fcfcfc"; z: 2 }
-        Rectangle { x: 0; y: 28; width: 1; height: parent.height - 28; color: root.dk ? "#3e3e3e" : "#eaeaea"; z: 2 }
-        Rectangle { x: parent.width - 1; y: 1; width: 1; height: parent.height - 1; color: root.dk ? "#3e3e3e" : "#eaeaea"; z: 2 }
-        Rectangle { x: 0; y: parent.height - 1; width: parent.width; height: 1; color: root.dk ? "#3e3e3e" : "#eaeaea"; z: 2 }
+        border.width: 1
+        border.color: root.dk ? "#353535" : "#e5e5e5"
 
         // Header bar (y: 1..28 inside tableBox)
         Item {
@@ -119,14 +116,14 @@ Item {
                 y: 6
                 width: 1
                 height: 15
-                color: root.dk ? "#414141" : "#e5e5e5"
+                color: root.dk ? "#424242" : "#e5e5e5"
             }
 
             Text {
                 x: 31
                 y: 7
                 text: "Name"
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#ffffff" : "#272727"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Bold
@@ -138,14 +135,14 @@ Item {
                 y: 6
                 width: 1
                 height: 15
-                color: root.dk ? "#414141" : "#e5e5e5"
+                color: root.dk ? "#424242" : "#e5e5e5"
             }
 
             Text {
                 x: 139.5
                 y: 7
                 text: "Path"
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#ffffff" : "#272727"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Bold
@@ -157,18 +154,18 @@ Item {
                 y: 6
                 width: 1
                 height: 15
-                color: root.dk ? "#414141" : "#e5e5e5"
+                color: root.dk ? "#424242" : "#e5e5e5"
             }
         }
 
         // Header bottom rule (1pt #393939/#e5e5e5 + 0.5pt #343434/#eaeaea)
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.dk ? "#393939" : "#e5e5e5"
+            color: root.dk ? "#383838" : "#e5e5e5"
         }
         Rectangle {
             x: 1; y: 29; width: parent.width - 2; height: 0.5
-            color: root.dk ? "#343434" : "#eaeaea"
+            color: root.dk ? "#2e2e2e" : "#e5e5e5"
         }
 
         // Zebra body rows
@@ -184,7 +181,7 @@ Item {
                     width: parent.width
                     height: index === 0 ? 17.5 : 18
                     color: (index % 2 === 1)
-                           ? (root.dk ? "#2d2d2d" : "#f4f5f5")
+                           ? (root.dk ? "#292929" : "#f4f5f5")
                            : (root.dk ? "#1e1e1e" : "#ffffff")
                 }
             }
@@ -200,13 +197,13 @@ Item {
         height: 20
         radius: 5
         color: sArea.pressed
-               ? (root.dk ? "#474646" : "#e2e2e2")
-               : (root.dk ? "#3b3a3a" : "#efefef")
+               ? (root.dk ? "#454343" : "#dcdcdc")
+               : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: sBtn.label
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
