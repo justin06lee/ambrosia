@@ -8,6 +8,7 @@ Item {
     implicitHeight: 24
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property var options: ["Siri", "Play/Pause", "Next Track", "Previous Track", "Off"]
     property int currentIndex: 0
     signal optionSelected(int index)
@@ -35,8 +36,8 @@ Item {
         y: 0
         width: 113
         height: 24
-        radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        radius: 7
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             x: 12

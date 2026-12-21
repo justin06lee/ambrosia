@@ -12,13 +12,14 @@ Item {
     clip: true
 
     property bool dark: Theme.dark
+    property bool activeControls: false
     property bool checked: true
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color boxOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color boxOn: dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkColor: "#ffffff"
+    readonly property color boxOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color boxOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkColor: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
         anchors.fill: parent
@@ -30,7 +31,7 @@ Item {
         y: 0
         width: 16
         height: 16
-        radius: 4
+        radius: 4.5
         color: root.checked ? root.boxOn : root.boxOff
 
         Canvas {

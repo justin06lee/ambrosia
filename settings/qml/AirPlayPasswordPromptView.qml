@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dark: Theme.dark
+    property bool activeControls: false
     property string password: ""
     property bool rememberPassword: true
 
@@ -19,9 +20,9 @@ Item {
     readonly property color inputText: dark ? "#e5e5e5" : "#262626"
     readonly property color placeholderColor: dark ? "#d1d1d1" : "#3e3e3e"
     readonly property color cbLabelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color cbFillChecked: dark ? "#0d7eff" : "#0078fb"
-    readonly property color cbFillUnchecked: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbTickColor: "#ffffff"
+    readonly property color cbFillChecked: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color cbFillUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbTickColor: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
         anchors.fill: parent
