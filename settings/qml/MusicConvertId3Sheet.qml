@@ -27,8 +27,8 @@ Item {
         signal toggled()
         width: 16; height: 16; radius: 4
         color: checked
-            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-            : (root.dark ? "#403f3f" : "#ebebeb")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: chkCanvas
@@ -39,7 +39,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#ebebeb" : "#202020"
+                ctx.strokeStyle = root.isDark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -66,14 +66,14 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: parent.selected
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: parent.parent.selected
                 anchors.centerIn: parent
                 width: 6; height: 6; radius: 3
-                color: root.isDark ? "#ebebeb" : "#202020"
+                color: root.isDark ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -82,7 +82,7 @@ Item {
             text: parent.title
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -94,7 +94,7 @@ Item {
             font.pixelSize: 11
             lineHeight: 14
             lineHeightMode: Text.FixedHeight
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.isDark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
 
@@ -117,13 +117,13 @@ Item {
         text: "ID3 tag version:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#dfdfdf" : "#232323"
+        color: root.isDark ? "#e0e0e0" : "#242424"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 145.5; y: 20; width: 214.5; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 12; width: parent.width - 30
@@ -132,7 +132,7 @@ Item {
             text: root.tagVersions[root.tagVersionIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -144,7 +144,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#d8d8d8" : "#232323"
+                ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -174,7 +174,7 @@ Item {
         text: "Translate text characters"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#dfdfdf" : "#232323"
+        color: root.isDark ? "#e0e0e0" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -206,7 +206,7 @@ Item {
     // Cancel & OK
     Rectangle {
         x: 208; y: 241; width: 70; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
@@ -214,7 +214,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -227,7 +227,7 @@ Item {
 
     Rectangle {
         x: 290; y: 241; width: 70; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
@@ -235,7 +235,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
