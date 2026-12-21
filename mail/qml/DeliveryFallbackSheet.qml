@@ -8,6 +8,9 @@ import Mail
 Item {
     id: sheet
 
+    implicitWidth: 547
+    implicitHeight: 260
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool useAppIcon: true
     property bool showRows: true
@@ -26,18 +29,16 @@ Item {
     signal openSmtpSettings()
     signal openConnectionDoctor()
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#414040" : "#eaeaea"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open(reason) {
         headingText = "Cannot Send Message";
@@ -74,8 +75,9 @@ Item {
     z: 45
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -251,7 +253,7 @@ Item {
 
         // Bottom buttons: Edit Message, Try Later, Try With Selected Server
         Rectangle {
-            x: 95; y: 216; width: 105.5; height: 24; radius: 6.5
+            x: 95; y: 216; width: 105.5; height: 24; radius: 7
             color: editMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -267,7 +269,7 @@ Item {
         }
 
         Rectangle {
-            x: 262.5; y: 216; width: 78; height: 24; radius: 6.5
+            x: 262.5; y: 216; width: 78; height: 24; radius: 7
             color: laterMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -283,7 +285,7 @@ Item {
         }
 
         Rectangle {
-            x: 352.5; y: 216; width: 174.5; height: 24; radius: 6.5
+            x: 352.5; y: 216; width: 174.5; height: 24; radius: 7
             color: retryMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill

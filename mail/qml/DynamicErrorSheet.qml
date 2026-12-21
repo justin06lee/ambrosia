@@ -7,6 +7,9 @@ import Ambrosia
 Item {
     id: sheet
 
+    implicitWidth: 487
+    implicitHeight: 146
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
@@ -19,19 +22,17 @@ Item {
     property var onSecondary: null
     property var onPrimary: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color trackFill: Theme.dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackRim: Theme.dark ? "#454444" : "#e5e5e5"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color barFill: activeControls
-        ? (Theme.dark ? "#0d7eff" : "#0078fb")
+        ? (dark ? "#0d7eff" : "#0078fb")
         : "#aaaaaa"
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open(title, detail, secText, priText, onSec, onPri) {
         titleText = title || "Unable to connect to mail server";
@@ -55,8 +56,9 @@ Item {
     z: 96
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -138,30 +140,30 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Tahoe 8pt progress bar (x=98, y=76, w=369, h=8, radius=4)
+        // 8pt progress bar (x=98, y=76, w=369, h=8, nested 0.5pt rim)
         Rectangle {
             x: 98
             y: 76
             width: 369
             height: 8
             radius: 4
-            color: sheet.trackFill
-            border.width: 0.5
-            border.color: sheet.trackRim
+            color: sheet.trackRim
+            clip: true
 
-            Item {
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.5
+                radius: 3.5
+                color: sheet.trackFill
+            }
+
+            Rectangle {
                 x: 0
                 y: 0
                 width: Math.max(4, Math.round(parent.width * Math.max(0, Math.min(1, sheet.progress))))
                 height: parent.height
-                clip: true
-
-                Rectangle {
-                    width: Math.max(parent.height, parent.width)
-                    height: parent.height
-                    radius: 4
-                    color: sheet.barFill
-                }
+                radius: 4
+                color: sheet.barFill
             }
         }
 
@@ -185,13 +187,13 @@ Item {
             MouseArea { id: helpArea; anchors.fill: parent; onClicked: {} }
         }
 
-        // Secondary button (x=183, y=102, w=136, h=24, radius=6)
+        // Secondary button (x=183, y=102, w=136, h=24, radius=7)
         Rectangle {
             x: 183
             y: 102
             width: 136
             height: 24
-            radius: 6
+            radius: 7
             color: secArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -213,13 +215,13 @@ Item {
             }
         }
 
-        // Primary button (x=331, y=102, w=136, h=24, radius=6)
+        // Primary button (x=331, y=102, w=136, h=24, radius=7)
         Rectangle {
             x: 331
             y: 102
             width: 136
             height: 24
-            radius: 6
+            radius: 7
             color: priArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {

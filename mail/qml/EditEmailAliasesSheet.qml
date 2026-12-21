@@ -15,12 +15,14 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    width: 480
-    height: 273
+    implicitWidth: 480
+    implicitHeight: 273
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         x: 20
@@ -29,7 +31,7 @@ Rectangle {
         height: 189
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#414040" : "#eaeaea"
+        border.color: root.dark ? "#3a3939" : "#e5e5e5"
 
         // Table header
         Item {
@@ -54,7 +56,7 @@ Rectangle {
                 y: 6
                 width: 1
                 height: 15
-                color: root.dark ? "#414141" : "#e5e5e5"
+                color: root.dark ? "#444444" : "#e5e5e5"
             }
 
             Text {
@@ -73,7 +75,7 @@ Rectangle {
                 y: 6
                 width: 1
                 height: 15
-                color: root.dark ? "#414141" : "#e5e5e5"
+                color: root.dark ? "#444444" : "#e5e5e5"
             }
         }
 
@@ -83,14 +85,14 @@ Rectangle {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
         Rectangle {
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: root.dark ? "#343434" : "#eaeaea"
+            color: root.dark ? "#323232" : "#e8e8e8"
         }
 
         ListView {
@@ -145,18 +147,19 @@ Rectangle {
         y: 217
         width: 48
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Rectangle {
-            x: 23.5
+            x: 24
             y: 4
             width: 1
             height: 16
-            color: root.dark ? "#646464" : "#adadad"
+            color: root.dark ? "#646363" : "#b4b4b4"
         }
 
         Canvas {
+            id: segCanvas
             anchors.fill: parent
             onPaint: {
                 const ctx = getContext("2d");
@@ -179,8 +182,8 @@ Rectangle {
             }
             Connections {
                 target: root
-                function onDarkChanged() { parent.requestPaint(); }
-                function onSelectedIndexChanged() { parent.requestPaint(); }
+                function onDarkChanged() { segCanvas.requestPaint(); }
+                function onSelectedIndexChanged() { segCanvas.requestPaint(); }
             }
         }
 
@@ -199,7 +202,7 @@ Rectangle {
         y: 229
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
@@ -219,7 +222,7 @@ Rectangle {
         y: 229
         width: 42.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {

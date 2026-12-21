@@ -14,21 +14,21 @@ Rectangle {
     property bool dark: Theme.dark
     property bool vcard21: false
     property int encodingIndex: 0
-    property bool privateMeCard: false
-    property bool exportNotes: false
-    property bool exportPhotos: false
+    property bool privateMeCard: true
+    property bool exportNotes: true
+    property bool exportPhotos: true
 
     readonly property var encodings: ["Unicode (UTF-8)", "Western (Mac OS Roman)", "Western (ISO Latin 1)"]
 
     signal helpClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color disPopupFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color disPopupFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color disPopupText: dark ? "#6f6e6e" : "#9a9a9a"
 
     // vCard Format radios
@@ -125,7 +125,7 @@ Rectangle {
         y: 59.5
         width: 212
         height: 24
-        radius: 6
+        radius: 7
         color: root.vcard21 ? root.btnFill : root.disPopupFill
 
         Text {
@@ -138,6 +138,7 @@ Rectangle {
         }
 
         Canvas {
+            id: encChev
             x: 193
             y: 5
             width: 14
@@ -156,8 +157,8 @@ Rectangle {
             }
             Connections {
                 target: root
-                function onDarkChanged() { parent.requestPaint(); }
-                function onVcard21Changed() { parent.requestPaint(); }
+                function onDarkChanged() { encChev.requestPaint(); }
+                function onVcard21Changed() { encChev.requestPaint(); }
             }
         }
 
