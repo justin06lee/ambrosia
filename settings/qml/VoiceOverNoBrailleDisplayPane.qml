@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 VoiceOver Utility — Braille > Displays empty state (296×265)
+// macOS 27.3 VoiceOver Utility — Braille > Displays empty state (296×265)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string headingText: qsTr("No display detected.")
     property string messageText: qsTr("Attach a USB braille display or click Add\n(+) to set up a Bluetooth braille display.")
 
@@ -13,7 +14,7 @@ Rectangle {
     implicitHeight: 265
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 0
@@ -21,7 +22,7 @@ Rectangle {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: root.headingText
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
@@ -37,7 +38,7 @@ Rectangle {
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         text: root.messageText
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
