@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Speech Recognition Select Languages sheet (SRLanguageCustomization, 420x403).
-// Pixel-matched against macOS 26 SpeechObjects.framework (SRLanguageCustomization.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 SpeechObjects.framework (SRLanguageCustomization.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 420
     implicitHeight: 403
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string searchQuery: ""
@@ -19,16 +19,18 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#2b2b2b"
-    readonly property color btnDisFill: dark ? "#262626" : "#ececec"
-    readonly property color btnDisText: dark ? "#636363" : "#a6a6a6"
-    readonly property color searchFill: dark ? "#161616" : "#ffffff"
-    readonly property color searchBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color placeholderColor: dark ? "#6f6f6f" : "#9c9c9c"
-    readonly property color emptyColor: dark ? "#515151" : "#b3b3b3"
-    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnDisFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color btnDisText: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color searchFill: dark ? "#181818" : "#ffffff"
+    readonly property color searchBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color iconColor: dark ? "#a8a8a8" : "#808080"
+    readonly property color emptyColor: dark ? "#8e8e8e" : "#9e9e9e"
+    readonly property color tblBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color tblFill: dark ? "#1e1e1e" : "#ffffff"
 
     Text {
@@ -36,6 +38,7 @@ Rectangle {
         text: "Select languages:"
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
         color: root.labelText
+        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -51,7 +54,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.placeholderColor.toString();
+                ctx.strokeStyle = root.iconColor.toString();
                 ctx.lineWidth = 1.4; ctx.lineCap = "round";
                 ctx.beginPath(); ctx.arc(5.5, 5.5, 4, 0, Math.PI * 2); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(8.5, 8.5); ctx.lineTo(12, 12); ctx.stroke();
@@ -63,6 +66,7 @@ Rectangle {
             text: root.searchQuery
             onTextChanged: root.searchQuery = text
             font.family: Theme.uiFont; font.pixelSize: 12; color: root.labelText
+            renderType: Text.QtRendering
             clip: true
             Text {
                 anchors.fill: parent
@@ -70,6 +74,7 @@ Rectangle {
                 visible: parent.text.length === 0
                 text: "Search"
                 font.family: Theme.uiFont; font.pixelSize: 12; color: root.placeholderColor
+                renderType: Text.QtRendering
             }
         }
     }
@@ -90,6 +95,7 @@ Rectangle {
                 text: "No Results Found"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: root.emptyColor
+                renderType: Text.QtRendering
             }
 
             ListView {
@@ -103,6 +109,7 @@ Rectangle {
                         x: 10; anchors.verticalCenter: parent.verticalCenter
                         text: typeof modelData === "string" ? modelData : (modelData.name || "")
                         font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText
+                        renderType: Text.QtRendering
                     }
                 }
             }
@@ -110,20 +117,23 @@ Rectangle {
     }
 
     Rectangle {
-        x: 248; y: 359; width: 70; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
-        MouseArea { anchors.fill: parent; onClicked: root.cancelClicked() }
+        x: 248; y: 359; width: 70; height: 24; radius: 6
+        color: cancelMa.pressed ? root.btnPressedFill : root.btnFill
+        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText; renderType: Text.QtRendering }
+        MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
         x: 330; y: 359; width: 70; height: 24; radius: 6
-        color: root.canConfirm ? root.btnFill : root.btnDisFill
+        color: root.canConfirm ? (okMa.pressed ? root.btnPressedFill : root.btnFill) : root.btnDisFill
         Text {
             anchors.centerIn: parent; text: "OK"
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.canConfirm ? root.btnText : root.btnDisText
+            renderType: Text.QtRendering
         }
         MouseArea {
+            id: okMa
             anchors.fill: parent; enabled: root.canConfirm
             onClicked: root.okClicked()
         }

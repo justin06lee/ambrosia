@@ -1,4 +1,4 @@
-// macOS 26 Accessibility Spoken Content Speech Options sheet (SpeechOptionsSheet-win-370x186).
+// macOS 27.3 Accessibility Spoken Content Speech Options sheet (AccessibilitySettingsExtension/SpeechOptionsSheet, 374x184).
 import QtQuick
 import Ambrosia
 
@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 184
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string selectedVoice: "Use System Voice"
@@ -26,7 +26,7 @@ Rectangle {
         horizontalAlignment: Text.AlignRight
         text: "Voice:"
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     Text {
@@ -34,7 +34,7 @@ Rectangle {
         horizontalAlignment: Text.AlignRight
         text: "Phrase:"
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
     Text {
@@ -42,7 +42,7 @@ Rectangle {
         horizontalAlignment: Text.AlignRight
         text: "Delay:"
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -54,8 +54,8 @@ Rectangle {
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dedede")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 11
@@ -63,7 +63,7 @@ Rectangle {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -76,7 +76,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -120,7 +120,7 @@ Rectangle {
             width: parent.width
             height: 6
             radius: 3
-            color: root.dark ? "#343434" : "#dedede"
+            color: root.dark ? "#393838" : "#e6e6e6"
 
             Rectangle {
                 x: 0
@@ -128,7 +128,7 @@ Rectangle {
                 width: 10 + (root.delayIndex / 5.0) * 202
                 height: parent.height
                 radius: 3
-                color: root.dark ? "#515151" : "#bfbfbf"
+                color: root.dark ? "#565454" : "#c5c5c5"
             }
         }
 
@@ -142,7 +142,7 @@ Rectangle {
                 width: 2
                 height: 2
                 radius: 1
-                color: root.dark ? "#555555" : "#a8a8a8"
+                color: root.dark ? "#5a5959" : "#bdbdbd"
             }
         }
 
@@ -154,6 +154,8 @@ Rectangle {
             height: 16
             radius: 8
             color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#dcdcdc"
         }
 
         MouseArea {
@@ -185,7 +187,7 @@ Rectangle {
             text: modelData.t
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
     }
@@ -196,7 +198,7 @@ Rectangle {
         text: "Seconds"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -208,15 +210,15 @@ Rectangle {
         height: 24
         radius: 6
         color: btnMa.pressed
-            ? (root.dark ? "#424242" : "#d0d0d0")
-            : (root.dark ? "#303030" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#dedede")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
