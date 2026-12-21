@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 QuickTime Player — Open Location sheet (MGOpenURLPanel-win-500x101, 500×101)
+// macOS 27.3 QuickTime Player — Open Location sheet (MGOpenURLPanel-win-500x101, 500×101)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string movieUrl: ""
     property var recentUrls: []
     property bool menuOpen: false
@@ -17,15 +18,15 @@ Rectangle {
     implicitHeight: 101
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    onDkChanged: comboChevronCanvas.requestPaint()
+    onDarkChanged: comboChevronCanvas.requestPaint()
 
     Text {
         x: 20.5
         y: 24.5
         text: qsTr("Movie Location:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#000000"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -39,9 +40,9 @@ Rectangle {
         width: 358.5
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -49,7 +50,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: urlInput.text.length === 0
             text: qsTr("https://")
-            color: root.dk ? "#989898" : "#787878"
+            color: root.dark ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -65,7 +66,7 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.movieUrl
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#000000"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -81,7 +82,7 @@ Rectangle {
             width: 23.5
             height: 17.5
             radius: 4
-            color: root.dk ? "#2b2b2b" : "#e8e8e8"
+            color: root.dark ? "#343434" : "#ededed"
 
             Canvas {
                 id: comboChevronCanvas
@@ -89,7 +90,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.dk ? "#dfdfdf" : "#262626"
+                    ctx.strokeStyle = root.dark ? "#e8e8e8" : "#292929"
                     ctx.lineWidth = 1.4
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -115,12 +116,12 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Cancel")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
@@ -140,12 +141,12 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Open")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
