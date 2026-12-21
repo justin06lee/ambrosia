@@ -8,27 +8,31 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+
+    implicitWidth: 496
+    implicitHeight: 189
+    width: implicitWidth
+    height: implicitHeight
 
     property string groupTitle: "Group"
     property string groupName: ""
     property string groupDescription: ""
     property var onSave: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
-    readonly property color accentBlue: "#017aff"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color accentBlue: "#0078fb"
     readonly property color accentPressed: "#0066d6"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(name, desc, cb) {
         groupTitle = name || "Group";
@@ -59,7 +63,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -70,7 +75,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -82,11 +87,11 @@ Item {
         width: 496
         height: 189
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // 64×64 Ambrosia blue folder glyph at (20, 20)
@@ -214,7 +219,7 @@ Item {
             y: 145
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -238,7 +243,7 @@ Item {
             y: 145
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
