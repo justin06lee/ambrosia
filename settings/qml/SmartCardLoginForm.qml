@@ -1,5 +1,5 @@
-// macOS 26 Platform SSO SmartCard authentication form — pixel-matched to
-// POBuddyAuthenticationViewController-view-411x150 (PlatformSSO.framework) in Dark & Light modes at 2x Retina.
+// macOS 27.3 Platform SSO SmartCard authentication form — pixel-matched to
+// POBuddyAuthenticationViewController (PlatformSSOUI.framework, 411x166) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -15,17 +15,18 @@ Item {
     property string username: ""
     property string password: ""
     property int smartCardIndex: 0
-    property var smartCards: ["Select SmartCard"]
+    property var smartCards: ["", "Item 2", "Item 3"]
     property string selectedCardName: ""
     property string pin: ""
+    property string statusText: "Label"
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color inputText: dark ? "#fafafa" : "#060606"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color popupFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popupText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color inputText: dark ? "#fbfbfb" : "#050505"
+    readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
@@ -54,6 +55,7 @@ Item {
             font.pixelSize: 11
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
         }
 
         TextInput {
@@ -66,6 +68,7 @@ Item {
             font.pixelSize: 11
             color: root.inputText
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
             clip: true
             onTextEdited: root.username = text
         }
@@ -93,6 +96,7 @@ Item {
             font.pixelSize: 11
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
         }
 
         TextInput {
@@ -106,12 +110,13 @@ Item {
             font.pixelSize: 11
             color: root.inputText
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
             clip: true
             onTextEdited: root.password = text
         }
     }
 
-    // Select SmartCard popup
+    // SmartCard popup
     Rectangle {
         x: 93
         y: 60
@@ -132,6 +137,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.QtRendering
         }
 
         Canvas {
@@ -170,7 +176,7 @@ Item {
         }
     }
 
-    // No Selected SmartCard field (disabled display)
+    // No Selected SmartCard field
     Rectangle {
         x: 92
         y: 91
@@ -191,6 +197,7 @@ Item {
             font.pixelSize: 11
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
         }
     }
 
@@ -216,6 +223,7 @@ Item {
             font.pixelSize: 11
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
         }
 
         TextInput {
@@ -229,8 +237,25 @@ Item {
             font.pixelSize: 11
             color: root.inputText
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
             clip: true
             onTextEdited: root.pin = text
         }
+    }
+
+    // Status label
+    Text {
+        visible: root.statusText.length > 0
+        x: 0
+        y: 152
+        width: root.width
+        height: 14
+        text: root.statusText
+        font.family: Theme.uiFont
+        font.pixelSize: 11
+        color: root.inputText
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 }
