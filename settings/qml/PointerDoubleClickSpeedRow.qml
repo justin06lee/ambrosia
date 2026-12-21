@@ -13,10 +13,10 @@ Item {
     property int speedIndex: 10 // 0..10 (11 ticks)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color labelInk: dark ? "#ffffff" : "#000000"
-    readonly property color trackLeft: dark ? "#626161" : "#d0d0d0"
-    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
-    readonly property color tickFill: dark ? "#666666" : "#c9c9c9"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color trackLeft: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
+    readonly property color tickFill: dark ? "#545353" : "#c5c5c5"
 
     Rectangle {
         anchors.fill: parent
@@ -81,7 +81,7 @@ Item {
             radius: 7.5
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
-            border.color: "#e2e2e2"
+            border.color: "#dcdcdc"
         }
 
         MouseArea {
