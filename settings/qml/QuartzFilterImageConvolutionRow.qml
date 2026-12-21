@@ -17,12 +17,12 @@ Item {
     signal radiusChangedByUser(real value)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color chevCol: dark ? "#e5e5e5" : "#262626"
-    readonly property color trackLeft: dark ? "#626161" : "#d0d0d0"
-    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
-    readonly property color tickCol: dark ? "#666666" : "#c9c9c9"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackLeft: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
+    readonly property color tickCol: dark ? "#5a5959" : "#bdbdbd"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -68,7 +68,7 @@ Item {
             x: Math.round(root.radiusValue * 104); y: 4; width: 20; height: 16; radius: 8
             color: "#ffffff"
             border.width: root.dk ? 0 : 0.5
-            border.color: "#e2e2e2"
+            border.color: "#dcdcdc"
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
