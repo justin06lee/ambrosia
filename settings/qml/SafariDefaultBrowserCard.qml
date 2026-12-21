@@ -1,4 +1,4 @@
-// SafariDefaultBrowserCard.qml — macOS 26 Safari Start Page Browse with Safari feature card
+// SafariDefaultBrowserCard.qml — macOS 27.3 Safari Start Page Browse with Safari feature card
 // Nib: Safari.framework/StartPageFeatureAvailabilityBrowseInSafariCollectionViewItem-view-760x438 (760x438)
 import QtQuick
 import Ambrosia 1.0
@@ -9,14 +9,16 @@ Rectangle {
     implicitHeight: 438
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     signal makeDefaultClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#d6d6d6" : "#3a3a3a"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#dad9d9" : "#515151"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 0; y: 48; width: 760; height: 30
