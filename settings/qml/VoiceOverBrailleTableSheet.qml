@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// VoiceOver Braille Table Selection sheet, pixel-matched to macOS 26
+// VoiceOver Braille Table Selection sheet, pixel-matched to macOS 27.3
 // VoiceOver Utility Braille-TableSelectionSheet.nib (562×373 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 562
     implicitHeight: 373
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string searchText: ""
     property bool canAdd: false
@@ -18,15 +19,15 @@ Rectangle {
     signal cancelClicked()
     signal addClicked()
 
-    readonly property color tableBorder: Theme.dark ? "#353535" : "#e5e5e5"
-    readonly property color tableBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color placeholderInk: Theme.dark ? "#7a7a7a" : "#8b8b8b"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color disFill: Theme.dark ? "#262626" : "#ececec"
-    readonly property color disInk: Theme.dark ? "#6a6a6a" : "#9c9c9c"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderInk: dark ? "#9e9e9e" : "#777777"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disInk: dark ? "#616060" : "#b6b6b6"
 
     // Left language list (20,20 175×284)
     Rectangle {
@@ -50,7 +51,10 @@ Rectangle {
 
         // Magnifying glass glyph
         Canvas {
+            id: searchIcon
             x: 8; y: 6.5; width: 14; height: 14
+            property bool darkMode: root.dark
+            onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
                 ctx.strokeStyle = root.placeholderInk; ctx.lineWidth = 1.4; ctx.lineCap = "round"
@@ -65,7 +69,7 @@ Rectangle {
         }
         TextInput {
             x: 25; y: 0; width: parent.width - 34; height: parent.height
-            text: root.searchText; color: Theme.dark ? "#fafafa" : "#060606"
+            text: root.searchText; color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont; font.pixelSize: 13
             verticalAlignment: TextInput.AlignVCenter
             onTextChanged: root.searchText = text

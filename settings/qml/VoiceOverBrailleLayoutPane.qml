@@ -1,4 +1,4 @@
-// macOS 26 VoiceOver Utility Braille Layout tab pane (Braille-LayoutTab-Layout_t0i0-562x384).
+// macOS 27.3 VoiceOver Utility Braille Layout tab pane (Braille-LayoutTab.nib, 562×384).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 562
     implicitHeight: 384
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool showMultipleItems: true
     property bool useDots7And8: true
     property bool useWordWrap: true
@@ -22,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component CheckControl: Item {
@@ -34,19 +35,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: parent.checked
-                ? (root.isDark ? "#484848" : "#e2e2e2")
-                : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chk
                 anchors.fill: parent
                 visible: parent.parent.checked
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#efefef" : "#222222"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -63,7 +64,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -88,13 +89,13 @@ Item {
 
         Rectangle {
             x: 0; y: 5; width: parent.width; height: 6; radius: 3
-            color: root.isDark ? "#3d3d3d" : "#ebebeb"
+            color: root.dark ? "#393838" : "#e6e6e6"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(6, Math.min(parent.width, (parent.width - 20) * root.alertDuration + 10))
                 height: 6; radius: 3
-                color: root.isDark ? "#5d5d5d" : "#d0d0d0"
+                color: root.dark ? "#565454" : "#c5c5c5"
             }
         }
 
@@ -105,7 +106,7 @@ Item {
                 x: 9.2 + index * (196.0 / 5.0)
                 y: 13.5
                 width: 1.5; height: 1.5; radius: 0.75
-                color: root.isDark ? "#5c5c5c" : "#bebebe"
+                color: root.dark ? "#5a5959" : "#bdbdbd"
             }
         }
 
@@ -113,7 +114,7 @@ Item {
             x: (parent.width - 20) * root.alertDuration
             y: 0; width: 20; height: 16; radius: 8
             color: "#ffffff"
-            border.width: root.isDark ? 0 : 0.5
+            border.width: root.dark ? 0 : 0.5
             border.color: "#e6e6e6"
         }
 
@@ -134,7 +135,7 @@ Item {
         text: "Short"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -144,7 +145,7 @@ Item {
         text: "Long"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -154,7 +155,7 @@ Item {
         text: "Ignore Chord Duration:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -164,13 +165,13 @@ Item {
 
         Rectangle {
             x: 0; y: 5; width: parent.width; height: 6; radius: 3
-            color: root.isDark ? "#3d3d3d" : "#ebebeb"
+            color: root.dark ? "#393838" : "#e6e6e6"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(6, Math.min(parent.width, (parent.width - 20) * root.chordDuration + 10))
                 height: 6; radius: 3
-                color: root.isDark ? "#5d5d5d" : "#d0d0d0"
+                color: root.dark ? "#565454" : "#c5c5c5"
             }
         }
 
@@ -181,7 +182,7 @@ Item {
                 x: 9.2 + index * (196.0 / 10.0)
                 y: 13.5
                 width: 1.5; height: 1.5; radius: 0.75
-                color: root.isDark ? "#5c5c5c" : "#bebebe"
+                color: root.dark ? "#5a5959" : "#bdbdbd"
             }
         }
 
@@ -189,7 +190,7 @@ Item {
             x: (parent.width - 20) * root.chordDuration
             y: 0; width: 20; height: 16; radius: 8
             color: "#ffffff"
-            border.width: root.isDark ? 0 : 0.5
+            border.width: root.dark ? 0 : 0.5
             border.color: "#e6e6e6"
         }
 
@@ -210,7 +211,7 @@ Item {
         text: "0 seconds"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -220,7 +221,7 @@ Item {
         text: "1 second"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -230,15 +231,15 @@ Item {
         text: "Auto Advance Duration:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 275.5; y: 285; width: 62; height: 26; radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -247,7 +248,7 @@ Item {
             text: root.autoAdvanceText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
             onTextEdited: {
                 root.autoAdvanceText = text
@@ -258,22 +259,22 @@ Item {
 
     Rectangle {
         x: 339.5; y: 286; width: 20; height: 24; radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: 3.5; y: 11.5; width: 13; height: 1
-            color: root.isDark ? "#5b5b5b" : "#d5d5d5"
+            color: root.dark ? "#5a5959" : "#cfcfcf"
         }
 
         Canvas {
             id: stepArrows
             anchors.fill: parent
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -302,14 +303,14 @@ Item {
         text: "seconds"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     // Text Field Labels...
     Rectangle {
         x: 125.5; y: 326; width: 135.5; height: 24; radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
@@ -317,7 +318,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
