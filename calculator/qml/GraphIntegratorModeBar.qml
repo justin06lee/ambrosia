@@ -23,7 +23,7 @@ Rectangle {
     ]
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
@@ -36,17 +36,17 @@ Rectangle {
         color: root.labelText
     }
 
-    // PopUpButton (86.5, 20, 260.5x24)
+    // PopUpButton (86.5, 20, 197.5x24)
     Rectangle {
         x: 86.5
         y: 20
-        width: 260.5
+        width: 197.5
         height: 24
         radius: 6
         color: root.btnFill
 
         Text {
-            x: 10
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.modes[root.modeIndex]
             font.family: Theme.uiFont
@@ -55,7 +55,7 @@ Rectangle {
         }
 
         Canvas {
-            x: 241.5
+            x: 177.5
             y: 5
             width: 14
             height: 14

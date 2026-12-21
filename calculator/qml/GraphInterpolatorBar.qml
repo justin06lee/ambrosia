@@ -12,13 +12,14 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property int kindIndex: 0
     readonly property var kinds: ["Affine", "Polynomial", "Exponential", "Custom"]
 
     signal interpolateClicked()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
     readonly property color accentFill: "#017aff"
 
@@ -43,7 +44,7 @@ Rectangle {
         color: root.btnFill
 
         Text {
-            x: 10
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.kinds[root.kindIndex]
             font.family: Theme.uiFont
@@ -87,7 +88,7 @@ Rectangle {
         width: 97
         height: 24
         radius: 6
-        color: root.accentFill
+        color: root.activeControls ? root.accentFill : root.btnFill
 
         Text {
             anchors.centerIn: parent
@@ -95,7 +96,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: "#ffffff"
+            color: root.activeControls ? "#ffffff" : root.btnText
         }
 
         MouseArea {

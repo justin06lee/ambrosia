@@ -13,16 +13,17 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    property string message: "Action in Progress…"
+    property string message: "Action in Progress..."
     property real progress: 0.0
+    property bool activeControls: true
 
     signal cancelClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
 
     Text {
         x: 20; y: 20; width: 260; height: 16
@@ -34,15 +35,18 @@ Rectangle {
     // Determinate progress bar (20,51 282×8, radius 4)
     Rectangle {
         x: 20; y: 51; width: 282; height: 8; radius: 4
-        color: root.trackFill
-        border.width: 0.5; border.color: root.trackBorder
-        clip: true
-
+        color: root.trackBorder
         Rectangle {
-            x: 0; y: 0
-            width: Math.max(4, Math.min(282, Math.round(282 * root.progress)))
-            height: 8; radius: 4
-            color: "#007aff"
+            x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1; radius: 3.5
+            color: root.trackFill
+            clip: true
+
+            Rectangle {
+                x: 0; y: 0
+                width: Math.max(4, Math.min(parent.width, Math.round(parent.width * root.progress)))
+                height: parent.height; radius: 3.5
+                color: (root.activeControls && root.progress > 0) ? "#007aff" : "#aaaaaa"
+            }
         }
     }
 
