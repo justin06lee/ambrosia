@@ -10,21 +10,22 @@ Item {
     implicitWidth: 542
     implicitHeight: 739
     property var window: null
+    property bool dark: Theme.dark
     property bool matchNib: false
-    property bool activeControls: true
+    property bool activeControls: false
     property alias cardItem: card
 
     property string photoKind: matchNib ? "" : "JPEG"
     property string jpegQuality: "Low (smallest size)"
-    property bool sixteenBit: !matchNib
+    property bool sixteenBit: true
     property string colorProfile: matchNib ? "Original" : "Most Compatible"
     property string sizeChoice: "Small"
     property string customDimension: "Width"
     property string customPixels: ""
     property string movieQuality: matchNib ? "" : "4K"
-    property bool exportXmp: !matchNib
-    property bool includeMetadata: !matchNib
-    property bool includeLocation: !matchNib
+    property bool exportXmp: true
+    property bool includeMetadata: true
+    property bool includeLocation: true
     property string fileNameFormat: matchNib ? "Use Title" : "Use File Name"
     property string sequentialPrefix: ""
     property string subfolderFormat: matchNib ? "None" : "Moment Name"
@@ -44,28 +45,28 @@ Item {
         subfolderFormat: ["None", "Moment Name"]
     })
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color boxFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color innerBoxFill: Theme.dark ? "#363535" : "#f2f2f2"
-    readonly property color outerPopFill: Theme.dark ? "#424141" : "#e9e9e9"
-    readonly property color innerPopFill: Theme.dark ? "#494848" : "#e4e4e4"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color outerFieldRim: Theme.dark ? "#464545" : "#dbdbdb"
-    readonly property color innerFieldRim: Theme.dark ? "#4e4d4d" : "#d5d5d5"
-    readonly property color checkUnchecked: Theme.dark ? "#484747" : "#e5e5e5"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color innerBoxFill: dark ? "#323030" : "#efefef"
+    readonly property color outerPopFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color innerPopFill: dark ? "#424040" : "#dddddd"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color outerFieldRim: dark ? "#3f3d3d" : "#d2d2d2"
+    readonly property color innerFieldRim: dark ? "#454343" : "#cbcbcb"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#dfdfdf"
     readonly property color checkChecked: activeControls
-        ? (Theme.dark ? "#0d7eff" : "#0078fb")
-        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#494747" : "#d5d5d5")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e5e5e5" : "#303030")
+        : (dark ? "#e3e2e2" : "#212121")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open() {
         photoKind = "JPEG";
@@ -107,7 +108,7 @@ Item {
         property color fillCol: sheet.outerPopFill
         signal triggered()
         height: 24
-        radius: 6.5
+        radius: 7
         color: popMa.pressed ? sheet.ctrlPressed : fillCol
 
         Text {
@@ -498,7 +499,7 @@ Item {
 
         // Bottom buttons: Cancel & Export
         Rectangle {
-            x: 322; y: 695; width: 94; height: 24; radius: 6.5
+            x: 322; y: 695; width: 94; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -510,7 +511,7 @@ Item {
         }
 
         Rectangle {
-            x: 428; y: 695; width: 94; height: 24; radius: 6.5
+            x: 428; y: 695; width: 94; height: 24; radius: 7
             color: expMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
