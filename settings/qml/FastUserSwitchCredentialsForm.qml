@@ -33,9 +33,9 @@ Rectangle {
         width: 267
         height: 26
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             id: nameInput
@@ -68,9 +68,9 @@ Rectangle {
         width: 267
         height: 26
         radius: 6
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             id: passwordInput

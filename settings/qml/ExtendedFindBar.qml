@@ -39,8 +39,8 @@ Rectangle {
         height: 20
         radius: 5
         color: modeMa.pressed
-            ? (root.dark ? "#484747" : "#d0d0d0")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 11
@@ -48,7 +48,7 @@ Rectangle {
             text: root.matchMode
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -61,7 +61,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -95,9 +95,9 @@ Rectangle {
         width: 144
         height: 22
         radius: 11
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Canvas {
             id: glassCanvas
@@ -157,14 +157,14 @@ Rectangle {
         width: 38
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: 19
             y: 5.5
             width: 1
             height: 13
-            color: root.dark ? "#717070" : "#c1c1c1"
+            color: root.dark ? "#646363" : "#b4b4b4"
         }
 
         MouseArea {
@@ -187,15 +187,15 @@ Rectangle {
         height: 24
         radius: 6
         color: doneMa.pressed
-            ? (root.dark ? "#484747" : "#d0d0d0")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
