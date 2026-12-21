@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var profiles: ["None", "sRGB IEC61966-2.1", "Display P3", "Generic RGB Profile", "Generic Gray Profile"]
     property int profileIndex: 0
     property bool preserveColorSpace: false
@@ -16,21 +17,21 @@ Item {
     signal profileSelected(int index, string name)
     signal previewClicked()
 
-    onDkChanged: {
+    onDarkChanged: {
         downChv.requestPaint()
         triCanvas.requestPaint()
     }
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10
         y: 19
         text: "Profile:"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -43,8 +44,8 @@ Item {
         height: 20
         radius: 5
         color: popArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#454343" : "#dcdcdc")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -52,7 +53,7 @@ Item {
             width: parent.width - 26
             elide: Text.ElideRight
             text: root.profiles[root.profileIndex] || ""
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -67,7 +68,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -92,7 +93,7 @@ Item {
 
     // Preserve original color space checkbox (disabled when Profile == None)
     Item {
-        x: 204.5
+        x: 207
         y: 18
         width: 175
         height: 14
@@ -101,9 +102,9 @@ Item {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: root.preserveEnabled
                    ? (root.preserveColorSpace
-                      ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                      : (root.dk ? "#343434" : "#dedede"))
-                   : (root.dk ? "#292929" : "#e9e9e9")
+                      ? (root.dark ? "#434141" : "#dbdbdb")
+                      : (root.dark ? "#393838" : "#e6e6e6"))
+                   : (root.dark ? "#2f2d2d" : "#f2f2f2")
         }
 
         Text {
@@ -111,8 +112,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: "Preserve original color space"
             color: root.preserveEnabled
-                   ? (root.dk ? "#dddddd" : "#262626")
-                   : (root.dk ? "#565656" : "#b6b6b6")
+                   ? (root.dark ? "#dedddd" : "#272727")
+                   : (root.dark ? "#6d6d6d" : "#c3c3c3")
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -135,7 +136,7 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.strokeStyle = root.dk ? "#fafafa" : "#060606"
+            ctx.strokeStyle = root.dark ? "#fafafa" : "#060606"
             ctx.lineWidth = 1.25
             ctx.lineJoin = "round"
             ctx.beginPath()

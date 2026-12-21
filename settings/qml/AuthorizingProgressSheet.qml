@@ -8,14 +8,15 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property string statusText: "Authorizing..."
     property real progress: 0.0
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color barBg: dk ? "#303030" : "#e8e8e8"
-    readonly property color barBorder: dk ? "#383838" : "#d8d8d8"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#fafafa" : "#060606"
+    readonly property color barBg: dk ? "#353333" : "#f0f0f0"
+    readonly property color barBorder: dk ? "#3d3b3b" : "#dfdfdf"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
