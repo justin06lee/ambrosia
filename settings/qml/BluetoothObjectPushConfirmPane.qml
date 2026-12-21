@@ -6,6 +6,7 @@ Rectangle {
     id: root
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property bool acceptAll: false
     property string transferSummary: ""
 
@@ -26,7 +27,7 @@ Rectangle {
         width: 360
         height: 57
         radius: 10
-        color: root.dk ? "#2d2c2c" : "#f9f9f9"
+        color: root.dk ? "#2b2929" : "#f7f7f7"
 
         Text {
             anchors.fill: parent
@@ -34,7 +35,7 @@ Rectangle {
             visible: root.transferSummary.length > 0
             text: root.transferSummary
             wrapMode: Text.WordWrap
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -49,8 +50,8 @@ Rectangle {
         height: 14
         radius: 4
         color: root.acceptAll
-            ? (root.dk ? "#0d7eff" : "#0078fb")
-            : (root.dk ? "#403f3f" : "#ebebeb")
+            ? (root.dk ? "#434141" : "#dbdbdb")
+            : (root.dk ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: acceptAllTick
@@ -59,7 +60,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = "#ffffff"
+                ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.6
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -84,7 +85,7 @@ Rectangle {
         x: 30
         y: 83
         text: qsTr("Accept all")
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -105,12 +106,12 @@ Rectangle {
         width: 67
         height: 20
         radius: 5
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Decline")
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -130,12 +131,12 @@ Rectangle {
         width: 67
         height: 20
         radius: 5
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Accept")
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium

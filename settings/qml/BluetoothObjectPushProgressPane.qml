@@ -6,6 +6,7 @@ Rectangle {
     id: root
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string statusText: qsTr("Gathering transfer information...")
     property real progress: 0.0
 
@@ -24,7 +25,7 @@ Rectangle {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: root.statusText
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
@@ -43,19 +44,19 @@ Rectangle {
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
             // Track fill
-            ctx.fillStyle = dk ? "#3b3a3a" : "#f3f3f3"
+            ctx.fillStyle = dk ? "#353333" : "#f0f0f0"
             ctx.beginPath()
             ctx.roundedRect(0.25, 0.25, width - 0.5, height - 0.5, 3.75, 3.75)
             ctx.fill()
             // 0.5pt outer hairline
-            ctx.strokeStyle = dk ? "#454444" : "#e5e5e5"
+            ctx.strokeStyle = dk ? "#3d3b3b" : "#dfdfdf"
             ctx.lineWidth = 0.5
             ctx.stroke()
 
             // Leading indicator pill (4pt wide at progress=0, scales with progress)
             var clamped = Math.max(0, Math.min(1, root.progress))
             var fillW = clamped > 0 ? Math.max(8, clamped * width) : 4
-            ctx.fillStyle = clamped > 0 ? (dk ? "#0d7eff" : "#0078fb") : "#a9a9a9"
+            ctx.fillStyle = clamped > 0 ? Theme.accent : "#aaaaaa"
             ctx.beginPath()
             ctx.roundedRect(0, 0, fillW, height, fillW < height ? fillW / 2 : 4, 4)
             ctx.fill()
