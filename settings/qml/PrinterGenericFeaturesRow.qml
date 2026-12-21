@@ -22,7 +22,7 @@ Item {
         y: 0
         width: 456
         height: 0.5
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     Text {
@@ -31,7 +31,7 @@ Item {
         text: "Use Generic Printer Features"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -42,8 +42,8 @@ Item {
         height: 16
         radius: 8
         color: root.checked
-            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-            : (root.dark ? "#403f3f" : "#ebebeb")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#393838" : "#e6e6e6")
 
         Rectangle {
             x: root.checked ? 13.5 : 1.5
