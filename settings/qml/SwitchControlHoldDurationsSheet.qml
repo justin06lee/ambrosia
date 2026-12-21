@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string holdPerformDuration: ""
     property string ignoreRepeatsDuration: ""
     property string holdRepeatDuration: ""
@@ -16,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component DurationRow: Item {
@@ -35,7 +36,7 @@ Item {
 
         Connections {
             target: root
-            function onDkChanged() { stpCanvas.requestPaint() }
+            function onDarkChanged() { stpCanvas.requestPaint() }
         }
 
         Text {
@@ -44,7 +45,7 @@ Item {
             y: dRow.stepperY + 4
             horizontalAlignment: Text.AlignRight
             text: dRow.label
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -56,9 +57,9 @@ Item {
             width: 62
             height: dRow.fieldH
             radius: 6
-            color: root.dk ? "#161616" : "#ffffff"
+            color: root.dark ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#333333" : "#d1d1d1"
+            border.color: root.dark ? "#383636" : "#d9d9d9"
 
             TextInput {
                 anchors.fill: parent
@@ -66,7 +67,7 @@ Item {
                 anchors.rightMargin: 6
                 verticalAlignment: TextInput.AlignVCenter
                 text: dRow.value
-                color: root.dk ? "#e1e1e1" : "#212121"
+                color: root.dark ? "#fafafa" : "#060606"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.QtRendering
@@ -98,7 +99,7 @@ Item {
                     ctx.clip()
                     ctx.beginPath()
                     ctx.roundedRect(0, 0, w, h, r, r)
-                    ctx.fillStyle = root.dk ? "#303030" : "#e3e3e3"
+                    ctx.fillStyle = root.dark ? "#353333" : "#ebebeb"
                     ctx.fill()
                     ctx.restore()
                     // Bottom half
@@ -108,14 +109,14 @@ Item {
                     ctx.clip()
                     ctx.beginPath()
                     ctx.roundedRect(0, 0, w, h, r, r)
-                    ctx.fillStyle = root.dk ? "#262626" : "#ececec"
+                    ctx.fillStyle = root.dark ? "#2d2b2b" : "#f5f5f5"
                     ctx.fill()
                     ctx.restore()
                     // Center divider
-                    ctx.fillStyle = root.dk ? "#464646" : "#cccccc"
+                    ctx.fillStyle = root.dark ? "#4a4848" : "#d6d6d6"
                     ctx.fillRect(0, h / 2 - 0.5, w, 1)
                     // Up chevron
-                    ctx.strokeStyle = root.dk ? "#a2a2a2" : "#727272"
+                    ctx.strokeStyle = root.dark ? "#a8a8a8" : "#727272"
                     ctx.lineWidth = 1.4
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -125,7 +126,7 @@ Item {
                     ctx.lineTo(13.7, 7.6)
                     ctx.stroke()
                     // Down chevron
-                    ctx.strokeStyle = root.dk ? "#9d9d9d" : "#767676"
+                    ctx.strokeStyle = root.dark ? "#767474" : "#a8a8a8"
                     ctx.beginPath()
                     ctx.moveTo(6.3, 16.4)
                     ctx.lineTo(10.0, 19.9)
@@ -148,7 +149,7 @@ Item {
             x: 292.5
             y: dRow.stepperY + 4
             text: "seconds"
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -192,13 +193,13 @@ Item {
         height: 24
         radius: 6
         color: okArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#4c4b4b" : "#dedede")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering

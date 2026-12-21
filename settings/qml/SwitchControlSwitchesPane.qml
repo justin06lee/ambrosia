@@ -1,4 +1,4 @@
-// macOS 26 Accessibility Switch Control Switches tab pane (SwitchControl-Switches_t0i2-412x331).
+// macOS 27.3 Accessibility Switch Control Switches tab pane (SwitchControl-Switches_t0i2-412x331).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 412
     implicitHeight: 331
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property var switchesModel: []
     property int selectedIndex: -1
     property bool autoScanning: true
@@ -21,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Rectangle {
@@ -29,9 +30,9 @@ Item {
         y: 12
         width: 378
         height: 144
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         ListView {
             anchors.fill: parent
@@ -72,20 +73,20 @@ Item {
         width: 69
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
-        Rectangle { x: 23; y: 4; width: 1; height: 16; color: root.isDark ? "#717171" : "#c1c1c1" }
-        Rectangle { x: 46; y: 4; width: 1; height: 16; color: root.isDark ? "#717171" : "#c1c1c1" }
+        Rectangle { x: 23; y: 4; width: 1; height: 16; color: root.dark ? "#646363" : "#b4b4b4" }
+        Rectangle { x: 46; y: 4; width: 1; height: 16; color: root.dark ? "#646363" : "#b4b4b4" }
 
         Canvas {
             id: swSegGlyphs
             anchors.fill: parent
-            property bool dk: root.isDark
+            property bool dk: root.dark
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                var fg = dk ? "#e4e4e4" : "#303030"
+                var fg = dk ? "#e0e0e0" : "#242424"
                 ctx.strokeStyle = fg
                 ctx.fillStyle = fg
                 ctx.lineWidth = 1.4
@@ -121,7 +122,7 @@ Item {
         text: "To turn off auto scan, add the 'Move to Next Item' action first."
         font.family: Theme.uiFont
         font.pixelSize: 10
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -134,14 +135,14 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.canToggleAutoScan
-                   ? (root.autoScanning ? (root.isDark ? "#484848" : "#e2e2e2") : (root.isDark ? "#3d3d3d" : "#ebebeb"))
-                   : (root.autoScanning ? (root.isDark ? "#353535" : "#f0f0f0") : (root.isDark ? "#2f2f2f" : "#f5f5f5"))
+                   ? (root.autoScanning ? (root.dark ? "#434141" : "#dbdbdb") : (root.dark ? "#393838" : "#e6e6e6"))
+                   : (root.autoScanning ? (root.dark ? "#343232" : "#ececec") : (root.dark ? "#2f2d2d" : "#f2f2f2"))
 
             Canvas {
                 id: autoTick
                 anchors.fill: parent
                 visible: root.autoScanning
-                property bool dk: root.isDark
+                property bool dk: root.dark
                 property bool act: root.canToggleAutoScan
                 onDkChanged: requestPaint()
                 onActChanged: requestPaint()
@@ -149,8 +150,8 @@ Item {
                     var ctx = getContext("2d")
                     ctx.reset()
                     ctx.strokeStyle = act
-                        ? (dk ? "#efefef" : "#222222")
-                        : (dk ? "#888888" : "#b4b4b4")
+                        ? (dk ? "#e3e2e2" : "#212121")
+                        : (dk ? "#767474" : "#afafaf")
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -168,8 +169,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.canToggleAutoScan
-                   ? (root.isDark ? "#fbfbfb" : "#000000")
-                   : (root.isDark ? "#636363" : "#c9c9c9")
+                   ? (root.dark ? "#dedddd" : "#272727")
+                   : (root.dark ? "#5a5959" : "#bdbdbd")
             renderType: Text.QtRendering
         }
 
@@ -190,14 +191,14 @@ Item {
         width: 75.5
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Timing..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
