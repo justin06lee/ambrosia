@@ -8,25 +8,26 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var predicates: ["are not empty", "are empty", "contain", "do not contain", "begin with", "end with"]
     property int predicateIndex: 0
     property string matchText: ""
     signal predicateSelected(int index, string name)
     signal matchTextEdited(string value)
 
-    onDkChanged: chvCanvas.requestPaint()
+    onDarkChanged: chvCanvas.requestPaint()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10
         y: 13
         text: "Return paragraphs that"
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         renderType: Text.QtRendering
@@ -39,8 +40,8 @@ Item {
         height: 20
         radius: 5
         color: popArea.pressed
-               ? (root.dk ? "#3c3c3c" : "#d6d6d6")
-               : (root.dk ? "#303030" : "#e3e3e3")
+               ? (root.dark ? "#454343" : "#dcdcdc")
+               : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -48,7 +49,7 @@ Item {
             width: parent.width - 28
             elide: Text.ElideRight
             text: root.predicates[root.predicateIndex] || ""
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -63,7 +64,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#232323"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -91,12 +92,12 @@ Item {
     Rectangle {
         x: 278
         y: 8
-        width: 122
+        width: 219
         height: 24
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -104,7 +105,7 @@ Item {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.matchText
-            color: root.dk ? "#e1e1e1" : "#212121"
+            color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
