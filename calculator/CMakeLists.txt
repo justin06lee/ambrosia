@@ -95,6 +95,11 @@ qt_add_qml_module(ambrosia-calculator
         qml/GraphEvaluatorOutputPane.qml
         qml/GraphEvaluatorVectorDisplayPane.qml
         qml/GraphIntersectionInitialValuesPane.qml
+        qml/GraphEvaluatorTangentPlanePane.qml
+        qml/GraphEvaluatorInput2DPane.qml
+        qml/GraphIntersectionOkBar.qml
+        qml/GraphFrameLimitRangePane.qml
+        qml/GraphFrameLimitNoEditorPane.qml
 )
 
 target_include_directories(ambrosia-calculator PRIVATE src)
