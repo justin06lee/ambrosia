@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Automator Workflow Variables table pane, pixel-matched to macOS 26
+// Automator Workflow Variables table pane, pixel-matched to macOS 27.3
 // Automator.app AMVariables.nib (486×278 pt).
 Rectangle {
     id: root
@@ -10,14 +10,15 @@ Rectangle {
     implicitHeight: 278
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#ffffff"
+    property bool dark: Theme.dark
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     property var variables: []
 
-    readonly property color headerInk: Theme.dark ? "#ffffff" : "#5c5c5c"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerShadow: "#2e2e2e"
-    readonly property color stripeBg: Theme.dark ? "#292929" : "#f4f5f5"
+    readonly property color headerInk: dark ? "#fafafa" : "#5c5c5c"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#323232" : "#e8e8e8"
+    readonly property color stripeBg: dark ? "#2c2c2c" : "#f4f5f5"
 
     // Header bar (0,0 486×28)
     Text {
@@ -27,7 +28,7 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
     Rectangle { x: 0; y: 27; width: root.width; height: 1; color: root.headerLine }
-    Rectangle { visible: Theme.dark; x: 0; y: 28; width: root.width; height: 0.5; color: root.headerShadow }
+    Rectangle { x: 0; y: 28; width: root.width; height: 0.5; color: root.headerShadow }
 
     // Inset-rounded alternating stripes (y=57, step=38, h=19, radius=6)
     Repeater {
