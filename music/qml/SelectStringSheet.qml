@@ -8,26 +8,27 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 354
+    implicitHeight: 297
 
     property string heading: "Multiline Label"
     property var items: []
     property int selectedIndex: -1
     property var onSelect: null
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color ctrlPressed: Theme.dark ? "#4a4949" : "#dfdfdf"
-    readonly property color listBg: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(title, list, cb) {
         heading = title || "Select an item:";
@@ -55,7 +56,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -66,7 +68,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -78,11 +80,11 @@ Item {
         width: 354
         height: 297
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // Multiline label (19, 10, 316×16)
@@ -106,17 +108,9 @@ Item {
             width: 314
             height: 189
             color: sheet.listBg
-            border.width: 0.5
+            border.width: 1
             border.color: sheet.listBorder
             clip: true
-
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 0.5
-                color: "transparent"
-                border.width: 0.5
-                border.color: Theme.dark ? "#3a3a3a" : "#ededed"
-            }
 
             ListView {
                 anchors.fill: parent
