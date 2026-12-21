@@ -37,16 +37,16 @@ Item {
         }
     }
 
-    // Manage Storage… button
+    // Manage Storage... button
     Rectangle {
         x: 548; y: 27; width: 134; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
-            text: "Manage Storage…"
+            text: "Manage Storage..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
@@ -54,16 +54,16 @@ Item {
         }
     }
 
-    // Sync Settings… button
+    // Sync Settings... button
     Rectangle {
         x: 690; y: 27; width: 118; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
-            text: "Sync Settings…"
+            text: "Sync Settings..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
@@ -74,13 +74,13 @@ Item {
     // Sync button
     Rectangle {
         x: 816; y: 27; width: 54; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
             text: "Sync"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
@@ -91,6 +91,6 @@ Item {
     // Bottom divider hairline
     Rectangle {
         x: 0; y: 76.5; width: parent.width; height: 1
-        color: root.isDark ? "#474646" : "#eaeaea"
+        color: root.isDark ? "#3f3d3d" : "#e5e5e5"
     }
 }

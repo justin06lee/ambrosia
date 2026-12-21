@@ -22,13 +22,13 @@ Item {
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkTextColor: dark ? "#e3e3e3" : "#343434"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color checkedBoxColor: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color uncheckedBoxColor: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkMarkColor: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color buttonBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color buttonText: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkTextColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color checkedBoxColor: dark ? "#434141" : "#dbdbdb"
+    readonly property color uncheckedBoxColor: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkMarkColor: dark ? "#e3e2e2" : "#212121"
+    readonly property color buttonBg: dark ? "#353333" : "#ebebeb"
+    readonly property color buttonText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -66,14 +66,22 @@ Item {
         color: root.sepColor
     }
 
-    // Middle rule (alpha separator: white-on-white in Dark stays #ffffff at y=365.5; black-on-white in Light renders #eaeaea at y=365.5..366.0)
+    // Middle rule (py=731 is #ffffff/#e8e8e8 over doc bottom; py=732 is #3f3d3d/#e5e5e5)
     Rectangle {
         x: 20
         y: 365.5
         width: 430
         height: 1
-        z: root.dark ? 0 : 2
         color: root.sepColor
+    }
+    Rectangle {
+        visible: !root.dark
+        x: 50
+        y: 365.5
+        width: 370
+        height: 0.5
+        z: 2
+        color: "#e8e8e8"
     }
 
     // White license document viewport
