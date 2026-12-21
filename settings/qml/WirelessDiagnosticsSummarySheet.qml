@@ -1,4 +1,4 @@
-// WirelessDiagnosticsSummarySheet.qml — macOS 26 Wireless Diagnostics summary detail sheet
+// WirelessDiagnosticsSummarySheet.qml — macOS 27.3 Wireless Diagnostics summary detail sheet
 // Nib: Wireless Diagnostics.app/WDSummaryItemView-win-584x392 (584x392)
 import QtQuick
 import Ambrosia 1.0
@@ -9,14 +9,15 @@ Rectangle {
     implicitHeight: 392
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string reportText: ""
     signal closeClicked()
 
-    readonly property color btnInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color wellBorder: Theme.dark ? "#353535" : "#e5e5e5"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
 
     Rectangle {
         x: 20; y: 20; width: 544; height: 308

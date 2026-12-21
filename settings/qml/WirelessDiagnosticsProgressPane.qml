@@ -2,22 +2,22 @@ import QtQuick
 import Ambrosia
 
 // Wireless Diagnostics running progress pane (WDDiagnose, 446x306).
-// Pixel-matched against macOS 26 Wireless Diagnostics.app (WDDiagnose.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Wireless Diagnostics.app (WDDiagnose.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 446
     implicitHeight: 306
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string statusText: "Analyzing wireless environment..."
     property real progress: 0.0
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color trackFill: dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: dark ? "#383838" : "#d8d8d8"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color barFill: "#aaaaaa"
 
     Text {
