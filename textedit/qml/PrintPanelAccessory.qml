@@ -7,20 +7,22 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property bool activeControls: true
-    property bool printHeaderAndFooter: false
-    property bool rewrapToFitPage: false
-    property bool showRewrap: false
+    property bool activeControls: false
+    property bool printHeaderAndFooter: true
+    property bool rewrapToFitPage: true
+    property bool showRewrap: true
 
     readonly property color chkOnFill: activeControls
         ? (dark ? "#067eff" : "#0078f9")
-        : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
-    width: 406
-    height: 49
+    implicitWidth: 406
+    implicitHeight: 49
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     // "Print header and footer" (x=108.5, y=5, 16×16)
