@@ -29,14 +29,14 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 
     Rectangle {
         x: 254.5; y: 16; width: 270; height: 24; radius: 6
         color: popArea.pressed
-            ? (root.dark ? "#4a4949" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 12
@@ -44,7 +44,7 @@ Item {
             text: root.keychains[root.currentIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         Canvas {
@@ -53,7 +53,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

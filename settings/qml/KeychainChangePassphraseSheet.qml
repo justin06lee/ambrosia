@@ -20,11 +20,11 @@ Rectangle {
     signal cancelled()
     signal accepted(string currentPwd, string newPwd)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color controlInk: dark ? "#e0e0e0" : "#242424"
 
     // Current Password:
     Text {
@@ -162,17 +162,25 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.passwordAssistantRequested() }
     }
 
-    // Password strength entropy bar (SFEntropyBarView, x: 140..387, y: 189..203)
+    // Password strength entropy bar (SFEntropyBarView, x: 140..387, y: 188.5..203.5)
     Rectangle {
-        x: 140; y: 189; width: 247; height: 14; radius: 4
-        color: "#000000"
+        x: 140; y: 188.5; width: 247; height: 15; radius: 4.5
+        color: root.dark ? "#1a1919" : "#bbbbbb"
         clip: true
-        Rectangle { x: 0; y: 0; width: parent.width; height: 7; radius: 4; color: root.dark ? "#828282" : "#ffffff" }
-        Rectangle { x: 0; y: 4; width: parent.width; height: 3; color: root.dark ? "#828282" : "#ffffff" }
-        Rectangle { x: 0; y: 7; width: parent.width; height: 6; color: root.dark ? "#1e1e1e" : "#ffffff" }
-        Rectangle { x: 0; y: 0; width: parent.width; height: 0.5; color: "#555555" }
-        Rectangle { x: 0; y: 0.5; width: parent.width; height: 0.5; color: "#717171" }
-        Rectangle { x: 0; y: 13; width: parent.width; height: 1; color: "#000000" }
+        Rectangle {
+            x: 0.5; y: 0.5; width: parent.width - 1; height: 14; radius: 4
+            color: "#4b4b4b"
+            clip: true
+            Rectangle {
+                x: 0.5; y: 0.5; width: parent.width - 1; height: 13; radius: 3.5
+                color: "#666666"
+                clip: true
+                Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: 6; radius: 3; color: root.dark ? "#787878" : "#ffffff" }
+                Rectangle { x: 0.5; y: 3.5; width: parent.width - 1; height: 3; color: root.dark ? "#787878" : "#ffffff" }
+                Rectangle { x: 0.5; y: 6.5; width: parent.width - 1; height: 6; color: root.dark ? "#1e1e1e" : "#ffffff" }
+            }
+            Rectangle { x: 0.5; y: 13; width: parent.width - 1; height: 1; color: "#000000" }
+        }
     }
 
     // Help (?) circular button
