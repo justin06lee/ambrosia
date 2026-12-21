@@ -1,4 +1,4 @@
-// SceneKit Technique View HUD Inspector (macOS 26 SCNTechniqueView-win-481x454)
+// SceneKit Technique View HUD Inspector (macOS 27.3 SCNTechniqueView-win-481x454)
 // 481x454 pt SceneKit render-technique HUD panel with close badge, Passes/Targets
 // popups, viewport canvas area, and R|G|B|A channel segmented selector.
 import QtQuick
@@ -22,11 +22,11 @@ Item {
     signal channelSelected(int index)
 
     readonly property color bgColor: dark ? "#282828" : "#f0f0f0"
-    readonly property color ctrlColor: dark ? "#383838" : "#dedede"
+    readonly property color ctrlColor: dark ? "#3f3f3f" : "#e1e1e1"
     readonly property color textColor: dark ? "#e5e5e5" : "#4c4c4c"
-    readonly property color segTextColor: dark ? "#e1e1e1" : "#222222"
-    readonly property color dividerColor: dark ? "#6c6c6c" : "#a8a8a8"
-    readonly property color closeBg: dark ? "#525252" : "#b8b8b8"
+    readonly property color segTextColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color dividerColor: dark ? "#777777" : "#b4b4b4"
+    readonly property color closeBg: dark ? "#565656" : "#bbbbbb"
 
     onDarkChanged: {
         closeCanvas.requestPaint()

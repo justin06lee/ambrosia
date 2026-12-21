@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // SceneKit Render Pass Inspector bar (SCNKitRenderPassView-view-620x413, 620x413pt).
-// Measured against macOS 26 SceneKit SCNKitRenderPassView in Dark and Light modes.
+// Measured against macOS 27.3 SceneKit SCNKitRenderPassView in Dark and Light modes.
 Item {
     id: root
     implicitWidth: 620
@@ -16,12 +16,12 @@ Item {
     property int activeChannel: -1    // 0=R, 1=G, 2=B, 3=A
     property real depthCoef: 0.0
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color primaryText: dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#e8e8e8" : "#1d1d1d"
-    readonly property color segDivider: dark ? "#646464" : "#adadad"
-    readonly property color trackFill: dark ? "#343434" : "#dedede"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color segDivider: dark ? "#717070" : "#c1c1c1"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent

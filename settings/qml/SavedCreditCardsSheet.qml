@@ -1,5 +1,5 @@
-// macOS 26 Safari Saved Credit Cards editor sheet (SafariSharedUI / Safari).
-// Pixel-matched against macOS 26 CreditCardDataEditor-view-625x450 (625×450 pt) in Dark & Light.
+// macOS 27.3 Safari Saved Credit Cards editor sheet (SafariSharedUI / Safari).
+// Pixel-matched against macOS 27.3 CreditCardDataEditor-view-625x450 (625×450 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -14,15 +14,15 @@ Item {
     signal removeCardRequested()
     signal doneRequested()
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color cardFill: dark ? "#252525" : "#eeeeee"
-    readonly property color emptyTextColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color segDiv: dark ? "#646464" : "#adadad"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color emptyTextColor: dark ? "#dbdbdb" : "#4f4f4f"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
 
     onDarkChanged: segIcons.requestPaint()
 
