@@ -15,12 +15,12 @@ Item {
     signal csrDropped(string path)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
-    readonly property color secondaryText: "#929292"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#4a4949" : "#dcdcdc"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color secondaryText: dark ? "#9e9e9e" : "#777777"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#434141" : "#dbdbdb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -29,7 +29,7 @@ Item {
 
     Text {
         x: 16
-        y: 7
+        y: 11
         width: 386
         text: "Please specify a Certificate Signing Request (CSR) used to\ngenerate a certificate."
         font.family: Theme.uiFont
@@ -41,7 +41,7 @@ Item {
 
     Text {
         x: 16
-        y: 62
+        y: 66
         width: 386
         text: "The CSR is created when someone requests a certificate from a CA.\nWhen someone uses this assistant to request a certificate, the CSR is\nsent to you via email."
         font.family: Theme.uiFont
@@ -53,15 +53,15 @@ Item {
 
     Rectangle {
         x: 16
-        y: 119
+        y: 123
         width: 384
-        height: 144
+        height: 140
         radius: 10
         color: root.cardFill
 
         Text {
             x: 18
-            y: 45
+            y: 41
             width: 348
             height: 16
             horizontalAlignment: Text.AlignHCenter
@@ -75,7 +75,7 @@ Item {
 
         Text {
             x: 18
-            y: 86
+            y: 82
             width: 348
             height: 14
             horizontalAlignment: Text.AlignHCenter
@@ -97,7 +97,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Learn More…"
+            text: "Learn More..."
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText

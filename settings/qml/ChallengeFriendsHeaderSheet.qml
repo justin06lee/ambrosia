@@ -11,6 +11,7 @@ Item {
     height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string title: "Challenge Friends"
     signal cancelled()
     signal sent()
@@ -22,13 +23,13 @@ Item {
 
     Rectangle {
         x: 12; y: 8; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
@@ -43,18 +44,18 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 15
         font.weight: Font.Medium
-        color: root.isDark ? "#e5e5e5" : "#262626"
+        color: root.isDark ? "#fafafa" : "#060606"
     }
 
     Rectangle {
         x: 413; y: 8; width: 55; height: 24; radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
             text: "Send"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            color: root.isDark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
