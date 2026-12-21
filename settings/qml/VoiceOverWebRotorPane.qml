@@ -1,4 +1,4 @@
-// macOS 26 VoiceOver Utility Web Rotor tab pane (Web-WebRotorTab-WebRotor_t0i0-546x370).
+// macOS 27.3 Golden Gate VoiceOver Utility Web Rotor tab pane (Web-WebRotorTab, 546x370).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 546
     implicitHeight: 370
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property var rotorItems: []
     property int selectedIndex: -1
 
@@ -16,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -29,7 +30,7 @@ Item {
         text: "Select a checkbox to enable or disable an item. To reorder the items, use ⌘↑ and\n⌘↓."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -38,9 +39,9 @@ Item {
         y: 65
         width: 330
         height: 244
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         Item {
             x: 1
@@ -55,7 +56,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.isDark ? "#e3e3e3" : "#262626"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -65,7 +66,7 @@ Item {
                 width: 1
                 height: 16
                 radius: 0.5
-                color: root.isDark ? "#414141" : "#e5e5e5"
+                color: root.dark ? "#444444" : "#e5e5e5"
             }
         }
 
@@ -74,16 +75,15 @@ Item {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.isDark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
 
         Rectangle {
-            visible: root.isDark
             x: 1
             y: 29
             width: parent.width - 2
             height: 0.5
-            color: "#343434"
+            color: root.dark ? "#323232" : "#e8e8e8"
         }
 
         ListView {
@@ -107,19 +107,19 @@ Item {
                     width: 14
                     height: 14
                     radius: 3.5
-                    color: modelData.enabled ? (root.isDark ? "#484848" : "#e2e2e2")
-                                             : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                    color: modelData.enabled ? (root.dark ? "#434141" : "#dbdbdb")
+                                             : (root.dark ? "#393838" : "#e6e6e6")
 
                     Canvas {
                         id: chkMark
                         anchors.fill: parent
                         visible: !!modelData.enabled
-                        property bool dk: root.isDark
+                        property bool dk: root.dark
                         onDkChanged: requestPaint()
                         onPaint: {
                             var ctx = getContext("2d")
                             ctx.reset()
-                            ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                            ctx.strokeStyle = dk ? "#e3e2e2" : "#212121"
                             ctx.lineWidth = 1.6
                             ctx.lineCap = "round"
                             ctx.lineJoin = "round"
@@ -144,7 +144,7 @@ Item {
                     text: modelData.title || ""
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    color: root.selectedIndex === index ? "#ffffff" : (root.isDark ? "#fbfbfb" : "#000000")
+                    color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#fafafa" : "#060606")
                     renderType: Text.QtRendering
                 }
 
