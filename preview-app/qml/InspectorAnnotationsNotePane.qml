@@ -17,11 +17,11 @@ Rectangle {
     property string noteText: ""
     property string placeholderText: "Click to add note"
 
-    readonly property color borderColor: dark ? "#414040" : "#eaeaea"
-    readonly property color hdrRule: dark ? "#3e3d3d" : "#e5e5e5"
-    readonly property color colDiv: dark ? "#464545" : "#e5e5e5"
-    readonly property color hdrInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color borderColor: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color colDiv: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color hdrInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
     readonly property color mutedInk: dark ? "#8e8d8d" : "#8b8b8b"
 
     // Top annotations table

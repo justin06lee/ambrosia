@@ -123,14 +123,14 @@ Rectangle {
     color: "#33000000"
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
-    readonly property color sheetBg: Theme.dark ? "#302b27" : "#ffffff"
-    readonly property color cardBg: Theme.dark ? "#37332f" : "#f8f8f8"
-    readonly property color popupBg: Theme.dark ? "#494642" : "#e7e7e7"
-    readonly property color fieldBg: Theme.dark ? "#1c1a1a" : "#fefefe"
-    readonly property color fieldRim: Theme.dark ? "#433f3b" : "#e7e7e7"
-    readonly property color cancelBg: Theme.dark ? "#433d3a" : "#efefef"
-    readonly property color ink: Theme.dark ? "#e1e1e1" : "#1d1d1d"
-    readonly property color headingInk: Theme.dark ? "#e1e1e1" : "#262626"
+    readonly property color sheetBg: Theme.dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: Theme.dark ? "#2b2929" : "#f7f7f7"
+    readonly property color popupBg: Theme.dark ? "#353333" : "#ebebeb"
+    readonly property color fieldBg: Theme.dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: Theme.dark ? "#383636" : "#d9d9d9"
+    readonly property color cancelBg: Theme.dark ? "#353333" : "#ebebeb"
+    readonly property color ink: Theme.dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#e0e0e0" : "#242424"
 
     component Field: Rectangle {
         id: field
@@ -452,7 +452,7 @@ Rectangle {
             width: 66
             height: 24
             radius: 7
-            color: cancelArea.pressed ? (Theme.dark ? "#544f4b" : "#dedede") : sheet.cancelBg
+            color: cancelArea.pressed ? (Theme.dark ? "#444343" : "#dcdcdc") : sheet.cancelBg
             Accessible.role: Accessible.Button
             Accessible.name: "Cancel"
             Text {
