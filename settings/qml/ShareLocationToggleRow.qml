@@ -1,4 +1,4 @@
-// Share Sheet Include Location Row (macOS 26 SLXShareLocationController-view-292x20)
+// Share Sheet Include Location Row (macOS 27.3 Social.framework/SLXShareLocationController, 292x20)
 // 292x20 pt Share extension location inclusion toggle with location arrow glyph.
 import QtQuick
 import Ambrosia
@@ -16,10 +16,10 @@ Item {
 
     signal toggled(bool included)
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color fgColor: dark ? "#d1d1d1" : "#3d3d3d"
-    readonly property color arrowFill: dark ? "#181818" : "#cfcfcf"
-    readonly property color arrowStroke: dark ? "#9a9a9a" : "#8b8b8b"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color fgColor: dark ? "#d2d2d2" : "#3f3f3f"
+    readonly property color arrowFill: dark ? "#1a1a1a" : "#d4d4d4"
+    readonly property color arrowStroke: dark ? "#9a9a9a" : "#929292"
 
     onDarkChanged: locCanvas.requestPaint()
     onIncludeLocationChanged: locCanvas.requestPaint()
@@ -50,13 +50,14 @@ Item {
     }
 
     Text {
-        x: 24
+        x: 18
         y: 4
         text: root.labelText
         color: root.fgColor
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        renderType: Text.QtRendering
     }
 
     MouseArea {

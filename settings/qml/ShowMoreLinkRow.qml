@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Show More Link Row — pixel-matched to GKDashboardShowMoreTextCell_OSX-view-320x42 (320x42pt)
+// macOS 27.3 Show More Link Row — pixel-matched to GameCenterUI.framework/GKDashboardShowMoreTextCell_OSX (320x42pt)
 Rectangle {
     id: root
     property bool dark: Theme.dark
@@ -12,7 +12,7 @@ Rectangle {
     height: 42
     implicitWidth: 320
     implicitHeight: 42
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 20
@@ -20,8 +20,8 @@ Rectangle {
         text: root.label
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        color: "#4277f4"
+        color: root.dark ? "#4076f3" : "#4177f4"
+        renderType: Text.QtRendering
     }
 
     MouseArea {
