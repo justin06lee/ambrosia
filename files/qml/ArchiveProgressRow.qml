@@ -20,11 +20,11 @@ Rectangle {
     signal cancelClicked()
     signal skipClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
 
     Text {
         x: 20; y: 20; width: 252; height: 14
@@ -39,16 +39,20 @@ Rectangle {
 
     Rectangle {
         x: 20; y: 45; width: 252; height: 6; radius: 3
-        color: root.trackFill
-        border.width: 0.5
-        border.color: root.trackBorder
-        clip: true
-
+        color: root.trackBorder
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            radius: 2.5
+            color: root.trackFill
+        }
         Rectangle {
             x: 0; y: 0
-            width: Math.max(3, Math.min(parent.width, parent.width * root.progress))
+            width: root.progress > 0
+                ? Math.max(6, Math.min(parent.width, parent.width * root.progress))
+                : 6
             height: 6; radius: 3
-            color: root.progress > 0 ? Theme.accent : (root.dark ? "#b2b2b2" : "#b8b8b8")
+            color: root.progress > 0 ? Theme.accent : "#aaaaaa"
         }
     }
 
