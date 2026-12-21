@@ -1,4 +1,4 @@
-// macOS 26 Wi-Fi Add Profile Username input row (CWAddProfileDialog-view-450x21-2).
+// macOS 27.3 Golden Gate Wi-Fi Add Profile Username input row (CWAddProfileDialog, 450x21).
 import QtQuick
 import Ambrosia
 
@@ -8,13 +8,14 @@ Item {
     implicitHeight: 21
     clip: true
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property string username: ""
     signal usernameEdited(string value)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -23,15 +24,15 @@ Item {
         text: "Username:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 172; y: -1.5; width: 259; height: 24; radius: 6
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent

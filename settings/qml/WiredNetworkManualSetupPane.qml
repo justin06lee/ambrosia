@@ -1,4 +1,4 @@
-// macOS 26 Setup Assistant Wired Network Manual TCP/IP & DNS pane (WiredNetworkManualSetupView-view-671x250).
+// macOS 27.3 Golden Gate Setup Assistant Wired Network Manual TCP/IP & DNS pane (WiredNetworkManualSetupView, 671x250).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 671
     implicitHeight: 250
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool isDark: dark
     property var connectionTypes: ["Manually", "Using DHCP", "Using DHCP with manual address", "Using BootP"]
     property int connectionTypeIndex: 0
     property string ipAddress: ""
@@ -20,24 +21,24 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component StatusArrowBadge: Canvas {
         id: badgeCanvas
         width: 17
         height: 17
-        property bool darkMode: root.isDark
+        property bool darkMode: root.dark
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
             ctx.beginPath()
             ctx.arc(8.5, 8.5, 8.0, 0, Math.PI * 2)
-            ctx.fillStyle = root.isDark ? "#9a9a9a" : "#7b7b7b"
+            ctx.fillStyle = root.dark ? "#9c9b9b" : "#7f7f7f"
             ctx.fill()
 
-            ctx.strokeStyle = root.isDark ? "#1e1e1e" : "#f6f6f6"
+            ctx.strokeStyle = root.dark ? "#242222" : "#ffffff"
             ctx.lineWidth = 1.6
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -55,17 +56,17 @@ Item {
         text: "TCP/IP Connection Type"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 20
         y: 39
-        width: 250.5
+        width: 303
         height: 24
         radius: 6
-        color: root.isDark ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 12
@@ -75,7 +76,7 @@ Item {
             text: root.connectionTypes[root.connectionTypeIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dfdfdf" : "#232323"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -85,12 +86,12 @@ Item {
             y: 4
             width: 14
             height: 16
-            property bool darkMode: root.isDark
+            property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#c8c8c8" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -124,12 +125,12 @@ Item {
     Rectangle {
         x: 19
         y: 92
-        width: 224.5
+        width: 277
         height: 26
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -139,12 +140,12 @@ Item {
             text: root.ipAddress
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             onTextEdited: root.ipAddress = text
         }
     }
 
-    StatusArrowBadge { x: 252; y: 96 }
+    StatusArrowBadge { x: 304.5; y: 96 }
 
     Row {
         x: 20
@@ -154,7 +155,7 @@ Item {
             text: "DHCP Client ID"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             renderType: Text.QtRendering
         }
         Text {
@@ -162,7 +163,7 @@ Item {
             text: "(optional)"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             renderType: Text.QtRendering
         }
     }
@@ -170,12 +171,12 @@ Item {
     Rectangle {
         x: 19
         y: 147
-        width: 224.5
+        width: 277
         height: 26
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#464646" : "#b2b2b2"
+        border.color: root.dark ? "#4a4848" : "#b8b8b8"
 
         TextInput {
             anchors.fill: parent
@@ -185,12 +186,12 @@ Item {
             text: root.dhcpClientId
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             onTextEdited: root.dhcpClientId = text
         }
     }
 
-    StatusArrowBadge { x: 252; y: 151 }
+    StatusArrowBadge { x: 304.5; y: 151 }
 
     Text {
         x: 20
@@ -198,19 +199,19 @@ Item {
         text: "Router Address"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 19
         y: 205
-        width: 224.5
+        width: 277
         height: 26
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -220,33 +221,33 @@ Item {
             text: root.routerAddress
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             onTextEdited: root.routerAddress = text
         }
     }
 
-    StatusArrowBadge { x: 252; y: 209 }
+    StatusArrowBadge { x: 304.5; y: 209 }
 
     // Right column
     Text {
-        x: 295.5
+        x: 348
         y: 20.5
         text: "DNS Servers"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
-        x: 294.5
+        x: 347
         y: 38
-        width: 252.5
+        width: 305
         height: 62
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextEdit {
             anchors.fill: parent
@@ -254,40 +255,40 @@ Item {
             text: root.dnsServers
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             onTextChanged: root.dnsServers = text
         }
     }
 
     Text {
-        x: 295.5
-        y: 102
+        x: 348
+        y: 99
         text: "(optional for DHCP & BootP)"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Text {
-        x: 295.5
+        x: 348
         y: 129.5
         text: "Search Domains"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
-        x: 294.5
+        x: 347
         y: 147
-        width: 252.5
+        width: 305
         height: 26
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -297,30 +298,30 @@ Item {
             text: root.searchDomains
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             onTextEdited: root.searchDomains = text
         }
     }
 
     Text {
-        x: 295.5
+        x: 348
         y: 187.5
         text: "Proxy Server"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
-        x: 294.5
+        x: 347
         y: 205
-        width: 252.5
+        width: 305
         height: 26
         radius: 6.5
-        color: root.isDark ? "#161616" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -330,18 +331,18 @@ Item {
             text: root.proxyServer
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
+            color: root.dark ? "#fafafa" : "#060606"
             onTextEdited: root.proxyServer = text
         }
     }
 
     Text {
-        x: 295.5
+        x: 348
         y: 231.5
         text: "Example: proxy.example.com"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 }
