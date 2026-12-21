@@ -18,14 +18,14 @@ Item {
     implicitWidth: 485
     implicitHeight: 325
 
-    readonly property color ground: dark ? "#272727" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#414141" : "#e0e0e0"
-    readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#4e4e4e" : "#e2e2e2")
-    readonly property color chkOff: dark ? "#424242" : "#ebebeb"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#2c2c2c")
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
         anchors.fill: parent

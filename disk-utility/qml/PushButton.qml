@@ -16,8 +16,8 @@ Rectangle {
     implicitHeight: 24
     radius: 6
     color: primary ? (tap.pressed ? "#0064d6" : "#007aff")
-                   : alert ? (tap.pressed ? (Theme.dark ? "#5d5c5c" : "#cecece") : (Theme.dark ? "#565656" : "#e2e2e2"))
-                           : (tap.pressed ? (Theme.dark ? "#4c4744" : "#dcdcdc") : (Theme.dark ? "#433d3a" : "#efefef"))
+                   : alert ? (tap.pressed ? (Theme.dark ? "#5b5959" : "#cecece") : (Theme.dark ? "#4f4d4d" : "#dcdcdc"))
+                           : (tap.pressed ? (Theme.dark ? "#454343" : "#dcdcdc") : (Theme.dark ? "#353333" : "#ebebeb"))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button
     Accessible.name: text

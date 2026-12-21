@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 377
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#272727" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -23,13 +23,13 @@ Rectangle {
     signal cancelled()
     signal chosen()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color boxBorder: dark ? "#1a1a1a" : "#e6e6e6"
-    readonly property color cancelFill: dark ? "#3e3e3e" : "#efefef"
-    readonly property color cancelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color cancelFill: dark ? "#353333" : "#ebebeb"
+    readonly property color cancelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color chooseFill: chooseEnabled
         ? (activeControls ? "#007aff" : cancelFill)
-        : (dark ? "#313131" : "#f7f7f7")
+        : (dark ? "#2d2b2b" : "#f5f5f5")
 
     Text {
         x: 20; y: 20; width: root.width - 40; height: 16

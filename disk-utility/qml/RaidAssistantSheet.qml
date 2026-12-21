@@ -41,18 +41,18 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color boxFill: dark ? "#505050" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#eeeeee"
-    readonly property color ctrlDisabled: dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color radioOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color radioOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color accentBlue: dark ? "#127eff" : "#0078fa"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
     readonly property color boxBorder: dark ? "#1a1a1a" : "#e6e6e6"
-    readonly property color headingInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color headingInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledInk: dark ? "#6e6d6d" : "#bcbcbc"
 
     function open(capacity, cb) {
         step = 0;

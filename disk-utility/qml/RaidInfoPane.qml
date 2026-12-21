@@ -8,27 +8,28 @@ Item {
 
     property bool dark: Theme.dark
     property var members: []
-    property bool canDelete: false
+    property bool canDelete: true
 
     signal addMemberRequested()
     signal removeMemberRequested()
+    signal repairRequested()
     signal deleteRaidRequested()
 
     implicitWidth: 568
     implicitHeight: 186
 
-    readonly property color ground: dark ? "#272727" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrSep: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#343434" : "#ffffff"
-    readonly property color colTick: dark ? "#414141" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
-    readonly property color btnPressed: dark ? "#4e4e4e" : "#dcdcdc"
-    readonly property color disBtnBg: dark ? "#313131" : "#f7f7f7"
-    readonly property color disBtnInk: dark ? "#767676" : "#b8b8b8"
-    readonly property color segDiv: dark ? "#686868" : "#c4c4c4"
+    readonly property color tableRim: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color hdrSep: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#323232" : "#e8e8e8"
+    readonly property color colTick: dark ? "#444444" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color disBtnBg: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disBtnInk: dark ? "#6e6d6d" : "#bcbcbc"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
         anchors.fill: parent
@@ -71,6 +72,7 @@ Item {
 
             // Header bottom hairline (y=52 in root => y=28 inside box)
             Rectangle { x: 1; y: 28; width: 566; height: 1; color: root.hdrSep }
+            Rectangle { x: 1; y: 29; width: 566; height: 0.5; color: root.hdrSubSep }
 
             ListView {
                 x: 1; y: 30; width: 566; height: 99; clip: true
@@ -104,6 +106,21 @@ Item {
 
             MouseArea { x: 0; y: 0; width: 32; height: 24; onClicked: root.addMemberRequested() }
             MouseArea { x: 32; y: 0; width: 32; height: 24; onClicked: root.removeMemberRequested() }
+        }
+
+        // Repair... button (72, 162, 72x24, r=7)
+        Rectangle {
+            x: 72; y: 162; width: 72; height: 24; radius: 7
+            color: repMa.pressed ? root.btnPressed : root.btnBg
+            Text {
+                anchors.centerIn: parent
+                text: "Repair..."
+                color: root.ink
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: repMa; anchors.fill: parent; onClicked: root.repairRequested() }
         }
 
         // Delete RAID... button (461.5, 162, 106.5x24, r=7)

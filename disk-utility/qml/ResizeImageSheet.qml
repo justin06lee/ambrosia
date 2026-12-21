@@ -1,16 +1,17 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
-import DiskUtility
 
 // Images ▸ Resize…, pixel-matched to macOS 27.3 Golden Gate Disk Utility's
-// ResizeImageController (388×108 pt sheet: "New Size:" label, 205.5×25 numeric
+// ResizeImageController (388×108 pt sheet: "New Size:" label, 205.5×26 numeric
 // text field with 3 pt focus ring, 67.5×24 unit pop-up, Cancel / Resize buttons).
 Item {
     id: sheet
 
-    required property var window
+    property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
+    property bool matchNib: false
     property bool forceFocus: false
     property bool sizeSelected: false
     property alias cardItem: card
@@ -24,20 +25,18 @@ Item {
         const v = parseFloat(sizeInput.text.trim());
         return !isNaN(v) && v > 0;
     }
-    readonly property color ground: Theme.dark ? "#272626" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#191919" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#363535" : "#eeeeee"
-    readonly property color focusOuter: Theme.dark ? "#276c9b" : "#97b7fb"
-    readonly property color focusInner: Theme.dark ? "#2e71a0" : "#8daef2"
-    readonly property color selFill: Theme.dark ? "#3f638b" : "#b3d7ff"
-    readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#3a3939" : "#efefef")
-        : (Theme.dark ? "#323131" : "#f6f6f6")
-    readonly property color btnPressed: Theme.dark ? "#4b4847" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#323131" : "#f6f6f6"
-    readonly property color ink: Theme.dark ? "#f0efef" : "#1c1c1c"
-    readonly property color bodyInk: Theme.dark ? "#e6e5e5" : "#1c1c1c"
-    readonly property color disabledInk: Theme.dark ? "#747372" : "#b3b3b3"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color focusOuter: dark ? "#276c9b" : "#97b7fb"
+    readonly property color focusInner: dark ? "#2e71a0" : "#8daef2"
+    readonly property color selFill: dark ? "#3f638b" : "#b3d7ff"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledInk: dark ? "#6e6d6d" : "#bcbcbc"
 
     function open(initialSize, initialUnit, cb) {
         sizeText = initialSize || "";
@@ -76,10 +75,12 @@ Item {
     z: 35
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
+        visible: !sheet.matchNib
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
@@ -91,15 +92,15 @@ Item {
         anchors.centerIn: parent
         width: 388
         height: 108
-        radius: 16
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: 1
-        border.color: Theme.dark ? "#393838" : "#e8e8e8"
-        layer.enabled: true
+        border.width: sheet.matchNib ? 0 : 1
+        border.color: sheet.dark ? "#393838" : "#e8e8e8"
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -122,11 +123,11 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Numeric text field (x=87.5, y=20, w=205.5, h=25, r=7) with 3 pt macOS 27.3 focus ring
+        // Numeric text field (x=87.5, y=19, w=213.5, h=26, r=7) with 3 pt macOS 27.3 focus ring
         Rectangle {
             id: fieldBox
             readonly property bool focused: sizeInput.activeFocus || sheet.forceFocus
-            x: 87.5; y: 20; width: 205.5; height: 25; radius: 7
+            x: 87.5; y: 19; width: 213.5; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: focused ? sheet.focusInner : sheet.fieldRim
@@ -176,10 +177,10 @@ Item {
             }
         }
 
-        // Unit pop-up button (x=300.5, y=20.5, w=67.5, h=24, r=6)
+        // Unit pop-up button (x=308.5, y=20, w=59.5, h=24, r=6)
         Rectangle {
             id: unitBtn
-            x: 300.5; y: 20.5; width: 67.5; height: 24; radius: 6
+            x: 308.5; y: 20; width: 59.5; height: 24; radius: 6
             color: unitMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
@@ -274,9 +275,9 @@ Item {
             }
         }
 
-        // Cancel button (x=224, y=64.5, w=66.5, h=24, r=6)
+        // Cancel button (x=224, y=64, w=66.5, h=24, r=6)
         Rectangle {
-            x: 224; y: 64.5; width: 66.5; height: 24; radius: 6
+            x: 224; y: 64; width: 66.5; height: 24; radius: 6
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -294,9 +295,9 @@ Item {
             }
         }
 
-        // Resize button (x=302, y=64.5, w=66, h=24, r=6)
+        // Resize button (x=302, y=64, w=66, h=24, r=6)
         Rectangle {
-            x: 302; y: 64.5; width: 66; height: 24; radius: 6
+            x: 302; y: 64; width: 66; height: 24; radius: 6
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canSubmit ? sheet.btnDisabled
                 : okMa.pressed ? "#0064d2" : "#007aff"
