@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property int targetMode: 0 // 0 = existing item name, 1 = new name
     property string newName: ""
     property string placement: "after name"
@@ -43,7 +44,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -59,8 +60,8 @@ Item {
             height: 14
             radius: 7
             color: root.targetMode === 0
-                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                   : (root.dk ? "#403f3f" : "#ebebeb")
+                   ? (root.dk ? "#434141" : "#dbdbdb")
+                   : (root.dk ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: root.targetMode === 0
@@ -68,7 +69,7 @@ Item {
                 width: 5
                 height: 5
                 radius: 2.5
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -78,7 +79,7 @@ Item {
             text: "existing item name"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -101,8 +102,8 @@ Item {
             height: 14
             radius: 7
             color: root.targetMode === 1
-                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                   : (root.dk ? "#403f3f" : "#ebebeb")
+                   ? (root.dk ? "#434141" : "#dbdbdb")
+                   : (root.dk ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: root.targetMode === 1
@@ -110,7 +111,7 @@ Item {
                 width: 5
                 height: 5
                 radius: 2.5
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -120,7 +121,7 @@ Item {
             text: "new name"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -140,7 +141,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
@@ -148,7 +149,7 @@ Item {
             visible: root.newName.length === 0
             text: "item name"
             font.family: Theme.uiFont; font.pixelSize: 11
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             renderType: Text.QtRendering
         }
 
@@ -161,7 +162,7 @@ Item {
             onTextChanged: root.newName = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
         }
@@ -177,7 +178,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -188,7 +189,7 @@ Item {
         width: 105.5
         height: 20
         radius: 5
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Text {
             x: 10
@@ -196,7 +197,7 @@ Item {
             text: root.placement
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -209,7 +210,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -245,7 +246,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -257,7 +258,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -268,7 +269,7 @@ Item {
             onTextChanged: root.startNumber = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
         }
@@ -284,7 +285,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -294,7 +295,7 @@ Item {
         width: 105.5
         height: 20
         radius: 5
-        color: root.dk ? "#3b3a3a" : "#efefef"
+        color: root.dk ? "#353333" : "#ebebeb"
 
         Text {
             x: 10
@@ -302,7 +303,7 @@ Item {
             text: root.separator
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -315,7 +316,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#d8d8d8" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -354,8 +355,8 @@ Item {
             height: 14
             radius: 4
             color: root.padNumbers
-                   ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                   : (root.dk ? "#403f3f" : "#ebebeb")
+                   ? (root.dk ? "#434141" : "#dbdbdb")
+                   : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: padCheck
@@ -364,7 +365,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -383,7 +384,7 @@ Item {
             text: "Make all numbers"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -405,7 +406,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -417,7 +418,7 @@ Item {
             onTextChanged: root.digitCount = text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.padNumbers ? (root.dk ? "#e5e5e5" : "#262626") : (root.dk ? "#706f6f" : "#9e9e9e")
+            color: root.padNumbers ? (root.dk ? "#fafafa" : "#060606") : (root.dk ? "#5a5959" : "#bdbdbd")
             clip: true
             renderType: Text.QtRendering
         }
@@ -430,7 +431,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.DemiBold
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 }
