@@ -1,5 +1,5 @@
-// macOS 26 Screen Sharing Request Declined status sheet (ScreenSharing).
-// Pixel-matched against macOS 26 SSSessionSelectViewController-win-239x121 (239×121 pt) in Dark & Light.
+// macOS 27.3 Screen Sharing Request Declined status sheet (ScreenSharing).
+// Pixel-matched against macOS 27.3 SSSessionSelectViewController-win (239×121 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -16,12 +16,14 @@ Item {
     signal accepted()
 
     readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color trackFill: dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: dark ? "#404040" : "#d2d2d2"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnTextColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
     readonly property color capFill: "#aaaaaa"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
 
     Rectangle {
         anchors.fill: parent
@@ -30,31 +32,40 @@ Item {
 
     Text {
         x: 20
-        y: 21
+        y: 20.5
         text: root.message
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
+        renderType: Text.QtRendering
     }
 
-    // Progress bar (x:20 y:50 w:199 h:8 r:4)
+    // Progress bar (x:20 y:50 w:199 h:8 r:4 with nested 0.5pt rim)
     Rectangle {
         x: 20
         y: 50
         width: 199
         height: 8
         radius: 4
-        color: root.trackFill
-        border.width: 0.5
-        border.color: root.trackBorder
+        color: root.trackRim
 
         Rectangle {
             x: 0.5
             y: 0.5
-            width: Math.max(4, Math.round(root.progress * (parent.width - 1)))
-            height: 7
+            width: parent.width - 1
+            height: parent.height - 1
             radius: 3.5
-            color: root.capFill
+            color: root.trackFill
+            clip: true
+
+            Rectangle {
+                x: 0
+                y: 0
+                width: Math.max(3.5, Math.round(root.progress * parent.width))
+                height: parent.height
+                radius: 3.5
+                color: root.capFill
+            }
         }
     }
 
@@ -65,9 +76,16 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: okArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: okArea.pressed ? root.btnPressedFill : root.btnFill
 
-        Text { anchors.centerIn: parent; text: "OK"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text {
+            anchors.centerIn: parent
+            text: "OK"
+            color: root.btnTextColor
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            renderType: Text.QtRendering
+        }
         MouseArea { id: okArea; anchors.fill: parent; onClicked: root.accepted() }
     }
 }

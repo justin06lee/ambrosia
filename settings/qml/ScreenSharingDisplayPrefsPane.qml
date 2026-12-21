@@ -2,24 +2,24 @@ import QtQuick
 import Ambrosia
 
 // Screen Sharing Display preferences pane (DisplayPreferencesModule, 389x180).
-// Pixel-matched against macOS 26 Screen Sharing.app (DisplayPreferencesModule.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Screen Sharing.app (DisplayPreferencesModule.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 389
     implicitHeight: 180
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property int displayMode: 1  // 0 = Scale to fit, 1 = Show full size
-    property int scrollMode: 1   // 0 = edge, 1 = continuous, 2 = scrollbars only
+    property int displayMode: 0  // 0 = Scale to fit, 1 = Show full size
+    property int scrollMode: 0   // 0 = edge, 1 = continuous, 2 = scrollbars only
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnText: dark ? "#e3e3e3" : "#343434"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
 
     component RadioRow: Item {
         id: row
@@ -52,18 +52,20 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.QtRendering
         }
         MouseArea { anchors.fill: parent; onClicked: row.picked() }
     }
 
     Text {
-        x: 13
-        y: 11
+        x: 15
+        y: 11.5
         width: 287.5
         text: "When viewing a computer with a larger screen:"
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.QtRendering
     }
 
     RadioRow {
@@ -80,13 +82,14 @@ Rectangle {
     }
 
     Text {
-        x: 13
-        y: 89
+        x: 15
+        y: 89.5
         width: 110
         text: "Scroll the screen:"
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.QtRendering
     }
 
     RadioRow {
