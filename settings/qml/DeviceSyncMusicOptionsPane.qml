@@ -44,8 +44,8 @@ Item {
             height: 16
             radius: 4
             color: parent.checked
-                ? (root.isDark ? "#4c4b4b" : "#e2e2e2")
-                : (root.isDark ? "#403f3f" : "#ebebeb")
+                ? (root.isDark ? "#434141" : "#dbdbdb")
+                : (root.isDark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chkCanvas
@@ -56,7 +56,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.isDark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -75,7 +75,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e3e3e3" : "#343434"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -129,7 +129,7 @@ Item {
         width: 134.5
         height: 24
         radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             x: 12
@@ -139,7 +139,7 @@ Item {
             text: root.bitrates[root.bitrateIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -154,7 +154,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -216,7 +216,7 @@ Item {
         width: 57.5
         height: 24
         radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             visible: root.languageIndex >= 0 && root.languageIndex < root.languages.length
@@ -227,7 +227,7 @@ Item {
             text: visible ? root.languages[root.languageIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -242,7 +242,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -302,7 +302,7 @@ Item {
             width: parent.width
             height: 6.0
             radius: 3.0
-            color: root.isDark ? "#403f3f" : "#ebebeb"
+            color: root.isDark ? "#393838" : "#e6e6e6"
         }
 
         Rectangle {
@@ -311,7 +311,7 @@ Item {
             width: Math.max(6.0, root.maxVolume * (parent.width - 20) + 10)
             height: 6.0
             radius: 3.0
-            color: root.isDark ? "#626161" : "#d0d0d0"
+            color: root.isDark ? "#565454" : "#c5c5c5"
         }
 
         Rectangle {
@@ -349,14 +349,14 @@ Item {
         width: 172.5
         height: 24
         radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
-            text: "Configure Accessibility…"
+            text: "Configure Accessibility..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -373,14 +373,14 @@ Item {
         width: 172.5
         height: 24
         radius: 6
-        color: root.isDark ? "#3b3a3a" : "#efefef"
+        color: root.isDark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Reset Warnings"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

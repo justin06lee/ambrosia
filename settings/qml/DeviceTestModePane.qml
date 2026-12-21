@@ -6,7 +6,7 @@ Rectangle {
     id: root
     property bool dark: Theme.dark
     property string heading: "Test Mode View"
-    property var tests: ["Choose Test…", "Hardware Diagnostics", "Sync Verification", "Storage Benchmark"]
+    property var tests: ["Choose Test...", "Hardware Diagnostics", "Sync Verification", "Storage Benchmark"]
     property int currentIndex: 0
     signal testChanged(int index, string name)
 
@@ -34,16 +34,16 @@ Rectangle {
         height: 24
         radius: 6
         color: popupArea.pressed
-            ? (root.dark ? "#4c4b4b" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 11.5
             anchors.verticalCenter: parent.verticalCenter
-            text: root.tests[root.currentIndex] || "Choose Test…"
+            text: root.tests[root.currentIndex] || "Choose Test..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
 
         Canvas {
@@ -57,7 +57,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = isDark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

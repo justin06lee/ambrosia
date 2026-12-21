@@ -20,8 +20,8 @@ Item {
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color buttonBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color buttonText: dark ? "#e5e5e5" : "#303030"
+    readonly property color buttonBg: dark ? "#353333" : "#ebebeb"
+    readonly property color buttonText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -105,7 +105,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Dictation Preferences…"
+            text: "Dictation Preferences..."
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.buttonText
