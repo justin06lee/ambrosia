@@ -158,6 +158,7 @@ qt_add_qml_module(ambrosia-preview
         qml/markup.mjs
         qml/FreeformCollectionAlertSheet.qml
         qml/FreeformPathHudBar.qml
+        qml/AssignColorProfileSheet.qml
 )
 
 target_include_directories(ambrosia-preview PRIVATE src ../kit)
