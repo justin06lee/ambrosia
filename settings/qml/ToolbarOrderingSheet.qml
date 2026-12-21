@@ -1,11 +1,11 @@
-// macOS 26 Accessibility Panel Editor Toolbar Ordering sheet — pixel-matched to
-// ACPEToolbarOrderingWindowController-win-480x350 in Dark & Light modes at 2x Retina.
+// macOS 27.3 Accessibility Panel Editor Toolbar Ordering sheet — pixel-matched to
+// ACPEToolbarOrderingWindowController (480x350) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 967
+    implicitWidth: 480
     implicitHeight: 350
     width: implicitWidth
     height: implicitHeight
@@ -16,11 +16,11 @@ Item {
     signal cancelled()
     signal accepted()
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#434141" : "#dcdcdc"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -30,18 +30,19 @@ Item {
     Text {
         x: 20
         y: 20
-        width: 927
-        height: 16
+        width: 440
+        wrapMode: Text.WordWrap
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 16
         text: "Drag a toolbar to the Above or Below section to have it appear above or below a panel. Drag a toolbar within a section to change the order in that section."
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.textColor
-        verticalAlignment: Text.AlignVCenter
     }
 
-    // Cancel button (803,306 66x24, r: 6)
+    // Cancel button (316,306 66x24, r: 6)
     Rectangle {
-        x: 803
+        x: 316
         y: 306
         width: 66
         height: 24
@@ -63,9 +64,9 @@ Item {
         }
     }
 
-    // OK button (881,306 66x24, r: 6)
+    // OK button (394,306 66x24, r: 6)
     Rectangle {
-        x: 881
+        x: 394
         y: 306
         width: 66
         height: 24

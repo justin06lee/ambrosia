@@ -1,5 +1,5 @@
-// ThermalWarningPane.qml — macOS 26 ThermalTrap over-temperature warning view
-// Nib: ThermalTrap.app/TrapViewController-view-420x372 (420x372)
+// ThermalWarningPane.qml — macOS 27.3 ThermalTrap over-temperature warning view
+// Nib: ThermalTrap.app/TrapViewController (420x372)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,8 +9,9 @@ Rectangle {
     implicitHeight: 372
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string headingText: "Temperature"
     property string detailText: "Your Mac needs to cool down before you can use it."
 
