@@ -28,20 +28,20 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         lineHeight: 1.06
-        color: root.dark ? "#eaeaea" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 297.5; y: 208; width: 42.5; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

@@ -18,9 +18,9 @@ Rectangle {
     signal continueClicked()
 
     readonly property color labelInk: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#222222"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
 
     Text {
         x: 0; y: 20; width: root.width; height: 16
