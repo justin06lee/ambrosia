@@ -1,4 +1,4 @@
-// macOS 26 Reminders Smart List filter editor header — pixel-matched to
+// macOS 27.3 Reminders Smart List filter editor header — pixel-matched to
 // Reminders_TTRMListDetailFilterEditorViewController_TTRMListDetailFilterEditorViewController-view-450x138
 // in Dark & Light modes at 2x Retina.
 import QtQuick
@@ -16,11 +16,11 @@ Item {
     property string matchMode: "all"
     property var matchModes: ["all", "any"]
 
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#fafafa" : "#060606"
-    readonly property color popFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popPressed: dark ? "#3d3d3d" : "#d4d4d4"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popPressed: dark ? "#4c4b4b" : "#dedede"
+    readonly property color popText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         anchors.fill: parent
