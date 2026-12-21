@@ -22,37 +22,45 @@ Rectangle {
     property int second: 0
     property bool pm: false
     signal openLanguageRegionClicked()
+    signal revertClicked()
+    signal saveClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color cbDisFill: dark ? "#343232" : "#f5f5f5"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color pickerFill: dark ? "#171717" : "#ffffff"
-    readonly property color pickerBorder: dark ? "#323131" : "#efefef"
-    readonly property color disComboBtn: dark ? "#282828" : "#f5f5f5"
-    readonly property color stepFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color calBg: dark ? "#252525" : "#ffffff"
-    readonly property color calBorder: dark ? "#302f2f" : "#fbfbfb"
-    readonly property color calDiv: dark ? "#414141" : "#ebebeb"
-    readonly property color calHdrInk: dark ? "#7a7a7a" : "#9c9c9c"
-    readonly property color calDayInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color calOutInk: dark ? "#6d6d6d" : "#a0a0a0"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color cbFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color pickerFill: dark ? "#181818" : "#ffffff"
+    readonly property color pickerBorder: dark ? "#2e2c2c" : "#ebebeb"
+    readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
+    readonly property color comboChevInk: dark ? "#dad9d9" : "#303030"
+    readonly property color stepFill: dark ? "#353333" : "#ebebeb"
+    readonly property color stepDiv: dark ? "#514f4f" : "#cbcbcb"
+    readonly property color stepChev: dark ? "#a4a3a3" : "#767676"
+    readonly property color calBg: dark ? "#2d2d2d" : "#ffffff"
+    readonly property color calTopBorder: dark ? "#413f3f" : "#ebebeb"
+    readonly property color calBorder: dark ? "#393838" : "#ebebeb"
+    readonly property color calBotBorder: dark ? "#5d5b5b" : "#c2c2c2"
+    readonly property color calDiv: dark ? "#464646" : "#e9e9e9"
+    readonly property color calTitleInk: dark ? "#e2e2e2" : "#2c2c2c"
+    readonly property color calHdrInk: dark ? "#a8a8a8" : "#8b8b8b"
+    readonly property color calDayInk: dark ? "#e2e2e2" : "#2c2c2c"
+    readonly property color calOutInk: dark ? "#686868" : "#c5c5c5"
     readonly property color calSelFill: dark ? "#464646" : "#dcdcdc"
 
-    // Top row: Set date and time automatically + NTP combo box (disabled state)
+    // Top row: Set date and time automatically + NTP combo box
     Rectangle {
         x: 50; y: 22; width: 16; height: 16; radius: 4.5
-        color: root.cbDisFill
+        color: root.cbFill
         MouseArea { anchors.fill: parent; onClicked: root.automatic = !root.automatic }
     }
     Text {
         x: 72; y: 22; height: 16
         text: "Set date and time automatically:"
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.disInk
+        color: root.ctrlInk
         verticalAlignment: Text.AlignVCenter
     }
     Rectangle {
@@ -65,20 +73,20 @@ Rectangle {
             x: 8; y: 0; width: parent.width - 36; height: parent.height
             text: root.timeServer
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.disInk
+            color: root.labelInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
         Rectangle {
             x: parent.width - 28.5; y: 4; width: 23.5; height: 17.5; radius: 4.5
-            color: root.disComboBtn
+            color: root.comboBtnFill
             Canvas {
                 id: ntpChev
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.disInk
+                    ctx.strokeStyle = root.comboChevInk
                     ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(8.3, 7.2); ctx.lineTo(11.75, 10.6); ctx.lineTo(15.2, 7.2)
@@ -89,6 +97,24 @@ Rectangle {
         }
     }
 
+    // Section headings
+    Text {
+        x: 160; y: 53; width: 92; height: 16
+        text: "Today's Date"
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        color: root.labelInk
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+    Text {
+        x: 380; y: 53; width: 93; height: 16
+        text: "Current Time"
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        color: root.labelInk
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+
     // Date field + stepper
     Rectangle {
         x: 153.5; y: 73; width: 80; height: 26; radius: 6
@@ -97,19 +123,20 @@ Rectangle {
             anchors.centerIn: parent
             text: root.month + "/" + root.day + "/" + root.year
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.disInk
+            color: root.labelInk
         }
     }
     Rectangle {
         x: 236.5; y: 74; width: 20; height: 24; radius: 5
         color: root.stepFill
+        Rectangle { x: 2; y: 11.5; width: 16; height: 1; color: root.stepDiv }
         Canvas {
             id: dateStep
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.disInk
+                ctx.strokeStyle = root.stepChev
                 ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(6.2, 8.8); ctx.lineTo(10.0, 5.2); ctx.lineTo(13.8, 8.8)
@@ -124,14 +151,23 @@ Rectangle {
     Rectangle {
         x: 137; y: 107; width: 136.5; height: 146
         color: root.calBg
-        border.width: 1
+        border.width: 0.5
         border.color: root.calBorder
+
+        Rectangle {
+            x: 0; y: 0; width: parent.width; height: 0.5
+            color: root.calTopBorder
+        }
+        Rectangle {
+            x: 0; y: parent.height - 0.5; width: parent.width; height: 0.5
+            color: root.calBotBorder
+        }
 
         Text {
             x: 3; y: 4; height: 15
             text: "Feb 2020"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
-            color: root.calHdrInk
+            color: root.calTitleInk
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -219,19 +255,20 @@ Rectangle {
             anchors.centerIn: parent
             text: root.hour + ":" + (root.minute < 10 ? "0" : "") + root.minute + ":" + (root.second < 10 ? "0" : "") + root.second + (root.pm ? " PM" : " AM")
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.disInk
+            color: root.labelInk
         }
     }
     Rectangle {
         x: 460; y: 73; width: 20; height: 24; radius: 5
         color: root.stepFill
+        Rectangle { x: 2; y: 11.5; width: 16; height: 1; color: root.stepDiv }
         Canvas {
             id: timeStep
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.disInk
+                ctx.strokeStyle = root.stepChev
                 ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(6.2, 8.8); ctx.lineTo(10.0, 5.2); ctx.lineTo(13.8, 8.8)
@@ -321,6 +358,28 @@ Rectangle {
         }
     }
 
+    // Revert & Save buttons
+    Rectangle {
+        x: 241.5; y: 265; width: 63.5; height: 24; radius: 6
+        color: revertMa.pressed ? root.btnPress : root.btnFill
+        Text {
+            anchors.centerIn: parent
+            text: "Revert"
+            font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
+        }
+        MouseArea { id: revertMa; anchors.fill: parent; onClicked: root.revertClicked() }
+    }
+    Rectangle {
+        x: 317; y: 265; width: 63.5; height: 24; radius: 6
+        color: saveMa.pressed ? root.btnPress : root.btnFill
+        Text {
+            anchors.centerIn: parent
+            text: "Save"
+            font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
+        }
+        MouseArea { id: saveMa; anchors.fill: parent; onClicked: root.saveClicked() }
+    }
+
     // Bottom footer row
     Text {
         x: 30; y: 331; height: 15
@@ -332,12 +391,12 @@ Rectangle {
 
     Rectangle {
         x: 388; y: 328; width: 163; height: 20; radius: 5
-        color: root.btnFill
+        color: langMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "Open Language & Region..."
             font.family: Theme.uiFont; font.pixelSize: 11; color: root.ctrlInk
         }
-        MouseArea { anchors.fill: parent; onClicked: root.openLanguageRegionClicked() }
+        MouseArea { id: langMa; anchors.fill: parent; onClicked: root.openLanguageRegionClicked() }
     }
 }

@@ -16,10 +16,10 @@ Item {
     signal importSettingsRequested()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
