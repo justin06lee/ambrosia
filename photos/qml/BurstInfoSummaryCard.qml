@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 65
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string line1: "-"
     property string line2: "-"
     property string line3: "-"
@@ -21,8 +22,8 @@ Rectangle {
 
     signal favoriteToggled()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color favInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color favInk: dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
         x: 12; y: 1; width: 229; height: 16
@@ -70,7 +71,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: root.favoriteBadge
-            color: root.favorited ? (Theme.dark ? "#ff453a" : "#ff3b30") : root.favInk
+            color: root.favorited ? (root.dark ? "#ff453a" : "#ff3b30") : root.favInk
             font.family: Theme.uiFont
             font.pixelSize: 12
         }
