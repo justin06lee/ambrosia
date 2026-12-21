@@ -30,7 +30,7 @@ Item {
         width: 159
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 10
@@ -38,7 +38,7 @@ Item {
             text: root.actionMode
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -51,7 +51,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#1e1e1e"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -84,7 +84,7 @@ Item {
         text: "Toolbar:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -94,7 +94,7 @@ Item {
         width: 159
         height: 24
         radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 10
@@ -102,7 +102,7 @@ Item {
             text: root.toolbarName
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#ffffff" : "#000000"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -115,7 +115,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#1e1e1e"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
