@@ -16,16 +16,16 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color segTrack: dark ? "#3b3a3a" : "#efefef"
-    readonly property color segSel: dark ? "#5a5959" : "#d6d6d6"
-    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
+    readonly property color segTrack: dark ? "#353333" : "#ebebeb"
+    readonly property color segSel: dark ? "#4f4d4d" : "#cdcdcd"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
     readonly property color glyphColor: dark ? "#0a0a0a" : "#141414"
-    readonly property color trackColor: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackColor: dark ? "#393838" : "#e6e6e6"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderColor: dark ? "#9e9e9e" : "#777777"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
 
     onDarkChanged: {
         segGlyphs.requestPaint()
@@ -236,7 +236,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.searchQuery
             onTextEdited: root.searchQuery = text
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
             clip: true
