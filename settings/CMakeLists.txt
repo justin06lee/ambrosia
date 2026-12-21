@@ -1531,6 +1531,7 @@ qt_add_qml_module(ambrosia-settings
         qml/AirPortUnsupportedPopover.qml
         qml/AirPortProblemInfoPopover.qml
         qml/AirPortProblemDetailSheet.qml
+        qml/MidiIconHeaderRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

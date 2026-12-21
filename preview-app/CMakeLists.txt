@@ -159,6 +159,7 @@ qt_add_qml_module(ambrosia-preview
         qml/FreeformCollectionAlertSheet.qml
         qml/FreeformPathHudBar.qml
         qml/AssignColorProfileSheet.qml
+        qml/MultiErrorAlertRow.qml
 )
 
 target_include_directories(ambrosia-preview PRIVATE src ../kit)

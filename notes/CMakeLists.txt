@@ -128,6 +128,8 @@ qt_add_qml_module(ambrosia-notes
         qml/DictionaryScopeBar.qml
         qml/glyphs.js
         qml/notes.mjs
+        qml/FolderListCellRow.qml
+        qml/NoteListParticipantCell.qml
 )
 
 target_include_directories(ambrosia-notes PRIVATE src ../kit)
