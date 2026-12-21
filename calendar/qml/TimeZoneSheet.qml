@@ -3,18 +3,21 @@ import QtQuick.Effects
 import Ambrosia
 
 // View ▸ Time Zone…, pixel-matched to macOS 27.3 Calendar's
-// TimeZonePickerSheet.nib (692×423 pt sheet: bold heading, instruction subtitle,
+// TimeZonePickerSheet.nib (620×426 pt sheet: bold heading, instruction subtitle,
 // interactive 580×245 world time-zone band map, Time zone readout, Closest city
 // combo box with searchable city dropdown, progress spinner, Cancel / OK).
 Item {
     id: sheet
 
     property var window: null
-    property bool activeControls: true
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property bool matchNib: false
     property bool showMap: true
     property bool showSpinner: false
     property alias cardItem: card
+    implicitWidth: 620
+    implicitHeight: 426
     property string zoneLabel: "Korea Standard Time (UTC+9)"
     property string cityText: "Seoul, South Korea"
     property bool cityMenuOpen: false
@@ -46,16 +49,14 @@ Item {
 
     property var selectedCityObj: cities[17]
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color innerBtnFill: Theme.dark ? "#343434" : "#ededed"
-    readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#303030" : "#ebebeb")
-    readonly property color btnPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color innerBtnFill: dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
 
     function open(curZone, curCity) {
         const match = cities.find(c => c.city === curCity || c.zone === curZone) || cities[17];
@@ -113,10 +114,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -125,17 +128,17 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 692
-        height: 423
+        width: 620
+        height: 426
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -147,31 +150,31 @@ Item {
             onPressed: sheet.cityMenuOpen = false
         }
 
-        // Bold heading (x=20, y=16.5, 13 pt Bold)
+        // Bold heading (x=20, y=19.5, 13 pt Bold)
         Text {
-            x: 20; y: 16.5; width: 585
+            x: 20; y: 19.5; width: 580
             text: "Select a new time zone."
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Instruction subtitle (x=20, y=41.5, 11 pt Regular)
+        // Instruction subtitle (x=20, y=44.5, 11 pt Regular)
         Text {
-            x: 20; y: 41.5; width: 585
+            x: 20; y: 44.5; width: 580
             text: "Click your part of the world, and then choose a city from the pop-up menu."
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Interactive world time-zone band map (x=20, y=67, w=580, h=245)
+        // Interactive world time-zone band map (x=20, y=70, w=580, h=245)
         Rectangle {
             visible: sheet.showMap
-            x: 20; y: 67; width: 580; height: 245; radius: 8
-            color: Theme.dark ? "#16202a" : "#dfeaf4"
+            x: 20; y: 70; width: 580; height: 245; radius: 8
+            color: sheet.dark ? "#16202a" : "#dfeaf4"
             border.width: 1
-            border.color: Theme.dark ? "#333333" : "#d0d8e0"
+            border.color: sheet.dark ? "#333333" : "#d0d8e0"
             clip: true
 
             Canvas {
@@ -234,7 +237,7 @@ Item {
 
         // "Time zone:" label + readout
         Text {
-            x: 132; y: 316.5; width: 79.5
+            x: 132; y: 319.5; width: 79.5
             horizontalAlignment: Text.AlignRight
             text: "Time zone:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -242,7 +245,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Text {
-            x: 221; y: 316.5; width: 340
+            x: 221; y: 319.5; width: 340
             elide: Text.ElideRight
             text: sheet.zoneLabel
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -250,9 +253,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // "Closest city:" label + combo box (x=219.5, y=335, w=240, h=26, r=7.5)
+        // "Closest city:" label + combo box (x=219.5, y=338, w=240, h=26, r=7.5)
         Text {
-            x: 132; y: 340.5; width: 79.5
+            x: 132; y: 343.5; width: 79.5
             horizontalAlignment: Text.AlignRight
             text: "Closest city:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -261,7 +264,7 @@ Item {
         }
         Rectangle {
             id: comboBox
-            x: 219.5; y: 335; width: 240; height: 26; radius: 7.5
+            x: 219.5; y: 338; width: 240; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: cityInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -319,10 +322,12 @@ Item {
             }
         }
 
-        // 8-spoke progress spinner (x=467, y=340, 16×16)
+        // 8-spoke progress spinner (x=467, y=343, 16×16)
         Canvas {
             visible: sheet.showSpinner
-            x: 467; y: 340; width: 16; height: 16
+            x: 467; y: 343; width: 16; height: 16
+            property bool darkMode: sheet.dark
+            onDarkModeChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 ctx.clearRect(0, 0, width, height);
@@ -332,7 +337,7 @@ Item {
                 for (let i = 0; i < 8; i++) {
                     const a = (i * Math.PI) / 4.0 - Math.PI / 2.0;
                     const alpha = 0.25 + (i / 8.0) * 0.55;
-                    ctx.strokeStyle = Theme.dark
+                    ctx.strokeStyle = darkMode
                         ? ("rgba(210,210,210," + alpha.toFixed(2) + ")")
                         : ("rgba(90,90,90," + alpha.toFixed(2) + ")");
                     ctx.beginPath();
@@ -347,9 +352,9 @@ Item {
         Rectangle {
             visible: sheet.cityMenuOpen
             z: 35
-            x: 219.5; y: 170; width: 240; height: 162; radius: 7
-            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
-            border.width: 1; border.color: Theme.dark ? "#464646" : "#d8d8d8"
+            x: 219.5; y: 173; width: 240; height: 162; radius: 7
+            color: sheet.dark ? "#2b2b2b" : "#f8f8f8"
+            border.width: 1; border.color: sheet.dark ? "#464646" : "#d8d8d8"
             clip: true
 
             ListView {
@@ -375,9 +380,9 @@ Item {
             }
         }
 
-        // Cancel button (x=444, y=380, w=72, h=24, r=6.5)
+        // Cancel button (x=444, y=383, w=72, h=24, r=7)
         Rectangle {
-            x: 444; y: 380; width: 72; height: 24; radius: 6.5
+            x: 444; y: 383; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -389,9 +394,9 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=528, y=380, w=72, h=24, r=6.5)
+        // OK button (x=528, y=383, w=72, h=24, r=7)
         Rectangle {
-            x: 528; y: 380; width: 72; height: 24; radius: 6.5
+            x: 528; y: 383; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : "#017aff"
             Text {

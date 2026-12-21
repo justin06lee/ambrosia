@@ -21,8 +21,8 @@ Rectangle {
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color stepFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color stepFill: dark ? "#353333" : "#ebebeb"
 
     component StepperCtrl: Item {
         id: sc
@@ -45,7 +45,7 @@ Rectangle {
                 height: 12
                 radius: 6
                 visible: !sc.canStepDown
-                color: root.dark ? "#2f2f2f" : "#f7f7f7"
+                color: root.dark ? "#2c2a2a" : "#f5f5f5"
                 Rectangle {
                     x: 0; y: 0; width: parent.width; height: 6
                     color: parent.color
@@ -57,7 +57,7 @@ Rectangle {
                 y: 11.5
                 width: parent.width - 6
                 height: 1
-                color: root.dark ? "#605f5f" : "#d5d5d5"
+                color: root.dark ? "#4c4a4a" : "#d5d5d5"
             }
         }
 
