@@ -1,3 +1,4 @@
+// QuickTimeClipLoadingSheet.qml — macOS 27.3 QuickTime Player clip loading sheet (MGClipLoadingWindow.nib, 350x75)
 import QtQuick
 import Ambrosia
 
@@ -8,14 +9,15 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string statusText: "Loading Clips..."
     property real progress: 0.0
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color barBg: dk ? "#303030" : "#e8e8e8"
-    readonly property color barBorder: dk ? "#383838" : "#d8d8d8"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color barBg: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color barBorder: dark ? "#454444" : "#e5e5e5"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -28,17 +30,21 @@ Item {
         renderType: Text.QtRendering
     }
 
-    // Progress bar (20, 41, 310x8, r=4)
+    // Progress bar (20, 41, 310x8, r=4, exact 0.5pt rim)
     Rectangle {
         x: 20; y: 41; width: 310; height: 8; radius: 4
-        color: root.barBg
-        border.width: 0.5; border.color: root.barBorder
+        color: root.barBorder
+
+        Rectangle {
+            x: 0.5; y: 0.5; width: 309; height: 7; radius: 3.5
+            color: root.barBg
+        }
 
         Rectangle {
             x: 0; y: 0
             width: Math.max(4, Math.min(parent.width, Math.round(root.progress * parent.width)))
             height: 8; radius: 4
-            color: "#aaaaaa"
+            color: "#a9a9a9"
         }
     }
 }

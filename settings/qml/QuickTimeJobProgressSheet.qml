@@ -2,33 +2,37 @@ import QtQuick
 import Ambrosia
 
 // QuickTime Player Single Job Progress sheet (MGSingleJobProgressWindow-win-350x86, 350x86).
-// Pixel-matched against macOS 26 QuickTime Player.app (MGSingleJobProgressWindow.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 QuickTime Player.app (MGSingleJobProgressWindow.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 350
     implicitHeight: 86
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property real progress: 0.0
-    property string statusText: ""
-    property bool canCancel: false
+    property string statusText: "<<Do not localize>>"
+    property bool canCancel: true
 
     signal canceled()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color trackFill: dark ? "#303030" : "#e8e8e8"
-    readonly property color trackRim: dark ? "#383838" : "#d8d8d8"
-    readonly property color barFill: "#aaaaaa"
-    readonly property color btnFill: canCancel ? (dark ? "#303030" : "#e3e3e3") : (dark ? "#262626" : "#ececec")
-    readonly property color btnText: canCancel ? (dark ? "#dfdfdf" : "#232323") : (dark ? "#5c5c5c" : "#afafaf")
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
+    readonly property color barFill: "#a9a9a9"
+    readonly property color btnFill: canCancel ? (dark ? "#3b3a3a" : "#efefef") : (dark ? "#2f2f2f" : "#f7f7f7")
+    readonly property color btnText: canCancel ? (dark ? "#e5e5e5" : "#262626") : (dark ? "#5c5c5c" : "#afafaf")
 
     Rectangle {
         x: 20; y: 20; width: 310; height: 8; radius: 4
-        color: root.trackFill
-        border.width: 0.5; border.color: root.trackRim
+        color: root.trackRim
+
+        Rectangle {
+            x: 0.5; y: 0.5; width: 309; height: 7; radius: 3.5
+            color: root.trackFill
+        }
 
         Rectangle {
             x: 0; y: 0

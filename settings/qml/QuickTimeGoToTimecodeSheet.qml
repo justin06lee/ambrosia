@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 QuickTime Player — Go To Timecode sheet (MGGoToTimeViewController-view-246x120, 246×120)
+// macOS 27.3 QuickTime Player — Go To Timecode sheet (MGGoToTimeViewController.nib, 246x120)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string timecode: ""
 
     signal canceled()
@@ -15,13 +16,13 @@ Rectangle {
     implicitHeight: 120
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     Text {
         x: 20
         y: 20
         text: qsTr("Go To Timecode:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#e5e5e5" : "#262626"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
@@ -34,9 +35,9 @@ Rectangle {
         width: 208
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -44,7 +45,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.timecode
-            color: root.dk ? "#dfdfdf" : "#000000"
+            color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -53,22 +54,21 @@ Rectangle {
         }
     }
 
-    // Cancel button (85, 76, 66×24, r=6)
+    // Cancel button (85, 76, 66x24, r=6)
     Rectangle {
         x: 85
         y: 76
         width: 66
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Cancel")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             renderType: Text.QtRendering
         }
 
@@ -78,22 +78,21 @@ Rectangle {
         }
     }
 
-    // Go button (163, 76, 63×24, r=6)
+    // Go button (163, 76, 63x24, r=6)
     Rectangle {
         x: 163
         y: 76
         width: 63
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Go")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             renderType: Text.QtRendering
         }
 
