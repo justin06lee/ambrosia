@@ -9,7 +9,9 @@ import Files
 Item {
     id: sheet
 
-    required property var finder
+    property var finder: null
+    property bool dark: Theme.dark
+    property bool matchNib: false
     property bool activeControls: true
     property bool alwaysOpen: false
     property bool browseInView: false
@@ -42,30 +44,30 @@ Item {
         if (col === "size") return "Size";
         return "Name";
     }
-    readonly property int titleBarHeight: 24
+    readonly property int titleBarHeight: matchNib ? 0 : 24
     readonly property int bodyHeight: mode === "icon" ? 608
         : mode === "list" ? 548
         : mode === "column" ? 290 : 352
 
-    // True sRGB measured live at 2x Retina on macOS 27.3 Golden Gate Finder.
-    readonly property color titleFill: Theme.dark ? "#2e2d2c" : "#ffffff"
-    readonly property color titleSep: Theme.dark ? "#383737" : "#e8e8e8"
-    readonly property color ground: Theme.dark ? "#242323" : "#ffffff"
-    readonly property color sepColor: Theme.dark ? "#454343" : "#e8e8e8"
-    readonly property color ctrlFill: Theme.dark ? "#383737" : "#efefef"
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color cbOff: Theme.dark ? "#3f3e3e" : "#e9e9e9"
-    readonly property color cbDisabled: Theme.dark ? "#323131" : "#f4f4f4"
-    readonly property color cbOnBg: activeControls ? "#007aff" : (Theme.dark ? "#494848" : "#e0e0e0")
-    readonly property color cbOnInk: activeControls ? "#ffffff" : (Theme.dark ? "#eaeaea" : "#262626")
-    readonly property color trackFill: activeControls ? "#007aff" : (Theme.dark ? "#5d5d5d" : "#cbcbcb")
-    readonly property color trackBg: Theme.dark ? "#3f3e3e" : "#e9e9e9"
-    readonly property color tickColor: Theme.dark ? "#5c5c5c" : "#d0d0d0"
-    readonly property color iconGlyph: Theme.dark ? "#a7a7a7" : "#808080"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#1c1c1c"
-    readonly property color bodyInk: Theme.dark ? "#e8e8e8" : "#262626"
-    readonly property color titleInk: activeControls ? ink : (Theme.dark ? "#767574" : "#b8b8b8")
-    readonly property color disabledInk: Theme.dark ? "#6b6a6a" : "#b8b8b8"
+    // True sRGB measured in .deviceRGB 2x Retina on macOS 27.3 Golden Gate Finder.
+    readonly property color titleFill: dark ? "#2e2d2c" : "#ffffff"
+    readonly property color titleSep: dark ? "#383737" : "#e8e8e8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbDisabled: dark ? "#323131" : "#f4f4f4"
+    readonly property color cbOnBg: activeControls ? "#007aff" : (dark ? "#434141" : "#dbdbdb")
+    readonly property color cbOnInk: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color trackFill: activeControls ? "#007aff" : (dark ? "#585656" : "#cbcbcb")
+    readonly property color trackBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color tickColor: dark ? "#5c5c5c" : "#d0d0d0"
+    readonly property color iconGlyph: dark ? "#a7a7a7" : "#808080"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color titleInk: activeControls ? ink : (dark ? "#767574" : "#b8b8b8")
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
 
     function open() {
         openPopup = "";
@@ -367,26 +369,28 @@ Item {
         }
     }
 
-    Rectangle {
-        id: card
-        anchors.right: parent.right
-        anchors.rightMargin: 20
-        anchors.verticalCenter: parent.verticalCenter
-        width: 236
-        height: sheet.titleBarHeight + sheet.bodyHeight
-        radius: 17
-        color: sheet.ground
-        border.width: 0
-        clip: true
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.20
-            shadowBlur: 1
-            shadowVerticalOffset: 8
-            blurMax: 36
-        }
+        Rectangle {
+            id: card
+            anchors.right: sheet.matchNib ? undefined : parent.right
+            anchors.rightMargin: sheet.matchNib ? 0 : 20
+            anchors.verticalCenter: sheet.matchNib ? undefined : parent.verticalCenter
+            x: sheet.matchNib ? 0 : undefined
+            y: sheet.matchNib ? 0 : undefined
+            width: 236
+            height: sheet.titleBarHeight + sheet.bodyHeight
+            radius: sheet.matchNib ? 0 : 17
+            color: sheet.ground
+            border.width: 0
+            clip: true
+            layer.enabled: !sheet.matchNib
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "black"
+                shadowOpacity: sheet.dark ? 0.45 : 0.20
+                shadowBlur: 1
+                shadowVerticalOffset: 8
+                blurMax: 36
+            }
 
         MouseArea {
             anchors.fill: parent
@@ -397,6 +401,7 @@ Item {
         // 24 pt utility title bar (macOS 27.3 Golden Gate)
         Item {
             id: titleBar
+            visible: !sheet.matchNib
             width: parent.width
             height: sheet.titleBarHeight
             clip: true
@@ -432,6 +437,7 @@ Item {
 
         }
         Rectangle {
+            visible: !sheet.matchNib
             x: 0; y: sheet.titleBarHeight
             width: parent.width; height: 0.5
             z: 2
