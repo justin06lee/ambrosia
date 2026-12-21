@@ -6,23 +6,26 @@ import Ambrosia
 Rectangle {
     id: accessory
 
+    implicitWidth: 268
+    implicitHeight: 40
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property bool exportSubfolders: false
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color accentBlue: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
     readonly property color checkOnFill: activeControls
         ? accentBlue
-        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e5e5e5" : "#303030")
-    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
 
-    width: 268
-    height: 40
+    width: implicitWidth
+    height: implicitHeight
     color: ground
 
     Item {
