@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Workflow Action Confirmation Panel, pixel-matched to macOS 26
+// Workflow Action Confirmation Panel, pixel-matched to macOS 27.3
 // Automator.framework AMActionPanel.nib (463×144 pt).
 Rectangle {
     id: root
@@ -10,13 +10,14 @@ Rectangle {
     implicitHeight: 144
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         x: 300; y: 104; width: 67.5; height: 20; radius: 5; color: root.ctrlFill
