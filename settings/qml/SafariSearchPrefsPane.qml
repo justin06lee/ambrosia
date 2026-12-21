@@ -2,38 +2,39 @@ import QtQuick
 import Ambrosia
 
 // Safari Search Preferences pane (SearchPreferences, 679x266).
-// Pixel-matched against macOS 26 Safari.framework (SearchPreferences.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Safari.framework (SearchPreferences.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 679
     implicitHeight: 266
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var searchEngines: []
     property int engineIndex: -1
     property bool alsoUseInPrivate: false
     property int privateEngineIndex: -1
-    property bool includeSearchEngineSuggestions: true
+    property bool includeSearchEngineSuggestions: false
     property bool includeSafariSuggestions: true
     property bool enableQuickWebsiteSearch: false
+    property bool canManageWebsites: true
     property bool preloadTopHit: false
     property bool showStartPage: false
 
     signal manageWebsitesClicked()
     signal helpClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color checkText: dark ? "#dddddd" : "#262626"
-    readonly property color checkOffFill: dark ? "#343434" : "#dedede"
-    readonly property color checkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color disBtnFill: dark ? "#262626" : "#ececec"
-    readonly property color disBtnText: dark ? "#5c5c5c" : "#afafaf"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkText: dark ? "#e3e3e3" : "#343434"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disBtnText: dark ? "#6d6d6d" : "#c3c3c3"
 
     component PopupBox: Rectangle {
         id: pb
@@ -224,18 +225,18 @@ Rectangle {
         width: 142
         height: 24
         radius: 6
-        color: root.enableQuickWebsiteSearch ? root.btnFill : root.disBtnFill
+        color: root.canManageWebsites ? root.btnFill : root.disBtnFill
 
         Text {
             anchors.centerIn: parent
-            text: "Manage Websites…"
+            text: "Manage Websites..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.enableQuickWebsiteSearch ? root.btnText : root.disBtnText
+            color: root.canManageWebsites ? root.btnText : root.disBtnText
         }
         MouseArea {
             anchors.fill: parent
-            enabled: root.enableQuickWebsiteSearch
+            enabled: root.canManageWebsites
             onClicked: root.manageWebsitesClicked()
         }
     }

@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Safari Quick Website Search Manage Websites sheet (SearchPreferences, 368x289).
-// Pixel-matched against macOS 26 Safari.framework (SearchPreferences.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Safari.framework (SearchPreferences.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 368
     implicitHeight: 289
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var websites: []
@@ -19,14 +19,15 @@ Rectangle {
     signal removeAllClicked()
     signal doneClicked()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color emptyText: dark ? "#808080" : "#8c8c8c"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color emptyText: dark ? "#8e8e8e" : "#9e9e9e"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerDivider: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerBottom: dark ? "#383838" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerDivider: dark ? "#414141" : "#e5e5e5"
+    readonly property color headerBottom: dark ? "#393939" : "#e5e5e5"
+    readonly property color headerSub: dark ? "#343434" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         x: 20
@@ -68,12 +69,11 @@ Rectangle {
             color: root.headerBottom
         }
         Rectangle {
-            visible: root.dark
             x: 1
             y: 29
             width: 326
             height: 0.5
-            color: "#2e2e2e"
+            color: root.headerSub
         }
 
         ListView {
