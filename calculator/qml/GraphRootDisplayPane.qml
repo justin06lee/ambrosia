@@ -1,12 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// Grapher.app Root Finder Display options card (RootFinder, 300x144).
+// Grapher.app Root Finder Display options card (RootFinder, 300x146).
 // Pixel-matched against macOS 27.3 Grapher.app (RootFinder.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 300
-    implicitHeight: 144
+    implicitHeight: 146
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -22,17 +22,17 @@ Rectangle {
     signal strokeClicked()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color cardCheckFill: dark ? "#484747" : "#e5e5e5"
-    readonly property color cardCheckActiveFill: dark ? "#0d7eff" : "#0078fb"
-    readonly property color cardCheckGlyph: "#ffffff"
-    readonly property color cardBtnFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color cardBtnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cardCheckFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color cardCheckActiveFill: dark ? "#484646" : "#d5d5d5"
+    readonly property color cardCheckGlyph: dark ? "#e3e3e3" : "#212121"
+    readonly property color cardBtnFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color cardBtnText: dark ? "#e0e0e0" : "#242424"
 
     // Group box title
     Text {
         x: 31.5
-        y: 8
+        y: 10
         text: "Display"
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -40,10 +40,10 @@ Rectangle {
         color: root.labelText
     }
 
-    // NSBox rounded card (20, 22, 260x102)
+    // NSBox rounded card (20, 24, 260x102)
     Rectangle {
         x: 20
-        y: 22
+        y: 24
         width: 260
         height: 102
         radius: 10

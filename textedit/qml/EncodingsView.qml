@@ -8,19 +8,21 @@ Rectangle {
     id: view
 
     property var hostWindow: null
-    readonly property bool dark: Theme.dark
+    property bool dark: Theme.dark
     property bool activeControls: true
+    property bool matchNib: false
     property var encodingsList: defaultEncodings()
 
-    readonly property color ground: dark ? "#232222" : "#ffffff"
-    readonly property color boxRim: dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color btnFace: dark ? "#373737" : "#efefef"
-    readonly property color btnPressed: dark ? "#464544" : "#dcdcdc"
-    readonly property color cbOff: dark ? "#3e3d3d" : "#e9e9e9"
-    readonly property color cbOnBg: activeControls ? (dark ? "#127eff" : "#0078fa") : (dark ? "#484848" : "#e2e2e2")
-    readonly property color cbOnInk: activeControls ? "#ffffff" : (dark ? "#e7e7e7" : "#2c2c2c")
-    readonly property color ink: dark ? "#e8e8e8" : "#1c1c1c"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxRim: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444242" : "#dadada"
+    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnBg: activeControls ? (dark ? "#127eff" : "#0078fa") : (dark ? "#3e3e3e" : "#dbdbdb")
+    readonly property color cbOnInk: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
     readonly property color scrollTrack: dark ? "#303030" : "#f5f5f5"
     readonly property color scrollThumb: dark ? "#a9a9a9" : "#858585"
 
@@ -88,16 +90,17 @@ Rectangle {
     }
 
     implicitWidth: 336
-    implicitHeight: 211
+    implicitHeight: matchNib ? 187 : 211
     width: implicitWidth
     height: implicitHeight
-    radius: 14
+    radius: matchNib ? 0 : 14
     color: view.ground
     clip: true
 
     // 24 pt utility title bar
     PanelBar {
         id: titleBar
+        visible: !view.matchNib
         panel: view.hostWindow
         title: "Customize Encodings List"
         dark: view.dark
@@ -110,7 +113,7 @@ Rectangle {
     // Body: exact SelectEncodingsPanel.nib coordinates (336 × 187 pt)
     Item {
         id: body
-        x: 0; y: 24
+        x: 0; y: view.matchNib ? 0 : 24
         width: 336
         height: 187
 
@@ -128,7 +131,7 @@ Rectangle {
         // Scrollable bordered list (x=6, y=22, w=324, h=122)
         Rectangle {
             x: 6; y: 22; width: 324; height: 122
-            color: view.ground
+            color: view.listFill
             border.width: 1
             border.color: view.boxRim
 
@@ -147,7 +150,7 @@ Rectangle {
 
                     Rectangle {
                         id: cb
-                        x: 1; y: 2; width: 14; height: 14; radius: 3.5
+                        x: 0; y: 2; width: 14; height: 14; radius: 3.5
                         color: modelData.enabled ? view.cbOnBg : view.cbOff
                         Canvas {
                             visible: modelData.enabled
@@ -189,6 +192,7 @@ Rectangle {
 
             // macOS 27.3 narrow right scrollbar track + thumb inside the list box
             Rectangle {
+                visible: !view.matchNib
                 x: parent.width - 11
                 y: 3
                 width: 6.5

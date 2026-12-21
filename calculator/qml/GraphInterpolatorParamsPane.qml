@@ -15,12 +15,12 @@ Rectangle {
     property var parameters: []
 
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerRule: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerTick: dark ? "#414141" : "#e5e5e5"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerRule: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSubRule: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color headerTick: dark ? "#424242" : "#e5e5e5"
     readonly property color headerText: dark ? "#fbfbfb" : "#050505"
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color cornerBg: dark ? "#2f2f2f" : "#fafafa"
 
     // Parameter table box (20, 20, 410x169)
     Rectangle {
@@ -32,7 +32,7 @@ Rectangle {
         border.width: 1
         border.color: root.tableBorder
 
-        // Header bottom rule
+        // Header bottom rule + 0.5pt sub-rule
         Rectangle {
             x: 1
             y: 28
@@ -40,10 +40,17 @@ Rectangle {
             height: 1
             color: root.headerRule
         }
+        Rectangle {
+            x: 1
+            y: 29
+            width: 408
+            height: 0.5
+            color: root.headerSubRule
+        }
 
-        // Column divider ticks (box-local x = 29, 136, 233, 327, 391, 408)
+        // Column divider ticks (box-local x = 29, 136, 233, 327)
         Repeater {
-            model: [29, 136, 233, 327, 391, 408]
+            model: [29, 136, 233, 327]
             Rectangle {
                 x: modelData
                 y: 7
@@ -91,11 +98,6 @@ Rectangle {
             font.pixelSize: 11
             font.weight: Font.DemiBold
             color: root.headerText
-        }
-
-        Rectangle {
-            x: 394; y: 153; width: 15; height: 15
-            color: root.cornerBg; border.width: 0.5; border.color: root.headerTick
         }
 
         ListView {
