@@ -109,6 +109,9 @@ qt_add_qml_module(ambrosia-photos
         qml/GoToTimecodeSheet.qml
         qml/FinishingRecordingSheet.qml
         qml/LoadingClipsSheet.qml
+        qml/PhotoBoothMigrationSheet.qml
+        qml/PhotoBoothProfileSheet.qml
+        qml/PhotoBoothLibraryChooserSheet.qml
         qml/Alert.qml
         qml/PushButton.qml
         qml/ScrollThumb.qml
