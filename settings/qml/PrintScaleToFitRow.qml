@@ -15,9 +15,9 @@ Item {
     property bool checked: false
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#ffffff" : "#000000"
-    readonly property color trackOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color trackOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackOn: dark ? "#434141" : "#dbdbdb"
 
     Rectangle {
         anchors.fill: parent
