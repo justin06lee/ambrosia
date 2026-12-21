@@ -2,35 +2,36 @@ import QtQuick
 import Ambrosia
 
 // Screen Sharing Blocked Users preferences pane (BlockPreferencesModule, 404x370).
-// Pixel-matched against macOS 26 Screen Sharing.app (BlockPreferencesModule.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Screen Sharing.app (BlockPreferencesModule.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 404
     implicitHeight: 370
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool allowRequests: true
     property int allowIndex: 0
     property var blockedUsers: []
     property int selectedIndex: -1
+    property bool canRemove: true
 
     readonly property var allowOptions: ["Everyone", "My Contacts"]
 
     signal addClicked()
     signal removeClicked(int index)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
-    readonly property color checkFill: dark ? "#343434" : "#dedede"
-    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkGlyph: dark ? "#e1e1e1" : "#202020"
-    readonly property color tableBorder: dark ? "#393939" : "#e5e5e5"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color tableBorder: dark ? "#424242" : "#eaeaea"
     readonly property color rowBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color rowAlt: dark ? "#2d2d2d" : "#f4f5f5"
 
     // Allow screen sharing requests from:
     Item {
@@ -191,17 +192,17 @@ Rectangle {
         height: 20
         color: "transparent"
         border.width: 1
-        border.color: root.dark ? "#565656" : "#b4b4b4"
+        border.color: root.dark ? "#676666" : "#b4b4b4"
 
         Rectangle {
             x: 1; y: 1; width: 21; height: 18
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.dark ? "#404040" : "#fafafa" }
-                GradientStop { position: 1.0; color: root.dark ? "#393939" : "#f5f5f5" }
+                GradientStop { position: 0.0; color: root.dark ? "#4e4d4d" : "#fafafa" }
+                GradientStop { position: 1.0; color: root.dark ? "#474646" : "#f5f5f5" }
             }
         }
-        Rectangle { x: 6.5; y: 9.5; width: 10; height: 1.5; color: root.dark ? "#e2e2e2" : "#252525" }
-        Rectangle { x: 10.75; y: 5.25; width: 1.5; height: 10; color: root.dark ? "#e2e2e2" : "#252525" }
+        Rectangle { x: 6.5; y: 9.5; width: 10; height: 1.5; color: root.dark ? "#e5e5e5" : "#303030" }
+        Rectangle { x: 10.75; y: 5.25; width: 1.5; height: 10; color: root.dark ? "#e5e5e5" : "#303030" }
         MouseArea { anchors.fill: parent; onClicked: root.addClicked() }
     }
 
@@ -212,36 +213,36 @@ Rectangle {
         height: 20
         color: "transparent"
         border.width: 1
-        border.color: root.selectedIndex >= 0
-                      ? (root.dark ? "#565656" : "#b4b4b4")
+        border.color: (root.canRemove || root.selectedIndex >= 0)
+                      ? (root.dark ? "#676666" : "#b4b4b4")
                       : (root.dark ? "#3a3a3a" : "#d5d5d5")
 
         Rectangle {
             x: 1; y: 1; width: 21; height: 18
             gradient: Gradient {
-                GradientStop { position: 0.0; color: root.selectedIndex >= 0 ? (root.dark ? "#404040" : "#fafafa") : (root.dark ? "#2f2f2f" : "#f8f8f8") }
-                GradientStop { position: 1.0; color: root.selectedIndex >= 0 ? (root.dark ? "#393939" : "#f5f5f5") : (root.dark ? "#2c2c2c" : "#f6f6f6") }
+                GradientStop { position: 0.0; color: (root.canRemove || root.selectedIndex >= 0) ? (root.dark ? "#4e4d4d" : "#fafafa") : (root.dark ? "#2f2f2f" : "#f8f8f8") }
+                GradientStop { position: 1.0; color: (root.canRemove || root.selectedIndex >= 0) ? (root.dark ? "#474646" : "#f5f5f5") : (root.dark ? "#2c2c2c" : "#f6f6f6") }
             }
         }
         Rectangle {
             x: 6.5; y: 9.5; width: 10; height: 1.5
-            color: root.selectedIndex >= 0
-                   ? (root.dark ? "#e2e2e2" : "#252525")
-                   : (root.dark ? "#626262" : "#b9b9b9")
+            color: (root.canRemove || root.selectedIndex >= 0)
+                   ? (root.dark ? "#e5e5e5" : "#303030")
+                   : (root.dark ? "#6d6d6d" : "#c3c3c3")
         }
         MouseArea {
             anchors.fill: parent
-            enabled: root.selectedIndex >= 0
+            enabled: root.canRemove || root.selectedIndex >= 0
             onClicked: root.removeClicked(root.selectedIndex)
         }
     }
 
-    // Shared composited center vertical seam between enabled + and disabled -
+    // Shared composited center vertical seam between + and -
     Rectangle {
         x: 38
         y: 334
         width: 1
         height: 20
-        color: root.dark ? "#6b6b6b" : "#b4b4b4"
+        color: root.dark ? "#919191" : "#b4b4b4"
     }
 }

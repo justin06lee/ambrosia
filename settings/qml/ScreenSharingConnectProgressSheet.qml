@@ -1,4 +1,4 @@
-// macOS 26 Screen Sharing Connection Progress bar (SSConnectionProgressViewController-view-423x88).
+// macOS 27.3 Screen Sharing Connection Progress bar (SSConnectionProgressViewController-view-423x98).
 import QtQuick
 import Ambrosia
 
@@ -8,27 +8,27 @@ Rectangle {
     implicitHeight: 98
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property string statusText: ""
+    property string statusText: "Contacting “%@”..."
     property real progress: 0.0
     signal cancelled()
 
     Text {
         visible: root.statusText.length > 0
         x: 76
-        y: 26
+        y: 21
         width: 305
         elide: Text.ElideRight
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
-    // Horizontal progress bar: x=76..381.5 (w=305.5), y=51..59 (h=8), r=4
+    // Horizontal progress bar: x=76..381.5 (w=305.5), y=51..59 (h=8), r=4 with 0.5pt nested rim
     Rectangle {
         id: track
         x: 76
@@ -36,18 +36,25 @@ Rectangle {
         width: 305.5
         height: 8
         radius: 4
-        color: root.dark ? "#303030" : "#e8e8e8"
-        border.width: 0.5
-        border.color: root.dark ? "#383838" : "#d8d8d8"
-        clip: true
+        color: root.dark ? "#454444" : "#e5e5e5"
 
         Rectangle {
-            x: 0
-            y: 0
-            width: Math.max(4.5, Math.min(parent.width, parent.width * root.progress))
-            height: parent.height
-            radius: 4
-            color: "#aaaaaa"
+            x: 0.5
+            y: 0.5
+            width: parent.width - 1
+            height: parent.height - 1
+            radius: 3.5
+            color: root.dark ? "#3b3a3a" : "#f3f3f3"
+            clip: true
+
+            Rectangle {
+                x: -0.5
+                y: -0.5
+                width: Math.max(4.5, Math.min(parent.width + 1, (parent.width + 1) * root.progress))
+                height: parent.height + 1
+                radius: 4
+                color: "#aaaaaa"
+            }
         }
     }
 
@@ -61,7 +68,7 @@ Rectangle {
         radius: 5.75
         color: cancelMa.pressed
             ? (root.dark ? "#b0b0b0" : "#666666")
-            : (root.dark ? "#9a9a9a" : "#7b7b7b")
+            : (root.dark ? "#a8a8a8" : "#919191")
 
         Canvas {
             id: xCanvas
@@ -69,7 +76,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#1e1e1e" : "#f6f6f6"
+                ctx.strokeStyle = root.dark ? "#242222" : "#ffffff"
                 ctx.lineWidth = 1.5
                 ctx.lineCap = "round"
                 ctx.beginPath()
