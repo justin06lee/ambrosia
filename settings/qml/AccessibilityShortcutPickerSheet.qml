@@ -19,7 +19,7 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnPress: dark ? "#454444" : "#dcdcdc"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
@@ -71,7 +71,7 @@ Item {
         y: 323
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: cancelMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
@@ -92,7 +92,7 @@ Item {
         y: 323
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: okMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent

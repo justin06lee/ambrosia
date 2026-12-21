@@ -18,9 +18,9 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
     readonly property color textColor: dark ? "#ffffff" : "#000000"
-    readonly property color popupBg: dark ? "#424141" : "#e9e9e9"
+    readonly property color popupBg: dark ? "#3b3939" : "#e4e4e4"
     readonly property color popupText: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
@@ -50,7 +50,7 @@ Item {
             y: 8
             width: 57.5
             height: 24
-            radius: 6
+            radius: 7
             color: root.popupBg
 
             Text {

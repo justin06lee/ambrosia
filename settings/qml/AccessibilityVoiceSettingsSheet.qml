@@ -26,12 +26,12 @@ Item {
     property bool matchNib: false
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color disabledFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color trackActive: dark ? "#626161" : "#d0d0d0"
+    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackActive: dark ? "#565454" : "#c5c5c5"
     readonly property color tickColor: dark ? "#666666" : "#c9c9c9"
 
     onDarkChanged: {
@@ -62,8 +62,8 @@ Item {
         y: 19
         width: 202
         height: 24
-        radius: 6
-        color: (!root.voiceEnabled || root.matchNib)
+        radius: 7
+        color: !root.voiceEnabled
             ? root.disabledFill
             : (popArea.pressed ? (root.dark ? "#454444" : "#dcdcdc") : root.controlFill)
 
@@ -71,7 +71,7 @@ Item {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.selectedVoice
-            color: (!root.voiceEnabled || root.matchNib) ? root.disabledInk : root.textColor
+            color: !root.voiceEnabled ? root.disabledInk : root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
@@ -82,7 +82,7 @@ Item {
             y: 6
             width: 12
             height: 12
-            property color ink: (!root.voiceEnabled || root.matchNib) ? root.disabledInk : root.textColor
+            property color ink: !root.voiceEnabled ? root.disabledInk : root.textColor
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
@@ -194,6 +194,8 @@ Item {
         height: 16
         radius: 8
         color: "#ffffff"
+        border.width: root.dark ? 0 : 0.5
+        border.color: "#d4d4d4"
     }
 
     MouseArea {
@@ -291,6 +293,8 @@ Item {
         height: 16
         radius: 8
         color: "#ffffff"
+        border.width: root.dark ? 0 : 0.5
+        border.color: "#d4d4d4"
     }
 
     MouseArea {
@@ -308,7 +312,7 @@ Item {
         y: 205
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: playArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
 
         Text { anchors.centerIn: parent; text: "Play"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
@@ -321,7 +325,7 @@ Item {
         y: 205
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
 
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
@@ -334,7 +338,7 @@ Item {
         y: 205
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: okArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
 
         Text { anchors.centerIn: parent; text: "OK"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }

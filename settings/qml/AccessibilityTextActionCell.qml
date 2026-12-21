@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string actionText: ""
     property bool stickyKey: false
     property string stickyTitle: "Treat as sticky key"
@@ -42,10 +43,10 @@ Item {
         y: 31
         width: 195
         height: 26
-        radius: 6
-        color: root.dk ? "#171717" : "#ffffff"
+        radius: 7.5
+        color: root.dk ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             id: textInput
@@ -81,8 +82,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.stickyKey
-                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#434141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: cbTick
