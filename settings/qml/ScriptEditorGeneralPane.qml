@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Script Editor General Preferences pane (SEGeneralPreferences-view-431x273, 433x273).
-// Pixel-matched against macOS 26 Script Editor.app (SEGeneralPreferences.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Script Editor.app (SEGeneralPreferences.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 433
     implicitHeight: 273
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int editorIndex: 0
@@ -23,13 +23,13 @@ Rectangle {
     readonly property var editorOptions: ["No Script Editor found", "Select..."]
     readonly property var languageOptions: ["AppleScript", "JavaScript"]
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlText: dark ? "#dddddd" : "#262626"
-    readonly property color popFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
-    readonly property color chkOffFill: dark ? "#343434" : "#dedede"
-    readonly property color chkOnFill: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: dark ? "#e1e1e1" : "#202020"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlText: dark ? "#dedddd" : "#272727"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
 
     component PopUp: Rectangle {
         id: pop

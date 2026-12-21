@@ -1,4 +1,4 @@
-// ScriptEventLogPane.qml — macOS 26 Script Editor Event Log split window
+// ScriptEventLogPane.qml — macOS 27.3 Script Editor Event Log split window
 // Nib: Script Editor.app/SEEventLogWindow-win-700x350 (700x350)
 import QtQuick
 import Ambrosia 1.0
@@ -9,22 +9,25 @@ Rectangle {
     implicitHeight: 350
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
+    property bool dark: Theme.dark
     property int activeTab: 3 // 0=Result, 1=Messages, 2=Events, 3=Replies
 
-    readonly property color hdrInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color tabMutedInk: Theme.dark ? "#b0b0b0" : "#555555"
-    readonly property color tabActiveInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color tabActiveFill: Theme.dark ? "#3a3a3a" : "#d7d7d7"
-    readonly property color tabBarBg: Theme.dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color plainRow: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color altRow: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color hdrSep: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color barSep: Theme.dark ? "#353535" : "#dddddd"
-    readonly property color colSepHdr: Theme.dark ? "#464646" : "#cbcbcb"
-    readonly property color colSepPlain: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color colSepAlt: Theme.dark ? "#434343" : "#dbdcdc"
+    readonly property color hdrInk: dark ? "#fafafa" : "#060606"
+    readonly property color tabMutedInk: dark ? "#b0b0b0" : "#555555"
+    readonly property color tabActiveInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color tabActiveFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color tabBarBg: dark ? "#242222" : "#ffffff"
+    readonly property color plainRow: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color altRow: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color hdrSep: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#323232" : "#e8e8e8"
+    readonly property color barSep: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color colSepHdrFull: dark ? "#232323" : "#fcfcfc"
+    readonly property color colSepHdr: dark ? "#494949" : "#e1e1e1"
+    readonly property color colSepPlain: dark ? "#404040" : "#e8e8e8"
+    readonly property color colSepAlt: dark ? "#4a4a4a" : "#dedfdf"
 
     // Left table pane (0..203)
     Item {
@@ -45,11 +48,10 @@ Rectangle {
             }
         }
 
-        // Subtle 0.5pt drop row line in Dark at y=28
+        // Subtle 0.5pt drop row line at y=28 (both Dark and Light in macOS 27.3)
         Rectangle {
-            visible: Theme.dark
             x: 0; y: 28; width: 203; height: 0.5
-            color: "#2e2e2e"
+            color: root.hdrSubSep
         }
 
         // Table header (y=0..27)
@@ -69,6 +71,10 @@ Rectangle {
 
             Rectangle {
                 x: 142; y: 0; width: 1; height: 27
+                color: root.colSepHdrFull
+            }
+            Rectangle {
+                x: 142; y: 6.5; width: 1; height: 15
                 color: root.colSepHdr
             }
 
@@ -93,7 +99,7 @@ Rectangle {
     // Split divider (x=203)
     Rectangle {
         x: 203; y: 0; width: 1; height: 350
-        color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+        color: root.tabBarBg
     }
 
     // Right pane top tab bar (x=204..700, y=0..22)
