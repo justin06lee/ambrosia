@@ -9,16 +9,17 @@ Item {
     height: implicitHeight
     clip: true
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property string shortcutText: ""
     property string placeholderText: "Press keys now"
     signal shortcutEdited(string keys)
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color phInk: dk ? "#9e9e9e" : "#767676"
-    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
+    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color ink: dk ? "#fafafa" : "#060606"
+    readonly property color phInk: dk ? "#9e9e9e" : "#777777"
+    readonly property color fieldBg: dk ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
