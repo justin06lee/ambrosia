@@ -10,17 +10,18 @@ Rectangle {
     implicitHeight: 42
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#282828" : "#f0f0f0"
+    color: dark ? "#282828" : "#f0f0f0"
 
+    property bool dark: Theme.dark
     property string queryText: ""
     property string placeholderText: "Open Mailbox Quickly"
 
     signal accepted(string query)
 
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#424242" : "#d2d2d2"
-    readonly property color ink: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color phInk: Theme.dark ? "#9e9e9e" : "#757575"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#404040" : "#d0d0d0"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color phInk: dark ? "#9e9e9e" : "#757575"
 
     Rectangle {
         x: 6; y: 6; width: root.width - 12; height: 30; radius: 15

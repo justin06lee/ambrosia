@@ -6,6 +6,7 @@ import Ambrosia
 Rectangle {
     id: accessory
 
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property bool includeAttachments: false
@@ -16,30 +17,30 @@ Rectangle {
         "Plain Text"
     ]
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#cacaca"
-    readonly property color accentBlue: Theme.dark ? "#0d7eff" : "#0078fb"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
     readonly property color checkOnFill: activeControls
         ? accentBlue
-        : (Theme.dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color checkOffFill: Theme.dark ? "#403f3f" : "#ebebeb"
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
-        : (Theme.dark ? "#e5e5e5" : "#303030")
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
-    width: 342
-    height: 83
+    implicitWidth: 342
+    implicitHeight: 88
+    width: implicitWidth
+    height: implicitHeight
     color: ground
 
-    // Row 1: Include Attachments checkbox (20, 15, 155×16)
+    // Row 1: Include Attachments checkbox (20, 20, 155×16)
     Item {
         x: 20
-        y: 15
+        y: 20
         width: 155
         height: 16
 
@@ -52,15 +53,13 @@ Rectangle {
             Canvas {
                 anchors.fill: parent
                 visible: accessory.includeAttachments
-                property bool dark: Theme.dark
-                property bool act: accessory.activeControls
-                onDarkChanged: requestPaint()
-                onActChanged: requestPaint()
+                property color tick: accessory.checkGlyph
+                onTickChanged: requestPaint()
                 onVisibleChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = accessory.checkGlyph;
+                    c.strokeStyle = tick;
                     c.lineWidth = 1.7;
                     c.lineCap = "round";
                     c.lineJoin = "round";
@@ -90,10 +89,10 @@ Rectangle {
         }
     }
 
-    // Row 2: Format: label (91, 39, 48×16) + Popup (145, 39, 177×24, r=6)
+    // Row 2: Format: label (20, 48, 48×16) + Popup (75, 44, 247×24, r=7)
     Text {
-        x: 91
-        y: 39
+        x: 20
+        y: 48
         width: 48
         height: 16
         text: "Format:"
@@ -104,11 +103,11 @@ Rectangle {
     }
 
     Rectangle {
-        x: 145
-        y: 39
-        width: 177
+        x: 75
+        y: 44
+        width: 247
         height: 24
-        radius: 6
+        radius: 7
         color: popArea.pressed ? accessory.ctrlPressed : accessory.ctrlFill
 
         Text {
@@ -129,12 +128,12 @@ Rectangle {
             y: 6
             width: 12
             height: 12
-            property bool dark: Theme.dark
-            onDarkChanged: requestPaint()
+            property color ink: accessory.btnInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
                 c.clearRect(0, 0, width, height);
-                c.strokeStyle = accessory.btnInk;
+                c.strokeStyle = ink;
                 c.lineWidth = 1.35;
                 c.lineCap = "round";
                 c.lineJoin = "round";
