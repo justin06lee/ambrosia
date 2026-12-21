@@ -15,11 +15,11 @@ Rectangle {
     signal cancelClicked()
     signal doneClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
 
     Text {
         x: 20; y: 21; width: 200; height: 14

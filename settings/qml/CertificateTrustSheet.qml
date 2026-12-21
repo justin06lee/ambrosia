@@ -20,14 +20,14 @@ Rectangle {
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelInk: dark ? "#dedddd" : "#272727"
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     // Always trust small checkbox (16,128 550×14)
     Item {

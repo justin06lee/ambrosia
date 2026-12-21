@@ -13,10 +13,67 @@ Rectangle {
     property bool dark: Theme.dark
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color phInk: dark ? "#adadad" : "#8a8a8a"
+    property string emailAddress: ""
+    property string countryCode: "US"
+
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color phInk: dark ? "#9e9e9e" : "#777777"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color pillFill: dark ? "#2c2c2c" : "#e9e9e9"
+    readonly property color pillInk: dark ? "#e0e0e0" : "#242424"
+
+    component ComboBoxField: Rectangle {
+        id: cb
+        property string value: ""
+        height: 22
+        radius: 6
+        color: root.fieldBorder
+
+        Rectangle {
+            x: 1; y: 1; width: parent.width - 2; height: parent.height - 2
+            radius: 5
+            color: root.fieldBg
+
+            Text {
+                x: 5
+                anchors.verticalCenter: parent.verticalCenter
+                text: cb.value
+                color: root.labelInk
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+            }
+
+            Rectangle {
+                x: parent.width - 22
+                y: 3
+                width: 19
+                height: 14
+                radius: 4
+                color: root.pillFill
+
+                Canvas {
+                    id: cbChev
+                    anchors.fill: parent
+                    property bool dk: root.dark
+                    onDkChanged: requestPaint()
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.reset()
+                        ctx.strokeStyle = root.pillInk
+                        ctx.lineWidth = 1.25
+                        ctx.lineCap = "round"
+                        ctx.lineJoin = "round"
+                        ctx.beginPath()
+                        ctx.moveTo(6.2, 5.2)
+                        ctx.lineTo(9.5, 8.6)
+                        ctx.lineTo(12.8, 5.2)
+                        ctx.stroke()
+                    }
+                }
+            }
+        }
+    }
 
     Text {
         x: 14; y: 11; width: 387; height: 54
@@ -27,6 +84,7 @@ Rectangle {
     }
 
     Text { x: 18; y: 84; width: 130; height: 14; text: "Email Address:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    ComboBoxField { x: 152; y: 80; width: 233; value: root.emailAddress }
 
     Repeater {
         model: [
@@ -43,11 +101,11 @@ Rectangle {
                 x: 152; y: modelData.fy - 1; width: 233; height: 24; radius: 6; color: root.fieldBorder
                 Rectangle {
                     x: 1; y: 1; width: 231; height: 22; radius: 5; color: root.fieldBg
-                    Text { x: 6; anchors.verticalCenter: parent.verticalCenter; text: "No Selection"; color: root.phInk; font.family: Theme.uiFont; font.pixelSize: 11 }
                 }
             }
         }
     }
 
     Text { x: 18; y: 245; width: 130; height: 14; text: "Country or Region:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    ComboBoxField { x: 152; y: 241; width: 47; value: root.countryCode }
 }
