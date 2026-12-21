@@ -7,23 +7,25 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property bool canToggleEnable: false
-    property bool accountEnabled: false
+    property bool canToggleEnable: true
+    property bool accountEnabled: true
     property string statusText: ""
     property string accountDescription: ""
     property var emailAddresses: ["Edit Email Addresses…"]
     property int currentEmail: 0
     property var downloadModes: ["", "All", "Recent", "None"]
-    property int currentDownloadMode: 0
-    property bool useMailDrop: false
+    property int currentDownloadMode: 2
+    property bool useMailDrop: true
 
-    width: 294
-    height: 300
+    implicitWidth: 294
+    implicitHeight: 300
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
     readonly property color inkDisabled: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
 
     component SmallCheck: Item {
         id: sc
@@ -39,15 +41,17 @@ Rectangle {
             height: 14
             radius: 4
             color: !sc.enabledCtrl
-                 ? (root.dark ? "#343232" : "#f5f5f5")
-                 : (sc.checked ? (root.dark ? "#4c4b4b" : "#e2e2e2") : (root.dark ? "#403f3f" : "#ebebeb"))
+                 ? (root.dark ? "#2e2c2c" : "#f3f3f3")
+                 : (sc.checked ? (root.dark ? "#434141" : "#dbdbdb") : (root.dark ? "#393838" : "#e6e6e6"))
             Canvas {
                 visible: sc.checked
                 anchors.fill: parent
+                property color tick: root.dark ? "#e3e2e2" : "#212121"
+                onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = root.dark ? "#e1e1e1" : "#1f1f1f";
+                    c.strokeStyle = tick;
                     c.lineWidth = 1.7;
                     c.lineCap = "round";
                     c.lineJoin = "round";
@@ -157,8 +161,8 @@ Rectangle {
     }
     Rectangle {
         x: 152; y: 65; width: 123; height: 24; radius: 5
-        color: root.dark ? "#171717" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        color: root.dark ? "#181818" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter
@@ -185,7 +189,7 @@ Rectangle {
 
     Rectangle {
         x: 12; y: 123.5; width: 270; height: 1
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     Text {

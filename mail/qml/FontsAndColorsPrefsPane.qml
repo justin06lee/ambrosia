@@ -10,13 +10,15 @@ Rectangle {
     implicitHeight: 326
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
-    property string listFontName: ""
-    property string messageFontName: ""
-    property string fixedFontName: ""
+    property bool dark: Theme.dark
+    property bool activeControls: false
+    property string listFontName: "Helvetica"
+    property string messageFontName: "Helvetica"
+    property string fixedFontName: "Monaco"
     property bool useFixedWidthForPlain: false
-    property bool colorQuotedText: false
+    property bool colorQuotedText: true
     property string level1Color: "Magenta"
     property string level2Color: "Purple"
     property string level3Color: "Magenta"
@@ -26,15 +28,21 @@ Rectangle {
     signal selectFixedFont()
     signal helpClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color checkFill: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color quoteFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color quoteBorder: Theme.dark ? "#414040" : "#eaeaea"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color placeholderInk: dark ? "#9f9f9f" : "#767676"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: activeControls
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkTick: activeControls
+        ? "#ffffff"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color quoteFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color quoteBorder: dark ? "#3a3939" : "#e5e5e5"
 
     component FontRow: Item {
         property string rowLabel: ""
@@ -61,14 +69,14 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 text: parent.parent.fontDisplay
-                color: root.labelInk
+                color: root.placeholderInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
             }
         }
 
         Rectangle {
-            x: 456.5; y: 1; width: 72.5; height: 24; radius: 6
+            x: 456.5; y: 1; width: 72.5; height: 24; radius: 7
             color: root.ctrlFill
 
             Text {
@@ -91,7 +99,7 @@ Rectangle {
     component ColorPopup: Rectangle {
         property string label: ""
         signal clicked()
-        x: 34; width: 144; height: 24; radius: 6
+        x: 34; width: 144; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {
@@ -140,6 +148,23 @@ Rectangle {
         Rectangle {
             width: 16; height: 16; radius: 4.5
             color: root.useFixedWidthForPlain ? root.checkOnFill : root.checkFill
+            Canvas {
+                visible: root.useFixedWidthForPlain
+                anchors.fill: parent
+                property color tick: root.checkTick
+                onTickChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = tick
+                    ctx.lineWidth = 1.85
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.3); ctx.lineTo(12.2, 4.7)
+                    ctx.stroke()
+                }
+            }
         }
         Text {
             x: 22; y: 0; height: 16
@@ -161,6 +186,23 @@ Rectangle {
         Rectangle {
             width: 16; height: 16; radius: 4.5
             color: root.colorQuotedText ? root.checkOnFill : root.checkFill
+            Canvas {
+                visible: root.colorQuotedText
+                anchors.fill: parent
+                property color tick: root.checkTick
+                onTickChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = tick
+                    ctx.lineWidth = 1.85
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.3); ctx.lineTo(12.2, 4.7)
+                    ctx.stroke()
+                }
+            }
         }
         Text {
             x: 22; y: 0; height: 16

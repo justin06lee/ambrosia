@@ -12,17 +12,19 @@ Rectangle {
     property int draftsIndex: 0
     property int sentIndex: 0
     property int junkIndex: 0
-    property int eraseJunkIndex: 0
+    property int eraseJunkIndex: 1
     property int trashIndex: 0
-    property int eraseDeletedIndex: 0
+    property int eraseDeletedIndex: 4
     property int archiveIndex: 0
 
-    width: 273
-    height: 300
+    implicitWidth: 272.5
+    implicitHeight: 300
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
 
     component SmallPopup: Rectangle {
         id: sp

@@ -10,16 +10,18 @@ Rectangle {
     property string imapPathPrefix: ""
     property var certificates: [""]
     property int currentCertificate: 0
-    property bool allowInsecureAuth: false
+    property bool allowInsecureAuth: true
 
     signal accepted()
 
-    width: 470
-    height: 176
+    implicitWidth: 469.5
+    implicitHeight: 176
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 20
@@ -37,9 +39,9 @@ Rectangle {
         width: 319
         height: 26
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -71,7 +73,7 @@ Rectangle {
         y: 64
         width: 327
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
@@ -124,15 +126,17 @@ Rectangle {
             height: 16
             radius: 4
             color: root.allowInsecureAuth
-                 ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                 : (root.dark ? "#403f3f" : "#ebebeb")
+                 ? (root.dark ? "#434141" : "#dbdbdb")
+                 : (root.dark ? "#393838" : "#e6e6e6")
             Canvas {
                 visible: root.allowInsecureAuth
                 anchors.fill: parent
+                property color tick: root.dark ? "#e3e2e2" : "#212121"
+                onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = root.dark ? "#e1e1e1" : "#1f1f1f";
+                    c.strokeStyle = tick;
                     c.lineWidth = 1.9;
                     c.lineCap = "round";
                     c.lineJoin = "round";
@@ -170,7 +174,7 @@ Rectangle {
         y: 132
         width: 42.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
