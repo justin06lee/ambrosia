@@ -33,11 +33,8 @@ Item {
         height: 426
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dk ? "#3a3a3a" : "#e8e8e8"
         clip: true
-
-        Rectangle { x: 0; y: 0; width: parent.width; height: 1; z: 3; color: root.dk ? "#242424" : "#fcfcfc" }
-        Rectangle { x: 0; y: 0; width: 1; height: 28; z: 3; color: root.dk ? "#242424" : "#fcfcfc" }
 
         Item {
             x: 1
@@ -54,7 +51,7 @@ Item {
                     y: 6
                     width: 1
                     height: 16
-                    color: root.dk ? "#414141" : "#e5e5e5"
+                    color: root.dk ? "#444444" : "#e5e5e5"
                 }
             }
 
@@ -65,7 +62,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"
+                color: root.dk ? "#ffffff" : "#2c2c2c"
                 renderType: Text.QtRendering
             }
 
@@ -76,7 +73,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"
+                color: root.dk ? "#ffffff" : "#2c2c2c"
                 renderType: Text.QtRendering
             }
 
@@ -87,7 +84,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"
+                color: root.dk ? "#ffffff" : "#2c2c2c"
                 renderType: Text.QtRendering
             }
         }
@@ -98,7 +95,7 @@ Item {
             width: parent.width - 2
             height: 1
             z: 2
-            color: root.dk ? "#393939" : "#e5e5e5"
+            color: root.dk ? "#3d3d3d" : "#e5e5e5"
         }
         Rectangle {
             x: 1
@@ -106,7 +103,7 @@ Item {
             width: parent.width - 2
             height: 0.5
             z: 2
-            color: root.dk ? "#343434" : "#eaeaea"
+            color: root.dk ? "#323232" : "#e8e8e8"
         }
 
         Item {
@@ -129,7 +126,7 @@ Item {
                         ? Theme.accent
                         : ((index % 2 === 0)
                             ? (root.dk ? "#1e1e1e" : "#ffffff")
-                            : (root.dk ? "#2d2d2d" : "#f4f5f5"))
+                            : (root.dk ? "#2c2c2c" : "#f4f5f5"))
 
                     Row {
                         visible: index < root.services.length
@@ -183,21 +180,28 @@ Item {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var g = ctx.createLinearGradient(0, 1, 0, height - 1)
             if (dkFlag) {
-                g.addColorStop(0.0, "#4e4d4d")
-                g.addColorStop(1.0, "#474646")
+                ctx.fillStyle = "#454343"; ctx.fillRect(1, 1, width - 2, 2)
+                ctx.fillStyle = "#444242"; ctx.fillRect(1, 3, width - 2, 3)
+                ctx.fillStyle = "#434141"; ctx.fillRect(1, 6, width - 2, 1.5)
+                ctx.fillStyle = "#424040"; ctx.fillRect(1, 7.5, width - 2, 2.5)
+                ctx.fillStyle = "#413f3f"; ctx.fillRect(1, 10, width - 2, 2)
+                ctx.fillStyle = "#403f3f"; ctx.fillRect(1, 12, width - 2, 1.5)
+                ctx.fillStyle = "#3f3e3e"; ctx.fillRect(1, 13.5, width - 2, 2.5)
+                ctx.fillStyle = "#3f3d3d"; ctx.fillRect(1, 16, width - 2, 3)
             } else {
-                g.addColorStop(0.0, "#fafafa")
-                g.addColorStop(1.0, "#f5f5f5")
+                ctx.fillStyle = "#fafafa"; ctx.fillRect(1, 1, width - 2, 2.5)
+                ctx.fillStyle = "#f9f9f9"; ctx.fillRect(1, 3.5, width - 2, 3.5)
+                ctx.fillStyle = "#f8f8f8"; ctx.fillRect(1, 7, width - 2, 3)
+                ctx.fillStyle = "#f7f7f7"; ctx.fillRect(1, 10, width - 2, 3)
+                ctx.fillStyle = "#f6f6f6"; ctx.fillRect(1, 13, width - 2, 3.5)
+                ctx.fillStyle = "#f5f5f5"; ctx.fillRect(1, 16.5, width - 2, 2.5)
             }
-            ctx.fillStyle = g
-            ctx.fillRect(1, 1, width - 2, height - 2)
-            ctx.strokeStyle = dkFlag ? "#676666" : "#b4b4b4"
+            ctx.strokeStyle = dkFlag ? "#5b5959" : "#b4b4b4"
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
             // Pencil icon
-            ctx.strokeStyle = dkFlag ? "#e7e7e7" : "#313131"
+            ctx.strokeStyle = dkFlag ? "#e3e2e2" : "#2a2a2a"
             ctx.lineWidth = 1.4
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -205,7 +209,7 @@ Item {
             ctx.moveTo(7.5, 14.5)
             ctx.lineTo(15.0, 7.0)
             ctx.stroke()
-            ctx.fillStyle = dkFlag ? "#e7e7e7" : "#313131"
+            ctx.fillStyle = dkFlag ? "#e3e2e2" : "#2a2a2a"
             ctx.beginPath()
             ctx.moveTo(6.5, 15.5); ctx.lineTo(8.5, 14.8); ctx.lineTo(7.2, 13.5)
             ctx.closePath(); ctx.fill()
@@ -235,8 +239,8 @@ Item {
         height: 24
         radius: 12
         color: helpMa.pressed
-            ? (root.dk ? "#4c4b4b" : "#dcdcdc")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            ? (root.dk ? "#444242" : "#dadada")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -244,7 +248,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Medium
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -263,15 +267,15 @@ Item {
         height: 24
         radius: 7
         color: applyMa.pressed
-            ? (root.dk ? "#4c4b4b" : "#dcdcdc")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            ? (root.dk ? "#444242" : "#dadada")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Apply"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
