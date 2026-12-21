@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 719
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property var selectedTracks: []
     property var libraryTracks: []
     property bool libraryExpanded: true
@@ -20,8 +21,8 @@ Rectangle {
     signal trackRemoved(int index)
     signal trackAdded(int index)
 
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     // SELECTED MUSIC heading (x=24, y=78, h=16)
     Text {
@@ -63,7 +64,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 188; y: 371; width: 29; height: 23.5; radius: 6
+        x: 188; y: 371; width: 29; height: 23.5; radius: 7
         color: root.btnFill
 
         MouseArea {

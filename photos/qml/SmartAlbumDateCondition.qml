@@ -10,18 +10,19 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string operatorLabel: ""
     property string startDate: "2/13/1982"
     property string endDate: "2/13/1982"
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#323131" : "#efefef"
-    readonly property color stepRule: Theme.dark ? "#605f5f" : "#d5d5d5"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#2e2c2c" : "#ebebeb"
+    readonly property color stepRule: dark ? "#514f4f" : "#cbcbcb"
 
     component DateField: Item {
         property string value: ""
@@ -34,13 +35,13 @@ Rectangle {
             border.color: root.fieldBorder
 
             Rectangle {
-                visible: Theme.dark
+                visible: root.dark
                 anchors.fill: parent
                 anchors.margins: 1
                 radius: 4
                 color: "transparent"
                 border.width: 2
-                border.color: "#181818"
+                border.color: "#191919"
             }
 
             TextInput {
@@ -84,7 +85,7 @@ Rectangle {
 
     // Operator popup
     Rectangle {
-        x: 2; y: 2; width: 57.5; height: 24; radius: 6
+        x: 2; y: 2; width: 57.5; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {

@@ -18,16 +18,16 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color segSelBg: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color segSelBg: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4f4d4d" : "#cdcdcd")
     readonly property color segSelInk: activeControls ? "#ffffff" : ink
-    readonly property color segDiv: dark ? "#757474" : "#c1c1c1"
-    readonly property color trackBg: dark ? "#403f3f" : "#ffffff"
-    readonly property color trackFill: "#0d7eff"
-    readonly property color tickBg: dark ? "#605f5f" : "#ffffff"
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
+    readonly property color trackBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackFill: activeControls ? "#0d7eff" : (dark ? "#565454" : "#c5c5c5")
+    readonly property color tickBg: dark ? "#5a5959" : "#bdbdbd"
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
         anchors.fill: parent
@@ -51,9 +51,9 @@ Item {
 
         Text { x: 17.5; y: 17.5; width: 61.5; horizontalAlignment: Text.AlignRight; text: "Transition:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
 
-        // Transition popup (84, 14.5, 108x24, r=6)
+        // Transition popup (84, 14.5, 108x24, r=7)
         Rectangle {
-            x: 84; y: 14.5; width: 108; height: 24; radius: 6; color: root.btnBg
+            x: 84; y: 14.5; width: 108; height: 24; radius: 7; color: root.btnBg
             Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.transitionName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             Canvas {
                 x: parent.width - 17; y: 6; width: 9; height: 12
@@ -79,7 +79,7 @@ Item {
                 color: root.trackBg
                 Rectangle {
                     x: 0; y: 0; width: Math.round(root.speedValue * 98) + 4; height: 4; radius: 2
-                    color: root.activeControls ? root.trackFill : root.trackBg
+                    color: root.trackFill
                 }
             }
             Repeater {
@@ -95,6 +95,8 @@ Item {
                 x: Math.round(root.speedValue * 98) - 2; y: 1
                 width: 10; height: 17.5; radius: 5
                 color: "#ffffff"
+                border.width: root.dark ? 0 : 0.5
+                border.color: "#d4d4d4"
             }
         }
 
