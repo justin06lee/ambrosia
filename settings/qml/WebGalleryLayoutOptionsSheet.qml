@@ -8,7 +8,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    readonly property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    readonly property bool dk: dark
     property color backgroundColor: "#515151"
     property color imageNamesColor: "#cbcbcb"
     property string smallImageSize: "200"
@@ -17,15 +18,15 @@ Item {
     signal pickBackgroundColor()
     signal pickImageNamesColor()
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color ink: dk ? "#dfdfdf" : "#262626"
-    readonly property color divCol: dk ? "#393939" : "#dddddd"
-    readonly property color wellOuter: dk ? "#343434" : "#dedede"
-    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color cbOff: dk ? "#343434" : "#dedede"
-    readonly property color cbOn: dk ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbTick: dk ? "#e1e1e1" : "#202020"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#dedddd" : "#272727"
+    readonly property color divCol: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color wellOuter: dark ? "#393838" : "#e6e6e6"
+    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
@@ -48,7 +49,7 @@ Item {
             x: 3; y: 3; width: 33; height: 24; radius: 12
             color: root.backgroundColor
             border.width: 1
-            border.color: root.dk ? "#717171" : "#313131"
+            border.color: root.dark ? "#727272" : "#2c2c2c"
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -70,7 +71,7 @@ Item {
             x: 3; y: 3; width: 33; height: 24; radius: 12
             color: root.imageNamesColor
             border.width: 1
-            border.color: root.dk ? "#ebebeb" : "#ababab"
+            border.color: root.dark ? "#e7e7e7" : "#aeaeae"
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -165,5 +166,5 @@ Item {
         }
     }
 
-    onDkChanged: showNamesTick.requestPaint()
+    onDarkChanged: showNamesTick.requestPaint()
 }

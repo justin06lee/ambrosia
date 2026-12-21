@@ -1,5 +1,5 @@
-// WebPrintOptionsAccessoryPane.qml — Web printing backgrounds and headers accessory pane
-// Nib: Safari.framework/PrintingAccessoryView-view-420x74 (420x78)
+// WebPrintOptionsAccessoryPane.qml — macOS 27.3 Golden Gate Web printing backgrounds and headers accessory pane
+// Nib: Safari.framework/PrintingAccessoryView (420x78)
 import QtQuick
 import Ambrosia
 
@@ -14,11 +14,11 @@ Item {
     property bool printBackgrounds: false
     property bool printHeadersFooters: false
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkInk: dark ? "#e1e1e1" : "#202020"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cbOffBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelText: dark ? "#dedddd" : "#272727"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
