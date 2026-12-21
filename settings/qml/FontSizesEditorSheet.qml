@@ -48,7 +48,9 @@ Item {
             width: 16
             height: 16
             radius: 4
-            color: root.dark ? "#403f3f" : "#ebebeb"
+            color: root.fixedList
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chkFixed
@@ -59,7 +61,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#ffffff" : "#1d1d1d"
+                    ctx.strokeStyle = root.isDark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -97,7 +99,9 @@ Item {
             width: 16
             height: 16
             radius: 4
-            color: root.dark ? "#403f3f" : "#ebebeb"
+            color: root.adjustableSlider
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chkSlider
@@ -108,7 +112,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#ffffff" : "#1d1d1d"
+                    ctx.strokeStyle = root.isDark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -138,13 +142,13 @@ Item {
 
     // Center sizes list box
     Rectangle {
-        x: 211.5
+        x: 212
         y: 20
         width: 46
         height: 82
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         ListView {
             anchors.fill: parent
@@ -154,7 +158,7 @@ Item {
             delegate: Rectangle {
                 width: ListView.view.width
                 height: 18
-                color: index === root.selectedIndex ? "#0064e1" : "transparent"
+                color: index === root.selectedIndex ? Theme.accent : "transparent"
                 Text {
                     anchors.centerIn: parent
                     text: String(modelData)
@@ -189,9 +193,9 @@ Item {
         width: 48
         height: 27
         radius: 6.5
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -216,7 +220,7 @@ Item {
         radius: 5
         color: root.dark ? "#242222" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#343232" : "#f5f5f5"
+        border.color: root.dark ? "#2f2d2d" : "#f2f2f2"
 
         Canvas {
             id: plusCanvas
@@ -251,7 +255,7 @@ Item {
         radius: 5
         color: root.dark ? "#242222" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#343232" : "#f5f5f5"
+        border.color: root.dark ? "#2f2d2d" : "#f2f2f2"
 
         Canvas {
             id: minusCanvas
@@ -302,9 +306,9 @@ Item {
             width: 47
             height: 27
             radius: 6.5
-            color: root.dark ? "#171717" : "#ffffff"
+            color: root.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+            border.color: root.dark ? "#383636" : "#d9d9d9"
 
             TextInput {
                 anchors.fill: parent
@@ -321,7 +325,7 @@ Item {
         // Vertical slider
         Item {
             id: vSlider
-            x: 42.5
+            x: 43
             y: 31
             width: 16
             height: 81
@@ -332,7 +336,7 @@ Item {
                 width: 6
                 height: parent.height
                 radius: 3
-                color: root.dark ? "#403f3f" : "#ebebeb"
+                color: root.dark ? "#393838" : "#e6e6e6"
             }
 
             Rectangle {
@@ -341,7 +345,7 @@ Item {
                 width: 6
                 height: Math.max(0, parent.height - y)
                 radius: 3
-                color: root.dark ? "#626161" : "#cfcfcf"
+                color: root.dark ? "#565454" : "#c5c5c5"
             }
 
             Rectangle {
@@ -383,9 +387,9 @@ Item {
             width: 47
             height: 27
             radius: 6.5
-            color: root.dark ? "#171717" : "#ffffff"
+            color: root.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+            border.color: root.dark ? "#383636" : "#d9d9d9"
 
             TextInput {
                 anchors.fill: parent
@@ -407,14 +411,14 @@ Item {
         width: 82
         height: 20
         radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Reset Sizes"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -431,14 +435,14 @@ Item {
         width: 74
         height: 20
         radius: 5
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
