@@ -16,11 +16,12 @@ Rectangle {
     property var streamsModel: []
     property int selectedIndex: -1
 
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color ctrlInk: dark ? "#dedddd" : "#272727"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
 
     // Checkbox: "Use the same settings for all streams"
     Rectangle {
@@ -35,7 +36,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.ctrlInk
+                ctx.strokeStyle = root.checkInk
                 ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)

@@ -12,19 +12,19 @@ Item {
     clip: true
 
     property bool dark: Theme.dark
-    property bool showConnectableEntities: false
-    property bool autoMinimizeLatency: false
+    property bool showConnectableEntities: true
+    property bool autoMinimizeLatency: true
 
     signal removeAllSavedConnections()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color headingColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color boxOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color boxOn: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color headingColor: dark ? "#fafafa" : "#060606"
+    readonly property color labelColor: dark ? "#dedddd" : "#272727"
+    readonly property color boxOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color boxOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkColor: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent

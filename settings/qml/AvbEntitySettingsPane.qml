@@ -14,15 +14,16 @@ Item {
     property bool dark: Theme.dark
     property bool showAdvanced: true
     property bool showDeveloper: true
-    property bool entityCollapsed: false
-    property bool ignoreControllerFlag: false
-    property bool showAllInterfaces: false
+    property bool entityCollapsed: true
+    property bool ignoreControllerFlag: true
+    property bool showAllInterfaces: true
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbCheckColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color headingColor: dark ? "#fafafa" : "#060606"
+    readonly property color labelColor: dark ? "#dedddd" : "#272727"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbCheckColor: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
@@ -36,7 +37,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.labelColor
+        color: root.headingColor
         verticalAlignment: Text.AlignVCenter
     }
 

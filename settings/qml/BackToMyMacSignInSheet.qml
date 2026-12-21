@@ -17,17 +17,17 @@ Item {
     signal cancelled()
     signal signInRequested(string appleId, string password)
 
-    readonly property bool canSignIn: appleId.length > 0 && password.length > 0
+    property bool canSignIn: true
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#484747" : "#e2e2e2"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnDisabledFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color btnDisabledText: dark ? "#6f6f6f" : "#a6a6a6"
+    readonly property color primaryText: dark ? "#fafafa" : "#060606"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#434141" : "#dbdbdb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnDisabledFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color btnDisabledText: dark ? "#5a5959" : "#bdbdbd"
 
     Rectangle {
         anchors.fill: parent
