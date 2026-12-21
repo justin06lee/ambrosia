@@ -28,7 +28,7 @@ Rectangle {
         height: 256
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         Item {
             x: 1
@@ -83,9 +83,9 @@ Rectangle {
         width: 52
         height: 18
         radius: 5
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         Text {
             x: 5
@@ -93,7 +93,7 @@ Rectangle {
             text: root.ageStatOptions[root.ageStatIndex]
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -154,9 +154,9 @@ Rectangle {
         width: 22
         height: 21
         radius: 5
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -166,7 +166,7 @@ Rectangle {
             text: root.virtualScreen
             font.family: Theme.uiFont
             font.pixelSize: 10
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             onTextEdited: root.virtualScreen = text
         }
     }
@@ -187,8 +187,8 @@ Rectangle {
             height: 12
             radius: 3
             color: parent.checked
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chk
@@ -197,7 +197,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.5
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"

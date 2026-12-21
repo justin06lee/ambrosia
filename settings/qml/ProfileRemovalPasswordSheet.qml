@@ -17,13 +17,13 @@ Item {
     signal removeRequested(string password)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color primaryText: dark ? "#e5e5e5" : "#262626"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#4a4949" : "#e3e3e3"
-    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
