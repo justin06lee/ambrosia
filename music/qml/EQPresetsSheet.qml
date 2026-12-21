@@ -4,7 +4,7 @@ import Ambrosia
 import Music
 
 // Window ▸ Equalizer Presets… (⌥⌘E), pixel-matched to macOS 27.3 Music's
-// EQPresets.nib (354×284 pt sheet: 215×250 bordered preset table +
+// EQPresets.nib (358×290 pt sheet: 215.5×250 bordered preset table +
 // Rename…, Delete, and Done buttons).
 Item {
     id: sheet
@@ -14,8 +14,8 @@ Item {
     property bool activeControls: true
     property bool showItems: true
     property alias cardItem: card
-    implicitWidth: 354
-    implicitHeight: 284
+    implicitWidth: 358
+    implicitHeight: 290
     property var presets: [
         "Acoustic", "Bass Booster", "Bass Reducer", "Classical",
         "Dance", "Deep", "Electronic", "Flat", "Hip Hop", "Jazz",
@@ -29,14 +29,12 @@ Item {
     readonly property bool hasSelection: selectedIndex >= 0 && selectedIndex < presets.length
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color btnFace: activeControls
-        ? (dark ? "#3b3a3a" : "#efefef")
-        : (dark ? "#2f2f2f" : "#f7f7f7")
-    readonly property color btnPressed: dark ? "#4a4846" : "#dcdcdc"
-    readonly property color btnDisabled: dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
 
     function open() {
         editingIndex = -1;
@@ -98,12 +96,12 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 354
-        height: 284
+        width: 358
+        height: 290
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -119,9 +117,9 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Bordered preset list box (x=20, y=14, w=215, h=250, 1 pt border)
+        // Bordered preset list box (x=20, y=20, w=215.5, h=250, 1 pt border)
         Rectangle {
-            x: 20; y: 14; width: 215; height: 250
+            x: 20; y: 20; width: 215.5; height: 250
             color: sheet.tableFill
             border.width: 1
             border.color: sheet.boxBorder
@@ -196,9 +194,9 @@ Item {
             }
         }
 
-        // Rename… button (x=254, y=14, w=83.5, h=24, r=6.5)
+        // Rename… button (x=254.5, y=20, w=83.5, h=24, r=6.5)
         Rectangle {
-            x: 254; y: 14; width: 83.5; height: 24; radius: 6.5
+            x: 254.5; y: 20; width: 83.5; height: 24; radius: 6.5
             color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : renMa.pressed ? sheet.btnPressed : sheet.btnFace
@@ -220,9 +218,9 @@ Item {
             }
         }
 
-        // Delete button (x=254, y=50, w=83.5, h=24, r=6.5)
+        // Delete button (x=254.5, y=56, w=83.5, h=24, r=6.5)
         Rectangle {
-            x: 254; y: 50; width: 83.5; height: 24; radius: 6.5
+            x: 254.5; y: 56; width: 83.5; height: 24; radius: 6.5
             color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : delMa.pressed ? sheet.btnPressed : sheet.btnFace
@@ -244,9 +242,9 @@ Item {
             }
         }
 
-        // Done button (x=254, y=240, w=83.5, h=24, r=6.5)
+        // Done button (x=254.5, y=246, w=83.5, h=24, r=6.5)
         Rectangle {
-            x: 254; y: 240; width: 83.5; height: 24; radius: 6.5
+            x: 254.5; y: 246; width: 83.5; height: 24; radius: 6.5
             color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : doneMa.pressed ? "#0066d6" : "#017aff"
             Text {

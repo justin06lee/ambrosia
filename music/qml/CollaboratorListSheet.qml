@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     implicitWidth: 423
     implicitHeight: 715
     width: implicitWidth
@@ -19,11 +20,11 @@ Rectangle {
     signal doneClicked()
 
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepTop: dark ? "#424242" : "#eaeaea"
-    readonly property color sepBot: dark ? "#474646" : "#eaeaea"
-    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: "#017aff"
-    readonly property color btnInk: "#ffffff"
+    readonly property color sepTop: dark ? "#393939" : "#e5e5e5"
+    readonly property color sepBot: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color bodyInk: dark ? "#fafafa" : "#060606"
+    readonly property color btnFill: activeControls ? "#017aff" : (dark ? "#353333" : "#ebebeb")
+    readonly property color btnInk: activeControls ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
 
     // Collaborator list area (y=466..665.5)
     Rectangle {

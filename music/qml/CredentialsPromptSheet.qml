@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string heading: ""
     property string detail: ""
     property string userName: ""
@@ -24,11 +25,16 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color inkPrimary: dark ? "#fafafa" : "#060606"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color chkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
 
     Canvas {
         x: 17
@@ -126,16 +132,16 @@ Rectangle {
         width: 16
         height: 16
         radius: 4
-        color: root.rememberChecked
-             ? (root.dark ? "#0d7eff" : "#0078fb")
-             : (root.dark ? "#403f3f" : "#ebebeb")
+        color: root.rememberChecked ? root.chkOnFill : root.chkOffFill
         Canvas {
             visible: root.rememberChecked
             anchors.fill: parent
+            property color tick: root.chkMark
+            onTickChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
                 c.clearRect(0, 0, width, height);
-                c.strokeStyle = "#ffffff";
+                c.strokeStyle = tick;
                 c.lineWidth = 1.9;
                 c.lineCap = "round";
                 c.lineJoin = "round";
@@ -186,7 +192,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 292.5
+        x: 301
         y: 168
         width: 66
         height: 24
@@ -209,11 +215,11 @@ Rectangle {
         width: 74
         height: 24
         radius: 6
-        color: "#017aff"
+        color: root.primaryFill
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: "#ffffff"
+            color: root.primaryInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
