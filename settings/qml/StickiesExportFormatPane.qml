@@ -2,23 +2,23 @@ import QtQuick
 import Ambrosia
 
 // Stickies Export Format accessory (SNDocument-view-402x60, 402x64).
-// Pixel-matched against macOS 26 Stickies.app (SNDocument.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Stickies.app (SNDocument.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 402
     implicitHeight: 64
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property int formatIndex: 0
 
     readonly property var formatOptions: ["Plain Text", "RTF", "RTFD"]
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color popFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color popText: dark ? "#dfdfdf" : "#232323"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 87.5; y: 24

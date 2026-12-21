@@ -1,38 +1,39 @@
-// StorageCategoryPopoverCard — macOS 26 MMInfoCapacityBarPopoverView-view-94x49
+// StorageCategoryPopoverCard — macOS 27.3 MMInfoCapacityBarPopoverView-view-94x48
 // iCloud/storage capacity bar tooltip popover displaying category name and size.
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 93
+    implicitWidth: 94
     implicitHeight: 48
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string category: "Documents"
     property string sizeText: "900 MB"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
-        x: 12; y: 9
+        x: 12.5; y: 8.5
         text: root.category
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
     }
 
     Text {
-        x: 12; y: 26
+        x: 12.5; y: 26
         text: root.sizeText
         font.family: Theme.uiFont
-        font.pixelSize: 12
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        font.pixelSize: 11
+        color: root.dark ? "#d2d2d2" : "#404040"
     }
 }
