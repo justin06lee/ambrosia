@@ -10,8 +10,9 @@ Rectangle {
     implicitHeight: 104
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string cameraModel: "Canon EOS 5D Mark III"
     property string lensModel: "Canon EF 24-70mm f/2.8L"
     property string secondaryLens: "Secondary Lens Info"
@@ -25,8 +26,8 @@ Rectangle {
     property string aperture: "f999.9"
     property string shutter: "1/100000"
 
-    readonly property color cardFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     // Rounded card (x=0, y=10, w=260, h=87, r=10)
     Rectangle {

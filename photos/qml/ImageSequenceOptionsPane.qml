@@ -10,8 +10,10 @@ Rectangle {
     implicitHeight: 141
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property string resolution: ""
     property string frameRate: ""
     property string encodeFor: ""
@@ -19,11 +21,11 @@ Rectangle {
     signal cancelClicked()
     signal openClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color primaryFill: "#017aff"
-    readonly property color primaryInk: "#ffffff"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
 
     Repeater {
         model: [
@@ -40,13 +42,15 @@ Rectangle {
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
             }
             Rectangle {
-                x: 98; y: 0; width: 177; height: 24; radius: 6; color: root.ctrlFill
+                x: 98; y: 0; width: 177; height: 24; radius: 7; color: root.ctrlFill
                 Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.val; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
                 Canvas {
                     x: parent.width - 18; y: 6; width: 12; height: 12
+                    property bool darkMode: root.dark
+                    onDarkModeChanged: requestPaint()
                     onPaint: {
                         var ctx = getContext("2d"); ctx.reset()
-                        ctx.strokeStyle = Theme.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                        ctx.strokeStyle = darkMode ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                         ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
                         ctx.beginPath(); ctx.moveTo(3, 7.5); ctx.lineTo(6, 10.5); ctx.lineTo(9, 7.5); ctx.stroke()
                     }
@@ -56,12 +60,12 @@ Rectangle {
     }
 
     Rectangle {
-        x: 133; y: 105; width: 66; height: 24; radius: 6; color: root.ctrlFill
+        x: 133; y: 105; width: 66; height: 24; radius: 7; color: root.ctrlFill
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 209; y: 105; width: 66; height: 24; radius: 6; color: root.primaryFill
+        x: 209; y: 105; width: 66; height: 24; radius: 7; color: root.primaryFill
         Text { anchors.centerIn: parent; text: "Open"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openClicked() }
     }
