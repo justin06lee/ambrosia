@@ -10,8 +10,10 @@ Rectangle {
     implicitHeight: 510
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property string viewLabel: "Day"
     property string paperLabel: "US Letter"
     property string summaryText: "1 day will be printed"
@@ -22,12 +24,12 @@ Rectangle {
     signal cancelled()
     signal continued()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerColor: Theme.dark ? "#474646" : "#eaeaea"
-    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color trackFill: Theme.dark ? "#403f3f" : "#e8e8e8"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
     readonly property color accentBlue: "#017aff"
 
     component SmallPopup: Rectangle {
@@ -74,12 +76,12 @@ Rectangle {
         property bool primary: false
         signal clicked()
         height: 20; radius: 5
-        color: primary ? root.accentBlue : root.ctrlFill
+        color: (primary && root.activeControls) ? root.accentBlue : root.ctrlFill
 
         Text {
             anchors.centerIn: parent
             text: parent.label
-            color: parent.primary ? "#ffffff" : root.ctrlInk
+            color: (parent.primary && root.activeControls) ? "#ffffff" : root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -116,8 +118,8 @@ Rectangle {
             x: root.zoom * (parent.width - width)
             y: 0; width: 18; height: 14; radius: 7
             color: "#ffffff"
-            border.width: Theme.dark ? 0 : 0.5
-            border.color: Theme.dark ? "transparent" : "#d5d5d5"
+            border.width: root.dark ? 0 : 0.5
+            border.color: root.dark ? "transparent" : "#d5d5d5"
         }
 
         MouseArea {
@@ -152,16 +154,8 @@ Rectangle {
     Rectangle {
         x: 514; y: 199; width: 263; height: 219
         color: root.listFill
-        border.width: 0.5
+        border.width: 1
         border.color: root.boxBorder
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 0.5
-            color: "transparent"
-            border.width: 0.5
-            border.color: Theme.dark ? "#3a3a3a" : "#ededed"
-        }
 
         ListView {
             anchors.fill: parent
