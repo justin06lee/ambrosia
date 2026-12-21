@@ -16,7 +16,7 @@ Item {
         anchors.fill: parent
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         // Header
         Item {
@@ -32,7 +32,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
-                color: root.isDark ? "#fafafa" : "#060606"
+                color: root.isDark ? "#ffffff" : "#2c2c2c"
                 renderType: Text.QtRendering
             }
 
@@ -43,7 +43,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
-                color: root.isDark ? "#fafafa" : "#060606"
+                color: root.isDark ? "#ffffff" : "#2c2c2c"
                 renderType: Text.QtRendering
             }
 
@@ -57,11 +57,11 @@ Item {
                     height: 27
                     Rectangle {
                         anchors.fill: parent
-                        color: root.dark ? "#252525" : "#eaeaea"
+                        color: root.dark ? "#232323" : "#fcfcfc"
                     }
                     Rectangle {
                         x: 0; y: 6; width: 1; height: 16
-                        color: root.dark ? "#474747" : "#d0d0d0"
+                        color: root.dark ? "#494949" : "#e1e1e1"
                     }
                 }
             }
@@ -73,7 +73,7 @@ Item {
             y: 28
             width: 298
             height: 1
-            color: root.dark ? "#393939" : "#e5e5e5"
+            color: root.dark ? "#3d3d3d" : "#e5e5e5"
         }
 
         // Zebra body + column gridlines
@@ -94,18 +94,18 @@ Item {
                     width: 298
                     height: 16
                     color: (root.selectedIndex === index && index < root.rows.length)
-                           ? "#0a84ff"
+                           ? Theme.accent
                            : (index % 2 === 0
                               ? (root.dark ? "#1e1e1e" : "#ffffff")
-                              : (root.dark ? "#2d2d2d" : "#f4f5f5"))
+                              : (root.dark ? "#2c2c2c" : "#f4f5f5"))
 
                     Rectangle {
-                        visible: index === 0 && root.dark && root.selectedIndex !== 0
+                        visible: index === 0 && root.selectedIndex !== 0
                         x: 0
                         y: 0
                         width: 298
                         height: 0.5
-                        color: "#343434"
+                        color: root.dark ? "#323232" : "#e8e8e8"
                     }
 
                     Repeater {
@@ -117,8 +117,8 @@ Item {
                             width: 1
                             height: 16
                             color: rowRect.index % 2 === 0
-                                   ? (root.dark ? "#424242" : "#eaeaea")
-                                   : (root.dark ? "#4e4e4e" : "#dfe0e0")
+                                   ? (root.dark ? "#404040" : "#e8e8e8")
+                                   : (root.dark ? "#4a4a4a" : "#dedfdf")
                         }
                     }
 

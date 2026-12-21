@@ -33,9 +33,9 @@ Item {
         property string value: ""
         signal edited(string text)
         height: 24; radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -44,7 +44,7 @@ Item {
             text: parent.value
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#222222"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
             onTextEdited: parent.edited(text)
         }
@@ -59,8 +59,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: parent.checked
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chk
@@ -71,7 +71,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -88,7 +88,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.isDark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
