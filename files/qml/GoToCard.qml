@@ -103,7 +103,7 @@ Item {
         width: 460
         height: 183
         radius: 16
-        color: Theme.dark ? "#2d2b28" : "#ffffff"
+        color: Theme.dark ? "#242222" : "#ffffff"
         border.width: 0
         clip: true
         layer.enabled: true
@@ -131,7 +131,7 @@ Item {
             height: 35.5
             topLeftRadius: 16
             topRightRadius: 16
-            color: Theme.dark ? "#292623" : "#ffffff"
+            color: Theme.dark ? "#242222" : "#ffffff"
 
             TextInput {
                 id: input
@@ -175,7 +175,7 @@ Item {
                     anchors.centerIn: parent
                     name: "close"
                     size: 8
-                    color: Theme.dark ? "#292623" : "#ffffff"
+                    color: Theme.dark ? "#242222" : "#ffffff"
                 }
                 MouseArea {
                     id: clearArea
@@ -193,7 +193,7 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 height: 1
-                color: Theme.dark ? "#474643" : "#e8e8e8"
+                color: Theme.dark ? "#3f3d3d" : "#e5e5e5"
             }
         }
 
