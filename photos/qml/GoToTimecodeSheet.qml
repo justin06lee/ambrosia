@@ -10,18 +10,19 @@ Rectangle {
     implicitHeight: 120
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string timecode: ""
 
     signal cancelClicked()
     signal goClicked(string tc)
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldBg: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 18; y: 20; width: 130; height: 16
@@ -46,12 +47,12 @@ Rectangle {
     }
 
     Rectangle {
-        x: 85; y: 76; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 85; y: 76; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 163; y: 76; width: 63; height: 24; radius: 6; color: root.btnFill
+        x: 163; y: 76; width: 63; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Go"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.goClicked(root.timecode) }
     }

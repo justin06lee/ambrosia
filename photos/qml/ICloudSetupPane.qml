@@ -10,8 +10,10 @@ Rectangle {
     implicitHeight: 672
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property string heading: "iCloud Photos"
     property string body: "With iCloud Photos, you can store your entire collection of photos and videos in iCloud and access them from your Mac, iPhone, or iPad, or any web browser on iCloud.com. Photos and videos you take with your iPhone or iPad automatically appear in Photos on all your devices. And all your albums, edits, and favorites are kept up to date everywhere."
     property string learnMoreLabel: "Learn more"
@@ -23,8 +25,10 @@ Rectangle {
     signal useICloudClicked()
     signal notNowClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color linkInk: Theme.dark ? "#d1d1d1" : "#3d3d3d"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color linkInk: dark ? "#d1d1d1" : "#3d3d3d"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     // 64×64 sky-blue folder emblem centered at (494, 133)
     Canvas {
@@ -91,15 +95,15 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.learnMoreClicked() }
     }
 
-    // Primary blue "Use iCloud Photos" button (x=392, y=468, w=268, h=24, r=6)
+    // Primary "Use iCloud Photos" button (x=392, y=468, w=268, h=24, r=7)
     Rectangle {
-        x: Math.round((root.width - 268) / 2); y: 468; width: 268; height: 24; radius: 6
-        color: "#017aff"
+        x: Math.round((root.width - 268) / 2); y: 468; width: 268; height: 24; radius: 7
+        color: root.activeControls ? "#017aff" : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: root.primaryLabel
-            color: "#ffffff"
+            color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
         }
 

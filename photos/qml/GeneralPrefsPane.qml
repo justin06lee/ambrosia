@@ -10,12 +10,14 @@ Rectangle {
     implicitHeight: 657
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#2d2c2c" : "#f9f9f9"
+    color: dark ? "#2b2929" : "#f7f7f7"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property string libraryPath: "~/Pictures/Photos Library"
     property string spotlightNote: "This Library isn’t searchable in Spotlight."
     property bool passwordToUnlock: true
-    property bool autoplayVideos: false
+    property bool autoplayVideos: true
     property bool showRatingControls: false
     property bool viewFullHdr: false
     property bool showFeaturedContent: true
@@ -32,13 +34,13 @@ Rectangle {
     signal resetMemoriesClicked()
     signal resetPeopleClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color pathInk: Theme.dark ? "#9c9c9c" : "#666666"
-    readonly property color ctrlFill: Theme.dark ? "#424141" : "#e9e9e9"
-    readonly property color ctrlInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color checkOffFill: Theme.dark ? "#484747" : "#e5e5e5"
-    readonly property color checkOnFill: Theme.dark ? "#0d7eff" : "#0078fb"
-    readonly property color checkOnTick: "#ffffff"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color pathInk: dark ? "#9c9c9c" : "#666666"
+    readonly property color ctrlFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkOffFill: dark ? "#403e3e" : "#dfdfdf"
+    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#494747" : "#d5d5d5")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     component PhCheck: Item {
         property bool checked: false
@@ -84,7 +86,7 @@ Rectangle {
     component PhButton: Rectangle {
         property string label: ""
         signal clicked()
-        height: 24; radius: 6
+        height: 24; radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
@@ -100,7 +102,7 @@ Rectangle {
     component PhPopup: Rectangle {
         property string label: ""
         signal clicked()
-        height: 24; radius: 6
+        height: 24; radius: 7
         color: root.ctrlFill
         Text {
             x: 12; y: 0; width: parent.width - 30; height: 24
@@ -136,7 +138,7 @@ Rectangle {
     Text { x: 82; y: 23; width: 105.5; height: 16; text: "Library Location:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 201; y: 25.5; width: 11; height: 13; radius: 2
-        color: Theme.dark ? "#b4b4b4" : "#8c8c8c"
+        color: root.dark ? "#b4b4b4" : "#8c8c8c"
     }
     Text {
         x: 218; y: 23; width: 320; height: 16
