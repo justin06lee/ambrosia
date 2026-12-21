@@ -14,9 +14,9 @@ PreferencesWindow {
     dark: App.dark
     forceActive: App.active
     wide: 580
-    strip: dark ? "#312e2d" : "#ffffff"
-    ground: dark ? "#292623" : "#ffffff"
-    hairline: dark ? "#3a3837" : "#e8e8e8"
+    strip: dark ? "#2b2929" : "#f7f7f7"
+    ground: dark ? "#242222" : "#ffffff"
+    hairline: dark ? "#3f3d3d" : "#e5e5e5"
     title: "Photos Settings"
     tabs: [
         { title: "General", glyph: "gear", page: general },
@@ -48,10 +48,10 @@ PreferencesWindow {
         box: 16
         dark: settings.dark
         front: settings.looksActive
-        offFill: settings.dark ? "#484747" : "#e5e5e5"
+        offFill: settings.dark ? "#393838" : "#e6e6e6"
     }
     component SettingPush: PushButton {
-        face: settings.dark ? "#424141" : "#e9e9e9"
+        face: settings.dark ? "#353333" : "#ebebeb"
     }
 
     component SubNote: Text {
@@ -198,7 +198,7 @@ PreferencesWindow {
             PrefPopup {
                 x: 201; y: 503; width: 114
                 dark: settings.dark
-                color: settings.dark ? "#424141" : "#e9e9e9"
+                color: settings.dark ? "#353333" : "#ebebeb"
                 items: [
                     { text: "Landscape", value: "landscape" },
                     { text: "Portrait", value: "portrait" },
@@ -209,7 +209,7 @@ PreferencesWindow {
             PrefPopup {
                 x: 323; y: 503; width: 86
                 dark: settings.dark
-                color: settings.dark ? "#424141" : "#e9e9e9"
+                color: settings.dark ? "#353333" : "#ebebeb"
                 items: [
                     { text: "16:9", value: "16:9" },
                     { text: "4:3", value: "4:3" },
@@ -247,8 +247,8 @@ PreferencesWindow {
                 width: 16 + 6 + lbl.implicitWidth
                 Rectangle {
                     width: 16; height: 16; radius: 8
-                    color: rad.chosen && settings.looksActive ? (settings.dark ? "#147eff" : "#0278fa")
-                         : settings.dark ? "#474644" : "#e2e2e2"
+                    color: rad.chosen && settings.looksActive ? (settings.dark ? "#0d7eff" : "#0078fb")
+                         : (rad.chosen ? (settings.dark ? "#434141" : "#dbdbdb") : (settings.dark ? "#393838" : "#e6e6e6"))
                     Rectangle {
                         anchors.centerIn: parent
                         visible: rad.chosen

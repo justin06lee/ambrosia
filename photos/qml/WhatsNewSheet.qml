@@ -19,13 +19,15 @@ Rectangle {
 
     signal getStarted()
 
-    width: 650
-    height: 516
+    implicitWidth: 650
+    implicitHeight: 516
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#ffffff" : "#000000"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color inkSecondary: dark ? "#d8d8d8" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 0

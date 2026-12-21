@@ -8,7 +8,10 @@ import Ambrosia
 Item {
     id: sheet
 
+    implicitWidth: 634
+    implicitHeight: sheetHeight
     property var window: null
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool showRules: true
     property bool matchNib: false
@@ -26,19 +29,17 @@ Item {
 
     signal created(string name, string matchMode, var rules)
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color boxFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color ctrlPressed: Theme.dark ? "#464544" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color labelInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open() {
         albumName = "Untitled Smart Album";
@@ -102,8 +103,9 @@ Item {
     z: 45
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -285,7 +287,7 @@ Item {
 
         // Bottom-right Cancel & OK
         Rectangle {
-            x: 462; y: card.height - 44; width: 70; height: 24; radius: 6.5
+            x: 462; y: card.height - 44; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -298,7 +300,7 @@ Item {
         }
 
         Rectangle {
-            x: 544; y: card.height - 44; width: 70; height: 24; radius: 6.5
+            x: 544; y: card.height - 44; width: 70; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
