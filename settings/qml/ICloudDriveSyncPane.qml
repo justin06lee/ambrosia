@@ -19,11 +19,11 @@ Item {
     signal doneClicked()
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color labelBold: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color spinInk: dark ? "#686767" : "#c8c8c8"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color labelBold: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelText: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color spinInk: dark ? "#605f5f" : "#b9b9b9"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 

@@ -14,10 +14,10 @@ Rectangle {
     property bool dark: Theme.dark
     property string recipient: ""
 
-    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color ctrlText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelText: dark ? "#e3e2e2" : "#212121"
+    readonly property color ctrlText: dark ? "#e3e2e2" : "#212121"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text {
         x: 20; y: 24

@@ -15,13 +15,13 @@ Rectangle {
     property int mode: 0 // 0 invite existing, 1 create child account
     property string recipient: ""
 
-    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color ctrlText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color radOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color radOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color radDot: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelText: dark ? "#e3e2e2" : "#212121"
+    readonly property color ctrlText: dark ? "#e3e2e2" : "#212121"
+    readonly property color radOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color radOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color radDot: dark ? "#e3e2e2" : "#212121"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     component SmallRadio: Item {
         id: sr
