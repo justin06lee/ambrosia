@@ -1,11 +1,11 @@
-// macOS 27.3 Safari Developer Preferences pane (DeveloperPreferences-view-626x323).
+// macOS 27.3 Safari Developer Preferences pane (DeveloperPreferences-view-626x296).
 import QtQuick
 import Ambrosia
 
 Rectangle {
     id: root
     implicitWidth: 626
-    implicitHeight: 323
+    implicitHeight: 296
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -40,7 +40,7 @@ Rectangle {
             text: modelData.text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#fafafa" : "#060606"
             renderType: Text.QtRendering
         }
     }
@@ -60,8 +60,8 @@ Rectangle {
             height: 16
             radius: 4
             color: parent.checked
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chkCanvas
@@ -70,7 +70,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -94,7 +94,7 @@ Rectangle {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -115,23 +115,23 @@ Rectangle {
     DevCheck { y: 222; label: "Enable Private Click Measurement debug mode"; checked: root.enablePcmDebug; onToggled: root.enablePcmDebug = !root.enablePcmDebug }
     DevCheck { y: 260; label: "Allow unsigned extensions"; checked: root.allowUnsignedExtensions; onToggled: root.allowUnsignedExtensions = !root.allowUnsignedExtensions }
 
-    // Circular ? help button: x=582..606 (24x24), y=279..303, r=12
+    // Circular ? help button: x=582..606 (24x24), y=252..276, r=12
     Rectangle {
         x: 582
-        y: 279
+        y: 252
         width: 24
         height: 24
         radius: 12
         color: helpMa.pressed
-            ? (root.dark ? "#4a4949" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 14
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
