@@ -23,16 +23,16 @@ Rectangle {
     signal saveClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color divColor: dark ? "#474646" : "#eaeaea"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color placeholderInk: dark ? "#adadad" : "#8a8a8a"
-    readonly property color disBorder: dark ? "#343232" : "#f5f5f5"
-    readonly property color disInk: dark ? "#919191" : "#a0a0a0"
-    readonly property color segGlyphInk: dark ? "#747373" : "#bcbcbc"
-    readonly property color segDiv: dark ? "#717070" : "#c1c1c1"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color divColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderInk: dark ? "#a8a8a8" : "#8a8a8a"
+    readonly property color disBorder: dark ? "#2f2d2d" : "#f2f2f2"
+    readonly property color disInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color segGlyphInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
 
     // Top bar
     Text {
@@ -188,12 +188,9 @@ Rectangle {
         color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
-    // Vertical split divider between left sidebar and detail pane
-    Rectangle { x: 194; y: 38.5; width: 1; height: 425; color: root.divColor }
-
-    // Bottom full-width hairline
+    // Bottom full-width hairline (left well bottom seam 0.5pt #404040/#e8e8e8 at y=463.5)
     Rectangle { x: 0; y: 463.5; width: 650; height: 1; color: root.divColor }
-    Rectangle { visible: root.dark; x: 0; y: 463.5; width: 194; height: 0.5; color: "#424242" }
+    Rectangle { x: 0; y: 463.5; width: 194; height: 0.5; color: root.dark ? "#404040" : "#e8e8e8" }
 
     // Bottom-left + | - segmented button
     Rectangle {
