@@ -10,16 +10,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property real volume: 0.5 // 0..1
     signal readCurrentVolumeRequested()
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color iconInk: dk ? "#a8a8a8" : "#919191"
-    readonly property color trackLeft: dk ? "#626161" : "#d0d0d0"
-    readonly property color trackRight: dk ? "#403f3f" : "#ebebeb"
-    readonly property color btnFill: dk ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: dk ? "#e5e5e5" : "#303030"
+    readonly property color iconInk: dk ? "#9c9b9b" : "#7f7f7f"
+    readonly property color trackLeft: dk ? "#565454" : "#c5c5c5"
+    readonly property color trackRight: dk ? "#393838" : "#e6e6e6"
+    readonly property color btnFill: dk ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dk ? "#e0e0e0" : "#242424"
 
     onDkChanged: {
         lowSpeaker.requestPaint()
