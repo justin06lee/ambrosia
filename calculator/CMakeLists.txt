@@ -85,6 +85,11 @@ qt_add_qml_module(ambrosia-calculator
         qml/GraphInspectorVectorMarkPane.qml
         qml/GraphInspectorShadowProjectionsPane.qml
         qml/GraphInspectorSurfaceOrientationPane.qml
+        qml/GraphNumberFormatSheet.qml
+        qml/GraphDefinitionInfoSheet.qml
+        qml/GraphColorListSheet.qml
+        qml/GraphConditionCountSheet.qml
+        qml/GraphIntersectionDisplayPane.qml
 )
 
 target_include_directories(ambrosia-calculator PRIVATE src)
