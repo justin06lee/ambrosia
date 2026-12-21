@@ -22,12 +22,12 @@ Rectangle {
     signal goBack()
     signal goContinue()
 
-    readonly property color fieldBg: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color boxBorder: dark ? "#403f3f" : "#ebebeb"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color labelText: dark ? "#e5e5e5" : "#242424"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color boxBorder: dark ? "#393838" : "#e6e6e6"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
 
     // Top step header text field (181, 10, 420x26)
     Rectangle {

@@ -16,10 +16,10 @@ Rectangle {
     property string statusText: ""
     property string timeRemainingText: ""
 
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
-    readonly property color fillAccent: "#a9a9a9"
-    readonly property color labelText: dark ? "#e5e5e5" : "#242424"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color fillAccent: "#aaaaaa"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
 
     Text {
         visible: root.statusText.length > 0
