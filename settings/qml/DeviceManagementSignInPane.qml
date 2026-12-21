@@ -18,10 +18,10 @@ Rectangle {
     signal learnMoreClicked()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color placeholderText: dark ? "#adadad" : "#8a8a8a"
-    readonly property color linkColor: dark ? "#409bff" : "#0168da"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderText: dark ? "#a8a8a8" : "#8a8a8a"
+    readonly property color linkColor: dark ? "#409bfe" : "#0068da"
 
     Text {
         x: 18
@@ -86,7 +86,7 @@ Rectangle {
         y: 114
         width: 239
         horizontalAlignment: Text.AlignHCenter
-        text: "Learn more about device management…"
+        text: "Learn more about device management..."
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.linkColor
