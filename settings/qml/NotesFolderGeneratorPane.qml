@@ -34,13 +34,13 @@ Item {
         text: "General"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#e0e0e0" : "#242424"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 20; y: 32; width: 344; height: 96; radius: 12
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         Text {
             x: 8; y: 9.5; width: 64
@@ -48,14 +48,14 @@ Item {
             text: "Accounts"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
         // Accounts segmented control
         Rectangle {
             x: 80; y: 8; width: 114.5; height: 24; radius: 6
-            color: root.dark ? "#424141" : "#e9e9e9"
+            color: root.dark ? "#3b3939" : "#e4e4e4"
 
             Rectangle {
                 x: root.accountIndex === 0 ? 0 : 60.5
@@ -63,7 +63,7 @@ Item {
                 width: root.accountIndex === 0 ? 60.5 : 54
                 height: 24
                 radius: 6
-                color: root.dark ? "#5f5d5d" : "#d2d2d2"
+                color: root.dark ? "#535252" : "#c8c8c8"
             }
 
             Text {
@@ -73,7 +73,7 @@ Item {
                 text: "iCloud"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e5e5e5" : "#242424"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -84,7 +84,7 @@ Item {
                 text: "Local"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e5e5e5" : "#242424"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -101,19 +101,19 @@ Item {
             text: "Language"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
         // Language segmented control
         Rectangle {
             x: 80; y: 40; width: 188; height: 24; radius: 6
-            color: root.dark ? "#424141" : "#e9e9e9"
+            color: root.dark ? "#3b3939" : "#e4e4e4"
 
             Rectangle {
                 x: root.languageIndex === 0 ? 0 : 94
                 y: 0; width: 94; height: 24; radius: 6
-                color: root.dark ? "#5f5d5d" : "#d2d2d2"
+                color: root.dark ? "#535252" : "#c8c8c8"
             }
 
             Text {
@@ -123,7 +123,7 @@ Item {
                 text: "English"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e5e5e5" : "#242424"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -134,7 +134,7 @@ Item {
                 text: "International"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e5e5e5" : "#242424"
+                color: root.dark ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
@@ -148,7 +148,7 @@ Item {
         // Hipster checkbox
         Rectangle {
             x: 80; y: 72; width: 16; height: 16; radius: 4
-            color: root.dark ? "#484747" : "#e5e5e5"
+            color: root.dark ? "#3f3e3e" : "#dfdfdf"
 
             Canvas {
                 id: hipChk
@@ -159,7 +159,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -181,7 +181,7 @@ Item {
             text: "Hipster"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
     }
@@ -192,7 +192,7 @@ Item {
         text: "Folder Generator"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#e0e0e0" : "#242424"
         renderType: Text.QtRendering
     }
 
@@ -214,7 +214,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -224,14 +224,14 @@ Item {
             width: parent.trackW
             height: 6
             radius: 3
-            color: root.dark ? "#484747" : "#e5e5e5"
+            color: root.dark ? "#3f3e3e" : "#dfdfdf"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(6, Math.round(parent.parent.value * (parent.width - 20)) + 10)
                 height: parent.height
                 radius: 3
-                color: root.dark ? "#666666" : "#cbcbcb"
+                color: root.dark ? "#5a5959" : "#c0c0c0"
             }
         }
 
@@ -242,7 +242,7 @@ Item {
                 x: parent.trackX + 9 + index * ((parent.trackW - 18) / (parent.tickCount - 1))
                 y: 21
                 width: 1.5; height: 1.5; radius: 0.75
-                color: root.dark ? "#6a6969" : "#c1c1c1"
+                color: root.dark ? "#5f5d5d" : "#b7b7b7"
             }
         }
 
@@ -261,7 +261,7 @@ Item {
             text: String(parent.countText)
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -279,7 +279,7 @@ Item {
 
     Rectangle {
         x: 20; y: 148; width: 344; height: 124; radius: 12
-        color: root.dark ? "#2d2c2c" : "#f9f9f9"
+        color: root.dark ? "#2b2929" : "#f7f7f7"
 
         GenSliderRow {
             x: 0; y: 4
@@ -326,7 +326,7 @@ Item {
         text: "Load Defaults"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#686767" : "#b8b8b8"
+        color: root.dark ? "#616060" : "#b8b8b8"
         renderType: Text.QtRendering
 
         MouseArea {
@@ -339,11 +339,11 @@ Item {
     // Generate Folders button
     Rectangle {
         x: 128; y: 268; width: 128.5; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Rectangle {
             x: 4; y: 0; width: parent.width - 8; height: 4
-            color: root.dark ? "#424141" : "#e9e9e9"
+            color: root.dark ? "#3b3939" : "#e4e4e4"
         }
 
         Text {
@@ -352,7 +352,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

@@ -15,10 +15,10 @@ Item {
     signal saveRequested(string name)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
