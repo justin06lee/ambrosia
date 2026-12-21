@@ -18,16 +18,16 @@ Item {
     signal reloadRequested()
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color recessedBg: dark ? "#3d3b3b" : "#eeeeee"
-    readonly property color recessedText: dark ? "#e5e5e5" : "#262626"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color recessedBg: dark ? "#363434" : "#eaeaea"
+    readonly property color recessedText: dark ? "#e0e0e0" : "#242424"
     readonly property color accentBlue: dark ? "#1884ff" : "#0572f4"
-    readonly property color wellBorder: dark ? "#181818" : "#a0a0a0"
-    readonly property color cardCbOffBg: dark ? "#484747" : "#e5e5e5"
-    readonly property color cardCbOnBg: dark ? "#545353" : "#dcdcdc"
-    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color wellBorder: dark ? "#181717" : "#8f8f8f"
+    readonly property color cardCbOffBg: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color cardCbOnBg: dark ? "#4a4848" : "#d3d3d3"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
 
     component CardCheck: Item {
         id: chk
