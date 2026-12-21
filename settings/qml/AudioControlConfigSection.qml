@@ -5,9 +5,9 @@ import Ambrosia 1.0
 Rectangle {
     id: root
     implicitWidth: 793
-    implicitHeight: 61
+    implicitHeight: 62
     width: 793
-    height: 61
+    height: 62
     property bool dark: Theme.dark
     color: dark ? "#242222" : "#ffffff"
 
@@ -18,7 +18,7 @@ Rectangle {
     readonly property color disabledLabelInk: dark ? "#d1d1d1" : "#3e3e3e"
     readonly property color chevronInk: dark ? "#7d7d7d" : "#969696"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Canvas {
         id: disclosureArrow
@@ -79,7 +79,7 @@ Rectangle {
 
     Rectangle {
         x: 266
-        y: 18
+        y: 19
         width: 502
         height: 24
         radius: 6

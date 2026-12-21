@@ -10,6 +10,7 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property var types: ["AAC", "HE-AAC", "AAC (High Efficiency v2)"]
     property int typeIndex: 0
     property var strategies: ["Average Bit Rate", "Constant Bit Rate", "Variable Bit Rate", "Variable Bit Rate Constrained"]
@@ -68,10 +69,10 @@ Item {
             y: 0
             width: 150.5
             height: 24
-            radius: 6
+            radius: 7
             color: pArea.pressed
                    ? (root.dk ? "#464646" : "#e0e0e0")
-                   : (root.dk ? "#3b3a3a" : "#efefef")
+                   : (root.dk ? "#353333" : "#ebebeb")
 
             Text {
                 x: 12
@@ -174,7 +175,7 @@ Item {
             width: parent.width
             height: 4
             radius: 2
-            color: root.dk ? "#403f3f" : "#ebebeb"
+            color: root.dk ? "#393838" : "#e6e6e6"
         }
 
         // Active left track
@@ -184,7 +185,7 @@ Item {
             width: sliderWrap.knobCenterX
             height: 4
             radius: 2
-            color: root.dk ? "#626161" : "#d0d0d0"
+            color: root.dk ? "#545454" : "#c5c5c5"
         }
 
         // 10 tick marks below track
@@ -196,7 +197,7 @@ Item {
                 width: 2
                 height: 2
                 radius: 1
-                color: root.dk ? "#666666" : "#c9c9c9"
+                color: root.dk ? "#5a5959" : "#bdbdbd"
             }
         }
 
@@ -248,10 +249,10 @@ Item {
         y: 187
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: cancelArea.pressed
                ? (root.dk ? "#464646" : "#e0e0e0")
-               : (root.dk ? "#3b3a3a" : "#efefef")
+               : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
@@ -274,10 +275,10 @@ Item {
         y: 187
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: okArea.pressed
                ? (root.dk ? "#464646" : "#e0e0e0")
-               : (root.dk ? "#3b3a3a" : "#efefef")
+               : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
