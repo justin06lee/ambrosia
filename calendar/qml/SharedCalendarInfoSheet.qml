@@ -6,14 +6,14 @@ import Ambrosia
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string headingText: "<<do not localize>>"
     property string calendarName: ""
     property string sharedByText: "John Doe <DO NOT LOCALIZE>"
     property string calendarDescription: ""
     property bool ignoreAlerts: true
     property bool affectsAvailability: true
-    property bool activeControls: true
+    property bool activeControls: false
 
     signal accountInfoRequested()
     signal accepted(string name, string description, bool ignoreAlerts, bool affectsAvailability)
@@ -26,15 +26,15 @@ Item {
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color defaultBg: activeControls ? "#017aff" : btnBg
     readonly property color defaultPressed: activeControls ? "#0066d6" : btnPressed
     readonly property color defaultInk: activeControls ? "#ffffff" : ink
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#3e3e3e" : "#cbcbcb")
-    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#1f1f1f")
+    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#424141" : "#dbdbdb")
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     component CheckBoxRow: Item {
         id: cb
@@ -106,7 +106,7 @@ Item {
         }
 
         Rectangle {
-            x: 464; y: 45; width: 41; height: 24; radius: 6; color: root.btnBg
+            x: 464; y: 45; width: 41; height: 24; radius: 7; color: root.btnBg
             Canvas {
                 x: 24; y: 6; width: 9; height: 12
                 property color s: root.ink; onSChanged: requestPaint()
@@ -162,19 +162,19 @@ Item {
         }
 
         Rectangle {
-            x: 20; y: 208; width: 120; height: 24; radius: 6
+            x: 20; y: 208; width: 120; height: 24; radius: 7
             color: acctMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "Account Info…"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: acctMa; anchors.fill: parent; onClicked: root.accountInfoRequested() }
         }
         Rectangle {
-            x: 349; y: 208; width: 72; height: 24; radius: 6
+            x: 349; y: 208; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
         Rectangle {
-            x: 433; y: 208; width: 72; height: 24; radius: 6
+            x: 433; y: 208; width: 72; height: 24; radius: 7
             color: okMa.pressed ? root.defaultPressed : root.defaultBg
             Text { anchors.centerIn: parent; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? 500 : 400; renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.calendarName, root.calendarDescription, root.ignoreAlerts, root.affectsAvailability) }

@@ -8,23 +8,24 @@ Item {
     id: sheet
 
     property var window: null
-    property bool activeControls: true
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 525
+    implicitHeight: 145
 
     property string headingText: "<<do not localize>>"
     signal openRemindersRequested()
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#303030" : "#dadada")
-    readonly property color ctrlPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color defaultFill: activeControls ? "#017aff" : ctrlFill
     readonly property color defaultPressed: activeControls ? "#0066d6" : ctrlPressed
-    readonly property color headingInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
     readonly property color defaultInk: activeControls ? "#ffffff" : btnInk
 
     function open(title) {
@@ -41,7 +42,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -52,7 +54,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -68,7 +70,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // 64×64 icon slot (20, 20)
@@ -125,13 +127,13 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Open Reminders… button (20, 101, 135×24, r=6)
+        // Open Reminders… button (20, 101, 135×24, r=7)
         Rectangle {
             x: 20
             y: 101
             width: 135
             height: 24
-            radius: 6
+            radius: 7
             color: openArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -152,13 +154,13 @@ Item {
             }
         }
 
-        // OK button (433, 101, 72×24, r=6)
+        // OK button (433, 101, 72×24, r=7)
         Rectangle {
             x: 433
             y: 101
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.defaultPressed : sheet.defaultFill
 
             Text {

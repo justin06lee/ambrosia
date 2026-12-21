@@ -10,19 +10,23 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
+    property bool activeControls: false
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 539
+    implicitHeight: 133
     property bool checking: false
     property string errorText: ""
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFace: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color placeholderInk: Theme.dark ? "#adadad" : "#898989"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color placeholderInk: dark ? "#adadad" : "#898989"
 
     function open() {
         urlInput.text = "";
@@ -78,10 +82,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        visible: !sheet.matchNib
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
+        visible: !sheet.matchNib
         acceptedButtons: Qt.AllButtons
         onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
@@ -95,12 +101,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -182,9 +188,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Cancel button: x=337, y=89, w=85, h=24, radius=6
+        // Cancel button: x=337, y=89, w=85, h=24, radius=7
         Rectangle {
-            x: 337; y: 89; width: 85; height: 24; radius: 6
+            x: 337; y: 89; width: 85; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -202,17 +208,19 @@ Item {
             }
         }
 
-        // Subscribe button: x=434, y=89, w=85, h=24, radius=6, #017aff
+        // Subscribe button: x=434, y=89, w=85, h=24, radius=7
         Rectangle {
-            x: 434; y: 89; width: 85; height: 24; radius: 6
-            color: subMa.pressed ? "#0066d6" : "#017aff"
+            x: 434; y: 89; width: 85; height: 24; radius: 7
+            color: subMa.pressed
+                ? (sheet.activeControls ? "#0066d6" : sheet.btnPressed)
+                : (sheet.activeControls ? "#017aff" : sheet.btnFace)
             Text {
                 anchors.centerIn: parent
                 text: "Subscribe"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 500
-                color: "#ffffff"
+                font.weight: sheet.activeControls ? 500 : 400
+                color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             MouseArea {
