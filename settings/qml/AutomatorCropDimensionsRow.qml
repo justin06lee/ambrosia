@@ -4,41 +4,44 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 441
-    implicitHeight: 54
+    implicitHeight: 58
+    width: implicitWidth
+    height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string cropWidth: "100"
     property string cropHeight: "100"
     property var presets: ["100", "240", "320", "480", "640", "800", "1024"]
 
-    onDkChanged: {
+    onDarkChanged: {
         widthChev.requestPaint()
         heightChev.requestPaint()
     }
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 10
-        y: 7
+        y: 11
         text: "Width:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 52.5
-        y: 4
+        y: 8
         width: 59
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 10
@@ -46,7 +49,7 @@ Item {
             text: root.cropWidth
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -59,7 +62,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#222222"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -88,21 +91,21 @@ Item {
 
     Text {
         x: 7
-        y: 35
+        y: 39
         text: "Height:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
     Rectangle {
         x: 52.5
-        y: 32
+        y: 36
         width: 59
         height: 20
         radius: 5
-        color: root.dk ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 10
@@ -110,7 +113,7 @@ Item {
             text: root.cropHeight
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -123,7 +126,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#222222"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

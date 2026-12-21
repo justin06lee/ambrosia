@@ -8,14 +8,15 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string label: "Confirm when workflow is run"
     property bool checked: false
     signal toggled(bool value)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Item {
@@ -27,15 +28,15 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: root.checked
-                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-                   : (root.dk ? "#343434" : "#dedede")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
         }
 
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
             text: root.label
-            color: root.dk ? "#dddddd" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering

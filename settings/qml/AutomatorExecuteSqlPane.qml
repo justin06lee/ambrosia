@@ -8,19 +8,20 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string sqlCommands: ""
     property int outputIndex: 0
     property var outputOptions: ["Plain Text", "CSV", "HTML", "XML"]
 
-    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
-    readonly property color popFill: dk ? "#303030" : "#e3e3e3"
-    readonly property color popInk: dk ? "#dfdfdf" : "#232323"
+    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
 
-    onDkChanged: outChev.requestPaint()
+    onDarkChanged: outChev.requestPaint()
 
     Rectangle {
         anchors.fill: parent
