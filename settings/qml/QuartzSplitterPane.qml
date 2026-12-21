@@ -21,26 +21,26 @@ Item {
     ]
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color cardSep: dark ? "#4e4d4d" : "#e4e4e4"
-    readonly property color cardPopupBg: dark ? "#424141" : "#e9e9e9"
-    readonly property color tabOuterRim: dark ? "#4e4d4d" : "#f0f0f0"
-    readonly property color tabInnerRim: dark ? "#3d3b3b" : "#f6f6f6"
-    readonly property color radioOffBg: dark ? "#484747" : "#e5e5e5"
-    readonly property color radioOnBg: dark ? "#525252" : "#dcdcdc"
-    readonly property color radioDot: dark ? "#e8e8e8" : "#2b2b2b"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cardSep: dark ? "#454343" : "#dedede"
+    readonly property color cardPopupBg: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color tabOuterRim: dark ? "#454343" : "#ececec"
+    readonly property color tabInnerRim: dark ? "#363434" : "#f4f4f4"
+    readonly property color radioOffBg: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color radioOnBg: dark ? "#494747" : "#d4d4d4"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
     readonly property color tblBorder: dark ? "#414141" : "#e2e2e2"
     readonly property color tblHdrBg: dark ? "#272727" : "#f8f8f8"
-    readonly property color tblHdrBottom: dark ? "#444444" : "#dfdfdf"
+    readonly property color tblHdrBottom: dark ? "#434343" : "#dfdfdf"
     readonly property color tblHdrSep: dark ? "#4b4b4b" : "#dfdfdf"
     readonly property color tblRowEven: dark ? "#272727" : "#f8f8f8"
-    readonly property color tblRowOdd: dark ? "#343434" : "#ededed"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color tblRowOdd: dark ? "#343434" : "#edeeee"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelText: dark ? "#e0e0e0" : "#242424"
     readonly property color dimNoteText: "#505050"
     readonly property color sepHintText: dark ? "#565656" : "#4e4e4e"
-    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color signInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color signInk: dark ? "#e0e0e0" : "#242424"
 
     component SmallPlusBg: Canvas {
         id: btnBg
@@ -54,23 +54,23 @@ Item {
             const h = height
             ctx.clearRect(0, 0, w, h)
             const rows = root.dark ? [
-                "#6d6c6c","#6d6c6c","#555454","#555454","#555454","#555454","#555454","#545454",
-                "#545454","#545454","#545454","#525252","#525252","#525252","#525151","#525151",
-                "#525151","#525151","#515050","#515050","#515050","#504f4f","#504f4f","#504f4f",
-                "#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e","#4f4e4e","#4e4d4d","#4e4d4d","#4e4d4d",
-                "#4e4d4d","#4e4d4d","#6d6c6c","#6d6c6c"
+                "#605f5f","#605f5f","#4b4949","#4b4949","#4b4949","#4b4949","#4b4949","#4a4848",
+                "#4a4848","#4a4848","#4a4848","#494747","#494747","#494747","#484646","#484646",
+                "#484646","#484646","#474646","#474646","#474646","#464545","#464545","#464545",
+                "#454444","#454444","#454444","#454444","#454444","#454343","#454343","#454343",
+                "#454343","#454343","#605f5f","#605f5f"
             ] : [
-                "#b0b0b0","#b0b0b0","#f3f3f3","#f3f3f3","#f3f3f3","#f3f3f3","#f3f3f3","#f2f2f2",
+                "#afafaf","#afafaf","#f3f3f3","#f3f3f3","#f3f3f3","#f3f3f3","#f3f3f3","#f2f2f2",
                 "#f2f2f2","#f2f2f2","#f2f2f2","#f2f2f2","#f2f2f2","#f1f1f1","#f1f1f1","#f1f1f1",
-                "#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1","#f1f1f1",
-                "#efefef","#efefef","#efefef","#efefef","#efefef","#eeeeee","#ededed","#ededed",
-                "#ededed","#ededed","#b0b0b0","#b0b0b0"
+                "#f1f1f1","#f1f1f1","#f0f0f0","#f0f0f0","#f0f0f0","#f0f0f0","#f0f0f0","#f0f0f0",
+                "#efefef","#efefef","#efefef","#efefef","#efefef","#efefef","#eeeeee","#eeeeee",
+                "#eeeeee","#eeeeee","#afafaf","#afafaf"
             ]
             for (let i = 0; i < rows.length; i++) {
                 ctx.fillStyle = rows[i]
                 ctx.fillRect(0, i * 0.5, w, 0.5)
             }
-            ctx.fillStyle = root.dark ? "#6d6c6c" : "#b0b0b0"
+            ctx.fillStyle = root.dark ? "#605f5f" : "#afafaf"
             ctx.fillRect(0, 0, 1, h)
             ctx.fillRect(w - 1, 0, 1, h)
         }
@@ -277,11 +277,10 @@ Item {
                         }
                     }
                 }
-                // Dark hairline at y=28 (0.5pt #3a3a3a)
+                // Hairline at y=28 (0.5pt)
                 Rectangle {
-                    visible: root.dark
                     x: 0; y: 28; width: 246; height: 0.5
-                    color: "#3a3a3a"
+                    color: root.dark ? "#3a3a3a" : "#e2e2e2"
                 }
             }
         }

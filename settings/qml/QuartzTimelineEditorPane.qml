@@ -23,13 +23,13 @@ Rectangle {
     signal addTimelineClicked()
     signal deleteTimelineClicked()
 
-    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
-    readonly property color chkGlyph: root.dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color sqBorder: root.dark ? "#676666" : "#b4b4b4"
-    readonly property color cbOffFill: root.dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color ctrlInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color chkGlyph: root.dark ? "#e3e2e2" : "#212121"
+    readonly property color sqBorder: root.dark ? "#5b5959" : "#b4b4b4"
+    readonly property color cbOffFill: root.dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: root.dark ? "#434141" : "#dbdbdb"
     readonly property color legendBg: root.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color legendBorder: root.dark ? "#414040" : "#eaeaea"
+    readonly property color legendBorder: root.dark ? "#3a3939" : "#e5e5e5"
     readonly property color legendInk: root.dark ? "#8c8c8c" : "#666666"
 
     component SquareBtn: Item {
@@ -46,13 +46,13 @@ Rectangle {
                 var ctx = getContext("2d")
                 ctx.reset()
                 var rows = darkMode ? [
-                    "#676666","#676666","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4e4d4d","#4d4c4c",
-                    "#4d4c4c","#4d4c4c","#4d4c4c","#4c4b4b","#4c4b4b","#4c4b4b","#4b4949","#4b4949",
-                    "#4b4949","#4b4949","#494949","#494949","#494949","#494848","#494848","#494848",
-                    "#484747","#484747","#484747","#484747","#484747","#474646","#474646","#474646",
-                    "#474646","#474646","#676666","#676666"
+                    "#5b5959","#5b5959","#454343","#454343","#454343","#454343","#454343","#444242",
+                    "#444242","#444242","#444242","#434141","#434141","#434141","#424040","#424040",
+                    "#424040","#424040","#413f3f","#413f3f","#413f3f","#403f3f","#403f3f","#403f3f",
+                    "#3f3e3e","#3f3e3e","#3f3e3e","#3f3e3e","#3f3e3e","#3f3d3d","#3f3d3d","#3f3d3d",
+                    "#3f3d3d","#3f3d3d","#5b5959","#5b5959"
                 ] : [
-                    "#b4b4b4","#b4b4b4","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9",
+                    "#b4b4b4","#b4b4b4","#fafafa","#fafafa","#fafafa","#fafafa","#fafafa","#f9f9f9",
                     "#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f9f9f9","#f8f8f8","#f8f8f8","#f8f8f8",
                     "#f8f8f8","#f8f8f8","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7","#f7f7f7",
                     "#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f6f6f6","#f5f5f5","#f5f5f5","#f5f5f5",
