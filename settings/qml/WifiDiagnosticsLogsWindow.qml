@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Wireless Diagnostics Background Logging window, pixel-matched to macOS 26
+// Wireless Diagnostics Background Logging window, pixel-matched to macOS 27.3 Golden Gate
 // Wireless Diagnostics.app WDLogs.nib (445×210 pt).
 Rectangle {
     id: root
@@ -10,21 +10,22 @@ Rectangle {
     implicitHeight: 210
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property bool wifiLogging: true
     property bool eapolLogging: true
 
     signal refreshClicked()
     signal collectLogsClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color cbOn: Theme.dark ? "#434343" : "#cdcdcd"
-    readonly property color cbOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbMark: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color cbOn: dark ? "#484646" : "#d5d5d5"
+    readonly property color cbOff: dark ? "#3e3c3c" : "#e1e1e1"
+    readonly property color cbMark: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 18; y: 20; width: 394; height: 32
@@ -43,7 +44,10 @@ Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 4.5
                 color: root.wifiLogging ? root.cbOn : root.cbOff
                 Canvas {
+                    id: wifiChkCanvas
                     anchors.fill: parent; visible: root.wifiLogging
+                    property color ink: root.cbMark
+                    onInkChanged: requestPaint()
                     onPaint: {
                         var ctx = getContext("2d"); ctx.reset()
                         ctx.strokeStyle = root.cbMark; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -65,7 +69,10 @@ Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 4.5
                 color: root.eapolLogging ? root.cbOn : root.cbOff
                 Canvas {
+                    id: eapolChkCanvas
                     anchors.fill: parent; visible: root.eapolLogging
+                    property color ink: root.cbMark
+                    onInkChanged: requestPaint()
                     onPaint: {
                         var ctx = getContext("2d"); ctx.reset()
                         ctx.strokeStyle = root.cbMark; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"

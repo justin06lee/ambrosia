@@ -1,5 +1,5 @@
-// WifiClientInfoPopover.qml — Connected wireless client details popover
-// Nib: AirPortUtility.app/AUConnectedClientInfoViewController-view-292x150 (292x150)
+// WifiClientInfoPopover.qml — macOS 27.3 Golden Gate Connected wireless client details popover
+// Nib: AirPortUtility.app/AUConnectedClientInfoViewController (292x150)
 import QtQuick
 import Ambrosia
 
@@ -19,7 +19,7 @@ Item {
     property string rssi: ""
     property string phyMode: ""
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color labelText: dark ? "#c9c9c9" : "#444444"
     readonly property color valueText: dark ? "#fafafa" : "#060606"
 
