@@ -18,9 +18,9 @@ Rectangle {
     signal cancelClicked()
     signal continueClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 20; y: 20; width: 402; height: 96
@@ -32,7 +32,7 @@ Rectangle {
     Text {
         x: 120; y: 128; width: 202.5; height: 43
         text: root.passkey
-        color: root.dark ? "#fbfbfb" : "#050505"; font.family: Theme.uiFont; font.pixelSize: 36
+        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 36
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
