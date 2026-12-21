@@ -17,11 +17,11 @@ Rectangle {
     signal cancelled()
     signal accepted(string pwd)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color controlInk: dark ? "#e0e0e0" : "#242424"
 
     // Password:
     Text {

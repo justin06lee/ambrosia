@@ -38,7 +38,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
 
@@ -46,7 +46,7 @@ Item {
             x: 155; y: 0; width: 317; height: 24; radius: 6
             color: root.dark ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+            border.color: root.dark ? "#383636" : "#d9d9d9"
 
             TextInput {
                 anchors.fill: parent
@@ -55,7 +55,7 @@ Item {
                 text: parent.parent.value
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                color: root.dark ? "#e5e5e5" : "#242424"
+                color: root.dark ? "#fbfbfb" : "#050505"
                 renderType: Text.QtRendering
                 onTextEdited: parent.parent.edited(text)
             }
@@ -74,7 +74,7 @@ Item {
         text: "Comments:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -82,7 +82,7 @@ Item {
         x: 156; y: 140; width: 315; height: 57
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         TextEdit {
             anchors.fill: parent
@@ -91,7 +91,7 @@ Item {
             text: root.comments
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
             onTextChanged: if (text !== root.comments) { root.comments = text; root.dirty = true }
         }
@@ -104,8 +104,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: root.showPassword
-                ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-                : (root.dark ? "#403f3f" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: pwChk
@@ -116,7 +116,7 @@ Item {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#efefef" : "#222222"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -133,7 +133,7 @@ Item {
             text: "Show password:"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
         }
 
@@ -148,7 +148,7 @@ Item {
         x: 155; y: 204; width: 286; height: 24; radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -158,7 +158,7 @@ Item {
             text: root.passwordText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#fbfbfb" : "#050505"
             renderType: Text.QtRendering
             onTextEdited: { root.passwordText = text; root.dirty = true }
         }
@@ -187,8 +187,8 @@ Item {
     Rectangle {
         x: 376.5; y: 238; width: 94.5; height: 20; radius: 5
         color: root.dirty
-            ? (root.dark ? "#3b3a3a" : "#efefef")
-            : (root.dark ? "#302f2f" : "#f7f7f7")
+            ? (root.dark ? "#353333" : "#ebebeb")
+            : (root.dark ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
@@ -197,8 +197,8 @@ Item {
             font.pixelSize: 11
             font.weight: Font.Medium
             color: root.dirty
-                ? (root.dark ? "#e5e5e5" : "#242424")
-                : (root.dark ? "#6d6d6d" : "#c3c3c3")
+                ? (root.dark ? "#e0e0e0" : "#242424")
+                : (root.dark ? "#616060" : "#b8b8b8")
             renderType: Text.QtRendering
         }
 
