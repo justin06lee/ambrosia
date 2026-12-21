@@ -11,16 +11,17 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string portText: ""
     property bool useSsl: true
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
     readonly property color labelInk: dk ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dk ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
-    readonly property color cbOffFill: dk ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dk ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbTickInk: dk ? "#e7e7e7" : "#2c2c2c"
+    readonly property color fieldFill: dk ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
+    readonly property color cbOffFill: dk ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dk ? "#434141" : "#dbdbdb"
+    readonly property color cbTickInk: dk ? "#e3e2e2" : "#212121"
 
     onDkChanged: cbTick.requestPaint()
 
@@ -35,7 +36,7 @@ Item {
         y: -1
         width: 62
         height: 24
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
