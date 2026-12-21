@@ -60,8 +60,8 @@ Item {
                 height: 16
                 radius: 8
                 color: root.selectedIndex === index
-                    ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                    : (root.dk ? "#403f3f" : "#ebebeb")
+                    ? (root.dk ? "#434141" : "#dbdbdb")
+                    : (root.dk ? "#393838" : "#e6e6e6")
 
                 Rectangle {
                     visible: root.selectedIndex === index
@@ -69,7 +69,7 @@ Item {
                     width: 5
                     height: 5
                     radius: 2.5
-                    color: root.dk ? "#e7e7e7" : "#2c2c2c"
+                    color: root.dk ? "#e3e2e2" : "#212121"
                 }
             }
 
@@ -80,7 +80,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Bold
-                color: root.dk ? "#e3e3e3" : "#343434"
+                color: root.dk ? "#e0e0e0" : "#242424"
                 renderType: Text.QtRendering
             }
 
