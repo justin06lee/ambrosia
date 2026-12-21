@@ -12,7 +12,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property bool isDark: dark
-    property var categories: ["No Value"]
+    property var categories: [""]
     property int currentIndex: 0
     signal categoryChanged(int index)
 
@@ -28,8 +28,8 @@ Rectangle {
         height: 16
         radius: 4
         color: popupArea.pressed
-               ? (root.isDark ? "#4c4b4b" : "#dcdcdc")
-               : (root.isDark ? "#3b3a3a" : "#efefef")
+               ? (root.isDark ? "#444242" : "#dadada")
+               : (root.isDark ? "#353333" : "#ebebeb")
 
         Text {
             x: 8.5
@@ -38,8 +38,8 @@ Rectangle {
             elide: Text.ElideRight
             text: (root.currentIndex >= 0 && root.currentIndex < root.categories.length)
                   ? root.categories[root.currentIndex]
-                  : "No Value"
-            color: root.isDark ? "#e5e5e5" : "#303030"
+                  : ""
+            color: root.isDark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 10
             font.weight: Font.Medium
@@ -54,7 +54,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.2
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

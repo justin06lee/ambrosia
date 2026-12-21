@@ -19,13 +19,14 @@ Rectangle {
     signal addClicked(int selectedIndex)
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color headerText: dark ? "#ffffff" : "#343434"
+    readonly property color headerText: dark ? "#ffffff" : "#2c2c2c"
     readonly property color tableBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableAlt: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerBottom: dark ? "#393939" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color tableAlt: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color headerBottom: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerSub: dark ? "#323232" : "#e8e8e8"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         x: 20
@@ -82,12 +83,11 @@ Rectangle {
             }
 
             Rectangle {
-                visible: root.dark
                 x: 0
                 y: 0
                 width: 440
                 height: 0.5
-                color: "#343434"
+                color: root.headerSub
             }
 
             ListView {

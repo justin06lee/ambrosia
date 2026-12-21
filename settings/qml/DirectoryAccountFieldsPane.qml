@@ -8,6 +8,7 @@ Rectangle {
     property int selectedOption: 1
     property string accountName: ""
     property string accountPassword: ""
+    property string adminUserName: "Steven Jobs"
     signal optionChanged(int option)
     signal nameReset()
     signal passwordReset()
@@ -18,41 +19,69 @@ Rectangle {
     implicitHeight: 288
     color: dark ? "#242222" : "#ffffff"
 
-    // Top radio option
-    Rectangle {
-        x: 307
-        y: 5
-        width: 16
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color radioInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color radioOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color radioOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderInk: dark ? "#a8a8a8" : "#8a8a8a"
+
+    component AccountRadio: Item {
+        property int optionIndex: 0
+        property string label: ""
+        x: 116.5
+        width: 440
         height: 16
-        radius: 8
-        color: root.selectedOption === 0
-            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-            : (root.dark ? "#403f3f" : "#ebebeb")
 
         Rectangle {
-            visible: root.selectedOption === 0
-            anchors.centerIn: parent
-            width: 5
-            height: 5
-            radius: 2.5
-            color: root.dark ? "#e7e7e7" : "#2c2c2c"
+            x: 0; y: 0; width: 16; height: 16; radius: 8
+            color: root.selectedOption === parent.optionIndex ? root.radioOn : root.radioOff
+
+            Rectangle {
+                visible: root.selectedOption === parent.parent.optionIndex
+                anchors.centerIn: parent
+                width: 5; height: 5; radius: 2.5
+                color: root.radioDot
+            }
+        }
+
+        Text {
+            x: 22; y: 0; height: 16
+            text: parent.label
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.radioInk
+            verticalAlignment: Text.AlignVCenter
         }
 
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: { root.selectedOption = 0; root.optionChanged(0) }
+            onClicked: { root.selectedOption = parent.optionIndex; root.optionChanged(parent.optionIndex) }
         }
+    }
+
+    // Radio 0: Open Directory account
+    AccountRadio {
+        y: 5
+        optionIndex: 0
+        label: "Use my Open Directory account to administer this computer\\n"
     }
 
     // Name row
     Text {
-        x: 23
-        y: 45.5
+        x: 20.5
+        y: 45
+        width: 43.5
+        height: 16
         text: "Name:"
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fbfbfb" : "#050505"
+        color: root.labelInk
     }
 
     Rectangle {
@@ -61,9 +90,19 @@ Rectangle {
         width: 219
         height: 26
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.fieldFill
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.fieldBorder
+
+        Text {
+            visible: root.accountName.length === 0
+            x: 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: "name"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.placeholderInk
+        }
 
         TextInput {
             anchors.fill: parent
@@ -73,56 +112,25 @@ Rectangle {
             text: root.accountName
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#fbfbfb" : "#050505"
+            color: root.labelInk
             selectByMouse: true
             clip: true
             onTextEdited: root.accountName = text
         }
     }
 
-    Canvas {
-        id: nameArrowCanvas
-        x: 296.5
-        y: 43.5
-        width: 17
-        height: 17
-        property bool isDark: root.dark
-        onIsDarkChanged: requestPaint()
-        onPaint: {
-            var ctx = getContext("2d")
-            ctx.clearRect(0, 0, width, height)
-            ctx.fillStyle = isDark ? "#a8a8a8" : "#919191"
-            ctx.beginPath()
-            ctx.arc(8.5, 8.5, 8.2, 0, Math.PI * 2)
-            ctx.fill()
-            ctx.strokeStyle = isDark ? "#242222" : "#ffffff"
-            ctx.lineWidth = 1.6
-            ctx.lineCap = "round"
-            ctx.lineJoin = "round"
-            ctx.beginPath()
-            ctx.moveTo(12.2, 8.5)
-            ctx.lineTo(5.0, 8.5)
-            ctx.moveTo(8.2, 5.3)
-            ctx.lineTo(4.8, 8.5)
-            ctx.lineTo(8.2, 11.7)
-            ctx.stroke()
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: { root.accountName = ""; root.nameReset() }
-        }
-    }
-
     // Password row
     Text {
-        x: 0.5
-        y: 77.5
+        x: -2
+        y: 77
+        width: 66
+        height: 16
         text: "Password:"
+        horizontalAlignment: Text.AlignRight
+        verticalAlignment: Text.AlignVCenter
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fbfbfb" : "#050505"
+        color: root.labelInk
     }
 
     Rectangle {
@@ -131,9 +139,19 @@ Rectangle {
         width: 219
         height: 26
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.fieldFill
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.fieldBorder
+
+        Text {
+            visible: root.accountPassword.length === 0
+            x: 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: "password"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.placeholderInk
+        }
 
         TextInput {
             anchors.fill: parent
@@ -144,72 +162,24 @@ Rectangle {
             text: root.accountPassword
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#fbfbfb" : "#050505"
+            color: root.labelInk
             selectByMouse: true
             clip: true
             onTextEdited: root.accountPassword = text
         }
     }
 
-    Canvas {
-        id: pwArrowCanvas
-        x: 296.5
-        y: 75.5
-        width: 17
-        height: 17
-        property bool isDark: root.dark
-        onIsDarkChanged: requestPaint()
-        onPaint: {
-            var ctx = getContext("2d")
-            ctx.clearRect(0, 0, width, height)
-            ctx.fillStyle = isDark ? "#a8a8a8" : "#919191"
-            ctx.beginPath()
-            ctx.arc(8.5, 8.5, 8.2, 0, Math.PI * 2)
-            ctx.fill()
-            ctx.strokeStyle = isDark ? "#242222" : "#ffffff"
-            ctx.lineWidth = 1.6
-            ctx.lineCap = "round"
-            ctx.lineJoin = "round"
-            ctx.beginPath()
-            ctx.moveTo(12.2, 8.5)
-            ctx.lineTo(5.0, 8.5)
-            ctx.moveTo(8.2, 5.3)
-            ctx.lineTo(4.8, 8.5)
-            ctx.lineTo(8.2, 11.7)
-            ctx.stroke()
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: { root.accountPassword = ""; root.passwordReset() }
-        }
+    // Radio 1: Local user account (default selected)
+    AccountRadio {
+        y: 117
+        optionIndex: 1
+        label: "Create a local user account to administer this computer"
     }
 
-    // Bottom radio option
-    Rectangle {
-        x: 307
-        y: 117
-        width: 16
-        height: 16
-        radius: 8
-        color: root.selectedOption === 1
-            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
-            : (root.dark ? "#403f3f" : "#ebebeb")
-
-        Rectangle {
-            visible: root.selectedOption === 1
-            anchors.centerIn: parent
-            width: 5
-            height: 5
-            radius: 2.5
-            color: root.dark ? "#e7e7e7" : "#2c2c2c"
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: { root.selectedOption = 1; root.optionChanged(1) }
-        }
+    // Radio 2: Local administrator account
+    AccountRadio {
+        y: 175
+        optionIndex: 2
+        label: "Create a local adminstrator account for \u201c" + root.adminUserName + "\u201c"
     }
 }
