@@ -10,6 +10,7 @@ Item {
     id: sheet
 
     property var window: null
+    property bool dark: Theme.dark
     property string heading: "New Folder"
     property bool activeControls: true
     property bool matchNib: false
@@ -18,15 +19,15 @@ Item {
     property var onAccepted: null
 
     readonly property bool canSave: nameInput.text.trim().length > 0
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFace: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPressed: Theme.dark ? "#4b4a4a" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledInk: Theme.dark ? "#767575" : "#b8b8b8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledInk: dark ? "#6e6d6d" : "#bcbcbc"
 
     function ask(titleText, initialName, then) {
         heading = titleText || "New Folder";

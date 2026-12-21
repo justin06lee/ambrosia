@@ -17,10 +17,10 @@ Rectangle {
     signal allClicked()
     signal overflowClicked()
 
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color pillFill: dark ? "#474646" : "#e5e5e5"
-    readonly property color pillText: dark ? "#fbfbfb" : "#050505"
-    readonly property color chevColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color pillFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color pillText: dark ? "#e2e2e2" : "#222222"
+    readonly property color chevColor: dark ? "#e0e0e0" : "#242424"
 
     // Top 0.5pt hairline from NSBox separator at y=-0.5, h=1.0
     Rectangle {
