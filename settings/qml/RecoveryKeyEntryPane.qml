@@ -18,9 +18,9 @@ Rectangle {
     property string forgotLinkText: "Don't have your recovery key?"
     signal forgotKeyClicked()
 
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color spinInk: dark ? "#6d6c6c" : "#c5c5c5"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color spinInk: dark ? "#605f5f" : "#b9b9b9"
 
     onDarkChanged: rkSpin.requestPaint()
 
@@ -39,7 +39,7 @@ Rectangle {
                 onTextChanged: root.recoveryKey = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#ffffff" : "#000000"
+                color: root.dark ? "#fbfbfb" : "#050505"
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
             }
@@ -63,7 +63,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: "#007aff"
+        color: Theme.accent
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
