@@ -19,12 +19,12 @@ Item {
     property string statusText: "Enabling"
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color disabledLabel: dark ? "#686767" : "#b5b5b5"
-    readonly property color cbFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbDisFill: dark ? "#302f2f" : "#f5f5f5"
-    readonly property color cbCheckedFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbCheckColor: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color disabledLabel: dark ? "#616060" : "#b8b8b8"
+    readonly property color cbFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbDisFill: dark ? "#2f2d2d" : "#f2f2f2"
+    readonly property color cbCheckedFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbCheckColor: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
@@ -103,8 +103,8 @@ Item {
             var ctx = getContext("2d")
             ctx.clearRect(0, 0, width, height)
             var colors = root.dark
-                ? ["#6d6c6c", "#2f2d2d", "#363434", "#3d3b3b", "#454444", "#4d4b4b", "#565454", "#656464"]
-                : ["#c5c5c5", "#f5f5f5", "#f0f0f0", "#eaeaea", "#e3e3e3", "#dcdcdc", "#d5d5d5", "#cdcdcd"]
+                ? ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+                : ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             ctx.lineWidth = 1.8
             ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
