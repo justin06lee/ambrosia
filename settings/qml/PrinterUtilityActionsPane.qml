@@ -22,7 +22,7 @@ Item {
         property string label: ""
         signal triggered()
         x: 175; width: 150; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
@@ -30,7 +30,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 

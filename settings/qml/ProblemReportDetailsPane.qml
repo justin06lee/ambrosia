@@ -14,9 +14,9 @@ Rectangle {
     property bool dark: Theme.dark
     property string reportText: ""
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#414040" : "#eaeaea"
+    readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
 
     Text {
         x: 0
