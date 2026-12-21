@@ -1,5 +1,5 @@
-// QuartzSphereSubdivisionsPane.qml — macOS 26 Quartz Sphere Subdivisions inspector pane
-// Nib: Quartz.framework/QCSphereUI-view-300x400 (300x400)
+// QuartzSphereSubdivisionsPane.qml — macOS 27.3 Quartz Sphere Subdivisions inspector pane
+// Nib: QuartzComposer.framework/QCSphereUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,15 +9,16 @@ Rectangle {
     implicitHeight: 400
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: root.dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string slices: ""
     property string stacks: ""
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color boxFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
+    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color boxFill: root.dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color fieldFill: root.dark ? "#1a1a1a" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 17; y: 23; width: 104; height: 14
@@ -76,7 +77,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 17; y: 80; width: 266; height: 66; radius: 12
+        x: 17; y: 80; width: 266; height: 66; radius: 10
         color: root.boxFill
 
         Text {

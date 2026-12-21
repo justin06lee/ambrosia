@@ -1,4 +1,4 @@
-// QuartzRenderInImagePane.qml — Quartz Composer Render In Image inspector pane
+// QuartzRenderInImagePane.qml — Quartz Composer Render In Image inspector pane (macOS 27.3)
 // Nib: QuartzComposer.framework/QCRenderInImageUI-view-300x400 (300x400)
 import QtQuick
 import Ambrosia
@@ -14,21 +14,21 @@ Item {
     property int formatIndex: 0
     property bool disableDepthBuffer: false
     property bool enableFeedback: false
-    property bool disableColorCorrection: true
+    property bool disableColorCorrection: false
 
     readonly property var formatItems: [
         "Default", "8 Bits Per Pixel", "16 Bits Per Pixel", "32 Bits Per Pixel"
     ]
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
-    readonly property color winPopupBg: dark ? "#303030" : "#e3e3e3"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color checkInk: dark ? "#e1e1e1" : "#202020"
-    readonly property color labelBold: dark ? "#fafafa" : "#060606"
-    readonly property color labelText: dark ? "#dddddd" : "#262626"
-    readonly property color chevronInk: dark ? "#e0e0e0" : "#262626"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color winPopupBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cbOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnBg: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkInk: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#e5e5e5" : "#262626"
 
     component WinCheck: Item {
         id: chk
