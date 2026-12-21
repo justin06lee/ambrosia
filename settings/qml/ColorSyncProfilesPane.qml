@@ -25,12 +25,14 @@ Rectangle {
     signal openClicked()
     signal helpClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color hdrInk: dark ? "#ffffff" : "#272727"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSub: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     // Left profile outline table (0,0 261×397)
     Rectangle {
@@ -43,7 +45,7 @@ Rectangle {
             x: 1; y: 1; width: 259; height: 27; color: root.tableBg
             Text {
                 x: 19; y: 0; height: 27; text: "Profile"
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
+                color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
             Canvas {
@@ -60,7 +62,7 @@ Rectangle {
             }
         }
         Rectangle { x: 1; y: 28; width: 259; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 259; height: 0.5; color: "#343434"; visible: root.dark }
+        Rectangle { x: 1; y: 29; width: 259; height: 0.5; color: root.headerSub }
     }
 
     // Right metadata fields
