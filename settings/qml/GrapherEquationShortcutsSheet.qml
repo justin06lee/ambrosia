@@ -14,19 +14,19 @@ Item {
     signal shortcutsToggled(bool enabled)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color panelBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color panelBorder: dark ? "#4e4d4d" : "#f0f0f0"
-    readonly property color ink: dark ? "#e5e5e5" : "#222222"
-    readonly property color cbOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOn: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbTick: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color panelBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color panelBorder: dark ? "#454343" : "#ececec"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
         color: root.bg
     }
 
-    // Tab-view container box (20, 29, 456x241, r=6, 0.5pt hairline border)
+    // Tab-view container box (20, 29, 456x241, r=6, dual 0.5pt outer/inner border)
     Rectangle {
         x: 20
         y: 29
@@ -36,6 +36,15 @@ Item {
         color: root.panelBg
         border.width: 0.5
         border.color: root.panelBorder
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 0.5
+            radius: 5.5
+            color: root.panelBg
+            border.width: 0.5
+            border.color: root.dark ? "#363434" : "#f4f4f4"
+        }
     }
 
     // Top recessed tab strip overlapping top border (110, 19, 276.5x20.5, r=6)

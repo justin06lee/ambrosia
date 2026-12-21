@@ -6,7 +6,7 @@ import Ambrosia
 Rectangle {
     id: root
     implicitWidth: 300
-    implicitHeight: 145
+    implicitHeight: 148
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -15,27 +15,26 @@ Rectangle {
     property bool showPosition: true
     property bool showGradient: true
     property color positionColor: "#ff2600"
-    property color gradientColor: "#0433ff"
+    property color gradientColor: "#0432ff"
 
     signal colorClicked(string key)
     signal strokeClicked()
 
-    readonly property color labelText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color ctrlText: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color btnFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color btnText: dark ? "#e6e6e6" : "#2f2f2f"
-    readonly property color chkOffFill: dark ? "#484747" : "#e5e5e5"
-    readonly property color chkOnFill: dark ? "#525151" : "#dddddd"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color wellOuter: dark ? "#484747" : "#e5e5e5"
-    readonly property color posWellRim: dark ? "#ff523a" : "#e52100"
-    readonly property color gradWellRim: dark ? "#3d56ff" : "#032ce3"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color btnFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkOffFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color chkOnFill: dark ? "#484646" : "#d5d5d5"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color wellOuter: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color wellRim: dark ? Qt.rgba(1, 1, 1, 0.125) : Qt.rgba(0, 0, 0, 0.125)
 
     Text { x: 31; y: 10; width: 56; text: "Display"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText }
 
     Rectangle {
-        x: 20; y: 24; width: 260; height: 101; radius: 10
+        x: 20; y: 24; width: 260; height: 104; radius: 10
         color: root.cardFill
     }
 
@@ -63,7 +62,7 @@ Rectangle {
         x: 213; y: 34; width: 53; height: 20; radius: 10; color: root.wellOuter
         Rectangle {
             x: 3; y: 3; width: 47; height: 14; radius: 7; color: root.positionColor
-            Rectangle { anchors.fill: parent; radius: 7; color: "transparent"; border.width: 1; border.color: root.posWellRim }
+            Rectangle { anchors.fill: parent; radius: 7; color: "transparent"; border.width: 1; border.color: root.wellRim }
         }
         MouseArea { anchors.fill: parent; onClicked: root.colorClicked("position") }
     }
@@ -89,16 +88,16 @@ Rectangle {
         MouseArea { anchors.fill: parent; onClicked: root.showGradient = !root.showGradient }
     }
     Rectangle {
-        x: 213; y: 64.5; width: 53; height: 20; radius: 10; color: root.wellOuter
+        x: 213; y: 66; width: 53; height: 20; radius: 10; color: root.wellOuter
         Rectangle {
             x: 3; y: 3; width: 47; height: 14; radius: 7; color: root.gradientColor
-            Rectangle { anchors.fill: parent; radius: 7; color: "transparent"; border.width: 1; border.color: root.gradWellRim }
+            Rectangle { anchors.fill: parent; radius: 7; color: "transparent"; border.width: 1; border.color: root.wellRim }
         }
         MouseArea { anchors.fill: parent; onClicked: root.colorClicked("gradient") }
     }
 
     Rectangle {
-        x: 113; y: 92.5; width: 74; height: 20; radius: 5; color: root.btnFill
+        x: 113; y: 94; width: 74; height: 20; radius: 5; color: root.btnFill
         Text { anchors.centerIn: parent; text: "Stroke"; font.family: Theme.uiFont; font.pixelSize: 12; color: root.btnText }
         MouseArea { anchors.fill: parent; onClicked: root.strokeClicked() }
     }

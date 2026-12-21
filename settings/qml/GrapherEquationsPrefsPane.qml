@@ -17,14 +17,14 @@ Item {
     property bool variablesInItalic: false
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color ink: dark ? "#e5e5e5" : "#222222"
-    readonly property color trackLeft: dark ? "#666666" : "#cbcbcb"
-    readonly property color trackRight: dark ? "#484747" : "#e5e5e5"
-    readonly property color tickCol: dark ? "#6d6c6c" : "#c5c5c5"
-    readonly property color cbOff: dark ? "#484747" : "#e5e5e5"
-    readonly property color cbOn: dark ? "#525151" : "#dddddd"
-    readonly property color cbTick: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackLeft: dark ? "#5a5959" : "#c0c0c0"
+    readonly property color trackRight: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color tickCol: dark ? "#5e5d5d" : "#b8b8b8"
+    readonly property color cbOff: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color cbOn: dark ? "#484646" : "#d5d5d5"
+    readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
