@@ -15,9 +15,9 @@ Item {
     signal createSignatureClicked()
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#242424"
-    readonly property color sepColor: dark ? "#4e4d4d" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color sepColor: dark ? "#454343" : "#d9d9d9"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 

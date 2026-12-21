@@ -14,10 +14,10 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#242424"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color activeFill: dark ? "#5a5959" : "#d6d6d6"
-    readonly property color sepColor: dark ? "#717070" : "#c1c1c1"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackFill: dark ? "#353333" : "#ebebeb"
+    readonly property color activeFill: dark ? "#4f4d4d" : "#cdcdcd"
+    readonly property color sepColor: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
         anchors.fill: parent
