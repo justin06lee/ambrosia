@@ -21,9 +21,9 @@ Item {
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
     readonly property color logBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color labelText: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color labelText: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     onDarkChanged: capSpin.requestPaint()
 
@@ -46,8 +46,8 @@ Item {
             var ctx = getContext("2d")
             ctx.reset()
             var cols = root.dark
-                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
-                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
+                ? ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
+                : ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             var cx = 8.0, cy = 8.0
             ctx.lineWidth = 1.8
             ctx.lineCap = "round"

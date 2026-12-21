@@ -14,9 +14,9 @@ Rectangle {
 
     property real zoom: 0.0 // 0..1
 
-    readonly property color iconInk: dark ? "#a8a8a8" : "#919191"
-    readonly property color minusInk: dark ? "#8f8f8f" : "#ababab"
-    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color iconInk: dark ? "#9c9b9b" : "#7f7f7f"
+    readonly property color minusInk: dark ? "#9c9b9b" : "#7f7f7f"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
     readonly property color knobFill: "#ffffff"
 
     // Minus button

@@ -21,16 +21,16 @@ Rectangle {
     signal selectClicked()
 
     readonly property color paneBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowPill: dark ? "#2c2c2c" : "#f4f5f5"
-    readonly property color sepTop: dark ? "#474646" : "#eaeaea"
-    readonly property color sepBot: dark ? "#474646" : "#eaeaea"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color placeholderInk: dark ? "#adadad" : "#878787"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color disFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color rowPill: dark ? "#292929" : "#f4f5f5"
+    readonly property color sepTop: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color sepBot: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color placeholderInk: dark ? "#a6a5a5" : "#828282"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disInk: dark ? "#616060" : "#b8b8b8"
 
     // Top search pill (outer border 1pt outside 215,8 134×24 -> 214,7 136×26, radius 13)
     Rectangle {
@@ -80,7 +80,7 @@ Rectangle {
     }
 
     // Bottom separator (0,200.5 357×1)
-    Rectangle { x: 0; y: 200.5; width: 357; height: 0.5; color: root.dark ? "#404040" : "#e9e9e9" }
+    Rectangle { x: 0; y: 200.5; width: 357; height: 0.5; color: root.dark ? "#393939" : "#e5e5e5" }
     Rectangle { x: 0; y: 201; width: 357; height: 0.5; color: root.sepBot }
 
     // Footer buttons

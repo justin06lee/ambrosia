@@ -18,14 +18,14 @@ Rectangle {
 
     signal updateRequested()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color cardFill: "#7f7f7f"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color chkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color labelText: dark ? "#e3e2e2" : "#212121"
+    readonly property color ctrlText: dark ? "#e3e2e2" : "#212121"
+    readonly property color cardFill: "#808080"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Text { x: 26; y: 18; text: "RAM"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.labelText }
     Rectangle {
