@@ -6,26 +6,27 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 480
     implicitHeight: 20
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
     clip: true
 
     property string selectedOption: "Any"
 
     signal optionClicked()
 
-    readonly property color popFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color popInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popInk: dark ? "#e5e5e5" : "#303030"
 
     Rectangle {
         x: 0; y: 0; width: 147.5; height: 24; radius: 6
         color: root.popFill
 
         Text {
-            x: 10; width: parent.width - 30; height: parent.height
+            x: 12; width: parent.width - 30; height: parent.height
             text: root.selectedOption
             color: root.popInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
@@ -34,10 +35,12 @@ Rectangle {
 
         Canvas {
             x: parent.width - 20; y: 4; width: 14; height: 16
+            property color ink: root.popInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.reset();
-                ctx.strokeStyle = root.popInk;
+                ctx.strokeStyle = ink;
                 ctx.lineWidth = 1.4;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";

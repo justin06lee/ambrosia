@@ -6,19 +6,20 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 185
     implicitHeight: 22
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string title: "Do not localize"
     property bool expanded: true
 
     signal toggled()
 
-    readonly property color titleInk: Theme.dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color chevInk: Theme.dark ? "#7d7d7d" : "#808080"
+    readonly property color titleInk: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color chevInk: dark ? "#7d7d7d" : "#808080"
 
     Text {
         x: 0; y: 4; width: root.width - 25; height: 14
@@ -33,10 +34,12 @@ Rectangle {
 
     Canvas {
         x: root.width - 21; y: 4.5; width: 13; height: 13
+        property color ink: root.chevInk
+        onInkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d");
             ctx.reset();
-            ctx.strokeStyle = root.chevInk;
+            ctx.strokeStyle = ink;
             ctx.lineWidth = 1.5;
             ctx.lineCap = "round";
             ctx.lineJoin = "round";

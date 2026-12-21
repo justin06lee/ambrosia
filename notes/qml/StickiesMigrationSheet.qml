@@ -18,9 +18,9 @@ Rectangle {
     signal cancelled()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
@@ -41,18 +41,25 @@ Rectangle {
         width: 440
         height: 8
         radius: 4
-        color: root.trackFill
-        border.width: 0.5
-        border.color: root.trackBorder
-        clip: true
+        color: root.trackBorder
 
         Rectangle {
-            x: 0
-            y: 0
-            width: Math.max(4, Math.min(track.width, track.width * root.progress))
-            height: 8
-            radius: 4
-            color: "#aaaaaa"
+            x: 0.5
+            y: 0.5
+            width: parent.width - 1
+            height: parent.height - 1
+            radius: 3.5
+            color: root.trackFill
+            clip: true
+
+            Rectangle {
+                x: 0
+                y: 0
+                width: Math.max(4, Math.min(parent.width, parent.width * root.progress))
+                height: parent.height
+                radius: 3.5
+                color: "#aaaaaa"
+            }
         }
     }
 
