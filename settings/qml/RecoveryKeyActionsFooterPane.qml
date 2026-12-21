@@ -23,13 +23,13 @@ Item {
 
     Rectangle {
         x: 0; y: 180; width: 117; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
             text: "Don\u2019t Have Key"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
@@ -39,13 +39,13 @@ Item {
 
     Rectangle {
         x: 282.5; y: 180; width: 66; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent
@@ -55,13 +55,13 @@ Item {
 
     Rectangle {
         x: 366.5; y: 180; width: 78.5; height: 24; radius: 6
-        color: root.dark ? "#3b3a3a" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
         Text {
             anchors.centerIn: parent
             text: "Continue"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
         }
         MouseArea {
             anchors.fill: parent

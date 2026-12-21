@@ -17,8 +17,8 @@ Item {
     signal continueClicked()
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
     readonly property color linkBlue: dark ? "#0090ff" : "#0088ff"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
