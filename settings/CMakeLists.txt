@@ -270,6 +270,9 @@ qt_add_qml_module(ambrosia-settings
         qml/ScreenSharingDisplayPrefsPane.qml
         qml/ScreenSharingQualityPrefsPane.qml
         qml/MigrationLandingPane.qml
+        qml/AppStoreButtonPromptRow.qml
+        qml/AppStoreCheckboxRow.qml
+        qml/AppStorePopUpRow.qml
         qml/AirPortPrefsPane.qml
         qml/AirPortRestartSheet.qml
         qml/AirPortRestoreDefaultsSheet.qml
