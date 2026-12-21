@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Wireless Diagnostics Connection Status pane, pixel-matched to macOS 26
+// Wireless Diagnostics Connection Status pane, pixel-matched to macOS 27.3 Golden Gate
 // Wireless Diagnostics.app WDNoProblem.nib (446×306 pt).
 Rectangle {
     id: root
@@ -10,15 +10,16 @@ Rectangle {
     implicitHeight: 306
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property int selectedAction: 0
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: Theme.dark ? "#dfdfdf" : "#232323"
-    readonly property color radioOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color radioOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color radioDot: Theme.dark ? "#e1e1e1" : "#202020"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color bodyInk: dark ? "#dedddd" : "#272727"
+    readonly property color radioOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
 
     Text {
         x: 18; y: 20; width: 410; height: 16

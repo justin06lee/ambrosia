@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Wireless Diagnostics Report Generation pane, pixel-matched to macOS 26
+// Wireless Diagnostics Report Generation pane, pixel-matched to macOS 27.3 Golden Gate
 // Wireless Diagnostics.app WDCreateReport.nib (446×306 pt).
 Rectangle {
     id: root
@@ -10,15 +10,16 @@ Rectangle {
     implicitHeight: 306
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property real progress: 0.0
     property string statusText: "Creating diagnostics report..."
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color subInk: Theme.dark ? "#b4b4b4" : "#666666"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color subInk: dark ? "#b4b4b4" : "#666666"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
 
     Text {
         x: 18; y: 20; width: 410; height: 48
