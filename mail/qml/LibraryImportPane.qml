@@ -10,11 +10,13 @@ Rectangle {
     property string heading: "The import failed."
     property string detail: "An error occurred during the import. Make sure you have available space in your home folder and try again."
 
-    width: 414
-    height: 338
+    implicitWidth: 414
+    implicitHeight: 338
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 0
@@ -23,14 +25,13 @@ Rectangle {
         text: root.heading
         color: root.inkPrimary
         font.family: Theme.uiFont
-        font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.pixelSize: 17
         renderType: Text.NativeRendering
     }
 
     Text {
         x: 0
-        y: 24
+        y: 29
         width: root.width
         wrapMode: Text.WordWrap
         text: root.detail

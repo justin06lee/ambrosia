@@ -9,6 +9,9 @@ import Mail
 Item {
     id: sheet
 
+    implicitWidth: 365
+    implicitHeight: 152
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
     property bool canRemove: false
@@ -17,17 +20,15 @@ Item {
     signal removed()
 
     readonly property bool canConfirm: urlInput.text.trim().length > 0
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledInk: Theme.dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
 
     function open(initialUrl, hasExistingLink) {
         urlInput.text = initialUrl || "";
@@ -53,8 +54,9 @@ Item {
     z: 50
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -72,12 +74,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -127,9 +129,9 @@ Item {
             }
         }
 
-        // Remove Link button (x=20, y=108, w=101, h=24, r=6.5)
+        // Remove Link button (x=20, y=108, w=101, h=24, r=7)
         Rectangle {
-            x: 20; y: 108; width: 101; height: 24; radius: 6.5
+            x: 20; y: 108; width: 101; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canRemove ? sheet.btnDisabled
                 : remMa.pressed ? sheet.btnPressed : sheet.btnFace
@@ -154,9 +156,9 @@ Item {
             }
         }
 
-        // Cancel button (x=189, y=108, w=72, h=24, r=6.5)
+        // Cancel button (x=189, y=108, w=72, h=24, r=7)
         Rectangle {
-            x: 189; y: 108; width: 72; height: 24; radius: 6.5
+            x: 189; y: 108; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -174,9 +176,9 @@ Item {
             }
         }
 
-        // OK button (x=273, y=108, w=72, h=24, r=6.5)
+        // OK button (x=273, y=108, w=72, h=24, r=7)
         Rectangle {
-            x: 273; y: 108; width: 72; height: 24; radius: 6.5
+            x: 273; y: 108; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canConfirm ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"

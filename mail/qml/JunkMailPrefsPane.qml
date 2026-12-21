@@ -7,41 +7,49 @@ Rectangle {
     id: root
 
     implicitWidth: 500
-    implicitHeight: 500
+    implicitHeight: 395
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
+    property bool activeControls: false
+    property bool matchNib: false
     property int activeTab: 0 // 0 = Junk Mail, 1 = Blocked
     property bool enableJunkFiltering: true
-    property bool controlsEnabled: false // matches nib default (disabled until active)
+    property bool controlsEnabled: true
     property int arrivalAction: 0 // 0 = leave in Inbox, 1 = move to Junk, 2 = custom
     property bool exemptContacts: true
     property bool exemptPreviousRecipients: true
     property bool exemptFullName: true
-    property bool trustHeaders: false
-    property bool filterBeforeRules: true
+    property bool trustHeaders: true
+    property bool filterBeforeRules: false
     property bool showSegmentedControl: true
 
     signal resetClicked()
     signal advancedClicked()
     signal helpClicked()
 
-    readonly property color tabFill: Theme.dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color tabBorderOuter: Theme.dark ? "#4e4d4d" : "#f0f0f0"
-    readonly property color tabBorderInner: Theme.dark ? "#3d3b3b" : "#f6f6f6"
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color checkInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color disInk: Theme.dark ? "#6f6e6e" : "#b0b0b0"
-    readonly property color enCheckFill: Theme.dark ? "#1a82ff" : "#0075f4"
-    readonly property color enUncheckFill: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color disCheckedFill: Theme.dark ? "#424141" : "#eaeaea"
-    readonly property color disUncheckFill: Theme.dark ? "#3d3b3b" : "#eeeeee"
-    readonly property color disRadioDot: Theme.dark ? "#787777" : "#b8b8b8"
-    readonly property color disCheckMark: Theme.dark ? "#787777" : "#b8b8b8"
-    readonly property color disBtnFill: Theme.dark ? "#373737" : "#f1f1f1"
-    readonly property color enBtnFill: Theme.dark ? "#444242" : "#e9e9e9"
-    readonly property color enBtnInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color tabFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color tabBorderOuter: dark ? "#454343" : "#ececec"
+    readonly property color tabBorderInner: dark ? "#363434" : "#f4f4f4"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disInk: dark ? "#6f6e6e" : "#b0b0b0"
+    readonly property color enCheckFill: activeControls
+        ? (dark ? "#0d7eff" : "#0078fb")
+        : (dark ? "#494747" : "#d4d4d4")
+    readonly property color enCheckMark: activeControls
+        ? "#ffffff"
+        : (dark ? "#e3e2e2" : "#212121")
+    readonly property color enUncheckFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color disCheckedFill: dark ? "#383636" : "#e6e6e6"
+    readonly property color disUncheckFill: dark ? "#333131" : "#ececec"
+    readonly property color disRadioDot: dark ? "#787777" : "#b8b8b8"
+    readonly property color disCheckMark: dark ? "#787777" : "#b8b8b8"
+    readonly property color disBtnFill: dark ? "#323030" : "#eeeeee"
+    readonly property color enBtnFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color enBtnInk: dark ? "#e5e5e5" : "#303030"
 
     component JunkCheckbox: Item {
         property bool checked: false
@@ -59,7 +67,7 @@ Rectangle {
             Canvas {
                 anchors.fill: parent
                 visible: parent.parent.checked
-                property color strokeInk: parent.parent.enabledControl ? "#ffffff" : root.disCheckMark
+                property color strokeInk: parent.parent.enabledControl ? root.enCheckMark : root.disCheckMark
                 onStrokeInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
@@ -110,7 +118,7 @@ Rectangle {
                 anchors.centerIn: parent
                 width: 6; height: 6; radius: 3
                 visible: parent.parent.selected
-                color: parent.parent.enabledControl ? "#ffffff" : root.disRadioDot
+                color: parent.parent.enabledControl ? root.enCheckMark : root.disRadioDot
             }
         }
 
@@ -130,9 +138,9 @@ Rectangle {
         }
     }
 
-    // Tab box (x=0, y=114, w=500, h=386, r=5, double 0.5pt rim)
+    // Tab box (x=0, y=9, w=500, h=386, r=5, double 0.5pt rim)
     Rectangle {
-        x: 0; y: 114; width: root.width; height: root.height - 114; radius: 5
+        x: 0; y: 9; width: root.width; height: root.height - 9; radius: 5
         color: root.tabBorderOuter
         Rectangle {
             anchors.fill: parent; anchors.margins: 0.5; radius: 4.5
@@ -144,14 +152,15 @@ Rectangle {
         }
     }
 
-    // Segmented tab switcher centered across top rim (x=152.5, y=104.5, w=195.5, h=20, r=5)
+    // Segmented tab switcher centered across top rim (x=152.5, y=-0.5, w=195.5, h=20, r=5)
     Rectangle {
-        x: 152.5; y: 104.5; width: 195.5; height: 20; radius: 5
+        x: 152.5; y: -0.5; width: 195.5; height: 20; radius: 5
         visible: root.showSegmentedControl
-        color: Theme.dark ? "#303030" : "#e3e3e3"
+        color: root.matchNib ? root.color : (root.dark ? "#303030" : "#e3e3e3")
 
         Row {
             anchors.fill: parent
+            visible: !root.matchNib
             Repeater {
                 model: ["Junk Mail", "Blocked"]
                 delegate: Rectangle {
@@ -159,15 +168,15 @@ Rectangle {
                     required property int index
                     width: parent.width / 2; height: parent.height; radius: 5
                     color: root.activeTab === index
-                        ? (Theme.dark ? "#545454" : "#ffffff")
+                        ? (root.dark ? "#545454" : "#ffffff")
                         : "transparent"
 
                     Text {
                         anchors.centerIn: parent
                         text: modelData
                         color: root.activeTab === index
-                            ? (Theme.dark ? "#ffffff" : "#1d1d1d")
-                            : (Theme.dark ? "#c8c8c8" : "#444444")
+                            ? (root.dark ? "#ffffff" : "#1d1d1d")
+                            : (root.dark ? "#c8c8c8" : "#444444")
                         font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     }
 
@@ -187,7 +196,7 @@ Rectangle {
         visible: root.activeTab === 0
 
         JunkCheckbox {
-            x: 43; y: 147; width: 200
+            x: 43; y: 42; width: 200
             checked: root.enableJunkFiltering
             enabledControl: true
             label: "Enable junk mail filtering"
@@ -195,7 +204,7 @@ Rectangle {
         }
 
         Text {
-            x: 43; y: 183; height: 16
+            x: 43; y: 78; height: 16
             text: "When junk mail arrives:"
             color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -203,21 +212,21 @@ Rectangle {
         }
 
         JunkRadio {
-            x: 55; y: 207
+            x: 55; y: 102
             selected: root.arrivalAction === 0
             enabledControl: root.controlsEnabled
             label: "Mark as junk mail, but leave it in my Inbox"
             onClicked: root.arrivalAction = 0
         }
         JunkRadio {
-            x: 55; y: 229
+            x: 55; y: 124
             selected: root.arrivalAction === 1
             enabledControl: root.controlsEnabled
             label: "Move it to the Junk mailbox"
             onClicked: root.arrivalAction = 1
         }
         JunkRadio {
-            x: 55; y: 251
+            x: 55; y: 146
             selected: root.arrivalAction === 2
             enabledControl: root.controlsEnabled
             label: "Perform custom actions (Click Advanced to configure)"
@@ -225,7 +234,7 @@ Rectangle {
         }
 
         Text {
-            x: 43; y: 287; height: 16
+            x: 43; y: 182; height: 16
             text: "The following types of messages are exempt from junk mail filtering:"
             color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -233,21 +242,21 @@ Rectangle {
         }
 
         JunkCheckbox {
-            x: 55; y: 311
+            x: 55; y: 206
             checked: root.exemptContacts
             enabledControl: root.controlsEnabled
             label: "Sender of message is in my Contacts"
             onClicked: root.exemptContacts = !root.exemptContacts
         }
         JunkCheckbox {
-            x: 55; y: 333
+            x: 55; y: 228
             checked: root.exemptPreviousRecipients
             enabledControl: root.controlsEnabled
             label: "Sender of message is in my Previous Recipients"
             onClicked: root.exemptPreviousRecipients = !root.exemptPreviousRecipients
         }
         JunkCheckbox {
-            x: 55; y: 355
+            x: 55; y: 250
             checked: root.exemptFullName
             enabledControl: root.controlsEnabled
             label: "Message is addressed using my full name"
@@ -255,23 +264,23 @@ Rectangle {
         }
 
         JunkCheckbox {
-            x: 43; y: 391
+            x: 43; y: 286
             checked: root.trustHeaders
             enabledControl: root.controlsEnabled
             label: "Trust junk mail headers in messages"
             onClicked: root.trustHeaders = !root.trustHeaders
         }
         JunkCheckbox {
-            x: 43; y: 417
+            x: 43; y: 312
             checked: root.filterBeforeRules
             enabledControl: root.controlsEnabled
             label: "Filter junk mail before applying my rules"
             onClicked: root.filterBeforeRules = !root.filterBeforeRules
         }
 
-        // Reset… button (x=43, y=453, w=69, h=24, r=6)
+        // Reset… button (x=43, y=348, w=69, h=24, r=7)
         Rectangle {
-            x: 43; y: 453; width: 69; height: 24; radius: 6
+            x: 43; y: 348; width: 69; height: 24; radius: 7
             color: root.controlsEnabled ? root.enBtnFill : root.disBtnFill
             Text {
                 anchors.centerIn: parent
@@ -282,9 +291,9 @@ Rectangle {
             MouseArea { anchors.fill: parent; enabled: root.controlsEnabled; onClicked: root.resetClicked() }
         }
 
-        // Advanced… button (x=124, y=453, w=94.5, h=24, r=6)
+        // Advanced… button (x=124, y=348, w=94.5, h=24, r=7)
         Rectangle {
-            x: 124; y: 453; width: 94.5; height: 24; radius: 6
+            x: 124; y: 348; width: 94.5; height: 24; radius: 7
             color: root.controlsEnabled ? root.enBtnFill : root.disBtnFill
             Text {
                 anchors.centerIn: parent
@@ -295,9 +304,9 @@ Rectangle {
             MouseArea { anchors.fill: parent; enabled: root.controlsEnabled; onClicked: root.advancedClicked() }
         }
 
-        // Help (?) circle button (x=457, y=457, 24×24, r=12)
+        // Help (?) circle button (x=457, y=352, 24×24, r=12)
         Rectangle {
-            x: 457; y: 457; width: 24; height: 24; radius: 12
+            x: 457; y: 352; width: 24; height: 24; radius: 12
             color: root.enBtnFill
             Text {
                 anchors.centerIn: parent
