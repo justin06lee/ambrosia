@@ -1,5 +1,5 @@
-// macOS 26 UniversalAccess Security Warning Details disclosure row — pixel-matched to
-// UniversalAccess SecurityWarning-view-467x25 in Dark & Light modes at 2x Retina.
+// macOS 27.3 UniversalAccess Security Warning Details disclosure row — pixel-matched to
+// UniversalAccess universalAccessAuthWarn.app/SecurityWarning (467x25) in Dark & Light modes at 2x Retina.
 import QtQuick
 import Ambrosia
 
@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property bool expanded: false
     property string title: "Details"
 
@@ -22,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dk ? "#242222" : "#ffffff"
     }
 
     Canvas {
@@ -57,9 +58,9 @@ Item {
         y: 10.5
         text: root.title
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: 12
         font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 

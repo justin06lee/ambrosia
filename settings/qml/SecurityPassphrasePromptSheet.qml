@@ -1,5 +1,5 @@
-// SecurityPassphrasePromptSheet.qml — macOS 26 SecurityAgent Passphrase Prompt sheet
-// Nib: SecurityAgent.bundle/GenericPassphraseGet-win-444x194 (444x202)
+// SecurityPassphrasePromptSheet.qml — macOS 27.3 SecurityAgent Passphrase Prompt sheet
+// Nib: SecurityAgent.bundle/GenericPassphraseGet (444x202)
 import QtQuick
 import Ambrosia 1.0
 
@@ -9,8 +9,9 @@ Rectangle {
     implicitHeight: 202
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string heading: ""
     property string detail: ""
     property string password: ""
@@ -20,13 +21,16 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color ctrlInk: Theme.dark ? "#e1e1e1" : "#202020"
-    readonly property color btnFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color cbOffFill: Theme.dark ? "#343434" : "#dedede"
-    readonly property color cbOnFill: Theme.dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color cbInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color checkStroke: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
 
     component CheckRow: Item {
         property string label: ""
@@ -42,20 +46,18 @@ Rectangle {
                 id: chk
                 anchors.fill: parent
                 visible: parent.parent.checked
+                property color strokeColor: root.checkStroke
+                onStrokeColorChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.ctrlInk
+                    ctx.strokeStyle = strokeColor
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.8)
                     ctx.stroke()
-                }
-                Connections {
-                    target: Theme
-                    function onDarkChanged() { chk.requestPaint() }
                 }
             }
         }
@@ -64,9 +66,9 @@ Rectangle {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            color: root.ctrlInk
+            color: root.cbInk
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -79,10 +81,10 @@ Rectangle {
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -99,6 +101,7 @@ Rectangle {
             font.pixelSize: 13
             color: root.labelInk
             verticalAlignment: TextInput.AlignVCenter
+            renderType: Text.QtRendering
             clip: true
         }
     }
@@ -119,16 +122,17 @@ Rectangle {
 
     Rectangle {
         x: 20; y: 158; width: 24; height: 24; radius: 12
-        color: root.btnFill
+        color: helpMa.pressed ? root.btnPressedFill : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             color: root.ctrlInk
+            renderType: Text.QtRendering
         }
         MouseArea {
+            id: helpMa
             anchors.fill: parent
             onClicked: root.helpClicked()
         }
@@ -136,16 +140,17 @@ Rectangle {
 
     Rectangle {
         x: 272; y: 158; width: 70; height: 24; radius: 6
-        color: root.btnFill
+        color: cancelMa.pressed ? root.btnPressedFill : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             color: root.ctrlInk
+            renderType: Text.QtRendering
         }
         MouseArea {
+            id: cancelMa
             anchors.fill: parent
             onClicked: root.cancelClicked()
         }
@@ -153,16 +158,17 @@ Rectangle {
 
     Rectangle {
         x: 354; y: 158; width: 70; height: 24; radius: 6
-        color: root.btnFill
+        color: okMa.pressed ? root.btnPressedFill : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
             color: root.ctrlInk
+            renderType: Text.QtRendering
         }
         MouseArea {
+            id: okMa
             anchors.fill: parent
             onClicked: root.okClicked()
         }

@@ -1,4 +1,4 @@
-// macOS 26 Search results media container filename row (SearchResultsMediaContainerItemView-view-372x31).
+// macOS 27.3 Search results media container filename row (Preview.app/SearchResultsMediaContainerItemView, 372x31).
 import QtQuick
 import Ambrosia
 
@@ -6,14 +6,17 @@ Item {
     id: root
     implicitWidth: 372
     implicitHeight: 31
+    width: implicitWidth
+    height: implicitHeight
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string fileName: "Matching File Name"
     signal activated()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.isDark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -25,7 +28,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.isDark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
