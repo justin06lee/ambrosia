@@ -27,7 +27,7 @@ Item {
         text: "Minimal Value:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -37,9 +37,9 @@ Item {
         width: 77
         height: 21
         radius: 5
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -49,7 +49,7 @@ Item {
             text: root.minimalValue
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
             renderType: Text.QtRendering
@@ -68,7 +68,7 @@ Item {
         text: "Maximal Value:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -78,9 +78,9 @@ Item {
         width: 77
         height: 21
         radius: 5
-        color: root.dark ? "#1a1a1a" : "#ffffff"
+        color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -90,7 +90,7 @@ Item {
             text: root.maximalValue
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
             renderType: Text.QtRendering
@@ -106,7 +106,7 @@ Item {
         y: 71.5
         width: 238
         height: 1
-        color: root.dark ? "#474646" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     Text {
@@ -118,7 +118,7 @@ Item {
         text: "In the case of numerical types, if you do not\nwant to specify a minimal or maximal\nacceptable value, enter \"NaN\"."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 }
