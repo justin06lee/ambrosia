@@ -116,6 +116,7 @@ qt_add_qml_module(ambrosia-mail
         qml/ContactsGeneralPrefsPane.qml
         qml/ContactsLayoutNameSheet.qml
         qml/AccountInfoSheet.qml
+        qml/RuleActionRow.qml
 )
 
 target_include_directories(ambrosia-mail PRIVATE src ../kit)
