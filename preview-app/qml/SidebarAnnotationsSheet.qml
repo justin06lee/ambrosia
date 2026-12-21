@@ -13,18 +13,18 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property bool limitLines: true
+    property bool limitLines: false
     property string lineCount: "3"
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color chkFill: limitLines
-        ? (activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#4c4b4b" : "#e2e2e2"))
-        : (dark ? "#403f3f" : "#ebebeb")
-    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+        ? (activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb"))
+        : (dark ? "#393838" : "#e6e6e6")
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open() {
         visible = true;
@@ -36,6 +36,8 @@ Item {
 
     implicitWidth: 280
     implicitHeight: 102
+    width: implicitWidth
+    height: implicitHeight
     visible: false
     z: 96
 
@@ -62,11 +64,11 @@ Item {
         width: 280
         height: 102
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(24, Math.round((parent.height - height) / 2))
+        y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         MouseArea { anchors.fill: parent; onClicked: {} }
@@ -162,7 +164,7 @@ Item {
 
         // Status note when unchecked (x=65.5, y=66)
         Text {
-            visible: !sheet.limitLines && !sheet.matchNib
+            visible: !sheet.limitLines
             x: 65.5
             y: 66
             height: 16
