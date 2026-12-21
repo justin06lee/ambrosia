@@ -19,9 +19,9 @@ Rectangle {
         "Compressed (Smaller File Size)"
     ]
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popText: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 8; y: 12

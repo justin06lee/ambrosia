@@ -15,11 +15,11 @@ Item {
     signal finishingSelected(int index)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2c2b2b" : "#f9f9f9"
-    readonly property color cardBorder: dark ? "#353434" : "#f4f4f4"
-    readonly property color ink: dark ? "#ffffff" : "#000000"
-    readonly property color btnBg: dark ? "#414040" : "#eaeaea"
-    readonly property color chevCol: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color cardBg: dark ? "#2a2828" : "#f8f8f8"
+    readonly property color cardBorder: dark ? "#302e2e" : "#f1f1f1"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnBg: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
