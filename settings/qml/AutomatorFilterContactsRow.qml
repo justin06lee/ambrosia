@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property var targetTypes: ["groups", "people"]
     property int currentIndex: 0
 
@@ -40,7 +41,7 @@ Item {
         radius: 5
         color: ma.pressed
             ? (root.dk ? "#484747" : "#dfdfdf")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -48,7 +49,7 @@ Item {
             text: root.targetTypes[root.currentIndex] || "groups"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -61,7 +62,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
