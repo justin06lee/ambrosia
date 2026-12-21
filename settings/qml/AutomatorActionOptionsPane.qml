@@ -11,17 +11,17 @@ Item {
     height: implicitHeight
 
     property bool dark: Theme.dark
-    property bool optionsEnabled: false
+    property bool optionsEnabled: true
     property bool ignoreInput: false
     property bool showWhenRun: false
     property bool showSelectedOnly: false
 
-    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color cbOffBg: dark ? "#343434" : "#dedede"
-    readonly property color cbOnBg: dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color cbDisBg: dark ? "#292929" : "#e9e9e9"
-    readonly property color labelText: dark ? "#fafafa" : "#060606"
-    readonly property color disText: dark ? "#565656" : "#b6b6b6"
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color cbOffBg: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbDisBg: dark ? "#2f2d2d" : "#f2f2f2"
+    readonly property color labelText: dark ? "#dedddd" : "#272727"
+    readonly property color disText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
