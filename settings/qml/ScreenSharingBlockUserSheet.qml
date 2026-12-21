@@ -7,7 +7,8 @@ Item {
     implicitHeight: 100
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string emailAddress: ""
     property bool canBlock: emailAddress.length > 0
 
@@ -16,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -25,7 +26,7 @@ Item {
         text: "Email Address:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -35,9 +36,9 @@ Item {
         width: 254.5
         height: 26
         radius: 6
-        color: root.dk ? "#161616" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#333333" : "#d1d1d1"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             visible: root.emailAddress.length === 0
@@ -46,7 +47,7 @@ Item {
             text: "name@example.com"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#7f7f7f" : "#767676"
+            color: root.dark ? "#adadad" : "#8a8a8a"
             renderType: Text.QtRendering
         }
 
@@ -59,7 +60,7 @@ Item {
             onTextChanged: root.emailAddress = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#ffffff" : "#000000"
+            color: root.dark ? "#fbfbfb" : "#050505"
             clip: true
             renderType: Text.QtRendering
         }
@@ -71,14 +72,14 @@ Item {
         width: 70
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e5e5e5" : "#303030"
             renderType: Text.QtRendering
         }
 
@@ -96,8 +97,8 @@ Item {
         height: 24
         radius: 6
         color: root.canBlock
-               ? (root.dk ? "#303030" : "#e3e3e3")
-               : (root.dk ? "#262626" : "#ececec")
+               ? (root.dark ? "#3b3a3a" : "#efefef")
+               : (root.dark ? "#302f2f" : "#f7f7f7")
 
         Text {
             anchors.centerIn: parent
@@ -105,8 +106,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.canBlock
-                   ? (root.dk ? "#e6e6e6" : "#1f1f1f")
-                   : (root.dk ? "#636363" : "#9c9c9c")
+                   ? (root.dark ? "#e5e5e5" : "#303030")
+                   : (root.dark ? "#6d6d6d" : "#c3c3c3")
             renderType: Text.QtRendering
         }
 

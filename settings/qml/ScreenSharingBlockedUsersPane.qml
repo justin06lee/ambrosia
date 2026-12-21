@@ -1,11 +1,12 @@
 import QtQuick
 import Ambrosia
 
-// macOS 26 Screen Sharing — Blocked Users preferences pane (BlockPreferencesModule-view-404x370, 404×370)
+// macOS 27.3 Screen Sharing — Blocked Users preferences pane (BlockPreferencesModule-view-404x370, 404×370)
 Rectangle {
     id: root
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property bool allowRequests: true
     property var requestModes: [qsTr("Everyone"), qsTr("Contacts Only")]
     property int requestModeIndex: 0
@@ -20,9 +21,9 @@ Rectangle {
     implicitHeight: 370
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
-    onDkChanged: {
+    onDarkChanged: {
         allowTickCanvas.requestPaint()
         modeChevronCanvas.requestPaint()
         addRemoveCanvas.requestPaint()
@@ -37,8 +38,8 @@ Rectangle {
         height: 16
         radius: 4.5
         color: root.allowRequests
-            ? (root.dk ? "#3e3e3e" : "#d4d4d4")
-            : (root.dk ? "#343434" : "#e3e3e3")
+            ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+            : (root.dark ? "#403f3f" : "#ebebeb")
 
         Canvas {
             id: allowTickCanvas
@@ -47,7 +48,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e7e7e7" : "#2c2c2c"
                 ctx.lineWidth = 1.8
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -72,7 +73,7 @@ Rectangle {
         x: 38
         y: 15
         text: qsTr("Allow screen sharing requests from:")
-        color: root.dk ? "#dfdfdf" : "#262626"
+        color: root.dark ? "#e3e3e3" : "#343434"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -93,13 +94,13 @@ Rectangle {
         width: 124.5
         height: 24
         radius: 6
-        color: root.dk ? "#303030" : "#e3e3e3"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.requestModes[Math.max(0, Math.min(root.requestModeIndex, root.requestModes.length - 1))]
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dark ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
@@ -114,7 +115,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#dfdfdf" : "#262626"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -143,22 +144,22 @@ Rectangle {
         x: 16.5
         y: 58.5
         text: qsTr("Block the following users from screen sharing with you:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
         renderType: Text.QtRendering
     }
 
-    // Blocked users zebra table (16, 82, 371.5×244)
+    // Blocked users zebra table (16, 82, 372×244)
     Rectangle {
         x: 16
         y: 82
-        width: 371.5
+        width: 372
         height: 244
-        color: root.dk ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#393939" : "#e5e5e5"
+        border.color: root.dark ? "#424242" : "#eaeaea"
         clip: true
 
         // 7 alternating 36pt zebra bands inside border
@@ -178,8 +179,8 @@ Rectangle {
                     width: parent.width
                     height: 36
                     color: (index % 2 === 1)
-                        ? (root.dk ? "#292929" : "#f4f5f5")
-                        : (root.dk ? "#1e1e1e" : "#ffffff")
+                        ? (root.dark ? "#2d2d2d" : "#f4f5f5")
+                        : (root.dark ? "#1e1e1e" : "#ffffff")
                 }
             }
 
@@ -229,11 +230,11 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                var dk = root.dk
+                var dk = root.dark
                 var grad = ctx.createLinearGradient(0, 1, 0, height - 1)
                 if (dk) {
-                    grad.addColorStop(0, "#404040")
-                    grad.addColorStop(1, "#393939")
+                    grad.addColorStop(0, "#4e4d4d")
+                    grad.addColorStop(1, "#474646")
                 } else {
                     grad.addColorStop(0, "#fafafa")
                     grad.addColorStop(1, "#f5f5f5")
@@ -241,16 +242,16 @@ Rectangle {
                 ctx.fillStyle = grad
                 ctx.fillRect(0.5, 0.5, width - 1, height - 1)
 
-                ctx.strokeStyle = dk ? "#565656" : "#b4b4b4"
+                ctx.strokeStyle = dk ? "#676666" : "#b4b4b4"
                 ctx.lineWidth = 1
                 ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
 
                 // Center divider
-                ctx.fillStyle = dk ? "#808080" : "#b4b4b4"
+                ctx.fillStyle = dk ? "#919191" : "#b4b4b4"
                 ctx.fillRect(22, 1, 1, height - 2)
 
                 // + glyph
-                ctx.strokeStyle = dk ? "#dfdfdf" : "#262626"
+                ctx.strokeStyle = dk ? "#e5e5e5" : "#303030"
                 ctx.lineWidth = 1.25
                 ctx.beginPath()
                 ctx.moveTo(11.25, 5.0)
