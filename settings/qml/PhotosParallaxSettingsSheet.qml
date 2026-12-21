@@ -17,15 +17,15 @@ Item {
     property bool moveOverlays: true
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color primaryText: dark ? "#ffffff" : "#000000"
-    readonly property color controlText: dark ? "#ffffff" : "#000000"
-    readonly property color checkText: dark ? "#ffffff" : "#000000"
-    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color activeTrackFill: dark ? "#626161" : "#d0d0d0"
-    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkChecked: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkGlyph: dark ? "#e7e7e7" : "#2c2c2c"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color controlText: dark ? "#e0e0e0" : "#242424"
+    readonly property color checkText: dark ? "#e0e0e0" : "#242424"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color activeTrackFill: dark ? "#565454" : "#c5c5c5"
+    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkChecked: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
 
     Rectangle {
         anchors.fill: parent
@@ -133,7 +133,7 @@ Item {
             radius: 8
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
-            border.color: "#e2e2e2"
+            border.color: "#dcdcdc"
         }
 
         MouseArea {

@@ -13,7 +13,7 @@ Rectangle {
     height: 30
     implicitWidth: 564
     implicitHeight: 30
-    color: dark ? "#666666" : "#ffffff"
+    color: dark ? "#5a5959" : "#ffffff"
 
     Text {
         x: 24
@@ -21,7 +21,7 @@ Rectangle {
         text: root.label
         font.family: Theme.uiFont
         font.pixelSize: 15
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 
     Item {
@@ -37,7 +37,7 @@ Rectangle {
             width: trackArea.width
             height: 6
             radius: 3
-            color: root.dark ? "#777777" : "#ebebeb"
+            color: root.dark ? "#6a6969" : "#e6e6e6"
         }
 
         Rectangle {
@@ -46,7 +46,7 @@ Rectangle {
             width: Math.max(6, thumb.x + thumb.width / 2)
             height: 6
             radius: 3
-            color: root.dark ? "#8d8c8c" : "#d0d0d0"
+            color: root.dark ? "#7f7e7e" : "#c5c5c5"
         }
 
         Rectangle {
@@ -58,7 +58,7 @@ Rectangle {
             radius: 8
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
-            border.color: "#e2e2e2"
+            border.color: "#dcdcdc"
         }
 
         MouseArea {

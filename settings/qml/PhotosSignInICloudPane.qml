@@ -13,8 +13,9 @@ Item {
     signal continueRequested()
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#ffffff" : "#000000"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -60,7 +61,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Continue"
-            color: root.ink
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
