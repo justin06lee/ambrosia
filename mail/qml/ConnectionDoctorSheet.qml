@@ -10,32 +10,35 @@ import Mail
 Item {
     id: sheet
 
+    implicitWidth: 730
+    implicitHeight: detailOpen ? 534 : 414
+    property bool dark: Theme.dark
     property bool activeControls: true
     property bool showRows: true
     property bool matchNib: false
     property alias cardItem: card
-    property bool logActivity: false
+    property bool logActivity: true
     property bool detailOpen: false
     property bool helpOpen: false
     property string logBanner: ""
     property var entries: []
     property string detailLog: ""
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color tableFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color stripeOdd: Theme.dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color boxBorder: Theme.dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color hdrLine: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrLineBot: Theme.dark ? "#343434" : "#eaeaea"
-    readonly property color hdrSep: Theme.dark ? "#414141" : "#e5e5e5"
-    readonly property color chkFill: Theme.dark ? "#403f3f" : "#ebebeb"
-    readonly property color btnFace: activeControls
-        ? (Theme.dark ? "#3b3a3a" : "#efefef")
-        : (Theme.dark ? "#3b3a3a" : "#efefef")
-    readonly property color btnPressed: Theme.dark ? "#464544" : "#dcdcdc"
-    readonly property color ink: Theme.dark ? "#ffffff" : "#000000"
-    readonly property color bodyInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color secInk: Theme.dark ? "#9e9e9e" : "#666666"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color stripeOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrLineBot: dark ? "#323232" : "#e8e8e8"
+    readonly property color hdrSep: dark ? "#444444" : "#e5e5e5"
+    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color secInk: dark ? "#9e9e9e" : "#666666"
 
     function runCheck() {
         const list = [];
@@ -79,8 +82,9 @@ Item {
     z: 45
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -240,14 +244,16 @@ Item {
 
             Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 4.5
-                color: sheet.logActivity ? "#017aff" : sheet.chkFill
+                color: sheet.logActivity ? sheet.chkOnFill : sheet.chkFill
                 Canvas {
                     visible: sheet.logActivity
                     anchors.fill: parent
+                    property color ink: sheet.chkOnTick
+                    onInkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
                         ctx.clearRect(0, 0, width, height);
-                        ctx.strokeStyle = "#ffffff";
+                        ctx.strokeStyle = ink;
                         ctx.lineWidth = 1.85;
                         ctx.lineCap = "round";
                         ctx.lineJoin = "round";
@@ -273,9 +279,9 @@ Item {
             }
         }
 
-        // Show Logs button (x=620, y=326, w=90, h=24, r=6.5)
+        // Show Logs button (x=620, y=326, w=90, h=24, r=7)
         Rectangle {
-            x: 620; y: 326; width: 90; height: 24; radius: 6.5
+            x: 620; y: 326; width: 90; height: 24; radius: 7
             color: logsMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -327,9 +333,9 @@ Item {
             }
         }
 
-        // Show Detail button (x=502, y=370, w=96, h=24, r=6.5)
+        // Show Detail button (x=502, y=370, w=96, h=24, r=7)
         Rectangle {
-            x: 502; y: 370; width: 96; height: 24; radius: 6.5
+            x: 502; y: 370; width: 96; height: 24; radius: 7
             color: detailMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -345,9 +351,9 @@ Item {
             }
         }
 
-        // Check Again button (x=610, y=370, w=100, h=24, r=6.5)
+        // Check Again button (x=610, y=370, w=100, h=24, r=7)
         Rectangle {
-            x: 610; y: 370; width: 100; height: 24; radius: 6.5
+            x: 610; y: 370; width: 100; height: 24; radius: 7
             color: checkMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
