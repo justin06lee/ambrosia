@@ -1,4 +1,4 @@
-// macOS 26 Wireless Diagnostics dropped-connection pane (WDDropDetected-view-446x306).
+// macOS 27.3 Wireless Diagnostics dropped-connection pane (WDDropDetected-view-446x306).
 import QtQuick
 import Ambrosia
 
@@ -7,14 +7,15 @@ Item {
     implicitWidth: 446
     implicitHeight: 306
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string headingText: "Dropped connection detected on October 5, 2012-2014 at\n1:12 PM."
     property int selectedOption: 1
     signal optionSelected(int index)
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
@@ -26,7 +27,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.isDark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -39,7 +40,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -52,7 +53,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#d1d1d1" : "#3e3e3e"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -77,8 +78,8 @@ Item {
                 height: 16
                 radius: 8
                 color: root.selectedOption === index
-                       ? (root.isDark ? "#3e3e3e" : "#d4d4d4")
-                       : (root.isDark ? "#343434" : "#dedede")
+                       ? (root.dark ? "#434141" : "#dbdbdb")
+                       : (root.dark ? "#393838" : "#e6e6e6")
 
                 Rectangle {
                     visible: root.selectedOption === index
@@ -86,7 +87,7 @@ Item {
                     width: 5
                     height: 5
                     radius: 2.5
-                    color: root.isDark ? "#e1e1e1" : "#202020"
+                    color: root.dark ? "#e3e2e2" : "#212121"
                 }
             }
 
@@ -97,7 +98,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                color: root.isDark ? "#dddddd" : "#262626"
+                color: root.dark ? "#dedddd" : "#272727"
                 renderType: Text.QtRendering
             }
 
