@@ -21,9 +21,9 @@ Item {
     signal criterionSelected(int index)
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#242424"
-    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color chevCol: dark ? "#e5e5e5" : "#242424"
+    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
