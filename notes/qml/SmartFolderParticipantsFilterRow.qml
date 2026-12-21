@@ -11,7 +11,8 @@ Rectangle {
     implicitHeight: 74
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
     clip: true
 
     property string ownerLabel: "Me"
@@ -22,11 +23,11 @@ Rectangle {
     signal matchClicked()
     signal accepted(string people)
 
-    readonly property color popFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color popInk: Theme.dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color inputInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color inputInk: dark ? "#fafafa" : "#060606"
 
     component PartPopup: Rectangle {
         property string label: ""
@@ -44,6 +45,8 @@ Rectangle {
 
         Canvas {
             x: parent.width - 20; y: 4; width: 14; height: 16
+            property color ink: root.popInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.reset();

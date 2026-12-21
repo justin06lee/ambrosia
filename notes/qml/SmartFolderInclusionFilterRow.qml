@@ -10,15 +10,16 @@ Rectangle {
     implicitHeight: 20
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
     clip: true
 
     property string selectedOption: "Include"
 
     signal optionClicked()
 
-    readonly property color popFill: Theme.dark ? "#3b3a3a" : "#efefef"
-    readonly property color popInk: Theme.dark ? "#e5e5e5" : "#303030"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         x: 0; y: 0; width: 95; height: 24; radius: 6
@@ -34,6 +35,8 @@ Rectangle {
 
         Canvas {
             x: parent.width - 20; y: 4; width: 14; height: 16
+            property color ink: root.popInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 ctx.reset();
