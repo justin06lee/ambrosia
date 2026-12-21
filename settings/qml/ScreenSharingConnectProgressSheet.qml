@@ -36,7 +36,7 @@ Rectangle {
         width: 305.5
         height: 8
         radius: 4
-        color: root.dark ? "#454444" : "#e5e5e5"
+        color: root.dark ? "#3d3b3b" : "#dfdfdf"
 
         Rectangle {
             x: 0.5
@@ -44,7 +44,7 @@ Rectangle {
             width: parent.width - 1
             height: parent.height - 1
             radius: 3.5
-            color: root.dark ? "#3b3a3a" : "#f3f3f3"
+            color: root.dark ? "#353333" : "#f0f0f0"
             clip: true
 
             Rectangle {
@@ -68,7 +68,7 @@ Rectangle {
         radius: 5.75
         color: cancelMa.pressed
             ? (root.dark ? "#b0b0b0" : "#666666")
-            : (root.dark ? "#a8a8a8" : "#919191")
+            : (root.dark ? "#9c9b9b" : "#7f7f7f")
 
         Canvas {
             id: xCanvas

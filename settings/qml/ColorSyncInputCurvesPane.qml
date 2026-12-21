@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property var channels: ["channel", "Red", "Green", "Blue"]
     property int currentIndex: 0
 
@@ -28,7 +29,7 @@ Item {
         text: "Graph input curves of:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -39,8 +40,8 @@ Item {
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dk ? "#464545" : "#e2e2e2")
-            : (root.dk ? "#3b3a3a" : "#efefef")
+            ? (root.dk ? "#444242" : "#dadada")
+            : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 12
@@ -49,7 +50,7 @@ Item {
             text: root.channels[root.currentIndex] || "channel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#e0e0e0" : "#242424"
             elide: Text.ElideRight
             renderType: Text.QtRendering
         }
@@ -63,7 +64,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#262626"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
