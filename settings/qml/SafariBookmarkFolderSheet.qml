@@ -2,14 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Safari Choose Bookmark Folder sheet (BookmarkChooser, 485x348).
-// Pixel-matched against macOS 26 Safari.framework (BookmarkChooser.nib) in Dark and Light via pixeq.
+// Pixel-matched against macOS 27.3 Safari.framework (BookmarkChooser.nib) in Dark and Light via pixeq.
 Rectangle {
     id: root
     implicitWidth: 485
     implicitHeight: 348
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property var collections: []
@@ -22,10 +22,10 @@ Rectangle {
 
     readonly property color labelText: dark ? "#ffffff" : "#000000"
     readonly property color paneFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: dark ? "#393939" : "#dddddd"
-    readonly property color sepOverPane: dark ? "#393939" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color btnText: dark ? "#dfdfdf" : "#232323"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color sepOverPane: dark ? "#424242" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
 
     Text {
         x: 18
