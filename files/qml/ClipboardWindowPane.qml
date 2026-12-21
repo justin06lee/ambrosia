@@ -16,8 +16,8 @@ Rectangle {
     property string clipText: ""
     property string statusText: ""
 
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
 
     // Clipboard preview area (0..height - 20.5)
     Flickable {

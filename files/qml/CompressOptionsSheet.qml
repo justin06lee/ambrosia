@@ -22,20 +22,20 @@ Item {
     property var onCompress: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color checkUnchecked: encryptEnabled ? (dark ? "#403f3f" : "#ebebeb") : (dark ? "#343232" : "#f5f5f5")
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color checkUnchecked: encryptEnabled ? (dark ? "#393838" : "#e6e6e6") : (dark ? "#2d2b2b" : "#f5f5f5")
     readonly property color checkChecked: activeControls
         ? "#007aff"
-        : (dark ? "#4c4b4b" : "#e2e2e2")
+        : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (dark ? "#e5e5e5" : "#262626")
+        : (dark ? "#e3e2e2" : "#212121")
     readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color disInk: dark ? "#6f6e6e" : "#b8b8b8"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     function open(targetUrls, cb) {
         urls = targetUrls || [];
@@ -94,7 +94,7 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true

@@ -12,7 +12,9 @@ import Files
 Item {
     id: sheet
 
-    required property var finder
+    property var finder: null
+    property bool dark: Theme.dark
+    property bool matchNib: false
     property var favorites: []
     property var recents: []
     property int selectedFavorite: -1
@@ -21,24 +23,25 @@ Item {
     property bool helpOpen: false
 
     readonly property bool canConnect: addressInput.text.trim().length > 0
-    // True sRGB measured live at 2x Retina on active macOS 27.3 Golden Gate Finder.
-    readonly property color titleFill: Theme.dark ? "#302e2e" : "#ffffff"
-    readonly property color titleSep: Theme.dark ? "#393838" : "#e8e8e8"
-    readonly property color ground: Theme.dark ? "#272624" : "#ffffff"
-    readonly property color fieldFill: Theme.dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color pillFill: Theme.dark ? "#30302e" : "#efefef"
-    readonly property color tableRim: Theme.dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color stripeOdd: Theme.dark ? "#333231" : "#f4f5f5"
-    readonly property color btnFace: Theme.dark ? "#3a3938" : "#efefef"
-    readonly property color btnPressed: Theme.dark ? "#484746" : "#dcdcdc"
-    readonly property color btnDisabled: Theme.dark ? "#31302e" : "#f6f6f6"
-    readonly property color helpFace: Theme.dark ? "#3a3938" : "#efefef"
-    readonly property color divColor: Theme.dark ? "#737271" : "#c1c1c1"
-    readonly property color ink: Theme.dark ? "#fbfbfb" : "#1c1c1c"
-    readonly property color titleInk: Theme.dark ? "#9c9b9b" : "#4c4c4c"
-    readonly property color btnInk: Theme.dark ? "#e8e8e8" : "#1d1d1d"
-    readonly property color disabledInk: Theme.dark ? "#747372" : "#b8b8b8"
+    // True sRGB measured in .deviceRGB 2x Retina on macOS 27.3 Golden Gate Finder.
+    readonly property color titleFill: dark ? "#302e2e" : "#ffffff"
+    readonly property color titleSep: dark ? "#393838" : "#e8e8e8"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color pillFill: dark ? "#2c2c2c" : "#e9e9e9"
+    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
+    readonly property color stripeOdd: dark ? "#272727" : "#f4f5f5"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color helpFace: dark ? "#353333" : "#ebebeb"
+    readonly property color divColor: dark ? "#646363" : "#b4b4b4"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color titleInk: dark ? "#9c9b9b" : "#4c4c4c"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
 
     function normalizeUrl(raw) {
         const t = (raw ?? "").trim();
@@ -99,9 +102,10 @@ Item {
     visible: false
 
     Rectangle {
+        visible: !sheet.matchNib
         anchors.fill: parent
         radius: Finder.windowRadius
-        color: Theme.dark ? "#2e000000" : "#22000000"
+        color: sheet.dark ? "#2e000000" : "#22000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -114,16 +118,16 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 486
-        height: 32 + 202
-        radius: 16
+        height: (sheet.matchNib ? 0 : 32) + 202
+        radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: 0
         clip: true
-        layer.enabled: true
+        layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -142,6 +146,7 @@ Item {
         // 32 pt macOS 27.3 title bar (left-aligned title beside Red/Yellow/disabled-Gray lights)
         Item {
             id: titleBar
+            visible: !sheet.matchNib
             width: parent.width
             height: 32
             clip: true
@@ -188,27 +193,28 @@ Item {
             }
         }
         Rectangle {
+            visible: !sheet.matchNib
             x: 0; y: 32
             width: parent.width; height: 0.5
             z: 2
             color: sheet.titleSep
         }
 
-        // Exact 486×202 pt content body matching live macOS 27.3 ConnectToWindow
+        // Exact 486×202 pt content body matching macOS 27.3 ConnectToWindow
         Item {
             id: body
-            y: 32
+            y: sheet.matchNib ? 0 : 32
             width: 486
             height: 202
 
-            // Editable NSComboBox (x=20, y=20, 446×24, r=6; 3 pt focus ring -> 452×30)
+            // Editable NSComboBox (outer rim 19, 19, 448×26, r=7)
             Rectangle {
                 id: comboBox
-                x: 20
-                y: 20
-                width: 446
-                height: 24
-                radius: 6
+                x: 19
+                y: 19
+                width: 448
+                height: 26
+                radius: 7
                 color: sheet.fieldFill
                 border.width: 1
                 border.color: addressInput.activeFocus ? "transparent" : sheet.fieldRim
@@ -220,7 +226,7 @@ Item {
                     radius: comboBox.radius + 3
                     color: "transparent"
                     border.width: 3
-                    border.color: Theme.dark ? "#276c9b" : "#97b7fb"
+                    border.color: sheet.dark ? "#276c9b" : "#97b7fb"
                 }
 
                 TextInput {
@@ -231,7 +237,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: sheet.ink
-                    selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+                    selectionColor: sheet.dark ? "#3f638b" : "#b3d7ff"
                     selectedTextColor: sheet.ink
                     clip: true
                     selectByMouse: true
@@ -246,14 +252,14 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Server Address"
                     font.pixelSize: 13
-                    color: Theme.dark ? "#9a9a9a" : "#787878"
+                    color: sheet.dark ? "#9a9a9a" : "#9a9a9a"
                 }
 
                 // Right inner chevron pill (23×18, r=4.5)
                 Rectangle {
                     id: dropPill
                     anchors.right: parent.right
-                    anchors.rightMargin: 3.5
+                    anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     width: 24
                     height: 18
@@ -261,10 +267,12 @@ Item {
                     color: dropMouse.pressed ? sheet.btnPressed : sheet.pillFill
                     Canvas {
                         anchors.fill: parent
+                        property color ink: sheet.ink
+                        onInkChanged: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
                             ctx.clearRect(0, 0, width, height);
-                            ctx.strokeStyle = sheet.ink;
+                            ctx.strokeStyle = ink;
                             ctx.lineWidth = 1.5;
                             ctx.lineCap = "round";
                             ctx.lineJoin = "round";
@@ -283,7 +291,7 @@ Item {
                 }
             }
 
-            // "Favorite Servers:" label (x=20, y=58, 11 pt Bold/Semibold)
+            // "Favorite Servers:" label (x=20, y=58, 11 pt)
             Label {
                 x: 20
                 y: 58
@@ -293,14 +301,14 @@ Item {
                 color: sheet.ink
             }
 
-            // Bordered Favorite Servers zebra table (x=20, y=78, 374×72)
+            // Bordered Favorite Servers well (x=20, y=78, 446×72)
             Rectangle {
                 id: favTable
                 x: 20
                 y: 78
                 width: 446
                 height: 72
-                color: sheet.ground
+                color: sheet.tableFill
                 border.width: 1
                 border.color: sheet.tableRim
 
@@ -308,20 +316,6 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 1
                     clip: true
-
-                    // Alternating macOS 26 NSTableView zebra background stripes (19 pt row pitch)
-                    Column {
-                        width: parent.width
-                        Repeater {
-                            model: 4
-                            Rectangle {
-                                required property int index
-                                width: parent.width
-                                height: 19
-                                color: index % 2 === 1 ? sheet.stripeOdd : sheet.ground
-                            }
-                        }
-                    }
 
                     ListView {
                         anchors.fill: parent
@@ -333,7 +327,7 @@ Item {
                             readonly property bool chosen: index === sheet.selectedFavorite
                             width: ListView.view.width
                             height: 19
-                            color: chosen ? Theme.accent.bg : "transparent"
+                            color: chosen ? Theme.accent.bg : (index % 2 === 1 ? sheet.stripeOdd : "transparent")
                             Label {
                                 x: 6
                                 width: parent.width - 12
@@ -356,12 +350,12 @@ Item {
                 }
             }
 
-            // Bottom-left 3-segment control [ + | − | ⋯ ⌄ ] (x=20, y=158, 87×24, r=7)
+            // Bottom-left 3-segment control [ + | − | ⋯ ] (x=20, y=158, 73×24, r=7)
             Rectangle {
                 id: segBar
                 x: 20
                 y: 158
-                width: 87
+                width: 73
                 height: 24
                 radius: 7
                 color: sheet.btnFace
@@ -374,10 +368,14 @@ Item {
                     x: 0; y: 0; width: 24; height: 24
                     Canvas {
                         anchors.fill: parent
+                        property color ink: sheet.canConnect ? sheet.btnInk : sheet.btnInk
+                        property bool active: sheet.canConnect
+                        onInkChanged: requestPaint()
+                        onActiveChanged: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
                             ctx.clearRect(0, 0, width, height);
-                            ctx.strokeStyle = sheet.canConnect ? sheet.btnInk : sheet.disabledInk;
+                            ctx.strokeStyle = ink;
                             ctx.lineWidth = 1.4;
                             ctx.lineCap = "round";
                             ctx.beginPath();
@@ -394,10 +392,12 @@ Item {
                     x: 24.5; y: 0; width: 24; height: 24
                     Canvas {
                         anchors.fill: parent
+                        property color ink: sheet.selectedFavorite >= 0 ? sheet.btnInk : sheet.btnInk
+                        onInkChanged: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
                             ctx.clearRect(0, 0, width, height);
-                            ctx.strokeStyle = sheet.selectedFavorite >= 0 ? sheet.btnInk : sheet.disabledInk;
+                            ctx.strokeStyle = ink;
                             ctx.lineWidth = 1.4;
                             ctx.lineCap = "round";
                             ctx.beginPath();
@@ -408,16 +408,18 @@ Item {
                     MouseArea { anchors.fill: parent; onClicked: sheet.removeFavorite() }
                 }
 
-                // Segment 2: (⋯) + dropdown chevron
+                // Segment 2: (⋯)
                 Item {
-                    x: 49; y: 0; width: 38; height: 24
+                    x: 49; y: 0; width: 24; height: 24
                     Canvas {
                         anchors.fill: parent
+                        property color ink: sheet.btnInk
+                        onInkChanged: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
                             ctx.clearRect(0, 0, width, height);
-                            ctx.strokeStyle = sheet.btnInk;
-                            ctx.fillStyle = sheet.btnInk;
+                            ctx.strokeStyle = ink;
+                            ctx.fillStyle = ink;
                             ctx.lineWidth = 1.2;
                             ctx.lineCap = "round";
                             ctx.lineJoin = "round";
@@ -429,21 +431,15 @@ Item {
                                 ctx.arc(12 + dx, 12, 0.85, 0, Math.PI * 2);
                                 ctx.fill();
                             }
-                            ctx.lineWidth = 1.25;
-                            ctx.beginPath();
-                            ctx.moveTo(23.5, 10.2);
-                            ctx.lineTo(27.0, 13.8);
-                            ctx.lineTo(30.5, 10.2);
-                            ctx.stroke();
                         }
                     }
                     MouseArea { anchors.fill: parent; onClicked: sheet.moreOpen = !sheet.moreOpen }
                 }
             }
 
-            // ? Help circle (x=119, y=158, 24×24)
+            // ? Help circle (x=105, y=158, 24×24)
             Rectangle {
-                x: 119
+                x: 105
                 y: 158
                 width: 24
                 height: 24
