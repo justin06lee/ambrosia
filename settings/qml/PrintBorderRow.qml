@@ -17,10 +17,10 @@ Item {
     readonly property string currentText: borders[currentIndex] || "None"
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#ffffff" : "#000000"
-    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popupText: dark ? "#e5e5e5" : "#2c2c2c"
-    readonly property color chevColor: dark ? "#e5e5e5" : "#2c2c2c"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popupText: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevColor: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
