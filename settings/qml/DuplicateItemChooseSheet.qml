@@ -39,7 +39,7 @@ Rectangle {
         height: 266
         color: "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e9e9e9"
+        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
 
         ListView {
             anchors.fill: parent
@@ -51,7 +51,7 @@ Rectangle {
                 required property var modelData
                 width: ListView.view.width
                 height: 24
-                color: index === root.selectedIndex ? "#007aff" : "transparent"
+                color: index === root.selectedIndex ? Theme.accent : "transparent"
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -83,15 +83,15 @@ Rectangle {
         radius: 6
         readonly property bool canChoose: root.selectedIndex >= 0 && root.selectedIndex < root.items.length
         color: canChoose
-               ? (chooseArea.pressed ? "#0062cc" : "#007aff")
-               : (root.dark ? "#302f2f" : "#f7f7f7")
+               ? (chooseArea.pressed ? "#0062cc" : Theme.accent)
+               : (root.dark ? "#2d2b2b" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
             text: "Choose"
             color: chooseBtn.canChoose
                    ? "#ffffff"
-                   : (root.dark ? "#6d6d6d" : "#c7c7c7")
+                   : (root.dark ? "#616060" : "#b6b6b6")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
