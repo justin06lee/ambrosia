@@ -19,14 +19,14 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
-    readonly property color searchFill: dark ? "#171717" : "#ffffff"
-    readonly property color searchBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color searchFill: dark ? "#181818" : "#ffffff"
+    readonly property color searchBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color searchPlaceholder: dark ? "#adadad" : "#8a8a8a"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#a7a7a7" : "#929292"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnPress: dark ? "#4c4b4b" : "#dedede"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color wellBorder: dark ? "#a3a3a3" : "#8b8b8b"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPress: dark ? "#444242" : "#dadada"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
