@@ -25,7 +25,7 @@ Rectangle {
         radius: 0
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#414040" : "#eaeaea"
+        border.color: root.dark ? "#3a3939" : "#e5e5e5"
 
         Flickable {
             anchors.fill: parent
@@ -42,7 +42,7 @@ Rectangle {
                 text: root.bannerText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e5e5e5" : "#242424"
+                color: root.dark ? "#fbfbfb" : "#050505"
                 selectByMouse: true
             }
         }
@@ -57,15 +57,15 @@ Rectangle {
         height: 24
         radius: 6
         color: acceptMa.pressed
-            ? (root.dark ? "#474646" : "#e2e2e2")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#444242" : "#dadada")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Accept"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
