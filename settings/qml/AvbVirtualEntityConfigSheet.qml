@@ -12,35 +12,37 @@ Rectangle {
     property bool dark: Theme.dark
     color: dark ? "#242222" : "#ffffff"
 
-    property bool configurableModel: false
-    property bool fmtAm824: false
-    property bool fmtIntAvtp: false
-    property bool fmtFloatAvtp: false
-    property bool sr441: false
-    property bool sr48: false
-    property bool sr882: false
-    property bool sr96: false
-    property bool sr1764: false
-    property bool sr192: false
-    property bool configPerStream: false
-    property bool crfMediaClock: false
+    property bool configurableModel: true
+    property bool fmtAm824: true
+    property bool fmtIntAvtp: true
+    property bool fmtFloatAvtp: true
+    property bool sr441: true
+    property bool sr48: true
+    property bool sr882: true
+    property bool sr96: true
+    property bool sr1764: true
+    property bool sr192: true
+    property bool configPerStream: true
+    property bool crfMediaClock: true
     property string channelsPerStream: ""
     property string inputStreams: ""
     property string outputStreams: ""
-    property bool canEnable: false
+    property bool canEnable: true
     signal cancelClicked()
     signal enableClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color disBtnFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disBtnInk: dark ? "#6f6f6f" : "#a6a6a6"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color divColor: dark ? "#474646" : "#eaeaea"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#dedddd" : "#272727"
+    readonly property color checkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disBtnInk: dark ? "#5a5959" : "#bdbdbd"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color divColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     component RightCheckboxRow: Item {
         id: rcb
@@ -71,7 +73,7 @@ Rectangle {
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.ctrlInk
+                    ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
@@ -105,7 +107,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.ctrlInk
+                ctx.strokeStyle = root.checkInk
                 ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
@@ -232,7 +234,7 @@ Rectangle {
         color: root.btnFill
         Text {
             anchors.centerIn: parent; text: "Cancel"
-            font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk
+            font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnInk
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelClicked() }
     }
@@ -243,7 +245,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent; text: "Enable virtual entity"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.canEnable ? root.ctrlInk : root.disBtnInk
+            color: root.canEnable ? root.btnInk : root.disBtnInk
         }
         MouseArea { anchors.fill: parent; enabled: root.canEnable; onClicked: root.enableClicked() }
     }
