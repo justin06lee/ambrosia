@@ -1,4 +1,4 @@
-// macOS 26 VoiceOver Utility Commanders Quick Nav tab pane (Commanders-QuickNavTab-QuickNav_t0i0-607x370).
+// macOS 27.3 VoiceOver Utility Commanders Quick Nav tab pane (Commanders-QuickNavTab.nib, 607×370).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 607
     implicitHeight: 370
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool arrowKeyQuickNav: false
     property bool singleKeyQuickNav: false
     property bool allowTypingInTextFields: false
@@ -21,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component CheckOpt: Item {
@@ -34,19 +35,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: co.checked
-                   ? (root.isDark ? "#484848" : "#e2e2e2")
-                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                   ? (root.dark ? "#434141" : "#dbdbdb")
+                   : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: qnTick
                 anchors.fill: parent
                 visible: co.checked
-                property bool dk: root.isDark
+                property bool dk: root.dark
                 onDkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#efefef" : "#222222"
+                    ctx.strokeStyle = dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -63,7 +64,7 @@ Item {
             text: co.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -80,7 +81,7 @@ Item {
         signal triggered()
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             x: 11
@@ -90,7 +91,7 @@ Item {
             text: pb.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -101,12 +102,12 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
-            property bool dk: root.isDark
+            property bool dk: root.dark
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
+                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -149,7 +150,7 @@ Item {
         y: 67.5
         width: 567
         height: 1
-        color: root.isDark ? "#424242" : "#eaeaea"
+        color: root.dark ? "#3f3d3d" : "#e5e5e5"
     }
 
     CheckOpt {
@@ -170,7 +171,7 @@ Item {
         text: "When left and right arrow keys are pressed:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -191,7 +192,7 @@ Item {
         text: "When toggling Quick Nav:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#000000"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -210,14 +211,14 @@ Item {
         width: 147
         height: 24
         radius: 6
-        color: root.isDark ? "#363636" : "#efefef"
+        color: root.dark ? "#353333" : "#ebebeb"
 
         Text {
             anchors.centerIn: parent
             text: "Assign Commands..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e6e6e6" : "#1f1f1f"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
