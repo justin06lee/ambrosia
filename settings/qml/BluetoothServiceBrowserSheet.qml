@@ -25,18 +25,19 @@ Rectangle {
     signal cancelClicked()
     signal selectClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color disabledInk: dark ? "#6f6f6f" : "#a6a6a6"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color hdrInk: dark ? "#ffffff" : "#272727"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color disabledFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disabledInk: dark ? "#5a5959" : "#bdbdbd"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color headerSubLine: dark ? "#323232" : "#e9e9e9"
-    readonly property color headerSep: dark ? "#454545" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSubLine: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color rowOdd: dark ? "#292929" : "#f4f5f5"
 
     // Bluetooth squircle icon (64×64 frame at 20,20; inner glyph 52×52 at 26,26)
     Rectangle {
@@ -82,13 +83,13 @@ Rectangle {
             x: 1; y: 1; width: 242; height: 27; color: root.headerBg
             Text {
                 x: 10; y: 0; height: 27; text: "Address"
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
+                color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
             Rectangle { x: 114.5; y: 6; width: 1; height: 15; color: root.headerSep }
             Text {
                 x: 120.5; y: 0; height: 27; text: "Device Name"
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
+                color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
             Rectangle { x: 199; y: 6; width: 1; height: 15; color: root.headerSep }
@@ -124,13 +125,13 @@ Rectangle {
             x: 1; y: 1; width: 242; height: 27; color: root.headerBg
             Text {
                 x: 10; y: 0; height: 27; text: "Service Name"
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
+                color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
             Rectangle { x: 182; y: 6; width: 1; height: 15; color: root.headerSep }
             Text {
                 x: 188; y: 0; height: 27; text: "Channel"
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
+                color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
         }

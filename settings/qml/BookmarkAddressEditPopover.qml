@@ -23,7 +23,7 @@ Rectangle {
         radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -34,7 +34,7 @@ Rectangle {
             text: root.addressText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#fafafa" : "#060606"
             onTextEdited: root.addressText = text
             onAccepted: root.doneClicked(root.addressText)
         }
@@ -49,15 +49,15 @@ Rectangle {
         height: 24
         radius: 6
         color: doneMa.pressed
-            ? (root.dark ? "#4a4949" : "#dcdcdc")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#262626"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
