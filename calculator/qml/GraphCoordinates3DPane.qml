@@ -24,7 +24,7 @@ Rectangle {
     property string sphPhi: "-12345.67890e123"
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     // Cartesian section
     Text { x: 8; y: 8; height: 14; text: "Cartesian:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }

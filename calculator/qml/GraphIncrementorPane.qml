@@ -18,11 +18,11 @@ Rectangle {
     signal stepApplied(real delta)
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color matBorder: dark ? "#676666" : "#afafaf"
-    readonly property color matDiv: dark ? "#919090" : "#afafaf"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color matBorder: dark ? "#5b5959" : "#afafaf"
+    readonly property color matDiv: dark ? "#848383" : "#afafaf"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     // Parameter canvas table (white in both Dark & Light, 10,10 323×164)
     Rectangle {
@@ -36,8 +36,11 @@ Rectangle {
         x: 10; y: 190; width: 121; height: 25
         border.width: 1; border.color: root.matBorder
         gradient: Gradient {
-            GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e5e5e5" }
-            GradientStop { position: 1.0; color: root.dark ? "#4d4c4c" : "#f6f6f6" }
+            GradientStop { position: 0.0;  color: root.dark ? "#3b3939" : "#e3e3e3" }
+            GradientStop { position: 0.25; color: root.dark ? "#3d3b3b" : "#eaeaea" }
+            GradientStop { position: 0.50; color: root.dark ? "#3f3e3e" : "#f0f0f0" }
+            GradientStop { position: 0.75; color: root.dark ? "#424040" : "#f4f4f4" }
+            GradientStop { position: 1.0;  color: root.dark ? "#454343" : "#f7f7f7" }
         }
         Rectangle { x: 40; y: 1; width: 1; height: 23; color: root.matDiv }
         Rectangle { x: 80; y: 1; width: 1; height: 23; color: root.matDiv }
@@ -62,8 +65,11 @@ Rectangle {
         x: 139; y: 190; width: 121; height: 25
         border.width: 1; border.color: root.matBorder
         gradient: Gradient {
-            GradientStop { position: 0.0; color: root.dark ? "#424141" : "#e5e5e5" }
-            GradientStop { position: 1.0; color: root.dark ? "#4d4c4c" : "#f6f6f6" }
+            GradientStop { position: 0.0;  color: root.dark ? "#3b3939" : "#e3e3e3" }
+            GradientStop { position: 0.25; color: root.dark ? "#3d3b3b" : "#eaeaea" }
+            GradientStop { position: 0.50; color: root.dark ? "#3f3e3e" : "#f0f0f0" }
+            GradientStop { position: 0.75; color: root.dark ? "#424040" : "#f4f4f4" }
+            GradientStop { position: 1.0;  color: root.dark ? "#454343" : "#f7f7f7" }
         }
         Rectangle { x: 40; y: 1; width: 1; height: 23; color: root.matDiv }
         Rectangle { x: 80; y: 1; width: 1; height: 23; color: root.matDiv }

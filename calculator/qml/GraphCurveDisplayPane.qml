@@ -2,39 +2,39 @@ import QtQuick
 import Ambrosia
 
 // Grapher 2D Curve Display options box, pixel-matched to macOS 27.3
-// Grapher.app RootFinder.nib (300×200 pt).
+// Grapher.app RootFinder.nib (300×202 pt).
 Rectangle {
     id: root
 
     property bool dark: Theme.dark
     implicitWidth: 300
-    implicitHeight: 200
+    implicitHeight: 202
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     property var rows: [
-        { label: "Position",          checked: true,  swatch: "#ff2600" },
-        { label: "Tangent",           checked: false, swatch: "#0433ff" },
-        { label: "Perpendicular",     checked: false, swatch: "#008f51" },
-        { label: "Osculating Circle", checked: false, swatch: "#ff9300" }
+        { label: "Position",          checked: true,  swatch: "#ff2600", bdrDark: "#ff4620", bdrLight: "#df0600" },
+        { label: "Tangent",           checked: false, swatch: "#0433ff", bdrDark: "#2453ff", bdrLight: "#0013df" },
+        { label: "Perpendicular",     checked: false, swatch: "#009051", bdrDark: "#20b071", bdrLight: "#007031" },
+        { label: "Osculating Circle", checked: false, swatch: "#ff9300", bdrDark: "#ffb320", bdrLight: "#df7300" }
     ]
 
     signal strokeClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color boxBg: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color chkOff: dark ? "#484747" : "#e5e5e5"
-    readonly property color chkOn: dark ? "#0d7eff" : "#0078fb"
-    readonly property color chkMark: "#ffffff"
-    readonly property color wellRing: dark ? "#484747" : "#e5e5e5"
-    readonly property color ctrlFill: dark ? "#424141" : "#e9e9e9"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color boxBg: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color chkOff: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color chkOn: dark ? "#484646" : "#d5d5d5"
+    readonly property color chkMark: dark ? "#e3e3e3" : "#212121"
+    readonly property color wellRing: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color ctrlFill: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
-    Text { x: 31.5; y: 8; height: 16; text: "Display"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+    Text { x: 31.5; y: 10; height: 16; text: "Display"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
 
     Rectangle {
-        x: 20; y: 22; width: 260; height: 158; radius: 10
+        x: 20; y: 24; width: 260; height: 158; radius: 10
         color: root.boxBg
 
         Repeater {
@@ -62,7 +62,11 @@ Rectangle {
                 }
                 Rectangle {
                     x: 193; y: -2; width: 53; height: 20; radius: 10; color: root.wellRing
-                    Rectangle { x: 3; y: 3; width: 47; height: 14; radius: 7; color: modelData.swatch }
+                    Rectangle {
+                        x: 3; y: 3; width: 47; height: 14; radius: 7; color: modelData.swatch
+                        border.width: 1
+                        border.color: root.dark ? modelData.bdrDark : modelData.bdrLight
+                    }
                 }
             }
         }
