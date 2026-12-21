@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property string promptText: ""
     property bool allowMultiple: true
 
@@ -41,7 +42,7 @@ Item {
         radius: 5.5
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Text {
             visible: root.promptText.length === 0
@@ -50,7 +51,7 @@ Item {
             text: "Choose Photos"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#9e9e9e" : "#757575"
+            color: root.dk ? "#9e9e9e" : "#777777"
             renderType: Text.QtRendering
         }
 
@@ -85,19 +86,21 @@ Item {
             height: 14
             radius: 4.5
             color: root.allowMultiple
-                ? (root.dk ? "#0d7eff" : "#0078fb")
-                : (root.dk ? "#403f3f" : "#ebebeb")
+                ? (root.dk ? "#434141" : "#dbdbdb")
+                : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: mulTick
                 anchors.fill: parent
                 visible: root.allowMultiple
                 property bool on: root.allowMultiple
+                property bool dkMode: root.dk
                 onOnChanged: requestPaint()
+                onDkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -114,7 +117,7 @@ Item {
             text: "Allow multiple selection"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#dfdfdf" : "#232323"
+            color: root.dk ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 

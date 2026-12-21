@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property var scaleModes: ["No Scale", "Scale to Short Side", "Scale to Long Side", "Scale to Width", "Scale to Height"]
     property int scaleModeIndex: 0
     property string widthValue: "480"
@@ -39,7 +40,7 @@ Item {
         width: 140
         height: 20
         radius: 5
-        color: scMa.pressed ? (root.dk ? "#484747" : "#dfdfdf") : (root.dk ? "#3b3a3a" : "#efefef")
+        color: scMa.pressed ? (root.dk ? "#484747" : "#dfdfdf") : (root.dk ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -47,7 +48,7 @@ Item {
             text: root.scaleModes[root.scaleModeIndex] || "No Scale"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -60,7 +61,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#d4d4d4" : "#252525"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -98,7 +99,7 @@ Item {
         radius: 5.5
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -135,7 +136,7 @@ Item {
         radius: 5.5
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -153,9 +154,9 @@ Item {
         }
     }
 
-    // Original vector before/after crop aspect previews (64x64)
+    // Original vector landscape & portrait before/after crop aspect previews (4 × 64×64 at y=31)
     Canvas {
-        id: cropBefore
+        id: cropLandBefore
         x: 144.5; y: 31; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
@@ -180,7 +181,28 @@ Item {
     }
 
     Canvas {
-        id: cropAfter
+        id: cropLandAfter
+        x: 216.5; y: 31; width: 64; height: 64
+        opacity: root.scaleModeIndex === 0 ? 0.45 : 1.0
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var sky = ctx.createLinearGradient(0, 0, 0, 64)
+            sky.addColorStop(0, "#6fa8e8"); sky.addColorStop(1, "#d4e8fa")
+            ctx.fillStyle = sky
+            ctx.fillRect(0, 0, 64, 64)
+            ctx.fillStyle = "#e4e3df"
+            ctx.beginPath()
+            ctx.moveTo(22, 6); ctx.lineTo(48, 6); ctx.lineTo(56, 64); ctx.lineTo(14, 64)
+            ctx.closePath(); ctx.fill()
+            ctx.fillStyle = "#2b3640"
+            ctx.fillRect(24, 0, 22, 8)
+            ctx.fillRect(28, 28, 6, 12)
+        }
+    }
+
+    Canvas {
+        id: cropPortBefore
         x: 288.5; y: 31; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
@@ -199,6 +221,26 @@ Item {
             ctx.closePath(); ctx.fill()
             ctx.fillStyle = "#26333f"
             ctx.fillRect(27, 6, 10, 8)
+        }
+    }
+
+    Canvas {
+        id: cropPortAfter
+        x: 360.5; y: 31; width: 64; height: 64
+        opacity: root.scaleModeIndex === 0 ? 0.45 : 1.0
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            var sky = ctx.createLinearGradient(0, 0, 0, 64)
+            sky.addColorStop(0, "#8eb2db"); sky.addColorStop(1, "#d8e2ee")
+            ctx.fillStyle = sky
+            ctx.fillRect(0, 0, 64, 64)
+            ctx.fillStyle = "#dcdad6"
+            ctx.beginPath()
+            ctx.moveTo(14, 0); ctx.lineTo(54, 0); ctx.lineTo(64, 64); ctx.lineTo(4, 64)
+            ctx.closePath(); ctx.fill()
+            ctx.fillStyle = "#2b3640"
+            ctx.fillRect(36, 54, 8, 10)
         }
     }
 }

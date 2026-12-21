@@ -15,9 +15,9 @@ Rectangle {
     property string selectedIdentity: ""
     property var identities: [""]
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color popText: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelText: dark ? "#fafafa" : "#060606"
+    readonly property color popFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popText: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 18; y: 24; width: 68.5
