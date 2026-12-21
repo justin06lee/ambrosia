@@ -28,7 +28,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#e5e5e5" : "#242424"
+        color: root.dark ? "#fbfbfb" : "#050505"
         renderType: Text.QtRendering
     }
 
@@ -40,7 +40,7 @@ Item {
         radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dark ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -51,7 +51,7 @@ Item {
             text: root.password
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#242424"
+            color: root.dark ? "#fbfbfb" : "#050505"
             clip: true
             onTextEdited: root.password = text
         }
@@ -59,11 +59,11 @@ Item {
 
     Rectangle {
         x: 20; y: 110; width: 24; height: 24; radius: 12
-        color: hMa.pressed ? (root.dark ? "#474646" : "#e2e2e2") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: hMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent; text: "?"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea { id: hMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
@@ -71,11 +71,11 @@ Item {
 
     Rectangle {
         x: 271; y: 110; width: 68; height: 24; radius: 6
-        color: cMa.pressed ? (root.dark ? "#474646" : "#e2e2e2") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: cMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent; text: "Cancel"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea { id: cMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
@@ -83,11 +83,11 @@ Item {
 
     Rectangle {
         x: 351; y: 110; width: 68; height: 24; radius: 6
-        color: okMa.pressed ? (root.dark ? "#474646" : "#e2e2e2") : (root.dark ? "#3b3a3a" : "#efefef")
+        color: okMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
         Text {
             anchors.centerIn: parent; text: "OK"
             font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
         MouseArea { id: okMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked(root.password) }

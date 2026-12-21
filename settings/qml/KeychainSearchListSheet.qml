@@ -21,14 +21,14 @@ Rectangle {
     signal cancelClicked()
     signal okClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#242424"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color colSep: dark ? "#414141" : "#e5e5e5"
-    readonly property color pmBorder: dark ? "#676666" : "#afafaf"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color colSep: dark ? "#424242" : "#e5e5e5"
+    readonly property color pmBorder: dark ? "#5b5959" : "#afafaf"
 
     Text { x: 18; y: 20; width: 39; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
     Rectangle {
@@ -60,10 +60,8 @@ Rectangle {
         Text { x: 109; y: 7.5; height: 14; text: "Name"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
         Rectangle { x: 266; y: 7; width: 1; height: 15.5; color: root.colSep }
         Text { x: 272; y: 7.5; height: 14; text: "Location"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
-        Rectangle { visible: !root.dark; x: 461; y: 7; width: 1; height: 15.5; color: "#e5e5e5" }
-        Rectangle { visible: !root.dark; x: 478; y: 7; width: 1; height: 15.5; color: "#eaeaea" }
         Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: root.hdrLine }
-        Rectangle { visible: root.dark; x: 1; y: 29; width: parent.width - 2; height: 0.5; color: "#343434" }
+        Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: root.dark ? "#2e2e2e" : "#e5e5e5" }
     }
 
     Rectangle {
@@ -75,12 +73,12 @@ Rectangle {
     // Add / Remove segmented smallSquare buttons (exact 36-band macOS 27.3 gradient)
     Rectangle {
         x: 51; y: 320; width: 47; height: 20
-        color: root.dark ? "#424141" : "#e3e3e3"
+        color: root.dark ? "#3b3939" : "#e3e3e3"
         border.width: 1; border.color: root.pmBorder
 
         Repeater {
             model: root.dark
-                ? ["#424141","#424141","#424141","#444242","#444242","#444242","#444242","#454444","#454444","#454444","#464545","#464545","#464545","#474646","#474646","#474646","#484747","#484747","#484747","#494848","#494848","#494848","#494949","#494949","#494949","#4b4949","#4b4949","#4b4949","#4c4b4b","#4c4b4b","#4c4b4b","#4d4c4c","#4d4c4c","#4d4c4c","#4d4c4c","#4e4d4d"]
+                ? ["#3b3939","#3b3939","#3b3939","#3c3a3a","#3c3a3a","#3c3a3a","#3c3a3a","#3d3b3b","#3d3b3b","#3d3b3b","#3e3c3c","#3e3c3c","#3e3c3c","#3f3d3d","#3f3d3d","#3f3d3d","#3f3e3e","#3f3e3e","#3f3e3e","#403f3f","#403f3f","#403f3f","#413f3f","#413f3f","#413f3f","#424040","#424040","#424040","#434141","#434141","#434141","#444242","#444242","#444242","#444242","#454343"]
                 : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e8e8e8","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#eeeeee","#eeeeee","#efefef","#f0f0f0","#f0f0f0","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]
             Rectangle {
                 required property int index
@@ -89,7 +87,7 @@ Rectangle {
                 color: modelData
             }
         }
-        Rectangle { x: 23; y: 1; width: 1; height: 18; color: root.dark ? "#919191" : "#afafaf" }
+        Rectangle { x: 23; y: 1; width: 1; height: 18; color: root.dark ? "#848383" : "#afafaf" }
         Item {
             x: 1; y: 1; width: 22; height: 18
             Rectangle { x: 6; y: 8.5; width: 10; height: 1; color: root.ctrlInk }
