@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string query: ""
 
     signal queryEdited(string text)
@@ -29,7 +30,7 @@ Item {
         radius: 12
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         Canvas {
             id: glass
@@ -40,7 +41,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#adadad" : "#8a8a8a"
+                ctx.strokeStyle = root.dk ? "#9e9e9e" : "#777777"
                 ctx.lineWidth = 1.5
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -64,7 +65,7 @@ Item {
             text: "Search"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#adadad" : "#8a8a8a"
+            color: root.dk ? "#9e9e9e" : "#777777"
             renderType: Text.QtRendering
         }
 
@@ -76,7 +77,7 @@ Item {
             text: root.query
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fbfbfb" : "#050505"
+            color: root.dk ? "#fafafa" : "#060606"
             clip: true
             renderType: Text.QtRendering
             onTextEdited: {
