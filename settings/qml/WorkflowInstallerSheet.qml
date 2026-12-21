@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Workflow / Quick Action Installer sheet, pixel-matched to macOS 26
+// Workflow / Quick Action Installer sheet, pixel-matched to macOS 27.3
 // Automator.framework AMPluginInstaller.nib (522×213 pt).
 Rectangle {
     id: root
@@ -10,18 +10,66 @@ Rectangle {
     implicitHeight: 213
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
+    property string titleText: "Multiline Label"
+    property string subtitleText: "Multiline Label"
     property real progress: 0.0
 
     signal openInAutomatorClicked()
     signal cancelClicked()
     signal installClicked()
 
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
-    readonly property color trackFill: Theme.dark ? "#303030" : "#e8e8e8"
-    readonly property color trackBorder: Theme.dark ? "#383838" : "#d8d8d8"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+
+    // Hand-drawn Ambrosia folder/bundle badge (24,16 64×64)
+    Canvas {
+        x: 24; y: 16; width: 64; height: 64
+        property bool darkMode: root.dark
+        onDarkModeChanged: requestPaint()
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.clearRect(0, 0, width, height)
+            // Back tab plate
+            ctx.beginPath()
+            ctx.moveTo(6, 8)
+            ctx.lineTo(18, 8)
+            ctx.quadraticCurveTo(22, 8, 24, 12)
+            ctx.lineTo(58, 12)
+            ctx.quadraticCurveTo(62, 12, 62, 16)
+            ctx.lineTo(62, 50)
+            ctx.quadraticCurveTo(62, 55, 57, 55)
+            ctx.lineTo(7, 55)
+            ctx.quadraticCurveTo(2, 55, 2, 50)
+            ctx.lineTo(2, 12)
+            ctx.quadraticCurveTo(2, 8, 6, 8)
+            ctx.closePath()
+            ctx.fillStyle = "#56bcf4"
+            ctx.fill()
+            // Front folder body
+            var grad = ctx.createLinearGradient(0, 16, 0, 56)
+            grad.addColorStop(0, "#74d0fb")
+            grad.addColorStop(1, "#45b3ee")
+            ctx.beginPath()
+            ctx.roundedRect(2, 16, 60, 40, 5, 5)
+            ctx.fillStyle = grad
+            ctx.fill()
+        }
+    }
+
+    Text {
+        x: 108; y: 20; width: 394
+        text: root.titleText
+        color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        wrapMode: Text.WordWrap
+        renderType: Text.QtRendering
+    }
 
     // Determinate progress bar (108,49 394×8, radius 4)
     Rectangle {
@@ -34,6 +82,15 @@ Rectangle {
             width: Math.max(4, Math.min(394, Math.round(394 * root.progress)))
             height: 8; radius: 4; color: "#aaaaaa"
         }
+    }
+
+    Text {
+        x: 108; y: 70; width: 394
+        text: root.subtitleText
+        color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+        wrapMode: Text.WordWrap
+        renderType: Text.QtRendering
     }
 
     Rectangle {
