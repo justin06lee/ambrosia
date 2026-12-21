@@ -14,10 +14,10 @@ Item {
     property int selectedChoice: 0 // 0 = AirPort base station, 1 = Device turned off, 2 = Non-Apple router
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e3e3e3" : "#343434"
-    readonly property color radioOnBg: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color radioDotColor: dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color radioOffBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color radioOnBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioDotColor: dark ? "#e3e2e2" : "#212121"
+    readonly property color radioOffBg: dark ? "#393838" : "#e6e6e6"
 
     Rectangle {
         anchors.fill: parent

@@ -19,10 +19,14 @@ Item {
     signal changePasswordRequested(string newPassword, string verifyPassword, string passwordHint)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color firstFieldFill: dark ? "#191919" : "#ffffff"
+    readonly property color firstFieldBorder: dark ? "#2e2c2c" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444242" : "#dadada"
 
     Rectangle {
         anchors.fill: parent
@@ -71,9 +75,9 @@ Item {
         width: 237
         height: 26
         radius: 6
-        color: root.fieldFill
+        color: root.firstFieldFill
         border.width: 1
-        border.color: root.fieldBorder
+        border.color: root.firstFieldBorder
 
         TextInput {
             anchors.fill: parent
@@ -180,9 +184,9 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: cancelArea.pressed ? root.btnPressed : root.btnFill
 
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnText; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: cancelArea; anchors.fill: parent; onClicked: root.cancelled() }
     }
 
@@ -193,9 +197,9 @@ Item {
         width: 132.5
         height: 24
         radius: 6
-        color: okArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: okArea.pressed ? root.btnPressed : root.btnFill
 
-        Text { anchors.centerIn: parent; text: "Change Password"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Change Password"; color: root.btnText; font.family: Theme.uiFont; font.pixelSize: 13 }
         MouseArea { id: okArea; anchors.fill: parent; onClicked: root.changePasswordRequested(root.newPassword, root.verifyPassword, root.passwordHint) }
     }
 }
