@@ -1,12 +1,12 @@
 // SafariDefaultBrowserCard.qml — macOS 27.3 Safari Start Page Browse with Safari feature card
-// Nib: Safari.framework/StartPageFeatureAvailabilityBrowseInSafariCollectionViewItem-view-760x438 (760x438)
+// Nib: Safari.framework/StartPageFeatureAvailabilityBrowseInSafariCollectionViewItem (760x414)
 import QtQuick
 import Ambrosia 1.0
 
 Rectangle {
     id: root
     implicitWidth: 760
-    implicitHeight: 438
+    implicitHeight: 414
     width: implicitWidth
     height: implicitHeight
 
@@ -15,10 +15,18 @@ Rectangle {
 
     signal makeDefaultClicked()
 
+    readonly property color cardFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color bodyInk: dark ? "#dad9d9" : "#515151"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#343434" : "#eeeeee"
+    readonly property color blueInk: dark ? "#007aff" : "#0170f5"
+
+    Rectangle {
+        anchors.fill: parent
+        radius: 20
+        color: root.cardFill
+    }
 
     Text {
         x: 0; y: 48; width: 760; height: 30
@@ -52,11 +60,13 @@ Rectangle {
     Canvas {
         id: profilesIcon
         x: 397; y: 114; width: 30; height: 30
+        property color ink: root.blueInk
+        onInkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            ctx.strokeStyle = "#007aff"
-            ctx.fillStyle = "#007aff"
+            ctx.strokeStyle = ink
+            ctx.fillStyle = ink
             ctx.lineWidth = 2.6
             // Rounded square border
             var r = 6, x = 1.5, y = 1.5, w = 27, h = 27
@@ -97,13 +107,13 @@ Rectangle {
 
     // Bottom-left feature
     Text {
-        x: 120; y: 206; width: 240; height: 14
+        x: 120; y: 208; width: 240; height: 14
         text: "Personalize Your Experience"
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
         color: root.labelInk
     }
     Text {
-        x: 120; y: 220; width: 244; height: 60
+        x: 120; y: 224; width: 244; height: 60
         text: "Customize your start page with a background, add your Reading List, Shared with You links, and more. Install extensions to extend your Safari experience even further."
         font.family: Theme.uiFont; font.pixelSize: 11
         color: root.bodyInk
@@ -114,13 +124,13 @@ Rectangle {
 
     // Bottom-right feature
     Text {
-        x: 444; y: 206; width: 250; height: 14
+        x: 444; y: 208; width: 250; height: 14
         text: "Seamless Password Management"
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
         color: root.labelInk
     }
     Text {
-        x: 444; y: 220; width: 252; height: 60
+        x: 444; y: 224; width: 252; height: 60
         text: "Sign in with Apple and iCloud Keychain keep your accounts and passwords up-to-date on all of your Apple devices so you can easily sign in to your favorite websites and apps."
         font.family: Theme.uiFont; font.pixelSize: 11
         color: root.bodyInk
@@ -141,7 +151,7 @@ Rectangle {
 
     // Large pill CTA button
     Rectangle {
-        x: 266.5; y: 362; width: 227.5; height: 28; radius: 14
+        x: 266.5; y: 338; width: 227.5; height: 28; radius: 14
         color: root.btnFill
         Text {
             anchors.centerIn: parent
