@@ -8,12 +8,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string promptText: "Press your switch now..."
     property bool spinning: false
     property int phase: 0
 
-    onDkChanged: spinnerCanvas.requestPaint()
+    onDarkChanged: spinnerCanvas.requestPaint()
     onPhaseChanged: spinnerCanvas.requestPaint()
 
     Timer {
@@ -25,14 +26,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#1e1e1e" : "#f6f6f6"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     Text {
         x: 108
         y: 20
         text: root.promptText
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -48,14 +49,14 @@ Item {
             var ctx = getContext("2d")
             ctx.reset()
             var dkColors = [
-                "#5c5c5c", "#252525", "#2d2d2d", "#353535",
-                "#3d3d3d", "#454545", "#4d4d4d", "#545454"
+                "#605f5f", "#2b2929", "#333131", "#3b3939",
+                "#434141", "#4b4949", "#525050", "#595757"
             ]
             var ltColors = [
-                "#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd",
-                "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"
+                "#b9b9b9", "#f0f0f0", "#e7e7e7", "#dfdfdf",
+                "#d6d6d6", "#cecece", "#c6c6c6", "#bfbfbf"
             ]
-            var palette = root.dk ? dkColors : ltColors
+            var palette = root.dark ? dkColors : ltColors
             ctx.lineCap = "round"
             ctx.lineWidth = 1.9
             var cx = 7.75

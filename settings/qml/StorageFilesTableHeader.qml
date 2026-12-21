@@ -1,4 +1,4 @@
-// Storage Management Files Table Header (macOS 26 SPInfoExtensionViewController-view-656x67)
+// Storage Management Files Table Header (macOS 27.3 SPInfoExtensionViewController-view-656x67)
 // 656x67 pt Storage detail file browser header: Name | Kind | Last Accessed | Size.
 import QtQuick
 import Ambrosia
@@ -32,11 +32,10 @@ Item {
         color: root.sepColor
     }
 
-    // Subtle 0.5pt dark shadow row directly beneath header separator (y=28..28.5)
+    // Subtle 0.5pt sub-rule directly beneath header separator (y=28..28.5)
     Rectangle {
-        visible: root.dark
         x: 0; y: 28; width: parent.width; height: 0.5
-        color: "#2e2e2e"
+        color: root.dark ? "#2e2e2e" : "#e5e5e5"
     }
 
     // Header column dividers at x = 348, 460.5, 573 (y=6..22)
