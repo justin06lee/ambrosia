@@ -1,16 +1,17 @@
 import QtQuick
 import Ambrosia
 
-// VoiceOver Utility General pane, pixel-matched to macOS 26
+// VoiceOver Utility General pane, pixel-matched to macOS 27.3
 // VoiceOver Utility GeneralView.nib (598×475 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 598
     implicitHeight: 475
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool recoveryMode: true
     property string loginGreeting: ""
@@ -20,16 +21,17 @@ Rectangle {
 
     signal setUpPortableClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color cardFill: Theme.dark ? "#252525" : "#eeeeee"
-    readonly property color fieldFill: Theme.dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#333333" : "#d1d1d1"
-    readonly property color chkOff: Theme.dark ? "#343434" : "#dedede"
-    readonly property color chkOn: Theme.dark ? "#3e3e3e" : "#d4d4d4"
-    readonly property color chkGlyph: Theme.dark ? "#e5e5e5" : "#222222"
-    readonly property color sepColor: Theme.dark ? "#393939" : "#dddddd"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color chkLabelInk: dark ? "#dedddd" : "#272727"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     // Recovery mode info card (44.5,40 509×66, radius 10)
     Rectangle {
@@ -39,10 +41,13 @@ Rectangle {
 
         // Warning triangle (53.5,53.5 30×27 -> local 9,13.5)
         Canvas {
+            id: warnTri
             x: 9; y: 13.5; width: 30; height: 27
+            property bool darkMode: root.dark
+            onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                ctx.fillStyle = Theme.dark ? "#ffd600" : "#ffcc00"
+                ctx.fillStyle = root.dark ? "#ffd600" : "#ffcc00"
                 ctx.beginPath()
                 ctx.moveTo(15, 2.5)
                 ctx.quadraticCurveTo(17.2, 2.5, 18.2, 4.5)
@@ -100,8 +105,11 @@ Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.showWelcomeDialog ? root.chkOn : root.chkOff
             Canvas {
+                id: welChk
                 visible: root.showWelcomeDialog
                 anchors.fill: parent
+                property bool darkMode: root.dark
+                onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); ctx.reset()
                     ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -112,7 +120,7 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: "Display welcome dialog when VoiceOver starts"
-            color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.chkLabelInk; font.family: Theme.uiFont; font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.showWelcomeDialog = !root.showWelcomeDialog }
@@ -150,8 +158,11 @@ Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.allowAppleScript ? root.chkOn : root.chkOff
             Canvas {
+                id: asChk
                 visible: root.allowAppleScript
                 anchors.fill: parent
+                property bool darkMode: root.dark
+                onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); ctx.reset()
                     ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -162,7 +173,7 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: "Allow VoiceOver to be controlled with AppleScript"
-            color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+            color: root.chkLabelInk; font.family: Theme.uiFont; font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.allowAppleScript = !root.allowAppleScript }
