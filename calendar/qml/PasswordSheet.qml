@@ -109,7 +109,7 @@ Item {
             wrapMode: Text.WordWrap
             text: sheet.descriptionText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
-            lineHeight: 1.08
+            lineHeight: 1.03
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -120,7 +120,7 @@ Item {
             wrapMode: Text.WordWrap
             text: sheet.reasonText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-            lineHeight: 1.15
+            lineHeight: 1.02
             color: sheet.reasonInk
             renderType: Text.NativeRendering
         }
