@@ -22,7 +22,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -35,8 +35,8 @@ Rectangle {
         height: 20
         radius: 5
         color: popupMa.pressed
-            ? (root.dark ? "#474646" : "#e2e2e2")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#454343" : "#dcdcdc")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             x: 10
@@ -44,7 +44,7 @@ Rectangle {
             text: root.formatOptions[root.formatIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -57,7 +57,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#303030"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -94,7 +94,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 }

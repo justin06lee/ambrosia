@@ -10,16 +10,17 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property var mapTypes: ["map", "satellite", "hybrid", "transit"]
     property int mapTypeIndex: 0
     signal mapTypeSelected(int index)
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color ink: dk ? "#e5e5e5" : "#262626"
-    readonly property color btnBg: dk ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: dk ? "#e5e5e5" : "#303030"
-    readonly property color chevCol: dk ? "#d8d8d8" : "#303030"
+    readonly property color ink: dk ? "#fafafa" : "#060606"
+    readonly property color btnBg: dk ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dk ? "#e0e0e0" : "#242424"
+    readonly property color chevCol: dk ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -29,9 +30,9 @@ Item {
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering
     }
 
-    // Map type popup (70.5, 9, 81x20, r=5)
+    // Map type popup (70.5, 9, 81.5x20, r=5)
     Rectangle {
-        x: 70.5; y: 9; width: 81; height: 20; radius: 5; color: root.btnBg
+        x: 70.5; y: 9; width: 81.5; height: 20; radius: 5; color: root.btnBg
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.mapTypes[root.mapTypeIndex]

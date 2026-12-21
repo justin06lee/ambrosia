@@ -10,7 +10,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property bool dk: dark
     property var loopModes: ["Ask to continue", "Loop automatically"]
     property int loopModeIndex: 0
     property string stopCount: "0"
@@ -36,10 +37,10 @@ Item {
         height: 20
         radius: 5
         color: !sp.active
-               ? (root.dk ? "#302f2f" : "#f7f7f7")
+               ? (root.dk ? "#2d2b2b" : "#f5f5f5")
                : (spArea.pressed
-                  ? (root.dk ? "#474646" : "#e2e2e2")
-                  : (root.dk ? "#3b3a3a" : "#efefef"))
+                  ? (root.dk ? "#454343" : "#dcdcdc")
+                  : (root.dk ? "#353333" : "#ebebeb"))
 
         Connections {
             target: root
@@ -54,8 +55,8 @@ Item {
             elide: Text.ElideRight
             text: sp.items[sp.currentIndex] || ""
             color: sp.active
-                ? (root.dk ? "#e5e5e5" : "#303030")
-                : (root.dk ? "#706f6f" : "#9e9e9e")
+                ? (root.dk ? "#e0e0e0" : "#242424")
+                : (root.dk ? "#5a5959" : "#bdbdbd")
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
@@ -71,8 +72,8 @@ Item {
                 var ctx = getContext("2d")
                 ctx.reset()
                 ctx.strokeStyle = sp.active
-                    ? (root.dk ? "#d8d8d8" : "#303030")
-                    : (root.dk ? "#6f6e6e" : "#9a9a9a")
+                    ? (root.dk ? "#e0e0e0" : "#242424")
+                    : (root.dk ? "#5a5959" : "#bdbdbd")
                 ctx.lineWidth = 1.3
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -110,7 +111,7 @@ Item {
         x: 223
         y: 14
         text: "Stop after"
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
@@ -125,7 +126,7 @@ Item {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -135,8 +136,8 @@ Item {
             text: root.stopCount
             enabled: root.stopEnabled
             color: root.stopEnabled
-                ? (root.dk ? "#e5e5e5" : "#262626")
-                : (root.dk ? "#706f6f" : "#9e9e9e")
+                ? (root.dk ? "#fafafa" : "#060606")
+                : (root.dk ? "#5a5959" : "#bdbdbd")
             font.family: Theme.uiFont
             font.pixelSize: 11
             renderType: Text.QtRendering
