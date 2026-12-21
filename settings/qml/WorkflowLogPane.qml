@@ -1,7 +1,7 @@
 import QtQuick
 import Ambrosia
 
-// Automator Workflow Log table pane, pixel-matched to macOS 26
+// Automator Workflow Log table pane, pixel-matched to macOS 27.3
 // Automator.app AMLogView.nib (486×278 pt).
 Rectangle {
     id: root
@@ -10,18 +10,19 @@ Rectangle {
     implicitHeight: 278
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#ffffff"
+    property bool dark: Theme.dark
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     property var entries: []
 
-    readonly property color headerInk: Theme.dark ? "#ffffff" : "#5c5c5c"
-    readonly property color headerLine: Theme.dark ? "#383838" : "#e5e5e5"
-    readonly property color headerShadow: "#2e2e2e"
-    readonly property color headerSepFull: Theme.dark ? "#222222" : "#e5e5e5"
-    readonly property color headerSepTick: Theme.dark ? "#464646" : "#cbcbcb"
-    readonly property color stripeBg: Theme.dark ? "#292929" : "#f4f5f5"
-    readonly property color gridEven: Theme.dark ? "#393939" : "#e5e5e5"
-    readonly property color gridOdd: Theme.dark ? "#434343" : "#dbdcdc"
+    readonly property color headerInk: dark ? "#fafafa" : "#5c5c5c"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#323232" : "#e8e8e8"
+    readonly property color headerSepFull: dark ? "#232323" : "#fcfcfc"
+    readonly property color headerSepTick: dark ? "#494949" : "#e1e1e1"
+    readonly property color stripeBg: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color gridEven: dark ? "#404040" : "#e8e8e8"
+    readonly property color gridOdd: dark ? "#4a4a4a" : "#dedfdf"
 
     // Header bar (0,0 486×28)
     Text {
@@ -39,7 +40,7 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
     Rectangle { x: 0; y: 27; width: root.width; height: 1; color: root.headerLine }
-    Rectangle { visible: Theme.dark; x: 0; y: 28; width: root.width; height: 0.5; color: root.headerShadow }
+    Rectangle { x: 0; y: 28; width: root.width; height: 0.5; color: root.headerShadow }
 
     // Body vertical column gridline on base rows
     Rectangle { x: 371; y: 28; width: 1; height: root.height - 28; color: root.gridEven }
