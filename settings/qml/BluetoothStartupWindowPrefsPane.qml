@@ -6,6 +6,7 @@ Rectangle {
     id: root
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property int startupMode: 1 // 0=Browse, 1=Send File, 2=None
 
     signal startupModeSelected(int mode)
@@ -20,7 +21,7 @@ Rectangle {
         x: 20
         y: 20.5
         text: qsTr("On start-up, show window for:")
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
@@ -49,8 +50,8 @@ Rectangle {
                 height: 16
                 radius: 8
                 color: root.startupMode === index
-                    ? (root.dk ? "#4c4b4b" : "#e2e2e2")
-                    : (root.dk ? "#403f3f" : "#ebebeb")
+                    ? (root.dk ? "#434141" : "#dbdbdb")
+                    : (root.dk ? "#393838" : "#e6e6e6")
 
                 Rectangle {
                     anchors.centerIn: parent
@@ -58,7 +59,7 @@ Rectangle {
                     height: 6
                     radius: 3
                     visible: root.startupMode === index
-                    color: root.dk ? "#e7e7e7" : "#2c2c2c"
+                    color: root.dk ? "#e3e2e2" : "#212121"
                 }
             }
 
@@ -66,7 +67,7 @@ Rectangle {
                 x: 22.5
                 y: 0
                 text: modelData.label
-                color: root.dk ? "#e5e5e5" : "#262626"
+                color: root.dk ? "#dedddd" : "#272727"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.QtRendering

@@ -20,11 +20,11 @@ Rectangle {
 
     signal stopClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
-    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
 
     Text {
         x: 19; y: 20; width: 282; height: 14

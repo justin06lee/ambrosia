@@ -14,8 +14,9 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color btnTextColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -102,7 +103,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Quit"
-            color: root.textColor
+            color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
         }

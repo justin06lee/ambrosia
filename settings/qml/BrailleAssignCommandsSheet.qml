@@ -20,15 +20,17 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color tblBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color textColor: dark ? "#fafafa" : "#060606"
+    readonly property color hdrInk: dark ? "#ffffff" : "#272727"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color tblBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#2d2d2d" : "#f4f5f5"
-    readonly property color hdrLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color hdrVLine: dark ? "#474747" : "#d0d0d0"
-    readonly property color bodyVLine: dark ? "#4e4e4e" : "#dfe0e0"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color pillSep: dark ? "#717070" : "#c1c1c1"
+    readonly property color rowOdd: dark ? "#292929" : "#f4f5f5"
+    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color hdrVLine: dark ? "#464646" : "#e1e1e1"
+    readonly property color bodyVLine: dark ? "#434343" : "#dbdcdc"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color pillSep: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
         anchors.fill: parent
@@ -80,7 +82,7 @@ Item {
             x: 11.5
             y: 8.5
             text: "Braille Display Keys"
-            color: root.textColor
+            color: root.hdrInk
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -89,7 +91,7 @@ Item {
             x: 247.5
             y: 8.5
             text: "Command"
-            color: root.textColor
+            color: root.hdrInk
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -118,19 +120,18 @@ Item {
                         width: 1
                         height: parent.height
                         color: index % 2 === 1
-                            ? (root.dark ? "#4e4e4e" : "#dfe0e0")
-                            : (root.dark ? "#424242" : "#eaeaea")
+                            ? (root.dark ? "#434343" : "#dbdcdc")
+                            : (root.dark ? "#393939" : "#e5e5e5")
                     }
                 }
             }
 
             Rectangle {
-                visible: root.dark
                 x: 0
                 y: 0
                 width: parent.width
                 height: 0.5
-                color: "#343434"
+                color: root.dark ? "#2e2e2e" : "#e5e5e5"
             }
 
             ListView {
@@ -190,7 +191,7 @@ Item {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.fillStyle = root.dark ? "#e5e5e5" : "#303030"
+                ctx.fillStyle = root.btnInk
                 // Plus centered at x=12.25, y=11.75 (abs x=27..37.5 y=373.5..384)
                 ctx.fillRect(7.0, 11.0, 10.5, 1.5)
                 ctx.fillRect(11.5, 6.5, 1.5, 10.5)
@@ -224,7 +225,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Reset Commands"
-            color: root.textColor
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
@@ -245,7 +246,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Done"
-            color: root.textColor
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
