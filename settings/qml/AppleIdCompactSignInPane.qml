@@ -21,11 +21,11 @@ Item {
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color textColor: dark ? "#e5e5e5" : "#262626"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color placeholderColor: dark ? "#9a9a9a" : "#929292"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color accentFill: "#017aff"
-    readonly property color linkColor: "#017aff"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color accentFill: dark ? "#353333" : "#ebebeb"
+    readonly property color linkColor: dark ? "#9a9a9a" : "#767676"
 
     Rectangle {
         anchors.fill: parent
@@ -47,7 +47,7 @@ Item {
         y: 19
         width: 176
         height: 26
-        radius: 6
+        radius: 7.5
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -82,7 +82,7 @@ Item {
         y: 96
         width: 80
         height: 24
-        radius: 6
+        radius: 7
         color: skipArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
 
         Text {
@@ -106,13 +106,13 @@ Item {
         y: 96
         width: 80
         height: 24
-        radius: 6
-        color: nextArea.pressed ? "#0062cc" : root.accentFill
+        radius: 7
+        color: nextArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.accentFill
 
         Text {
             anchors.centerIn: parent
             text: "Next"
-            color: "#ffffff"
+            color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
         }
