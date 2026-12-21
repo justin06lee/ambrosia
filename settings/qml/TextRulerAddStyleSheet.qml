@@ -1,5 +1,5 @@
-// macOS 26 AppKit Text Ruler Add Style sheet (AppKit NSTextRulerOptions).
-// Pixel-matched against macOS 26 NSTextRulerOptions-win-247x131 (247×138 pt) in Dark & Light.
+// macOS 27.3 AppKit Text Ruler Add Style sheet (AppKit NSTextRulerOptions).
+// Pixel-matched against macOS 27.3 NSTextRulerOptions (247×138 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -16,13 +16,15 @@ Item {
     signal cancelled()
     signal addRequested(string styleName, bool includeFont)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color chkFill: dark ? "#343434" : "#dedede"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color chkTextColor: dark ? "#dedddd" : "#272727"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     onDarkChanged: chkCanvas.requestPaint()
     onIncludeFontChanged: chkCanvas.requestPaint()
@@ -36,7 +38,7 @@ Item {
         x: 20
         y: 20
         text: "Type a name for the current ruler:"
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 11
     }
@@ -104,7 +106,7 @@ Item {
         x: 40
         y: 72
         text: "Include the font with the ruler"
-        color: root.textColor
+        color: root.chkTextColor
         font.family: Theme.uiFont
         font.pixelSize: 11
 

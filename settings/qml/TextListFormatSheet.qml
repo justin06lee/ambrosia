@@ -1,5 +1,5 @@
-// macOS 26 AppKit Text List Format options sheet (AppKit NSTextRulerOptions).
-// Pixel-matched against macOS 26 NSTextRulerOptions-win-228x151 (228×161 pt) in Dark & Light.
+// macOS 27.3 AppKit Text List Format options sheet (AppKit NSTextRulerOptions).
+// Pixel-matched against macOS 27.3 NSTextRulerOptions (228×161 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -20,15 +20,17 @@ Item {
     signal cancelled()
     signal accepted(string prefixText, string markerStyle, string suffixText, int startAt, bool prependEnclosing)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color controlFill: dark ? "#303030" : "#e3e3e3"
-    readonly property color stepBotFill: dark ? "#262626" : "#ececec"
-    readonly property color stepMidLine: dark ? "#464646" : "#cccccc"
-    readonly property color chkFill: dark ? "#343434" : "#dedede"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color chkTextColor: dark ? "#dedddd" : "#272727"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color stepBotFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color stepMidLine: dark ? "#484646" : "#d5d5d5"
+    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
 
     onDarkChanged: {
         popChevron.requestPaint()
@@ -43,9 +45,9 @@ Item {
     }
 
     // Column labels (y:16)
-    Text { x: 20; y: 16; text: "Prefix"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 11 }
-    Text { x: 77; y: 16; text: "Bullet/Number"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 11 }
-    Text { x: 177; y: 16; text: "Suffix"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 20; y: 16; text: "Prefix"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 77; y: 16; text: "Bullet/Number"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 177; y: 16; text: "Suffix"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 11 }
 
     // Prefix field (x:19 y:33 w:42.5 h:24 r:6)
     Rectangle {
@@ -150,8 +152,8 @@ Item {
     }
 
     // Start at row
-    Text { x: 20; y: 70; text: "Start at:"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 11 }
-    Text { x: 174; y: 70; text: String(root.startAt); color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 20; y: 70; text: "Start at:"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 174; y: 70; text: String(root.startAt); color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 11 }
 
     // Two-tone stepper (x:191 y:67 w:17 h:20 r:5)
     Item {
@@ -237,7 +239,7 @@ Item {
         x: 20
         y: 95
         text: "Prepend enclosing list marker"
-        color: root.textColor
+        color: root.chkTextColor
         font.family: Theme.uiFont
         font.pixelSize: 11
 

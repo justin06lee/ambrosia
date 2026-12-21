@@ -1,5 +1,5 @@
-// macOS 26 AppKit Text Link Destination sheet (AppKit NSTextRulerOptions).
-// Pixel-matched against macOS 26 NSTextRulerOptions-win-350x135 (350×135 pt) in Dark & Light.
+// macOS 27.3 AppKit Text Link Destination sheet (AppKit NSTextRulerOptions).
+// Pixel-matched against macOS 27.3 NSTextRulerOptions (350×135 pt) in Dark & Light.
 import QtQuick
 import Ambrosia 1.0
 
@@ -16,12 +16,13 @@ Item {
     signal cancelled()
     signal accepted(string destination)
 
-    readonly property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
-    readonly property color textColor: dark ? "#e5e5e5" : "#222222"
-    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    property bool dark: Theme.dark
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fafafa" : "#060606"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     Rectangle {
         anchors.fill: parent
@@ -32,7 +33,7 @@ Item {
         x: 20
         y: 20
         text: "Link destination:"
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 11
     }
