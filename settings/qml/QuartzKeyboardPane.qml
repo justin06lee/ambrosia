@@ -14,13 +14,13 @@ Item {
     property var keyRows: []
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color tblBorder: dark ? "#3a3a3a" : "#e9e9e9"
+    readonly property color tblBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color tblHdrBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color tblHdrBottom: dark ? "#3d3d3d" : "#e5e5e5"
-    readonly property color tblHdrSep: dark ? "#454545" : "#e5e5e5"
+    readonly property color tblHdrSep: dark ? "#444444" : "#e5e5e5"
     readonly property color tblRowEven: dark ? "#1e1e1e" : "#ffffff"
     readonly property color tblRowOdd: dark ? "#2c2c2c" : "#f4f5f5"
-    readonly property color labelBold: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelBold: dark ? "#fbfbfb" : "#050505"
     readonly property color signInk: dark ? "#e8e8e8" : "#292929"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
@@ -70,9 +70,8 @@ Item {
                 }
             }
             Rectangle {
-                visible: root.dark
                 x: 0; y: 28; width: 258; height: 0.5
-                color: "#323232"
+                color: root.dark ? "#323232" : "#e8e8e8"
             }
         }
     }
@@ -93,30 +92,31 @@ Item {
                 const w = width, h = height
                 ctx.clearRect(0, 0, w, h)
                 if (root.dark) {
-                    ctx.fillStyle = "#676666"
+                    ctx.fillStyle = "#5b5959"
                     ctx.fillRect(0, 0, w, h)
                     const bands = [
-                        [1.0, 2.0, "#4e4d4d"],
-                        [3.0, 2.0, "#4d4c4c"],
-                        [5.0, 1.0, "#4c4b4b"],
-                        [6.0, 2.0, "#4b4949"],
-                        [8.0, 1.5, "#494949"],
-                        [9.5, 0.5, "#494848"],
-                        [10.0, 2.5, "#484747"],
-                        [12.5, 2.5, "#474646"]
+                        [1.0, 2.0, "#454343"],
+                        [3.0, 2.0, "#444242"],
+                        [5.0, 1.0, "#434141"],
+                        [6.0, 2.0, "#424040"],
+                        [8.0, 1.5, "#413f3f"],
+                        [9.5, 0.5, "#403f3f"],
+                        [10.0, 2.5, "#3f3e3e"],
+                        [12.5, 2.5, "#3f3d3d"]
                     ]
                     for (let i = 0; i < bands.length; i++) {
                         ctx.fillStyle = bands[i][2]
                         ctx.fillRect(1, bands[i][0], 16, bands[i][1])
                         ctx.fillRect(18, bands[i][0], 16, bands[i][1])
                     }
-                    ctx.fillStyle = "#919191"
+                    ctx.fillStyle = "#848383"
                     ctx.fillRect(17, 1, 1, h - 2)
                 } else {
                     ctx.fillStyle = "#b4b4b4"
                     ctx.fillRect(0, 0, w, h)
                     const bands = [
-                        [1.0, 5.0, "#f9f9f9"],
+                        [1.0, 2.5, "#fafafa"],
+                        [3.5, 2.5, "#f9f9f9"],
                         [6.0, 2.0, "#f8f8f8"],
                         [8.0, 2.5, "#f7f7f7"],
                         [10.5, 2.0, "#f6f6f6"],

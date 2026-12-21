@@ -17,15 +17,15 @@ Rectangle {
     signal stepUp()
     signal stepDown()
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
-    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color stepFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color stepDisFill: dark ? "#302f2f" : "#f7f7f7"
-    readonly property color stepDivTop: dark ? "#5b5b5b" : "#d5d5d5"
-    readonly property color stepDivBot: dark ? "#525151" : "#dddddd"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlText: dark ? "#fbfbfb" : "#050505"
+    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color stepFill: dark ? "#353333" : "#ebebeb"
+    readonly property color stepDisFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color stepDivTop: dark ? "#514f4f" : "#cbcbcb"
+    readonly property color stepDivBot: dark ? "#484646" : "#d5d5d5"
     readonly property color glyphColor: dark ? "#b0b0b0" : "#898989"
     readonly property color glyphDisColor: dark ? "#adacac" : "#8e8e8e"
 

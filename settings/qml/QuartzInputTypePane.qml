@@ -15,9 +15,9 @@ Rectangle {
     property string inputType: "Virtual"
     property var inputTypes: ["Virtual", "Boolean", "Index", "Number", "Color", "String", "Image", "Structure"]
 
-    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
 
     Text {
         x: 17; y: 22; width: 90; height: 14

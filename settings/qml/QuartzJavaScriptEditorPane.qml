@@ -16,14 +16,14 @@ Rectangle {
     property string outputsText: "1"
     property string sourceCode: ""
 
-    readonly property color labelInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: root.dark ? "#b0b0b0" : "#898989"
-    readonly property color fieldFill: root.dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color stepFill: root.dark ? "#3b3a3a" : "#efefef"
-    readonly property color stepLine: root.dark ? "#5b5b5b" : "#d5d5d5"
+    readonly property color fieldFill: root.dark ? "#181818" : "#ffffff"
+    readonly property color fieldBorder: root.dark ? "#383636" : "#d9d9d9"
+    readonly property color stepFill: root.dark ? "#353333" : "#ebebeb"
+    readonly property color stepLine: root.dark ? "#514f4f" : "#cbcbcb"
     readonly property color editorFill: root.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color editorBorder: root.dark ? "#414040" : "#eaeaea"
+    readonly property color editorBorder: root.dark ? "#3a3939" : "#e5e5e5"
 
     component SmallStepper: Rectangle {
         signal stepUp()
