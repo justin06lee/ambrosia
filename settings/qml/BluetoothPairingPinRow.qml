@@ -9,6 +9,7 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string label: "Code:"
     property string codeText: "0000"
     signal codeEdited(string value)
@@ -22,7 +23,7 @@ Item {
         x: 10
         y: 11
         text: root.label
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 13
         renderType: Text.QtRendering
@@ -34,9 +35,9 @@ Item {
         width: 76
         height: 26
         radius: 6
-        color: root.dk ? "#1a1a1a" : "#ffffff"
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
+        border.color: root.dk ? "#383636" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -44,7 +45,7 @@ Item {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.codeText
-            color: root.dk ? "#e5e5e5" : "#262626"
+            color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.QtRendering
