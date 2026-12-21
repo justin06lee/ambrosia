@@ -21,15 +21,16 @@ Rectangle {
     signal revertClicked()
     signal applyClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
-    readonly property color disInk: dark ? "#767575" : "#b8b8b8"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
-    readonly property color headerLine: dark ? "#393939" : "#e5e5e5"
-    readonly property color headerSep: dark ? "#414141" : "#e5e5e5"
+    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
+    readonly property color headerSubLine: dark ? "#2e2e2e" : "#e5e5e5"
+    readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
 
     Text { x: 20; y: 24; width: 65; height: 16; text: "Language:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
     Rectangle {
@@ -64,6 +65,7 @@ Rectangle {
             Text { x: 363; y: 0; height: 27; text: "Color"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
         }
         Rectangle { x: 1; y: 28; width: 415; height: 1; color: root.headerLine }
+        Rectangle { x: 1; y: 29; width: 415; height: 0.5; color: root.headerSubLine }
     }
 
     Rectangle {

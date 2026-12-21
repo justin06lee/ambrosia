@@ -2,7 +2,7 @@ import QtQuick
 import Ambrosia
 
 // TextEdit Open/Save Plain Text Encoding accessory view, pixel-matched to
-// macOS 27.3 TextEdit's EncodingAccessory.nib (462×60 pt).
+// macOS 27.3 TextEdit's EncodingAccessory.nib (462×64 pt).
 Rectangle {
     id: root
 
@@ -16,36 +16,38 @@ Rectangle {
     property string optionLabel: "If no extension is provided, use “.txt”."
     property bool optionChecked: false
 
-    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color ctrlPressed: dark ? "#4c4b4b" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color chkOnFill: activeControls
         ? (dark ? "#067eff" : "#0078f9")
-        : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+        : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
-    width: 462
-    height: 60
+    implicitWidth: 462
+    implicitHeight: 64
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    // "Plain Text Encoding:" (x=22, y=8, w=122, h=16)
+    // "Plain Text Encoding:" (x=22, y=12, w=122, h=16)
     Text {
-        x: 22; y: 8; width: 122; height: 16
+        x: 22; y: 12; width: 122; height: 16
         text: "Plain Text Encoding:"
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Encoding popup (x=152, y=4, w=288, h=24, radius=7)
+    // Encoding popup (x=152, y=8, w=288, h=24, radius=7)
     Rectangle {
-        x: 152; y: 4; width: 288; height: 24; radius: 7
+        x: 152; y: 8; width: 288; height: 24; radius: 7
         color: popA.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
-            x: 10; width: parent.width - 28; height: parent.height
+            x: 12; width: parent.width - 30; height: parent.height
             text: root.selectedEncoding
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -75,9 +77,9 @@ Rectangle {
         }
     }
 
-    // Option checkbox (x=152, y=36, 16×16)
+    // Option checkbox (x=152, y=40, 16×16)
     Item {
-        x: 152; y: 36; width: 288; height: 16
+        x: 152; y: 40; width: 288; height: 16
         Rectangle {
             width: 16; height: 16; radius: 4.5
             color: root.optionChecked ? root.chkOnFill : root.chkOffFill

@@ -6,11 +6,13 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
+    property bool allButtonsActive: false
     implicitWidth: 431
     implicitHeight: 265
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242323" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string word: ""
     property string grammarDetail: ""
@@ -26,18 +28,18 @@ Rectangle {
     signal defineClicked()
     signal guessClicked()
 
-    readonly property color labelInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
-    readonly property color ctrlFill: Theme.dark ? "#383737" : "#efefef"
-    readonly property color ctrlInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
-    readonly property color disabledFill: Theme.dark ? "#2e2d2d" : "#f6f6f6"
-    readonly property color disabledInk: Theme.dark ? "#767676" : "#b3b3b3"
-    readonly property color fieldFill: Theme.dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#313030" : "#eeeeee"
-    readonly property color boxFill: Theme.dark ? "#242323" : "#ffffff"
-    readonly property color boxBorder: Theme.dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color checkOffFill: Theme.dark ? "#3f3e3e" : "#e9e9e9"
-    readonly property color checkOnFill: Theme.dark ? "#484848" : "#e0e0e0"
-    readonly property color checkOnTick: Theme.dark ? "#e8e8e8" : "#1c1c1c"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disabledFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
 
     component SpellBtn: Rectangle {
         property string label: ""
@@ -79,11 +81,11 @@ Rectangle {
         }
     }
 
-    // Grammar detail scroll box (macOS 27.3 hides border when empty)
+    // Grammar detail scroll box (macOS 27.3 draws bordered well even when empty)
     Rectangle {
         x: 20; y: 42; width: 275.5; height: 60
-        color: root.grammarDetail !== "" ? root.boxFill : "transparent"
-        border.width: root.grammarDetail !== "" ? 1 : 0
+        color: root.boxFill
+        border.width: 1
         border.color: root.boxBorder
 
         Text {
@@ -160,10 +162,10 @@ Rectangle {
     // Right button column
     SpellBtn { y: 13; label: "Change"; active: true; onClicked: root.changeClicked() }
     SpellBtn { y: 43; label: "Find Next"; active: true; onClicked: root.findNextClicked() }
-    SpellBtn { y: 111; label: "Ignore"; active: root.word !== ""; onClicked: root.ignoreClicked() }
-    SpellBtn { y: 141; label: "Learn"; active: root.word !== ""; onClicked: root.learnClicked() }
-    SpellBtn { y: 171; label: "Define"; active: root.word !== ""; onClicked: root.defineClicked() }
-    SpellBtn { y: 201; label: "Guess"; active: root.word !== ""; onClicked: root.guessClicked() }
+    SpellBtn { y: 111; label: "Ignore"; active: root.allButtonsActive || root.word !== ""; onClicked: root.ignoreClicked() }
+    SpellBtn { y: 141; label: "Learn"; active: root.allButtonsActive || root.word !== ""; onClicked: root.learnClicked() }
+    SpellBtn { y: 171; label: "Define"; active: root.allButtonsActive || root.word !== ""; onClicked: root.defineClicked() }
+    SpellBtn { y: 201; label: "Guess"; active: root.allButtonsActive || root.word !== ""; onClicked: root.guessClicked() }
 
     // Check grammar small checkbox
     Item {

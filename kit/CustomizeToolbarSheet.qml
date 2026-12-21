@@ -6,14 +6,14 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
+    property bool activeControls: true
     implicitWidth: 615
     implicitHeight: 350
     width: implicitWidth
     height: implicitHeight
-    radius: 16
-    color: Theme.dark ? "#2b2b2b" : "#f7f7f7"
-    border.width: 1
-    border.color: Theme.dark ? "#4a4a4a" : "#dedede"
+    radius: 0
+    color: dark ? "#242222" : "#ffffff"
 
     property string palettePrompt: "Drag your favorite items into the toolbar..."
     property string defaultSetPrompt: "... or drag the default set into the toolbar."
@@ -23,16 +23,15 @@ Rectangle {
 
     signal doneClicked()
 
-    readonly property color labelInk: Theme.dark ? "#f0efef" : "#1c1c1c"
-    readonly property color ctrlFill: Theme.dark ? "#3e3d3d" : "#eaeaea"
-    readonly property color ctrlPressed: Theme.dark ? "#4c4b4b" : "#dcdcdc"
-    readonly property color ctrlInk: Theme.dark ? "#ecebeb" : "#1c1c1c"
-    readonly property color boxFill: Theme.dark ? "#333333" : "#f3f3f3"
-    readonly property color boxBorder: Theme.dark ? "#3d3c3c" : "#e3e3e3"
-    readonly property color dividerColor: Theme.dark ? "#494949" : "#dfdfdf"
-    readonly property color checkOffFill: Theme.dark ? "#434242" : "#e9e9e9"
-    readonly property color checkOnFill: Theme.dark ? "#127eff" : "#0078fa"
-    readonly property color checkOnTick: "#ffffff"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkOnFill: activeControls ? (dark ? "#127eff" : "#0078fa") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Text {
         x: 28; y: 17; width: root.width - 56; height: 16
@@ -54,12 +53,10 @@ Rectangle {
         renderType: Text.NativeRendering
     }
 
-    // Default toolbar set well (28 pt inset, 78 pt tall, 17 pt above divider)
+    // Default toolbar set well (28 pt inset, 78 pt tall, 16 pt above divider)
     Rectangle {
-        x: 28; y: root.height - 156; width: root.width - 56; height: 78; radius: 10
+        x: 28; y: root.height - 155; width: root.width - 56; height: 78; radius: 10
         color: root.boxFill
-        border.width: 1
-        border.color: root.boxBorder
     }
 
     // Divider (17 pt above bottom controls)
@@ -152,14 +149,16 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.smallSize = !root.smallSize }
     }
 
-    // Primary blue Done button (72×24, 28 pt from right, 20 pt from bottom)
+    // Primary Done button (72×24, 28 pt from right, 20 pt from bottom)
     Rectangle {
         x: root.width - 100; y: root.height - 44; width: 72; height: 24; radius: 6
-        color: doneMa.pressed ? "#0064d2" : "#007aff"
+        color: root.activeControls
+            ? (doneMa.pressed ? "#0064d2" : "#007aff")
+            : (doneMa.pressed ? root.ctrlPressed : root.ctrlFill)
         Text {
             anchors.centerIn: parent
             text: "Done"
-            color: "#ffffff"
+            color: root.activeControls ? "#ffffff" : root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
