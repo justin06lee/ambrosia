@@ -17,10 +17,10 @@ Item {
     property string verifyPassword: ""
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#1a1a1a" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color inputText: dark ? "#e5e5e5" : "#242424"
-    readonly property color placeholderColor: dark ? "#a8a8a8" : "#808080"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color inputText: dark ? "#fbfbfb" : "#050505"
+    readonly property color placeholderColor: dark ? "#a6a5a5" : "#828282"
 
     Rectangle {
         anchors.fill: parent
