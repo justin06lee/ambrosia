@@ -1,25 +1,26 @@
 import QtQuick
 import Ambrosia
 
-// VoiceOver Audio Setting Confirmation sheet, pixel-matched to macOS 26
+// VoiceOver Audio Setting Confirmation sheet, pixel-matched to macOS 27.3
 // VoiceOver Utility SoundView.nib (463×165 pt).
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 463
     implicitHeight: 165
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property string countdownText: "Reverting to previous audio setting in 15 seconds."
 
     signal revertClicked()
     signal confirmClicked()
 
-    readonly property color labelInk: Theme.dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: Theme.dark ? "#303030" : "#e3e3e3"
-    readonly property color ctrlInk: Theme.dark ? "#e6e6e6" : "#222222"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
 
     Text {
         x: 19; y: 20; width: 420; height: 16

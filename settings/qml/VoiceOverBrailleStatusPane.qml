@@ -1,4 +1,4 @@
-// macOS 26 VoiceOver Utility Braille Status tab pane (Braille-StatusTab-Status_t0i0-556x389).
+// macOS 27.3 VoiceOver Utility Braille Status tab pane (Braille-StatusTab.nib, 556×389).
 import QtQuick
 import Ambrosia
 
@@ -7,7 +7,8 @@ Item {
     implicitWidth: 556
     implicitHeight: 389
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property bool showGeneralStatus: true
     property bool showExtendedGeneralStatus: false
     property bool showTextStyle: false
@@ -18,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#1e1e1e" : "#ffffff"
+        color: root.dark ? "#242222" : "#ffffff"
     }
 
     component CheckControl: Item {
@@ -30,19 +31,19 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: parent.checked
-                ? (root.isDark ? "#484848" : "#e2e2e2")
-                : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {
                 id: chk
                 anchors.fill: parent
                 visible: parent.parent.checked
-                property bool darkMode: root.isDark
+                property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     ctx.reset()
-                    ctx.strokeStyle = root.isDark ? "#efefef" : "#222222"
+                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -59,7 +60,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -79,14 +80,14 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: parent.selected
-                ? (root.isDark ? "#484848" : "#e2e2e2")
-                : (root.isDark ? "#3d3d3d" : "#ebebeb")
+                ? (root.dark ? "#434141" : "#dbdbdb")
+                : (root.dark ? "#393838" : "#e6e6e6")
 
             Rectangle {
                 visible: parent.parent.selected
                 anchors.centerIn: parent
                 width: 6; height: 6; radius: 3
-                color: root.isDark ? "#efefef" : "#222222"
+                color: root.dark ? "#e3e2e2" : "#212121"
             }
         }
 
@@ -96,7 +97,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e3e3e3" : "#262626"
+            color: root.dark ? "#dedddd" : "#272727"
             renderType: Text.QtRendering
         }
 
@@ -118,7 +119,7 @@ Item {
         text: "Braille Display:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -128,7 +129,7 @@ Item {
         text: root.brailleDisplayName
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#8e8e8e" : "#a2a2a2"
+        color: root.dark ? "#828181" : "#919191"
         renderType: Text.QtRendering
     }
 
@@ -138,7 +139,7 @@ Item {
         text: "Show status on the:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
