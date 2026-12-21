@@ -10,14 +10,15 @@ Rectangle {
     implicitHeight: 105
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
+    property bool dark: Theme.dark
     property string message: "Searching..."
 
     Text {
         x: 0; y: 44.5; width: root.width; height: 16
         text: root.message
-        color: Theme.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignHCenter
