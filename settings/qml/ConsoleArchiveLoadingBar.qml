@@ -46,8 +46,8 @@ Rectangle {
         height: 20
         radius: 5
         color: filtMa.pressed
-            ? (root.dark ? "#474646" : "#dfdfdf")
-            : (root.dark ? "#3b3a3a" : "#efefef")
+            ? (root.dark ? "#434141" : "#dbdbdb")
+            : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
             visible: root.selectedFilter.length > 0
@@ -58,7 +58,7 @@ Rectangle {
             text: root.selectedFilter
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e5e5e5" : "#303030"
+            color: root.dark ? "#e0e0e0" : "#242424"
             renderType: Text.QtRendering
         }
 
@@ -71,7 +71,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -105,7 +105,7 @@ Rectangle {
         text: root.loadingText
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fbfbfb" : "#050505"
+        color: root.dark ? "#fafafa" : "#060606"
         renderType: Text.QtRendering
     }
 
@@ -120,8 +120,8 @@ Rectangle {
             var ctx = getContext("2d")
             ctx.reset()
             var cols = root.dark
-                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
-                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
+                ? ["#605f5f", "#2b2929", "#333131", "#3a3838", "#424040", "#4a4848", "#525050", "#595757"]
+                : ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c1c1c1"]
             ctx.lineWidth = 2.0
             ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
