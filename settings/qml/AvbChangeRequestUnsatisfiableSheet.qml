@@ -12,13 +12,18 @@ Rectangle {
     property bool dark: Theme.dark
     color: dark ? "#242222" : "#ffffff"
 
-    property bool ignoreUnsatisfiable: false
+    property string headingText: ""
+    property string detailText: ""
+    property bool ignoreUnsatisfiable: true
     signal ignoreRequestClicked()
 
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color cbOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color checkLabelInk: dark ? "#dedddd" : "#272727"
+    readonly property color checkMarkInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
 
     // Left icon bezel (74x74 at x: 18, y: 18)
     Canvas {
@@ -29,8 +34,8 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var rim = dk ? "#777777" : "#ffffff"
-            var capFill = dk ? "#302f2f" : "#f7f7f7"
+            var rim = dk ? "#6a6969" : "#ffffff"
+            var capFill = dk ? "#2d2b2b" : "#f5f5f5"
 
             ctx.fillStyle = capFill
             ctx.beginPath()
@@ -57,6 +62,23 @@ Rectangle {
         }
     }
 
+    Text {
+        x: 96; y: 20; width: 366; height: 16
+        text: root.headingText
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        color: root.labelInk
+        elide: Text.ElideRight
+        verticalAlignment: Text.AlignVCenter
+    }
+    Text {
+        x: 96; y: 44; width: 366; height: 16
+        text: root.detailText
+        font.family: Theme.uiFont; font.pixelSize: 13
+        color: root.labelInk
+        elide: Text.ElideRight
+        verticalAlignment: Text.AlignVCenter
+    }
+
     Rectangle {
         x: 98; y: 68; width: 16; height: 16; radius: 4.5
         color: root.ignoreUnsatisfiable ? root.cbOnFill : root.cbOffFill
@@ -69,7 +91,7 @@ Rectangle {
             onPaint: {
                 var ctx = getContext("2d")
                 ctx.reset()
-                ctx.strokeStyle = root.ctrlInk
+                ctx.strokeStyle = root.checkMarkInk
                 ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6)
@@ -81,7 +103,7 @@ Rectangle {
         x: 120; y: 68; height: 16
         text: "Ignore unsatisfiable requests"
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.ctrlInk
+        color: root.checkLabelInk
         verticalAlignment: Text.AlignVCenter
     }
     MouseArea {

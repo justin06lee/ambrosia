@@ -17,8 +17,9 @@ Rectangle {
     signal ignoreRequestClicked()
     signal runAssistantClicked()
 
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
 
     // Left icon bezel (74x74 at x: 18, y: 18)
     Canvas {
@@ -29,8 +30,8 @@ Rectangle {
         onPaint: {
             var ctx = getContext("2d")
             ctx.reset()
-            var rim = dk ? "#777777" : "#ffffff"
-            var capFill = dk ? "#302f2f" : "#f7f7f7"
+            var rim = dk ? "#6a6969" : "#ffffff"
+            var capFill = dk ? "#2d2b2b" : "#f5f5f5"
 
             ctx.fillStyle = capFill
             ctx.beginPath()
@@ -61,7 +62,7 @@ Rectangle {
         x: 96; y: 20; width: 366; height: 16
         text: root.headingText
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
-        color: root.ctrlInk
+        color: root.labelInk
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -69,7 +70,7 @@ Rectangle {
         x: 96; y: 44; width: 366; height: 16
         text: root.detailText
         font.family: Theme.uiFont; font.pixelSize: 13
-        color: root.ctrlInk
+        color: root.labelInk
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
     }
