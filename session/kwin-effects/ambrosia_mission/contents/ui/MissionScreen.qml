@@ -63,14 +63,46 @@ Item {
         if (best >= 0) chosen = best;
     }
 
+    function stepCycle(delta) {
+        const list = [];
+        for (let i = 0; i < cells.count; i++) {
+            const cell = cells.itemAt(i);
+            if (cell && cell.wanted) list.push(i);
+        }
+        if (list.length === 0) return;
+        const at = list.indexOf(chosen);
+        if (at < 0) chosen = delta > 0 ? list[0] : list[list.length - 1];
+        else chosen = list[(at + delta + list.length) % list.length];
+    }
+
+    function stepDesktop(delta) {
+        if (!view.all) return;
+        const ds = KWin.Workspace.desktops;
+        if (!ds || ds.length < 2) return;
+        const cur = ds.indexOf(KWin.Workspace.currentDesktop);
+        const next = Math.max(0, Math.min(ds.length - 1, (cur < 0 ? 0 : cur) + delta));
+        if (next !== cur) KWin.Workspace.currentDesktop = ds[next];
+    }
+
     focus: true
     Keys.onPressed: event => {
         event.accepted = true;
         if (event.key === Qt.Key_Escape) leave();
+        else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Left) stepDesktop(-1);
+        else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Right) stepDesktop(1);
+        else if (event.key === Qt.Key_BracketLeft) stepDesktop(-1);
+        else if (event.key === Qt.Key_BracketRight) stepDesktop(1);
         else if (event.key === Qt.Key_Left) step(-1, 0);
         else if (event.key === Qt.Key_Right) step(1, 0);
         else if (event.key === Qt.Key_Up) step(0, -1);
         else if (event.key === Qt.Key_Down) step(0, 1);
+        else if (event.key === Qt.Key_Tab) stepCycle(1);
+        else if (event.key === Qt.Key_Backtab) stepCycle(-1);
+        else if ((event.key === Qt.Key_W || event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace)
+                 && chosen >= 0 && cells.itemAt(chosen)?.wanted) {
+            cells.itemAt(chosen).window.closeWindow();
+            chosen = -1;
+        }
         else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
                  && chosen >= 0 && cells.itemAt(chosen)?.wanted) pick(cells.itemAt(chosen).window);
         else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && view.all) {
@@ -297,6 +329,11 @@ Item {
                         }
 
                         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: view.pick(cell.window) }
+                        TapHandler {
+                            acceptedButtons: Qt.MiddleButton
+                            gesturePolicy: TapHandler.ReleaseWithinBounds
+                            onTapped: cell.window.closeWindow()
+                        }
 
                         // Carried onto a desktop in the strip (or onto + to create a
                         // new desktop), the window moves there; let go anywhere else

@@ -36,6 +36,7 @@ Item {
     property var currentEntry: null
     signal chosen(int index)
     signal pointed(int index)
+    signal stepped(int by)
 
     readonly property int count: apps.count
     readonly property int pad: Theme.size.switcher.pad
@@ -70,6 +71,13 @@ Item {
         shadow: null
         ring: true
         compositorWhole: strip.compositorWhole
+    }
+
+    WheelHandler {
+        onWheel: event => {
+            const d = event.angleDelta.x !== 0 ? -event.angleDelta.x : -event.angleDelta.y;
+            if (d !== 0) strip.stepped(d > 0 ? 1 : -1);
+        }
     }
 
     Row {

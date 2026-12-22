@@ -71,6 +71,14 @@ KWin.TabBoxSwitcher {
         return true;
     }
 
+    // W closes just the highlighted window of the chosen app (whereas Q quits every window).
+    function closeOne(windows, windowId) {
+        const window = windowOf(windows, windowId);
+        if (!window || window.deleted) return false;
+        window.closeWindow();
+        return true;
+    }
+
     // H toggles hiding (minimizing) every window of the chosen app, as on macOS.
     function toggleHide(windows, windowId) {
         const window = windowOf(windows, windowId);
@@ -170,19 +178,24 @@ KWin.TabBoxSwitcher {
                     // KWin's own close shuts the one window in its list.
                     if (!tabBox.quit(windows, currentEntry?.windowId)) tabBox.model.close(tabBox.currentIndex);
                 }
+                function closeCurrentWindow() {
+                    if (!tabBox.closeOne(windows, currentEntry?.windowId)) tabBox.model.close(tabBox.currentIndex);
+                }
                 function hideCurrent() {
                     if (tabBox.toggleHide(windows, currentEntry?.windowId)) strip.hiddenRev++;
                 }
                 onPointed: index => tabBox.currentIndex = index
                 onChosen: index => tabBox.model.activate(index)
+                onStepped: by => strip.step(by)
 
                 Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Left) step(-1);
+                    if (event.key === Qt.Key_Left || event.key === Qt.Key_QuoteLeft || event.key === Qt.Key_AsciiTilde) step(-1);
                     else if (event.key === Qt.Key_Right) step(1);
                     else if (event.key === Qt.Key_Home && count > 0) tabBox.currentIndex = 0;
                     else if (event.key === Qt.Key_End && count > 0) tabBox.currentIndex = count - 1;
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) tabBox.model.activate(tabBox.currentIndex);
                     else if (event.key === Qt.Key_Q) strip.quitCurrent();
+                    else if (event.key === Qt.Key_W) strip.closeCurrentWindow();
                     else if (event.key === Qt.Key_H) strip.hideCurrent();
                 }
             }
