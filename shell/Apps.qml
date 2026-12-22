@@ -186,6 +186,77 @@ Singleton {
         if (pids.length > 0) Quickshell.execDetached(["kill", "-KILL"].concat(pids));
     }
 
+    // Hides every window of a specific Dock app row (or shows them if all hidden).
+    function hideRow(row) {
+        const windows = windowsOf(row);
+        if (windows.length === 0)
+            return;
+        if (windows.every(w => get(w, TaskManager.AbstractTasksModel.IsMinimized))) {
+            activate(row);
+            return;
+        }
+        for (const w of windows) {
+            if (!get(w, TaskManager.AbstractTasksModel.IsMinimized))
+                tasksModel.requestToggleMinimized(w);
+        }
+    }
+
+    // Individual open windows for the top of a Dock app's context menu.
+    function dockWindowEntries(row, appName) {
+        const windows = windowsOf(row);
+        if (windows.length === 0)
+            return [];
+        const suffix = appName ? " — " + appName : "";
+        return windows.map(w => {
+            let title = String(get(w, Qt.DisplayRole) || appName || "Window");
+            if (suffix && title.endsWith(suffix) && title.length > suffix.length)
+                title = title.slice(0, -suffix.length);
+            const isActive = get(w, TaskManager.AbstractTasksModel.IsActive) === true;
+            const isMin = get(w, TaskManager.AbstractTasksModel.IsMinimized) === true;
+            return {
+                text: (isMin ? "◇ " : "") + title,
+                checked: isActive,
+                action: () => tasksModel.requestActivate(w),
+            };
+        });
+    }
+
+    // Open at Login items synced with ~/.config/autostart/<id>.desktop.
+    property var loginItems: []
+    Process {
+        id: readLoginItems
+        running: true
+        command: ["sh", "-c", 'for f in "$HOME/.config/autostart"/*.desktop; do [ -e "$f" ] || continue; basename "$f" .desktop; done']
+        stdout: StdioCollector {
+            onStreamFinished: apps.loginItems = text.split("\n").map(s => s.trim()).filter(Boolean)
+        }
+    }
+    function isLoginItem(id) {
+        const clean = String(id || "").replace(/\.desktop$/, "");
+        return clean !== "" && loginItems.includes(clean);
+    }
+    function toggleLoginItem(id) {
+        const clean = String(id || "").replace(/\.desktop$/, "");
+        if (!clean) return;
+        const on = isLoginItem(clean);
+        if (on) {
+            loginItems = loginItems.filter(x => x !== clean);
+            Quickshell.execDetached(["rm", "-f", Quickshell.env("HOME") + "/.config/autostart/" + clean + ".desktop"]);
+        } else {
+            loginItems = loginItems.concat([clean]);
+            Quickshell.execDetached(["sh", "-c",
+                'mkdir -p "$HOME/.config/autostart"; '
+                + 'for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do '
+                + 'if [ -f "$d/$1.desktop" ]; then ln -sf "$d/$1.desktop" "$HOME/.config/autostart/$1.desktop"; exit 0; fi; done',
+                "sh", clean]);
+        }
+    }
+    function desktopFilePath(id) {
+        const clean = String(id || "").replace(/\.desktop$/, "");
+        if (!clean) return "";
+        return "/usr/share/applications/" + clean + ".desktop";
+    }
+
     // Window actions take the window as { row, child }, captured when the
     // menu offering them opened: by the time one runs, the menu has had the
     // keyboard and the window may not have focus back yet.
