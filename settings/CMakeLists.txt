@@ -1929,6 +1929,11 @@ qt_add_qml_module(ambrosia-settings
     qml/PrintPrinterStateRow.qml
     qml/AccessibilityFlashAlertPreviewPane.qml
     qml/DictationRecognitionBalloon.qml
+    qml/NotesGraphicalDatePickerSheet.qml
+    qml/MusicLibraryFilterBar.qml
+    qml/VfxArrayInspectorPane.qml
+    qml/ContactsCollectionFieldRow.qml
+    qml/GameCenterSectionTitleRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
