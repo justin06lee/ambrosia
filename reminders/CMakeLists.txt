@@ -67,6 +67,9 @@ qt_add_qml_module(ambrosia-reminders
         qml/ListDetailSheet.qml
         qml/SpinnerActivitySheet.qml
         qml/ShareAddParticipantRow.qml
+        qml/RepeatWeekdaysPickerBar.qml
+        qml/QuickBarSuggestionRow.qml
+        qml/ReminderListSelectionRow.qml
         qml/StepField.qml
         qml/Alert.qml
         qml/PushButton.qml
