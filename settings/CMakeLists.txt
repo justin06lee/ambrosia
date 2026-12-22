@@ -2114,6 +2114,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AirPortPortMappingSheet.qml
     qml/AirPortWirelessOptionsSheet.qml
     qml/AirPortWpsPrinterSheet.qml
+    qml/AirPortBaseStationSettingsPane.qml
+    qml/AirPortConfigureOtherSheet.qml
+    qml/AirPortFileSharingAccountSheet.qml
+    qml/ScriptEditorDocumentPane.qml
+    qml/AppleScriptAppletRunSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
