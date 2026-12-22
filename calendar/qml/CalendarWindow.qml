@@ -68,7 +68,8 @@ Window {
         if (span === null)
             return [];
         const own = Logic.shown(calendars, span[0], span[1], hidden);
-        return remindersShown ? Logic.withReminders(own, reminderLists, span[0], span[1], Prefs.doneReminders) : own;
+        const withRem = remindersShown ? Logic.withReminders(own, reminderLists, span[0], span[1], Prefs.doneReminders) : own;
+        return holidaysShown ? Logic.withHolidays(withRem, span[0], span[1]) : withRem;
     }
     readonly property var chosenEvent: chosen === "" ? null : events.find(each => each.key === chosen) ?? null
     // Reminders' lists (as reminders.mjs reads them), read again when
@@ -76,9 +77,11 @@ Window {
     // list is ticked.
     property var reminderLists: []
     readonly property bool remindersShown: reminderLists.length > 0 && !hidden.includes(Logic.remindersId)
-    // What is chosen is a reminder; an event; an event that repeats.
+    readonly property bool holidaysShown: Prefs.showHolidays && !hidden.includes(Logic.holidaysId)
+    // What is chosen is a reminder; a holiday; an event; an event that repeats.
     readonly property bool chosenReminder: Logic.isReminder(chosen)
-    readonly property bool oneEvent: chosen !== "" && !chosenReminder
+    readonly property bool chosenHoliday: Logic.isHoliday(chosen)
+    readonly property bool oneEvent: chosen !== "" && !chosenReminder && !chosenHoliday
     readonly property bool chosenRepeats: oneEvent && (chosenEvent?.repeats ?? false)
     // By year: the day whose list is open ("": none), and where the day
     // stands in the window.
@@ -208,7 +211,8 @@ Window {
     // What a day holds, in the calendars shown (for its list, by year).
     function dayItems(onDay) {
         const own = Logic.shown(calendars, onDay, onDay, hidden);
-        return remindersShown ? Logic.withReminders(own, reminderLists, onDay, onDay, Prefs.doneReminders) : own;
+        const withRem = remindersShown ? Logic.withReminders(own, reminderLists, onDay, onDay, Prefs.doneReminders) : own;
+        return holidaysShown ? Logic.withHolidays(withRem, onDay, onDay) : withRem;
     }
     // By year, a click on a day: its list, beside it (`rect` in `item`).
     function listDay(onDay, item, rect) {

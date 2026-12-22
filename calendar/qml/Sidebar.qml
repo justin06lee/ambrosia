@@ -189,9 +189,9 @@ Rectangle {
             }
         }
 
-        // Other: the reminders that have a day.
+        // Other: Holidays and Scheduled Reminders.
         Item {
-            visible: sidebar.window.reminderLists.length > 0
+            visible: sidebar.window.reminderLists.length > 0 || Prefs.showHolidays
             width: column.width
             height: Look.listRow
             Label {
@@ -202,6 +202,49 @@ Rectangle {
                 font.weight: 600
                 color: Look.second
                 opacity: sidebar.front ? 1 : 0.7
+            }
+        }
+        Item {
+            id: holidaysRow
+            readonly property bool shown: sidebar.window.holidaysShown
+            readonly property color tint: Logic.holidaysColor
+            visible: Prefs.showHolidays
+            width: column.width
+            height: Look.listRow
+            Accessible.role: Accessible.ListItem
+            Accessible.name: "US Holidays"
+            Rectangle {
+                x: Look.listBoxX
+                anchors.verticalCenter: parent.verticalCenter
+                width: Look.listBox
+                height: Look.listBox
+                radius: 4.5
+                color: !holidaysRow.shown ? "transparent" : sidebar.front ? holidaysRow.tint : Look.boxOff
+                border.width: holidaysRow.shown ? 0 : 1.5
+                border.color: sidebar.front ? holidaysRow.tint : Look.boxOff
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: "Show US Holidays"
+                Accessible.checked: holidaysRow.shown
+                Glyph {
+                    visible: holidaysRow.shown
+                    anchors.centerIn: parent
+                    name: "check"
+                    size: 12
+                    color: sidebar.front ? "white" : Look.sidebarFill
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -5
+                    onClicked: sidebar.window.setShown(Logic.holidaysId, !holidaysRow.shown)
+                }
+            }
+            Label {
+                x: Look.listTextX
+                width: parent.width - x - Look.sidebarInset - 6
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                text: "US Holidays"
+                color: sidebar.front ? Look.text : Look.textInactive
             }
         }
         Item {

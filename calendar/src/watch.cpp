@@ -4,6 +4,8 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDateTime>
+#include <QDir>
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
@@ -17,8 +19,43 @@ const QString service = QStringLiteral("org.freedesktop.Notifications");
 const QString path = QStringLiteral("/org/freedesktop/Notifications");
 // At least this often, whatever is due when.
 const int longest = 10 * 60 * 1000;
-// Snooze: this long, as a Mac's.
-const qint64 snooze = 15 * 60 * 1000;
+// Default Snooze (15 min) and upper bound for multi-length snooze (25 hours).
+const qint64 defaultSnooze = 15 * 60 * 1000;
+const qint64 maxSnooze = 25 * 60 * 60 * 1000;
+
+void playAlertSound()
+{
+    const QStringList candidates = {
+        QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/sounds/ambrosia-boop/stereo/bell.wav"),
+        QStringLiteral("/usr/share/sounds/ambrosia-boop/stereo/bell.wav"),
+        QStringLiteral("/usr/share/sounds/ambrosia-glass/stereo/bell.wav"),
+        QStringLiteral("/usr/share/sounds/freedesktop/stereo/bell.oga"),
+    };
+    QString soundFile;
+    for (const QString &candidate : candidates) {
+        if (QFile::exists(candidate)) {
+            soundFile = candidate;
+            break;
+        }
+    }
+    if (soundFile.isEmpty())
+        return;
+    if (!QProcess::startDetached(QStringLiteral("pw-play"), {soundFile}))
+        QProcess::startDetached(QStringLiteral("paplay"), {soundFile});
+}
+
+qint64 snoozeDurationForAction(const QString &action)
+{
+    if (action == QLatin1String("snooze-5"))
+        return 5 * 60 * 1000;
+    if (action == QLatin1String("snooze-15") || action == QLatin1String("snooze"))
+        return defaultSnooze;
+    if (action == QLatin1String("snooze-60"))
+        return 60 * 60 * 1000;
+    if (action == QLatin1String("snooze-1440"))
+        return 24 * 60 * 60 * 1000;
+    return 0;
+}
 
 QString statePath()
 {
@@ -109,7 +146,7 @@ void Watcher::check()
     for (const QJsonObject &each : snoozed()) {
         const qint64 at = qint64(each.value(QLatin1String("at")).toDouble());
         // (A clock set far back: not put off for longer than was asked.)
-        if (at <= now || at > now + snooze) {
+        if (at <= now || at > now + maxSnooze) {
             tell.append(each);
         } else {
             later.append(each);
@@ -143,8 +180,17 @@ void Watcher::check()
 uint Watcher::notify(const QString &title, const QString &body)
 {
     QDBusMessage call = QDBusMessage::createMethodCall(service, path, service, QStringLiteral("Notify"));
-    const QStringList actions{QStringLiteral("default"), QString(), QStringLiteral("snooze"), QStringLiteral("Snooze")};
-    const QVariantMap hints{{QStringLiteral("desktop-entry"), QStringLiteral("org.ambrosia.calendar")}};
+    const QStringList actions{
+        QStringLiteral("default"), QString(),
+        QStringLiteral("snooze-5"), QStringLiteral("Snooze 5 min"),
+        QStringLiteral("snooze-15"), QStringLiteral("Snooze 15 min"),
+        QStringLiteral("snooze-60"), QStringLiteral("Snooze 1 hr"),
+        QStringLiteral("snooze-1440"), QStringLiteral("Tomorrow"),
+    };
+    const QVariantMap hints{
+        {QStringLiteral("desktop-entry"), QStringLiteral("org.ambrosia.calendar")},
+        {QStringLiteral("sound-name"), QStringLiteral("bell")},
+    };
     // 0: it stays until it is answered, as a Mac's alert does.
     // (The shell reads a body as marked-up text: the words are made plain
     // and a new line said its way.)
@@ -153,6 +199,7 @@ uint Watcher::notify(const QString &title, const QString &body)
     const QDBusMessage reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 5000);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
         return 0;
+    playAlertSound();
     return reply.arguments().constFirst().toUInt();
 }
 
@@ -168,9 +215,10 @@ void Watcher::acted(uint id, const QString &action)
             qWarning("Calendar: couldn’t open Calendar");
         return;
     }
-    if (action != QLatin1String("snooze"))
+    const qint64 delay = snoozeDurationForAction(action);
+    if (delay <= 0)
         return;
-    told.insert(QLatin1String("at"), double(QDateTime::currentMSecsSinceEpoch() + snooze));
+    told.insert(QLatin1String("at"), double(QDateTime::currentMSecsSinceEpoch() + delay));
     QList<QJsonObject> all = snoozed();
     all.append(told);
     setSnoozed(all);
