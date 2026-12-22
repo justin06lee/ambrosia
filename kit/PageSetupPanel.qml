@@ -502,7 +502,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         color: panel.ink
-                        selectionColor: panel.dark ? "#3b587d" : "#add1fb"
+                        selectionColor: Theme.textHighlight
                         selectedTextColor: panel.ink
                         renderType: Text.NativeRendering
                         selectByMouse: true

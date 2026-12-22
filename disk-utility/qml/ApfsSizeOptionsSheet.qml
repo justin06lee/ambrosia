@@ -25,8 +25,8 @@ Item {
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color focusRing: dark ? "#296e9c" : "#97b7fb"
-    readonly property color focusInnerRim: dark ? "#3073a1" : "#8daef2"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#296e9c" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
+    readonly property color focusInnerRim: Theme.accentName === "blue" ? (dark ? "#3073a1" : "#8daef2") : Qt.alpha(Theme.accent.bg, dark ? 0.72 : 0.60)
     readonly property color placeholderInk: dark ? "#a1a1a1" : "#8b8b8b"
     readonly property color primaryFill: (activeControls && !matchNib) ? Theme.accent.bg : ctrlFill
     readonly property color primaryInk: (activeControls && !matchNib) ? "#ffffff" : btnInk
@@ -183,8 +183,9 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: sheet.labelInk
-                    selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+                    selectionColor: Theme.textHighlight
                     selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
+                    selectByMouse: true
                     cursorVisible: activeFocus && !sheet.showFocusRing && selectedText.length === 0
                     clip: true
                     Keys.onReturnPressed: sheet.accept()
@@ -309,8 +310,9 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: sheet.labelInk
-                    selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+                    selectionColor: Theme.textHighlight
                     selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
+                    selectByMouse: true
                     cursorVisible: activeFocus && selectedText.length === 0
                     clip: true
                     Keys.onReturnPressed: sheet.accept()
