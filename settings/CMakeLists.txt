@@ -1553,6 +1553,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FeedbackFollowupDraftSheet.qml
         qml/FeedbackDebugResolverBar.qml
         qml/FeedbackDraftFooterWindow.qml
+        qml/FeedbackSurveyActionBar.qml
+        qml/FeedbackQuestionAnswerRow.qml
+        qml/FeedbackLoadingDetailPane.qml
+        qml/FeedbackAttachmentsEmptyPane.qml
+        qml/FeedbackQuestionGroupHeaderPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
