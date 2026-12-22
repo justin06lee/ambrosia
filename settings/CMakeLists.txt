@@ -1686,6 +1686,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ProfileMissingInfoSheet.qml
         qml/BluetoothAutoPairSheet.qml
         qml/WifiSignalGraphPane.qml
+        qml/ScreenSharingPermissionSheet.qml
+        qml/RemoteSupportViewTermsSheet.qml
+        qml/RemoteSupportSettingsTermsSheet.qml
+        qml/RemoteSupportMessageSheet.qml
+        qml/ManagementMessageSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
