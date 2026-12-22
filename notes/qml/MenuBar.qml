@@ -45,8 +45,19 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Note"; shortcut: "Ctrl+N"; onTriggered: bar.notes.act("new", bar.notes.newNote) }
         Platform.MenuItem { text: "New Folder"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.notes.act("newFolder", bar.notes.newFolder) }
         Platform.MenuItem {
+            text: "New Subfolder…"
+            enabled: (bar.notes.folderNames ?? []).includes(bar.notes.folder ?? "") && (bar.notes.folder ?? "") !== "Notes" && (bar.notes.folder ?? "") !== ".deleted"
+            onTriggered: bar.notes.newSubfolder(bar.notes.folder)
+        }
+        Platform.MenuItem { text: "New Smart Folder…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.notes.newSmartFolder() }
+        Platform.MenuItem {
+            text: "Edit Smart Folder…"
+            visible: String(bar.notes.folder ?? "").startsWith("smart:")
+            onTriggered: bar.notes.editSmartFolder(String(bar.notes.folder).slice(6))
+        }
+        Platform.MenuItem {
             text: "Rename Folder…"
-            enabled: bar.notes.folderNames.includes(bar.notes.folder)
+            enabled: (bar.notes.folderNames ?? []).includes(bar.notes.folder ?? "")
             onTriggered: bar.notes.act("renameFolder", bar.notes.askRenameFolder)
         }
         Platform.MenuSeparator {}

@@ -738,9 +738,12 @@ export function tagsOf(note) {
 
 // What a note is known by everywhere but in the editor: a row of the list.
 export function entry(folder, id, note) {
+    const paras = note.paragraphs || [];
     return {
         folder: folder, id: id, created: note.created, modified: note.modified, pinned: !!note.pinned, deleted: note.deleted || 0, from: note.from || "",
         title: titleOf(note), snippet: snippetOf(note), plain: plainOf(note).toLowerCase(), pictures: picturesOf(note), tags: tagsOf(note),
+        hasChecklist: paras.some(p => p.kind === "check"),
+        hasUnchecked: paras.some(p => p.kind === "check" && !p.checked),
     };
 }
 
@@ -855,28 +858,164 @@ export function countText(count) {
 export const home = "Notes";
 export const deleted = ".deleted";
 export const everything = "*";
+export const smartPrefix = "smart:";
 export const keptDays = 30;
 
+export function folderDepth(key) {
+    if (!key || key === everything || key === deleted || key.startsWith(smartPrefix))
+        return 0;
+    return key.split("/").length - 1;
+}
+
+export function folderLeaf(key) {
+    const idx = String(key || "").lastIndexOf("/");
+    return idx >= 0 ? key.slice(idx + 1) : String(key || "");
+}
+
+export function folderParent(key) {
+    const idx = String(key || "").lastIndexOf("/");
+    return idx >= 0 ? key.slice(0, idx) : "";
+}
+
+export function matchesSmartRule(row, rule, now) {
+    const kind = String(rule?.kind || "tags").toLowerCase();
+    const rawVal = String(rule?.value ?? "").trim();
+    const lowVal = rawVal.toLowerCase();
+    if (kind === "tags") {
+        const mine = (row.tags || []).map(t => String(t).toLowerCase());
+        if (lowVal === "")
+            return mine.length > 0;
+        const wanted = lowVal.split(",").map(s => s.trim().replace(/^#/, "")).filter(s => s !== "");
+        return wanted.length === 0 ? mine.length > 0 : wanted.every(w => mine.includes(w));
+    }
+    if (kind === "pinned")
+        return lowVal === "false" ? !row.pinned : !!row.pinned;
+    if (kind === "checklists") {
+        if (lowVal === "unchecked") return !!row.hasUnchecked;
+        if (lowVal === "checked") return !!row.hasChecklist && !row.hasUnchecked;
+        return !!row.hasChecklist;
+    }
+    if (kind === "attachments")
+        return (row.pictures || []).length > 0;
+    if (kind === "text") {
+        if (lowVal === "") return true;
+        return String(row.plain || "").includes(lowVal) || String(row.title || "").toLowerCase().includes(lowVal);
+    }
+    if (kind === "modifieddays" || kind === "createddays") {
+        const days = Math.max(1, parseInt(rawVal, 10) || 7);
+        const ts = kind === "createddays" ? (row.created || 0) : (row.modified || 0);
+        return (now - ts) <= days * 86400000;
+    }
+    return true;
+}
+
+export function matchesSmartFolder(row, smart, now) {
+    if (!smart || row.folder === deleted)
+        return false;
+    const rules = smart.rules || [];
+    if (rules.length === 0)
+        return false;
+    const refNow = now === undefined ? Date.now() : now;
+    const anyMode = String(smart.matchMode || "all").toLowerCase() === "any";
+    return anyMode
+        ? rules.some(r => matchesSmartRule(row, r, refNow))
+        : rules.every(r => matchesSmartRule(row, r, refNow));
+}
+
 // The sidebar's rows: all of them when there is more than one folder,
-// Notes, the others by name, and Recently Deleted while it holds any.
-export function sidebar(names, rows) {
+// Notes, nested user folders in tree order, smart folders, and Recently Deleted.
+export function sidebar(names, rows, smartFolders, collapsedFolders) {
     const count = (name) => rows.filter(row => row.folder === name).length;
     const others = names.filter(name => name !== home && name !== deleted && !name.startsWith("."));
-    others.sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0);
+    const smarts = Array.isArray(smartFolders) ? smartFolders : [];
+    const closed = Array.isArray(collapsedFolders) ? collapsedFolders : [];
     const made = [];
-    if (others.length > 0)
-        made.push({ key: everything, name: "All On My Computer", glyph: "folder", count: rows.filter(row => row.folder !== deleted).length, fixed: true });
-    made.push({ key: home, name: home, glyph: "folder", count: count(home), fixed: true });
-    for (const name of others)
-        made.push({ key: name, name: name, glyph: "folder", count: count(name), fixed: false });
+    if (others.length > 0 || smarts.length > 0)
+        made.push({ key: everything, name: "All On My Computer", glyph: "folder", count: rows.filter(row => row.folder !== deleted).length, fixed: true, depth: 0, hasChildren: false, collapsed: false, smart: false });
+    made.push({ key: home, name: home, glyph: "folder", count: count(home), fixed: true, depth: 0, hasChildren: false, collapsed: false, smart: false });
+
+    // Build parent -> sorted child folder tree so subfolders appear indented under their parent.
+    const set = new Set(others);
+    const kids = {};
+    const roots = [];
+    for (const name of others) {
+        const parent = folderParent(name);
+        if (parent !== "" && set.has(parent)) {
+            if (!kids[parent]) kids[parent] = [];
+            kids[parent].push(name);
+        } else {
+            roots.push(name);
+        }
+    }
+    const cmp = (a, b) => folderLeaf(a).toLowerCase().localeCompare(folderLeaf(b).toLowerCase());
+    function walk(list, depth) {
+        list.sort(cmp);
+        for (const name of list) {
+            const myKids = kids[name] || [];
+            const isCollapsed = closed.includes(name);
+            made.push({
+                key: name,
+                name: folderLeaf(name),
+                glyph: "folder",
+                count: count(name),
+                fixed: false,
+                depth: depth,
+                hasChildren: myKids.length > 0,
+                collapsed: isCollapsed,
+                smart: false,
+            });
+            if (myKids.length > 0 && !isCollapsed)
+                walk(myKids, depth + 1);
+        }
+    }
+    walk(roots, 0);
+
+    for (const sf of smarts) {
+        const key = smartPrefix + sf.id;
+        made.push({
+            key: key,
+            id: sf.id,
+            name: sf.name || "Smart Folder",
+            glyph: "smartFolder",
+            count: inFolder(rows, key, smarts).length,
+            fixed: false,
+            depth: 0,
+            hasChildren: false,
+            collapsed: false,
+            smart: true,
+        });
+    }
     const gone = count(deleted);
     if (gone > 0)
-        made.push({ key: deleted, name: "Recently Deleted", glyph: "trash", count: gone, fixed: true });
+        made.push({ key: deleted, name: "Recently Deleted", glyph: "trash", count: gone, fixed: true, depth: 0, hasChildren: false, collapsed: false, smart: false });
     return made;
 }
 
-export function inFolder(rows, key) {
-    return key === everything ? rows.filter(row => row.folder !== deleted) : rows.filter(row => row.folder === key);
+export function inFolder(rows, key, smartFolders, now) {
+    if (key === everything)
+        return rows.filter(row => row.folder !== deleted);
+    if (String(key || "").startsWith(smartPrefix)) {
+        const id = String(key).slice(smartPrefix.length);
+        const sf = (smartFolders || []).find(s => s.id === id);
+        return sf ? rows.filter(row => matchesSmartFolder(row, sf, now)) : [];
+    }
+    return rows.filter(row => row.folder === key);
+}
+
+// Validate a child folder leaf name inside an optional parent folder path.
+export function subfolderFault(leafName, parentFolder, names) {
+    const wanted = String(leafName).trim();
+    if (wanted === "")
+        return "A folder needs a name.";
+    if (wanted.includes("/") || wanted.startsWith(".") || wanted.length > 100)
+        return "That name can’t be used.";
+    const full = parentFolder ? (parentFolder + "/" + wanted) : wanted;
+    if (full === "Recently Deleted" || full === "All On My Computer")
+        return "That name is taken.";
+    const lower = full.toLowerCase();
+    if (names.some(other => other.toLowerCase() === lower))
+        return "That name is taken.";
+    return "";
 }
 
 // Why a folder can't be called this, or nothing when it can.

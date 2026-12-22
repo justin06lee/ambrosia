@@ -5,6 +5,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJSEngine>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSaveFile>
 #include <QStandardPaths>
 
@@ -24,7 +27,18 @@ bool plain(const QString &name)
 
 bool folderName(const QString &name)
 {
-    return plain(name) && (name == deleted || !name.startsWith(QLatin1Char('.')));
+    if (name == deleted)
+        return true;
+    if (name.isEmpty() || name.startsWith(QLatin1Char('/')) || name.endsWith(QLatin1Char('/')))
+        return false;
+    const QStringList parts = name.split(QLatin1Char('/'));
+    if (parts.isEmpty() || parts.size() > 8)
+        return false;
+    for (const QString &seg : parts) {
+        if (!plain(seg) || seg.startsWith(QLatin1Char('.')))
+            return false;
+    }
+    return true;
 }
 }
 
@@ -88,11 +102,24 @@ QString Store::file(const QString &folder, const QString &id) const
 QStringList Store::folders() const
 {
     QStringList names;
-    const QStringList found = QDir(m_root).entryList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden, QDir::Name);
-    for (const QString &name : found) {
-        if (folderName(name))
-            names << name;
-    }
+    auto walk = [&](auto &&self, const QString &rel, int depth) -> void {
+        if (depth > 8)
+            return;
+        const QString base = rel.isEmpty() ? m_root : m_root + QLatin1Char('/') + rel;
+        const QDir::Filters filters = rel.isEmpty()
+            ? (QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden)
+            : (QDir::Dirs | QDir::NoDotAndDotDot);
+        const QStringList found = QDir(base).entryList(filters, QDir::Name);
+        for (const QString &seg : found) {
+            const QString next = rel.isEmpty() ? seg : rel + QLatin1Char('/') + seg;
+            if (!folderName(next))
+                continue;
+            names << next;
+            if (next != deleted)
+                self(self, next, depth + 1);
+        }
+    };
+    walk(walk, QString(), 0);
     return names;
 }
 
@@ -187,15 +214,25 @@ bool Store::remove(const QString &folder, const QString &id)
 bool Store::createFolder(const QString &name)
 {
     const QString path = dir(name);
-    return !path.isEmpty() && !QFileInfo::exists(path) && QDir().mkdir(path);
+    if (path.isEmpty() || QFileInfo::exists(path))
+        return false;
+    const bool ok = QDir().mkpath(path);
+    if (ok)
+        watch();
+    return ok;
 }
 
 bool Store::renameFolder(const QString &from, const QString &to)
 {
     const QString source = dir(from), target = dir(to);
-    if (source.isEmpty() || target.isEmpty() || from == home || from == deleted || to == deleted || QFileInfo::exists(target))
+    if (source.isEmpty() || target.isEmpty() || from == home || from == deleted || to == deleted
+        || to.startsWith(from + QLatin1Char('/')) || QFileInfo::exists(target))
         return false;
-    return QDir().rename(source, target);
+    QDir().mkpath(QFileInfo(target).absolutePath());
+    const bool ok = QDir().rename(source, target);
+    if (ok)
+        watch();
+    return ok;
 }
 
 int Store::prune(const QStringList &used)
@@ -218,5 +255,26 @@ bool Store::removeFolder(const QString &name)
     if (path.isEmpty() || name == home)
         return false;
     // rmdir: it goes only if nothing is in it.
-    return QDir().rmdir(path);
+    const bool ok = QDir().rmdir(path);
+    if (ok)
+        watch();
+    return ok;
+}
+
+QVariantList Store::smartFolders() const
+{
+    QFile f(m_root + QStringLiteral("/.smart-folders.json"));
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    return doc.isArray() ? doc.array().toVariantList() : QVariantList{};
+}
+
+bool Store::saveSmartFolders(const QVariantList &list)
+{
+    QSaveFile target(m_root + QStringLiteral("/.smart-folders.json"));
+    if (!target.open(QIODevice::WriteOnly))
+        return false;
+    target.write(QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Indented));
+    return target.commit();
 }

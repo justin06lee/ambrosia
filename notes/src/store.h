@@ -58,6 +58,9 @@ public:
     // The pictures no note shows any more are removed (those put there
     // more than a day ago: an Undo may yet want a newer one back).
     Q_INVOKABLE int prune(const QStringList &used);
+    // Persisted Smart Folder definitions (.smart-folders.json).
+    Q_INVOKABLE QVariantList smartFolders() const;
+    Q_INVOKABLE bool saveSmartFolders(const QVariantList &list);
 
 Q_SIGNALS:
     void changed();

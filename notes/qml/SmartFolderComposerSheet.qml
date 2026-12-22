@@ -11,9 +11,57 @@ Item {
     property bool makeSmart: false
     property string matchMode: "all"
     property bool activeControls: true
+    property string editingId: ""
+    property var rules: [{ kind: "tags", value: "" }]
+
+    readonly property var ruleKinds: [
+        { id: "tags", label: "Tags", placeholder: "work, travel (or empty = any #tag)" },
+        { id: "pinned", label: "Pinned", placeholder: "true" },
+        { id: "checklists", label: "Checklists", placeholder: "any / unchecked / checked" },
+        { id: "attachments", label: "Attachments", placeholder: "has attachments" },
+        { id: "text", label: "Contains Text", placeholder: "keyword or phrase" },
+        { id: "modifiedDays", label: "Modified Within (days)", placeholder: "7" }
+    ]
 
     signal accepted(string name, bool smart, string matchMode)
+    signal saved(string id, string name, bool smart, string matchMode, var rules)
     signal cancelled()
+
+    function kindLabel(id) {
+        const hit = ruleKinds.find(k => k.id === id);
+        return hit ? hit.label : "Tags";
+    }
+    function kindPlaceholder(id) {
+        const hit = ruleKinds.find(k => k.id === id);
+        return hit ? hit.placeholder : "";
+    }
+    function cycleKind(idx) {
+        const copy = rules.map(r => Object.assign({}, r));
+        const cur = ruleKinds.findIndex(k => k.id === copy[idx].kind);
+        const next = ruleKinds[(cur + 1) % ruleKinds.length];
+        copy[idx].kind = next.id;
+        if (next.id === "pinned") copy[idx].value = "true";
+        else if (next.id === "modifiedDays") copy[idx].value = "7";
+        else if (next.id === "checklists") copy[idx].value = "any";
+        else if (next.id === "attachments") copy[idx].value = "true";
+        else copy[idx].value = "";
+        rules = copy;
+    }
+    function setRuleValue(idx, val) {
+        const copy = rules.map(r => Object.assign({}, r));
+        copy[idx].value = val;
+        rules = copy;
+    }
+    function addRule() {
+        if (rules.length >= 3)
+            return;
+        rules = rules.concat([{ kind: "text", value: "" }]);
+    }
+    function removeRule(idx) {
+        if (rules.length <= 1)
+            return;
+        rules = rules.filter((_, i) => i !== idx);
+    }
 
     implicitWidth: 718
     implicitHeight: 330
@@ -164,6 +212,80 @@ Item {
         // Lower divider (20, 198.5, 678x1)
         Rectangle { x: 20; y: 198.5; width: 678; height: 1; color: root.divider }
 
+        // Live Smart Folder filter rules (shown when makeSmart is enabled)
+        Column {
+            visible: root.makeSmart
+            x: 20
+            y: 207
+            width: 678
+            spacing: 4
+            Repeater {
+                model: root.rules
+                Item {
+                    id: ruleRow
+                    required property int index
+                    required property var modelData
+                    width: 678
+                    height: 24
+
+                    Rectangle {
+                        x: 0; y: 0; width: 168; height: 24; radius: 6
+                        color: kMa.pressed ? root.btnPressed : root.btnBg
+                        Text {
+                            x: 10; width: parent.width - 24; anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
+                            text: root.kindLabel(ruleRow.modelData.kind)
+                            color: root.ink
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea { id: kMa; anchors.fill: parent; onClicked: root.cycleKind(ruleRow.index) }
+                    }
+
+                    Rectangle {
+                        x: 176; y: 0; width: 444; height: 24; radius: 6
+                        color: root.fieldBg
+                        border.width: 1
+                        border.color: root.fieldRim
+                        TextInput {
+                            anchors.fill: parent
+                            anchors.leftMargin: 7; anchors.rightMargin: 7
+                            verticalAlignment: TextInput.AlignVCenter
+                            text: ruleRow.modelData.value ?? ""
+                            onTextEdited: root.setRuleValue(ruleRow.index, text)
+                            color: root.ink
+                            font.family: Theme.uiFont; font.pixelSize: 12
+                            renderType: Text.NativeRendering
+                            clip: true
+                            Text {
+                                visible: parent.text === ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.kindPlaceholder(ruleRow.modelData.kind)
+                                color: root.dark ? "#777777" : "#999999"
+                                font: parent.font
+                                renderType: Text.NativeRendering
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        x: 626; y: 0; width: 24; height: 24; radius: 6
+                        color: addMa.pressed ? root.btnPressed : root.btnBg
+                        opacity: root.rules.length < 3 ? 1.0 : 0.4
+                        Text { anchors.centerIn: parent; text: "+"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 14; renderType: Text.NativeRendering }
+                        MouseArea { id: addMa; anchors.fill: parent; enabled: root.rules.length < 3; onClicked: root.addRule() }
+                    }
+                    Rectangle {
+                        x: 654; y: 0; width: 24; height: 24; radius: 6
+                        color: remMa.pressed ? root.btnPressed : root.btnBg
+                        opacity: root.rules.length > 1 ? 1.0 : 0.4
+                        Text { anchors.centerIn: parent; text: "−"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 14; renderType: Text.NativeRendering }
+                        MouseArea { id: remMa; anchors.fill: parent; enabled: root.rules.length > 1; onClicked: root.removeRule(ruleRow.index) }
+                    }
+                }
+            }
+        }
+
         Rectangle {
             x: 530; y: 286; width: 80; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
@@ -175,7 +297,13 @@ Item {
             x: 618; y: 286; width: 80; height: 24; radius: 6
             color: okMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
-            MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.folderName, root.makeSmart, root.matchMode) }
+            MouseArea {
+                id: okMa; anchors.fill: parent
+                onClicked: {
+                    root.accepted(root.folderName, root.makeSmart, root.matchMode);
+                    root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
+                }
+            }
         }
     }
 }

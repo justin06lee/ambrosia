@@ -109,6 +109,18 @@ Window {
         main.showMain();
         main.newFolder();
     }
+    function newSubfolder(parent) {
+        main.showMain();
+        main.newSubfolder(parent);
+    }
+    function newSmartFolder() {
+        main.showMain();
+        main.newSmartFolder();
+    }
+    function editSmartFolder(id) {
+        main.showMain();
+        main.editSmartFolder(id);
+    }
     function search() {
         main.showMain();
         main.search();

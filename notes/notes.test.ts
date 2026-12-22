@@ -383,3 +383,29 @@ describe("tags", () => {
         expect(Notes.filterByTags([rowA, rowB], ["home", "DESIGN"]).map((r: any) => r.id)).toEqual(["b"]);
     });
 });
+
+describe("nested folders and smart folders", () => {
+    test("sidebar indents nested folders under parents, respects collapsed state, and evaluates smart folder rules", () => {
+        const now = 10 * 86400000;
+        const r1 = Notes.entry("Projects/2026", "n1", Object.assign(Notes.parse("# Launch\n- [ ] Ship #work", now - 86400000), { pinned: true }));
+        const r2 = Notes.entry("Projects", "n2", Notes.parse("Backlog #home", now - 20 * 86400000));
+        const r3 = Notes.entry("Notes", "n3", Notes.parse("Quick thought #work", now - 2 * 86400000));
+        const smarts = [
+            { id: "sf1", name: "Active Work", matchMode: "all", rules: [{ kind: "tags", value: "work" }, { kind: "modifiedDays", value: "5" }] },
+            { id: "sf2", name: "Pinned or Checklists", matchMode: "any", rules: [{ kind: "pinned", value: "true" }, { kind: "checklists", value: "unchecked" }] },
+        ];
+        const expanded = Notes.sidebar(["Notes", "Projects", "Projects/2026", "Projects/2026/Q1"], [r1, r2, r3], smarts, []);
+        const tree = expanded.filter((e: any) => !e.fixed && !e.smart).map((e: any) => [e.key, e.name, e.depth, e.hasChildren]);
+        expect(tree).toEqual([
+            ["Projects", "Projects", 0, true],
+            ["Projects/2026", "2026", 1, true],
+            ["Projects/2026/Q1", "Q1", 2, false],
+        ]);
+        const folded = Notes.sidebar(["Notes", "Projects", "Projects/2026"], [r1, r2, r3], smarts, ["Projects"]);
+        expect(folded.some((e: any) => e.key === "Projects/2026")).toBe(false);
+        expect(Notes.inFolder([r1, r2, r3], "smart:sf1", smarts, now).map((r: any) => r.id)).toEqual(["n1", "n3"]);
+        expect(Notes.inFolder([r1, r2, r3], "smart:sf2", smarts, now).map((r: any) => r.id)).toEqual(["n1"]);
+        expect(Notes.subfolderFault("2026", "Projects", ["Projects", "Projects/2026"])).toBe("That name is taken.");
+        expect(Notes.subfolderFault("2027", "Projects", ["Projects", "Projects/2026"])).toBe("");
+    });
+});

@@ -21,6 +21,11 @@ var glyphs = {
     chevronDown: { stroke: "M6.5 9.5l5.5 5.5 5.5-5.5", width: 2.2 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
     folder: { stroke: folder },
+    // A Smart Folder: folder outline with a small gear wheel inside.
+    smartFolder: {
+        stroke: folder + "M12 10.6a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6M12 9.2v1M12 15.6v1M8.8 12.9h1M14.2 12.9h1M9.7 10.6l.7.7M13.6 14.5l.7.7M14.3 10.6l-.7.7M10.4 14.5l-.7.7",
+        width: 1.45,
+    },
     // A folder with a plus in a disc at top-right (macOS 26 Notes).
     folderPlus: {
         stroke: "M21.2 12.6v4.7a2.2 2.2 0 0 1-2.2 2.2H5a2.2 2.2 0 0 1-2.2-2.2V7.6A2.2 2.2 0 0 1 5 5.4h3.9l2 2.2h3.4M2.8 10.2h11.6",
