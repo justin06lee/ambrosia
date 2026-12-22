@@ -23,7 +23,7 @@ Window {
     onVisibleChanged: if (visible) App.decorate(win, Finder.infoRadius)
     Component.onCompleted: if (visible) App.decorate(win, Finder.infoRadius)
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: win.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: win.close() }
 
     Rectangle {
         id: shell
