@@ -817,3 +817,61 @@ describe("Birthdays vCard calendar and system clipboard VEVENT paste", () => {
         expect(C.parseClipboardEvent("plain non-calendar text", now)).toBeNull();
     });
 });
+
+describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations", () => {
+    test("synthesizes VTIMEZONE blocks (fixed-offset and DST) on export without duplication", () => {
+        const seoul = C.synthesizeVtimezone("Asia/Seoul", 2026);
+        expect(seoul).not.toBeNull();
+        expect(seoul.parts.map((p: any) => p.name)).toEqual(["STANDARD"]);
+
+        const ny = C.synthesizeVtimezone("America/New_York", 2026);
+        expect(ny).not.toBeNull();
+        expect(ny.parts.map((p: any) => p.name)).toEqual(["STANDARD", "DAYLIGHT"]);
+
+        const cal = C.freshCalendar("work", "Work", "#007aff", 0);
+        const ev = C.freshEvent(now, "2026-06-15", "10:00", 60, {
+            title: "NYC Sync",
+            zone: "America/New_York",
+        });
+        cal.events.push(ev);
+        const ics = C.writeCalendar(cal);
+        expect(ics).toContain("BEGIN:VTIMEZONE");
+        expect(ics).toContain("TZID:America/New_York");
+        expect(ics).toContain("BEGIN:STANDARD");
+        expect(ics).toContain("BEGIN:DAYLIGHT");
+        expect(ics).toContain("TZOFFSETFROM:-0500");
+        expect(ics).toContain("TZOFFSETTO:-0400");
+        // Round-tripping does not duplicate VTIMEZONE.
+        const reparsed = C.parseCalendar(ics, "work", now);
+        const ics2 = C.writeCalendar(reparsed);
+        expect((ics2.match(/BEGIN:VTIMEZONE/g) ?? []).length).toBe(1);
+    });
+
+    test("creates, reschedules (moves), updates, and deletes scheduled reminders in place", () => {
+        const created = C.reminderCreated("", "reminders", "Buy milk", "2026-12-10", "09:30", now);
+        expect(created.key).toBe(`@reminders/reminders/${created.uid}`);
+        let lists = C.readReminders([{ id: "reminders", text: created.text, stamp: now }]);
+        let shown = C.shownReminders(lists, "2026-12-01", "2026-12-31", true);
+        expect(shown.length).toBe(1);
+        expect(shown[0].title).toBe("Buy milk");
+        expect(shown[0].start).toEqual({ date: "2026-12-10", time: "09:30" });
+
+        const movedText = C.reminderMoved(created.text, "reminders", created.uid, 2, 90, now + 1000);
+        lists = C.readReminders([{ id: "reminders", text: movedText, stamp: now + 1000 }]);
+        shown = C.shownReminders(lists, "2026-12-01", "2026-12-31", true);
+        expect(shown[0].start).toEqual({ date: "2026-12-12", time: "11:00" });
+
+        const updatedText = C.reminderUpdated(movedText, "reminders", created.uid, {
+            title: "Buy oat milk", date: "2026-12-13", time: "", notes: "Organic",
+        }, now + 2000);
+        lists = C.readReminders([{ id: "reminders", text: updatedText, stamp: now + 2000 }]);
+        shown = C.shownReminders(lists, "2026-12-01", "2026-12-31", true);
+        expect(shown[0].title).toBe("Buy oat milk");
+        expect(shown[0].allDay).toBe(true);
+        expect(shown[0].start).toEqual({ date: "2026-12-13", time: "" });
+
+        const deletedText = C.reminderDeleted(updatedText, "reminders", created.uid, now + 3000);
+        lists = C.readReminders([{ id: "reminders", text: deletedText, stamp: now + 3000 }]);
+        expect(C.shownReminders(lists, "2026-12-01", "2026-12-31", true)).toEqual([]);
+    });
+});

@@ -327,7 +327,7 @@ Item {
                     week.window.takeKeys();
                 }
                 onPositionChanged: (mouse) => {
-                    if (!pressed || week.single || bar.reminder)
+                    if (!pressed || week.single)
                         return;
                     const by = mapToItem(week, mouse.x, mouse.y).x - from;
                     if (week.dragging === "" && Math.abs(by) > 6) {
@@ -581,8 +581,7 @@ Item {
                         week.window.takeKeys();
                     }
                     onPositionChanged: (mouse) => {
-                        // (A reminder stays at its time: that is Reminders'.)
-                        if (!pressed || block.reminder)
+                        if (!pressed)
                             return;
                         const point = mapToItem(week, mouse.x, mouse.y);
                         const byX = point.x - fromX, byY = point.y + flick.contentY - fromY;

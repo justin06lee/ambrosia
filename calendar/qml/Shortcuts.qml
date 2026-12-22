@@ -16,6 +16,7 @@ Item {
         onActivatedAmbiguously: keys.window.act(name, run)
     }
     Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newEvent() }
+    Key { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; name: "newReminder"; run: () => keys.window.newReminder() }
     Key { sequences: ["Ctrl+Alt+N", "Meta+Alt+N"]; name: "newCalendar"; run: () => keys.window.newCalendar() }
     Key { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; name: "subscribe"; run: () => keys.window.newSubscription() }
     Key { sequences: ["Ctrl+I", "Meta+I"]; name: "info"; run: () => keys.window.showInfo() }

@@ -214,6 +214,60 @@ Window {
         if (chosenReminder)
             tickReminder(chosen);
     }
+    function newReminder(onDay, time) {
+        const inView = span !== null && today >= span[0] && today <= span[1];
+        const at = typeof onDay === "string" && onDay !== "" ? onDay : (picked !== "" ? picked : (inView || view === "year" ? today : day));
+        reminderSheet.openNew(at, typeof time === "string" ? time : "");
+    }
+    function moveReminder(key, days, minutes) {
+        const at = Logic.reminderAt(key);
+        const file = at === null ? undefined : Array.from(App.reminderFiles()).find(each => each.id === at.list);
+        if (file === undefined)
+            return;
+        const text = Logic.reminderMoved(file.text, at.list, at.uid, days, minutes, Date.now());
+        if (text !== "" && !App.writeReminders(at.list, text))
+            console.warn("Calendar: couldn’t move reminder in", at.list);
+        loadReminders();
+    }
+    function deleteReminder(key) {
+        const at = Logic.reminderAt(key);
+        const file = at === null ? undefined : Array.from(App.reminderFiles()).find(each => each.id === at.list);
+        if (file === undefined)
+            return;
+        const text = Logic.reminderDeleted(file.text, at.list, at.uid, Date.now());
+        if (text !== "" && !App.writeReminders(at.list, text))
+            console.warn("Calendar: couldn’t delete reminder in", at.list);
+        chosen = "";
+        loadReminders();
+        takeKeys();
+    }
+    function saveReminder(editKey, title, dateStr, timeStr, notes) {
+        const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim()) ? dateStr.trim() : today;
+        const cleanTime = /^\d{2}:\d{2}$/.test(timeStr.trim()) ? timeStr.trim() : "";
+        const files = Array.from(App.reminderFiles());
+        if (editKey !== "") {
+            const at = Logic.reminderAt(editKey);
+            const file = at === null ? undefined : files.find(each => each.id === at.list);
+            if (file === undefined)
+                return;
+            const text = Logic.reminderUpdated(file.text, at.list, at.uid, {
+                title: title, date: cleanDate, time: cleanTime, notes: notes,
+            }, Date.now());
+            if (text !== "" && !App.writeReminders(at.list, text))
+                console.warn("Calendar: couldn’t update reminder in", at.list);
+            loadReminders();
+            chosen = editKey;
+        } else {
+            const target = files[0];
+            const id = target ? target.id : "reminders";
+            const created = Logic.reminderCreated(target ? target.text : "", id, title, cleanDate, cleanTime, Date.now());
+            if (created.text !== "" && !App.writeReminders(id, created.text))
+                console.warn("Calendar: couldn’t create reminder in", id);
+            loadReminders();
+            chosen = created.key;
+        }
+        takeKeys();
+    }
     // What a day holds, in the calendars shown (for its list, by year).
     function dayItems(onDay) {
         const own = Logic.shown(calendars, onDay, onDay, hidden);
@@ -374,10 +428,9 @@ Window {
             cardRect = eventRect(card);
     }
     function openCard(key, named) {
-        // (A reminder's card is Reminders'.)
         if (Logic.isReminder(key)) {
             chosen = key;
-            App.openReminders();
+            reminderSheet.openEdit(key);
             return;
         }
         if (find(key) === null)
@@ -492,14 +545,23 @@ Window {
                      "Only This Event", "All Future Events", apply);
     }
     function moveBy(key, days, minutes) {
-        if (days !== 0 || minutes !== 0)
-            alter(key, (each) => Logic.shift(each, days, minutes));
+        if (days === 0 && minutes === 0)
+            return;
+        if (Logic.isReminder(key)) {
+            moveReminder(key, days, minutes);
+            return;
+        }
+        alter(key, (each) => Logic.shift(each, days, minutes));
     }
     function resizeBy(key, minutes) {
         if (minutes !== 0)
             alter(key, (each) => Logic.stretch(each, minutes));
     }
     function deleteChosen() {
+        if (Logic.isReminder(chosen)) {
+            deleteReminder(chosen);
+            return;
+        }
         const at = find(chosen);
         if (at === null)
             return;
@@ -790,7 +852,7 @@ Window {
         toolbar.focusSearch();
     }
     function takeKeys() {
-        if (!alert.visible && !calendarSheet.visible && !dateSheet.visible && !subscribeSheet.visible)
+        if (!alert.visible && !calendarSheet.visible && !dateSheet.visible && !subscribeSheet.visible && !reminderSheet.visible)
             keys.forceActiveFocus();
     }
     function toggleZoom() {
@@ -1248,6 +1310,186 @@ Window {
             id: remindersCalendarInfoSheet
             anchors.fill: parent
             window: win
+        }
+        // In-place Scheduled Reminder creation & editing right from Calendar.
+        Rectangle {
+            id: reminderSheet
+            property string editKey: ""
+            property string remTitle: ""
+            property string remDate: ""
+            property string remTime: ""
+            property string remNotes: ""
+
+            function openNew(onDay, atTime) {
+                editKey = "";
+                remTitle = "";
+                remDate = onDay;
+                remTime = atTime;
+                remNotes = "";
+                visible = true;
+                remTitleInput.forceActiveFocus();
+            }
+            function openEdit(key) {
+                const at = Logic.reminderAt(key);
+                if (at === null)
+                    return;
+                const list = win.reminderLists.find(each => each.id === at.list);
+                const rem = list ? list.reminders.find(each => each.uid === at.uid) : null;
+                if (!rem) {
+                    App.openReminders();
+                    return;
+                }
+                editKey = key;
+                remTitle = rem.title ?? "";
+                remDate = rem.due?.date ?? win.today;
+                remTime = rem.due?.time ?? "";
+                remNotes = rem.notes ?? "";
+                visible = true;
+                remTitleInput.forceActiveFocus();
+                remTitleInput.selectAll();
+            }
+            function finish(keep) {
+                if (!visible)
+                    return;
+                visible = false;
+                if (keep)
+                    win.saveReminder(editKey, remTitle, remDate, remTime, remNotes);
+                else
+                    win.takeKeys();
+            }
+
+            anchors.fill: parent
+            visible: false
+            radius: win.corner
+            color: Look.dim
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 344
+                height: 236
+                radius: 16
+                color: Look.cardFill
+                border.width: 1
+                border.color: Look.formRim
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: Look.shadowColor
+                    shadowBlur: 0.7
+                    shadowVerticalOffset: 8
+                }
+                Column {
+                    anchors { fill: parent; margins: 18 }
+                    spacing: 10
+                    Label {
+                        text: reminderSheet.editKey !== "" ? "Edit Reminder" : "New Reminder"
+                        font.pixelSize: 13
+                        font.weight: 600
+                        color: Look.text
+                    }
+                    Rectangle {
+                        width: parent.width; height: 26; radius: 6
+                        color: Look.fieldFill; border.width: 1; border.color: Look.fieldBorder
+                        TextInput {
+                            id: remTitleInput
+                            anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                            verticalAlignment: TextInput.AlignVCenter
+                            font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
+                            text: reminderSheet.remTitle
+                            onTextEdited: reminderSheet.remTitle = text
+                            onAccepted: reminderSheet.finish(true)
+                            Keys.onEscapePressed: reminderSheet.finish(false)
+                        }
+                        Label {
+                            visible: remTitleInput.text === ""
+                            anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                            text: "Reminder title"
+                            font.pixelSize: 13; color: Look.second
+                        }
+                    }
+                    Row {
+                        width: parent.width; spacing: 8
+                        Rectangle {
+                            width: (parent.width - 8) * 0.56; height: 26; radius: 6
+                            color: Look.fieldFill; border.width: 1; border.color: Look.fieldBorder
+                            TextInput {
+                                anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                                verticalAlignment: TextInput.AlignVCenter
+                                font.family: Theme.uiFont; font.pixelSize: 12; color: Look.text
+                                text: reminderSheet.remDate
+                                onTextEdited: reminderSheet.remDate = text
+                                onAccepted: reminderSheet.finish(true)
+                                Keys.onEscapePressed: reminderSheet.finish(false)
+                            }
+                        }
+                        Rectangle {
+                            width: (parent.width - 8) * 0.44; height: 26; radius: 6
+                            color: Look.fieldFill; border.width: 1; border.color: Look.fieldBorder
+                            TextInput {
+                                id: remTimeInput
+                                anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                                verticalAlignment: TextInput.AlignVCenter
+                                font.family: Theme.uiFont; font.pixelSize: 12; color: Look.text
+                                text: reminderSheet.remTime
+                                onTextEdited: reminderSheet.remTime = text
+                                onAccepted: reminderSheet.finish(true)
+                                Keys.onEscapePressed: reminderSheet.finish(false)
+                            }
+                            Label {
+                                visible: remTimeInput.text === ""
+                                anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                                text: "All-day (HH:MM)"
+                                font.pixelSize: 11; color: Look.second
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: parent.width; height: 54; radius: 6
+                        color: Look.fieldFill; border.width: 1; border.color: Look.fieldBorder
+                        clip: true
+                        TextEdit {
+                            id: remNotesEdit
+                            anchors { fill: parent; margins: 6 }
+                            wrapMode: TextEdit.Wrap
+                            font.family: Theme.uiFont; font.pixelSize: 12; color: Look.text
+                            text: reminderSheet.remNotes
+                            onTextChanged: if (activeFocus) reminderSheet.remNotes = text
+                            Keys.onEscapePressed: reminderSheet.finish(false)
+                        }
+                        Label {
+                            visible: remNotesEdit.text === ""
+                            anchors { left: parent.left; leftMargin: 8; top: parent.top; topMargin: 6 }
+                            text: "Notes"
+                            font.pixelSize: 12; color: Look.second
+                        }
+                    }
+                    Item {
+                        width: parent.width; height: 28
+                        PushButton {
+                            visible: reminderSheet.editKey !== ""
+                            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                            text: "Open in Reminders"
+                            onClicked: {
+                                reminderSheet.visible = false;
+                                App.openReminders();
+                            }
+                        }
+                        Row {
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            spacing: 8
+                            PushButton {
+                                text: "Cancel"
+                                onClicked: reminderSheet.finish(false)
+                            }
+                            PushButton {
+                                text: reminderSheet.editKey !== "" ? "Save" : "Add"
+                                primary: true
+                                onClicked: reminderSheet.finish(true)
+                            }
+                        }
+                    }
+                }
+            }
         }
         // Go to Date: a day asked for on a card.
         Rectangle {

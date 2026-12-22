@@ -2169,10 +2169,15 @@ it is a copy.
     from `~/.local/share/{ambrosia/birthdays.vcf,contacts,kpeoplevcard,evolution/addressbook/system}`
     with annual age calculation and Feb 29 non-leap fallback, toggled via `Prefs.showBirthdays`)
     and real system clipboard RFC 5545 `VEVENT` copy/paste (`App::copyText`/`pasteText`
-    + `parseClipboardEvent()`); a reminder isn't made, changed or dragged from Calendar
-    (two clicks open Reminders, not on that reminder), and one that
-    repeats shows at its next time only; no VTIMEZONE is written with a
-    zone's name, and a zone
+    + `parseClipboardEvent()`); since round 1637 `writeCalendar()` / `exportText()`
+    automatically synthesize RFC 5545 `VTIMEZONE` components (`STANDARD` +
+    DST `DAYLIGHT` transitions via `synthesizeVtimezone()`) for every
+    referenced `TZID`, and scheduled reminders can be created (`File ▸ New
+    Reminder` `⇧⌘N`), edited inline in Calendar (`reminderSheet`, with
+    title/date/time/notes + `Open in Reminders`), dragged across days and
+    hours in Month/Week/Day views (`reminderMoved()`), and deleted (`⌫` /
+    `Edit ▸ Delete`); a repeating reminder still shows at its next time only,
+    and a zone
     the system doesn't know is taken as said there; of
     repeat rules only those above are made (a file's weekdays, "second
     Tuesday" and counts are followed; stranger ones show by their

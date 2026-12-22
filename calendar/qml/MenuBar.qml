@@ -66,6 +66,7 @@ Platform.MenuBar {
     Menu {
         title: "File"
         Platform.MenuItem { text: "New Event"; shortcut: "Ctrl+N"; onTriggered: bar.calendar.act("new", () => bar.calendar.newEvent()) }
+        Platform.MenuItem { text: "New Reminder"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.calendar.act("newReminder", () => bar.calendar.newReminder()) }
         Platform.MenuItem { text: "New Calendar"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.calendar.act("newCalendar", bar.calendar.newCalendar) }
         Platform.MenuItem { text: "New Calendar Subscription…"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.calendar.act("subscribe", bar.calendar.newSubscription) }
         Platform.MenuItem { text: "Add Holiday Calendar…"; onTriggered: bar.calendar.act("addHoliday", bar.calendar.openAddHoliday) }
@@ -119,12 +120,12 @@ Platform.MenuBar {
             enabled: bar.field !== null || bar.calendar.clip !== null
             onTriggered: bar.field !== null ? bar.field.paste() : bar.calendar.act("paste", bar.calendar.pasteEvent)
         }
-        Platform.MenuItem { text: "Delete"; enabled: bar.one && bar.field === null; onTriggered: bar.calendar.deleteChosen() }
+        Platform.MenuItem { text: "Delete"; enabled: (bar.one || bar.calendar.chosenReminder) && bar.field === null; onTriggered: bar.calendar.deleteChosen() }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.field !== null; onTriggered: bar.field.selectAll() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+D"; enabled: bar.one; onTriggered: bar.calendar.act("duplicate", bar.calendar.duplicate) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Edit Event"; shortcut: "Ctrl+E"; enabled: bar.one; onTriggered: bar.calendar.act("edit", bar.calendar.editEvent) }
+        Platform.MenuItem { text: bar.calendar.chosenReminder ? "Edit Reminder" : "Edit Event"; shortcut: "Ctrl+E"; enabled: bar.one || bar.calendar.chosenReminder; onTriggered: bar.calendar.act("edit", bar.calendar.editEvent) }
         Platform.MenuItem {
             text: bar.calendar.chosenReminder && bar.calendar.chosenEvent?.done ? "Mark as Not Completed" : "Mark as Completed"
             shortcut: "Ctrl+Shift+C"

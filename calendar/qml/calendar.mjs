@@ -1000,6 +1000,109 @@ export function exportText(calendar, uid) {
     }));
 }
 
+function formatUtcOffset(minutes) {
+    const sign = minutes < 0 ? "-" : "+";
+    const abs = Math.abs(Math.round(minutes));
+    const hh = String(Math.floor(abs / 60)).padStart(2, "0");
+    const mm = String(abs % 60).padStart(2, "0");
+    return sign + hh + mm;
+}
+
+function tzOffsetMinutes(tzid, ms) {
+    const native = Cal.zoneOffset(tzid, ms);
+    if (native !== null)
+        return native;
+    if (typeof Intl === "undefined" || !Intl.DateTimeFormat)
+        return null;
+    try {
+        const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: tzid,
+            timeZoneName: "shortOffset",
+        }).formatToParts(new Date(ms));
+        const label = parts.find(p => p.type === "timeZoneName")?.value ?? "";
+        if (label === "GMT" || label === "UTC")
+            return 0;
+        const m = label.match(/^GMT([+-])(\d{1,2})(?::?(\d{2}))?$/);
+        if (!m)
+            return null;
+        const sign = m[1] === "-" ? -1 : 1;
+        return sign * (Number(m[2]) * 60 + Number(m[3] ?? 0));
+    } catch (e) {
+        return null;
+    }
+}
+
+function localStampFromUtc(ms, offsetMinutes) {
+    const d = new Date(ms + offsetMinutes * 60000);
+    return String(d.getUTCFullYear()).padStart(4, "0")
+        + String(d.getUTCMonth() + 1).padStart(2, "0")
+        + String(d.getUTCDate()).padStart(2, "0")
+        + "T"
+        + String(d.getUTCHours()).padStart(2, "0")
+        + String(d.getUTCMinutes()).padStart(2, "0")
+        + String(d.getUTCSeconds()).padStart(2, "0");
+}
+
+// Synthesizes an RFC 5545 VTIMEZONE component for an IANA TZID using live
+// zone offset probing (standard-only or standard + daylight transitions).
+export function synthesizeVtimezone(tzid, year = new Date().getUTCFullYear()) {
+    if (!tzid)
+        return null;
+    const y = Number.isFinite(year) && year >= 1970 && year <= 2100 ? Math.floor(year) : 2026;
+    const jan = tzOffsetMinutes(tzid, Date.UTC(y, 0, 15, 12, 0, 0));
+    const jul = tzOffsetMinutes(tzid, Date.UTC(y, 6, 15, 12, 0, 0));
+    if (jan === null || jul === null)
+        return null;
+    if (jan === jul) {
+        const off = formatUtcOffset(jan);
+        return Cal.component("VTIMEZONE", [Cal.prop("TZID", tzid)], [
+            Cal.component("STANDARD", [
+                Cal.prop("DTSTART", "19700101T000000"),
+                Cal.prop("TZOFFSETFROM", off),
+                Cal.prop("TZOFFSETTO", off),
+            ], []),
+        ]);
+    }
+    const stdOff = Math.min(jan, jul);
+    const dstOff = Math.max(jan, jul);
+    const startMs = Date.UTC(y, 0, 1, 0, 0, 0);
+    const endMs = Date.UTC(y + 1, 0, 1, 0, 0, 0);
+    const stepMs = 12 * 3600 * 1000;
+    let stdAt = null, dstAt = null;
+    let prevMs = startMs;
+    let prevOff = tzOffsetMinutes(tzid, prevMs);
+    for (let t = startMs + stepMs; t <= endMs; t += stepMs) {
+        const off = tzOffsetMinutes(tzid, t);
+        if (off !== null && prevOff !== null && off !== prevOff) {
+            let lo = prevMs, hi = t;
+            while (hi - lo > 60000) {
+                const mid = Math.floor((lo + hi) / 2);
+                if (tzOffsetMinutes(tzid, mid) === prevOff) lo = mid;
+                else hi = mid;
+            }
+            if (off === dstOff && dstAt === null) dstAt = hi;
+            else if (off === stdOff && stdAt === null) stdAt = hi;
+        }
+        prevMs = t;
+        prevOff = off;
+    }
+    const stdText = formatUtcOffset(stdOff);
+    const dstText = formatUtcOffset(dstOff);
+    const parts = [
+        Cal.component("STANDARD", [
+            Cal.prop("DTSTART", stdAt !== null ? localStampFromUtc(stdAt, dstOff) : `${y}1101T020000`),
+            Cal.prop("TZOFFSETFROM", dstText),
+            Cal.prop("TZOFFSETTO", stdText),
+        ], []),
+        Cal.component("DAYLIGHT", [
+            Cal.prop("DTSTART", dstAt !== null ? localStampFromUtc(dstAt, stdOff) : `${y}0308T020000`),
+            Cal.prop("TZOFFSETFROM", stdText),
+            Cal.prop("TZOFFSETTO", dstText),
+        ], []),
+    ];
+    return Cal.component("VTIMEZONE", [Cal.prop("TZID", tzid)], parts);
+}
+
 export function writeCalendar(calendar) {
     const props = [Cal.prop("VERSION", "2.0"), Cal.prop("PRODID", "-//Ambrosia//Calendar//EN")].concat(calendar.extra);
     props.push(Cal.prop("X-WR-CALNAME", Cal.escape(calendar.name)));
@@ -1007,7 +1110,30 @@ export function writeCalendar(calendar) {
     props.push(Cal.prop("X-AMBROSIA-ORDER", String(calendar.order)));
     if (calendar.subscriptionUrl)
         props.push(Cal.prop("X-AMBROSIA-SUBSCRIPTION-URL", calendar.subscriptionUrl));
-    return Cal.write([Cal.component("VCALENDAR", props, calendar.others.concat(calendar.events.map(written)))]);
+    const existingZones = new Set();
+    for (const part of calendar.others) {
+        if (part.name === "VTIMEZONE") {
+            const id = part.props.find(p => p.name === "TZID")?.value ?? "";
+            if (id !== "")
+                existingZones.add(id);
+        }
+    }
+    const synthesized = [];
+    const seen = new Set(existingZones);
+    const localZone = Cal.zoneHere();
+    for (const each of calendar.events) {
+        if (each.allDay)
+            continue;
+        const tz = zoneOf(each) || localZone;
+        if (!tz || seen.has(tz))
+            continue;
+        seen.add(tz);
+        const year = Number(each.start?.date?.slice(0, 4)) || new Date().getUTCFullYear();
+        const vtz = synthesizeVtimezone(tz, year);
+        if (vtz !== null)
+            synthesized.push(vtz);
+    }
+    return Cal.write([Cal.component("VCALENDAR", props, calendar.others.concat(synthesized, calendar.events.map(written)))]);
 }
 
 // ---- what is where ----
@@ -1171,6 +1297,60 @@ export function reminderTicked(text, id, uid, now) {
         Rem.complete(list, reminder, now);
     else
         Rem.setCompleted(reminder, false, now);
+    return Rem.writeList(list);
+}
+
+// Create a new scheduled reminder directly inside a Reminders list .ics file.
+export function reminderCreated(text, id, title, date, time, now) {
+    const list = text ? Rem.parseList(text, id, now) : Rem.freshList(id, "Reminders", "#007aff", 0);
+    const item = Rem.freshReminder(now, {
+        title: (title ?? "").trim() || "New Reminder",
+        due: { date: date, time: time ?? "" },
+    });
+    Rem.insert(list, item);
+    return { text: Rem.writeList(list), uid: item.uid, key: remindersId + "/" + list.id + "/" + item.uid };
+}
+
+// Reschedule a reminder by shifting its due date and/or time (dragging in Month/Week/Day views).
+export function reminderMoved(text, id, uid, days, minutesDelta, now) {
+    const list = Rem.parseList(text, id, now);
+    const reminder = list.reminders.find(each => each.uid === uid);
+    if (reminder === undefined || reminder.due === null)
+        return "";
+    if (reminder.due.time === "") {
+        reminder.due = { date: addDays(reminder.due.date, days), time: "" };
+    } else {
+        const shifted = plus({ date: addDays(reminder.due.date, days), time: reminder.due.time }, minutesDelta);
+        reminder.due = { date: shifted.date, time: shifted.time };
+    }
+    Rem.touch(reminder, now);
+    return Rem.writeList(list);
+}
+
+// Update a reminder's title, due date/time, or notes directly from Calendar.
+export function reminderUpdated(text, id, uid, patch, now) {
+    const list = Rem.parseList(text, id, now);
+    const reminder = list.reminders.find(each => each.uid === uid);
+    if (reminder === undefined)
+        return "";
+    if (patch.title !== undefined)
+        reminder.title = String(patch.title).trim() || "New Reminder";
+    if (patch.notes !== undefined)
+        reminder.notes = String(patch.notes);
+    if (patch.date !== undefined)
+        reminder.due = { date: String(patch.date), time: patch.time !== undefined ? String(patch.time) : (reminder.due?.time ?? "") };
+    else if (patch.time !== undefined && reminder.due !== null)
+        reminder.due = { date: reminder.due.date, time: String(patch.time) };
+    Rem.touch(reminder, now);
+    return Rem.writeList(list);
+}
+
+// Delete a reminder (and its subtasks) directly from Calendar.
+export function reminderDeleted(text, id, uid, now) {
+    const list = Rem.parseList(text, id, now);
+    if (!list.reminders.some(each => each.uid === uid))
+        return "";
+    Rem.removeWith(list, uid);
     return Rem.writeList(list);
 }
 
