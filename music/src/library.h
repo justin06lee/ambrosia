@@ -86,6 +86,7 @@ public:
     Q_INVOKABLE bool isFavorite(const QString &trackPath) const;
     Q_INVOKABLE void toggleFavorite(const QString &trackPath);
     Q_INVOKABLE QVariantList favoriteTracks() const;
+    Q_INVOKABLE QVariantList lyricsForTrack(const QString &trackPath) const;
 
 Q_SIGNALS:
     void libraryChanged();

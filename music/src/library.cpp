@@ -9,6 +9,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QUuid>
@@ -734,6 +735,64 @@ QVariantList Library::favoriteTracks() const
     for (const QVariant &v : m_tracks) {
         if (m_favorites.contains(v.toMap().value(QStringLiteral("path")).toString()))
             out.append(v);
+    }
+    return out;
+}
+
+QVariantList Library::lyricsForTrack(const QString &trackPath) const
+{
+    QVariantList out;
+    if (trackPath.isEmpty())
+        return out;
+    const QFileInfo fi(trackPath);
+    const QString base = fi.absolutePath() + QLatin1Char('/') + fi.completeBaseName();
+    QFile lrc(base + QStringLiteral(".lrc"));
+    if (lrc.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        struct Line { qint64 ms; QString text; };
+        QList<Line> synced;
+        const QRegularExpression tagRe(QStringLiteral("\\[(\\d{1,2}):(\\d{2})(?:[.:](\\d{1,3}))?\\]"));
+        const QString content = QString::fromUtf8(lrc.readAll());
+        for (const QString &raw : content.split(QLatin1Char('\n'))) {
+            const QString line = raw.trimmed();
+            if (line.isEmpty())
+                continue;
+            QList<qint64> times;
+            auto it = tagRe.globalMatch(line);
+            while (it.hasNext()) {
+                const auto m = it.next();
+                const qint64 mins = m.captured(1).toLongLong();
+                const qint64 secs = m.captured(2).toLongLong();
+                QString frac = m.captured(3);
+                qint64 ms = 0;
+                if (frac.size() == 1) ms = frac.toLongLong() * 100;
+                else if (frac.size() == 2) ms = frac.toLongLong() * 10;
+                else if (frac.size() == 3) ms = frac.toLongLong();
+                times.append((mins * 60 + secs) * 1000 + ms);
+            }
+            if (times.isEmpty())
+                continue;
+            QString body = line;
+            body.remove(tagRe);
+            body = body.trimmed();
+            if (body.isEmpty())
+                continue;
+            for (qint64 t : times)
+                synced.append({t, body});
+        }
+        std::stable_sort(synced.begin(), synced.end(), [](const Line &a, const Line &b) {
+            return a.ms < b.ms;
+        });
+        for (const auto &l : synced)
+            out.append(QVariantMap{{QStringLiteral("timeMs"), l.ms}, {QStringLiteral("text"), l.text}});
+        if (!out.isEmpty())
+            return out;
+    }
+    QFile txt(base + QStringLiteral(".txt"));
+    if (txt.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        const QString content = QString::fromUtf8(txt.readAll());
+        for (const QString &raw : content.split(QLatin1Char('\n'))) {
+            out.append(QVariantMap{{QStringLiteral("timeMs"), qint64(-1)}, {QStringLiteral("text"), raw.trimmed()}});
+        }
     }
     return out;
 }

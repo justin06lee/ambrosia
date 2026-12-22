@@ -60,7 +60,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Songs"; shortcut: "Ctrl+4"; onTriggered: bar.win.go("songs", "") }
         Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.win.go("search", "") }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: bar.win.queueOpen ? "Hide Playing Next" : "Show Playing Next"; shortcut: "Ctrl+Alt+U"; onTriggered: bar.win.queueOpen = !bar.win.queueOpen }
+        Platform.MenuItem { text: bar.win.queueOpen ? "Hide Playing Next" : "Show Playing Next"; shortcut: "Ctrl+Alt+U"; onTriggered: { bar.win.queueOpen = !bar.win.queueOpen; if (bar.win.queueOpen) bar.win.lyricsOpen = false; } }
+        Platform.MenuItem { text: bar.win.lyricsOpen ? "Hide Lyrics" : "Show Lyrics"; shortcut: "Ctrl+Alt+L"; onTriggered: { bar.win.lyricsOpen = !bar.win.lyricsOpen; if (bar.win.lyricsOpen) bar.win.queueOpen = false; } }
     }
     Platform.Menu {
         title: "Window"

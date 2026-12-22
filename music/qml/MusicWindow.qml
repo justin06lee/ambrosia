@@ -13,6 +13,7 @@ Window {
     property string selectedArtist: ""
     property string searchQuery: ""
     property bool queueOpen: false
+    property bool lyricsOpen: false
     property bool miniPlayer: false
     property int savedFullWidth: Look.windowWidth
     property int savedFullHeight: Look.windowHeight
@@ -22,6 +23,7 @@ Window {
             savedFullWidth = Math.max(760, width);
             savedFullHeight = Math.max(480, height);
             queueOpen = false;
+            lyricsOpen = false;
             miniPlayer = true;
             minimumWidth = 340;
             minimumHeight = 104;
@@ -136,7 +138,8 @@ Window {
                 else if (cmd && event.key === Qt.Key_Down) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
                 else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_L && Library.currentTrack.path) { Library.toggleFavorite(Library.currentTrack.path); event.accepted = true; }
                 else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_M) { win.toggleMiniPlayer(); event.accepted = true; }
-                else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; event.accepted = true; }
+                else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; event.accepted = true; }
+                else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_L) { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; event.accepted = true; }
             }
         }
 
@@ -585,6 +588,110 @@ Window {
                         }
                         Text { y: 170; width: 164; elide: Text.ElideRight; text: modelData.name; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: win.go("playlist", modelData.id) }
+                    }
+                }
+            }
+
+            // Time-Synced Lyrics popover (View ▸ Show Lyrics, ⌥⌘L)
+            Rectangle {
+                id: lyricsPopover
+                visible: win.lyricsOpen
+                anchors { right: parent.right; rightMargin: 16; bottom: floatingPlayer.top; bottomMargin: 10 }
+                width: 300
+                height: 360
+                radius: 16
+                color: Look.sidebarFill
+                border.width: 0.5
+                border.color: Look.sidebarRim
+                z: 15
+                clip: true
+
+                readonly property var lines: win.lyricsOpen ? Library.lyricsForTrack(Library.currentTrack.path || "") : []
+                readonly property int activeLine: {
+                    if (lines.length === 0 || lines[0].timeMs < 0)
+                        return -1;
+                    const pos = Library.position;
+                    let idx = -1;
+                    for (let i = 0; i < lines.length; i++) {
+                        if (lines[i].timeMs <= pos) idx = i;
+                        else break;
+                    }
+                    return idx;
+                }
+                onActiveLineChanged: {
+                    if (activeLine >= 0 && activeLine < lyricsList.count)
+                        lyricsList.positionViewAtIndex(activeLine, ListView.Center);
+                }
+
+                Column {
+                    x: 16; y: 12; width: parent.width - 32; spacing: 2
+                    Text {
+                        width: parent.width
+                        text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : "Lyrics"
+                        font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold
+                        color: Look.ink; elide: Text.ElideRight; renderType: Text.NativeRendering
+                    }
+                    Text {
+                        width: parent.width
+                        visible: text.length > 0
+                        text: (Library.currentTrack && Library.currentTrack.artist) ? Library.currentTrack.artist : ""
+                        font.family: Theme.uiFont; font.pixelSize: 11
+                        color: Look.secondary; elide: Text.ElideRight; renderType: Text.NativeRendering
+                    }
+                }
+                ListView {
+                    id: lyricsList
+                    anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 50; bottom: parent.bottom; bottomMargin: 10 }
+                    clip: true
+                    spacing: 6
+                    model: lyricsPopover.lines
+                    delegate: Item {
+                        required property int index
+                        required property var modelData
+                        readonly property bool synced: modelData.timeMs >= 0
+                        readonly property bool current: index === lyricsPopover.activeLine
+                        width: lyricsList.width
+                        height: Math.max(22, lyricText.implicitHeight + 6)
+
+                        Text {
+                            id: lyricText
+                            x: 16; width: parent.width - 32
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.text
+                            wrapMode: Text.WordWrap
+                            font.family: Theme.uiFont
+                            font.pixelSize: current ? 15 : 13
+                            font.weight: current ? Font.Bold : Font.Medium
+                            color: current ? Look.ink : (synced ? Look.secondary : Look.ink)
+                            opacity: (!synced || current) ? 1.0 : 0.72
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: synced
+                            cursorShape: synced ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: Library.seek(modelData.timeMs)
+                        }
+                    }
+                }
+                Column {
+                    visible: lyricsPopover.lines.length === 0
+                    anchors.centerIn: parent
+                    width: parent.width - 48
+                    spacing: 6
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "No Lyrics Available"
+                        font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.DemiBold
+                        color: Look.ink; renderType: Text.NativeRendering
+                    }
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: "Place a matching .lrc or .txt lyrics file beside this song."
+                        font.family: Theme.uiFont; font.pixelSize: 11
+                        color: Look.secondary; renderType: Text.NativeRendering
                     }
                 }
             }
