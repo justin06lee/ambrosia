@@ -17,9 +17,27 @@ Item {
     readonly property var drawn: stroke ? view.marks.concat([stroke]) : view.marks
     readonly property alias entry: entry
 
-    // How tall words stand at a width and size.
+    function fontFamilyOf(mark) {
+        if (!mark || !mark.font || mark.font === "sans")
+            return Theme.uiFont;
+        if (mark.font === "serif")
+            return "Georgia";
+        if (mark.font === "mono")
+            return Theme.monoFont;
+        return Theme.uiFont;
+    }
+    function alignmentOf(mark) {
+        if (!mark || !mark.align || mark.align === "left")
+            return Text.AlignLeft;
+        return mark.align === "center" ? Text.AlignHCenter : Text.AlignRight;
+    }
+
+    // How tall words stand at a width, font, weight, and size.
     function heightOf(mark) {
+        measure.font.family = fontFamilyOf(mark);
         measure.font.pixelSize = mark.size;
+        measure.font.bold = !!mark.bold;
+        measure.font.italic = !!mark.italic;
         measure.width = mark.w;
         measure.text = mark.text === "" ? " " : mark.text;
         return Math.ceil(measure.contentHeight);
@@ -64,6 +82,8 @@ Item {
                 ShapePath {
                     strokeColor: item.words ? "transparent" : (item.isMask ? "#ffffff" : item.modelData.color)
                     strokeWidth: item.isMask ? 1.5 : (item.modelData.width > 0 ? item.modelData.width : 1)
+                    strokeStyle: (!item.isMask && item.modelData.dash && item.modelData.dash !== "solid") ? ShapePath.DashLine : ShapePath.SolidLine
+                    dashPattern: item.modelData.dash === "dotted" ? [1, 3] : [4, 3]
                     fillColor: item.isLoupe ? "#18ffffff" : (Markup.isBox(item.modelData) && item.modelData.fill ? item.modelData.fill : "transparent")
                     capStyle: ShapePath.RoundCap
                     joinStyle: item.modelData.kind === "rect" ? ShapePath.MiterJoin : ShapePath.RoundJoin
@@ -71,7 +91,7 @@ Item {
                 }
                 ShapePath {
                     strokeColor: "transparent"
-                    fillColor: item.modelData.kind === "arrow" ? item.modelData.color : "transparent"
+                    fillColor: Markup.arrowEnds(item.modelData) !== "none" ? item.modelData.color : "transparent"
                     PathSvg { path: Markup.headPath(item.modelData) }
                 }
             }
@@ -82,8 +102,12 @@ Item {
                 width: item.words ? item.modelData.w : 0
                 text: item.words ? item.modelData.text : ""
                 color: item.words ? item.modelData.color : "transparent"
-                font.family: Theme.uiFont
+                font.family: sheet.fontFamilyOf(item.modelData)
                 font.pixelSize: item.words ? item.modelData.size : 12
+                font.bold: item.words && !!item.modelData.bold
+                font.italic: item.words && !!item.modelData.italic
+                font.underline: item.words && !!item.modelData.underline
+                horizontalAlignment: sheet.alignmentOf(item.modelData)
                 wrapMode: Text.Wrap
                 renderType: Text.CurveRendering
             }
@@ -106,8 +130,12 @@ Item {
         y: mark?.y ?? 0
         width: mark?.w ?? 0
         color: mark?.color ?? "transparent"
-        font.family: Theme.uiFont
+        font.family: sheet.fontFamilyOf(mark)
         font.pixelSize: mark?.size ?? 12
+        font.bold: !!(mark?.bold)
+        font.italic: !!(mark?.italic)
+        font.underline: !!(mark?.underline)
+        horizontalAlignment: sheet.alignmentOf(mark)
         wrapMode: TextEdit.Wrap
         renderType: TextEdit.CurveRendering
         selectByMouse: true

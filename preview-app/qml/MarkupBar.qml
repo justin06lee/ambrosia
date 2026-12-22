@@ -15,7 +15,7 @@ Item {
     required property var window
     readonly property var view: window.view
     readonly property bool ready: view !== null && window.canMarkup
-    readonly property var style: view?.style ?? ({ color: "#4d4c4b", width: 3, fill: "", size: 18 })
+    readonly property var style: view?.style ?? ({ color: "#4d4c4b", width: 3, fill: "", size: 18, dash: "solid", ends: "none", bold: false, italic: false, underline: false, align: "left", font: "sans" })
     readonly property color ink: !ready ? Look.glyphOff : window.looksActive ? Look.markupInk : Look.glyphInactive
 
     readonly property var colors: ["#e0312f", "#f5871f", "#f8d020", "#3cb44b", "#2f7df6", "#9b51e0", "#000000", "#7f7f7f", "#ffffff", "#8b5a2b", "#ff66b3", "#19b5b5"]
@@ -629,13 +629,14 @@ Item {
     Popover {
         id: widthsMenu
         contentItem: Column {
+            spacing: 4
             Repeater {
                 model: bar.widths
                 Item {
                     id: row
                     required property int modelData
-                    width: 132
-                    height: 26
+                    width: 144
+                    height: 24
                     Rectangle {
                         anchors.fill: parent
                         radius: 5
@@ -652,7 +653,7 @@ Item {
                     Rectangle {
                         x: 24
                         anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 36
+                        width: parent.width - 34
                         height: row.modelData
                         radius: height / 2
                         color: rowArea.containsMouse ? Theme.accent.fg : Theme.color.label.primary
@@ -661,9 +662,64 @@ Item {
                         id: rowArea
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: {
-                            widthsMenu.close();
-                            bar.view.setStyle("width", row.modelData);
+                        onClicked: bar.view.setStyle("width", row.modelData)
+                    }
+                }
+            }
+            Rectangle { width: 144; height: 1; color: Look.menuRim }
+            // Line Dash Style: Solid, Dashed, Dotted
+            Row {
+                spacing: 4
+                Repeater {
+                    model: [{ key: "solid", label: "───" }, { key: "dashed", label: "- - -" }, { key: "dotted", label: "· · · ·" }]
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool active: (bar.style.dash ?? "solid") === modelData.key
+                        width: 45
+                        height: 24
+                        radius: 5
+                        color: active ? Theme.accent.bg : (dashMouse.containsMouse ? Look.pressed : "transparent")
+                        Label {
+                            anchors.centerIn: parent
+                            text: parent.modelData.label
+                            font.pixelSize: 11
+                            font.weight: 600
+                            color: parent.active ? Theme.accent.fg : Theme.color.label.primary
+                        }
+                        MouseArea {
+                            id: dashMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: bar.view.setStyle("dash", parent.modelData.key)
+                        }
+                    }
+                }
+            }
+            Rectangle { width: 144; height: 1; color: Look.menuRim }
+            // Arrowhead Ends: None, End, Both
+            Row {
+                spacing: 4
+                Repeater {
+                    model: [{ key: "none", label: "───" }, { key: "end", label: "──▸" }, { key: "both", label: "◂─▸" }]
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool active: (bar.style.ends ?? "none") === modelData.key
+                        width: 45
+                        height: 24
+                        radius: 5
+                        color: active ? Theme.accent.bg : (endMouse.containsMouse ? Look.pressed : "transparent")
+                        Label {
+                            anchors.centerIn: parent
+                            text: parent.modelData.label
+                            font.pixelSize: 12
+                            font.weight: 600
+                            color: parent.active ? Theme.accent.fg : Theme.color.label.primary
+                        }
+                        MouseArea {
+                            id: endMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: bar.view.setStyle("ends", parent.modelData.key)
                         }
                     }
                 }
@@ -681,11 +737,137 @@ Item {
         current: bar.style.fill
         onChosen: (color) => bar.view.setStyle("fill", color)
     }
-    PopupMenu {
+    Popover {
         id: sizesMenu
-        items: bar.sizes.map(size => ({ text: size + " pt", value: size }))
-        current: bar.style.size
-        onChosen: (value) => bar.view.setStyle("size", value)
-        onClosed: bar.window.takeKeys()
+        contentItem: Column {
+            width: 196
+            spacing: 8
+
+            // Font family segmented buttons (Sans / Serif / Mono)
+            Row {
+                spacing: 4
+                Repeater {
+                    model: [{ key: "sans", label: "Sans" }, { key: "serif", label: "Serif" }, { key: "mono", label: "Mono" }]
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool active: (bar.style.font ?? "sans") === modelData.key
+                        width: 62
+                        height: 24
+                        radius: 5
+                        color: active ? Theme.accent.bg : (fontMouse.containsMouse ? Look.pressed : (Theme.dark ? "#2c2b2b" : "#efeff1"))
+                        Label {
+                            anchors.centerIn: parent
+                            text: parent.modelData.label
+                            font.pixelSize: 11
+                            font.weight: parent.active ? 600 : 500
+                            color: parent.active ? Theme.accent.fg : Theme.color.label.primary
+                        }
+                        MouseArea {
+                            id: fontMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: bar.view.setStyle("font", parent.modelData.key)
+                        }
+                    }
+                }
+            }
+
+            // Font size grid
+            Grid {
+                columns: 4
+                spacing: 4
+                Repeater {
+                    model: bar.sizes
+                    Rectangle {
+                        required property int modelData
+                        readonly property bool active: bar.style.size === modelData
+                        width: 46
+                        height: 24
+                        radius: 5
+                        color: active ? Theme.accent.bg : (szMouse.containsMouse ? Look.pressed : "transparent")
+                        Label {
+                            anchors.centerIn: parent
+                            text: parent.modelData + " pt"
+                            font.pixelSize: 11
+                            color: parent.active ? Theme.accent.fg : Theme.color.label.primary
+                        }
+                        MouseArea {
+                            id: szMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: bar.view.setStyle("size", parent.modelData)
+                        }
+                    }
+                }
+            }
+
+            Rectangle { width: parent.width; height: 1; color: Look.menuRim }
+
+            // B / I / U + Alignment buttons
+            Row {
+                spacing: 6
+                Row {
+                    spacing: 3
+                    Repeater {
+                        model: [
+                            { key: "bold", label: "B", b: true, i: false, u: false },
+                            { key: "italic", label: "I", b: false, i: true, u: false },
+                            { key: "underline", label: "U", b: false, i: false, u: true },
+                        ]
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool active: !!(bar.style[modelData.key])
+                            width: 28
+                            height: 24
+                            radius: 5
+                            color: active ? Theme.accent.bg : (biuMouse.containsMouse ? Look.pressed : (Theme.dark ? "#2c2b2b" : "#efeff1"))
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.modelData.label
+                                font.family: Theme.uiFont
+                                font.pixelSize: 12
+                                font.bold: parent.modelData.b
+                                font.italic: parent.modelData.i
+                                font.underline: parent.modelData.u
+                                color: parent.active ? Theme.accent.fg : Theme.color.label.primary
+                            }
+                            MouseArea {
+                                id: biuMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: bar.view.setStyle(parent.modelData.key, !parent.active)
+                            }
+                        }
+                    }
+                }
+                Row {
+                    spacing: 3
+                    Repeater {
+                        model: [{ key: "left", label: "L" }, { key: "center", label: "C" }, { key: "right", label: "R" }]
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool active: (bar.style.align ?? "left") === modelData.key
+                            width: 31
+                            height: 24
+                            radius: 5
+                            color: active ? Theme.accent.bg : (alMouse.containsMouse ? Look.pressed : (Theme.dark ? "#2c2b2b" : "#efeff1"))
+                            Label {
+                                anchors.centerIn: parent
+                                text: parent.modelData.label
+                                font.pixelSize: 11
+                                font.weight: parent.active ? 600 : 500
+                                color: parent.active ? Theme.accent.fg : Theme.color.label.primary
+                            }
+                            MouseArea {
+                                id: alMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: bar.view.setStyle("align", parent.modelData.key)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

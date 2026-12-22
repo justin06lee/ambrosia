@@ -259,7 +259,7 @@ Item {
     // How a new mark looks: its line's width and its words' size in the
     // screen's pixels as the picture now shows (`unit` of the picture's
     // to one of them), so a mark on a large photograph is not a hair.
-    property var style: ({ color: "#e0312f", width: 3, fill: "", size: 18 })
+    property var style: ({ color: "#e0312f", width: 3, fill: "", size: 18, dash: "solid", ends: "none", bold: false, italic: false, underline: false, align: "left", font: "sans" })
     readonly property real unit: Math.max(1, Math.round(1 / zoom))
 
     function setMarksAt(at, next) {
@@ -295,8 +295,19 @@ Item {
         const right = Math.min(shown.width, (flick.contentX + flick.width - slot.x) / zoom);
         const bottom = Math.min(shown.height, (flick.contentY + flick.height - slot.y) / zoom);
         const span = Math.max(8, Math.min(right - left, bottom - top) / 3);
-        const mark = Markup.made(kind, (left + right) / 2, (top + bottom) / 2, span,
-                                 { color: style.color, width: style.width * unit, fill: style.fill, size: style.size * unit });
+        const mark = Markup.made(kind, (left + right) / 2, (top + bottom) / 2, span, {
+            color: style.color,
+            width: style.width * unit,
+            fill: style.fill,
+            size: style.size * unit,
+            dash: style.dash,
+            ends: style.ends,
+            bold: style.bold,
+            italic: style.italic,
+            underline: style.underline,
+            align: style.align,
+            font: style.font,
+        });
         if (kind === "text")
             mark.h = sheet.heightOf(mark);
         changeMarks(marks.concat([mark]));

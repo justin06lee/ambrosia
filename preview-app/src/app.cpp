@@ -625,23 +625,44 @@ bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, co
             const QString kind = mark.value(QStringLiteral("kind")).toString();
             const QColor color(mark.value(QStringLiteral("color")).toString());
             const qreal width = mark.value(QStringLiteral("width")).toDouble();
+            const QString dash = mark.value(QStringLiteral("dash"), QStringLiteral("solid")).toString();
             const auto number = [&mark](const char *key) { return mark.value(QLatin1String(key)).toDouble(); };
-            painter.setPen(QPen(color, width, Qt::SolidLine, Qt::RoundCap, kind == QLatin1String("rect") ? Qt::MiterJoin : Qt::RoundJoin));
+            QPen pen(color, width, Qt::SolidLine, Qt::RoundCap, kind == QLatin1String("rect") ? Qt::MiterJoin : Qt::RoundJoin);
+            if (dash == QLatin1String("dashed")) {
+                pen.setStyle(Qt::CustomDashLine);
+                pen.setDashPattern({4.0, 3.0});
+            } else if (dash == QLatin1String("dotted")) {
+                pen.setStyle(Qt::CustomDashLine);
+                pen.setDashPattern({1.0, 3.0});
+            }
+            painter.setPen(pen);
             painter.setBrush(Qt::NoBrush);
-            if (kind == QLatin1String("line")) {
-                painter.drawLine(QPointF(number("x1"), number("y1")), QPointF(number("x2"), number("y2")));
-            } else if (kind == QLatin1String("arrow")) {
-                // markup.mjs head(): the head as long as four widths and
-                // six more, the line stopping inside it.
+            if (kind == QLatin1String("line") || kind == QLatin1String("arrow")) {
+                const QString ends = mark.contains(QStringLiteral("ends"))
+                    ? mark.value(QStringLiteral("ends")).toString()
+                    : (kind == QLatin1String("arrow") ? QStringLiteral("end") : QStringLiteral("none"));
                 const QPointF from(number("x1"), number("y1")), tip(number("x2"), number("y2"));
                 const qreal length = qMax(1.0, std::hypot(tip.x() - from.x(), tip.y() - from.y()));
                 const QPointF unit = (tip - from) / length;
                 const qreal reach = qMin(width * 4 + 6, length), half = reach * 0.45;
-                const QPointF back = tip - unit * reach, across(-unit.y(), unit.x());
-                painter.drawLine(from, tip - unit * reach * 0.8);
-                painter.setPen(Qt::NoPen);
-                painter.setBrush(color);
-                painter.drawPolygon(QPolygonF({tip, back + across * half, back - across * half}));
+                const QPointF across(-unit.y(), unit.x());
+                const bool headEnd = (ends == QLatin1String("end") || ends == QLatin1String("both"));
+                const bool headStart = (ends == QLatin1String("both"));
+                const QPointF p0 = headStart ? from + unit * reach * 0.8 : from;
+                const QPointF p1 = headEnd ? tip - unit * reach * 0.8 : tip;
+                painter.drawLine(p0, p1);
+                if (headEnd || headStart) {
+                    painter.setPen(Qt::NoPen);
+                    painter.setBrush(color);
+                    if (headEnd) {
+                        const QPointF back = tip - unit * reach;
+                        painter.drawPolygon(QPolygonF({tip, back + across * half, back - across * half}));
+                    }
+                    if (headStart) {
+                        const QPointF back = from + unit * reach;
+                        painter.drawPolygon(QPolygonF({from, back - across * half, back + across * half}));
+                    }
+                }
             } else if (kind == QLatin1String("rect") || kind == QLatin1String("round") || kind == QLatin1String("oval")
                        || kind == QLatin1String("star") || kind == QLatin1String("polygon") || kind == QLatin1String("bubble")) {
                 const QRectF box(number("x"), number("y"), number("w"), number("h"));
@@ -761,11 +782,21 @@ bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, co
                     path.lineTo(at(count - 1));
                 painter.drawPath(path);
             } else if (kind == QLatin1String("text")) {
-                QFont font(family);
+                const QString fontKind = mark.value(QStringLiteral("font"), QStringLiteral("sans")).toString();
+                QFont font(fontKind == QLatin1String("serif") ? QStringLiteral("Georgia")
+                         : fontKind == QLatin1String("mono")  ? QStringLiteral("monospace")
+                         : family);
                 font.setPixelSize(qMax(1, qRound(number("size"))));
+                font.setBold(mark.value(QStringLiteral("bold"), false).toBool());
+                font.setItalic(mark.value(QStringLiteral("italic"), false).toBool());
+                font.setUnderline(mark.value(QStringLiteral("underline"), false).toBool());
                 painter.setFont(font);
                 QTextOption wrap;
                 wrap.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+                const QString align = mark.value(QStringLiteral("align"), QStringLiteral("left")).toString();
+                wrap.setAlignment(align == QLatin1String("center") ? Qt::AlignHCenter
+                                : align == QLatin1String("right")  ? Qt::AlignRight
+                                : Qt::AlignLeft);
                 painter.drawText(QRectF(number("x"), number("y"), number("w"), 1e6), mark.value(QStringLiteral("text")).toString(), wrap);
             }
         }
