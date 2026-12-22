@@ -29,4 +29,10 @@ QtObject {
             return best;
         }
     }
+    property Binding highlight: Binding {
+        target: Theme
+        property: "highlightName"
+        restoreMode: Binding.RestoreNone
+        value: Preferences.all.highlightColor ?? "auto"
+    }
 }

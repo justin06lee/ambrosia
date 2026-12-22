@@ -202,7 +202,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         color: alert.ink
-                        selectionColor: Theme.accent.highlight
+                        selectionColor: Theme.textHighlight
                         selectedTextColor: alert.ink
                         renderType: Text.NativeRendering
                         Accessible.role: Accessible.EditableText
