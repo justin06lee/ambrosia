@@ -106,7 +106,7 @@ QtObject {
     readonly property color textInactive: dark ? "#9f9e9c" : "#757575"
     readonly property color second: dark ? "#a2a2a2" : "#898989"
     readonly property color faint: dark ? "#797979" : "#aaaaaa"
-    readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
+    readonly property color selection: Theme.textHighlight
     readonly property color red: dark ? "#ff4245" : "#ff3b30"
     // The rectangle a drag over the pictures draws.
     readonly property color band: dark ? "#30ffffff" : "#24000000"

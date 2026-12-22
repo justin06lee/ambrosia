@@ -166,7 +166,7 @@ QtObject {
     // Mac shades a busy day (one, two, three or more): ours, unmeasured.
     readonly property var busy: dark ? ["#4a4020", "#6b4a1c", "#8a3a24"] : ["#fff1b8", "#ffd591", "#ffab8a"]
     readonly property color todayInk: dark ? "#000000" : "#ffffff"
-    readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
+    readonly property color selection: Theme.textHighlight
     readonly property color boxOff: dark ? "#414141" : "#c9c9c9"
 
     readonly property color cardFill: dark ? "#1e1e1e" : "#ffffff"

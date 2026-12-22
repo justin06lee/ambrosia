@@ -97,7 +97,7 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: Theme.dark ? "#e4e4e4" : "#262626"
-                selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+                selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.dark ? "#e4e4e4" : "#262626"
                 selectByMouse: true
                 clip: true

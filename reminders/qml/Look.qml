@@ -114,7 +114,7 @@ QtObject {
     readonly property color orange: dark ? "#ff9f0a" : "#ff9500"
     readonly property color rowChosen: dark ? "#454343" : "#e8e8e8"
     readonly property color rowChosenInactive: dark ? "#302f2e" : "#ececec"
-    readonly property color selection: dark ? "#3f638b" : "#b3d7ff"
+    readonly property color selection: Theme.textHighlight
     // Tags: under a title, and the sidebar's buttons for them (ours).
     readonly property color tag: dark ? "#8d9db4" : "#6f7f96"
     readonly property color pill: dark ? "#3a3635" : "#e2e2e1"

@@ -151,7 +151,7 @@ Window {
             verticalAlignment: TextInput.AlignVCenter
             text: field.value
             color: settings.ink
-            selectionColor: settings.dark ? "#3b587d" : "#add1fb"
+            selectionColor: Theme.textHighlight
             selectedTextColor: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -202,7 +202,7 @@ Window {
             clip: true
             text: words.value
             color: settings.ink
-            selectionColor: settings.dark ? "#3b587d" : "#add1fb"
+            selectionColor: Theme.textHighlight
             selectedTextColor: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11

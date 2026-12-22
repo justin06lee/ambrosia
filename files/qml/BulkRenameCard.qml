@@ -165,7 +165,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: sheet.ink
-            selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+            selectionColor: Theme.textHighlight
             selectedTextColor: sheet.ink
             clip: true
             selectByMouse: true
