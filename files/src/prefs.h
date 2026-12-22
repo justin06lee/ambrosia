@@ -55,6 +55,8 @@ class Prefs : public QObject
     Q_PROPERTY(QString archiveExpandInto READ archiveExpandInto WRITE setArchiveExpandInto NOTIFY changed)
     Q_PROPERTY(QString archiveAfterExpand READ archiveAfterExpand WRITE setArchiveAfterExpand NOTIFY changed)
     Q_PROPERTY(bool archiveRevealExpanded READ archiveRevealExpanded WRITE setArchiveRevealExpanded NOTIFY changed)
+    // Disabled Finder Quick Action IDs (Customize… in Quick Actions menu & Settings).
+    Q_PROPERTY(QStringList quickActionsDisabled READ quickActionsDisabled NOTIFY changed)
     // The Settings window's tab, kept while Files runs.
     Q_PROPERTY(int tab MEMBER m_tab NOTIFY changed)
 
@@ -116,6 +118,9 @@ public:
     bool archiveRevealExpanded() const;
     void setArchiveRevealExpanded(bool on);
     Q_INVOKABLE QString archiveDestinationDir(const QString &archivePath) const;
+    QStringList quickActionsDisabled() const;
+    Q_INVOKABLE bool quickActionEnabled(const QString &id) const;
+    Q_INVOKABLE void setQuickActionEnabled(const QString &id, bool on);
 
     // Where a search starts looking ("computer" or "folder"), and the
     // scope a search was given, for "previous".

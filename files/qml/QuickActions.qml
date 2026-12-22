@@ -21,8 +21,20 @@ Item {
     readonly property bool canMarkup: hasLocalItem && (canPictureAct || isPdf)
 
     readonly property var buttons: {
-        return (picture && !isPdf ? [["rotateLeft", "Rotate Left"], ["markup", "Markup"]] : isPdf ? [["markup", "Markup"]] : [])
-            .concat([["moreCircle", "More…"]]);
+        // Trigger reactive re-eval when Prefs.quickActionsDisabled changes.
+        const disabled = Prefs.quickActionsDisabled;
+        const list = [];
+        if (picture && !isPdf) {
+            if (!disabled.includes("rotateLeft"))
+                list.push(["rotateLeft", "Rotate Left"]);
+            if (!disabled.includes("markup"))
+                list.push(["markup", "Markup"]);
+        } else if (isPdf) {
+            if (!disabled.includes("markup"))
+                list.push(["markup", "Markup"]);
+        }
+        list.push(["moreCircle", "More…"]);
+        return list;
     }
 
     // Read once here: the buttons' bindings outlive the Finder singleton as

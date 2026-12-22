@@ -271,6 +271,29 @@ QString Prefs::archiveDestinationDir(const QString &archivePath) const
     return QFileInfo(archivePath).canonicalPath();
 }
 
+QStringList Prefs::quickActionsDisabled() const
+{
+    return m_settings.value(u"quickActionsDisabled"_s).toStringList();
+}
+
+bool Prefs::quickActionEnabled(const QString &id) const
+{
+    return !quickActionsDisabled().contains(id);
+}
+
+void Prefs::setQuickActionEnabled(const QString &id, bool on)
+{
+    QStringList disabled = quickActionsDisabled();
+    const bool has = disabled.contains(id);
+    if (on && has) {
+        disabled.removeAll(id);
+        set(u"quickActionsDisabled"_s, disabled);
+    } else if (!on && !has) {
+        disabled.append(id);
+        set(u"quickActionsDisabled"_s, disabled);
+    }
+}
+
 QString Prefs::startScope() const
 {
     const QString scope = searchScope();

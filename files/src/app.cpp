@@ -123,6 +123,22 @@ void App::openWindow(const QUrl &url, const QString &select)
     makeWindow(url, select, {});
 }
 
+void App::openWindowWithTab(const QString &tabJson)
+{
+    const QJsonObject tab = QJsonDocument::fromJson(tabJson.toUtf8()).object();
+    const QUrl url(tab.value(QLatin1String("url")).toString());
+    if (!url.isValid())
+        return;
+    QVariantMap more;
+    if (const QString view = tab.value(QLatin1String("view")).toString(); !view.isEmpty())
+        more.insert(QStringLiteral("view"), view);
+    QQuickWindow *window = makeWindow(url, {}, more);
+    if (!window)
+        return;
+    const QJsonObject kept{{QStringLiteral("tabAt"), 0}, {QStringLiteral("tabs"), QJsonArray{tab}}};
+    QMetaObject::invokeMethod(window, "takeKept", Q_ARG(QVariant, QString::fromUtf8(QJsonDocument(kept).toJson(QJsonDocument::Compact))));
+}
+
 void App::openSettings(const QString &tab)
 {
     const int idx = tab == QLatin1String("tags") ? 1 : tab == QLatin1String("sidebar") ? 2 : tab == QLatin1String("advanced") ? 3 : 0;
