@@ -593,6 +593,8 @@ Window {
             focus: true
             Keys.onPressed: (event) => win.keyPressed(event)
         }
+        TapHandler { acceptedButtons: Qt.BackButton; onTapped: if (win.view?.canGoBack) win.view.back() }
+        TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: if (win.view?.canGoForward) win.view.forward() }
 
         // Under the toolbar: the document on its ground and the sidebar,
         // cut to the window's bottom corners.

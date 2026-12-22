@@ -1486,6 +1486,9 @@ Window {
 
         Keys.onPressed: (event) => win.keyPressed(event)
 
+        TapHandler { acceptedButtons: Qt.BackButton; onTapped: win.back() }
+        TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: win.forward() }
+
         // Under everything that takes drops: a drag anywhere else in the
         // window (the toolbar, beside the columns) is still in the window,
         // which is how a sprung folder knows the drag hasn't left. Nothing
