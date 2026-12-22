@@ -20,6 +20,9 @@ PanelWindow {
     readonly property bool open: Popups.searchOpen && Popups.searchScreen === home
     property string query: ""
     property int current: 0
+    // Session history of submitted queries (press Up on empty input to recall).
+    property var recentQueries: []
+    property int historyCursor: -1
     // Where the pointer last was over the rows, while open.
     property var pointer: undefined
     readonly property int rowHeight: Theme.size.row.large
@@ -217,6 +220,9 @@ PanelWindow {
         { title: "Take Screenshot", detail: "Screenshot Toolbar", icon: "applets-screenshooter", keywords: ["screenshot", "capture", "screen", "record"], run: () => Session.run(["ambrosia", "screenshot", "bar"]) },
         { title: "Force Quit Applications", detail: "System Action", icon: "utilities-system-monitor", keywords: ["force", "quit", "kill", "freeze"], run: () => { Popups.forceQuitOpen = true; } },
         { title: Settings.doNotDisturb ? "Turn Off Do Not Disturb" : "Turn On Do Not Disturb", detail: "Focus Action", icon: "notifications-disabled", keywords: ["dnd", "do not disturb", "focus", "mute", "notifications"], run: () => { Settings.doNotDisturb = !Settings.doNotDisturb; } },
+        { title: Settings.reduceTransparency ? "Turn Off Reduce Transparency" : "Turn On Reduce Transparency", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["transparency", "accessibility", "glass", "opaque", "contrast"], run: () => { Settings.reduceTransparency = !Settings.reduceTransparency; } },
+        { title: "Show Desktop", detail: "Mission Control Action", icon: "org.ambrosia.files", keywords: ["desktop", "reveal", "windows", "hide all"], run: () => Session.showDesktop() },
+        { title: "Empty Trash…", detail: "Files Action", icon: "user-trash", keywords: ["trash", "empty", "bin", "delete"], run: () => Popups.confirm(search.home, { title: "Are you sure you want to permanently erase the items in the Trash?", text: "You can't undo this action.", accept: "Empty Trash", action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); } }) },
         { title: "Log Out…", detail: "System Action", icon: "system-log-out", keywords: ["logout", "log out", "sign out"], run: () => Session.askLogOut(search.home) },
         { title: "Restart…", detail: "System Action", icon: "system-reboot", keywords: ["restart", "reboot"], run: () => Session.askRestart(search.home) },
         { title: "Shut Down…", detail: "System Action", icon: "system-shutdown", keywords: ["shutdown", "shut down", "power off"], run: () => Session.askShutDown(search.home) },
@@ -234,16 +240,16 @@ PanelWindow {
         const found = [];
         const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim(), currencyRates);
         if (conv !== null)
-            found.push({ name: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Quickshell.clipboardText = conv.answer; } });
+            found.push({ name: conv.answer, copyValue: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Quickshell.clipboardText = conv.answer; } });
         const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim());
         if (quickInfo !== null)
-            found.push({ name: quickInfo.answer, detail: quickInfo.detail, icon: quickInfo.icon, category: quickInfo.category, calc: true, expr: query.trim(), rank: 9.3, open: () => { Quickshell.clipboardText = quickInfo.copyValue; } });
+            found.push({ name: quickInfo.answer, copyValue: quickInfo.copyValue, detail: quickInfo.detail, icon: quickInfo.icon, category: quickInfo.category, calc: true, expr: quickInfo.detail || query.trim(), rank: 9.3, open: () => { Quickshell.clipboardText = quickInfo.copyValue; } });
         const answer = (conv !== null || quickInfo !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
         if (answer !== undefined)
-            found.push({ name: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Quickshell.clipboardText = answer; } });
+            found.push({ name: answer, copyValue: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Quickshell.clipboardText = answer; } });
         const webTarget = off.includes("web") ? null : Convert.parseWebTarget(query.trim());
         if (webTarget !== null)
-            found.push({ name: webTarget.display, detail: "Open Website", icon: "internet-web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
+            found.push({ name: webTarget.display, copyValue: webTarget.url, detail: "Open Website", icon: "internet-web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
         for (const act of actions) {
             const name = act.title.toLowerCase();
             const rank = score(q, name, [name].concat(act.keywords));
@@ -327,7 +333,7 @@ PanelWindow {
         let lastCat = "";
         for (let i = 0; i < results.length; i++) {
             const r = results[i];
-            const cat = i === 0 ? (r.calc ? "Calculator" : "Top Hit") : (r.category || "Other");
+            const cat = i === 0 ? (r.calc ? (r.category || "Calculator") : "Top Hit") : (r.category || "Other");
             if (cat !== lastCat) {
                 out.push({ heading: true, title: cat, divider: i > 0 });
                 lastCat = cat;
@@ -348,9 +354,16 @@ PanelWindow {
         return "";
     }
 
-    // reveal: show a file in its folder instead of opening it (⌘Return).
+    function noteQuery(q) {
+        const clean = String(q ?? "").trim();
+        if (!clean) return;
+        recentQueries = [clean].concat(recentQueries.filter(x => x !== clean)).slice(0, 10);
+    }
+
+    // reveal: show a file in its folder instead of opening it (⌘Return / ⌘R).
     function launch(result, reveal) {
         if (!result) return;
+        noteQuery(query);
         Popups.searchOpen = false;
         if (reveal && result.path) Session.reveal(result.path);
         else result.open();
@@ -370,6 +383,7 @@ PanelWindow {
         field.text = "";
         files = [];
         current = 0;
+        historyCursor = -1;
         pointer = undefined;
         if (open) {
             field.forceActiveFocus();
@@ -451,6 +465,38 @@ PanelWindow {
                 }
 
                 Keys.onPressed: event => {
+                    const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+                    const hit = search.results[search.current];
+                    if (cmd && event.key === Qt.Key_R && hit && hit.path) {
+                        search.launch(hit, true);
+                        event.accepted = true;
+                        return;
+                    }
+                    if (cmd && event.key === Qt.Key_I && hit && hit.path) {
+                        search.noteQuery(search.query);
+                        Popups.searchOpen = false;
+                        Session.info([hit.path]);
+                        event.accepted = true;
+                        return;
+                    }
+                    if (cmd && event.key === Qt.Key_B && search.query.trim() !== "") {
+                        const rawQ = search.query.trim();
+                        search.noteQuery(rawQ);
+                        Popups.searchOpen = false;
+                        Session.open("https://www.google.com/search?q=" + encodeURIComponent(rawQ));
+                        event.accepted = true;
+                        return;
+                    }
+                    if (cmd && event.key === Qt.Key_C && field.selectedText === "" && hit) {
+                        const toCopy = hit.copyValue ?? hit.path ?? hit.name;
+                        if (toCopy) {
+                            Quickshell.clipboardText = String(toCopy);
+                            search.noteQuery(search.query);
+                            Popups.searchOpen = false;
+                            event.accepted = true;
+                            return;
+                        }
+                    }
                     switch (event.key) {
                     case Qt.Key_Escape:
                         Popups.searchOpen = false;
@@ -462,14 +508,30 @@ PanelWindow {
                         }
                         break;
                     case Qt.Key_Down:
-                        search.current = Math.min(search.current + 1, search.results.length - 1);
+                        if (search.results.length === 0 && search.historyCursor >= 0) {
+                            search.historyCursor -= 1;
+                            field.text = search.historyCursor >= 0 ? search.recentQueries[search.historyCursor] : "";
+                            field.cursorPosition = field.text.length;
+                        } else {
+                            search.current = Math.min(search.current + 1, search.results.length - 1);
+                        }
                         break;
                     case Qt.Key_Up:
-                        search.current = Math.max(search.current - 1, 0);
+                        if (field.text === "" && search.recentQueries.length > 0) {
+                            search.historyCursor = 0;
+                            field.text = search.recentQueries[0];
+                            field.cursorPosition = field.text.length;
+                        } else if (search.historyCursor >= 0 && search.current === 0 && search.historyCursor + 1 < search.recentQueries.length) {
+                            search.historyCursor += 1;
+                            field.text = search.recentQueries[search.historyCursor];
+                            field.cursorPosition = field.text.length;
+                        } else {
+                            search.current = Math.max(search.current - 1, 0);
+                        }
                         break;
                     case Qt.Key_Return:
                     case Qt.Key_Enter:
-                        search.launch(search.results[search.current], event.modifiers & (Qt.ControlModifier | Qt.MetaModifier));
+                        search.launch(search.results[search.current], cmd);
                         break;
                     default:
                         return;
@@ -591,17 +653,19 @@ PanelWindow {
                             tiled: true
                             IconImage {
                                 anchors.fill: parent
-                                source: Quickshell.iconPath(Apps.iconName("accessories-calculator"), "accessories-calculator-symbolic")
+                                source: Quickshell.iconPath(Apps.iconName(rowWrap.isCalcHero && rowWrap.item.icon ? rowWrap.item.icon : "accessories-calculator"), "accessories-calculator-symbolic")
                             }
                         }
                         Label {
-                            anchors { left: calcIcon.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
-                            text: rowWrap.isCalcHero ? ("= " + rowWrap.item.name) : ""
-                            font.pixelSize: 26
+                            anchors { left: calcIcon.right; leftMargin: 12; right: calcExpr.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                            elide: Text.ElideRight
+                            text: rowWrap.isCalcHero ? ((rowWrap.item.category === "Calculator" || rowWrap.item.category === "Conversion" ? "= " : "") + rowWrap.item.name) : ""
+                            font.pixelSize: rowWrap.isCalcHero && rowWrap.item.name.length > 22 ? 19 : 26
                             font.weight: Font.Normal
                             color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.primary
                         }
                         Label {
+                            id: calcExpr
                             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                             text: rowWrap.isCalcHero ? (rowWrap.item.expr + " · ↩ Copy") : ""
                             style: Theme.text.caption
