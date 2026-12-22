@@ -1604,6 +1604,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MigrationSourceTile.qml
         qml/SetupWirelessNetworkPane.qml
         qml/MultilingualDictationListPane.qml
+        qml/ScreenSharingAuthSheet.qml
+        qml/ScreenSharingGuestlessAuthSheet.qml
+        qml/ScreenSharingVncAuthSheet.qml
+        qml/ScreenSharingTransferRow.qml
+        qml/ScreenSharingHudOverlay.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
