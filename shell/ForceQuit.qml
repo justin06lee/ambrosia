@@ -495,7 +495,7 @@ Item {
             height: 28
             radius: 14
             opacity: panel.running.length > 0 ? 1.0 : 0.45
-            color: quitHit.pressed ? "#0062cc" : "#007aff"
+            color: quitHit.pressed ? Theme.accent.pressed : Theme.accent.bg
 
             Text {
                 id: quitLabel

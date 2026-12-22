@@ -246,7 +246,7 @@ Window {
         height: 24
         radius: 6
         readonly property bool lit: primary && panel.looksActive
-        color: lit ? "#007aff" : panel.push
+        color: lit ? Theme.accent.bg : panel.push
         border.width: 0
         border.color: panel.fieldRim
         activeFocusOnTab: true

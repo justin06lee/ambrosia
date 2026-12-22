@@ -31,7 +31,7 @@ Rectangle {
     readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: activeControls ? "#007aff" : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOnFill: activeControls ? Theme.accent.bg : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Canvas {
