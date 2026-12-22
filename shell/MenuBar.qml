@@ -136,7 +136,7 @@ PanelWindow {
         path: (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/recently-used.xbel"
         watchChanges: true
         printErrors: false
-        onLoaded: bar.recentDocs = RecentDocs.parseRecentXbel(text(), 10)
+        onLoaded: bar.recentDocs = RecentDocs.parseRecentXbel(text(), 50)
         onFileChanged: reload()
         onLoadFailed: bar.recentDocs = []
     }
@@ -157,11 +157,13 @@ PanelWindow {
                 text: "Recent Items",
                 submenu: () => {
                     const out = [{ text: "Applications", heading: true, enabled: false }];
+                    const limit = Math.max(0, Settings.recentItemsLimit);
                     const list = Apps.recents ?? [];
-                    if (list.length === 0) {
+                    const appCount = Math.min(limit, list.length);
+                    if (appCount === 0) {
                         out.push({ text: "None", enabled: false });
                     } else {
-                        for (let i = 0; i < Math.min(10, list.length); i++) {
+                        for (let i = 0; i < appCount; i++) {
                             const id = list[i];
                             const entry = Apps.entryFor(id, "");
                             const fallback = id.replace(/\.desktop$/, "").split(".").pop();
@@ -172,10 +174,11 @@ PanelWindow {
                     out.push({ separator: true });
                     out.push({ text: "Documents", heading: true, enabled: false });
                     const docs = bar.recentDocs ?? [];
-                    if (docs.length === 0) {
+                    const docCount = Math.min(limit, docs.length);
+                    if (docCount === 0) {
                         out.push({ text: "None", enabled: false });
                     } else {
-                        for (let i = 0; i < Math.min(10, docs.length); i++) {
+                        for (let i = 0; i < docCount; i++) {
                             const doc = docs[i];
                             out.push({ text: doc.name, action: () => Session.open(doc.path) });
                         }
