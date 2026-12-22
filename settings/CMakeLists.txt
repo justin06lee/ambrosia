@@ -1749,6 +1749,8 @@ qt_add_qml_module(ambrosia-settings
         qml/SpeechActionsPopover.qml
         qml/SpeechLicensePanel.qml
         qml/CloudFollowUpSuggestionSheet.qml
+        qml/AccountSignInApprovalSheet.qml
+        qml/AccountVerificationCodeSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
