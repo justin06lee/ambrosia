@@ -26,7 +26,7 @@ Item {
     readonly property color inkPrimary: Theme.dark ? "#fbfbfb" : "#050505"
     readonly property color inkSecondary: Theme.dark ? "#a8a6a5" : "#6b6b6b"
     readonly property color focusRing: Theme.dark ? "#2b6f9e" : "#93b3f7"
-    readonly property color accentInk: Theme.dark ? "#0a84ff" : "#007aff"
+    readonly property color accentInk: Theme.accentName === "blue" ? (Theme.dark ? "#0a84ff" : "#007aff") : Theme.accent.bg
 
     readonly property var parsed: input.text.trim() !== ""
         ? Logic.parseQuickEvent(input.text, Date.now(), defaultDuration)

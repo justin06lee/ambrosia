@@ -26,7 +26,7 @@ PreferencesWindow {
     readonly property color disabledPopup: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color checkOff: dark ? "#393838" : "#e6e6e6"
     readonly property color checkAccent: dark ? "#ff484a" : "#fa373b"
-    readonly property color linkBlue: dark ? "#188cff" : "#007aff"
+    readonly property color linkBlue: Theme.accentName === "blue" ? (dark ? "#188cff" : "#007aff") : Theme.accent.bg
 
     tabs: [
         { title: "General", glyph: "gear", wide: 629, page: general },

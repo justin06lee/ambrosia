@@ -24,7 +24,7 @@ Item {
 
     readonly property color pillBg: Theme.dark ? "#e02b2928" : "#e8f5f5f5"
     readonly property color pillRim: Theme.dark ? "#474544" : "#d8d8d8"
-    readonly property color activeFrame: Theme.dark ? "#ffffff" : "#007aff"
+    readonly property color activeFrame: Theme.dark ? "#ffffff" : Theme.accent.bg
     readonly property color tileFallback: Theme.dark ? "#3b3939" : "#e3e3e6"
 
     height: 56
