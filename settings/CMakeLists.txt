@@ -1694,6 +1694,10 @@ qt_add_qml_module(ambrosia-settings
         qml/CareSupportMessageSheet.qml
         qml/CareSupportSettingsTermsSheet.qml
         qml/CareSupportViewTermsSheet.qml
+        qml/KeyboardIdentifyLeftShiftDiagram.qml
+        qml/KeyboardIdentifyRightShiftDiagram.qml
+        qml/ExpansionSlotCardRow.qml
+        qml/ExpansionSlotTooltipPopover.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

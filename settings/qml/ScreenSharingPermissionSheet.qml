@@ -70,7 +70,7 @@ Item {
             ctx.strokeStyle = "rgba(255, 255, 255, 0.65)"
             ctx.lineWidth = 1.0
             ctx.beginPath()
-            ctx.roundedRect(13, 13, 38, 30, 6)
+            ctx.roundedRect(13, 13, 38, 30, 6, 6)
             ctx.fill()
             ctx.stroke()
 
