@@ -1157,8 +1157,12 @@ it is a copy.
     Adjust Size sheet (`SizeCard.qml`) wires Fit into presets, units
     (pixels/percent/inches/cm/mm/points), live image DPI (`App::imageDpi()`),
     and `dpi`/`resample` pass-through in `App::resize()` (preserving `QColorSpace`
-    and metadata-only DPI updates when Resample is unchecked); Export has no HEIC, JPEG-2000 or
-    OpenEXR, no permissions for a PDF, no pixels/cm,
+    and metadata-only DPI updates when Resample is unchecked); since round 1649
+    Export also supports **PDF Password Encryption** (`Encrypt` checkbox +
+    `Password` / `Verify` masked fields in `kit/SavePanel.qml` &
+    `PreviewWindow.qml`, AES-256 via `qpdf` / `gs` fallback in `App::exportAs()`)
+    and **`pixels/cm` resolution units** alongside `pixels/inch`; Export has no HEIC, JPEG-2000 or
+    OpenEXR,
     and takes one page of a PDF as a Mac's does; since round 100 a
     picture has Markup: the toolbar's pen button or View ▸ Show Markup
     Toolbar (⇧⌘A) puts a bar of tools under the toolbar (the selection,

@@ -466,13 +466,20 @@ Window {
             extension: (values) => onlyPdf ? ".pdf" : (endings[values.format] ?? ""),
             rows: onlyPdf ? [
                 { key: "quartzFilter", label: "Quartz Filter:", items: quartzFilters, current: "none" },
+                { key: "encrypt", kind: "check", text: "Encrypt", current: false },
+                { key: "password", kind: "password", label: "Password:", current: "", shown: (values) => !!values.encrypt },
+                { key: "verify", kind: "password", label: "Verify:", current: "", shown: (values) => !!values.encrypt },
             ] : [
                 { key: "format", label: "Format:", items: kinds, current: kinds.some(kind => kind.value === now) ? now : "pdf" },
                 { key: "quartzFilter", label: "Quartz Filter:", items: quartzFilters, current: "none" },
+                { key: "encrypt", kind: "check", text: "Encrypt", current: false, shown: (values) => values.format === "pdf" },
+                { key: "password", kind: "password", label: "Password:", current: "", shown: (values) => values.format === "pdf" && !!values.encrypt },
+                { key: "verify", kind: "password", label: "Verify:", current: "", shown: (values) => values.format === "pdf" && !!values.encrypt },
                 { key: "quality", kind: "slider", label: "Quality:", least: "Least", most: "Best", current: 0.85, shown: (values) => values.format === "jpeg" },
                 { key: "alpha", kind: "check", text: "Alpha", current: true, shown: (values) => seeThrough && (values.format === "png" || values.format === "tiff") },
                 { key: "compression", label: "Compression:", items: [{ text: "None", value: "none" }, { text: "LZW", value: "lzw" }], current: "none", shown: (values) => values.format === "tiff" },
-                { key: "resolution", kind: "field", label: "Resolution:", unit: "pixels/inch", least: 18, most: 1200, current: 150, shown: (values) => fromPdf && picture(values) },
+                { key: "resolution", kind: "field", label: "Resolution:", unit: "", least: 7, most: 1200, current: 150, shown: (values) => fromPdf && picture(values) },
+                { key: "resUnit", label: "Units:", items: [{ text: "pixels/inch", value: "inch" }, { text: "pixels/cm", value: "cm" }], current: "inch", shown: (values) => fromPdf && picture(values) },
                 { key: "size", kind: "words", label: "File Size:", current: "", shown: picture },
             ],
             changed: (values, set) => {

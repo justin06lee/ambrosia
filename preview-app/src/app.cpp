@@ -1078,7 +1078,46 @@ bool writePicture(QIODevice *to, QImage picture, const QString &format, const QV
 
 int exportDpi(const QVariantMap &options)
 {
-    return qBound(18, options.value(QStringLiteral("resolution"), 150).toInt(), 1200);
+    double val = options.value(QStringLiteral("resolution"), 150).toDouble();
+    if (options.value(QStringLiteral("resUnit")).toString() == QLatin1String("cm"))
+        val *= 2.54;
+    return qBound(18, qRound(val), 1200);
+}
+
+bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString *why)
+{
+    const QString tmp = pdfPath + QStringLiteral(".enc.tmp");
+    QFile::remove(tmp);
+    const QString qpdf = QStandardPaths::findExecutable(QStringLiteral("qpdf"));
+    if (!qpdf.isEmpty()) {
+        QProcess proc;
+        proc.start(qpdf, {QStringLiteral("--encrypt"), password, password, QStringLiteral("256"),
+                          QStringLiteral("--"), pdfPath, tmp});
+        if (proc.waitForFinished(30000) && proc.exitCode() == 0 && QFileInfo::exists(tmp)) {
+            QFile::remove(pdfPath);
+            if (QFile::rename(tmp, pdfPath))
+                return true;
+        }
+        QFile::remove(tmp);
+    }
+    const QString gs = QStandardPaths::findExecutable(QStringLiteral("gs"));
+    if (!gs.isEmpty()) {
+        QProcess proc;
+        proc.start(gs, {QStringLiteral("-q"), QStringLiteral("-dNOPAUSE"), QStringLiteral("-dBATCH"),
+                        QStringLiteral("-sDEVICE=pdfwrite"),
+                        QStringLiteral("-sUserPassword=") + password,
+                        QStringLiteral("-sOwnerPassword=") + password,
+                        QStringLiteral("-sOutputFile=") + tmp, pdfPath});
+        if (proc.waitForFinished(30000) && proc.exitCode() == 0 && QFileInfo::exists(tmp)) {
+            QFile::remove(pdfPath);
+            if (QFile::rename(tmp, pdfPath))
+                return true;
+        }
+        QFile::remove(tmp);
+    }
+    if (why)
+        *why = QStringLiteral("PDF encryption requires qpdf or Ghostscript (gs).");
+    return false;
 }
 }
 
@@ -1093,12 +1132,31 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
     };
     const bool fromPdf = isPdf(source);
     const QString filter = options.value(QStringLiteral("quartzFilter"), QStringLiteral("none")).toString();
+    const bool wantEncrypt = format == QLatin1String("pdf") && options.value(QStringLiteral("encrypt"), false).toBool();
+    const QString password = options.value(QStringLiteral("password")).toString();
+    const QString verify = options.value(QStringLiteral("verify")).toString();
+    if (wantEncrypt) {
+        if (password.isEmpty())
+            return fail(QStringLiteral("Enter a password to encrypt this PDF."));
+        if (password != verify)
+            return fail(QStringLiteral("The passwords do not match."));
+    }
+    auto maybeEncrypt = [&]() -> bool {
+        if (!wantEncrypt)
+            return true;
+        QString encWhy;
+        if (!encryptPdfInPlace(to, password, &encWhy))
+            return fail(encWhy);
+        return true;
+    };
     if (fromPdf && format == QLatin1String("pdf")) {
         if (filter.isEmpty() || filter == QLatin1String("none")) {
-            if (QFileInfo(from) == QFileInfo(to))
-                return true;
-            QFile::remove(to);
-            return QFile::copy(from, to) ? true : fail(QStringLiteral("The file couldn’t be written there."));
+            if (QFileInfo(from) != QFileInfo(to)) {
+                QFile::remove(to);
+                if (!QFile::copy(from, to))
+                    return fail(QStringLiteral("The file couldn’t be written there."));
+            }
+            return maybeEncrypt();
         }
         // Apply Quartz Filter across every page of the exported PDF.
         QPdfDocument doc;
@@ -1135,7 +1193,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         }
         if (painter.isActive())
             painter.end();
-        return true;
+        return maybeEncrypt();
     }
     QString why;
     const QImage picture = exportPicture(from, fromPdf, page, quarterTurns, exportDpi(options), &why);
@@ -1160,7 +1218,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
         painter.drawImage(QRectF(0, 0, writer.width(), writer.height()), filtered);
         painter.end();
-        return true;
+        return maybeEncrypt();
     }
     QSaveFile file(to);
     if (!file.open(QIODevice::WriteOnly))
