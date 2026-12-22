@@ -36,6 +36,11 @@ public:
     // `filter` ("PDF (*.pdf)") as the kind: `browsed` with `id` and the
     // path chosen, or "" when it was cancelled.
     Q_INVOKABLE void browse(int id, const QString &folder, const QString &name, const QString &filter);
+    // Known Files tags ({ name, color }) for Save panel tag autocomplete.
+    Q_INVOKABLE QVariantList knownTags() const;
+    // Writes comma-separated user.xdg.tags xattr onto a saved file (retrying
+    // briefly for asynchronous writers like Preview export).
+    Q_INVOKABLE void applyTags(const QString &path, const QStringList &tags);
     // The shadow KWin draws round the panel (the app's own shadow.cpp).
     Q_INVOKABLE void shade(QQuickWindow *window, int radius);
 
