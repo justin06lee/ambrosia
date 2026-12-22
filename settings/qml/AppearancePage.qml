@@ -39,6 +39,8 @@ Page {
     ]
 
     function highlightDotColor() {
+        if (highlightColor === "auto")
+            return page.isMulticolor ? "#da99b4" : Theme.accent.bg;
         const hit = highlightItems.find(item => item.value === highlightColor);
         return hit ? hit.dot : "#da99b4";
     }
@@ -345,7 +347,11 @@ Page {
                         { id: "default", name: qsTr("Default"), bg1: "#3c8cf4", bg2: "#1862d6", fg: "#ffffff", sun: "#ffd12e" },
                         { id: "dark", name: qsTr("Dark"), bg1: "#2a2b2f", bg2: "#1a1b1f", fg: "#d8dbe0", sun: "#f5be2e" },
                         { id: "clear", name: qsTr("Clear"), bg1: "#8d8f93", bg2: "#6b6d72", fg: "#f2f3f5", sun: "#e8eaed" },
-                        { id: "tinted", name: qsTr("Tinted"), bg1: "#2187f5", bg2: "#0a68d8", fg: "#d4ebff", sun: "#8fd0ff" },
+                        { id: "tinted", name: qsTr("Tinted"),
+                          bg1: Theme.accentName === "blue" ? "#2187f5" : Qt.lighter(Theme.accent.bg, 1.15),
+                          bg2: Theme.accentName === "blue" ? "#0a68d8" : Qt.darker(Theme.accent.bg, 1.15),
+                          fg: Theme.accentName === "blue" ? "#d4ebff" : Qt.lighter(Theme.accent.bg, 1.75),
+                          sun: Theme.accentName === "blue" ? "#8fd0ff" : Qt.lighter(Theme.accent.bg, 1.45) },
                     ]
                     Item {
                         id: styleTile
