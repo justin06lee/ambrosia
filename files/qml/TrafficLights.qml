@@ -54,7 +54,7 @@ Row {
             Shape {
                 // The tokens' glyph, filled on the light's own box (the KWin frame draws the same).
                 anchors.fill: parent
-                visible: light.usable && hover.hovered
+                visible: light.usable && (hover.hovered || (Theme.differentiateWithoutColor && lights.active))
                 scale: light.width / Theme.size.windowControls.diameter
                 transformOrigin: Item.TopLeft
                 preferredRendererType: Shape.CurveRenderer

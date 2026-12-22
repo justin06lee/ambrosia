@@ -732,7 +732,7 @@ Window {
                         anchors.centerIn: parent
                         width: 12
                         height: 12
-                        visible: overLights.hovered && !light.modelData.off
+                        visible: (overLights.hovered || (Theme.differentiateWithoutColor && win.looksActive)) && !light.modelData.off
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             strokeWidth: -1
