@@ -232,6 +232,21 @@ Page {
         }
         Item {
             width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Use Stacks on Desktop")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.desktopStacks ?? false
+                onToggled: Preferences.set("desktopStacks", !checked)
+            }
+        }
+        Item {
+            width: parent.width
             height: 66
             Column {
                 x: Look.boxPadding
