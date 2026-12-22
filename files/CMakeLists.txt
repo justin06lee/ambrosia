@@ -162,6 +162,11 @@ qt_add_qml_module(ambrosia-files
         qml/FinderSidebarPrefRow.qml
         qml/SharedServerBannerBar.qml
         qml/SharedServerDetailPane.qml
+        qml/InfoWindowCommentsSection.qml
+        qml/InfoWindowNameSection.qml
+        qml/InfoWindowOpenWithSection.qml
+        qml/InfoWindowPermissionsSection.qml
+        qml/InfoWindowTaggingHeader.qml
     RESOURCES
         art/folder.svg
         art/document.svg
