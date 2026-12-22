@@ -45,6 +45,7 @@ public:
     Q_INVOKABLE void chooseFiles();
     Q_INVOKABLE void finishGrab(QQuickWindow *window, const QString &path);
     Q_INVOKABLE QString formatTime(qint64 ms) const;
+    Q_INVOKABLE void revealInFiles(const QString &path) const;
 
 public Q_SLOTS:
     Q_SCRIPTABLE void Show(const QStringList &files, const QString &token);

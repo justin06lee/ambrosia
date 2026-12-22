@@ -14,6 +14,8 @@ Window {
     property string searchQuery: ""
     property bool queueOpen: false
     property bool lyricsOpen: false
+    property bool infoOpen: false
+    property var infoTrack: ({})
     property bool miniPlayer: false
     property int savedFullWidth: Look.windowWidth
     property int savedFullHeight: Look.windowHeight
@@ -65,6 +67,24 @@ Window {
     function openHomeSharing() { homeSharingSheet.open("My Library"); }
     function openStoreAuth() { storeAuthSheet.open(); }
     function openPrint() { printSheet.open(); }
+    function openSongInfo(track) {
+        const t = (track && track.path) ? track : Library.currentTrack;
+        if (!t || !t.path) return;
+        infoTrack = t;
+        infoOpen = true;
+    }
+    function revealCurrentTrack() {
+        const t = (infoOpen && infoTrack && infoTrack.path) ? infoTrack : Library.currentTrack;
+        if (t && t.path)
+            App.revealInFiles(t.path);
+    }
+    function formatFileSize(bytes) {
+        const n = Number(bytes || 0);
+        if (n <= 0) return "—";
+        if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+        if (n >= 1024) return Math.round(n / 1024) + " KB";
+        return n + " B";
+    }
     function showErrorReport(main, other, list) { errorReportSheet.open(main, other, list); }
     function openEncoderConfig(kind, cb) {
         if (kind === "mp3") mp3EncoderSheet.open(cb);
@@ -140,6 +160,9 @@ Window {
                 else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_M) { win.toggleMiniPlayer(); event.accepted = true; }
                 else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; event.accepted = true; }
                 else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_L) { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; event.accepted = true; }
+                else if (cmd && !(event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_I) { win.openSongInfo(null); event.accepted = true; }
+                else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_R) { win.revealCurrentTrack(); event.accepted = true; }
+                else if (event.key === Qt.Key_Escape && win.infoOpen) { win.infoOpen = false; event.accepted = true; }
             }
         }
 
@@ -934,6 +957,151 @@ Window {
                             enabled: miniView.hasTrack
                             cursorShape: Qt.PointingHandCursor
                             onClicked: Library.toggleFavorite(miniView.track.path)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Song Info modal sheet (⌘I)
+        Rectangle {
+            id: songInfoOverlay
+            visible: win.infoOpen && !!(win.infoTrack && win.infoTrack.path)
+            anchors.fill: parent
+            color: Look.dark ? "#78000000" : "#44000000"
+            z: 40
+            MouseArea { anchors.fill: parent; onClicked: win.infoOpen = false }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: 420
+                height: infoCol.implicitHeight + 36
+                radius: 16
+                color: Look.dark ? "#282726" : "#ffffff"
+                border.width: 0.5
+                border.color: Look.hairline
+                MouseArea { anchors.fill: parent }
+
+                Column {
+                    id: infoCol
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 18 }
+                    spacing: 12
+
+                    Row {
+                        width: parent.width
+                        spacing: 14
+                        Rectangle {
+                            width: 68; height: 68; radius: 8
+                            color: Look.cardFill; clip: true
+                            Image {
+                                anchors.fill: parent
+                                source: win.infoTrack.art || ""
+                                fillMode: Image.PreserveAspectCrop
+                                visible: source.toString() !== ""
+                            }
+                            Glyph {
+                                anchors.centerIn: parent
+                                name: "note"; width: 28; height: 28; color: Look.tertiary
+                                visible: !(win.infoTrack.art)
+                            }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 82
+                            spacing: 3
+                            Text {
+                                width: parent.width; elide: Text.ElideRight
+                                text: win.infoTrack.title || "Untitled"
+                                font.family: Theme.uiFont; font.pixelSize: 16; font.weight: Font.Bold
+                                color: Look.ink; renderType: Text.NativeRendering
+                            }
+                            Text {
+                                width: parent.width; elide: Text.ElideRight
+                                text: win.infoTrack.artist || "Unknown Artist"
+                                font.family: Theme.uiFont; font.pixelSize: 13
+                                color: Look.accent; renderType: Text.NativeRendering
+                            }
+                            Text {
+                                width: parent.width; elide: Text.ElideRight
+                                text: win.infoTrack.album || "Unknown Album"
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: Look.secondary; renderType: Text.NativeRendering
+                            }
+                        }
+                    }
+
+                    Rectangle { width: parent.width; height: 0.5; color: Look.hairline }
+
+                    Repeater {
+                        model: [
+                            { k: "Duration", v: App.formatTime(win.infoTrack.duration || 0) },
+                            { k: "Track", v: win.infoTrack.track > 0 ? String(win.infoTrack.track) : "—" },
+                            { k: "Year", v: win.infoTrack.year > 0 ? String(win.infoTrack.year) : "—" },
+                            { k: "Genre", v: win.infoTrack.genre || "—" },
+                            { k: "Kind", v: (win.infoTrack.format || "AUDIO") + " Audio File" },
+                            { k: "Bit Rate", v: win.infoTrack.bitrate > 0 ? (win.infoTrack.bitrate + " kbps") : "—" },
+                            { k: "Sample Rate", v: win.infoTrack.sampleRate > 0 ? ((win.infoTrack.sampleRate / 1000).toFixed(1) + " kHz") : "—" },
+                            { k: "Channels", v: win.infoTrack.channels === 2 ? "Stereo" : win.infoTrack.channels === 1 ? "Mono" : (win.infoTrack.channels > 0 ? String(win.infoTrack.channels) : "—") },
+                            { k: "Size", v: win.formatFileSize(win.infoTrack.fileSize) },
+                            { k: "Location", v: win.infoTrack.path || "" },
+                        ]
+                        Row {
+                            required property var modelData
+                            width: infoCol.width
+                            spacing: 10
+                            Text {
+                                width: 88
+                                horizontalAlignment: Text.AlignRight
+                                text: modelData.k + ":"
+                                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                                color: Look.secondary; renderType: Text.NativeRendering
+                            }
+                            Text {
+                                width: parent.width - 98
+                                text: modelData.v
+                                elide: Text.ElideMiddle
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: Look.ink; renderType: Text.NativeRendering
+                            }
+                        }
+                    }
+
+                    Rectangle { width: parent.width; height: 0.5; color: Look.hairline }
+
+                    Item {
+                        width: parent.width
+                        height: 28
+                        Rectangle {
+                            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                            width: revealLbl.implicitWidth + 20; height: 28; radius: 14
+                            color: revMa.containsMouse ? Look.selectedRow : Look.cardFill
+                            Text {
+                                id: revealLbl
+                                anchors.centerIn: parent
+                                text: "Show in Files"
+                                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                                color: Look.ink; renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                id: revMa
+                                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: App.revealInFiles(win.infoTrack.path || "")
+                            }
+                        }
+                        Rectangle {
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            width: 72; height: 28; radius: 14
+                            color: Look.accent
+                            Text {
+                                anchors.centerIn: parent
+                                text: "Done"
+                                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.DemiBold
+                                color: "#ffffff"; renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                onClicked: win.infoOpen = false
+                            }
                         }
                     }
                 }

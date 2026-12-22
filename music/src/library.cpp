@@ -136,6 +136,9 @@ QVariantMap Library::readTrack(const QString &filePath)
     int trackNum = 0;
     int year = 0;
     qint64 durationMs = 0;
+    int bitrate = 0;
+    int sampleRate = 0;
+    int channels = 0;
 
     const QByteArray native = QFile::encodeName(filePath);
     TagLib::FileRef ref(native.constData());
@@ -152,8 +155,13 @@ QVariantMap Library::readTrack(const QString &filePath)
         trackNum = int(t->track());
         year = int(t->year());
     }
-    if (!ref.isNull() && ref.audioProperties())
-        durationMs = qint64(ref.audioProperties()->lengthInMilliseconds());
+    if (!ref.isNull() && ref.audioProperties()) {
+        auto *ap = ref.audioProperties();
+        durationMs = qint64(ap->lengthInMilliseconds());
+        bitrate = ap->bitrate();
+        sampleRate = ap->sampleRate();
+        channels = ap->channels();
+    }
 
     const QString albumKey = artist + QStringLiteral(" — ") + album;
     const QString art = extractArtwork(filePath, albumKey);
@@ -168,6 +176,11 @@ QVariantMap Library::readTrack(const QString &filePath)
     m[QStringLiteral("track")] = trackNum;
     m[QStringLiteral("year")] = year;
     m[QStringLiteral("duration")] = durationMs;
+    m[QStringLiteral("bitrate")] = bitrate;
+    m[QStringLiteral("sampleRate")] = sampleRate;
+    m[QStringLiteral("channels")] = channels;
+    m[QStringLiteral("fileSize")] = fi.size();
+    m[QStringLiteral("format")] = fi.suffix().toUpper();
     m[QStringLiteral("added")] = fi.lastModified().toMSecsSinceEpoch();
     m[QStringLiteral("art")] = art;
     return m;
