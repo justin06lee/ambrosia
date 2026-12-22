@@ -52,6 +52,12 @@ Window {
         restoreMode: Binding.RestoreNone
         value: App.highlightColor
     }
+    Binding {
+        target: Theme
+        property: "differentiateWithoutColor"
+        restoreMode: Binding.RestoreNone
+        value: App.differentiateWithoutColor
+    }
 
     readonly property var visibleChats: {
         const list = MessagesClient.filteredChats(win.searchQuery) || [];

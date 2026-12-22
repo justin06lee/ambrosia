@@ -43,6 +43,13 @@ QString App::highlightColor() const
     return kitHighlightColor();
 }
 
+bool App::differentiateWithoutColor() const
+{
+    if (!m_options.appearance.isEmpty())
+        return false;
+    return kitDifferentiateWithoutColor();
+}
+
 QString App::version() const
 {
     return QStringLiteral(MESSAGES_VERSION);
