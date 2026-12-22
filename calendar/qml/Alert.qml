@@ -66,13 +66,24 @@ Rectangle {
                 alert.answer(cancel.role);
         }
         Keys.onPressed: (event) => {
+            const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
             // Command-D and Command-Delete: the one that throws away.
             const discard = alert.buttons.find(button => button.discard);
-            if (discard && (event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_D || event.key === Qt.Key_Backspace)) {
+            if (discard && cmd && (event.key === Qt.Key_D || event.key === Qt.Key_Backspace)) {
                 alert.answer(discard.role);
+                event.accepted = true;
+            } else if (cmd && event.key === Qt.Key_Period) {
+                const cancel = alert.buttons.find(button => button.cancel);
+                if (cancel) alert.answer(cancel.role);
+                event.accepted = true;
+            } else if (cmd && event.key === Qt.Key_C) {
+                copyHelper.text = [alert.title, alert.detail].filter(s => s && s.length > 0).join("\n\n");
+                copyHelper.selectAll();
+                copyHelper.copy();
                 event.accepted = true;
             }
         }
+        TextEdit { id: copyHelper; visible: false }
 
         Column {
             id: column
