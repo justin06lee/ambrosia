@@ -1760,6 +1760,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceMusicSyncSettingsPane.qml
         qml/DevicePodcastsSyncSettingsPane.qml
         qml/DeviceTvShowsSyncSettingsPane.qml
+        qml/DeviceBackupSettingsPane.qml
+        qml/DeviceChooseBackupSheet.qml
+        qml/DeviceErrorReportSheet.qml
+        qml/DeviceBooksSyncSettingsPane.qml
+        qml/DeviceMoviesSyncSettingsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
