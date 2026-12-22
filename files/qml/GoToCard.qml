@@ -183,7 +183,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 15
                 color: Theme.dark ? "#ffffff" : "#000000"
-                selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+                selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
                 clip: true
                 selectByMouse: true

@@ -401,8 +401,8 @@ PreferencesWindow {
                                         font.family: Theme.uiFont
                                         font.pixelSize: 13
                                         renderType: Text.NativeRendering
-                                        selectionColor: Theme.accent.bg
-                                        selectedTextColor: Theme.accent.fg
+                                        selectionColor: Theme.textHighlight
+                                        selectedTextColor: settings.colors.label.primary
                                         selectByMouse: true
                                         property bool done: false
                                         function end(take) {

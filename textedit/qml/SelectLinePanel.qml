@@ -126,8 +126,8 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: panel.dark ? "#fafafa" : "#060606"
-                    selectionColor: Theme.accent.bg
-                    selectedTextColor: Theme.accent.fg
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: panel.dark ? "#fafafa" : "#060606"
                     selectByMouse: true
                     Accessible.name: "Line"
                     onAccepted: panel.select()

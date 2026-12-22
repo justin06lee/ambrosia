@@ -68,8 +68,9 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: Theme.color.label.primary
-            selectionColor: Theme.accent.bg
-            selectedTextColor: Theme.accent.fg
+            selectionColor: Theme.textHighlight
+            selectedTextColor: Theme.color.label.primary
+            selectByMouse: true
             renderType: Text.NativeRendering
             Keys.onReturnPressed: {
                 if (text.trim() !== "")
