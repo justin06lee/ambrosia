@@ -94,8 +94,8 @@ Window {
         ink: Finder.dark ? "#ffffff" : "#000000"
     }
 
-    // Space, Esc and ⌘Y close it; every other key is the window's, as if
-    // it had the keyboard (the arrows move the selection, and this with it).
+    // Space, Esc and ⌘Y close it; ⌘C / ⌘A copy & select text in Quick Look;
+    // every other key is the window's, as if it had the keyboard.
     function keyPressed(event) {
         const ctrl = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
         if (event.key === Qt.Key_Space || event.key === Qt.Key_Escape || (ctrl && event.key === Qt.Key_Y)) {
@@ -104,6 +104,25 @@ Window {
                 showNormal();
             else
                 finder.closeLook();
+            return;
+        }
+        if (ctrl && event.key === Qt.Key_C) {
+            if (look.text) {
+                if (page.selectedText === "")
+                    page.selectAll();
+                page.copy();
+                event.accepted = true;
+                return;
+            }
+            if (look.flowed) {
+                flow.copyAll();
+                event.accepted = true;
+                return;
+            }
+        }
+        if (ctrl && event.key === Qt.Key_A && look.text) {
+            page.selectAll();
+            event.accepted = true;
             return;
         }
         finder.keyPressed(event);
@@ -453,7 +472,7 @@ Window {
                 clip: true
                 contentHeight: page.height
                 boundsBehavior: Flickable.StopAtBounds
-                Text {
+                TextEdit {
                     id: page
                     x: 7
                     width: parent.width - 14
@@ -461,13 +480,16 @@ Window {
                     topPadding: 12 - mono.ascent
                     bottomPadding: 12
                     text: look.text ? info.text : ""
-                    textFormat: Text.PlainText
-                    wrapMode: Text.Wrap
+                    textFormat: TextEdit.PlainText
+                    readOnly: true
+                    selectByMouse: true
+                    selectionColor: Theme.color.accent.fill
+                    selectedTextColor: "#ffffff"
+                    wrapMode: TextEdit.Wrap
                     font: mono.font
-                    lineHeightMode: Text.FixedHeight
-                    lineHeight: 13
                     color: Theme.color.label.primary
                     renderType: Text.NativeRendering
+                    Keys.onPressed: (event) => look.keyPressed(event)
                 }
             }
             FontMetrics {

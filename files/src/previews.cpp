@@ -3826,6 +3826,38 @@ QImage Previews::Flow::strip(qreal from, qreal tall, qreal scale) const
     return image;
 }
 
+QString Previews::Flow::plainText() const
+{
+    QStringList lines;
+    auto blockText = [](const Block &b) {
+        QString s;
+        if (!b.marker.isEmpty())
+            s += b.marker + QLatin1Char(' ');
+        for (const Run &r : b.para.runs)
+            s += r.text;
+        return s;
+    };
+    for (const Block &b : std::as_const(d->text.blocks)) {
+        if (b.table) {
+            for (const auto &row : std::as_const(b.table->rows)) {
+                QStringList cols;
+                for (const GridCell &cell : row) {
+                    if (cell.covered)
+                        continue;
+                    QStringList cellLines;
+                    for (const Block &cb : cell.paras)
+                        cellLines << blockText(cb);
+                    cols << cellLines.join(QLatin1Char(' ')).trimmed();
+                }
+                lines << cols.join(QLatin1Char('\t'));
+            }
+        } else {
+            lines << blockText(b);
+        }
+    }
+    return lines.join(QLatin1Char('\n'));
+}
+
 QImage Previews::office(QFile &file, const QString &suffix, int box, QString *how, const QString &folder)
 {
     if (suffix == u"rtf" || suffix == u"rtfd") {

@@ -50,6 +50,11 @@ class Prefs : public QObject
     Q_PROPERTY(bool foldersFirstDesktop READ foldersFirstDesktop WRITE setFoldersFirstDesktop NOTIFY changed)
     // "computer", "folder" or "previous" (the scope the last search had).
     Q_PROPERTY(QString searchScope READ searchScope WRITE setSearchScope NOTIFY changed)
+    // Archive Utility preferences: destination ("same" | "downloads" | "desktop"),
+    // post-expansion action ("leave" | "trash" | "delete"), and reveal flag.
+    Q_PROPERTY(QString archiveExpandInto READ archiveExpandInto WRITE setArchiveExpandInto NOTIFY changed)
+    Q_PROPERTY(QString archiveAfterExpand READ archiveAfterExpand WRITE setArchiveAfterExpand NOTIFY changed)
+    Q_PROPERTY(bool archiveRevealExpanded READ archiveRevealExpanded WRITE setArchiveRevealExpanded NOTIFY changed)
     // The Settings window's tab, kept while Files runs.
     Q_PROPERTY(int tab MEMBER m_tab NOTIFY changed)
 
@@ -104,6 +109,13 @@ public:
     void setFoldersFirstDesktop(bool on);
     QString searchScope() const;
     void setSearchScope(const QString &scope);
+    QString archiveExpandInto() const;
+    void setArchiveExpandInto(const QString &where);
+    QString archiveAfterExpand() const;
+    void setArchiveAfterExpand(const QString &action);
+    bool archiveRevealExpanded() const;
+    void setArchiveRevealExpanded(bool on);
+    Q_INVOKABLE QString archiveDestinationDir(const QString &archivePath) const;
 
     // Where a search starts looking ("computer" or "folder"), and the
     // scope a search was given, for "previous".

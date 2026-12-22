@@ -782,7 +782,7 @@ PreferencesWindow {
         id: advanced
 
         Item {
-            implicitHeight: 303.5
+            implicitHeight: 458
 
             PrefCheck {
                 x: 28; y: 19.5; box: 16
@@ -853,6 +853,45 @@ PreferencesWindow {
                 ]
                 current: Prefs.searchScope
                 onChosen: (value) => Prefs.searchScope = value
+            }
+
+            Rectangle {
+                x: 28; y: 300; width: 320; height: 1
+                color: settings.hairline
+            }
+            Line { x: 28; mid: 321; text: "Save expanded archives:" }
+            Pop {
+                x: 50
+                y: 336
+                width: 237.5
+                items: [
+                    { text: "Into Same Directory as Archive", value: "same" },
+                    { text: "Into Downloads", value: "downloads" },
+                    { text: "Into Desktop", value: "desktop" },
+                ]
+                current: Prefs.archiveExpandInto
+                onChosen: (value) => Prefs.archiveExpandInto = value
+            }
+            Line { x: 28; mid: 377; text: "After expanding an archive:" }
+            Pop {
+                x: 50
+                y: 392
+                width: 237.5
+                items: [
+                    { text: "Leave Archive Alone", value: "leave" },
+                    { text: "Move Archive to Trash", value: "trash" },
+                    { text: "Delete Archive", value: "delete" },
+                ]
+                current: Prefs.archiveAfterExpand
+                onChosen: (value) => Prefs.archiveAfterExpand = value
+            }
+            PrefCheck {
+                x: 28; y: 428; box: 16
+                dark: settings.dark
+                front: settings.looksActive
+                text: "Reveal expanded items in Files"
+                checked: Prefs.archiveRevealExpanded
+                onToggled: Prefs.archiveRevealExpanded = !checked
             }
         }
     }

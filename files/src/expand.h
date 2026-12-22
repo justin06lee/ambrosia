@@ -23,7 +23,7 @@ class ExpandJob : public KJob
     Q_OBJECT
 
 public:
-    explicit ExpandJob(const QString &archive, const QString &password = QString(), QObject *parent = nullptr);
+    explicit ExpandJob(const QString &archive, const QString &password = QString(), const QString &destDir = QString(), QObject *parent = nullptr);
 
     void start() override;
     // What it made: the item, or the folder of them. Empty until it is done.
@@ -42,7 +42,7 @@ public:
         bool locked = false;
     };
     // The work itself, off the main thread (and for tests).
-    static Result expand(const QString &archive, const QString &password, const std::shared_ptr<State> &state);
+    static Result expand(const QString &archive, const QString &password, const std::shared_ptr<State> &state, const QString &destDir = QString());
 
 protected:
     bool doKill() override;
@@ -50,6 +50,7 @@ protected:
 private:
     QString m_archive;
     QString m_password;
+    QString m_destDir;
     QString m_made;
     bool m_locked = false;
     std::shared_ptr<State> m_state;

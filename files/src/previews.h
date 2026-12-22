@@ -54,6 +54,8 @@ public:
     // The part from..from + tall, scale pixels a point, on nothing (the
     // panel's page shows under it); on the calling thread.
     QImage strip(qreal from, qreal tall, qreal scale) const;
+    // Plain text of the whole flowed document (paragraphs & tables) for Quick Look copy.
+    QString plainText() const;
 
 private:
     Flow();
