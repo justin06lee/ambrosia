@@ -156,6 +156,7 @@ PanelWindow {
             {
                 text: "Recent Items",
                 submenu: () => {
+                    const subAlt = Popups.optionHeld;
                     const out = [{ text: "Applications", heading: true, enabled: false }];
                     const limit = Math.max(0, Settings.recentItemsLimit);
                     const list = Apps.recents ?? [];
@@ -168,7 +169,9 @@ PanelWindow {
                             const entry = Apps.entryFor(id, "");
                             const fallback = id.replace(/\.desktop$/, "").split(".").pop();
                             const nice = entry?.name || (fallback.length > 0 ? fallback[0].toUpperCase() + fallback.slice(1) : id);
-                            out.push({ text: nice, action: () => Session.launch(id) });
+                            out.push(subAlt
+                                ? { text: `Show “${nice}” in Files`, action: () => Session.revealDesktop(id) }
+                                : { text: nice, action: () => Apps.activateEntry(id) });
                         }
                     }
                     out.push({ separator: true });
@@ -180,7 +183,9 @@ PanelWindow {
                     } else {
                         for (let i = 0; i < docCount; i++) {
                             const doc = docs[i];
-                            out.push({ text: doc.name, action: () => Session.open(doc.path) });
+                            out.push(subAlt
+                                ? { text: `Show “${doc.name}” in Files`, action: () => Session.reveal(doc.path) }
+                                : { text: doc.name, action: () => Session.open(doc.path) });
                         }
                     }
                     out.push({ separator: true });
@@ -188,7 +193,7 @@ PanelWindow {
                         text: "Clear Menu",
                         enabled: list.length > 0 || docs.length > 0,
                         action: () => {
-                            if (Apps.clearRecents) Apps.clearRecents();
+                            Apps.clearRecents();
                             bar.recentDocs = [];
                             recentDocsFile.setText('<?xml version="1.0" encoding="UTF-8"?>\n<xbel version="1.0"/>\n');
                         }

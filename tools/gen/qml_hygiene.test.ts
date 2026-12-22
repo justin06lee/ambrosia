@@ -195,15 +195,15 @@ describe("QML runtime hygiene", () => {
         const bad: string[] = [];
 
         const shellSingletons: Array<[string, Set<string>]> = [
-            ["Settings", membersOf(readFileSync(join(ROOT, "shell/Settings.qml"), "utf8"))],
-            ["Popups", membersOf(readFileSync(join(ROOT, "shell/Popups.qml"), "utf8"))],
-            ["Session", membersOf(readFileSync(join(ROOT, "shell/Session.qml"), "utf8"))],
-        ];
+            "Settings", "Popups", "Session", "Apps", "Appearance",
+            "Brightness", "InputSources", "NotificationStore",
+        ].map(name => [name, membersOf(readFileSync(join(ROOT, `shell/${name}.qml`), "utf8"))]);
         for (const file of collectQml(join(ROOT, "shell"))) {
             const lines = readFileSync(file, "utf8").split("\n");
             lines.forEach((raw, idx) => {
                 const line = stripComment(raw);
                 for (const [name, members] of shellSingletons) {
+                    if (file.endsWith(`/${name}.qml`)) continue;
                     for (const m of line.matchAll(new RegExp(`\\b${name}\\.(\\w+)`, "g"))) {
                         const prop = m[1] ?? "";
                         if (!members.has(prop) && !prop.endsWith("Changed"))
@@ -219,21 +219,23 @@ describe("QML runtime hygiene", () => {
             "preview-app", "reminders", "settings", "textedit",
         ];
         for (const app of apps) {
-            const lookPath = join(ROOT, app, "qml", "Look.qml");
-            let lookSrc: string;
-            try { lookSrc = readFileSync(lookPath, "utf8"); } catch { continue; }
-            const lookMembers = membersOf(lookSrc);
-            for (const file of collectQml(join(ROOT, app, "qml"))) {
-                if (file === lookPath) continue;
-                const lines = readFileSync(file, "utf8").split("\n");
-                lines.forEach((raw, idx) => {
-                    const line = stripComment(raw);
-                    for (const m of line.matchAll(/\bLook\.(\w+)/g)) {
-                        const prop = m[1] ?? "";
-                        if (!lookMembers.has(prop) && !prop.endsWith("Changed"))
-                            bad.push(`${relative(ROOT, file)}:${idx + 1}: Look.${prop}`);
-                    }
-                });
+            for (const sname of ["Look", "Prefs", "Finder", "Panes"]) {
+                const sPath = join(ROOT, app, "qml", `${sname}.qml`);
+                let sSrc: string;
+                try { sSrc = readFileSync(sPath, "utf8"); } catch { continue; }
+                const sMembers = membersOf(sSrc);
+                for (const file of collectQml(join(ROOT, app, "qml"))) {
+                    if (file === sPath) continue;
+                    const lines = readFileSync(file, "utf8").split("\n");
+                    lines.forEach((raw, idx) => {
+                        const line = stripComment(raw);
+                        for (const m of line.matchAll(new RegExp(`\\b${sname}\\.(\\w+)`, "g"))) {
+                            const prop = m[1] ?? "";
+                            if (!sMembers.has(prop) && !prop.endsWith("Changed"))
+                                bad.push(`${relative(ROOT, file)}:${idx + 1}: ${sname}.${prop}`);
+                        }
+                    });
+                }
             }
         }
         expect(bad).toEqual([]);
