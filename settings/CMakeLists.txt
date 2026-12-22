@@ -2044,6 +2044,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorPdfContactSheetActionPane.qml
     qml/AutomatorSplitPdfActionPane.qml
     qml/AutomatorLabelFinderItemsActionPane.qml
+    qml/AutomatorAskFinderItemsActionPane.qml
+    qml/AutomatorCreateArchiveActionPane.qml
+    qml/AutomatorEncodeMpegAudioActionPane.qml
+    qml/AutomatorExtractPdfAnnotationsActionPane.qml
+    qml/AutomatorGetPdfMetadataActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
