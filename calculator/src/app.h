@@ -28,6 +28,7 @@ class App : public QObject
     Q_PROPERTY(bool dark READ dark NOTIFY appearanceChanged)
     Q_PROPERTY(QColor accent READ accent NOTIFY appearanceChanged)
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY appearanceChanged)
+    Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY appearanceChanged)
     // Keys to press as it opens ("2+3×4="), for grabs.
     Q_PROPERTY(QString keys READ keys CONSTANT)
     // { "USD": 1.08, … }: how many of each a euro buys; empty until known.
@@ -52,6 +53,7 @@ public:
     bool dark() const;
     QColor accent() const;
     QString highlightColor() const;
+    bool differentiateWithoutColor() const;
     QString keys() const { return m_options.keys; }
 
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);

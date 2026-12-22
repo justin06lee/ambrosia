@@ -57,6 +57,13 @@ QString App::highlightColor() const
     return kitHighlightColor();
 }
 
+bool App::differentiateWithoutColor() const
+{
+    if (!m_options.appearance.isEmpty())
+        return false;
+    return kitDifferentiateWithoutColor();
+}
+
 bool App::offscreen() const
 {
     return QGuiApplication::platformName() == QLatin1String("offscreen");

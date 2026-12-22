@@ -127,6 +127,13 @@ QString App::highlightColor() const
     return kitHighlightColor();
 }
 
+bool App::differentiateWithoutColor() const
+{
+    if (!m_options.appearance.isEmpty())
+        return false;
+    return kitDifferentiateWithoutColor();
+}
+
 void App::openWindow(const QUrl &url, const QString &select)
 {
     makeWindow(url, select, {});

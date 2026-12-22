@@ -67,6 +67,11 @@ QString App::highlightColor() const
     return kitHighlightColor();
 }
 
+bool App::differentiateWithoutColor() const
+{
+    return kitDifferentiateWithoutColor();
+}
+
 App::~App()
 {
     stopSpeaking();
