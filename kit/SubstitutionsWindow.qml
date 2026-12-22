@@ -13,6 +13,8 @@ Window {
     property bool smartLinks: false
     property bool textReplacement: true
     property bool smartQuotes: true
+    property string doubleQuoteStyle: "\u201cabc\u201d"
+    property string singleQuoteStyle: "\u2018abc\u2019"
     property bool dark: Theme.dark
     property bool forceActive: false
 
@@ -20,6 +22,8 @@ Window {
     signal smartLinksToggled(bool value)
     signal textReplacementToggled(bool value)
     signal smartQuotesToggled(bool value)
+    signal doubleQuoteStyleSelected(string value)
+    signal singleQuoteStyleSelected(string value)
     signal replaceAllRequested()
     signal replaceInSelectionRequested()
     signal textSettingsRequested()
@@ -45,6 +49,8 @@ Window {
         panel.smartLinks = win.smartLinks;
         panel.textReplacement = win.textReplacement;
         panel.smartQuotes = win.smartQuotes;
+        panel.doubleQuoteStyle = win.doubleQuoteStyle;
+        panel.singleQuoteStyle = win.singleQuoteStyle;
         syncing = false;
     }
 
@@ -52,6 +58,8 @@ Window {
     onSmartLinksChanged: if (!syncing) { syncing = true; panel.smartLinks = smartLinks; syncing = false; }
     onTextReplacementChanged: if (!syncing) { syncing = true; panel.textReplacement = textReplacement; syncing = false; }
     onSmartQuotesChanged: if (!syncing) { syncing = true; panel.smartQuotes = smartQuotes; syncing = false; }
+    onDoubleQuoteStyleChanged: if (!syncing) { syncing = true; panel.doubleQuoteStyle = doubleQuoteStyle; syncing = false; }
+    onSingleQuoteStyleChanged: if (!syncing) { syncing = true; panel.singleQuoteStyle = singleQuoteStyle; syncing = false; }
     onVisibleChanged: if (visible) syncFromHost()
     Component.onCompleted: syncFromHost()
 
@@ -160,6 +168,8 @@ Window {
             onSmartLinksChanged: if (!win.syncing) win.smartLinksToggled(smartLinks)
             onTextReplacementChanged: if (!win.syncing) win.textReplacementToggled(textReplacement)
             onSmartQuotesChanged: if (!win.syncing) win.smartQuotesToggled(smartQuotes)
+            onDoubleQuoteStyleChanged: if (!win.syncing) win.doubleQuoteStyleSelected(doubleQuoteStyle)
+            onSingleQuoteStyleChanged: if (!win.syncing) win.singleQuoteStyleSelected(singleQuoteStyle)
             onReplaceAllClicked: win.replaceAllRequested()
             onReplaceInSelectionClicked: win.replaceInSelectionRequested()
             onTextSettingsClicked: win.textSettingsRequested()

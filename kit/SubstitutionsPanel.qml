@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Shared macOS Substitutions panel, pixel-matched to macOS 27.3 Golden Gate
@@ -72,13 +73,16 @@ Rectangle {
     }
 
     component QuotePopup: Rectangle {
+        id: qPop
         property string label: ""
+        property var options: []
+        signal picked(string value)
         height: 20; radius: 5
-        color: root.ctrlFill
+        color: qArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
 
         Text {
             x: 10; y: 0; width: parent.width - 26; height: 20
-            text: parent.label
+            text: qPop.label
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -104,13 +108,36 @@ Rectangle {
                 ctx.stroke()
             }
         }
+
+        MouseArea {
+            id: qArea
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: qMenu.open(qPop)
+        }
+
+        Platform.Menu {
+            id: qMenu
+            Instantiator {
+                model: qPop.options
+                delegate: Platform.MenuItem {
+                    required property string modelData
+                    text: modelData
+                    checkable: true
+                    checked: qPop.label === modelData
+                    onTriggered: qPop.picked(modelData)
+                }
+                onObjectAdded: (index, object) => qMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => qMenu.removeItem(object)
+            }
+        }
     }
 
     component SubBtn: Rectangle {
         property string label: ""
         signal clicked()
         y: 90; height: 20; radius: 5
-        color: root.ctrlFill
+        color: subBtnArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
         Text {
             anchors.centerIn: parent
             text: parent.label
@@ -119,7 +146,7 @@ Rectangle {
             font.pixelSize: 11
             font.weight: Font.Normal
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
+        MouseArea { id: subBtnArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
     }
 
     SubCheck { x: 20; y: 20; width: 120; label: "Smart Dashes"; checked: root.smartDashes; onToggled: root.smartDashes = !root.smartDashes }
@@ -127,8 +154,18 @@ Rectangle {
     SubCheck { x: 20; y: 60; width: 130; label: "Text Replacement"; checked: root.textReplacement; onToggled: root.textReplacement = !root.textReplacement }
 
     SubCheck { x: 157.5; y: 20; width: 140; label: "Smart Quotes"; checked: root.smartQuotes; onToggled: root.smartQuotes = !root.smartQuotes }
-    QuotePopup { x: 175.5; y: 42; width: 80; label: root.doubleQuoteStyle }
-    QuotePopup { x: 263.5; y: 42; width: 75; label: root.singleQuoteStyle }
+    QuotePopup {
+        x: 175.5; y: 42; width: 80
+        label: root.doubleQuoteStyle
+        options: ["\u201cabc\u201d", "\u00ababc\u00bb", "\u201eabc\u201c", "\u201eabc\u201d", "\u00bbabc\u00ab", "\"abc\""]
+        onPicked: (value) => root.doubleQuoteStyle = value
+    }
+    QuotePopup {
+        x: 263.5; y: 42; width: 75
+        label: root.singleQuoteStyle
+        options: ["\u2018abc\u2019", "\u2039abc\u203a", "\u201aabc\u2018", "\u201aabc\u2019", "'abc'"]
+        onPicked: (value) => root.singleQuoteStyle = value
+    }
 
     SubBtn { x: 20; width: 97.5; label: "Text Settings..."; onClicked: root.textSettingsClicked() }
     SubBtn { x: 125.5; width: 78.5; label: "Replace All"; onClicked: root.replaceAllClicked() }
