@@ -1219,13 +1219,16 @@ it is a copy.
     and Two Pages (⌘3), the last two showing a page or two side by side
     whole and turning to the next when scrolled past the end (two
     fingers once a swipe, a wheel's notch, the arrows, Space, Page
-    Down), the toolbar saying "Pages 1–2 of 3"; short of a Mac's: the
-    layout isn't kept with the document or as a default, a page turns
-    at once with no slide, the sidebar marks one page of the two, Two
-    Pages has no cover-page (book) order, and no Contact Sheet; a
+    Down), the toolbar saying "Pages 1–2 of 3"; since round 1654 Preview
+    persists PDF view layout per document (`Prefs.modeFor`/`rememberMode` +
+    default `Prefs.pdfViewMode`), supports Two Pages **Cover Page** book
+    order (`View ▸ Two Pages Cover Page`, `Prefs.pdfBookCover`), highlights
+    both visible pages in the sidebar during Two Pages spreads, and plays
+    animated GIF & animated WebP files smoothly (`AnimatedImage` with Space
+    pause/resume in `ImageView.qml`); short of a Mac's: a page turns
+    at once with no slide, and no Contact Sheet; a
     link's place is its page and height, not its zoom;
-    the Go to Page card isn't a Mac's sheet; a page zoomed past about five times goes soft; an
-    animated GIF shows its first frame; its light colors aren't measured
+    the Go to Page card isn't a Mac's sheet; a page zoomed past about five times goes soft; its light colors aren't measured
     (that Mac stays in Dark). Since round 59 Preview has its Settings
     (Preview > Settings…, ⌘,), a Mac's window by measure, 500 wide, with
     what ours can do: the window's background color, pictures opened

@@ -23,12 +23,15 @@ QtObject {
     property alias annotationName: saved.annotationName
     property alias imagePrintout: saved.imagePrintout
     property alias pdfViewMode: saved.pdfViewMode
+    property alias pdfBookCover: saved.pdfBookCover
     property alias logicalPages: saved.logicalPages
     property alias show3DBounds: saved.show3DBounds
     property alias signaturesJson: saved.signaturesJson
 
     // Where PDFs were left, by file: kept as text, the latest 200.
     property var places: ({})
+    // Per-document PDF layout mode ("continuous", "single", "two"), latest 200.
+    property var modes: ({})
     function pageFor(file) {
         const page = places[file];
         return lastPage && typeof page === "number" ? page : 0;
@@ -45,6 +48,23 @@ QtObject {
         places = next;
         saved.places = JSON.stringify(next);
     }
+    function modeFor(file) {
+        const m = modes[file];
+        if (m === "continuous" || m === "single" || m === "two")
+            return m;
+        return (pdfViewMode === "single" || pdfViewMode === "two") ? pdfViewMode : "continuous";
+    }
+    function rememberMode(file, mode) {
+        if (file === "" || (mode !== "continuous" && mode !== "single" && mode !== "two") || modes[file] === mode)
+            return;
+        const next = {};
+        const names = Object.keys(modes).filter(name => name !== file);
+        for (const name of names.slice(Math.max(0, names.length - 199)))
+            next[name] = modes[name];
+        next[file] = mode;
+        modes = next;
+        saved.modes = JSON.stringify(next);
+    }
 
     property Settings store: Settings {
         id: saved
@@ -57,10 +77,12 @@ QtObject {
         property string annotationName: ""
         property bool imagePrintout: false
         property string pdfViewMode: "continuous"
+        property bool pdfBookCover: false
         property bool logicalPages: true
         property bool show3DBounds: false
         property string signaturesJson: "[]"
         property string places: "{}"
+        property string modes: "{}"
     }
     Component.onCompleted: {
         try {
@@ -73,6 +95,17 @@ QtObject {
             places = next;
         } catch (error) {
             places = {};
+        }
+        try {
+            const readModes = JSON.parse(saved.modes || "{}");
+            const nextModes = {};
+            for (const name of Object.keys(readModes)) {
+                if (readModes[name] === "continuous" || readModes[name] === "single" || readModes[name] === "two")
+                    nextModes[name] = readModes[name];
+            }
+            modes = nextModes;
+        } catch (error) {
+            modes = {};
         }
     }
 }

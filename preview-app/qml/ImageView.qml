@@ -486,6 +486,10 @@ Item {
             goToPage(index + (dx !== 0 ? dx : dy));
     }
     function pageStep(direction) {
+        if (useAnimated && flick.contentHeight <= flick.height + 1 && files.length <= 1) {
+            animPaused = !animPaused;
+            return;
+        }
         if (flick.contentHeight > flick.height + 1)
             scroll(0, direction * Math.max(40, flick.height - 40));
         else
@@ -553,9 +557,14 @@ Item {
         onTriggered: view.renderZoom = view.zoom
     }
 
+    property bool animPaused: false
+    readonly property bool animatedCandidate: !failed && !edited && /\.(gif|webp)$/i.test(String(shownSource))
+    readonly property bool useAnimated: animatedCandidate && animImg.status === AnimatedImage.Ready && animImg.frameCount > 1
+
     onWidthChanged: fresh ? reset() : refit()
     onHeightChanged: fresh ? reset() : refit()
     onSourceChanged: {
+        animPaused = false;
         editing = -1;
         chosen = -1;
         clearSelection();
@@ -583,6 +592,7 @@ Item {
             height: Math.round(view.shown.height * view.zoom)
 
             Image {
+                visible: !view.useAnimated
                 anchors.centerIn: parent
                 width: view.quarter % 2 !== 0 ? parent.height : parent.width
                 height: view.quarter % 2 !== 0 ? parent.width : parent.height
@@ -604,6 +614,19 @@ Item {
                         return Qt.size(Math.round(view.natural.width * 8192 / longer), Math.round(view.natural.height * 8192 / longer));
                     return undefined;
                 }
+            }
+            AnimatedImage {
+                id: animImg
+                visible: view.useAnimated
+                anchors.centerIn: parent
+                width: view.quarter % 2 !== 0 ? parent.height : parent.width
+                height: view.quarter % 2 !== 0 ? parent.width : parent.height
+                rotation: view.quarter * 90
+                source: view.animatedCandidate ? view.shownSource : ""
+                playing: view.useAnimated
+                paused: view.animPaused
+                cache: false
+                mipmap: true
             }
 
             MarkupLayer {
