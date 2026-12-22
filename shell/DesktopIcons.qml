@@ -976,7 +976,7 @@ Item {
                             desk.choose(thing.modelData.path, false);
                         const at = thing.mapToItem(desk, mouse.x, mouse.y);
                         Popups.openMenu(desk.screen ?? Quickshell.screens[0], "desktop", () => desk.thingMenu(),
-                            at.x, at.y - Theme.size.menubar.height);
+                            at.x, at.y - Settings.menuBarHeight);
                         return;
                     }
                     if (adding)

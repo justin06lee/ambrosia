@@ -227,7 +227,7 @@ Item {
                 onClicked: mouse => {
                     if (mouse.button === Qt.RightButton) {
                         const pt = thing.mapToItem(null, mouse.x, mouse.y);
-                        grid.itemMenuRequested(thing.index, pt.x, pt.y - Theme.size.menubar.height);
+                        grid.itemMenuRequested(thing.index, pt.x, pt.y - Settings.menuBarHeight);
                         return;
                     }
                     grid.opened(thing.index, !!(mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)));

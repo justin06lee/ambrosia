@@ -34,9 +34,11 @@ Item {
     signal reordered(int delta)
     signal draggedOff
 
+    readonly property bool largeBar: Settings.menuBarSize === "large"
+    readonly property real effectiveIconSize: largeBar ? (iconSize + 2) : iconSize
     readonly property real leadRoom: (pictured && leadingText !== "") ? (leadLabel.implicitWidth + 4) : 0
-    implicitHeight: 24
-    implicitWidth: (badge ? 22 : pictured ? (leadRoom + iconSize) : label.implicitWidth) + leftPadding + padding
+    implicitHeight: largeBar ? 28 : 24
+    implicitWidth: (badge ? 22 : pictured ? (leadRoom + effectiveIconSize) : label.implicitWidth) + leftPadding + padding
 
     Rectangle {
         anchors.fill: parent
@@ -59,6 +61,7 @@ Item {
         text: item.text
         opacity: item.textOpacity
         style: item.bold ? Theme.text.headline : Theme.text.body
+        font.pixelSize: (item.bold ? Theme.text.headline.size : Theme.text.body.size) + (item.largeBar ? 2 : 0)
         font.weight: item.bold ? Font.Bold : Font.Medium
         font.letterSpacing: item.owner === "clock" ? -0.15 : item.bold ? -0.15 : -0.32
         font.features: ({ "tnum": 1 })
@@ -73,7 +76,7 @@ Item {
         text: item.leadingText
         opacity: item.iconOpacity
         style: Theme.text.caption
-        font.pixelSize: 12
+        font.pixelSize: item.largeBar ? 14 : 12
         font.weight: Font.Medium
         font.features: ({ "tnum": 1 })
     }
@@ -103,7 +106,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -0.5
         name: item.icon
-        size: item.iconSize
+        size: item.effectiveIconSize
         opacity: item.iconOpacity
     }
 
@@ -112,7 +115,7 @@ Item {
         x: item.leftPadding
         anchors.verticalCenter: parent.verticalCenter
         source: item.image
-        size: item.iconSize
+        size: item.effectiveIconSize
         opacity: item.iconOpacity
     }
 

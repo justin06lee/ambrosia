@@ -257,7 +257,7 @@ Item {
                     onClicked: mouse => {
                         if (mouse.button === Qt.RightButton) {
                             const pt = iconBox.mapToItem(null, mouse.x, mouse.y);
-                            fan.itemMenuRequested(row.index, pt.x, pt.y - Theme.size.menubar.height);
+                            fan.itemMenuRequested(row.index, pt.x, pt.y - Settings.menuBarHeight);
                             return;
                         }
                         fan.opened(row.index, !!(mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)));
@@ -319,7 +319,7 @@ Item {
                     onClicked: mouse => {
                         if (mouse.button === Qt.RightButton) {
                             const pt = pill.mapToItem(null, mouse.x, mouse.y);
-                            fan.itemMenuRequested(row.index, pt.x, pt.y - Theme.size.menubar.height);
+                            fan.itemMenuRequested(row.index, pt.x, pt.y - Settings.menuBarHeight);
                             return;
                         }
                         fan.opened(row.index, !!(mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)));

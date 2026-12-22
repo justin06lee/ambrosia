@@ -213,7 +213,7 @@ PanelWindow {
             onPressed: mouse => {
                 if (mouse.button === Qt.RightButton)
                     Popups.openMenu(window.screen, "desktop", window.desktopMenu(),
-                        mouse.x, mouse.y - Theme.size.menubar.height);
+                        mouse.x, mouse.y - Settings.menuBarHeight);
                 else if (mouse.button === Qt.LeftButton)
                     window.maybeRevealDesktop();
             }
@@ -226,12 +226,12 @@ PanelWindow {
             active: window.showDesktopIcons
             sourceComponent: DesktopIcons {
                 screen: window.screen
-                insetTop: Theme.size.menubar.height
+                insetTop: Settings.menuBarHeight
                 insetBottom: Settings.dockPosition === "bottom" ? window.dockRoom : 0
                 insetLeft: Settings.dockPosition === "left" ? window.dockRoom : 0
                 insetRight: Settings.dockPosition === "right" ? window.dockRoom : 0
                 onMenuRequested: (x, y) => Popups.openMenu(window.screen, "desktop", window.desktopMenu(),
-                    x, y - Theme.size.menubar.height)
+                    x, y - Settings.menuBarHeight)
                 onWallpaperClicked: window.maybeRevealDesktop()
             }
         }

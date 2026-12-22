@@ -266,7 +266,7 @@ Scope {
                     } else if (event.key === Qt.Key_O && !(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
                         const barLeft = (barWin.modelData.width - barItem.width) / 2;
                         const menuX = Math.round(barLeft + 384);
-                        const menuY = Math.round(barWin.modelData.height - Theme.size.menubar.height - 92 - barItem.height - 314);
+                        const menuY = Math.round(barWin.modelData.height - Settings.menuBarHeight - 92 - barItem.height - 314);
                         Popups.openMenu(barWin.modelData, "screenshot", () => screenshot.optionsEntries(), menuX, Math.max(8, menuY));
                         event.accepted = true;
                     } else if (event.key === Qt.Key_Space) {
@@ -310,7 +310,7 @@ Scope {
                 onOptionsRequested: (gx, gy) => {
                     const barLeft = (barWin.modelData.width - barItem.width) / 2;
                     const menuX = Math.round(barLeft + 384);
-                    const menuY = Math.round(barWin.modelData.height - Theme.size.menubar.height - 92 - barItem.height - 290);
+                    const menuY = Math.round(barWin.modelData.height - Settings.menuBarHeight - 92 - barItem.height - 290);
                     Popups.openMenu(barWin.modelData, "screenshot", () => screenshot.optionsEntries(), menuX, Math.max(8, menuY));
                 }
             }
@@ -408,7 +408,7 @@ Scope {
                         if (mouse.button === Qt.RightButton) {
                             linger.stop();
                             const sx = surface.modelData.width - surface.implicitWidth + thumb.x + mouse.x;
-                            const sy = surface.modelData.height - surface.implicitHeight + thumb.y + mouse.y - Theme.size.menubar.height;
+                            const sy = surface.modelData.height - surface.implicitHeight + thumb.y + mouse.y - Settings.menuBarHeight;
                             Popups.openMenu(surface.modelData, "screenshot-thumb", screenshot.thumbMenu(), sx - 160, Math.max(8, sy - 160));
                             return;
                         }
