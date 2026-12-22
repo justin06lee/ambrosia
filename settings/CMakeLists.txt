@@ -1994,6 +1994,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AccountContactSelectorTile.qml
     qml/TracklistArtworkLockupTile.qml
     qml/CameraImportFileTile.qml
+    qml/MailJunkMailPreferencesPane.qml
+    qml/MusicAdvancedPreferencesPane.qml
+    qml/ScreenTimeUsageLegendTabPane.qml
+    qml/CameraIconCellTile.qml
+    qml/RemindersSuggestionTableCell.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
