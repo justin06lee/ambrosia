@@ -145,11 +145,15 @@ Item {
     function savePicture(file) {
         if (file === "")
             return;
-        const dot = file.lastIndexOf(".");
+        const display = Logic.attachmentDisplayName(file);
+        const dot = display.lastIndexOf(".");
+        const ext = dot > 0 ? display.slice(dot) : "";
+        const stem = dot > 0 ? display.slice(0, dot) : (display || "Attachment");
+        const isImg = Logic.isImageAttachment(display);
         Saving.show({
-            name: "Attachment",
-            extension: file.slice(dot),
-            filter: "Pictures (*" + file.slice(dot) + ")",
+            name: stem,
+            extension: ext,
+            filter: isImg && ext !== "" ? "Pictures (*" + ext + ")" : (ext !== "" ? "Files (*" + ext + ");;All Files (*)" : "All Files (*)"),
             save: (path) => pane.hands.savePicture(file, Places.url(path)),
         }, pane.window);
     }

@@ -831,7 +831,7 @@ export function plainOf(note) {
     return (note.paragraphs || []).map(textOf).join("\n").replace(/\ufffc/g, "");
 }
 
-// The names of a note's pictures, in order.
+// The names of a note's attachments (pictures, PDFs, generic files), in order.
 export function picturesOf(note) {
     const names = [];
     for (const para of note.paragraphs || []) {
@@ -841,6 +841,24 @@ export function picturesOf(note) {
         }
     }
     return names;
+}
+
+const imageExtRe = /\.(png|jpe?g|gif|webp|bmp|tiff?|avif|heic|heif|svg)$/i;
+export function isImageAttachment(name) {
+    return imageExtRe.test(String(name ?? ""));
+}
+export function firstImageOf(names) {
+    for (const name of names || []) {
+        if (isImageAttachment(name))
+            return name;
+    }
+    return "";
+}
+export function attachmentDisplayName(name) {
+    const raw = String(name ?? "");
+    const base = raw.includes("/") ? raw.slice(raw.lastIndexOf("/") + 1) : raw;
+    const m = /^[0-9a-f]{10}-(.+)$/.exec(base);
+    return m ? m[1] : base;
 }
 
 export function isEmpty(note) {

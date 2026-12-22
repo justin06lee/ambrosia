@@ -203,7 +203,7 @@ Item {
                 // row's end.
                 Item {
                     id: thumb
-                    readonly property string name: cell.modelData.heading ? "" : (cell.modelData.row.pictures?.[0] ?? "")
+                    readonly property string name: cell.modelData.heading ? "" : Logic.firstImageOf(cell.modelData.row.pictures)
                     visible: name !== ""
                     x: parent.width - Look.listInset - 10 - width
                     y: (parent.height - height) / 2
