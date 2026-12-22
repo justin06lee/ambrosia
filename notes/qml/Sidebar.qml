@@ -226,6 +226,68 @@ Item {
                     }
                 }
             }
+
+            // Tags browser section (shown whenever any non-deleted note contains #tags)
+            Item {
+                visible: (sidebar.window.allTags ?? []).length > 0
+                width: parent.width
+                height: Look.sidebarHeading + 10
+                Label {
+                    x: Look.sidebarGlyphX + 1
+                    y: 22 - baselineOffset
+                    text: "Tags"
+                    style: Theme.text.footnote
+                    font.weight: 700
+                    color: sidebar.front ? Look.sidebarHeadingInk : Look.sidebarHeadingInactive
+                }
+            }
+            Item {
+                visible: (sidebar.window.allTags ?? []).length > 0
+                width: parent.width
+                height: tagFlow.height + 8
+                Flow {
+                    id: tagFlow
+                    x: Look.sidebarInset + 4
+                    y: 2
+                    width: parent.width - 2 * (Look.sidebarInset + 4)
+                    spacing: 6
+                    Repeater {
+                        model: (sidebar.window.allTags ?? []).length === 0
+                            ? []
+                            : [{ tag: "", label: "All Tags" }].concat(sidebar.window.allTags.map(t => ({ tag: t, label: "#" + t })))
+                        Rectangle {
+                            id: tagPill
+                            required property var modelData
+                            readonly property bool active: modelData.tag === ""
+                                ? sidebar.window.allTagsMode
+                                : (sidebar.window.selectedTags ?? []).some(t => t.toLowerCase() === modelData.tag.toLowerCase())
+                            width: Math.min(tagFlow.width, tagPillLabel.implicitWidth + 16)
+                            height: 24
+                            radius: 7
+                            color: active
+                                ? (sidebar.front ? Look.tint : Look.sidebarChosenInactive)
+                                : (Look.dark ? "#353433" : "#e9e9eb")
+                            Label {
+                                id: tagPillLabel
+                                x: 8
+                                width: parent.width - 16
+                                height: parent.height
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                                text: tagPill.modelData.label
+                                font.pixelSize: 12
+                                font.weight: tagPill.active ? 600 : 500
+                                color: tagPill.active && sidebar.front ? "#ffffff" : Look.sidebarText
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: sidebar.window.toggleTag(tagPill.modelData.tag)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 

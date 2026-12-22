@@ -1,0 +1,244 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import QtQuick.Effects
+import Qt.labs.platform as Platform
+import Ambrosia
+import Notes
+import "notes.mjs" as Logic
+
+// macOS 27.3 Notes Gallery View (View ▸ as Gallery, ⌘2): responsive grid of
+// note preview cards grouped under Pinned & date section headers. Single click
+// selects a note (gold selection ring); double-click opens it in the editor.
+Item {
+    id: gallery
+
+    required property var window
+    readonly property bool front: window.looksActive
+    readonly property bool dark: Look.dark
+    readonly property int cardWidth: 204
+    readonly property int cardPreviewH: 132
+    readonly property int cardGap: 18
+
+    function take() {
+        keys.forceActiveFocus();
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: Look.noteFill
+    }
+
+    Item {
+        id: keys
+        Keys.onPressed: (event) => {
+            if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))
+                return;
+            if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) {
+                gallery.window.step(-1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) {
+                gallery.window.step(1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                if (gallery.window.chosen !== "")
+                    gallery.window.openFromGallery(gallery.window.chosen);
+                event.accepted = true;
+            }
+        }
+    }
+
+    Label {
+        anchors.centerIn: parent
+        visible: gallery.window.listed.length === 0
+        text: gallery.window.found ? "No Results" : "No Notes"
+        font.pixelSize: 17
+        color: Look.note
+    }
+
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        contentWidth: width
+        contentHeight: sectionsCol.height + 44
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Controls.ScrollBar.vertical: ScrollThumb {}
+
+        Column {
+            id: sectionsCol
+            x: 24
+            y: 16
+            width: Math.max(gallery.cardWidth, flick.width - 48)
+            spacing: 22
+
+            Repeater {
+                model: gallery.window.parts
+                Column {
+                    id: sec
+                    required property var modelData
+                    width: sectionsCol.width
+                    spacing: 12
+
+                    Label {
+                        visible: sec.modelData.title !== ""
+                        text: sec.modelData.title
+                        font.pixelSize: 15
+                        font.weight: 700
+                        color: Look.text
+                    }
+
+                    Flow {
+                        width: parent.width
+                        spacing: gallery.cardGap
+
+                        Repeater {
+                            model: sec.modelData.rows
+                            Item {
+                                id: cardItem
+                                required property var modelData
+                                readonly property bool chosen: modelData.key === gallery.window.chosen
+                                readonly property string pic: (modelData.pictures && modelData.pictures.length > 0) ? modelData.pictures[0] : ""
+                                width: gallery.cardWidth
+                                height: gallery.cardPreviewH + 46
+
+                                // Preview sheet
+                                Rectangle {
+                                    id: sheet
+                                    width: parent.width
+                                    height: gallery.cardPreviewH
+                                    radius: 11
+                                    color: gallery.dark ? "#2c2b2a" : "#ffffff"
+                                    border.width: cardItem.chosen ? 2 : 0.75
+                                    border.color: cardItem.chosen
+                                        ? (gallery.front ? Look.tint : (gallery.dark ? "#6a6968" : "#bdbdbd"))
+                                        : (gallery.dark ? "#3d3c3b" : "#e2e2e2")
+
+                                    // Optional attachment image thumbnail
+                                    Image {
+                                        visible: cardItem.pic !== ""
+                                        anchors.fill: parent
+                                        anchors.margins: 2
+                                        source: cardItem.pic !== "" ? Places.url(Store.attachments + "/" + cardItem.pic) : ""
+                                        sourceSize: Qt.size(400, 260)
+                                        fillMode: Image.PreserveAspectCrop
+                                        autoTransform: true
+                                        asynchronous: true
+                                    }
+
+                                    // Text preview when no image
+                                    Column {
+                                        visible: cardItem.pic === ""
+                                        anchors.fill: parent
+                                        anchors.margins: 12
+                                        spacing: 4
+                                        clip: true
+
+                                        Label {
+                                            width: parent.width
+                                            text: cardItem.modelData.title
+                                            font.pixelSize: 12
+                                            font.weight: 700
+                                            elide: Text.ElideRight
+                                            color: Look.text
+                                        }
+                                        Label {
+                                            width: parent.width
+                                            text: cardItem.modelData.snippet
+                                            font.pixelSize: 11
+                                            wrapMode: Text.Wrap
+                                            maximumLineCount: 4
+                                            elide: Text.ElideRight
+                                            color: Look.note
+                                        }
+                                        Flow {
+                                            visible: (cardItem.modelData.tags ?? []).length > 0
+                                            width: parent.width
+                                            spacing: 4
+                                            Repeater {
+                                                model: (cardItem.modelData.tags ?? []).slice(0, 3)
+                                                Rectangle {
+                                                    required property string modelData
+                                                    width: tagLbl.implicitWidth + 10
+                                                    height: 16
+                                                    radius: 4
+                                                    color: gallery.dark ? "#3f3822" : "#fdf3d0"
+                                                    Label {
+                                                        id: tagLbl
+                                                        anchors.centerIn: parent
+                                                        text: "#" + parent.modelData
+                                                        font.pixelSize: 10
+                                                        font.weight: 500
+                                                        color: Look.tint
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Below-card title + date/folder caption
+                                Label {
+                                    x: 2
+                                    y: gallery.cardPreviewH + 6
+                                    width: parent.width - 4
+                                    text: cardItem.modelData.title
+                                    font.pixelSize: 12
+                                    font.weight: 600
+                                    horizontalAlignment: Text.AlignHCenter
+                                    elide: Text.ElideRight
+                                    color: Look.text
+                                }
+                                Label {
+                                    x: 2
+                                    y: gallery.cardPreviewH + 23
+                                    width: parent.width - 4
+                                    text: Logic.rowDate(gallery.window.dateOf(cardItem.modelData), gallery.window.now, App.hour24)
+                                        + (gallery.window.folder === Logic.everything ? (" · " + cardItem.modelData.folder) : "")
+                                    font.pixelSize: 11
+                                    horizontalAlignment: Text.AlignHCenter
+                                    elide: Text.ElideRight
+                                    color: Look.note
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    onClicked: (mouse) => {
+                                        gallery.window.choose(cardItem.modelData.key);
+                                        gallery.take();
+                                        if (mouse.button === Qt.RightButton) {
+                                            cardMenu.about = cardItem.modelData.key;
+                                            cardMenu.open();
+                                        }
+                                    }
+                                    onDoubleClicked: (mouse) => {
+                                        if (mouse.button === Qt.LeftButton)
+                                            gallery.window.openFromGallery(cardItem.modelData.key);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Platform.Menu {
+        id: cardMenu
+        property string about: ""
+        readonly property var row: about !== "" ? gallery.window.rowOf(about) : null
+        Platform.MenuItem { text: "Open Note"; onTriggered: gallery.window.openFromGallery(cardMenu.about) }
+        Platform.MenuItem { text: "Open Note in New Window"; onTriggered: gallery.window.openWindow(cardMenu.about) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            visible: cardMenu.row !== null && cardMenu.row.folder !== Logic.deleted
+            text: cardMenu.row?.pinned ? "Unpin Note" : "Pin Note"
+            onTriggered: gallery.window.togglePin(cardMenu.about)
+        }
+        Platform.MenuItem {
+            text: cardMenu.row?.folder === Logic.deleted ? "Delete Note Permanently…" : "Delete Note"
+            onTriggered: gallery.window.deleteNote(cardMenu.about)
+        }
+    }
+}

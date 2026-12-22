@@ -370,3 +370,16 @@ describe("tables", () => {
         expect(Notes.snippetOf(written)).toBe("late");
     });
 });
+
+describe("tags", () => {
+    test("extracts #tags from paragraphs, deduplicates case-insensitively, and ignores headings/numbers", () => {
+        const n = Notes.parse("# Shopping List\nBuy coffee #Errands #home and #errands item #42\nCheck #project-x", 1000);
+        expect(Notes.tagsOf(n)).toEqual(["Errands", "home", "project-x"]);
+        const rowA = Notes.entry("Notes", "a", n);
+        const rowB = Notes.entry("Work", "b", Notes.parse("Design doc #home #design", 2000));
+        const rowDel = Notes.entry(Notes.deleted, "c", Notes.parse("Old #archived", 3000));
+        expect(Notes.allTags([rowA, rowB, rowDel])).toEqual(["design", "Errands", "home", "project-x"]);
+        expect(Notes.filterByTags([rowA, rowB], ["home"]).map((r: any) => r.id)).toEqual(["a", "b"]);
+        expect(Notes.filterByTags([rowA, rowB], ["home", "DESIGN"]).map((r: any) => r.id)).toEqual(["b"]);
+    });
+});

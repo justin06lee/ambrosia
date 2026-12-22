@@ -714,11 +714,33 @@ export function isEmpty(note) {
     return (note.paragraphs || []).every(para => textOf(para).trim() === "");
 }
 
+// The unique #tags in a note's text (first-seen casing, deduplicated).
+// Ignores Markdown headings (# Title), pure numbers (#42), and URL anchors.
+export function tagsOf(note) {
+    const out = [];
+    const seen = new Set();
+    const re = /(?:^|[\s(])#([A-Za-z][A-Za-z0-9_-]*)/g;
+    for (const para of note.paragraphs || []) {
+        const text = textOf(para);
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+            const name = m[1];
+            const low = name.toLowerCase();
+            if (!seen.has(low)) {
+                seen.add(low);
+                out.push(name);
+            }
+        }
+    }
+    return out;
+}
+
 // What a note is known by everywhere but in the editor: a row of the list.
 export function entry(folder, id, note) {
     return {
         folder: folder, id: id, created: note.created, modified: note.modified, pinned: !!note.pinned, deleted: note.deleted || 0, from: note.from || "",
-        title: titleOf(note), snippet: snippetOf(note), plain: plainOf(note).toLowerCase(), pictures: picturesOf(note),
+        title: titleOf(note), snippet: snippetOf(note), plain: plainOf(note).toLowerCase(), pictures: picturesOf(note), tags: tagsOf(note),
     };
 }
 
@@ -892,4 +914,28 @@ export function newId(now, salt) {
 // Which of the deleted have waited their thirty days.
 export function expired(rows, now) {
     return rows.filter(row => row.folder === deleted && now - (row.deleted || row.modified) > keptDays * 86400000);
+}
+
+export function allTags(rows) {
+    const map = new Map();
+    for (const row of rows || []) {
+        if (row.folder === deleted)
+            continue;
+        for (const tag of row.tags || []) {
+            const low = tag.toLowerCase();
+            if (!map.has(low))
+                map.set(low, tag);
+        }
+    }
+    return Array.from(map.values()).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+}
+
+export function filterByTags(rows, selectedTags) {
+    const wanted = (selectedTags || []).map(t => String(t).toLowerCase()).filter(t => t !== "");
+    if (wanted.length === 0)
+        return rows;
+    return rows.filter(row => {
+        const mine = (row.tags || []).map(t => t.toLowerCase());
+        return wanted.every(w => mine.includes(w));
+    });
 }

@@ -38,6 +38,7 @@ Window {
     readonly property bool inTable: open !== null && hands.inTable
     readonly property double shownDate: open === null ? 0 : Prefs.sortBy === "created" ? open.created : open.modified
     readonly property bool sidebarShown: main.sidebarShown
+    readonly property string viewMode: main.viewMode
     readonly property bool mainShown: main.visible
     // (Window ▸ Open Note in New Window: it is in one.)
     readonly property bool canWindow: false
@@ -115,6 +116,10 @@ Window {
     function toggleFolders() {
         main.showMain();
         main.toggleFolders();
+    }
+    function setViewMode(mode) {
+        main.showMain();
+        main.setViewMode(mode);
     }
     function showMain() {
         main.showMain();

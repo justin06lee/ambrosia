@@ -76,6 +76,7 @@ qt_add_qml_module(ambrosia-notes
         qml/Toolbar.qml
         qml/Sidebar.qml
         qml/NoteList.qml
+        qml/NoteGallery.qml
         qml/NotePane.qml
         qml/FormatMenu.qml
         qml/FindBar.qml

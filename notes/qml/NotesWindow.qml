@@ -32,6 +32,9 @@ Window {
     property string query: ""
     property bool searching: false
     property bool sidebarShown: true
+    property string viewMode: "list"
+    property var selectedTags: []
+    property bool allTagsMode: false
     property bool formatShown: false
     // The Find bar is over the note.
     property bool finding: false
@@ -47,8 +50,14 @@ Window {
     property double now: Date.now()
 
     readonly property var side: Logic.sidebar(folderNames, rows)
+    readonly property var allTags: Logic.allTags(rows)
     readonly property bool found: searching && query.trim() !== ""
-    readonly property var listed: found ? Logic.found(Logic.inFolder(rows, Logic.everything), query) : Logic.inFolder(rows, folder)
+    readonly property var listed: {
+        const base = found ? Logic.found(Logic.inFolder(rows, Logic.everything), query) : Logic.inFolder(rows, folder);
+        if (allTagsMode)
+            return base.filter(r => (r.tags ?? []).length > 0);
+        return Logic.filterByTags(base, selectedTags);
+    }
     readonly property var parts: Logic.sections(listed, now, folder === Logic.deleted && !found ? "edited" : Prefs.sortBy, Prefs.grouped, folder !== Logic.deleted || found)
     // The keys in the order listed.
     readonly property var order: {
@@ -404,10 +413,37 @@ Window {
     function chooseFolder(key) {
         if (found)
             endSearch();
+        selectedTags = [];
+        allTagsMode = false;
         if (folder === key)
             return;
         folder = key;
         settle();
+    }
+    function toggleTag(name) {
+        if (found)
+            endSearch();
+        if (name === "") {
+            allTagsMode = !allTagsMode;
+            selectedTags = [];
+            settle();
+            return;
+        }
+        allTagsMode = false;
+        const low = name.toLowerCase();
+        const has = selectedTags.some(t => t.toLowerCase() === low);
+        selectedTags = has ? selectedTags.filter(t => t.toLowerCase() !== low) : selectedTags.concat([name]);
+        settle();
+    }
+    function setViewMode(mode) {
+        viewMode = mode === "gallery" ? "gallery" : "list";
+        if (ready)
+            kept.viewMode = viewMode;
+    }
+    function openFromGallery(key) {
+        choose(key);
+        setViewMode("list");
+        focusNote();
     }
     onFolderChanged: if (ready) kept.folder = folder
     onFormatShownChanged: if (!formatShown && !alert.visible) focusNote()
@@ -815,6 +851,7 @@ Window {
         property bool sidebar: true
         property string folder: "Notes"
         property bool pinnedShut: false
+        property string viewMode: "list"
     }
     property bool ready: false
     onSidebarShownChanged: if (ready) kept.sidebar = sidebarShown
@@ -823,6 +860,7 @@ Window {
     Component.onCompleted: {
         sidebarShown = kept.sidebar;
         pinnedShut = kept.pinnedShut;
+        viewMode = kept.viewMode === "gallery" ? "gallery" : "list";
         folderNames = Array.from(Store.folders());
         folder = kept.folder === Logic.everything || folderNames.includes(kept.folder) ? kept.folder : Logic.home;
         load();
@@ -880,11 +918,13 @@ Window {
 
             NoteList {
                 id: list
+                visible: win.viewMode !== "gallery"
                 width: Look.listWidth
                 height: parent.height
                 window: win
             }
             Rectangle {
+                visible: win.viewMode !== "gallery"
                 x: Look.listWidth
                 width: 1
                 height: parent.height
@@ -892,11 +932,18 @@ Window {
             }
             NotePane {
                 id: pane
+                visible: win.viewMode !== "gallery"
                 x: Look.listWidth + 1
                 width: parent.width - x
                 height: parent.height
                 window: win
                 hands: hands
+            }
+            NoteGallery {
+                id: gallery
+                visible: win.viewMode === "gallery"
+                anchors.fill: parent
+                window: win
             }
         }
         Item {
