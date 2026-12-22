@@ -324,6 +324,8 @@ Item {
             highIcon: "sunMax"
             endButton: ""
             onMoved: value => { if (Brightness.available) Brightness.set(value); }
+            onLowIconClicked: { if (Brightness.available) Brightness.set(Math.max(0.05, Brightness.value - 0.1)); }
+            onHighIconClicked: { if (Brightness.available) Brightness.set(Math.min(1, Brightness.value + 0.1)); }
         }
 
         // Sound, and its output at the end.
@@ -342,7 +344,17 @@ Item {
                 sink.audio.muted = false;
                 sink.audio.volume = value;
             }
+            onReleased: {
+                if (sink?.audio && !sink.audio.muted && sink.audio.volume > 0.001)
+                    Session.sound("audio-volume-change");
+            }
             onLowIconClicked: { if (sink?.audio) sink.audio.muted = !sink.audio.muted; }
+            onHighIconClicked: {
+                if (!sink?.audio) return;
+                sink.audio.muted = false;
+                sink.audio.volume = Math.min(1, sink.audio.volume + 0.1);
+                Session.sound("audio-volume-change");
+            }
             onEndClicked: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "sound", (QsWindow.window?.width ?? 1440) - 160)
 
             PwObjectTracker { objects: [sound.sink] }
@@ -645,7 +657,9 @@ Item {
         property string highIcon
         property string endButton
         signal moved(real value)
+        signal released()
         signal lowIconClicked
+        signal highIconClicked
         signal endClicked
 
         x: position.x
@@ -718,6 +732,14 @@ Item {
                         }
                         onPressed: mouse => set(mouse.x)
                         onPositionChanged: mouse => set(mouse.x)
+                        onReleased: barModule.released()
+                        onWheel: wheel => {
+                            const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+                            if (dy === 0) return;
+                            const step = dy > 0 ? 0.05 : -0.05;
+                            barModule.moved(Math.max(0, Math.min(1, barModule.value + step)));
+                            wheel.accepted = true;
+                        }
                     }
                 }
 
@@ -729,6 +751,14 @@ Item {
                     size: barModule.highIcon === "sunMax" ? 20 : 18
                     color: cc.ccInk
                     opacity: barModule.highIcon === "sunMax" ? 0.85 : 0.94
+
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        enabled: barModule.sliderEnabled
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: barModule.highIconClicked()
+                    }
                 }
 
                 Rectangle {
