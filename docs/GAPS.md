@@ -861,10 +861,13 @@ it is a copy.
     search. TextEdit has Show Fonts (⌘T) and Show Colors (⇧⌘C) for the
     selection, and the panels follow the selection; its Settings'
     Change… and Preview's background color use them. Each choice applies
-    at once, as on a Mac. Short of a Mac's: no colors from a picture, no color spaces (since round
+    at once, as on a Mac. Short of a Mac's: no color spaces (since round
     1633 Colors supports Opacity, authentic macOS pencil names on hover/click
     with animated lift, and dragging the current color well directly onto any
-    of the 30 swatches; Fonts supports live Collections filtering — All Fonts,
+    of the 30 swatches; since round 1659 the 4th Image Palettes / Spectrum tab
+    also picks pixel colors directly from any chosen or dropped picture file via
+    `New from File…` with live Canvas `getImageData` sampling & crosshair reticle;
+    Fonts supports live Collections filtering — All Fonts,
     Favorites, Recently Used, Fixed Width — persisted in `fonts.conf`) and
     since round 1648 toggles a live `"Aa"` **Font Preview** specimen card
     (showing the selected family, weight, italic, and point size in real

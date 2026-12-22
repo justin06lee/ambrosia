@@ -59,15 +59,18 @@ Window {
         property string sliders: "rgb"
         property string list: "basic"
         property string swatches: ""
+        property string paletteImage: ""
     }
     property string mode: "wheel"
     property string sliders: "rgb"
     property string list: "basic"
     property var swatches: []
+    property string paletteImage: ""
     Component.onCompleted: {
         mode = ["wheel", "sliders", "palettes", "spectrum", "pencils"].includes(kept.mode) ? kept.mode : "wheel";
         sliders = ["gray", "rgb", "cmyk", "hsb"].includes(kept.sliders) ? kept.sliders : "rgb";
         list = kept.list === "web" ? "web" : "basic";
+        paletteImage = kept.paletteImage ?? "";
         const saved = kept.swatches.split(",");
         const cells = [];
         for (let at = 0; at < 30; ++at)
@@ -77,6 +80,7 @@ Window {
     onModeChanged: kept.mode = mode
     onSlidersChanged: kept.sliders = sliders
     onListChanged: kept.list = list
+    onPaletteImageChanged: kept.paletteImage = paletteImage
     function keep(index, value) {
         const cells = swatches.slice();
         cells[index] = value;
@@ -989,55 +993,174 @@ Window {
                 }
             }
 
-            // Spectrum picker (4th tab, matching macOS 26 Image Palettes / Spectrum):
-            // 2D continuous Hue across X and White -> Full Color -> Black across Y.
+            // Image Palettes / Spectrum picker (4th tab, matching macOS Image Palettes):
+            // 2D continuous Spectrum by default, or sample pixels directly from any
+            // picture chosen via "New from File…" or dropped onto the palette.
             Item {
                 id: spectrum
                 visible: panel.mode === "spectrum"
                 x: 20
-                y: 16
+                y: 8
                 width: 228
-                height: 210
+                height: 222
 
-                Canvas {
-                    id: specCanvas
-                    anchors.fill: parent
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        ctx.reset();
-                        const hg = ctx.createLinearGradient(0, 0, width, 0);
-                        for (let i = 0; i <= 6; ++i)
-                            hg.addColorStop(i / 6, Qt.hsva(i === 6 ? 0 : i / 6, 1, 1, 1));
-                        ctx.fillStyle = hg;
-                        ctx.fillRect(0, 0, width, height);
-                        const vg1 = ctx.createLinearGradient(0, 0, 0, height / 2);
-                        vg1.addColorStop(0, "rgba(255,255,255,1)");
-                        vg1.addColorStop(1, "rgba(255,255,255,0)");
-                        ctx.fillStyle = vg1;
-                        ctx.fillRect(0, 0, width, height / 2);
-                        const vg2 = ctx.createLinearGradient(0, height / 2, 0, height);
-                        vg2.addColorStop(0, "rgba(0,0,0,0)");
-                        vg2.addColorStop(1, "rgba(0,0,0,1)");
-                        ctx.fillStyle = vg2;
-                        ctx.fillRect(0, height / 2, width, height / 2);
+                property string sourceMode: panel.paletteImage !== "" ? "image" : "spectrum"
+                property point pickPt: Qt.point(-1, -1)
+                readonly property string imageName: {
+                    if (panel.paletteImage === "") return "";
+                    const clean = decodeURIComponent(panel.paletteImage.replace(/^file:\/\//, ""));
+                    const slash = clean.lastIndexOf("/");
+                    return slash >= 0 ? clean.slice(slash + 1) : clean;
+                }
+
+                Choice {
+                    id: paletteChoice
+                    x: 0
+                    y: 0
+                    width: parent.width
+                    current: spectrum.sourceMode
+                    items: {
+                        const arr = [{ text: "Spectrum", value: "spectrum" }];
+                        if (panel.paletteImage !== "")
+                            arr.push({ text: spectrum.imageName || "Image", value: "image" });
+                        arr.push({ text: "New from File…", value: "browse" });
+                        return arr;
+                    }
+                    onChosen: (value) => {
+                        if (value === "browse") {
+                            imagePicker.open();
+                        } else {
+                            spectrum.sourceMode = value;
+                            spectrum.pickPt = Qt.point(-1, -1);
+                            specCanvas.requestPaint();
+                        }
                     }
                 }
-                Rectangle {
-                    anchors.fill: parent
-                    color: "transparent"
-                    border.width: 0.5
-                    border.color: panel.rule
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    function pick(mouse) {
-                        const fx = Math.max(0, Math.min(1, mouse.x / width));
-                        const fy = Math.max(0, Math.min(1, mouse.y / height));
-                        if (fy <= 0.5) panel.set(fx, fy * 2, 1);
-                        else panel.set(fx, 1, (1 - fy) * 2);
+
+                Platform.FileDialog {
+                    id: imagePicker
+                    title: "Choose Image for Color Palette"
+                    nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)"]
+                    onAccepted: {
+                        const url = String(imagePicker.file);
+                        if (url !== "") {
+                            panel.paletteImage = url;
+                            spectrum.sourceMode = "image";
+                            spectrum.pickPt = Qt.point(-1, -1);
+                            specCanvas.loadImage(url);
+                            specCanvas.requestPaint();
+                        }
                     }
-                    onPressed: (mouse) => pick(mouse)
-                    onPositionChanged: (mouse) => pick(mouse)
+                }
+
+                Item {
+                    id: specBox
+                    x: 0
+                    y: 32
+                    width: parent.width
+                    height: 188
+
+                    Canvas {
+                        id: specCanvas
+                        anchors.fill: parent
+                        Component.onCompleted: {
+                            if (panel.paletteImage !== "")
+                                loadImage(panel.paletteImage);
+                        }
+                        onImageLoaded: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.reset();
+                            if (spectrum.sourceMode === "image" && panel.paletteImage !== "" && isImageLoaded(panel.paletteImage)) {
+                                ctx.fillStyle = panel.dark ? "#191918" : "#f2f2f2";
+                                ctx.fillRect(0, 0, width, height);
+                                ctx.drawImage(panel.paletteImage, 0, 0, width, height);
+                                return;
+                            }
+                            const hg = ctx.createLinearGradient(0, 0, width, 0);
+                            for (let i = 0; i <= 6; ++i)
+                                hg.addColorStop(i / 6, Qt.hsva(i === 6 ? 0 : i / 6, 1, 1, 1));
+                            ctx.fillStyle = hg;
+                            ctx.fillRect(0, 0, width, height);
+                            const vg1 = ctx.createLinearGradient(0, 0, 0, height / 2);
+                            vg1.addColorStop(0, "rgba(255,255,255,1)");
+                            vg1.addColorStop(1, "rgba(255,255,255,0)");
+                            ctx.fillStyle = vg1;
+                            ctx.fillRect(0, 0, width, height / 2);
+                            const vg2 = ctx.createLinearGradient(0, height / 2, 0, height);
+                            vg2.addColorStop(0, "rgba(0,0,0,0)");
+                            vg2.addColorStop(1, "rgba(0,0,0,1)");
+                            ctx.fillStyle = vg2;
+                            ctx.fillRect(0, height / 2, width, height / 2);
+                        }
+                    }
+                    // Sampling crosshair reticle over custom image or spectrum.
+                    Rectangle {
+                        visible: spectrum.pickPt.x >= 0 && spectrum.pickPt.y >= 0
+                        x: Math.round(spectrum.pickPt.x) - 5
+                        y: Math.round(spectrum.pickPt.y) - 5
+                        width: 10
+                        height: 10
+                        radius: 5
+                        color: "transparent"
+                        border.width: 1.5
+                        border.color: "#ffffff"
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: -1
+                            radius: 6
+                            color: "transparent"
+                            border.width: 1
+                            border.color: "#80000000"
+                        }
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "transparent"
+                        border.width: 0.5
+                        border.color: specDrop.containsDrag ? Theme.accent.bg : panel.rule
+                    }
+                    DropArea {
+                        id: specDrop
+                        anchors.fill: parent
+                        keys: ["text/uri-list"]
+                        onDropped: (drop) => {
+                            if (drop.hasUrls && drop.urls.length > 0) {
+                                const url = String(drop.urls[0]);
+                                if (/\.(png|jpe?g|webp|gif|bmp|tiff?|svg)$/i.test(url)) {
+                                    panel.paletteImage = url;
+                                    spectrum.sourceMode = "image";
+                                    spectrum.pickPt = Qt.point(-1, -1);
+                                    specCanvas.loadImage(url);
+                                    specCanvas.requestPaint();
+                                    drop.accept();
+                                }
+                            }
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.CrossCursor
+                        function pick(mouse) {
+                            const px = Math.max(0, Math.min(width - 1, Math.floor(mouse.x)));
+                            const py = Math.max(0, Math.min(height - 1, Math.floor(mouse.y)));
+                            spectrum.pickPt = Qt.point(px, py);
+                            if (spectrum.sourceMode === "image" && panel.paletteImage !== "" && specCanvas.isImageLoaded(panel.paletteImage)) {
+                                const ctx = specCanvas.getContext("2d");
+                                const data = ctx.getImageData(px, py, 1, 1).data;
+                                if (data && data.length >= 3) {
+                                    panel.take(Qt.rgba(data[0] / 255, data[1] / 255, data[2] / 255, 1), true);
+                                    return;
+                                }
+                            }
+                            const fx = Math.max(0, Math.min(1, mouse.x / width));
+                            const fy = Math.max(0, Math.min(1, mouse.y / height));
+                            if (fy <= 0.5) panel.set(fx, fy * 2, 1);
+                            else panel.set(fx, 1, (1 - fy) * 2);
+                        }
+                        onPressed: (mouse) => pick(mouse)
+                        onPositionChanged: (mouse) => pick(mouse)
+                    }
                 }
             }
 
