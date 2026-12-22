@@ -580,3 +580,34 @@ describe("hourly and custom interval repeats", () => {
         expect(R.repeatName("custom", "FREQ=WEEKLY;BYDAY=MO,WE")).toBe("Custom");
     });
 });
+
+describe("natural-language dates and URL links", () => {
+    test("extracts relative day, time, weekday, and explicit dates from typed titles", () => {
+        // now is Thu 2026-12-10
+        expect(R.takeDate("Pay rent tomorrow at 5pm", now)).toEqual({
+            title: "Pay rent",
+            due: { date: "2026-12-11", time: "17:00" },
+        });
+        expect(R.takeDate("Doctor on Friday 3:30pm", now)).toEqual({
+            title: "Doctor",
+            due: { date: "2026-12-11", time: "15:30" },
+        });
+        expect(R.takeDate("Follow up in 3 days", now)).toEqual({
+            title: "Follow up",
+            due: { date: "2026-12-13", time: "" },
+        });
+        expect(R.takeDate("Tax filing Apr 15", now)).toEqual({
+            title: "Tax filing",
+            due: { date: "2026-04-15", time: "" },
+        });
+        // Bare date words alone stay as title
+        expect(R.takeDate("Tomorrow", now)).toEqual({ title: "Tomorrow", due: null });
+    });
+    test("exposes reminder URL and compact host label on rows and search", () => {
+        const home = list("home", "Home", [reminder("Read Qt docs", { url: "https://www.doc.qt.io/qt-6/" })]);
+        const row = R.sections([home], "list:home", now, {})[0].rows[0];
+        expect(row.url).toBe("https://www.doc.qt.io/qt-6/");
+        expect(row.urlLabel).toBe("doc.qt.io/qt-6");
+        expect(titles(R.sections([home], "all", now, { query: "qt.io" }))).toEqual([["Home", ["Read Qt docs"]]]);
+    });
+});

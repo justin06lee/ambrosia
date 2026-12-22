@@ -60,6 +60,7 @@ public:
     // copied and pasted are their titles, a line each).
     Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE QString clipboardText() const;
+    Q_INVOKABLE void openUrl(const QString &url) const;
     // Render the active Reminders view/list to a crisp vector PDF sized to
     // `paper` (points) for kit/Printing.qml & CUPS.
     Q_INVOKABLE bool makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const;
