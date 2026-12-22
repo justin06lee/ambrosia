@@ -49,7 +49,7 @@ Platform.MenuBar {
             enabled: (bar.notes.folderNames ?? []).includes(bar.notes.folder ?? "") && (bar.notes.folder ?? "") !== "Notes" && (bar.notes.folder ?? "") !== ".deleted"
             onTriggered: bar.notes.newSubfolder(bar.notes.folder)
         }
-        Platform.MenuItem { text: "New Smart Folder…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.notes.newSmartFolder() }
+        Platform.MenuItem { text: "New Smart Folder…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.notes.act("newSmartFolder", bar.notes.newSmartFolder) }
         Platform.MenuItem {
             text: "Edit Smart Folder…"
             visible: String(bar.notes.folder ?? "").startsWith("smart:")
@@ -197,7 +197,7 @@ Platform.MenuBar {
             Menu {
                 title: "Highlight"
                 enabled: bar.can
-                Platform.MenuItem { text: "Purple"; shortcut: "Ctrl+Shift+E"; enabled: bar.can; onTriggered: bar.notes.format("highlight:purple", false) }
+                Platform.MenuItem { text: "Purple"; shortcut: "Ctrl+Shift+E"; enabled: bar.can; onTriggered: bar.notes.act("highlightPurple", () => bar.notes.format("highlight:purple", false)) }
                 Platform.MenuItem { text: "Pink"; enabled: bar.can; onTriggered: bar.notes.format("highlight:pink", false) }
                 Platform.MenuItem { text: "Orange"; enabled: bar.can; onTriggered: bar.notes.format("highlight:orange", false) }
                 Platform.MenuItem { text: "Mint"; enabled: bar.can; onTriggered: bar.notes.format("highlight:mint", false) }
