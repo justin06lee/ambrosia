@@ -1832,6 +1832,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceTrackListHeaderPane.qml
         qml/GameChicletMetadataTile.qml
         qml/CalendarPrintChooserPane.qml
+        qml/AskForTextPromptSheet.qml
+        qml/AudioDelayEffectPane.qml
+        qml/AudioMultibandCompressorPane.qml
+        qml/AudioSamplerGroupSheet.qml
+        qml/DictationLanguageAlertSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
