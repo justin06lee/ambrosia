@@ -95,6 +95,7 @@ Scope {
             { text: "Save to", heading: true },
             dest("Desktop", "desktop"),
             dest("Documents", "documents"),
+            dest("Pictures", "pictures"),
             dest("Clipboard", "clipboard"),
             dest("Preview", "preview"),
             { separator: true },
@@ -110,6 +111,15 @@ Scope {
         ];
     }
 
+    function moveShot(path, xdgName, fallbackSub) {
+        if (!path) return;
+        screenshot.up = false;
+        Quickshell.execDetached(["sh", "-c",
+            'src="$1"; dir=$(xdg-user-dir "$2" 2>/dev/null); [ -d "$dir" ] || dir="$HOME/$3";'
+            + ' mkdir -p "$dir"; mv -n -- "$src" "$dir/"',
+            "sh", path, xdgName, fallbackSub]);
+    }
+
     function thumbMenu() {
         const p = screenshot.file;
         return [
@@ -117,7 +127,12 @@ Scope {
             { text: "Open in Preview", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", p]); } },
             { text: "Show in Files", action: () => { screenshot.up = false; Session.reveal(p); } },
             { separator: true },
+            { text: "Save to Desktop", action: () => screenshot.moveShot(p, "DESKTOP", "Desktop") },
+            { text: "Save to Documents", action: () => screenshot.moveShot(p, "DOCUMENTS", "Documents") },
+            { text: "Save to Pictures", action: () => screenshot.moveShot(p, "PICTURES", "Pictures") },
+            { separator: true },
             { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'wl-copy < "$1"', "sh", p]); } },
+            { text: "Copy Pathname", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | wl-copy', "sh", p]); } },
             { separator: true },
             { text: "Move to Trash", action: () => { screenshot.up = false; Session.trash([FileKinds.url(p)]); } },
         ];
@@ -163,6 +178,8 @@ Scope {
             + ' fi;'
             + ' if [ "$dest" = "documents" ]; then'
             + '   dir=$(xdg-user-dir DOCUMENTS 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Documents";'
+            + ' elif [ "$dest" = "pictures" ]; then'
+            + '   dir=$(xdg-user-dir PICTURES 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Pictures"; dir="$dir/Screenshots";'
             + ' else'
             + '   dir=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Desktop";'
             + ' fi;'
@@ -220,7 +237,21 @@ Scope {
                         screenshot.barOpen = false;
                         event.accepted = true;
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        screenshot.startBarCapture(screenshot.mode);
+                        if (screenshot.countdown > 0) {
+                            countdownTimer.stop();
+                            screenshot.countdown = 0;
+                            screenshot.barOpen = false;
+                            screenshot.up = false;
+                            screenshot.runCapture(screenshot.pendingMode || screenshot.mode, screenshot.saveTo);
+                        } else {
+                            screenshot.startBarCapture(screenshot.mode);
+                        }
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_O && !(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
+                        const barLeft = (barWin.modelData.width - barItem.width) / 2;
+                        const menuX = Math.round(barLeft + 384);
+                        const menuY = Math.round(barWin.modelData.height - Theme.size.menubar.height - 92 - barItem.height - 314);
+                        Popups.openMenu(barWin.modelData, "screenshot", () => screenshot.optionsEntries(), menuX, Math.max(8, menuY));
                         event.accepted = true;
                     } else if (event.key === Qt.Key_Space) {
                         if (screenshot.mode === "region") screenshot.mode = "window";
