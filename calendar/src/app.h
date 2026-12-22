@@ -29,6 +29,7 @@ class App : public QObject
     Q_CLASSINFO("D-Bus Interface", "org.ambrosia.Calendar")
     Q_PROPERTY(bool dark READ dark NOTIFY appearanceChanged)
     Q_PROPERTY(QColor accent READ accent NOTIFY appearanceChanged)
+    Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY appearanceChanged)
     // Draw windows as the one in front (for grabs, where none is).
     Q_PROPERTY(bool active READ active CONSTANT)
     // Drawn with no screen (a grab on a machine without one): a mask draws
@@ -62,6 +63,7 @@ public:
 
     bool dark() const;
     QColor accent() const;
+    QString highlightColor() const;
     bool active() const { return m_options.active; }
     bool offscreen() const;
     bool hour24() const;

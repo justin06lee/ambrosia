@@ -70,6 +70,12 @@ Window {
             return best;
         }
     }
+    Binding {
+        target: Theme
+        property: "highlightName"
+        restoreMode: Binding.RestoreNone
+        value: App.highlightColor
+    }
 
     property var navBackStack: []
     property var navForwardStack: []

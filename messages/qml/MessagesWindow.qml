@@ -46,6 +46,12 @@ Window {
             return best;
         }
     }
+    Binding {
+        target: Theme
+        property: "highlightName"
+        restoreMode: Binding.RestoreNone
+        value: App.highlightColor
+    }
 
     readonly property var visibleChats: {
         const list = MessagesClient.filteredChats(win.searchQuery) || [];

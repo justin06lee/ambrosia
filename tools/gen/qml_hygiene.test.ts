@@ -92,7 +92,7 @@ describe("QML runtime hygiene", () => {
         expect(dupes).toEqual([]);
     });
 
-    test("every themed native app binds Theme.dark and Theme.accentName", () => {
+    test("every themed native app binds Theme.dark, Theme.accentName, and Theme.highlightName", () => {
         const themedApps = [
             "activity-monitor", "calendar", "disk-utility", "files", "fontbook",
             "mail", "messages", "music", "notes", "photos", "preview-app",
@@ -102,7 +102,7 @@ describe("QML runtime hygiene", () => {
         for (const app of themedApps) {
             const qmls = collectQml(join(ROOT, app, "qml"));
             const joined = qmls.map(f => readFileSync(f, "utf8")).join("\n");
-            if (!joined.includes('property: "dark"') || !joined.includes('property: "accentName"')) {
+            if (!joined.includes('property: "dark"') || !joined.includes('property: "accentName"') || !joined.includes('property: "highlightName"')) {
                 missing.push(app);
             }
         }
