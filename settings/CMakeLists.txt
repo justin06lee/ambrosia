@@ -2073,6 +2073,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AudioUnitParametricEqGraphPane.qml
     qml/AutomatorSpotlightSearchActionPane.qml
     qml/AutomatorMailAttachmentsActionPane.qml
+    qml/MailSignaturesSettingsPane.qml
+    qml/ContactsDistributionListSheet.qml
+    qml/ForceQuitAppsPanel.qml
+    qml/FinderStatusBarView.qml
+    qml/AutomatorExportVcardsActionPane.qml
     qml/AutomatorRunSelfTestActionPane.qml
     RESOURCES
         art/appearance-dark.svg
