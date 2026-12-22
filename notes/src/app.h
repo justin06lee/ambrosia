@@ -56,6 +56,8 @@ public:
     // Edit ▸ Attach File…: the Open panel for pictures; `picturesChosen`
     // says which, and which window asked.
     Q_INVOKABLE void choosePictures(QQuickWindow *asker);
+    // File ▸ Import to Notes…: open dialog for .md, .txt, and .html files.
+    Q_INVOKABLE void chooseImportFiles();
     // A file opened in the program that is its kind's (a picture's:
     // Preview). Not by Qt's own way, which asks the desktop's portal,
     // which asks which program each time.
@@ -80,6 +82,7 @@ Q_SIGNALS:
     void appearanceChanged();
     void showRequested();
     void picturesChosen(const QStringList &files, QQuickWindow *asker);
+    void importFilesChosen(const QStringList &files);
 
 private:
     static App *s_instance;

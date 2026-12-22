@@ -1377,6 +1377,106 @@ void Editor::cut()
     cursor.removeSelectedText();
 }
 
+namespace
+{
+// Translate external HTML clipboard content (from browsers, TextEdit, etc.)
+// into Notes' native paragraph/table/run schema so pasted headings, lists,
+// links, tables, and inline emphasis keep their structure and adopt Notes' look.
+QVariantList paragraphsFromHtml(const QString &html)
+{
+    QTextDocument scratch;
+    scratch.setHtml(html);
+    QVariantList out;
+    QHash<QTextTable *, int> tables;
+    int nextTable = 1;
+
+    for (QTextBlock block = scratch.begin(); block.isValid(); block = block.next()) {
+        QVariantList runs;
+        bool allMono = true;
+        bool anyText = false;
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment frag = it.fragment();
+            if (!frag.isValid())
+                continue;
+            QString text = frag.text();
+            text.remove(QChar::ObjectReplacementCharacter);
+            if (text.isEmpty())
+                continue;
+            anyText = true;
+            const QTextCharFormat cf = frag.charFormat();
+            const bool fixed = cf.fontFixedPitch()
+                || cf.fontStyleHint() == QFont::Monospace
+                || cf.fontFamilies().toStringList().join(QLatin1Char(' ')).contains(QLatin1String("mono"), Qt::CaseInsensitive);
+            if (!fixed)
+                allMono = false;
+            const QString href = cf.isAnchor() ? cf.anchorHref().trimmed() : QString();
+            QVariantMap run{{QStringLiteral("text"), text}};
+            if (cf.fontWeight() >= QFont::DemiBold)
+                run.insert(QStringLiteral("bold"), true);
+            if (cf.fontItalic())
+                run.insert(QStringLiteral("italic"), true);
+            if (cf.fontUnderline() && href.isEmpty())
+                run.insert(QStringLiteral("underline"), true);
+            if (cf.fontStrikeOut())
+                run.insert(QStringLiteral("strike"), true);
+            if (!href.isEmpty())
+                run.insert(QStringLiteral("link"), href);
+            runs.append(run);
+        }
+
+        QTextCursor bc(block);
+        if (QTextTable *tbl = bc.currentTable()) {
+            int tid = tables.value(tbl, 0);
+            if (tid == 0) {
+                tid = nextTable++;
+                tables.insert(tbl, tid);
+            }
+            const QTextTableCell cell = tbl->cellAt(bc);
+            out.append(QVariantMap{
+                {QStringLiteral("table"), tid},
+                {QStringLiteral("row"), cell.row()},
+                {QStringLiteral("column"), cell.column()},
+                {QStringLiteral("runs"), runs},
+            });
+            continue;
+        }
+
+        const QTextBlockFormat bf = block.blockFormat();
+        QString kind = QStringLiteral("body");
+        int level = 0;
+        bool quote = false;
+        if (bf.headingLevel() == 1) {
+            kind = QStringLiteral("title");
+        } else if (bf.headingLevel() == 2) {
+            kind = QStringLiteral("heading");
+        } else if (bf.headingLevel() >= 3) {
+            kind = QStringLiteral("subheading");
+        } else if (QTextList *list = block.textList()) {
+            const auto style = list->format().style();
+            kind = (style == QTextListFormat::ListDecimal || style == QTextListFormat::ListLowerAlpha
+                    || style == QTextListFormat::ListUpperAlpha || style == QTextListFormat::ListLowerRoman
+                    || style == QTextListFormat::ListUpperRoman)
+                ? QStringLiteral("number")
+                : QStringLiteral("bullet");
+            level = qBound(0, list->format().indent() - 1, 8);
+        } else if (bf.leftMargin() >= 18.0 || bf.intProperty(QTextFormat::BlockQuoteLevel) > 0) {
+            quote = true;
+        } else if (anyText && allMono) {
+            kind = QStringLiteral("mono");
+        }
+
+        out.append(QVariantMap{
+            {QStringLiteral("kind"), kind},
+            {QStringLiteral("level"), level},
+            {QStringLiteral("checked"), false},
+            {QStringLiteral("quote"), quote},
+            {QStringLiteral("runs"), runs},
+        });
+    }
+    return out;
+}
+} // namespace
+
 void Editor::paste()
 {
     QTextDocument *document = text_();
@@ -1406,6 +1506,13 @@ void Editor::paste()
         if (!name.isEmpty())
             names << name;
     }
+    // External rich HTML paste (browsers, TextEdit, etc.): convert semantic HTML
+    // into Notes' native headings, lists, links, tables, and inline emphasis.
+    if (ours.isEmpty() && names.isEmpty() && data->hasHtml()) {
+        const QVariantList fromHtml = paragraphsFromHtml(data->html());
+        if (!fromHtml.isEmpty())
+            ours = fromHtml;
+    }
     if (ours.isEmpty() && names.isEmpty() && !data->hasText())
         return;
     QTextCursor cursor(document);
@@ -1427,6 +1534,24 @@ void Editor::paste()
     } else {
         putText(cursor, data->text());
     }
+    cursor.endEditBlock();
+}
+
+void Editor::pastePlain()
+{
+    QTextDocument *document = text_();
+    const QMimeData *data = QGuiApplication::clipboard()->mimeData();
+    if (!document || !data || !data->hasText())
+        return;
+    QTextCursor cursor(document);
+    cursor.setPosition(m_start);
+    cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+    const Chosen cells = chosen();
+    cursor.beginEditBlock();
+    cursor.removeSelectedText();
+    if (cells.range)
+        cursor.setPosition(cells.table->cellAt(cells.row, cells.column).firstPosition());
+    putText(cursor, data->text());
     cursor.endEditBlock();
 }
 

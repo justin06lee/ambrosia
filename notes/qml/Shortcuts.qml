@@ -37,6 +37,7 @@ Item {
     Key { sequences: ["Ctrl+Shift+;", "Ctrl+:", "Meta+Shift+;", "Meta+:"]; name: "showSpelling"; run: () => keys.window.showSpelling() }
     Key { sequences: ["Ctrl+K", "Meta+K"]; name: "link"; run: () => keys.window.addLink() }
     Key { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; name: "attach"; run: () => keys.window.attach() }
+    Key { sequences: ["Ctrl+Alt+Shift+V", "Meta+Alt+Shift+V"]; name: "pastePlain"; run: () => keys.window.clip("pastePlain") }
     Key { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; name: "title"; run: () => keys.window.format("title", false) }
     Key { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; name: "heading"; run: () => keys.window.format("heading", false) }
     Key { sequences: ["Ctrl+Shift+J", "Meta+Shift+J"]; name: "subheading"; run: () => keys.window.format("subheading", false) }

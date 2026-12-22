@@ -86,6 +86,8 @@ Platform.MenuBar {
             onTriggered: bar.notes.deleteNote(bar.notes.chosen)
         }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Import to Notes…"; onTriggered: bar.notes.importNotes() }
+        Platform.MenuItem { text: "Export as Markdown…"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.exportMarkdown() }
         Platform.MenuItem { text: "Export as PDF…"; enabled: bar.notes.open !== null; onTriggered: bar.notes.exportPdf() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.notes.open !== null; onTriggered: bar.notes.act("print", bar.notes.printOut) }
@@ -98,6 +100,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.can && (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.notes.clip("cut") }
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.notes.clip("copy") }
         Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.can; onTriggered: bar.notes.clip("paste") }
+        Platform.MenuItem { text: "Paste and Match Style"; shortcut: "Ctrl+Alt+Shift+V"; enabled: bar.can; onTriggered: bar.notes.act("pastePlain", () => bar.notes.clip("pastePlain")) }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.notes.open !== null; onTriggered: bar.edit.selectAll() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Attach File…"; shortcut: "Ctrl+Shift+A"; enabled: bar.can; onTriggered: bar.notes.act("attach", bar.notes.attach) }

@@ -11,6 +11,8 @@
 #include <QJsonObject>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QTextDocument>
+#include <QUrl>
 
 namespace
 {
@@ -291,4 +293,40 @@ QVariantMap Store::decryptNote(const QString &payload, const QString &password) 
     if (!NoteCrypto::decryptNote(payload, password, &text))
         return {{QStringLiteral("ok"), false}, {QStringLiteral("text"), QString()}};
     return {{QStringLiteral("ok"), true}, {QStringLiteral("text"), text}};
+}
+
+bool Store::writeExternalFile(const QUrl &target, const QString &text) const
+{
+    const QString path = target.isLocalFile() ? target.toLocalFile() : target.toString();
+    if (path.isEmpty())
+        return false;
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly))
+        return false;
+    out.write(text.toUtf8());
+    return out.commit();
+}
+
+QVariantMap Store::readExternalFile(const QString &path) const
+{
+    const QFileInfo info(path);
+    if (!info.exists() || !info.isFile())
+        return {{QStringLiteral("ok"), false}};
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return {{QStringLiteral("ok"), false}};
+    const QString raw = QString::fromUtf8(f.readAll());
+    const QString ext = info.suffix().toLower();
+    QString markdown = raw;
+    if (ext == QLatin1String("html") || ext == QLatin1String("htm")) {
+        QTextDocument doc;
+        doc.setHtml(raw);
+        markdown = doc.toMarkdown();
+    }
+    return {
+        {QStringLiteral("ok"), true},
+        {QStringLiteral("name"), info.completeBaseName()},
+        {QStringLiteral("text"), markdown},
+    };
 }

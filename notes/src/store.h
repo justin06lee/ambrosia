@@ -64,6 +64,9 @@ public:
     // Locked note authenticated encryption (PBKDF2-HMAC-SHA256 + ChaCha20-Poly1305).
     Q_INVOKABLE QString encryptNote(const QString &plaintext, const QString &password) const;
     Q_INVOKABLE QVariantMap decryptNote(const QString &payload, const QString &password) const;
+    // File ▸ Export as Markdown… & File ▸ Import to Notes…
+    Q_INVOKABLE bool writeExternalFile(const QUrl &target, const QString &text) const;
+    Q_INVOKABLE QVariantMap readExternalFile(const QString &path) const;
 
 Q_SIGNALS:
     void changed();

@@ -70,11 +70,18 @@ QtObject {
             hands.cut();
         else if (what === "paste" && window.editable)
             paste();
+        else if (what === "pastePlain" && window.editable)
+            pastePlain();
     }
     // (What the Editor puts in moves the insertion point without the
     // TextEdit saying so: it is brought in sight by hand.)
     function paste() {
         hands.paste();
+        pane.redraw();
+        Qt.callLater(pane.reveal, true);
+    }
+    function pastePlain() {
+        hands.pastePlain();
         pane.redraw();
         Qt.callLater(pane.reveal, true);
     }
@@ -131,6 +138,18 @@ QtObject {
             extension: ".pdf",
             filter: "PDF (*.pdf)",
             save: (path) => hands.exportPdf(Places.url(path), title),
+        }, window);
+    }
+    function exportMarkdown() {
+        if (window.open === null || window.isChosenLocked)
+            return;
+        const title = Logic.titleOf(window.open);
+        const md = Logic.write(hands.paragraphs(), {});
+        Saving.show({
+            name: title.replace(/\//g, "-").slice(0, 80),
+            extension: ".md",
+            filter: "Markdown (*.md)",
+            save: (path) => Store.writeExternalFile(Places.url(path), md),
         }, window);
     }
     // The Print panel, over the window (kit/Printing.qml): the note as a

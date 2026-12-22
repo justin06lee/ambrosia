@@ -217,6 +217,7 @@ public:
     Q_INVOKABLE void copy();
     Q_INVOKABLE void cut();
     Q_INVOKABLE void paste();
+    Q_INVOKABLE void pastePlain();
     // Finding: where `what` next is after a place (or before it), going
     // round the note's ends, as { start, end }, or nothing; how many times
     // it is there; one of them replaced, and all (how many there were).
