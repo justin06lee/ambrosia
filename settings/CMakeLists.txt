@@ -1969,6 +1969,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AppKitTextAlignmentTouchBar.qml
     qml/AppKitMiniTypefacePopup.qml
     qml/PreviewSidebarSectionHeader.qml
+    qml/AutoLayoutInspectorWindow.qml
+    qml/PhotosCancelProgressButton.qml
+    qml/PhotosSmartAlbumFlashConditionRow.qml
+    qml/AirPlayScrubberButtonTile.qml
+    qml/SpotlightSubItemPreviewPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
