@@ -310,18 +310,100 @@ Item {
             Item {
                 id: heading
                 required property var modelData
+                readonly property bool userSection: (modelData.sectionId ?? "") !== ""
+                readonly property bool renaming: userSection && pane.window.editingSection === modelData.sectionId
                 y: modelData.y
                 width: flick.width
                 height: modelData.height
+                HoverHandler { id: headHover }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    enabled: heading.userSection
+                    onClicked: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            sectionMenu.sectionId = heading.modelData.sectionId;
+                            sectionMenu.open();
+                        } else if (mouse.x < Look.sectionX + 18) {
+                            pane.window.toggleSection(heading.modelData.sectionId);
+                        }
+                    }
+                    onDoubleClicked: {
+                        if (heading.userSection)
+                            pane.window.editingSection = heading.modelData.sectionId;
+                    }
+                }
                 Label {
+                    visible: heading.userSection
                     x: Look.sectionX
                     y: 7
-                    width: parent.width - 2 * Look.sectionX
+                    text: heading.modelData.collapsed ? "▸" : "▾"
+                    font.pixelSize: 12
+                    color: Look.second
+                }
+                Label {
+                    visible: !heading.renaming
+                    x: heading.userSection ? Look.sectionX + 14 : Look.sectionX
+                    y: 7
+                    width: parent.width - x - Look.sectionX - (heading.userSection ? 48 : 0)
                     elide: Text.ElideRight
-                    text: heading.modelData.title
+                    text: heading.modelData.title + (heading.userSection && heading.modelData.collapsed && heading.modelData.count > 0 ? "  (" + heading.modelData.count + ")" : "")
                     font.pixelSize: 13
                     font.weight: 700
                     color: heading.modelData.color !== "" ? Look.shown(heading.modelData.color) : Look.second
+                }
+                TextInput {
+                    visible: heading.renaming
+                    x: Look.sectionX + 14
+                    y: 5
+                    width: parent.width - x - Look.sectionX - 48
+                    height: 20
+                    verticalAlignment: TextInput.AlignVCenter
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    font.weight: 700
+                    color: Look.text
+                    selectionColor: Look.selection
+                    selectedTextColor: Look.text
+                    selectByMouse: true
+                    renderType: Text.NativeRendering
+                    text: heading.modelData.title
+                    onVisibleChanged: {
+                        if (visible) {
+                            text = heading.modelData.title;
+                            forceActiveFocus();
+                            selectAll();
+                        }
+                    }
+                    onAccepted: pane.window.renameSection(heading.modelData.sectionId, text)
+                    onActiveFocusChanged: if (!activeFocus && heading.renaming) pane.window.renameSection(heading.modelData.sectionId, text)
+                    Keys.onEscapePressed: pane.window.editingSection = ""
+                }
+                // Quick "+" button to add a reminder straight into this section.
+                Rectangle {
+                    visible: heading.userSection && headHover.hovered && !heading.renaming
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.sectionX
+                    y: 5
+                    width: 20; height: 20; radius: 10
+                    color: addSecMa.pressed ? Look.selection : addSecMa.containsMouse ? Look.divider : "transparent"
+                    Label {
+                        anchors.centerIn: parent
+                        text: "+"
+                        font.pixelSize: 14
+                        font.weight: 600
+                        color: Look.second
+                    }
+                    MouseArea {
+                        id: addSecMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            if (heading.modelData.collapsed)
+                                pane.window.toggleSection(heading.modelData.sectionId);
+                            pane.window.newReminder("", heading.modelData.sectionId);
+                        }
+                    }
                 }
                 Rectangle {
                     x: Look.sectionX
@@ -790,6 +872,24 @@ Item {
     Platform.Menu {
         id: blankMenu
         Platform.MenuItem { text: "New Reminder"; enabled: pane.window.canAdd; onTriggered: pane.window.newReminder() }
+        Platform.MenuItem { text: "New Section"; enabled: pane.window.currentList !== null; onTriggered: pane.window.newSection() }
+    }
+    Platform.Menu {
+        id: sectionMenu
+        property string sectionId: ""
+        Platform.MenuItem {
+            text: "New Reminder in Section"
+            onTriggered: pane.window.newReminder("", sectionMenu.sectionId)
+        }
+        Platform.MenuItem {
+            text: "Rename Section"
+            onTriggered: pane.window.editingSection = sectionMenu.sectionId
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Delete Section"
+            onTriggered: pane.window.deleteSection(sectionMenu.sectionId)
+        }
     }
     // What can be done with the chosen reminders.
     Platform.Menu {
@@ -832,6 +932,28 @@ Item {
                 }
                 onObjectAdded: (index, object) => moveMenu.insertItem(index, object)
                 onObjectRemoved: (index, object) => moveMenu.removeItem(object)
+            }
+        }
+        Platform.Menu {
+            id: moveSecMenu
+            title: "Move to Section"
+            visible: pane.window.currentList !== null && (pane.window.currentList.sections?.length ?? 0) > 0
+            Tick {
+                text: "None"
+                checked: !rowMenu.several && (rowMenu.about?.section ?? "") === ""
+                onTriggered: pane.window.moveToSection("")
+            }
+            Platform.MenuSeparator {}
+            Instantiator {
+                model: pane.window.currentList ? (pane.window.currentList.sections ?? []) : []
+                delegate: Tick {
+                    required property var modelData
+                    text: modelData.name
+                    checked: !rowMenu.several && (rowMenu.about?.section ?? "") === modelData.id
+                    onTriggered: pane.window.moveToSection(modelData.id)
+                }
+                onObjectAdded: (index, object) => moveSecMenu.insertItem(index + 2, object)
+                onObjectRemoved: (index, object) => moveSecMenu.removeItem(object)
             }
         }
         Platform.MenuSeparator {}

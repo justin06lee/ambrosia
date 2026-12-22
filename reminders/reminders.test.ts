@@ -635,3 +635,42 @@ describe("early reminders", () => {
         expect(onTimeHits[0].early).toBe(false);
     });
 });
+
+describe("list sections", () => {
+    test("persists X-AMBROSIA-SECTIONS/X-AMBROSIA-SECTION, groups rows, supports collapse, rename and delete", () => {
+        const work = list("work", "Work", [
+            reminder("Inbox item"),
+            reminder("Design spec"),
+            reminder("Ship binary"),
+        ]);
+        const design = R.addSection(work, "Design", now);
+        const ship = R.addSection(work, "Release", now + 1);
+        work.reminders[1].section = design.id;
+        work.reminders[2].section = ship.id;
+
+        const ics = R.writeList(work);
+        expect(ics).toContain("X-AMBROSIA-SECTIONS:");
+        expect(ics).toContain("X-AMBROSIA-SECTION:");
+        const reparsed = R.parseList(ics, "work", now);
+        expect(reparsed.sections.map((s: any) => s.name)).toEqual(["Design", "Release"]);
+        expect(titles(R.sections([reparsed], "list:work", now, {}))).toEqual([
+            ["", ["Inbox item"]],
+            ["Design", ["Design spec"]],
+            ["Release", ["Ship binary"]],
+        ]);
+
+        // Collapse one section
+        const collapsed = R.sections([reparsed], "list:work", now, { collapsedSections: ["work/" + design.id] });
+        expect(collapsed[1].collapsed).toBe(true);
+        expect(collapsed[1].count).toBe(1);
+        expect(collapsed[1].rows.length).toBe(0);
+
+        // Rename & delete move items back to unsectioned without losing reminders
+        expect(R.renameSection(reparsed, ship.id, "Launch")).toBe(true);
+        expect(R.deleteSection(reparsed, design.id)).toBe(true);
+        expect(titles(R.sections([reparsed], "list:work", now, {}))).toEqual([
+            ["", ["Inbox item", "Design spec"]],
+            ["Launch", ["Ship binary"]],
+        ]);
+    });
+});

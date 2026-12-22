@@ -32,8 +32,10 @@ Window {
     // and the one a range is taken from.
     property var picked: []
     property string anchor: ""
-    // The reminders whose subtasks are put away (their keys).
+    // The reminders whose subtasks are put away (their keys), and collapsed section keys ("listId/secId").
     property var folded: []
+    property var collapsedSections: []
+    property string editingSection: ""
     // Rows are being dragged (ListPane): the files aren't read meanwhile.
     // The sidebar's list they are over.
     property bool dragging: false
@@ -78,7 +80,7 @@ Window {
         revision;
         return Logic.sections(lists, view, now, {
             sort: Prefs.sortBy, showCompleted: Prefs.showCompleted, groupByTime: Prefs.groupByTime, query: query, keep: keep,
-            folded: folded, hour24: App.hour24, shortDate: (day) => App.shortDate(day),
+            folded: folded, collapsedSections: collapsedSections, hour24: App.hour24, shortDate: (day) => App.shortDate(day),
         });
     }
     // The headings and rows one under another, each with where it stands
@@ -91,7 +93,18 @@ Window {
             if (part.title !== "") {
                 if (out.length > 0 && out[out.length - 1].kind === "row")
                     y += 8;
-                out.push({ kind: "heading", key: "h:" + part.key, title: part.title, color: part.color, y: y, height: Look.section });
+                out.push({
+                    kind: "heading",
+                    key: "h:" + part.key,
+                    sectionId: part.sectionId ?? "",
+                    collapsible: !!part.collapsible,
+                    collapsed: !!part.collapsed,
+                    count: part.count ?? 0,
+                    title: part.title,
+                    color: part.color,
+                    y: y,
+                    height: Look.section,
+                });
                 y += Look.section;
             }
             for (const row of part.rows) {
@@ -392,8 +405,9 @@ Window {
     // A new reminder, its title to be typed: after the one named (or, in
     // a list, the chosen one), else at the list's end. In a smart list it
     // goes to the list the Settings name.
-    function newReminder(after) {
+    function newReminder(after, sectionId) {
         const afterKey = typeof after === "string" ? after : "";
+        const targetSec = typeof sectionId === "string" ? sectionId : "";
         commitEdit();
         if (!canAdd)
             return;
@@ -408,12 +422,16 @@ Window {
         if (list === null)
             return;
         const fresh = Logic.freshReminder(Date.now(), Logic.startFor(view, now));
+        if (targetSec !== "")
+            fresh.section = targetSec;
+        else if (beside !== null && beside.list === list && beside.reminder.section)
+            fresh.section = beside.reminder.section;
         // (After a subtask: one more under the same reminder.)
         const besideRow = beside === null ? null : rowOf(Logic.keyOf(beside.list, beside.reminder));
         if (besideRow !== null && beside.list === list && besideRow.depth === 1)
             fresh.parent = besideRow.parent;
         const key = Logic.keyOf(list, fresh);
-        change([list.id], () => Logic.insert(list, fresh, beside !== null && beside.list === list ? beside.reminder.uid : ""), key);
+        change([list.id], () => Logic.insert(list, fresh, targetSec === "" && beside !== null && beside.list === list ? beside.reminder.uid : ""), key);
         chosen = key;
         info = "";
         draft = "";
@@ -637,6 +655,41 @@ Window {
     }
     function movePicked(id) {
         moveKeys(targets.slice(), id);
+    }
+    function toggleSection(sectionId) {
+        if (currentList === null || !sectionId)
+            return;
+        const key = currentList.id + "/" + sectionId;
+        collapsedSections = collapsedSections.includes(key)
+            ? collapsedSections.filter(each => each !== key)
+            : collapsedSections.concat([key]);
+    }
+    function newSection() {
+        if (currentList === null)
+            return;
+        commitEdit();
+        let made = null;
+        change([currentList.id], () => {
+            made = Logic.addSection(currentList, "New Section", Date.now());
+        });
+        if (made !== null)
+            editingSection = made.id;
+    }
+    function renameSection(sectionId, name) {
+        editingSection = "";
+        if (currentList === null || !sectionId)
+            return;
+        change([currentList.id], () => Logic.renameSection(currentList, sectionId, name));
+    }
+    function deleteSection(sectionId) {
+        if (editingSection === sectionId)
+            editingSection = "";
+        if (currentList === null || !sectionId)
+            return;
+        change([currentList.id], () => Logic.deleteSection(currentList, sectionId));
+    }
+    function moveToSection(sectionId) {
+        alterAll(targets, (reminder) => reminder.section = sectionId ?? "");
     }
     // These chosen, those of them that are listed; `lead` the one the
     // keys go from.

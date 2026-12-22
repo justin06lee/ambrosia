@@ -320,14 +320,47 @@ export function listId(name, taken) {
 }
 
 export function freshList(id, name, color, order) {
-    return { id: id, name: name, color: color ?? blue, order: order ?? 0, reminders: [], extra: [], others: [] };
+    return { id: id, name: name, color: color ?? blue, order: order ?? 0, sections: [], reminders: [], extra: [], others: [] };
 }
 
 export function freshReminder(now, more) {
     return Object.assign({
         uid: uid(now), title: "", notes: "", due: null, dueKept: null, repeat: "none", rule: "", early: "", flagged: false, priority: 0, completed: 0,
-        status: "", created: now, modified: now, url: "", parent: "", tags: [], extra: [], parts: [],
+        status: "", created: now, modified: now, url: "", parent: "", section: "", tags: [], extra: [], parts: [],
     }, more ?? {});
+}
+
+export function addSection(list, name, now) {
+    if (!list.sections)
+        list.sections = [];
+    const made = { id: uid(now ?? Date.now()).slice(0, 8), name: (String(name ?? "").trim() || "New Section") };
+    list.sections.push(made);
+    return made;
+}
+
+export function renameSection(list, sectionId, name) {
+    const clean = String(name ?? "").trim();
+    if (!clean || !list.sections)
+        return false;
+    const found = list.sections.find(each => each.id === sectionId);
+    if (!found || found.name === clean)
+        return false;
+    found.name = clean;
+    return true;
+}
+
+export function deleteSection(list, sectionId) {
+    if (!list.sections)
+        return false;
+    const before = list.sections.length;
+    list.sections = list.sections.filter(each => each.id !== sectionId);
+    if (list.sections.length === before)
+        return false;
+    for (const reminder of list.reminders) {
+        if (reminder.section === sectionId)
+            reminder.section = "";
+    }
+    return true;
 }
 
 // Early Reminder choices matching macOS Reminders (RFC 5545 VALARM TRIGGER durations).
@@ -360,9 +393,9 @@ export function earlyLabel(trigger) {
     return found ? found.text : (val === "" ? "None" : val);
 }
 
-const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER"];
+const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER", "X-AMBROSIA-SECTIONS"];
 const todoKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "DESCRIPTION", "DUE", "STATUS", "COMPLETED", "PERCENT-COMPLETE",
-                   "PRIORITY", "URL", "X-AMBROSIA-FLAGGED", "RRULE", "CATEGORIES"];
+                   "PRIORITY", "URL", "X-AMBROSIA-FLAGGED", "X-AMBROSIA-SECTION", "RRULE", "CATEGORIES"];
 
 export function colorOf(value) {
     return Days.colorOf(value, blue);
@@ -629,6 +662,7 @@ function todo(part, fallback) {
         modified: modified,
         url: text("URL"),
         parent: related === null ? "" : Cal.unescape(related.value).trim(),
+        section: text("X-AMBROSIA-SECTION").trim(),
         tags: cleanTags(tags),
         extra: part.props.filter(each => each !== related && !todoKnown.includes(each.name)),
         parts: keptParts,
@@ -645,6 +679,14 @@ export function parseList(text, id, stamp) {
         return found === null ? "" : Cal.unescape(found.value);
     };
     const list = freshList(id, said("X-WR-CALNAME").trim() || id, colorOf(said("X-APPLE-CALENDAR-COLOR")), Number(said("X-AMBROSIA-ORDER")) || 0);
+    const rawSections = said("X-AMBROSIA-SECTIONS").trim();
+    if (rawSections !== "") {
+        try {
+            const parsed = JSON.parse(rawSections);
+            if (Array.isArray(parsed))
+                list.sections = parsed.filter(s => s && typeof s.id === "string" && s.id !== "" && typeof s.name === "string").map(s => ({ id: s.id, name: s.name }));
+        } catch (_) {}
+    }
     list.extra = calendar.props.filter(each => !calendarKnown.includes(each.name));
     for (const part of calendar.parts) {
         if (part.name === "VTODO")
@@ -692,6 +734,8 @@ function written(reminder) {
         add("URL", reminder.url);
     if (reminder.flagged)
         add("X-AMBROSIA-FLAGGED", "TRUE");
+    if (reminder.section)
+        add("X-AMBROSIA-SECTION", Cal.escape(reminder.section));
     if (reminder.tags.length > 0)
         add("CATEGORIES", reminder.tags.map(each => Cal.escape(each)).join(","));
     if (reminder.parent !== "")
@@ -723,6 +767,8 @@ export function writeList(list) {
     props.push(Cal.prop("X-WR-CALNAME", Cal.escape(list.name)));
     props.push(Cal.prop("X-APPLE-CALENDAR-COLOR", list.color));
     props.push(Cal.prop("X-AMBROSIA-ORDER", String(list.order)));
+    if (list.sections && list.sections.length > 0)
+        props.push(Cal.prop("X-AMBROSIA-SECTIONS", Cal.escape(JSON.stringify(list.sections))));
     return Cal.write([Cal.component("VCALENDAR", props, list.others.concat(list.reminders.map(written)))]);
 }
 
@@ -930,7 +976,7 @@ export function sections(lists, view, now, options) {
             flagged: reminder.flagged, priority: reminder.priority, completed: reminder.completed !== 0, done: reminder.completed,
             created: reminder.created, late: late(reminder, now), color: list.color,
             note: first === undefined ? "" : first.trim(), info: where !== "" && when !== "" ? where + " – " + when : where + when, at: at++,
-            tags: tagText(reminder.tags), parentUid: reminder.parent, parent: "", depth: 0, kids: 0, folded: false,
+            tags: tagText(reminder.tags), parentUid: reminder.parent, parent: "", section: reminder.section ?? "", depth: 0, kids: 0, folded: false,
         };
     };
 
@@ -964,8 +1010,48 @@ export function sections(lists, view, now, options) {
 
     if (searching || tagged)
         return perList.filter(each => each.rows.length > 0).map(each => section("list:" + each.list.id, each.list.name, each.rows.sort(compare(opts.sort)), each.list.color));
-    if (inList !== "")
-        return [section("", "", nested(rows, opts.sort, folded))];
+    if (inList !== "") {
+        const activeList = perList.length > 0 ? perList[0].list : null;
+        const userSecs = activeList && Array.isArray(activeList.sections) ? activeList.sections : [];
+        if (userSecs.length === 0)
+            return [section("", "", nested(rows, opts.sort, folded))];
+        const validIds = new Set(userSecs.map(s => s.id));
+        const byUid = {};
+        for (const r of rows)
+            byUid[r.uid] = r;
+        const unsec = [];
+        const bySec = {};
+        for (const s of userSecs)
+            bySec[s.id] = [];
+        for (const r of rows) {
+            const top = topOf(r, byUid, "parentUid");
+            const sid = top.section && validIds.has(top.section) ? top.section : "";
+            if (sid === "")
+                unsec.push(r);
+            else
+                bySec[sid].push(r);
+        }
+        const collapsedSecs = opts.collapsedSections ?? [];
+        const out = [];
+        if (unsec.length > 0)
+            out.push(section("", "", nested(unsec, opts.sort, folded)));
+        for (const s of userSecs) {
+            const secRows = nested(bySec[s.id], opts.sort, folded);
+            const secKey = activeList.id + "/" + s.id;
+            const collapsed = collapsedSecs.includes(secKey);
+            out.push({
+                key: "sec:" + s.id,
+                sectionId: s.id,
+                title: s.name,
+                color: "",
+                collapsible: true,
+                collapsed: collapsed,
+                count: secRows.length,
+                rows: collapsed ? [] : secRows,
+            });
+        }
+        return out;
+    }
 
     switch (smartView) {
     case "today": {
@@ -1235,6 +1321,12 @@ export function place(lists, keys, to, now) {
             if (each.reminder.parent !== parent || each.list !== target)
                 touch(each.reminder, now);
             each.reminder.parent = parent;
+        }
+        if (each.list !== target) {
+            each.reminder.section = to.section ?? "";
+        } else if (to.section !== undefined && each.reminder.section !== to.section) {
+            each.reminder.section = to.section;
+            touch(each.reminder, now);
         }
     }
     target.reminders.splice(index, 0, ...going.map(each => each.reminder));
