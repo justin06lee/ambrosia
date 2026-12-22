@@ -1870,6 +1870,10 @@ qt_add_qml_module(ambrosia-settings
     qml/ICloudMergeDataSheet.qml
     qml/GameCenterFriendProfileSheet.qml
     qml/GameCenterFriendListAccessSheet.qml
+    qml/AirPortEditorWindowFrame.qml
+    qml/AutomatorReviewPhotosPanel.qml
+    qml/ICloudForgotPasswordLinkRow.qml
+    qml/GameCenterPlayerDetailsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
