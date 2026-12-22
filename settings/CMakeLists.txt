@@ -2119,6 +2119,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AirPortFileSharingAccountSheet.qml
     qml/ScriptEditorDocumentPane.qml
     qml/AppleScriptAppletRunSheet.qml
+    qml/AccessibilityAlertSheet.qml
+    qml/TraditionalChineseStrokeInputPrefsPane.qml
+    qml/AutomatorFlipImagesActionPane.qml
+    qml/AutomatorCreateThumbnailsActionPane.qml
+    qml/VoiceOverBluetoothDeviceLoadingPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
