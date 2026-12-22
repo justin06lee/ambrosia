@@ -1255,7 +1255,7 @@ Window {
                     height: parent.height
                     onClicked: panel.job.save ? panel.savePdf() : pdfMenu.open(underPdf)
                 }
-                MouseArea { x: 50; width: 18; height: parent.height; onClicked: pdfMenu.open(underPdf) }
+                MouseArea { x: 50; width: 22; height: parent.height; onClicked: pdfMenu.open(underPdf) }
                 Platform.Menu {
                     id: pdfMenu
                     Platform.MenuItem {
@@ -1271,6 +1271,25 @@ Window {
                         text: "Save as PDF…"
                         visible: panel.job !== null && panel.job.save !== undefined
                         onTriggered: panel.savePdf()
+                    }
+                    Platform.MenuSeparator {
+                        visible: panel.pageCount > 0
+                    }
+                    Platform.MenuItem {
+                        text: "Send in Mail"
+                        enabled: panel.pageCount > 0
+                        onTriggered: {
+                            Cups.mailPdf(panel.file, panel.job?.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter });
+                            panel.close();
+                        }
+                    }
+                    Platform.MenuItem {
+                        text: "Save PDF to Web Receipts"
+                        enabled: panel.pageCount > 0
+                        onTriggered: {
+                            if (Cups.saveWebReceipt(panel.file, panel.job?.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter }))
+                                panel.close();
+                        }
                     }
                 }
             }
