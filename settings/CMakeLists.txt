@@ -1879,6 +1879,11 @@ qt_add_qml_module(ambrosia-settings
     qml/PasswordAutoFillConfirmDialog.qml
     qml/TotpSetupKeySheet.qml
     qml/SafariWebAppPrefsPane.qml
+    qml/SafariImportDataSheet.qml
+    qml/SafariClearHistorySheet.qml
+    qml/SafariPrivacyReportPopover.qml
+    qml/SafariExportDataSheet.qml
+    qml/SceneKitArrayInspectorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
