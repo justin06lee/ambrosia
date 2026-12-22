@@ -363,7 +363,11 @@ Item {
                         Rectangle {
                             id: pill
                             required property var modelData
-                            readonly property bool chosen: !sidebar.window.searching && sidebar.window.view.toLowerCase() === modelData.view.toLowerCase()
+                            readonly property bool chosen: !sidebar.window.searching && (
+                                modelData.tag === ""
+                                    ? sidebar.window.view === "tags"
+                                    : sidebar.window.selectedTags.some(t => t.toLowerCase() === modelData.tag.toLowerCase())
+                            )
                             readonly property bool renamingTag: modelData.tag !== "" && sidebar.window.renamingTag.toLowerCase() === modelData.tag.toLowerCase()
                             width: renamingTag ? Math.min(pills.width, Math.max(92, name.implicitWidth + 32)) : Math.min(pills.width, name.implicitWidth + 20)
                             height: 26
@@ -390,12 +394,16 @@ Item {
                                 anchors.fill: parent
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 onClicked: (mouse) => {
-                                    sidebar.window.show(pill.modelData.view);
-                                    sidebar.window.takeKeys();
+                                    const additive = (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier)) !== 0;
                                     if (mouse.button === Qt.RightButton && pill.modelData.tag !== "") {
+                                        sidebar.window.show(pill.modelData.view);
+                                        sidebar.window.takeKeys();
                                         tagMenu.about = pill.modelData.tag;
                                         tagMenu.open();
+                                        return;
                                     }
+                                    sidebar.window.toggleTagFilter(pill.modelData.tag, additive);
+                                    sidebar.window.takeKeys();
                                 }
                                 onDoubleClicked: {
                                     if (pill.modelData.tag !== "")

@@ -6,9 +6,16 @@
 
 #include <QClipboard>
 #include <QDate>
+#include <QDateTime>
+#include <QFont>
+#include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QLocale>
+#include <QPageLayout>
+#include <QPageSize>
+#include <QPainter>
 #include <QPalette>
+#include <QPdfWriter>
 #include <QQmlEngine>
 #include <QStyleHints>
 #include <QTimer>
@@ -75,6 +82,203 @@ void App::copyText(const QString &text)
 QString App::clipboardText() const
 {
     return QGuiApplication::clipboard()->text();
+}
+
+bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const
+{
+    const QString dest = target.isLocalFile() ? target.toLocalFile() : target.toString();
+    if (dest.isEmpty())
+        return false;
+
+    const QSizeF pagePts = (paper.width() > 72 && paper.height() > 72) ? paper : QSizeF(612.0, 792.0);
+    QPdfWriter writer(dest);
+    writer.setResolution(72);
+    const QString title = model.value(QStringLiteral("title"), QStringLiteral("Reminders")).toString();
+    writer.setTitle(title);
+    writer.setCreator(QStringLiteral("Ambrosia Reminders"));
+    writer.setPageLayout(QPageLayout(QPageSize(pagePts, QPageSize::Point),
+                                     QPageLayout::Portrait, QMarginsF(0, 0, 0, 0)));
+
+    QPainter painter(&writer);
+    if (!painter.isActive())
+        return false;
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
+
+    auto makeFont = [](qreal pt, QFont::Weight weight = QFont::Normal) {
+        QFont f(QStringLiteral("Inter"));
+        f.setPointSizeF(pt);
+        f.setWeight(weight);
+        return f;
+    };
+
+    const qreal W = pagePts.width();
+    const qreal H = pagePts.height();
+    const qreal margin = 32.0;
+    const QRectF body(margin, margin, W - margin * 2.0, H - margin * 2.0);
+    const QColor accent(model.value(QStringLiteral("color"), QStringLiteral("#007aff")).toString());
+    const QString printedAt = QLocale().toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
+
+    int pageNum = 1;
+    auto drawHeaderFooter = [&](int num) {
+        painter.fillRect(QRectF(0, 0, W, H), Qt::white);
+        painter.setFont(makeFont(18.0, QFont::Bold));
+        painter.setPen(accent.isValid() ? accent : QColor(QStringLiteral("#007aff")));
+        painter.drawText(QRectF(body.left(), body.top(), body.width() - 100.0, 26.0),
+                         Qt::AlignLeft | Qt::AlignVCenter, title);
+
+        painter.setFont(makeFont(9.0));
+        painter.setPen(QColor(QStringLiteral("#777777")));
+        painter.drawText(QRectF(body.right() - 100.0, body.top(), 100.0, 26.0),
+                         Qt::AlignRight | Qt::AlignVCenter,
+                         num > 1 ? QStringLiteral("Page %1").arg(num) : QStringLiteral("Reminders"));
+
+        painter.setPen(QPen(QColor(QStringLiteral("#dcdcdc")), 0.6));
+        painter.drawLine(QPointF(body.left(), body.top() + 30.0), QPointF(body.right(), body.top() + 30.0));
+
+        painter.setFont(makeFont(8.0));
+        painter.setPen(QColor(QStringLiteral("#888888")));
+        painter.drawText(QRectF(body.left(), H - margin + 6.0, body.width(), 14.0),
+                         Qt::AlignRight | Qt::AlignVCenter,
+                         QStringLiteral("Printed %1").arg(printedAt));
+    };
+
+    drawHeaderFooter(pageNum);
+    qreal y = body.top() + 40.0;
+
+    auto ensureSpace = [&](qreal needed) {
+        if (y + needed > body.bottom() - 8.0) {
+            writer.newPage();
+            ++pageNum;
+            drawHeaderFooter(pageNum);
+            y = body.top() + 40.0;
+        }
+    };
+
+    const QVariantList sections = model.value(QStringLiteral("sections")).toList();
+    bool drewAny = false;
+    for (const QVariant &secVar : sections) {
+        const QVariantMap sec = secVar.toMap();
+        const QString heading = sec.value(QStringLiteral("heading")).toString();
+        const QVariantList items = sec.value(QStringLiteral("items")).toList();
+        if (items.isEmpty())
+            continue;
+        drewAny = true;
+
+        if (!heading.isEmpty()) {
+            ensureSpace(44.0);
+            const QColor secColor(sec.value(QStringLiteral("color"), QStringLiteral("#222222")).toString());
+            painter.setFont(makeFont(11.0, QFont::Bold));
+            painter.setPen(secColor.isValid() ? secColor : QColor(QStringLiteral("#222222")));
+            painter.drawText(QRectF(body.left(), y, body.width(), 18.0),
+                             Qt::AlignLeft | Qt::AlignVCenter, heading);
+            y += 22.0;
+        }
+
+        for (const QVariant &itVar : items) {
+            const QVariantMap it = itVar.toMap();
+            const QString itemTitle = it.value(QStringLiteral("title")).toString();
+            const QString note = it.value(QStringLiteral("note")).toString();
+            const QString info = it.value(QStringLiteral("info")).toString();
+            const QString tags = it.value(QStringLiteral("tags")).toString();
+            const bool completed = it.value(QStringLiteral("completed")).toBool();
+            const bool flagged = it.value(QStringLiteral("flagged")).toBool();
+            const bool late = it.value(QStringLiteral("late")).toBool();
+            const int priority = it.value(QStringLiteral("priority")).toInt();
+            const int depth = it.value(QStringLiteral("depth")).toInt();
+            const QColor itemColor(it.value(QStringLiteral("color"), QStringLiteral("#007aff")).toString());
+
+            const QString meta = (!info.isEmpty() && !tags.isEmpty()) ? (info + QStringLiteral("  ") + tags) : (info + tags);
+            const qreal rowH = 18.0 + (note.isEmpty() ? 0.0 : 13.0) + (meta.isEmpty() ? 0.0 : 13.0) + 6.0;
+            ensureSpace(rowH);
+
+            const qreal indent = depth > 0 ? 22.0 : 0.0;
+            const qreal cx = body.left() + indent;
+
+            // Circular checkbox
+            const QRectF circle(cx + 2.0, y + 2.5, 11.0, 11.0);
+            if (completed) {
+                painter.setBrush(itemColor.isValid() ? itemColor : QColor(QStringLiteral("#007aff")));
+                painter.setPen(Qt::NoPen);
+                painter.drawEllipse(circle);
+                painter.setBrush(Qt::NoBrush);
+                painter.setPen(QPen(Qt::white, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+                painter.drawLine(QPointF(circle.left() + 3.0, circle.top() + 5.8),
+                                 QPointF(circle.left() + 5.0, circle.top() + 7.8));
+                painter.drawLine(QPointF(circle.left() + 5.0, circle.top() + 7.8),
+                                 QPointF(circle.left() + 8.3, circle.top() + 3.6));
+            } else {
+                painter.setBrush(Qt::NoBrush);
+                painter.setPen(QPen(QColor(QStringLiteral("#8e8e93")), 1.0));
+                painter.drawEllipse(circle);
+            }
+
+            // Priority prefix + title
+            QString prefix;
+            if (priority >= 1 && priority <= 4) prefix = QStringLiteral("!!! ");
+            else if (priority == 5) prefix = QStringLiteral("!! ");
+            else if (priority >= 6 && priority <= 9) prefix = QStringLiteral("! ");
+
+            const qreal tx = cx + 20.0;
+            const qreal tw = body.right() - tx - (flagged ? 20.0 : 4.0);
+            QFont titleFont = makeFont(10.0, QFont::Medium);
+            if (completed)
+                titleFont.setStrikeOut(true);
+            painter.setFont(titleFont);
+            const QFontMetricsF tfm(titleFont);
+            qreal titleOffset = 0.0;
+            if (!prefix.isEmpty()) {
+                painter.setPen(itemColor.isValid() ? itemColor : QColor(QStringLiteral("#007aff")));
+                painter.drawText(QRectF(tx, y, 24.0, 16.0), Qt::AlignLeft | Qt::AlignVCenter, prefix);
+                titleOffset = tfm.horizontalAdvance(prefix);
+            }
+            painter.setPen(completed ? QColor(QStringLiteral("#8e8e93")) : QColor(QStringLiteral("#111111")));
+            painter.drawText(QRectF(tx + titleOffset, y, qMax(20.0, tw - titleOffset), 16.0),
+                             Qt::AlignLeft | Qt::AlignVCenter,
+                             tfm.elidedText(itemTitle, Qt::ElideRight, qMax(20.0, tw - titleOffset)));
+
+            // Flag badge
+            if (flagged) {
+                painter.setFont(makeFont(9.5, QFont::Bold));
+                painter.setPen(QColor(QStringLiteral("#ff9500")));
+                painter.drawText(QRectF(body.right() - 16.0, y, 16.0, 16.0), Qt::AlignCenter, QStringLiteral("⚑"));
+            }
+
+            qreal subY = y + 16.0;
+            if (!note.isEmpty()) {
+                const QFont nf = makeFont(8.5);
+                const QFontMetricsF nfm(nf);
+                painter.setFont(nf);
+                painter.setPen(QColor(QStringLiteral("#666666")));
+                painter.drawText(QRectF(tx, subY, tw, 13.0), Qt::AlignLeft | Qt::AlignVCenter,
+                                 nfm.elidedText(note, Qt::ElideRight, tw));
+                subY += 13.0;
+            }
+            if (!meta.isEmpty()) {
+                const QFont mf = makeFont(8.2);
+                const QFontMetricsF mfm(mf);
+                painter.setFont(mf);
+                painter.setPen(late ? QColor(QStringLiteral("#ff3b30")) : QColor(QStringLiteral("#888888")));
+                painter.drawText(QRectF(tx, subY, tw, 13.0), Qt::AlignLeft | Qt::AlignVCenter,
+                                 mfm.elidedText(meta, Qt::ElideRight, tw));
+                subY += 13.0;
+            }
+
+            // Hairline row separator
+            painter.setPen(QPen(QColor(QStringLiteral("#ececec")), 0.5));
+            painter.drawLine(QPointF(tx, y + rowH - 2.0), QPointF(body.right(), y + rowH - 2.0));
+            y += rowH;
+        }
+        y += 8.0;
+    }
+
+    if (!drewAny) {
+        painter.setFont(makeFont(11.0));
+        painter.setPen(QColor(QStringLiteral("#888888")));
+        painter.drawText(QRectF(body.left(), y + 10.0, body.width(), 24.0),
+                         Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("No Reminders"));
+    }
+    return true;
 }
 
 void App::decorate(QQuickWindow *window, int radius)

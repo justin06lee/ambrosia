@@ -3,6 +3,9 @@
 #include <QColor>
 #include <QObject>
 #include <QQuickWindow>
+#include <QSizeF>
+#include <QUrl>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
 class QQmlEngine;
@@ -57,6 +60,9 @@ public:
     // copied and pasted are their titles, a line each).
     Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE QString clipboardText() const;
+    // Render the active Reminders view/list to a crisp vector PDF sized to
+    // `paper` (points) for kit/Printing.qml & CUPS.
+    Q_INVOKABLE bool makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const;
 
 public Q_SLOTS:
     // A second launch: bring the window forward.

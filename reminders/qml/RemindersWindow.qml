@@ -64,9 +64,16 @@ Window {
     // (The Settings window's pop-up lists them.)
     onOrderChanged: Prefs.listNames = order.map(list => ({ text: list.name, value: list.id }))
     readonly property var smartShown: Logic.smart.filter(each => Prefs.shows(each.key))
-    // Every tag there is, and the one shown ("": none is; "*": all).
+    // Every tag there is, and the active tag filter (single, multi-tag Any/All, or "*": all).
     readonly property var tags: { revision; return Logic.allTags(lists); }
-    readonly property string tagShown: view === "tags" ? "*" : view.startsWith("tag:") ? tags.find(each => each.toLowerCase() === view.slice(4).toLowerCase()) ?? "" : ""
+    readonly property var tagFilter: Logic.parseTagView(view)
+    readonly property var selectedTags: {
+        if (!tagFilter.isTag || tagFilter.all)
+            return [];
+        return tagFilter.tags.map(t => tags.find(each => each.toLowerCase() === t.toLowerCase()) ?? "").filter(t => t !== "");
+    }
+    readonly property string tagMatchMode: tagFilter.mode
+    readonly property string tagShown: view === "tags" ? "*" : selectedTags.length > 0 ? selectedTags[0] : ""
     readonly property var parts: {
         revision;
         return Logic.sections(lists, view, now, {
@@ -110,7 +117,11 @@ Window {
     // (With every change: a list is changed in place.)
     readonly property string viewTitle: {
         revision;
-        return searching ? "Search" : currentList !== null ? currentList.name : tagShown === "*" ? "All Tags" : tagShown !== "" ? "#" + tagShown : currentSmart?.name ?? "";
+        return searching ? "Search"
+             : currentList !== null ? currentList.name
+             : tagShown === "*" ? "All Tags"
+             : selectedTags.length > 0 ? selectedTags.map(t => "#" + t).join(", ")
+             : currentSmart?.name ?? "";
     }
     readonly property string viewColor: { revision; return searching ? "" : currentList !== null ? currentList.color : currentSmart?.color ?? ""; }
     // A reminder can be made here: not among what is done or found.
@@ -205,8 +216,14 @@ Window {
     }
     // What is shown and chosen is always something there is.
     function settle() {
+        const tv = Logic.parseTagView(view);
+        if (tv.isTag && !tv.all) {
+            const alive = tv.tags.map(t => tags.find(each => each.toLowerCase() === t.toLowerCase()) ?? "").filter(t => t !== "");
+            if (alive.length > 0 && alive.length !== tv.tags.length)
+                view = Logic.formatTagView(alive, tv.mode);
+        }
         const gone = view.startsWith("list:") ? listOf(view.slice(5)) === null
-                   : view === "tags" ? tags.length === 0 : view.startsWith("tag:") ? tagShown === "" : !Prefs.shows(view);
+                   : view === "tags" ? tags.length === 0 : tv.isTag ? selectedTags.length === 0 : !Prefs.shows(view);
         if (gone)
             view = smartShown.length > 0 ? smartShown[0].key : order.length > 0 ? "list:" + order[0].id : "all";
         const left = picked.filter(key => rowKeys.includes(key));
@@ -767,8 +784,41 @@ Window {
         if (holding.length === 0)
             return;
         change(holding.map(list => list.id), () => Logic.renameTag(lists, oldName, target, Date.now()));
-        if (view.toLowerCase() === ("tag:" + oldName).toLowerCase())
-            view = "tag:" + target;
+        const tv = Logic.parseTagView(view);
+        if (tv.isTag && !tv.all && tv.tags.some(t => t.toLowerCase() === oldName.toLowerCase())) {
+            const mapped = tv.tags.map(t => t.toLowerCase() === oldName.toLowerCase() ? target : t);
+            view = Logic.formatTagView(mapped, tv.mode);
+        }
+    }
+    function toggleTagFilter(tagName, additive) {
+        if (tagName === "") {
+            show("tags");
+            return;
+        }
+        const tv = Logic.parseTagView(view);
+        if (!additive || !tv.isTag || tv.all) {
+            show("tag:" + tagName);
+            return;
+        }
+        const has = tv.tags.some(t => t.toLowerCase() === tagName.toLowerCase());
+        const next = has
+            ? tv.tags.filter(t => t.toLowerCase() !== tagName.toLowerCase())
+            : tv.tags.concat([tagName]);
+        show(next.length === 0 ? "tags" : Logic.formatTagView(next, tv.mode));
+    }
+    function setTagMatchMode(mode) {
+        const tv = Logic.parseTagView(view);
+        if (tv.isTag && tv.tags.length >= 2)
+            show(Logic.formatTagView(tv.tags, mode));
+    }
+    function printCurrent() {
+        commitEdit();
+        const model = Logic.buildPrintModel(viewTitle, viewColor, parts);
+        Printing.show({
+            title: model.title,
+            pdf: true,
+            make: (file, size) => App.makePrintPdf(model, file, size)
+        }, win);
     }
     function deleteTag(name) {
         const holding = lists.filter(list => list.reminders.some(each => Logic.hasTag(each, name)));
