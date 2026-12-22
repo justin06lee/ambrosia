@@ -12,12 +12,14 @@ Item {
     property string owner
     property var menu: null
     property string text
+    property string leadingText: ""
     property string icon
     // A picture's source, for an icon that isn't one of ours.
     property string image
     readonly property bool pictured: icon !== "" || image !== ""
     property real iconSize: Theme.size.menubar.icon
     property real iconOpacity: 1
+    property real textOpacity: 1
     property bool bold
     property bool badge: false
     property bool active: (Popups.menuOpen && Popups.owner === owner && Popups.screen === QsWindow.window?.screen)
@@ -26,12 +28,15 @@ Item {
     property real padding: (pictured || badge) ? 9.5 : Theme.size.menubar.itemPadding
     property real leftPadding: padding
     signal pressed
+    signal altPressed
     signal middlePressed
+    signal wheelStepped(int delta)
     signal reordered(int delta)
     signal draggedOff
 
+    readonly property real leadRoom: (pictured && leadingText !== "") ? (leadLabel.implicitWidth + 4) : 0
     implicitHeight: 24
-    implicitWidth: (badge ? 22 : pictured ? iconSize : label.implicitWidth) + leftPadding + padding
+    implicitWidth: (badge ? 22 : pictured ? (leadRoom + iconSize) : label.implicitWidth) + leftPadding + padding
 
     Rectangle {
         anchors.fill: parent
@@ -52,9 +57,24 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -1
         text: item.text
+        opacity: item.textOpacity
         style: item.bold ? Theme.text.headline : Theme.text.body
         font.weight: item.bold ? Font.Bold : Font.Medium
         font.letterSpacing: item.owner === "clock" ? -0.15 : item.bold ? -0.15 : -0.32
+        font.features: ({ "tnum": 1 })
+    }
+
+    Label {
+        id: leadLabel
+        visible: item.pictured && item.leadingText !== ""
+        x: item.leftPadding
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: -0.5
+        text: item.leadingText
+        opacity: item.iconOpacity
+        style: Theme.text.caption
+        font.pixelSize: 12
+        font.weight: Font.Medium
         font.features: ({ "tnum": 1 })
     }
 
@@ -79,7 +99,7 @@ Item {
 
     Icon {
         visible: !!item.icon
-        x: item.leftPadding
+        x: item.leftPadding + item.leadRoom
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -0.5
         name: item.icon
@@ -123,7 +143,15 @@ Item {
             }
             if (mouse.button === Qt.MiddleButton) item.middlePressed();
             else if (item.menu) QsWindow.window.openFor(item, true);
+            else if (mouse.button === Qt.LeftButton && (mouse.modifiers & Qt.AltModifier)) item.altPressed();
             else if (mouse.button === Qt.LeftButton) item.pressed();
+        }
+        onWheel: wheel => {
+            const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+            if (dy !== 0) {
+                item.wheelStepped(dy > 0 ? 1 : -1);
+                wheel.accepted = true;
+            }
         }
         onPositionChanged: mouse => {
             if (!cmdDragging) return;
