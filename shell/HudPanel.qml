@@ -100,15 +100,35 @@ Item {
             }
             onReleased: panel.dragging = false
             onCanceled: panel.dragging = false
+            onWheel: wheel => {
+                const d = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+                if (d === 0) return;
+                const step = 1 / panel.segments;
+                panel.scrubbed(Math.max(0, Math.min(1, panel.level + (d > 0 ? step : -step))));
+                wheel.accepted = true;
+            }
         }
     }
 
-    Label {
+    Row {
         visible: panel.text !== ""
-        anchors { fill: parent; leftMargin: Theme.size.hud.padding; rightMargin: Theme.size.hud.padding }
-        horizontalAlignment: Text.AlignHCenter
-        elide: Text.ElideRight
-        text: panel.text
-        style: Theme.text.headline
+        anchors.centerIn: parent
+        spacing: 10
+        Icon {
+            visible: panel.glyph !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            name: panel.glyph
+            size: 22
+            weight: 1.9
+            color: Theme.dark ? "#ffffff" : Theme.color.label.primary
+        }
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, panel.width - 2 * Theme.size.hud.padding - (panel.glyph !== "" ? 32 : 0))
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: panel.text
+            style: Theme.text.headline
+        }
     }
 }
