@@ -1884,14 +1884,15 @@ it is a copy.
     families stay visible dimmed with an `"Off"` badge for one-click re-activation),
     and since round 1627 supports a macOS 27.3 Filter Bar (`View ▸ Show Filter
     Bar` `⌥⌘F` with User/System, OpenType/TrueType/Variable, Fixed Width, and
-    Deactivated facet chips + live match count/Reset) and Repertoire click-to-inspect
-    Unicode scalar (`U+XXXX`) & clipboard copy (`App::copyText`).
+    Deactivated facet chips + live match count/Reset), Repertoire click-to-inspect
+    Unicode scalar (`U+XXXX`) & clipboard copy (`App::copyText`), and since round 1653
+    supports **drag-to-collection** across Grid, List, and Samples views (live typeface drag pill
+    onto sidebar collection drop rings).
     Short of a Mac's: no
     downloadable fonts, no
     tabs or second window; "Designed For" isn't told apart from "Also
     Supported" (one list, fontconfig's); the repertoire lists characters,
-    not glyphs without one; fixed-size bitmap fonts aren't listed; a
-    typeface is dragged nowhere (collections fill from the menu); the
+    not glyphs without one; fixed-size bitmap fonts aren't listed; the
     sizes at the slider's ends, the chosen card's look, the front
     window's colors and all the light ones are ours, not measured;
     closing the window ends the app. Disk Utility is measured from macOS

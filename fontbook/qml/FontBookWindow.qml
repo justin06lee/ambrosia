@@ -50,6 +50,29 @@ Window {
     property string renaming: ""
     // Custom sample text typed by the user ("": use each typeface's native sample).
     property string customSample: ""
+    // In-window typeface drag-to-collection state.
+    property string dragFamily: ""
+    property point dragPos: Qt.point(0, 0)
+    function beginFamilyDrag(family, pt) {
+        if (!family)
+            return;
+        dragPos = pt;
+        dragFamily = family;
+    }
+    function updateFamilyDrag(pt) {
+        dragPos = pt;
+    }
+    function endFamilyDrag() {
+        if (dragFamily === "")
+            return;
+        dragGhost.Drag.drop();
+        dragFamily = "";
+    }
+    function dropFamilyOnCollection(family, name) {
+        if (!family || !name)
+            return;
+        collections = Book.withMember(collections, name, family);
+    }
 
     readonly property var families: Library.families
     readonly property var listedFamilies: Book.listed(families, {
@@ -751,7 +774,7 @@ Window {
                         wrapMode: Text.Wrap
                         text: toolbar.search.text !== "" ? "No typeface here has “" + toolbar.search.text + "” in its name."
                             : win.section === "mine" ? "Fonts you add appear here. Choose File > Add Fonts to Current User…, or drop font files on this window."
-                            : win.section.startsWith("collection:") ? "Add a typeface to this collection from its menu (a right click on it)."
+                            : win.section.startsWith("collection:") ? "Drag typefaces onto this collection in the sidebar, or add them from a typeface’s menu."
                             : "No typeface on this computer belongs here."
                         color: Look.note
                     }
@@ -830,6 +853,42 @@ Window {
             anchors.fill: parent
             window: win
             onResolveRequested: (files) => win.resolveDuplicates(files)
+        }
+
+        // Floating typeface drag pill for dragging families onto sidebar collections.
+        Item {
+            id: dragGhost
+            z: 90
+            visible: win.dragFamily !== ""
+            x: win.dragPos.x
+            y: win.dragPos.y
+            width: 1
+            height: 1
+            Drag.active: win.dragFamily !== ""
+            Drag.keys: ["fontbook/family"]
+            Drag.hotSpot: Qt.point(0, 0)
+
+            Rectangle {
+                x: 12
+                y: -14
+                width: Math.min(220, ghostLabel.implicitWidth + 22)
+                height: 28
+                radius: 8
+                color: Look.dark ? "#e8343332" : "#f2ffffff"
+                border.width: 1
+                border.color: Theme.accent.bg
+                Text {
+                    id: ghostLabel
+                    anchors.centerIn: parent
+                    width: parent.width - 18
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    text: win.dragFamily
+                    font.family: win.dragFamily
+                    font.pixelSize: 13
+                    color: Look.text
+                }
+            }
         }
 
         // Resizing by the edges and corners.
