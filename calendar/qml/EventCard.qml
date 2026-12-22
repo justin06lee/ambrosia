@@ -45,6 +45,10 @@ Item {
         window.revision;
         return at === null ? "" : Logic.zoneOf(at.event);
     }
+    readonly property int travelMinutes: {
+        window.revision;
+        return at?.event.travelMinutes ?? 0;
+    }
     readonly property string availability: {
         window.revision;
         return at?.event.availability ?? "busy";
@@ -596,6 +600,21 @@ Item {
                     spacing: 6
                     PushButton { text: "Cancel"; width: 54; height: 20; onClicked: card.customAlertIndex = -1 }
                     PushButton { text: "OK"; width: 46; height: 20; primary: true; onClicked: card.applyCustomAlert() }
+                }
+            }
+            Item {
+                visible: !card.allDay
+                width: parent.width
+                height: 24
+                Name { text: "travel time"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: Logic.travelTimes
+                    current: card.travelMinutes
+                    onChosen: (value) => card.change((each) => each.travelMinutes = Number(value) || 0)
                 }
             }
             Item {

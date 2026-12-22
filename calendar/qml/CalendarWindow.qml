@@ -679,6 +679,8 @@ Window {
         let last = null;
         for (const file of Array.from(files)) {
             const read = Logic.parseCalendar(file.text, file.name, Date.now());
+            if (file.subscriptionUrl)
+                read.subscriptionUrl = file.subscriptionUrl;
             if (read.events.length === 0 && read.others.length === 0)
                 continue;
             const free = Logic.colors.find(color => !calendars.some(each => each.color === color.value));
@@ -695,6 +697,33 @@ Window {
         const first = last.events.map(each => each.start.date).sort()[0];
         if (first !== undefined && view !== "year" && !last.events.some(each => each.start.date >= span[0] && each.start.date <= span[1]))
             goTo(first);
+    }
+
+    // View ▸ Refresh Calendars (⌘R): re-fetch every subscribed calendar URL live.
+    function refreshSubscriptions() {
+        const subs = calendars.filter(c => (c.subscriptionUrl ?? "") !== "");
+        for (const sub of subs) {
+            const targetId = sub.id;
+            const url = sub.subscriptionUrl;
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", url);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== XMLHttpRequest.DONE)
+                    return;
+                if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText && xhr.responseText.indexOf("BEGIN:VCALENDAR") >= 0) {
+                    const fresh = Logic.parseCalendar(xhr.responseText, targetId, Date.now());
+                    const current = calendarOf(targetId);
+                    if (!current)
+                        return;
+                    change([targetId], () => {
+                        current.events = fresh.events;
+                        current.others = fresh.others;
+                    });
+                }
+            };
+            xhr.send();
+        }
+        sync();
     }
 
     // What File ▸ Export writes: the chosen event alone, else the

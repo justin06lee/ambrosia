@@ -597,8 +597,9 @@ function eachAlert(calendars, after, until, visit) {
                 taken[each.uid] = (taken[each.uid] ?? []).concat([each.recurrence.date]);
         }
         for (const each of calendar.events) {
+            const travel = !each.allDay && each.travelMinutes > 0 ? each.travelMinutes : 0;
             for (const offset of offsetsOf(each)) {
-                const by = offset * 60000;
+                const by = (offset - travel) * 60000;
                 const from = addDays(dayOf(after - by), -1), to = addDays(dayOf(until - by), 1);
                 for (const day of occurrences(each, from, to, each.recurrence === null ? taken[each.uid] : undefined)) {
                     const at = momentOf(spanOn(each, day).start) + by;
@@ -654,7 +655,7 @@ export function colorOf(value) {
 }
 
 export function freshCalendar(id, name, color, order) {
-    return { id: id, name: name, color: color ?? blue, order: order ?? 0, events: [], extra: [], others: [] };
+    return { id: id, name: name, color: color ?? blue, order: order ?? 0, subscriptionUrl: "", events: [], extra: [], others: [] };
 }
 
 // A new event: an hour (or `length` minutes) from `time` on `day`; with
@@ -666,9 +667,41 @@ export function freshEvent(now, day, time, length, more) {
         start: start, end: start.time === "" ? { date: day, time: "" } : plus(start, length ?? 60),
         repeat: null, rule: "", excluded: [], added: [], recurrence: null, kept: null,
         zone: "", alert: null, extraAlerts: [], alarm: null, alarmParts: [],
-        availability: "busy", availabilityKept: "", attendees: [],
+        availability: "busy", availabilityKept: "", attendees: [], travelMinutes: 0,
         created: now, modified: now, extra: [], parts: [],
     }, more ?? {});
+}
+
+export const travelTimes = [
+    { text: "None", value: 0 },
+    {},
+    { text: "5 minutes", value: 5 },
+    { text: "15 minutes", value: 15 },
+    { text: "30 minutes", value: 30 },
+    { text: "1 hour", value: 60 },
+    { text: "1 hour 30 minutes", value: 90 },
+    { text: "2 hours", value: 120 },
+];
+
+export function formatTravelDuration(minutes) {
+    const m = Math.max(0, Math.round(Number(minutes) || 0));
+    if (m <= 0)
+        return "";
+    if (m % 60 === 0)
+        return "PT" + (m / 60) + "H";
+    return "PT" + m + "M";
+}
+
+export function travelLabel(minutes) {
+    const m = Math.max(0, Math.round(Number(minutes) || 0));
+    if (m <= 0)
+        return "None";
+    const h = Math.floor(m / 60), rem = m % 60;
+    if (h === 0)
+        return m + " min travel";
+    if (rem === 0)
+        return (h === 1 ? "1 hr" : h + " hr") + " travel";
+    return h + " hr " + rem + " min travel";
 }
 
 export const availabilities = [
@@ -719,9 +752,9 @@ export function setAvailability(each, value) {
     each.availabilityKept = each.availability === "free" ? "TRANSPARENT" : "OPAQUE";
 }
 
-const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER"];
+const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER", "X-AMBROSIA-SUBSCRIPTION-URL"];
 const eventKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "LOCATION", "DESCRIPTION", "URL", "DTSTART", "DTEND", "DURATION",
-                    "RRULE", "TRANSP", "ATTENDEE"];
+                    "RRULE", "TRANSP", "ATTENDEE", "X-APPLE-TRAVEL-DURATION"];
 
 // A DATE or DATE-TIME as this computer's day and time (none for a day):
 // one written in UTC, or for another zone (`line`: the line it stands
@@ -810,6 +843,8 @@ function event(part, fallback) {
     }
     const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
     const transpRaw = text("TRANSP").trim().toUpperCase();
+    const travelRaw = text("X-APPLE-TRAVEL-DURATION").trim();
+    const travelMinutes = travelRaw !== "" ? duration(travelRaw) : 0;
     const attendees = [];
     for (const line of part.props) {
         if (line.name !== "ATTENDEE")
@@ -829,6 +864,7 @@ function event(part, fallback) {
         availability: transpRaw === "TRANSPARENT" ? "free" : "busy",
         availabilityKept: transpRaw,
         attendees: attendees,
+        travelMinutes: travelMinutes,
         allDay: allDay,
         start: start,
         end: end,
@@ -868,6 +904,7 @@ export function parseCalendar(text, id, stamp) {
         return found === null ? "" : Cal.unescape(found.value);
     };
     const made = freshCalendar(id, said("X-WR-CALNAME").trim() || id, colorOf(said("X-APPLE-CALENDAR-COLOR")), Number(said("X-AMBROSIA-ORDER")) || 0);
+    made.subscriptionUrl = said("X-AMBROSIA-SUBSCRIPTION-URL").trim();
     made.extra = calendar.props.filter(each => !calendarKnown.includes(each.name));
     for (const part of calendar.parts) {
         const read = part.name === "VEVENT" ? event(part, stamp ?? 0) : null;
@@ -915,6 +952,8 @@ function written(each) {
         add("TRANSP", "TRANSPARENT");
     else if (each.availabilityKept === "OPAQUE")
         add("TRANSP", "OPAQUE");
+    if (!each.allDay && each.travelMinutes > 0)
+        add("X-APPLE-TRAVEL-DURATION", formatTravelDuration(each.travelMinutes), [["VALUE", "DURATION"]]);
     for (const a of (each.attendees ?? [])) {
         if (a.kept) {
             props.push(a.kept);
@@ -966,6 +1005,8 @@ export function writeCalendar(calendar) {
     props.push(Cal.prop("X-WR-CALNAME", Cal.escape(calendar.name)));
     props.push(Cal.prop("X-APPLE-CALENDAR-COLOR", calendar.color));
     props.push(Cal.prop("X-AMBROSIA-ORDER", String(calendar.order)));
+    if (calendar.subscriptionUrl)
+        props.push(Cal.prop("X-AMBROSIA-SUBSCRIPTION-URL", calendar.subscriptionUrl));
     return Cal.write([Cal.component("VCALENDAR", props, calendar.others.concat(calendar.events.map(written)))]);
 }
 
@@ -1034,6 +1075,7 @@ function shownAs(calendar, each, day) {
     return {
         key: keyOf(calendar, each, day), calendar: calendar.id, color: calendar.color, uid: each.uid, title: each.title, location: each.location,
         allDay: each.allDay, start: span.start, end: span.end, last: lastDay(span), repeats: each.repeat !== null,
+        travelMinutes: !each.allDay && each.travelMinutes > 0 ? each.travelMinutes : 0,
     };
 }
 

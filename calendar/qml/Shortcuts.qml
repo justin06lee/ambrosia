@@ -40,6 +40,7 @@ Item {
     Key { sequences: ["Ctrl+Left", "Meta+Left"]; name: "previous"; run: () => keys.window.go(-1) }
     Key { sequences: ["Ctrl+T", "Meta+T"]; name: "today"; run: () => keys.window.goToday() }
     Key { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; name: "date"; run: () => keys.window.goToDate() }
+    Key { sequences: ["Ctrl+R", "Meta+R"]; name: "refreshSubs"; run: () => keys.window.refreshSubscriptions() }
     Key { sequences: ["Ctrl+F", "Meta+F"]; name: "search"; run: () => keys.window.search() }
     Key { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; name: "tick"; run: () => keys.window.toggleReminder() }
     Key { sequences: ["Ctrl+]", "Meta+]"]; name: "nextOccurrence"; run: () => keys.window.goOccurrence(1) }
