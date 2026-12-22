@@ -653,6 +653,16 @@ Item {
                     anchors.fill: parent
                     onPressed: mouse => sliderWrap.setVol(mouse.x / width)
                     onPositionChanged: mouse => { if (pressed) sliderWrap.setVol(mouse.x / width); }
+                    onReleased: {
+                        if (pop.sink?.audio && !pop.sink.audio.muted && pop.sink.audio.volume > 0.001)
+                            Session.sound("audio-volume-change");
+                    }
+                    onWheel: wheel => {
+                        const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+                        if (dy === 0) return;
+                        sliderWrap.setVol(sliderWrap.value + (dy > 0 ? 0.05 : -0.05));
+                        wheel.accepted = true;
+                    }
                 }
             }
             Icon {
@@ -660,6 +670,15 @@ Item {
                 name: "speakerHigh"
                 size: 22
                 color: pop.ink
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        sliderWrap.setVol(sliderWrap.value + 0.1);
+                        Session.sound("audio-volume-change");
+                    }
+                }
             }
         }
 
