@@ -446,3 +446,24 @@ export function ceiling(history, least) {
     }
     return top;
 }
+
+// Filter idle wait frames from Sample / Spindump output when the user clicks
+// "Hide Selected Frame" (restored when "Show hidden frames" is checked).
+const idleFrameRe = /\b(futex_wait_queue|ep_poll|do_sys_poll|poll_schedule_timeout|schedule_hrtimeout_range|pipe_read|wait_woken)\b/;
+
+export function filterSampleFrames(text, hideIdle) {
+    const raw = String(text ?? "");
+    const lines = raw === "" ? [] : raw.split("\n");
+    if (!hideIdle)
+        return { text: raw, lines: lines.length, hidden: 0 };
+    const kept = [];
+    let hidden = 0;
+    for (const line of lines) {
+        if (line.startsWith("    ") && idleFrameRe.test(line)) {
+            ++hidden;
+            continue;
+        }
+        kept.push(line);
+    }
+    return { text: kept.join("\n"), lines: kept.length, hidden };
+}

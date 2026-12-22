@@ -58,6 +58,8 @@ Window {
 
     signal inspectRequested(int pid)
     signal sampleRequested(int pid)
+    signal spindumpRequested()
+    signal diagnosticsRequested()
     signal cpuUsageRequested()
     signal cpuHistoryRequested()
     signal gpuHistoryRequested()
@@ -214,6 +216,12 @@ Window {
     function sampleSelected() {
         if (selected > 0)
             sampleRequested(selected);
+    }
+    function runSpindump() {
+        spindumpRequested();
+    }
+    function runDiagnostics() {
+        diagnosticsRequested();
     }
     function quitSelected() {
         const list = selectedProcesses.filter(p => p.pid > 1);

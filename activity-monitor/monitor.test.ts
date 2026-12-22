@@ -219,3 +219,24 @@ test("GPU Processes filter and rolling per-GPU history", () => {
     const h2 = Monitor.pushGpuHistory(h1, [{ name: "GPU 1 (virtio)", busy: -1 }], 27.5, 5);
     expect(h2[0][1].user).toBeCloseTo(0.275, 5);
 });
+
+test("filterSampleFrames hides idle wait kernel frames and preserves active stacks", () => {
+    const sample = [
+        "Analysis of sampling ambrosia-shell (pid 1234)",
+        "  Thread 1234 (main)  wchan: ep_poll",
+        "    [<0>] ep_poll+0x120/0x300",
+        "    [<0>] do_epoll_wait+0x90/0x100",
+        "    [<0>] futex_wait_queue+0x60/0x90",
+        "    [<0>] render_glass_pass+0x40/0x80",
+    ].join("\n");
+    const full = Monitor.filterSampleFrames(sample, false);
+    expect(full.hidden).toBe(0);
+    expect(full.lines).toBe(6);
+
+    const trimmed = Monitor.filterSampleFrames(sample, true);
+    expect(trimmed.hidden).toBe(2);
+    expect(trimmed.lines).toBe(4);
+    expect(trimmed.text).toContain("render_glass_pass");
+    expect(trimmed.text).not.toContain("ep_poll+0x120");
+    expect(trimmed.text).not.toContain("futex_wait_queue");
+});

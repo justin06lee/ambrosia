@@ -1,17 +1,24 @@
 import QtQuick
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import ActivityMonitor
+import "monitor.mjs" as Monitor
 
-// Dedicated "Sample of <Process>" window, pixel-matched to macOS 27.3 Activity
-// Monitor's Sample.nib (750×425 pt content + 32 pt titlebar + 350×116 pt wait sheet).
+// Dedicated "Sample of <Process>" / "Spindump" / "System Diagnostics" window,
+// pixel-matched to macOS 27.3 Activity Monitor's Sample.nib (750×425 pt
+// content + 32 pt titlebar + 350×116 pt wait sheet).
 Window {
     id: win
 
-    required property int pid
+    property int pid: 0
+    property string mode: "sample" // "sample" | "spindump" | "sysdiagnose"
     required property var monitor
-    readonly property var process: monitor ? (monitor.all.find(p => p.pid === win.pid) ?? null) : null
+    readonly property var process: monitor && pid > 0 ? (monitor.all.find(p => p.pid === win.pid) ?? null) : null
     property string processName: process ? process.name : ("PID " + pid)
+    property string rawText: ""
+    property bool hideIdleFrames: false
+    property string savedPath: ""
     property bool looksActive: active || App.active
     readonly property int corner: Look.inspectorRadius
 
@@ -22,7 +29,21 @@ Window {
     visible: true
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: "Sample of " + processName
+    title: mode === "spindump" ? "Spindump"
+         : mode === "sysdiagnose" ? "System Diagnostics"
+         : "Sample of " + processName
+
+    function applyFilter() {
+        const filtered = Monitor.filterSampleFrames(rawText, hideIdleFrames && !content.showHiddenFrames);
+        content.sampleText = filtered.text;
+        const suffix = filtered.hidden > 0 ? (" · " + filtered.hidden + " idle frames hidden") : "";
+        if (mode === "sysdiagnose" && savedPath !== "")
+            content.statusText = "Saved " + savedPath + suffix;
+        else if (mode === "spindump")
+            content.statusText = "Spindump complete (" + filtered.lines + " lines)" + suffix;
+        else
+            content.statusText = "Sampling process " + win.pid + " (" + filtered.lines + " lines)" + suffix;
+    }
 
     function takeSample() {
         waitSheet.progress = 0.25;
@@ -32,14 +53,38 @@ Window {
 
     Timer {
         id: sampleTimer
-        interval: 220
+        interval: 180
         onTriggered: {
             waitSheet.progress = 1.0;
-            const out = Sampler.sampleProcess(win.pid);
-            content.sampleText = out;
-            const lines = out.split("\n").length;
-            content.statusText = "Sampling process " + win.pid + " (" + lines + " lines)";
+            if (win.mode === "spindump") {
+                win.rawText = Sampler.runSpindump();
+                win.savedPath = "";
+            } else if (win.mode === "sysdiagnose") {
+                const res = Sampler.runSystemDiagnostics();
+                win.rawText = res.report ?? "";
+                win.savedPath = res.path ?? "";
+            } else {
+                win.rawText = Sampler.sampleProcess(win.pid);
+                win.savedPath = "";
+            }
+            win.applyFilter();
             waitSheet.visible = false;
+        }
+    }
+
+    Platform.FileDialog {
+        id: saveDialog
+        fileMode: Platform.FileDialog.SaveFile
+        title: "Save " + win.title
+        nameFilters: ["Text files (*.txt)", "All files (*)"]
+        onAccepted: {
+            if (App.saveTextFile(file, content.sampleText)) {
+                const local = file.toString().replace(/^file:\/\//, "");
+                win.savedPath = local;
+                content.statusText = "Saved to " + local;
+            } else {
+                content.statusText = "Could not save report";
+            }
         }
     }
 
@@ -53,6 +98,7 @@ Window {
 
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close() }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.takeSample() }
+    Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: saveDialog.open() }
 
     Rectangle {
         id: frame
@@ -111,10 +157,19 @@ Window {
             width: parent.width
             height: parent.height - 32
             activeControls: win.looksActive
+            onShowHiddenFramesChanged: win.applyFilter()
             onRefreshRequested: win.takeSample()
-            onSaveRequested: App.copy(content.sampleText)
-            onSymbolicateRequested: content.statusText = "Symbols resolved for PID " + win.pid
-            onHideSelectedRequested: content.statusText = "Filtered frame view"
+            onSaveRequested: saveDialog.open()
+            onSymbolicateRequested: {
+                if (win.savedPath !== "")
+                    App.reveal(win.savedPath);
+                else
+                    content.statusText = "Symbols resolved for " + win.title;
+            }
+            onHideSelectedRequested: {
+                win.hideIdleFrames = !win.hideIdleFrames;
+                win.applyFilter();
+            }
         }
 
         SampleWaitSheet {
