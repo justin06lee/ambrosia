@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
@@ -12,6 +13,32 @@ Item {
 
     required property var finder
     property string lastPath: ""
+    property var recentPaths: []
+    property int selectedRow: 0
+
+    Settings {
+        id: gotoKept
+        location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/files.conf"
+        category: "goto"
+        property string recentsJson: "[]"
+    }
+    Component.onCompleted: {
+        try {
+            const parsed = JSON.parse(gotoKept.recentsJson || "[]");
+            if (Array.isArray(parsed))
+                recentPaths = parsed.filter(x => typeof x === "string" && x.length > 0).slice(0, 8);
+        } catch (_) {}
+    }
+    function noteRecent(raw) {
+        if (!raw) return;
+        const next = [raw].concat(recentPaths.filter(x => x !== raw)).slice(0, 8);
+        recentPaths = next;
+        gotoKept.recentsJson = JSON.stringify(next);
+    }
+    readonly property var recentVisible: {
+        const cur = input.text.trim();
+        return recentPaths.filter(p => p !== cur).slice(0, 3);
+    }
 
     readonly property string homeDir: {
         const s = Places.place("home").toString();
@@ -58,6 +85,7 @@ Item {
             input.text = p;
         }
         visible = true;
+        selectedRow = 0;
         input.forceActiveFocus();
         input.selectAll();
     }
@@ -67,18 +95,32 @@ Item {
         finder.panelFocus();
     }
 
-    function submit() {
-        const raw = input.text.trim();
+    function submitPath(rawPath) {
+        const raw = (rawPath ?? "").trim();
         if (raw === "") {
             dismiss();
             return;
         }
-        const targetPath = resolvedPath;
+        const full = expand(raw);
+        const targetPath = full.length > 1 ? full.replace(/\/+$/, "") : full;
         const targetUrl = Qt.url("file://" + targetPath);
         lastPath = raw;
+        noteRecent(raw);
         visible = false;
         finder.go(targetUrl);
         finder.panelFocus();
+    }
+
+    function submit() {
+        const hasPrimary = input.text.trim().length > 0;
+        if (selectedRow > 0) {
+            const idx = hasPrimary ? selectedRow - 1 : selectedRow - 1;
+            if (idx >= 0 && idx < recentVisible.length) {
+                submitPath(recentVisible[idx]);
+                return;
+            }
+        }
+        submitPath(input.text);
     }
 
     visible: false
@@ -146,9 +188,26 @@ Item {
                 clip: true
                 selectByMouse: true
                 renderType: Text.NativeRendering
+                onTextChanged: sheet.selectedRow = 0
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                Keys.onUpPressed: {
+                    const maxRow = sheet.recentVisible.length;
+                    if (maxRow > 0)
+                        sheet.selectedRow = sheet.selectedRow > 0 ? sheet.selectedRow - 1 : maxRow;
+                }
+                Keys.onDownPressed: {
+                    const maxRow = sheet.recentVisible.length;
+                    if (maxRow > 0)
+                        sheet.selectedRow = sheet.selectedRow < maxRow ? sheet.selectedRow + 1 : 0;
+                }
+                Keys.onPressed: event => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        sheet.dismiss();
+                        event.accepted = true;
+                    }
+                }
             }
 
             Label {
@@ -215,7 +274,7 @@ Item {
             width: parent.width - 20
             height: 22
             radius: 7
-            color: Theme.dark ? "#0059d1" : "#0064e1"
+            color: sheet.selectedRow === 0 ? (Theme.dark ? "#0059d1" : "#0064e1") : "transparent"
             clip: true
 
             Row {
@@ -235,14 +294,14 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: "›"
                             font.pixelSize: 13
-                            color: "#cce8ff"
+                            color: sheet.selectedRow === 0 ? "#cce8ff" : Theme.color.label.secondary
                         }
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData
                             font.pixelSize: 13
                             font.weight: isLast ? 700 : 400
-                            color: "#ffffff"
+                            color: sheet.selectedRow === 0 ? "#ffffff" : Theme.color.label.primary
                         }
                     }
                 }
@@ -250,7 +309,46 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: sheet.submit()
+                onClicked: sheet.submitPath(input.text)
+            }
+        }
+
+        // Recent Go-to folders (up to 3 rows, shown only once history exists).
+        Column {
+            visible: sheet.recentVisible.length > 0
+            x: 10
+            y: input.text.trim().length > 0 ? 96 : 68
+            width: parent.width - 20
+            spacing: 2
+
+            Repeater {
+                model: sheet.recentVisible
+                Rectangle {
+                    id: recRow
+                    required property string modelData
+                    required property int index
+                    readonly property bool sel: sheet.selectedRow === index + 1
+                    width: parent.width
+                    height: 22
+                    radius: 7
+                    color: sel ? (Theme.dark ? "#0059d1" : "#0064e1") : (recMa.containsMouse ? (Theme.dark ? "#1affffff" : "#10000000") : "transparent")
+
+                    Label {
+                        x: 9
+                        width: parent.width - 18
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideMiddle
+                        text: recRow.modelData
+                        font.pixelSize: 12
+                        color: recRow.sel ? "#ffffff" : Theme.color.label.primary
+                    }
+                    MouseArea {
+                        id: recMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: sheet.submitPath(recRow.modelData)
+                    }
+                }
             }
         }
     }

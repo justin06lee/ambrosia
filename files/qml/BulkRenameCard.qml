@@ -173,6 +173,12 @@ Item {
             Keys.onReturnPressed: sheet.applyRename()
             Keys.onEnterPressed: sheet.applyRename()
             Keys.onEscapePressed: sheet.dismiss()
+            Keys.onPressed: event => {
+                if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                    sheet.dismiss();
+                    event.accepted = true;
+                }
+            }
         }
         Label {
             visible: ti.text.length === 0 && mf.placeholder !== ""
