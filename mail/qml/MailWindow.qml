@@ -23,7 +23,10 @@ Window {
     property int bodyFontSize: 14
     property int rev: 0
 
-    readonly property bool looksActive: active || App.active
+    property int menusOpen: 0
+    property bool shellOpen: false
+    readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    onActiveChanged: if (active) menusOpen = 0
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
 

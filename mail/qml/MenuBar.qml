@@ -6,28 +6,35 @@ Platform.MenuBar {
     id: bar
     required property var win
 
+    component Menu: Platform.Menu {
+        onAboutToShow: bar.win.menusOpen += 1
+        onAboutToHide: bar.win.menusOpen = Math.max(0, bar.win.menusOpen - 1)
+    }
+
     Platform.Menu {
+        onAboutToShow: bar.win.shellOpen = true
+        onAboutToHide: bar.win.shellOpen = false
         title: "Mail"
-        Platform.MenuItem { text: "About Mail"; onTriggered: About.open("org.ambrosia.mail", "Mail", App.version, "Read, organize, and send email.") }
+        Platform.MenuItem { text: "About Mail"; onTriggered: About.show("Mail", "org.ambrosia.mail") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: Preferences.show("Mail", "SettingsWindow") }
         Platform.MenuItem { text: "Add Account…"; onTriggered: bar.win.openAddAccount() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Quit Mail"; shortcut: "Ctrl+Q"; onTriggered: Qt.quit() }
     }
-    Platform.Menu {
+    Menu {
         title: "File"
         Platform.MenuItem { text: "New Message"; shortcut: "Ctrl+N"; onTriggered: bar.win.openCompose("", "", "", "") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }
     }
-    Platform.Menu {
+    Menu {
         title: "Edit"
         Platform.MenuItem { text: "Add Link…"; shortcut: "Ctrl+K"; enabled: bar.win.composing; onTriggered: bar.win.openAddLink() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Find…"; shortcut: "Ctrl+F"; onTriggered: bar.win.focusSearch() }
     }
-    Platform.Menu {
+    Menu {
         title: "View"
         Platform.MenuItem { text: bar.win.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.win.sidebarShown = !bar.win.sidebarShown }
         Platform.MenuItem { text: bar.win.filterEnabled ? "Disable Message Filter" : "Enable Message Filter"; shortcut: "Ctrl+L"; onTriggered: bar.win.toggleFilterBar() }
@@ -51,7 +58,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.win.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.win.visibility === Window.FullScreen ? bar.win.showNormal() : bar.win.showFullScreen() }
     }
-    Platform.Menu {
+    Menu {
         title: "Mailbox"
         Platform.MenuItem { text: "New Mailbox…"; onTriggered: bar.win.openNewMailbox() }
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
@@ -63,7 +70,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Mark All Messages as Read"; onTriggered: MailStore.markAllRead(bar.win.mailbox) }
         Platform.MenuItem { text: "Erase Deleted Items"; enabled: MailStore.countFor("trash", false) > 0; onTriggered: MailStore.emptyTrash() }
     }
-    Platform.Menu {
+    Menu {
         title: "Message"
         Platform.MenuItem { text: "Reply"; shortcut: "Ctrl+R"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.replySelected(false) }
         Platform.MenuItem { text: "Reply All"; shortcut: "Ctrl+Shift+R"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.replySelected(true) }
@@ -86,7 +93,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Move to Junk"; shortcut: "Ctrl+Shift+J"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.junkSelected() }
         Platform.MenuItem { text: "Move to Trash"; shortcut: "Backspace"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.deleteSelected() }
     }
-    Platform.Menu {
+    Menu {
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.win.showMinimized() }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.win.visibility === Window.Maximized ? bar.win.showNormal() : bar.win.showMaximized() }
