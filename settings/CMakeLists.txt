@@ -1703,6 +1703,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AvbMediaClockIntroPane.qml
         qml/AvbSampleRateIntroPane.qml
         qml/AvbTuneLatencyIntroPane.qml
+        qml/AvbEntityInfoInspectorPane.qml
+        qml/AvbInterfaceInfoInspectorPane.qml
+        qml/AvbInputStreamInfoInspectorPane.qml
+        qml/AvbOutputStreamInfoInspectorPane.qml
+        qml/AvbPtpInstanceInfoInspectorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
