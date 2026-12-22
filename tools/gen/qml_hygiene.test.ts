@@ -108,4 +108,20 @@ describe("QML runtime hygiene", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("session/xdg/mimeapps.list registers native Mail, Music, and Calendar MIME defaults", () => {
+        const mimeapps = readFileSync(join(ROOT, "session/xdg/mimeapps.list"), "utf8");
+        const expected = [
+            "x-scheme-handler/mailto=org.ambrosia.mail.desktop;",
+            "message/rfc822=org.ambrosia.mail.desktop;",
+            "text/calendar=org.ambrosia.calendar.desktop;",
+            "audio/mpeg=org.ambrosia.music.desktop;",
+            "audio/flac=org.ambrosia.music.desktop;",
+            "audio/x-m4a=org.ambrosia.music.desktop;",
+            "audio/wav=org.ambrosia.music.desktop;",
+        ];
+        for (const line of expected) {
+            expect(mimeapps).toContain(line);
+        }
+    });
 });
