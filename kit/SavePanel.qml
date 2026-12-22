@@ -58,6 +58,22 @@ Window {
 
     property string folder: ""
     property var places: []
+    property var availableTags: []
+    function tagDotColor(name) {
+        const map = {
+            red: "#ff3b30", orange: "#ff9500", yellow: "#ffcc00",
+            green: "#34c759", blue: "#007aff", purple: "#af52de", gray: "#8e8e93",
+        };
+        return map[name] ?? "transparent";
+    }
+    function appendTagSuggestion(tagName) {
+        const parts = tagsInput.text.split(",");
+        const prefix = parts.slice(0, -1).map(s => s.trim()).filter(Boolean);
+        if (!prefix.includes(tagName))
+            prefix.push(tagName);
+        tagsInput.text = prefix.join(", ") + ", ";
+        tagsInput.cursorPosition = tagsInput.text.length;
+    }
     // Each row's choice, by its key.
     property var values: ({})
     // The rows that show for the choices made: a row may ask (`shown`).
@@ -96,6 +112,7 @@ Window {
 
     function present() {
         places = Places.list();
+        availableTags = Places.knownTags();
         const wanted = job.folder ?? "";
         folder = wanted !== "" && Places.isFolder(wanted) ? wanted
                : kept.folder !== "" && Places.isFolder(kept.folder) ? kept.folder : Places.documents();
@@ -157,10 +174,13 @@ Window {
         const then = job.save;
         const chosen = Object.assign({}, values);
         const tagText = tagsInput.text.trim();
-        if (tagText !== "")
-            chosen.tags = tagText.split(",").map(s => s.trim()).filter(s => s !== "");
+        const tagList = tagText !== "" ? tagText.split(",").map(s => s.trim()).filter(s => s !== "") : [];
+        if (tagList.length > 0)
+            chosen.tags = tagList;
         close();
         then(path, chosen);
+        if (tagList.length > 0)
+            Places.applyTags(path, tagList);
     }
     function cancel() {
         if (taken !== "") {
@@ -394,6 +414,78 @@ Window {
                     Accessible.name: "Tags"
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     Keys.onPressed: (event) => panel.typed(event)
+                }
+
+                // Inline macOS tag suggestion popover while typing in Tags field.
+                Rectangle {
+                    id: tagSuggestions
+                    readonly property string tail: {
+                        const parts = tagsInput.text.split(",");
+                        return parts[parts.length - 1].trim().toLowerCase();
+                    }
+                    readonly property var existing: tagsInput.text.split(",").slice(0, -1).map(s => s.trim().toLowerCase())
+                    readonly property var matches: {
+                        if (!tagsInput.activeFocus) return [];
+                        return panel.availableTags.filter(t =>
+                            !existing.includes(t.name.toLowerCase())
+                            && (tail === "" || t.name.toLowerCase().includes(tail))
+                        ).slice(0, 5);
+                    }
+                    visible: matches.length > 0 && tagsInput.activeFocus
+                    z: 20
+                    x: 0
+                    y: parent.height + 4
+                    width: parent.width
+                    height: matches.length * 24 + 8
+                    radius: 8
+                    color: panel.dark ? "#333130" : "#ffffff"
+                    border.width: 1
+                    border.color: panel.panelRim
+
+                    Column {
+                        x: 4
+                        y: 4
+                        width: parent.width - 8
+                        Repeater {
+                            model: tagSuggestions.matches
+                            Item {
+                                id: sugRow
+                                required property var modelData
+                                width: parent.width
+                                height: 24
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 5
+                                    color: sugMouse.containsMouse ? Theme.accent.bg : "transparent"
+                                }
+                                Rectangle {
+                                    x: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 10
+                                    height: 10
+                                    radius: 5
+                                    color: panel.tagDotColor(sugRow.modelData.color)
+                                    border.width: color === "transparent" ? 1 : 0
+                                    border.color: panel.quiet
+                                }
+                                Words {
+                                    x: 24
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: sugRow.modelData.name
+                                    color: sugMouse.containsMouse ? Theme.accent.fg : panel.ink
+                                }
+                                MouseArea {
+                                    id: sugMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    onPressed: (mouse) => {
+                                        mouse.accepted = true;
+                                        panel.appendTagSuggestion(sugRow.modelData.name);
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             Words { x: 92 - implicitWidth; y: 121 + (24 - height) / 2; text: "Where:"; color: panel.quiet }

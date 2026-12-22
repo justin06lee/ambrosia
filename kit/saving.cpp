@@ -5,10 +5,34 @@
 #include <KWindowShadow>
 
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
+#include <QTimer>
+
+#include <sys/xattr.h>
+
+namespace {
+
+bool writeTagsXattr(const QString &path, const QStringList &tags)
+{
+    if (!QFileInfo::exists(path))
+        return false;
+    const QByteArray encoded = QFile::encodeName(path);
+    const QByteArray value = tags.join(QLatin1Char(',')).toUtf8();
+#ifdef Q_OS_MAC
+    return setxattr(encoded.constData(), "user.xdg.tags", value.constData(), size_t(value.size()), 0, 0) == 0;
+#else
+    return setxattr(encoded.constData(), "user.xdg.tags", value.constData(), size_t(value.size()), 0) == 0;
+#endif
+}
+
+}
 
 Places::Places(QObject *parent)
     : QObject(parent)
@@ -88,4 +112,60 @@ void Places::shade(QQuickWindow *window, int radius)
         return;
     if (!makeShadow(window, radius, window->devicePixelRatio())->create())
         qWarning("Save panel: KWin took no shadow for the window");
+}
+
+QVariantList Places::knownTags() const
+{
+    QVariantList out;
+    const QString store = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/files/tags.json");
+    QFile f(store);
+    if (f.open(QIODevice::ReadOnly)) {
+        const QJsonArray arr = QJsonDocument::fromJson(f.readAll()).array();
+        for (const QJsonValue &v : arr) {
+            const QJsonObject o = v.toObject();
+            const QString n = o.value(QStringLiteral("name")).toString().trimmed();
+            if (!n.isEmpty()) {
+                out.append(QVariantMap{
+                    {QStringLiteral("name"), n},
+                    {QStringLiteral("color"), o.value(QStringLiteral("color")).toString(QStringLiteral("none"))},
+                });
+            }
+        }
+    }
+    if (out.isEmpty()) {
+        const std::pair<const char *, const char *> defaults[] = {
+            {"Red", "red"}, {"Orange", "orange"}, {"Yellow", "yellow"},
+            {"Green", "green"}, {"Blue", "blue"}, {"Purple", "purple"}, {"Gray", "gray"},
+        };
+        for (const auto &[n, c] : defaults) {
+            out.append(QVariantMap{
+                {QStringLiteral("name"), QLatin1String(n)},
+                {QStringLiteral("color"), QLatin1String(c)},
+            });
+        }
+    }
+    return out;
+}
+
+void Places::applyTags(const QString &path, const QStringList &tags)
+{
+    QStringList clean;
+    for (const QString &raw : tags) {
+        const QString t = raw.trimmed();
+        if (!t.isEmpty() && !clean.contains(t))
+            clean.append(t);
+    }
+    if (path.isEmpty() || clean.isEmpty())
+        return;
+    if (writeTagsXattr(path, clean))
+        return;
+    // Retry shortly for asynchronous writers (e.g. Preview export).
+    QTimer::singleShot(350, this, [path, clean] {
+        if (!writeTagsXattr(path, clean)) {
+            QTimer::singleShot(1200, qApp, [path, clean] {
+                writeTagsXattr(path, clean);
+            });
+        }
+    });
 }

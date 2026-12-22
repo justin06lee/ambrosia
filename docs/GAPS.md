@@ -806,9 +806,10 @@ it is a copy.
     beside the app's, not a sheet on it (the menu bar says Files while it
     has the keyboard, the app's window can still be used); the small
     Save sheet is our own apps' only (any other app gets the whole
-    panel), has no Tags, opens out into a second window rather than
+    panel), writes macOS Finder `Tags:` (`user.xdg.tags` xattr via `Places.applyTags()`
+    with live tag autocomplete from `tags.json`, round 1660), opens out into a second window rather than
     growing, and TextEdit's File Format there offers one format; the Save As row sits right of the
-    sidebar where a Mac's is above it; no Tags field, and what an app
+    sidebar where a Mac's is above it; what an app
     adds to its panel (a format, an encoding: the portal's "choices") is
     left out; a path bar where a Mac has a location pop-up; only folders
     on this computer can be saved into; the panel's size isn't kept. An
