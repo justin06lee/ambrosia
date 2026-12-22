@@ -972,6 +972,73 @@ Window {
         copyPicked();
         deleteChosen();
     }
+    function duplicatePicked() {
+        commitEdit();
+        const keys = targets;
+        if (keys.length === 0)
+            return;
+        const pickedSet = new Set(keys);
+        const listIds = [];
+        const entries = [];
+        for (const key of keys) {
+            const at = find(key);
+            if (at === null)
+                continue;
+            if (at.reminder.parent && pickedSet.has(at.list.id + "/" + at.reminder.parent))
+                continue;
+            if (!listIds.includes(at.list.id))
+                listIds.push(at.list.id);
+            entries.push({ list: at.list, reminder: at.reminder, subtasks: Logic.subtasks(at.list, at.reminder.uid) });
+        }
+        if (entries.length === 0)
+            return;
+        const stamp = Date.now();
+        const made = [];
+        change(listIds, () => {
+            for (const entry of entries) {
+                const src = entry.reminder;
+                const copy = Logic.freshReminder(stamp, null);
+                copy.title = src.title;
+                copy.notes = src.notes;
+                copy.url = src.url;
+                copy.due = src.due ? Object.assign({}, src.due) : null;
+                copy.repeat = src.repeat ? Object.assign({}, src.repeat) : null;
+                copy.early = src.early ?? null;
+                copy.flagged = src.flagged;
+                copy.priority = src.priority;
+                copy.parent = src.parent || "";
+                copy.section = src.section || "";
+                copy.tags = Logic.cleanTags((src.tags || []).slice());
+                let after = src.uid;
+                for (const sub of entry.subtasks)
+                    after = sub.uid;
+                Logic.insert(entry.list, copy, after);
+                after = copy.uid;
+                made.push(Logic.keyOf(entry.list, copy));
+                for (const sub of entry.subtasks) {
+                    const kid = Logic.freshReminder(stamp, null);
+                    kid.title = sub.title;
+                    kid.notes = sub.notes;
+                    kid.url = sub.url;
+                    kid.due = sub.due ? Object.assign({}, sub.due) : null;
+                    kid.repeat = sub.repeat ? Object.assign({}, sub.repeat) : null;
+                    kid.early = sub.early ?? null;
+                    kid.flagged = sub.flagged;
+                    kid.priority = sub.priority;
+                    kid.parent = copy.uid;
+                    kid.section = copy.section;
+                    kid.tags = Logic.cleanTags((sub.tags || []).slice());
+                    Logic.insert(entry.list, kid, after);
+                    after = kid.uid;
+                }
+            }
+        });
+        if (made.length > 0) {
+            picked = made;
+            chosen = made[made.length - 1];
+            anchor = made[0];
+        }
+    }
     // Parse plain text or rich copied reminders, preserving notes, URL,
     // priority, flag, due date, tags, and subtasks.
     function pasteRows() {

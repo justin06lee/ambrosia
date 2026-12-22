@@ -46,4 +46,5 @@ Item {
     Key { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; name: "tick"; run: () => keys.window.toggleReminder() }
     Key { sequences: ["Ctrl+]", "Meta+]"]; name: "nextOccurrence"; run: () => keys.window.goOccurrence(1) }
     Key { sequences: ["Ctrl+[", "Meta+["]; name: "previousOccurrence"; run: () => keys.window.goOccurrence(-1) }
+    Key { sequences: ["Meta+Ctrl+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }
 }

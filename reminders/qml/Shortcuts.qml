@@ -30,6 +30,7 @@ Item {
     Key { sequences: ["Ctrl+X", "Meta+X"]; name: "cut"; run: () => keys.window.cutPicked() }
     Key { sequences: ["Ctrl+C", "Meta+C"]; name: "copy"; run: () => keys.window.copyPicked() }
     Key { sequences: ["Ctrl+V", "Meta+V"]; name: "paste"; run: () => keys.window.pasteRows() }
+    Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicatePicked() }
     Key { sequences: ["Ctrl+A", "Meta+A"]; name: "selectAll"; run: () => keys.window.selectAll() }
     Key { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; name: "done"; run: () => keys.window.markDone() }
     Key { sequences: ["Ctrl+]", "Meta+]"]; name: "indent"; run: () => keys.window.indent() }
