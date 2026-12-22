@@ -66,8 +66,10 @@ Singleton {
     // "calculator", "files" and "folders", and kinds of file as
     // "files:images" (Search.qml's kinds).
     property alias searchOff: adapter.searchOff
-    // How the desktop's icons are ordered: "name", "kind" or "date".
+    // How the desktop's icons are ordered: "name", "kind" or "date", and whether
+    // files are grouped into macOS Desktop Stacks by kind.
     property alias desktopSort: adapter.desktopSort
+    property alias desktopStacks: adapter.desktopStacks
     // How the Dock Downloads stack is sorted ("date", "name", "kind"),
     // displayed on the Dock ("stack", "folder"), and opened ("automatic", "fan", "grid").
     property alias stackSort: adapter.stackSort
@@ -159,6 +161,7 @@ Singleton {
             property list<string> notificationsOff: []
             property list<string> searchOff: []
             property string desktopSort: "name"
+            property bool desktopStacks: false
             // True from an account's first login until its welcome is done.
             property bool welcome: false
             // How many of migrate()'s steps this file has been through.

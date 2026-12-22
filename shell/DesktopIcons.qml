@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import Qt.labs.folderlistmodel
 import Ambrosia
+import "desktop_stacks.mjs" as Stacks
 
 // What is in ~/Desktop, as icons on the desktop picture, where a Mac keeps
 // them: in columns from the screen's top right corner (or freely placed when
@@ -24,9 +25,11 @@ Item {
     property real insetLeft: 0
     property real insetRight: 0
 
-    // What is there, each { name, path, kind, modified, icon, spare }, and
-    // the paths of the chosen ones.
+    // What is there, each { name, path, kind, modified, icon, spare }, mounted
+    // external drives, and the paths of the chosen ones.
     property var things: []
+    property var drives: []
+    property var openStacks: ({})
     property var chosen: []
     // Something about to appear (a folder just made or renamed): chosen once it has.
     property string awaited: ""
@@ -72,6 +75,15 @@ Item {
         savePositions();
     }
 
+    function toggleStack(category) {
+        const next = Object.assign({}, openStacks);
+        if (next[category])
+            delete next[category];
+        else
+            next[category] = true;
+        openStacks = next;
+    }
+
     readonly property var shown: {
         const byName = (a, b) => a.name.localeCompare(b.name);
         const list = things.slice();
@@ -81,7 +93,7 @@ Item {
             list.sort((a, b) => b.modified - a.modified || byName(a, b));
         else
             list.sort(byName);
-        return list;
+        return Stacks.buildDesktopItems(drives, list, Settings.desktopStacks, openStacks);
     }
 
     FontMetrics {
@@ -165,8 +177,17 @@ Item {
             desk.forceActiveFocus();
     }
     function open() {
-        for (const path of chosen)
-            Session.open(path);
+        for (const path of chosen) {
+            if (!path.startsWith("stack://"))
+                Session.open(path);
+        }
+    }
+    function ejectDrive(device, mountPath) {
+        if (!device) return;
+        Quickshell.execDetached(["sh", "-c",
+            'udisksctl unmount -b "$1" 2>/dev/null || umount "$2" 2>/dev/null; udisksctl power-off -b "$1" 2>/dev/null || true',
+            "sh", device, mountPath || ""]);
+        drivesTimer.restart();
     }
     function urls() {
         return chosen.map(path => FileKinds.url(path));
@@ -301,6 +322,16 @@ Item {
 
     function thingMenu() {
         const one = chosen.length === 1 ? chosen[0] : "";
+        const item = one !== "" ? shown.find(t => t.path === one) : null;
+        if (item && item.isDrive) {
+            return [
+                { text: "Open", action: () => Session.open(item.path) },
+                { text: "Eject “" + item.name + "”", action: () => desk.ejectDrive(item.device, item.path) },
+                { separator: true },
+                { text: "Get Info", action: () => Session.info([item.path]) },
+                { text: "Show in Files", action: () => Session.reveal(item.path) },
+            ];
+        }
         const oneName = one !== "" ? one.slice(one.lastIndexOf("/") + 1) : "";
         return [
             { text: "Open", action: () => desk.open() },
@@ -382,6 +413,23 @@ Item {
         }
     }
 
+    // Mounted external/removable drives (shown at the top of the right column).
+    Process {
+        id: drivesProc
+        running: true
+        command: ["lsblk", "-J", "-o", "NAME,LABEL,MOUNTPOINT,RM,HOTPLUG,TRAN,SIZE"]
+        stdout: StdioCollector {
+            onStreamFinished: desk.drives = Stacks.parseExternalDrives(text)
+        }
+    }
+    Timer {
+        id: drivesTimer
+        interval: 8000
+        repeat: true
+        running: true
+        onTriggered: if (!drivesProc.running) drivesProc.running = true
+    }
+
     // The picture itself: a press lets go of what was chosen, a drag chooses
     // what it crosses, the right button asks for the desktop's menu.
     MouseArea {
@@ -456,7 +504,9 @@ Item {
             required property var modelData
             readonly property bool picked: desk.chosen.includes(modelData.path)
             readonly property bool editing: desk.renaming === modelData.path
-            readonly property bool picture: FileKinds.isPicture(modelData.kind)
+            readonly property bool isStack: Boolean(modelData.isStack)
+            readonly property bool isDrive: Boolean(modelData.isDrive)
+            readonly property bool picture: !isStack && !isDrive && FileKinds.isPicture(modelData.kind)
             readonly property point at: desk.place(index)
             readonly property int icon: Theme.size.desktop.icon
 
@@ -484,6 +534,26 @@ Item {
                 width: thing.icon
                 height: thing.icon
 
+                // Stacked fanned paper cards behind Desktop Stack icons.
+                Repeater {
+                    model: thing.isStack ? [
+                        { rot: -7, dx: -3, dy: 2 },
+                        { rot: 5, dx: 3, dy: 1 },
+                    ] : []
+                    Rectangle {
+                        required property var modelData
+                        anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: modelData.dx
+                        anchors.verticalCenterOffset: modelData.dy
+                        width: thing.icon - 8
+                        height: thing.icon - 8
+                        radius: 6
+                        rotation: modelData.rot
+                        color: Theme.dark ? "#d8383635" : "#e8f2f2f4"
+                        border.width: 1
+                        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
+                    }
+                }
                 // A picture is shown as itself, inside a white edge.
                 Rectangle {
                     anchors.centerIn: parent
@@ -511,6 +581,25 @@ Item {
                     asynchronous: true
                     // A picture that can't be read wears its kind's icon.
                     onStatusChanged: if (status === Image.Error && thing.modelData.spare) source = thing.modelData.spare
+                }
+                // Stack item count / expand-collapse pill badge.
+                Rectangle {
+                    visible: thing.isStack
+                    anchors { right: parent.right; bottom: parent.bottom; rightMargin: -2; bottomMargin: -2 }
+                    width: Math.max(18, stackBadge.implicitWidth + 8)
+                    height: 16
+                    radius: 8
+                    color: thing.modelData.stackOpen ? Theme.accent.bg : Qt.rgba(0, 0, 0, 0.65)
+                    border.width: 0.5
+                    border.color: Qt.rgba(1, 1, 1, 0.35)
+                    Label {
+                        id: stackBadge
+                        anchors.centerIn: parent
+                        text: thing.modelData.stackOpen ? "▾" : String(thing.modelData.stackCount ?? "")
+                        font.pixelSize: 10
+                        font.weight: 700
+                        color: "#ffffff"
+                    }
                 }
             }
 
@@ -634,6 +723,11 @@ Item {
                 property bool movedFree: false
 
                 onPressed: mouse => {
+                    if (thing.isStack) {
+                        if (mouse.button === Qt.LeftButton)
+                            desk.toggleStack(thing.modelData.stackCategory);
+                        return;
+                    }
                     const adding = mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier);
                     narrow = false;
                     movedFree = false;
