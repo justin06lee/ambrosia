@@ -34,6 +34,8 @@ Window {
     // { name: [family] }, and the one being renamed in the sidebar.
     property var collections: ({})
     property string renaming: ""
+    // Custom sample text typed by the user ("": use each typeface's native sample).
+    property string customSample: ""
 
     readonly property var families: Library.families
     readonly property var listedFamilies: Book.listed(families, { section: section, search: toolbar.search.text, collections: collections })
@@ -159,6 +161,30 @@ Window {
     function revealSelected() {
         if (infoFamily !== null)
             App.reveal(opened !== "" ? (infoFamily.styles[openedStyle]?.file ?? "") : plain(infoFamily).file);
+    }
+    function exportSelected() {
+        const targets = infoFamily !== null ? [infoFamily] : listedFamilies;
+        const files = [];
+        for (const fam of targets) {
+            for (const st of (fam.styles ?? [])) {
+                if (st.file && !files.includes(st.file))
+                    files.push(st.file);
+            }
+        }
+        if (files.length === 0)
+            return;
+        const label = infoFamily !== null ? infoFamily.family : "Fonts";
+        App.exportFonts(win, label, files);
+    }
+    function printCurrent() {
+        const focus = infoFamily;
+        const styleName = focus ? (opened !== "" ? (focus.styles[openedStyle]?.name ?? "") : plain(focus).name) : "";
+        const model = Book.buildPrintModel(focus, styleName, listedFamilies, customSample, section.startsWith("collection:") ? section.slice(11) : "Font Book");
+        Printing.show({
+            title: model.title || "Font Book",
+            pdf: true,
+            make: (file, size) => App.makePrintPdf(model, file, size)
+        }, win);
     }
     function removeFamily(family) {
         const item = families.find(entry => entry.family === family);
@@ -328,6 +354,7 @@ Window {
         property bool sidebar: true
         property string section: "all"
         property string collections: "{}"
+        property string customSample: ""
     }
     readonly property bool remembers: App.view === "" && App.family === ""
     property bool ready: false
@@ -337,6 +364,7 @@ Window {
     onSidebarShownChanged: if (remembers && ready) kept.sidebar = sidebarShown
     onSectionChanged: if (remembers && ready) kept.section = section
     onCollectionsChanged: if (ready) kept.collections = JSON.stringify(collections)
+    onCustomSampleChanged: if (ready) kept.customSample = customSample
 
     Connections {
         target: Library
@@ -357,6 +385,7 @@ Window {
 
     Component.onCompleted: {
         collections = Book.parseCollections(kept.collections);
+        customSample = kept.customSample || "";
         if (remembers) {
             if (["grid", "samples", "list"].includes(kept.view))
                 view = kept.view;
@@ -398,6 +427,8 @@ Window {
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", Qt.quit); onActivatedAmbiguously: win.act("quit", Qt.quit) }
     Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.act("newCollection", win.newCollection); onActivatedAmbiguously: win.act("newCollection", win.newCollection) }
     Shortcut { sequences: ["Ctrl+O", "Meta+O"]; onActivated: win.act("add", win.addFonts); onActivatedAmbiguously: win.act("add", win.addFonts) }
+    Shortcut { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; onActivated: win.act("exportFonts", win.exportSelected); onActivatedAmbiguously: win.act("exportFonts", win.exportSelected) }
+    Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printCurrent); onActivatedAmbiguously: win.act("print", win.printCurrent) }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.act("reveal", win.revealSelected); onActivatedAmbiguously: win.act("reveal", win.revealSelected) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.act("search", win.find); onActivatedAmbiguously: win.act("search", win.find) }
     Shortcut { sequences: ["Ctrl+[", "Meta+["]; enabled: win.opened !== ""; onActivated: win.act("back", win.back); onActivatedAmbiguously: win.act("back", win.back) }

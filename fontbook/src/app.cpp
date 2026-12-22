@@ -4,13 +4,25 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <QDir>
+#include <QFile>
 #include <QFileDialog>
+#include <QFileInfo>
+#include <QFont>
+#include <QFontMetricsF>
 #include <QGuiApplication>
+#include <QLocale>
+#include <QPageLayout>
+#include <QPageSize>
+#include <QPainter>
 #include <QPalette>
+#include <QPdfWriter>
 #include <QQmlEngine>
+#include <QSet>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
@@ -125,4 +137,224 @@ void App::chooseFonts()
             Q_EMIT addRequested(dialog->selectedUrls());
     });
     dialog->open();
+}
+
+int App::copyFontsTo(const QString &destDir, const QStringList &files) const
+{
+    if (destDir.isEmpty() || files.isEmpty())
+        return 0;
+    if (!QDir().mkpath(destDir))
+        return 0;
+    QSet<QString> seen;
+    int copied = 0;
+    for (const QString &src : files) {
+        if (src.isEmpty() || seen.contains(src))
+            continue;
+        seen.insert(src);
+        const QFileInfo info(src);
+        if (!info.isFile())
+            continue;
+        QString target = destDir + QLatin1Char('/') + info.fileName();
+        if (QFile::exists(target))
+            QFile::remove(target);
+        if (QFile::copy(src, target))
+            ++copied;
+    }
+    return copied;
+}
+
+void App::exportFonts(QQuickWindow *window, const QString &name, const QStringList &files)
+{
+    if (files.isEmpty())
+        return;
+    QString folderName = name.trimmed();
+    folderName.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
+    if (folderName.isEmpty())
+        folderName = QStringLiteral("Fonts");
+
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Export Fonts"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::Directory);
+    dialog->setOption(QFileDialog::ShowDirsOnly, true);
+    dialog->setAcceptMode(QFileDialog::AcceptOpen);
+    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Export"));
+    dialog->setDirectory(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+    connect(dialog, &QFileDialog::fileSelected, this, [this, folderName, files](const QString &baseDir) {
+        const QString dest = baseDir + QLatin1Char('/') + folderName;
+        const int count = copyFontsTo(dest, files);
+        Q_EMIT exportFinished(count, dest);
+    });
+    if (window) {
+        dialog->winId();
+        if (QWindow *handle = dialog->windowHandle())
+            handle->setTransientParent(window);
+    }
+    dialog->open();
+}
+
+bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const
+{
+    const QString dest = target.isLocalFile() ? target.toLocalFile() : target.toString();
+    if (dest.isEmpty())
+        return false;
+
+    const QSizeF pagePts = (paper.width() > 72 && paper.height() > 72) ? paper : QSizeF(612.0, 792.0);
+    QPdfWriter writer(dest);
+    writer.setResolution(72);
+    const QString title = model.value(QStringLiteral("title"), QStringLiteral("Font Book")).toString();
+    writer.setTitle(title);
+    writer.setCreator(QStringLiteral("Ambrosia Font Book"));
+    writer.setPageLayout(QPageLayout(QPageSize(pagePts, QPageSize::Point),
+                                     QPageLayout::Portrait, QMarginsF(0, 0, 0, 0)));
+
+    QPainter painter(&writer);
+    if (!painter.isActive())
+        return false;
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
+
+    auto makeUiFont = [](qreal pt, QFont::Weight w = QFont::Normal) {
+        QFont f(QStringLiteral("Inter"));
+        f.setPointSizeF(pt);
+        f.setWeight(w);
+        return f;
+    };
+
+    const qreal W = pagePts.width();
+    const qreal H = pagePts.height();
+    const qreal margin = 36.0;
+    const QRectF body(margin, margin, W - margin * 2.0, H - margin * 2.0);
+    const QString printedAt = QLocale().toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
+
+    int pageNum = 1;
+    auto drawHeaderFooter = [&](int num, const QString &subtitle) {
+        painter.fillRect(QRectF(0, 0, W, H), Qt::white);
+        painter.setFont(makeUiFont(18.0, QFont::Bold));
+        painter.setPen(QColor(QStringLiteral("#111111")));
+        painter.drawText(QRectF(body.left(), body.top(), body.width() - 130.0, 26.0),
+                         Qt::AlignLeft | Qt::AlignVCenter, title);
+
+        painter.setFont(makeUiFont(9.0));
+        painter.setPen(QColor(QStringLiteral("#777777")));
+        painter.drawText(QRectF(body.right() - 130.0, body.top(), 130.0, 26.0),
+                         Qt::AlignRight | Qt::AlignVCenter,
+                         num > 1 ? QStringLiteral("Page %1").arg(num) : subtitle);
+
+        painter.setPen(QPen(QColor(QStringLiteral("#dcdcdc")), 0.6));
+        painter.drawLine(QPointF(body.left(), body.top() + 30.0), QPointF(body.right(), body.top() + 30.0));
+
+        painter.setFont(makeUiFont(8.0));
+        painter.setPen(QColor(QStringLiteral("#888888")));
+        painter.drawText(QRectF(body.left(), H - margin + 8.0, body.width(), 14.0),
+                         Qt::AlignRight | Qt::AlignVCenter,
+                         QStringLiteral("Font Book · Printed %1").arg(printedAt));
+    };
+
+    const QString mode = model.value(QStringLiteral("mode"), QStringLiteral("waterfall")).toString();
+    if (mode == QLatin1String("waterfall")) {
+        const QString family = model.value(QStringLiteral("family")).toString();
+        const QString styleName = model.value(QStringLiteral("style")).toString();
+        const QString specimen = model.value(QStringLiteral("specimen")).toString();
+        const QString sample = model.value(QStringLiteral("sample")).toString();
+
+        drawHeaderFooter(1, styleName.isEmpty() ? QStringLiteral("Specimen") : styleName);
+        qreal y = body.top() + 42.0;
+
+        // Alphabet specimen block
+        painter.setFont(makeUiFont(8.5, QFont::DemiBold));
+        painter.setPen(QColor(QStringLiteral("#777777")));
+        painter.drawText(QRectF(body.left(), y, body.width(), 14.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("ALPHABET"));
+        y += 18.0;
+
+        QFont specFont(family);
+        if (!styleName.isEmpty())
+            specFont.setStyleName(styleName);
+        specFont.setPointSizeF(20.0);
+        painter.setFont(specFont);
+        painter.setPen(QColor(QStringLiteral("#111111")));
+        const QRectF specRect = painter.boundingRect(QRectF(body.left(), y, body.width(), 200.0), Qt::TextWordWrap, specimen);
+        painter.drawText(QRectF(body.left(), y, body.width(), specRect.height() + 8.0), Qt::TextWordWrap, specimen);
+        y += specRect.height() + 24.0;
+
+        painter.setPen(QPen(QColor(QStringLiteral("#e6e6e6")), 0.6));
+        painter.drawLine(QPointF(body.left(), y), QPointF(body.right(), y));
+        y += 14.0;
+
+        // Waterfall sizes
+        painter.setFont(makeUiFont(8.5, QFont::DemiBold));
+        painter.setPen(QColor(QStringLiteral("#777777")));
+        painter.drawText(QRectF(body.left(), y, body.width(), 14.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("WATERFALL"));
+        y += 20.0;
+
+        const QList<qreal> sizes = {9.0, 11.0, 14.0, 18.0, 24.0, 32.0, 44.0};
+        for (const qreal pt : sizes) {
+            QFont wf(family);
+            if (!styleName.isEmpty())
+                wf.setStyleName(styleName);
+            wf.setPointSizeF(pt);
+            const QFontMetricsF fm(wf);
+            const qreal lineH = qMax(18.0, fm.height() + 6.0);
+            if (y + lineH > body.bottom() - 8.0) {
+                writer.newPage();
+                ++pageNum;
+                drawHeaderFooter(pageNum, styleName);
+                y = body.top() + 42.0;
+            }
+            painter.setFont(makeUiFont(8.0));
+            painter.setPen(QColor(QStringLiteral("#888888")));
+            painter.drawText(QRectF(body.left(), y, 30.0, lineH), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("%1 pt").arg(static_cast<int>(pt)));
+
+            painter.setFont(wf);
+            painter.setPen(QColor(QStringLiteral("#111111")));
+            painter.drawText(QRectF(body.left() + 36.0, y, body.width() - 36.0, lineH),
+                             Qt::AlignLeft | Qt::AlignVCenter,
+                             fm.elidedText(sample, Qt::ElideRight, body.width() - 36.0));
+            y += lineH + 6.0;
+        }
+        return true;
+    }
+
+    // Catalog mode: list every typeface with a specimen line
+    drawHeaderFooter(1, QStringLiteral("Catalog"));
+    qreal y = body.top() + 42.0;
+    const QVariantList items = model.value(QStringLiteral("items")).toList();
+    for (const QVariant &var : items) {
+        const QVariantMap item = var.toMap();
+        const QString family = item.value(QStringLiteral("family")).toString();
+        const QString styleName = item.value(QStringLiteral("style")).toString();
+        const QString meta = item.value(QStringLiteral("meta")).toString();
+        const QString sample = item.value(QStringLiteral("sample")).toString();
+
+        const qreal blockH = 54.0;
+        if (y + blockH > body.bottom() - 8.0) {
+            writer.newPage();
+            ++pageNum;
+            drawHeaderFooter(pageNum, QStringLiteral("Catalog"));
+            y = body.top() + 42.0;
+        }
+
+        painter.setFont(makeUiFont(10.0, QFont::Bold));
+        painter.setPen(QColor(QStringLiteral("#222222")));
+        painter.drawText(QRectF(body.left(), y, body.width() - 120.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, family);
+
+        painter.setFont(makeUiFont(8.5));
+        painter.setPen(QColor(QStringLiteral("#888888")));
+        painter.drawText(QRectF(body.right() - 120.0, y, 120.0, 15.0), Qt::AlignRight | Qt::AlignVCenter, meta);
+
+        QFont sf(family);
+        if (!styleName.isEmpty())
+            sf.setStyleName(styleName);
+        sf.setPointSizeF(20.0);
+        const QFontMetricsF fm(sf);
+        painter.setFont(sf);
+        painter.setPen(QColor(QStringLiteral("#111111")));
+        painter.drawText(QRectF(body.left(), y + 17.0, body.width(), 28.0),
+                         Qt::AlignLeft | Qt::AlignVCenter,
+                         fm.elidedText(sample, Qt::ElideRight, body.width()));
+
+        painter.setPen(QPen(QColor(QStringLiteral("#ececec")), 0.5));
+        painter.drawLine(QPointF(body.left(), y + blockH - 4.0), QPointF(body.right(), y + blockH - 4.0));
+        y += blockH;
+    }
+    return true;
 }

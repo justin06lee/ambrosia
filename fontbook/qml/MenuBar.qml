@@ -35,8 +35,11 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Collection"; shortcut: "Ctrl+N"; onTriggered: bar.book.act("newCollection", bar.book.newCollection) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Add Fonts to Current User…"; shortcut: "Ctrl+O"; onTriggered: bar.book.act("add", bar.book.addFonts) }
+        Platform.MenuItem { text: "Export Fonts…"; shortcut: "Ctrl+Shift+E"; enabled: bar.book.infoFamily !== null || bar.book.listedFamilies.length > 0; onTriggered: bar.book.act("exportFonts", bar.book.exportSelected) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show in Files"; shortcut: "Ctrl+R"; enabled: bar.book.infoFamily !== null; onTriggered: bar.book.act("reveal", bar.book.revealSelected) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.book.infoFamily !== null || bar.book.listedFamilies.length > 0; onTriggered: bar.book.act("print", bar.book.printCurrent) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.book.act("close", bar.book.close) }
     }
@@ -56,6 +59,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Increase Font Size"; shortcut: "Ctrl++"; onTriggered: bar.book.act("larger", () => bar.book.setSize(bar.book.size + 0.1)) }
         Platform.MenuItem { text: "Decrease Font Size"; shortcut: "Ctrl+-"; onTriggered: bar.book.act("smaller", () => bar.book.setSize(bar.book.size - 0.1)) }
+        Platform.MenuItem { text: "Reset Sample Text"; enabled: bar.book.customSample !== ""; onTriggered: bar.book.customSample = "" }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Next Typeface"; enabled: bar.book.opened !== ""; onTriggered: bar.book.step(1) }
         Platform.MenuItem { text: "Previous Typeface"; enabled: bar.book.opened !== ""; onTriggered: bar.book.step(-1) }

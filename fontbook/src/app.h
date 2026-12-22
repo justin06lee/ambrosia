@@ -3,8 +3,10 @@
 #include <QColor>
 #include <QObject>
 #include <QQuickWindow>
+#include <QSizeF>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
 class QQmlEngine;
@@ -68,6 +70,12 @@ public:
     // The Open panel, for font files to add: addRequested with those
     // chosen.
     Q_INVOKABLE void chooseFonts();
+    // File ▸ Export Fonts…: choose a folder and copy every unique font file into <dir>/<name>/.
+    Q_INVOKABLE void exportFonts(QQuickWindow *window, const QString &name, const QStringList &files);
+    Q_INVOKABLE int copyFontsTo(const QString &destDir, const QStringList &files) const;
+    // File ▸ Print…: render a single-typeface Waterfall+Alphabet specimen or
+    // multi-family Catalog PDF at 72pt 1:1 for kit/Printing.qml & CUPS.
+    Q_INVOKABLE bool makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const;
 
 public Q_SLOTS:
     // A second launch: open these font files (none: bring the window
@@ -78,6 +86,7 @@ Q_SIGNALS:
     void appearanceChanged();
     void openRequested(const QList<QUrl> &files);
     void addRequested(const QList<QUrl> &files);
+    void exportFinished(int copied, const QString &folder);
 
 private:
     static App *s_instance;

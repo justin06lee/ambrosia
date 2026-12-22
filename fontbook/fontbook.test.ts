@@ -159,3 +159,23 @@ describe("collections", () => {
     });
     test("names in order", () => expect(Book.collectionNames({ web: [], Fun: [], "Fun 10": [], "Fun 2": [] })).toEqual(["Fun", "Fun 2", "Fun 10", "web"]));
 });
+
+describe("custom sample text and print models", () => {
+    test("custom sample overrides line and specimen when non-empty", () => {
+        expect(Book.customLine(fonts[0], "Sphinx of black quartz")).toBe("Sphinx of black quartz");
+        expect(Book.customSpecimen(fonts[0], "Sphinx of black quartz")).toBe("Sphinx of black quartz");
+        expect(Book.customLine(fonts[0], "   ")).toBe(Book.line(fonts[0]));
+        expect(Book.customSpecimen(fonts[0], "")).toBe(Book.specimen(fonts[0]));
+    });
+    test("buildPrintModel produces waterfall for a focused typeface and catalog otherwise", () => {
+        const wf = Book.buildPrintModel(fonts[0], "Regular", fonts, "Ambrosia Type", "All Fonts");
+        expect(wf.mode).toBe("waterfall");
+        expect(wf.family).toBe("Inter");
+        expect(wf.sample).toBe("Ambrosia Type");
+
+        const cat = Book.buildPrintModel(null, "", fonts, "", "My Collection");
+        expect(cat.mode).toBe("catalog");
+        expect(cat.title).toBe("My Collection");
+        expect(cat.items.length).toBe(fonts.length);
+    });
+});
