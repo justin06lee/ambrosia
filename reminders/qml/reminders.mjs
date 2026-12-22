@@ -571,12 +571,46 @@ export function sorted(lists) {
     return lists.slice().sort((a, b) => a.order - b.order || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1));
 }
 
+// Parse a tag view identifier: "tags" (all tagged), "tag:foo" (single),
+// "tags-all:foo,bar" (match ALL selected tags), or "tags-any:foo,bar"
+// (match ANY selected tag).
+export function parseTagView(view) {
+    if (view === "tags")
+        return { isTag: true, all: true, mode: "any", tags: [] };
+    if (view.startsWith("tag:"))
+        return { isTag: true, all: false, mode: "all", tags: cleanTags([view.slice(4)]) };
+    if (view.startsWith("tags-all:"))
+        return { isTag: true, all: false, mode: "all", tags: cleanTags(view.slice(9).split(",")) };
+    if (view.startsWith("tags-any:"))
+        return { isTag: true, all: false, mode: "any", tags: cleanTags(view.slice(9).split(",")) };
+    return { isTag: false, all: false, mode: "all", tags: [] };
+}
+
+export function formatTagView(tags, mode) {
+    const clean = cleanTags(tags);
+    if (clean.length === 0)
+        return "tags";
+    if (clean.length === 1)
+        return "tag:" + clean[0];
+    return (mode === "any" ? "tags-any:" : "tags-all:") + clean.join(",");
+}
+
+export function isTagView(view) {
+    return parseTagView(view).isTag;
+}
+
 // Whether a smart list would hold a reminder, were it not completed.
 function belongs(view, reminder, now) {
-    if (view === "tags")
-        return reminder.tags.length > 0;
-    if (view.startsWith("tag:"))
-        return hasTag(reminder, view.slice(4));
+    const tv = parseTagView(view);
+    if (tv.isTag) {
+        if (tv.all)
+            return reminder.tags.length > 0;
+        if (tv.tags.length === 0)
+            return false;
+        return tv.mode === "any"
+            ? tv.tags.some(t => hasTag(reminder, t))
+            : tv.tags.every(t => hasTag(reminder, t));
+    }
     switch (view) {
     case "today": return reminder.due !== null && reminder.due.date <= dayOf(now);
     case "scheduled": return reminder.due !== null;
@@ -704,7 +738,7 @@ export function sections(lists, view, now, options) {
     const words = query === "" ? [] : query.split(/\s+/);
     const searching = words.length > 0;
     const inList = view.startsWith("list:") ? view.slice(5) : "";
-    const tagged = !searching && (view === "tags" || view.startsWith("tag:"));
+    const tagged = !searching && isTagView(view);
     const smartView = searching || inList !== "" ? "all" : view;
     const today = dayOf(now);
     let at = 0;
@@ -1084,9 +1118,34 @@ export function startFor(view, now) {
         return { due: { date: dayOf(now), time: "" } };
     if (view === "flagged")
         return { flagged: true };
-    if (view.startsWith("tag:"))
-        return { tags: [view.slice(4)] };
+    const tv = parseTagView(view);
+    if (tv.isTag && tv.tags.length > 0)
+        return { tags: tv.tags.slice() };
     return {};
+}
+
+// Build a serializable print model for App.makePrintPdf(model, target, paper).
+export function buildPrintModel(title, color, parts) {
+    return {
+        title: title || "Reminders",
+        color: color || blue,
+        sections: (parts ?? []).map(part => ({
+            heading: part.title || "",
+            color: part.color || "",
+            items: (part.rows ?? []).map(row => ({
+                title: row.title || "",
+                note: row.note || "",
+                info: row.info || "",
+                tags: row.tags || "",
+                completed: !!row.completed,
+                flagged: !!row.flagged,
+                late: !!row.late,
+                priority: row.priority || 0,
+                depth: row.depth || 0,
+                color: row.color || blue,
+            })),
+        })),
+    };
 }
 
 // Every reminder past its day or time, put on today (its time kept).

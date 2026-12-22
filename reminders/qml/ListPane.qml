@@ -160,7 +160,7 @@ Item {
     Label {
         x: Look.titleX
         y: Look.toolbar
-        width: parent.width - 2 * Look.titleX
+        width: parent.width - 2 * Look.titleX - (tagMatchToggle.visible ? tagMatchToggle.width + 12 : 0)
         height: Look.titleHeight
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -169,6 +169,56 @@ Item {
         font.weight: 700
         color: Look.shown(pane.window.viewColor)
         opacity: pane.front ? 1 : 0.7
+    }
+
+    // Multi-tag Match mode toggle (All Selected Tags vs Any Selected Tag)
+    Row {
+        id: tagMatchToggle
+        visible: !pane.window.searching && pane.window.selectedTags.length >= 2
+        anchors.right: parent.right
+        anchors.rightMargin: Look.titleX
+        y: Look.toolbar + Math.round((Look.titleHeight - height) / 2)
+        spacing: 6
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Match:"
+            font.pixelSize: 12
+            color: Look.muted
+        }
+        Rectangle {
+            width: 92
+            height: 22
+            radius: 6
+            color: Look.pill
+            Row {
+                anchors.fill: parent
+                anchors.margins: 2
+                spacing: 2
+                Repeater {
+                    model: [{ key: "all", label: "All" }, { key: "any", label: "Any" }]
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool active: pane.window.tagMatchMode === modelData.key
+                        width: 43
+                        height: 18
+                        radius: 4.5
+                        color: active ? (Look.dark ? "#545352" : "#ffffff") : "transparent"
+                        Label {
+                            anchors.centerIn: parent
+                            text: parent.modelData.label
+                            font.pixelSize: 11
+                            font.weight: parent.active ? 600 : 500
+                            color: parent.active ? Look.text : Look.muted
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: pane.window.setTagMatchMode(parent.modelData.key)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Item {

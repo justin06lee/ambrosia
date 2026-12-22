@@ -386,7 +386,7 @@ package_ambrosia-reminders() {
   # write them. The QML is in the binary. The same program, with --watch,
   # runs from login as ambrosia-reminders-watch.service: a banner when a
   # reminder falls due.
-  depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem inter-font)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-reminders"
 }
 

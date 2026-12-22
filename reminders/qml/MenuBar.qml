@@ -72,6 +72,8 @@ Platform.MenuBar {
             onTriggered: bar.reminders.act("info", bar.reminders.showInfo)
         }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.reminders.act("print", bar.reminders.printCurrent) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.reminders.act("close", bar.reminders.close) }
     }
     Menu {

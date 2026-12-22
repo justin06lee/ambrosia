@@ -1913,13 +1913,16 @@ it is a copy.
     interval repeats (`FREQ=HOURLY|DAILY|WEEKLY|MONTHLY|YEARLY;INTERVAL=N`),
     inline tag renaming across all lists (right-click `Rename Tag…` or
     double-click tag pill), and dragging reminders onto Smart List tiles
-    (`Today`, `Flagged`, `Completed`). Short of a Mac's: no early reminders,
-    places, sections, pictures or links; one tag's view at a time (a Mac's
-    takes several, any or all); in the smart lists a subtask stands by
+    (`Today`, `Flagged`, `Completed`). Since round 1576 Reminders supports
+    multi-tag filtering (`Cmd`/`Shift`-click sidebar tags with an inline
+    `Match: All | Any` segmented toggle in `ListPane.qml`) and
+    `File ▸ Print…` (`⌘P`, vector PDF via `kit/Printing.qml` & CUPS).
+    Short of a Mac's: no early reminders,
+    places, sections, pictures or links; in the smart lists a subtask stands by
     itself, and a parent that repeats leaves its subtasks as they are;
     rows don't drag out of the window,
     and a copied reminder is its title alone; no shared
-    lists, groups, templates, Urgent, columns or printing; a date isn't
+    lists, groups, templates, Urgent or columns; a date isn't
     read out of the words typed; the lists are this computer's (a
     CalDAV account could hold the same files' VTODOs). Its sizes are a
     Mac's, read from its window; its colors are not measured (a sheet
@@ -2239,6 +2242,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1576 (Reminders Multi-Tag `Any`/`All` Filtering + `File ▸ Print…` `⌘P` via `kit/Printing.qml` & CUPS, Gap #25):** Added multi-tag filtering (`parseTagView`, `formatTagView`, `isTagView`, `tags-all:` / `tags-any:` views, multi-tag `startFor`) & `buildPrintModel` in `reminders/qml/reminders.mjs`. Upgraded `reminders/qml/Sidebar.qml` (multi-tag highlight + `Cmd`/`Shift`-click additive tag toggle), `reminders/qml/ListPane.qml` (inline macOS `Match: All | Any` segmented control when 2+ tags are active), and `reminders/qml/RemindersWindow.qml` (`toggleTagFilter`, `setTagMatchMode`, `printCurrent`, tag-rename & settle preservation). Wired `kit/PrintPanel.qml`, `kit/Printing.qml`, and `kit/printing.cpp` into `reminders/CMakeLists.txt` (`Qt6::Pdf` + `PkgConfig::CUPS`), `packaging/PKGBUILD` (`qt6-webengine` + `libcups`), `reminders/qml/MenuBar.qml` (`Print…` `⌘P`), and `reminders/qml/Shortcuts.qml`, plus implemented `App::makePrintPdf` in `reminders/src/app.h` & `app.cpp` (72pt 1:1 vector PDF with circular checkboxes, completed checkmarks, priority marks, flag badges, subtask indentation, overdue red metadata, and multi-page pagination). Verified visually (`out/ref/r1576/reminders-print.png`), C++20 zero-warning `-Wall -Wextra`, and +2 unit tests (`54/54` Reminders tests, `487/487` total).
 - **MILESTONE ROUND 1575 (Calendar `File ▸ Print…` `⌘P` via `kit/Printing.qml` + CUPS & `Calendar Archive` `.icbu` Export/Import, Gap #25):** Wired `kit/PrintPanel.qml`, `kit/Printing.qml`, and `kit/printing.cpp` into `calendar/CMakeLists.txt` (`Qt6::Pdf` + `PkgConfig::CUPS`) and `packaging/PKGBUILD` (`qt6-webengine` + `libcups`). Implemented `App::makePrintPdf` (72pt 1:1 vector `QPdfWriter` for Month grid with week numbers/today badge/event pills, paginated Week/Day agenda with colored vertical bars/locations/calendar names, and 12-month Year grid with busy highlights), `App::exportArchive` / `writeArchive` (macOS `.icbu` bundle with `Info.plist`, `manifest.json`, and `Calendars/*.ics`), and `App::readArchive` in `calendar/src/app.h` & `app.cpp`. Added `buildArchiveEntries` & `buildPrintModel` in `calendar/qml/calendar.mjs`, wired `MenuBar.qml` (`Print…` `⌘P`, `Export ▸ Calendar Archive…`, `Import Calendar Archive…`), `Shortcuts.qml`, and `CalendarWindow.qml`, plus +2 unit tests (`47/47` Calendar tests, `485/485` total). Verified all 3 rendered PDF layouts visually (`out/ref/r1575/{month,week,year}-print.png`) and C++20 zero-warning `-Wall -Wextra` build + `.icbu` round-trip.
 - **Round 1574 (Calendar Quick Event from natural language + MiniMonth week numbers, Gap #25):** Added `calendar/qml/QuickEventPopover.qml` (floating macOS 27.3 Quick Event popover with live parsed title/date/time-range/location preview, verified via Dark & Light `qmlshot` in `out/ref/r1574/quick-event-{dark,light}.png`) and `parseQuickEvent(input, now, defaultDuration)` in `calendar/qml/calendar.mjs` (relative days, weekday names, explicit dates, single times, time ranges, durations, and `at <location>`). Wired `+` toolbar button (`calendar/qml/Toolbar.qml`), `CalendarWindow.qml`, and `calendar/CMakeLists.txt`. Added ISO week-number left gutter (`showWeekNumbers: Prefs.weekNumbers`) to `calendar/qml/MiniMonth.qml` via `Logic.weekNumber`, plus 3 new unit tests in `calendar/calendar.test.ts` (`45/45` Calendar tests, `483/483` total).
 - **Round 1573 (Photos `File ▸ Print…` `⌘P` via `kit/Printing.qml` + CUPS, Gap #25):** Wired `kit/PrintPanel.qml`, `kit/Printing.qml`, and `kit/printing.cpp` into `photos/CMakeLists.txt` (`Qt6::Pdf` + `PkgConfig::CUPS`) and `packaging/PKGBUILD` (`qt6-webengine` + `libcups`). Added `Library::makePrintPdf(paths, target, paper)` in `photos/src/library.h` & `library.cpp` (300 DPI `QPdfWriter`, exact paper size/orientation, `18pt` margins, `setAutoTransform(true)`, centered aspect-fit photo pages) and wired `File ▸ Print…` (`Ctrl+P` / `Meta+P`) in `photos/qml/MenuBar.qml`, `photos/qml/Shortcuts.qml`, and `photos/qml/PhotosWindow.qml`.

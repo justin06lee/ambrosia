@@ -18,6 +18,7 @@ Item {
     Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newReminder() }
     Key { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; name: "newList"; run: () => keys.window.newList() }
     Key { sequences: ["Ctrl+I", "Meta+I"]; name: "info"; run: () => keys.window.showInfo() }
+    Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: () => keys.window.printCurrent() }
     Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: () => keys.window.close() }
     Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: () => keys.window.showMinimized() }
     Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => keys.window.close() }

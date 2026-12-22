@@ -537,6 +537,31 @@ describe("tags", () => {
         expect(home.reminders.map(each => each.tags)).toEqual([["chores"], ["Work", "chores"]]);
         expect(R.allTags([home, work])).toEqual(["chores", "Work"]);
     });
+    test("multi-tag filtering supports All and Any modes and startFor", () => {
+        const home = list("home", "Home", [
+            reminder("Milk", { tags: ["errands"] }),
+            reminder("Call", { tags: ["Work", "errands"] }),
+            reminder("Spec", { tags: ["Work"] }),
+        ]);
+        const allView = R.formatTagView(["Work", "errands"], "all");
+        const anyView = R.formatTagView(["Work", "errands"], "any");
+        expect(allView).toBe("tags-all:Work,errands");
+        expect(anyView).toBe("tags-any:Work,errands");
+        expect(titles(R.sections([home], allView, now, {}))).toEqual([["Home", ["Call"]]]);
+        expect(titles(R.sections([home], anyView, now, {}))).toEqual([["Home", ["Milk", "Call", "Spec"]]]);
+        expect(R.startFor(allView, now)).toEqual({ tags: ["Work", "errands"] });
+    });
+    test("buildPrintModel serializes active sections for PDF printing", () => {
+        const home = list("home", "Home", [reminder("Buy milk", { flagged: true, priority: 1, tags: ["errands"] })]);
+        const parts = R.sections([home], "list:home", now, {});
+        const model = R.buildPrintModel("Home", R.blue, parts);
+        expect(model.title).toBe("Home");
+        expect(model.sections.length).toBe(1);
+        expect(model.sections[0].items[0].title).toBe("Buy milk");
+        expect(model.sections[0].items[0].flagged).toBe(true);
+        expect(model.sections[0].items[0].priority).toBe(1);
+        expect(model.sections[0].items[0].tags).toBe("#errands");
+    });
 });
 
 describe("hourly and custom interval repeats", () => {
