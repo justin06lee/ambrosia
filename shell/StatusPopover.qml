@@ -20,6 +20,13 @@ Item {
     property var demoItems: null // optional static list for offline sheet/harness verification
     property string powerProfile: "balanced"
 
+    function formatTrackTime(secs) {
+        const s = Math.max(0, Math.floor(secs || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+    }
+
     function formatBatteryDuration(secs) {
         if (!secs || secs <= 0)
             return "";
@@ -262,11 +269,22 @@ Item {
     }
 
     // Exact measured macOS 26 geometry: 308 pt wide; Now Playing idle is 76 pt
-    // tall (102 pt with progress bar when playing); Sound/Wi-Fi/BT size to rows
-    // (290 pt for 5 output devices, 32 pt row pitch).
+    // tall (112 pt with live progress bar + elapsed/remaining timestamps when
+    // playing); Sound/Wi-Fi/BT size to rows (290 pt for 5 output devices).
     width: 308
-    height: isNowPlaying ? (npScrubVisible ? 102 : 76) : (content.implicitHeight + 15)
+    height: isNowPlaying ? (npScrubVisible ? 112 : 76) : (content.implicitHeight + 15)
     readonly property bool npScrubVisible: isNowPlaying && player !== null && (player.length ?? 0) > 0
+    property int npTickRev: 0
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: pop.visible && pop.npScrubVisible && (pop.player?.isPlaying ?? false)
+        onTriggered: {
+            if (pop.player) pop.player.positionChanged();
+            pop.npTickRev += 1;
+        }
+    }
 
     Glass {
         anchors.fill: parent
@@ -398,37 +416,70 @@ Item {
             }
         }
 
-        // Elapsed / duration scrubber bar when active track exposes length
+        // Elapsed / duration scrubber bar with drag-to-seek & timestamps
         Item {
+            id: npScrub
             visible: pop.npScrubVisible
             x: 14
-            y: 72
+            y: 70
             width: parent.width - 28
-            height: 18
+            height: 32
 
-            readonly property real frac: (pop.player && (pop.player.length ?? 0) > 0)
-                ? Math.max(0, Math.min(1, (pop.player.position ?? 0) / pop.player.length)) : 0
+            readonly property real posSecs: (pop.npTickRev, pop.player ? Math.max(0, pop.player.position ?? 0) : 0)
+            readonly property real lenSecs: (pop.player && (pop.player.length ?? 0) > 0) ? pop.player.length : 0
+            readonly property real frac: lenSecs > 0 ? Math.max(0, Math.min(1, posSecs / lenSecs)) : 0
+            function seekAt(px) {
+                if (!pop.player || !pop.player.canSeek || lenSecs <= 0 || width <= 0) return;
+                pop.player.position = Math.max(0, Math.min(1, px / width)) * lenSecs;
+                pop.npTickRev += 1;
+            }
 
             Rectangle {
-                y: 4
+                y: 6
                 width: parent.width
                 height: 4
                 radius: 2
                 color: Qt.rgba(1, 1, 1, 0.22)
                 Rectangle {
-                    width: parent.width * parent.parent.frac
+                    width: parent.width * npScrub.frac
                     height: parent.height
                     radius: 2
                     color: "#ffffff"
                 }
+                Rectangle {
+                    visible: npScrubMouse.containsMouse || npScrubMouse.pressed
+                    x: Math.max(0, Math.min(parent.width - width, npScrub.frac * parent.width - width / 2))
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 10
+                    height: 10
+                    radius: 5
+                    color: "#ffffff"
+                }
+            }
+            Label {
+                x: 0
+                y: 16
+                text: pop.formatTrackTime(npScrub.posSecs)
+                font.pixelSize: 10
+                font.features: ({ tnum: 1 })
+                color: Qt.rgba(1, 1, 1, 0.62)
+            }
+            Label {
+                anchors.right: parent.right
+                y: 16
+                text: "-" + pop.formatTrackTime(Math.max(0, npScrub.lenSecs - npScrub.posSecs))
+                font.pixelSize: 10
+                font.features: ({ tnum: 1 })
+                color: Qt.rgba(1, 1, 1, 0.62)
             }
             MouseArea {
+                id: npScrubMouse
                 anchors.fill: parent
+                hoverEnabled: true
                 enabled: pop.player?.canSeek ?? false
-                onClicked: mouse => {
-                    if (pop.player && pop.player.length > 0)
-                        pop.player.position = Math.max(0, Math.min(1, mouse.x / width)) * pop.player.length;
-                }
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onPressed: mouse => npScrub.seekAt(mouse.x)
+                onPositionChanged: mouse => { if (pressed) npScrub.seekAt(mouse.x); }
             }
         }
     }
@@ -551,9 +602,18 @@ Item {
             Icon {
                 x: 13
                 anchors.verticalCenter: parent.verticalCenter
-                name: "speakerLow"
+                name: (pop.sink?.audio?.muted || sliderWrap.value <= 0.001) ? "speakerOff" : "speakerLow"
                 size: 21
                 color: pop.ink
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (pop.sink?.audio)
+                            pop.sink.audio.muted = !pop.sink.audio.muted;
+                    }
+                }
             }
             Item {
                 id: trackBox
