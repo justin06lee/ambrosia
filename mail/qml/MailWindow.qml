@@ -109,6 +109,11 @@ Window {
     function openConnectionDoctor() { connectionDoctorSheet.open(); }
     function openPreviousRecipients() { previousRecipientsSheet.open(); }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
+    function selectMailbox(key) { mailbox = key; selectedId = ""; }
+    function activeTextField() {
+        const f = win.activeFocusItem;
+        return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+    }
     function focusSearch() {
         searchOpen = true;
         Qt.callLater(() => { searchInput.forceActiveFocus(); searchInput.selectAll(); });
@@ -264,8 +269,13 @@ Window {
                 else if (cmd && shift && event.key === Qt.Key_U) { win.toggleReadSelected(); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_L && win.selectedId !== "") { MailStore.toggleFlag(win.selectedId); event.accepted = true; }
                 else if (cmd && !shift && event.key === Qt.Key_L) { win.toggleFilterBar(); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_1) { win.selectMailbox("inbox"); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_2) { win.selectMailbox("sent"); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_3) { win.selectMailbox("drafts"); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_4) { win.selectMailbox("junk"); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_5) { win.selectMailbox("trash"); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_6) { win.selectMailbox("archive"); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_J) { win.junkSelected(); event.accepted = true; }
-                else if (cmd && !shift && event.key === Qt.Key_F) { win.searchOpen = true; Qt.callLater(() => searchInput.forceActiveFocus()); event.accepted = true; }
             }
         }
 

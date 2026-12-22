@@ -87,6 +87,10 @@ Window {
     function openConnect() { connectSheet.openSheet(); }
     function openNewChat() { newChatSheet.openSheet(); }
     function toggleDetails() { if (MessagesClient.activeChatGuid !== "") detailsOpen = !detailsOpen; }
+    function activeTextField() {
+        const f = win.activeFocusItem;
+        return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+    }
     function focusSearch() { searchInput.forceActiveFocus(); searchInput.selectAll(); }
     function openThreadFind() {
         threadFindOpen = true;
@@ -126,8 +130,6 @@ Window {
     Component.onCompleted: ensureShown()
 
     MenuBar { win: win }
-
-    Binding { target: Theme; property: "dark"; value: App.dark }
 
     Connections {
         target: App
@@ -235,6 +237,8 @@ Window {
                                 width: parent.width - 20
                                 anchors.verticalCenter: parent.verticalCenter
                                 font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
+                                selectByMouse: true
+                                selectionColor: Theme.textHighlight
                                 onTextChanged: win.searchQuery = text
                                 Text {
                                     visible: searchInput.text === ""
@@ -1097,6 +1101,8 @@ Window {
                     id: composeInput
                     anchors { left: parent.left; leftMargin: 16; right: emojiBtn.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                     font.family: Theme.uiFont; font.pixelSize: 14; color: Look.ink; clip: true
+                    selectByMouse: true
+                    selectionColor: Theme.textHighlight
                     Keys.onReturnPressed: {
                         if (text.trim() !== "") {
                             MessagesClient.sendText(text);

@@ -29,7 +29,17 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }
     }
     Menu {
+        id: editMenu
         title: "Edit"
+        readonly property var field: (bar.win.activeFocusItem, bar.win.activeTextField())
+        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: { const f = bar.win.activeTextField(); if (f && f.canUndo) f.undo(); } }
+        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: { const f = bar.win.activeTextField(); if (f && f.canRedo) f.redo(); } }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: editMenu.field !== null && String(editMenu.field.selectedText || "").length > 0 && !editMenu.field.readOnly; onTriggered: { const f = bar.win.activeTextField(); if (f) f.cut(); } }
+        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: editMenu.field !== null && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.win.activeTextField(); if (f) f.copy(); } }
+        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: editMenu.field !== null && !editMenu.field.readOnly && Boolean(editMenu.field.canPaste); onTriggered: { const f = bar.win.activeTextField(); if (f) f.paste(); } }
+        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: editMenu.field !== null; onTriggered: { const f = bar.win.activeTextField(); if (f) f.selectAll(); } }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Add Link…"; shortcut: "Ctrl+K"; enabled: bar.win.composing; onTriggered: bar.win.openAddLink() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Find…"; shortcut: "Ctrl+F"; onTriggered: bar.win.focusSearch() }
@@ -60,6 +70,16 @@ Platform.MenuBar {
     }
     Menu {
         title: "Mailbox"
+        Platform.Menu {
+            title: "Go to Favorite Mailbox"
+            Platform.MenuItem { text: "Inbox"; shortcut: "Ctrl+1"; checkable: true; checked: bar.win.mailbox === "inbox"; onTriggered: bar.win.selectMailbox("inbox") }
+            Platform.MenuItem { text: "Sent"; shortcut: "Ctrl+2"; checkable: true; checked: bar.win.mailbox === "sent"; onTriggered: bar.win.selectMailbox("sent") }
+            Platform.MenuItem { text: "Drafts"; shortcut: "Ctrl+3"; checkable: true; checked: bar.win.mailbox === "drafts"; onTriggered: bar.win.selectMailbox("drafts") }
+            Platform.MenuItem { text: "Junk"; shortcut: "Ctrl+4"; checkable: true; checked: bar.win.mailbox === "junk"; onTriggered: bar.win.selectMailbox("junk") }
+            Platform.MenuItem { text: "Trash"; shortcut: "Ctrl+5"; checkable: true; checked: bar.win.mailbox === "trash"; onTriggered: bar.win.selectMailbox("trash") }
+            Platform.MenuItem { text: "Archive"; shortcut: "Ctrl+6"; checkable: true; checked: bar.win.mailbox === "archive"; onTriggered: bar.win.selectMailbox("archive") }
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "New Mailbox…"; onTriggered: bar.win.openNewMailbox() }
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
         Platform.MenuItem { text: "Add Favorite…"; onTriggered: bar.win.openNewFavorite() }
