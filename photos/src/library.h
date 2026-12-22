@@ -55,6 +55,8 @@ class Library : public QObject
     Q_PROPERTY(QVariantList albums READ albums NOTIFY changed)
     // [{ id, name, matchMode, rules, count, cover }]
     Q_PROPERTY(QVariantList smartAlbums READ smartAlbums NOTIFY changed)
+    // User-created folders organizing albums: [{ id, name, count }]
+    Q_PROPERTY(QVariantList albumFolders READ albumFolders NOTIFY changed)
     // The folders under the pictures folder with pictures in them or in
     // the folders inside them: [{ path, name, depth, count }].
     Q_PROPERTY(QVariantList folders READ folders NOTIFY changed)
@@ -72,6 +74,7 @@ public:
     QString root() const { return m_root; }
     QVariantList albums() const;
     QVariantList smartAlbums() const;
+    QVariantList albumFolders() const;
     QVariantList folders() const;
     // Where thumbnails are kept.
     QString cache() const { return m_cache; }
@@ -102,8 +105,15 @@ public:
     Q_INVOKABLE void addToAlbum(const QString &id, const QStringList &paths);
     Q_INVOKABLE void removeFromAlbum(const QString &id, const QStringList &paths);
     Q_INVOKABLE void reorderAlbum(const QString &id, const QStringList &movedPaths, int targetIndex);
+    Q_INVOKABLE void moveAlbumToFolder(const QString &albumId, const QString &folderId);
     Q_INVOKABLE QString albumName(const QString &id) const;
     QStringList albumPhotos(const QString &id) const;
+
+    // Folders of albums (File ▸ New Folder ⇧⌘N).
+    Q_INVOKABLE QString newAlbumFolder(const QString &name);
+    Q_INVOKABLE void renameAlbumFolder(const QString &id, const QString &name);
+    Q_INVOKABLE void deleteAlbumFolder(const QString &id);
+    Q_INVOKABLE QString albumFolderName(const QString &id) const;
 
     // Live Smart Albums evaluated dynamically from predicate rules.
     Q_INVOKABLE QString newSmartAlbum(const QString &name, const QString &matchMode, const QVariantList &rules);
@@ -155,6 +165,11 @@ private:
         QString id;
         QString name;
         QStringList photos;
+        QString folderId;
+    };
+    struct AlbumFolder {
+        QString id;
+        QString name;
     };
     struct SmartRule {
         QString field;
@@ -181,6 +196,8 @@ private:
     void tell(bool all, const QStringList &paths = {});
     const Album *album(const QString &id) const;
     Album *album(const QString &id);
+    const AlbumFolder *albumFolder(const QString &id) const;
+    AlbumFolder *albumFolder(const QString &id);
     const SmartAlbum *smartAlbum(const QString &id) const;
     SmartAlbum *smartAlbum(const QString &id);
     bool matchesRule(const SmartRule &rule, const Photo &photo) const;
@@ -197,6 +214,7 @@ private:
     QHash<QString, QString> m_captions;
     QHash<QString, QStringList> m_keywords;
     QList<Album> m_albums;
+    QList<AlbumFolder> m_albumFolders;
     QList<SmartAlbum> m_smartAlbums;
     QList<Shelf *> m_shelves;
     int m_revision = 0;

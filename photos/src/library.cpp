@@ -279,11 +279,18 @@ void Library::load()
     }
     for (const QJsonValue each : kept.value(QLatin1String("albums")).toArray()) {
         const QJsonObject said = each.toObject();
-        Album album{said.value(QLatin1String("id")).toString(), said.value(QLatin1String("name")).toString(), {}};
+        Album album{said.value(QLatin1String("id")).toString(), said.value(QLatin1String("name")).toString(), {},
+                    said.value(QLatin1String("folderId")).toString()};
         for (const QJsonValue photo : said.value(QLatin1String("photos")).toArray())
             album.photos.append(photo.toString());
         if (!album.id.isEmpty())
             m_albums.append(album);
+    }
+    for (const QJsonValue each : kept.value(QLatin1String("albumFolders")).toArray()) {
+        const QJsonObject said = each.toObject();
+        AlbumFolder af{said.value(QLatin1String("id")).toString(), said.value(QLatin1String("name")).toString()};
+        if (!af.id.isEmpty())
+            m_albumFolders.append(af);
     }
     for (const QJsonValue each : kept.value(QLatin1String("smartAlbums")).toArray()) {
         const QJsonObject said = each.toObject();
@@ -328,11 +335,19 @@ void Library::save() const
     kept.insert(QLatin1String("keywords"), keywords);
     QJsonArray albums;
     for (const Album &album : m_albums) {
-        albums.append(QJsonObject{{QLatin1String("id"), album.id},
-                                  {QLatin1String("name"), album.name},
-                                  {QLatin1String("photos"), QJsonArray::fromStringList(album.photos)}});
+        QJsonObject obj{{QLatin1String("id"), album.id},
+                        {QLatin1String("name"), album.name},
+                        {QLatin1String("photos"), QJsonArray::fromStringList(album.photos)}};
+        if (!album.folderId.isEmpty())
+            obj.insert(QLatin1String("folderId"), album.folderId);
+        albums.append(obj);
     }
     kept.insert(QLatin1String("albums"), albums);
+    QJsonArray albumFolders;
+    for (const AlbumFolder &af : m_albumFolders) {
+        albumFolders.append(QJsonObject{{QLatin1String("id"), af.id}, {QLatin1String("name"), af.name}});
+    }
+    kept.insert(QLatin1String("albumFolders"), albumFolders);
     QJsonArray smartAlbums;
     for (const SmartAlbum &smart : m_smartAlbums) {
         QJsonArray rulesArr;
@@ -594,6 +609,14 @@ bool Library::holds(const QString &source, const Photo &photo) const
         const SmartAlbum *which = smartAlbum(source.mid(6));
         return which && matchesSmartAlbum(*which, photo);
     }
+    if (source.startsWith(QLatin1String("albumFolder:"))) {
+        const QString fid = source.mid(12);
+        for (const Album &a : m_albums) {
+            if (a.folderId == fid && a.photos.contains(photo.path))
+                return true;
+        }
+        return false;
+    }
     return false;
 }
 
@@ -703,7 +726,24 @@ QVariantList Library::albums() const
                 cover = keyOf(m_photos.at(at));
         }
         list.append(QVariantMap{{QStringLiteral("id"), album.id}, {QStringLiteral("name"), album.name},
+                                {QStringLiteral("folderId"), album.folderId},
                                 {QStringLiteral("count"), count}, {QStringLiteral("cover"), cover}});
+    }
+    return list;
+}
+
+QVariantList Library::albumFolders() const
+{
+    QVariantList list;
+    for (const AlbumFolder &af : m_albumFolders) {
+        int albumCount = 0;
+        for (const Album &a : m_albums) {
+            if (a.folderId == af.id)
+                ++albumCount;
+        }
+        list.append(QVariantMap{{QStringLiteral("id"), af.id},
+                                {QStringLiteral("name"), af.name},
+                                {QStringLiteral("count"), albumCount}});
     }
     return list;
 }
@@ -917,7 +957,7 @@ Library::Album *Library::album(const QString &id)
 
 QString Library::newAlbum(const QString &name, const QStringList &paths)
 {
-    Album made{QUuid::createUuid().toString(QUuid::WithoutBraces).left(8), name.trimmed(), {}};
+    Album made{QUuid::createUuid().toString(QUuid::WithoutBraces).left(8), name.trimmed(), {}, {}};
     for (const QString &path : paths) {
         if (!made.photos.contains(path))
             made.photos.append(path);
@@ -1023,6 +1063,82 @@ void Library::reorderAlbum(const QString &id, const QStringList &movedPaths, int
     if (reordered == which->photos)
         return;
     which->photos = reordered;
+    save();
+    tell(true);
+}
+
+const Library::AlbumFolder *Library::albumFolder(const QString &id) const
+{
+    for (const AlbumFolder &af : m_albumFolders) {
+        if (af.id == id)
+            return &af;
+    }
+    return nullptr;
+}
+
+Library::AlbumFolder *Library::albumFolder(const QString &id)
+{
+    return const_cast<AlbumFolder *>(std::as_const(*this).albumFolder(id));
+}
+
+QString Library::newAlbumFolder(const QString &name)
+{
+    const QString clean = name.trimmed();
+    AlbumFolder af{QUuid::createUuid().toString(QUuid::WithoutBraces), clean.isEmpty() ? QStringLiteral("Untitled Folder") : clean};
+    m_albumFolders.append(af);
+    save();
+    tell(false);
+    return af.id;
+}
+
+void Library::renameAlbumFolder(const QString &id, const QString &name)
+{
+    AlbumFolder *af = albumFolder(id);
+    const QString clean = name.trimmed();
+    if (!af || clean.isEmpty() || af->name == clean)
+        return;
+    af->name = clean;
+    save();
+    tell(false);
+}
+
+void Library::deleteAlbumFolder(const QString &id)
+{
+    bool removed = false;
+    for (qsizetype i = 0; i < m_albumFolders.size(); ++i) {
+        if (m_albumFolders.at(i).id == id) {
+            m_albumFolders.removeAt(i);
+            removed = true;
+            break;
+        }
+    }
+    if (!removed)
+        return;
+    // Un-nest albums inside the deleted folder back to top level (preserving user albums & photos).
+    for (Album &a : m_albums) {
+        if (a.folderId == id)
+            a.folderId.clear();
+    }
+    save();
+    tell(true);
+}
+
+QString Library::albumFolderName(const QString &id) const
+{
+    const AlbumFolder *af = albumFolder(id);
+    return af ? af->name : QString();
+}
+
+void Library::moveAlbumToFolder(const QString &albumId, const QString &folderId)
+{
+    Album *which = album(albumId);
+    if (!which)
+        return;
+    if (!folderId.isEmpty() && !albumFolder(folderId))
+        return;
+    if (which->folderId == folderId)
+        return;
+    which->folderId = folderId;
     save();
     tell(true);
 }

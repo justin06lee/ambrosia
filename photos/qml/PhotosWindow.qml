@@ -63,6 +63,8 @@ Window {
             return Library.albumName(source.slice(6));
         if (source.startsWith("smart:"))
             return Library.smartAlbumName(source.slice(6));
+        if (source.startsWith("albumFolder:"))
+            return Library.albumFolderName(source.slice(12));
         return source.slice(source.lastIndexOf("/") + 1);
     }
     // Over the pictures' top: the days in view (the library's), a row's
@@ -422,9 +424,34 @@ Window {
     function newAlbum() {
         const all = viewing ? [] : pickedPaths();
         const id = Library.newAlbum(Logic.freshName(Library.albums.map(album => album.name), "Untitled Album"), all);
+        if (source.startsWith("albumFolder:"))
+            Library.moveAlbumToFolder(id, source.slice(12));
         sidebarShown = true;
         go("album:" + id);
         renaming = id;
+    }
+    function newAlbumFolder() {
+        const id = Library.newAlbumFolder(Logic.freshName(Library.albumFolders.map(f => f.name), "Untitled Folder"));
+        sidebarShown = true;
+        go("albumFolder:" + id);
+        renaming = "af:" + id;
+    }
+    function renameAlbumFolder(id, name) {
+        renaming = "";
+        if (name.trim() !== "")
+            Library.renameAlbumFolder(id, name);
+    }
+    function deleteAlbumFolder(id) {
+        alert.ask("Are you sure you want to delete the folder “" + Library.albumFolderName(id) + "”?",
+            "Albums inside this folder will be moved to the top level of Albums.",
+            [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+            (role) => {
+                if (role !== "delete")
+                    return;
+                Library.deleteAlbumFolder(id);
+                if (source === "albumFolder:" + id)
+                    go("library");
+            });
     }
     function addTo(id) {
         const all = targets();
