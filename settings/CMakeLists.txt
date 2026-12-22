@@ -1653,6 +1653,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrintOptionSwitchRow.qml
         qml/PrinterInstallableOptionRow.qml
         qml/PrintPresetCheckboxRow.qml
+        qml/PrintOptionRadioRow.qml
+        qml/PrintPaperSizeItemRow.qml
+        qml/PrinterMultiColorSupplyRow.qml
+        qml/GameCenterBanner.qml
+        qml/GameCenterPrivacySheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
