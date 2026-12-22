@@ -65,6 +65,17 @@ QString Places::desktop() const
     return QFileInfo(path).isDir() ? path : QString();
 }
 
+QString Places::downloads() const
+{
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    return QFileInfo(path).isDir() ? path : QString();
+}
+
+QString Places::home() const
+{
+    return QDir::homePath();
+}
+
 QString Places::name(const QString &folder) const
 {
     const QString clean = QDir::cleanPath(folder);
