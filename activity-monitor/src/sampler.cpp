@@ -5,7 +5,13 @@
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
 #include <QProcess>
+#include <QSaveFile>
+#include <QStandardPaths>
+#include <QStorageInfo>
 #include <QSysInfo>
 
 #include <functional>
@@ -864,7 +870,8 @@ QString Sampler::sampleProcess(int pid)
     const QString procName = known != m_known.constEnd()
         ? (known->appName.isEmpty() ? known->name : known->appName)
         : QString::number(pid);
-    out << QStringLiteral("Sampling process %1 (%2)").arg(procName).arg(pid);
+    out << QStringLiteral("Analysis of sampling %1 (pid %2) every 1 millisecond").arg(procName).arg(pid);
+    out << QStringLiteral("Process:          %1 [%2]").arg(procName).arg(pid);
     if (known != m_known.constEnd() && !known->path.isEmpty())
         out << QStringLiteral("Path:             %1").arg(known->path);
     snprintf(path, sizeof path, "/proc/%d/cmdline", pid);
@@ -873,6 +880,25 @@ QString Sampler::sampleProcess(int pid)
         cmd.replace('\0', ' ');
         out << QStringLiteral("Command:          %1").arg(QString::fromLocal8Bit(cmd).trimmed());
     }
+    out << QStringLiteral("Date/Time:        %1").arg(QDateTime::currentDateTime().toString(Qt::ISODateWithMs));
+    out << QStringLiteral("OS Version:       %1 (%2)").arg(QSysInfo::prettyProductName(), QSysInfo::kernelVersion());
+    out << QStringLiteral("Architecture:     %1").arg(QSysInfo::currentCpuArchitecture());
+
+    // Pull key status fields (PPid, Threads, VmSize, VmRSS, State)
+    const auto statusLines = status.split('\n');
+    for (const QByteArray &line : statusLines) {
+        if (line.startsWith("State:") || line.startsWith("PPid:") || line.startsWith("Threads:")
+            || line.startsWith("VmSize:") || line.startsWith("VmRSS:") || line.startsWith("voluntary_ctxt_switches:")
+            || line.startsWith("nonvoluntary_ctxt_switches:")) {
+            const int colon = line.indexOf(':');
+            if (colon > 0) {
+                const QString k = QString::fromLatin1(line.left(colon)).trimmed();
+                const QString v = QString::fromLatin1(line.mid(colon + 1)).trimmed();
+                out << QStringLiteral("%1 %2").arg((k + QLatin1Char(':')).leftJustified(17)).arg(v);
+            }
+        }
+    }
+
     out << QString();
     out << QStringLiteral("Call graph / threads:");
 
@@ -906,7 +932,263 @@ QString Sampler::sampleProcess(int pid)
             }
         }
     }
+
+    // Binary images summary from /proc/<pid>/maps (unique executable/shared library paths)
+    snprintf(path, sizeof path, "/proc/%d/maps", pid);
+    const QByteArray maps = slurp(path);
+    if (!maps.isEmpty()) {
+        QSet<QString> seenImages;
+        QStringList images;
+        for (const QByteArray &line : maps.split('\n')) {
+            const int slash = line.indexOf('/');
+            if (slash < 0)
+                continue;
+            const QString img = QString::fromLocal8Bit(line.mid(slash)).trimmed();
+            if (!img.isEmpty() && !seenImages.contains(img)) {
+                seenImages.insert(img);
+                images << img;
+                if (images.size() >= 60)
+                    break;
+            }
+        }
+        if (!images.isEmpty()) {
+            out << QString();
+            out << QStringLiteral("Binary Images (%1 shown):").arg(images.size());
+            for (const QString &img : std::as_const(images))
+                out << QStringLiteral("  %1").arg(img);
+        }
+    }
     return out.join(QLatin1Char('\n'));
+}
+
+QString Sampler::runSpindump()
+{
+    QStringList out;
+    out << QStringLiteral("Date/Time:        %1").arg(QDateTime::currentDateTime().toString(Qt::ISODateWithMs));
+    out << QStringLiteral("Host:             %1").arg(QSysInfo::machineHostName());
+    out << QStringLiteral("OS Version:       %1 (%2)").arg(QSysInfo::prettyProductName(), QSysInfo::kernelVersion());
+    out << QStringLiteral("Architecture:     %1").arg(QSysInfo::currentCpuArchitecture());
+
+    const QString loadAvg = QString::fromLatin1(slurp("/proc/loadavg")).trimmed();
+    if (!loadAvg.isEmpty())
+        out << QStringLiteral("Load Average:     %1").arg(loadAvg);
+    const QString uptime = QString::fromLatin1(slurp("/proc/uptime")).trimmed().section(QLatin1Char(' '), 0, 0);
+    if (!uptime.isEmpty())
+        out << QStringLiteral("Uptime:           %1 s").arg(uptime);
+
+    QVariantList procs = m_processes;
+    std::sort(procs.begin(), procs.end(), [](const QVariant &a, const QVariant &b) {
+        const QVariantMap ma = a.toMap();
+        const QVariantMap mb = b.toMap();
+        const double ca = ma.value(QStringLiteral("cpu")).toDouble();
+        const double cb = mb.value(QStringLiteral("cpu")).toDouble();
+        if (ca != cb)
+            return ca > cb;
+        return ma.value(QStringLiteral("memory")).toLongLong() > mb.value(QStringLiteral("memory")).toLongLong();
+    });
+
+    const int limit = std::min<int>(25, procs.size());
+    out << QString();
+    out << QStringLiteral("Spindump — Top %1 of %2 processes:").arg(limit).arg(procs.size());
+    out << QString(72, QLatin1Char('='));
+
+    for (int i = 0; i < limit; ++i) {
+        const QVariantMap p = procs.at(i).toMap();
+        const int pid = p.value(QStringLiteral("pid")).toInt();
+        if (pid <= 0)
+            continue;
+        const QString pname = p.value(QStringLiteral("name")).toString();
+        const QString user = p.value(QStringLiteral("user")).toString();
+        const double cpu = std::max(0.0, p.value(QStringLiteral("cpu")).toDouble());
+        const double memMb = p.value(QStringLiteral("memory")).toLongLong() / (1024.0 * 1024.0);
+        const int threads = p.value(QStringLiteral("threads")).toInt();
+        out << QString();
+        out << QStringLiteral("Process:          %1 [%2]  (user: %3, CPU: %4%, Memory: %5 MB, Threads: %6)")
+                   .arg(pname)
+                   .arg(pid)
+                   .arg(user)
+                   .arg(cpu, 0, 'f', 1)
+                   .arg(memMb, 0, 'f', 1)
+                   .arg(threads);
+        char tpath[128];
+        snprintf(tpath, sizeof tpath, "/proc/%d/task", pid);
+        QList<int> tids;
+        if (DIR *tasks = opendir(tpath)) {
+            while (const dirent *task = readdir(tasks)) {
+                if (task->d_name[0] >= '0' && task->d_name[0] <= '9')
+                    tids.append(atoi(task->d_name));
+            }
+            closedir(tasks);
+        }
+        std::sort(tids.begin(), tids.end());
+        const int maxThreads = std::min<int>(12, tids.size());
+        for (int t = 0; t < maxThreads; ++t) {
+            const int tid = tids.at(t);
+            snprintf(tpath, sizeof tpath, "/proc/%d/task/%d/comm", pid, tid);
+            const QString tname = QString::fromLocal8Bit(slurp(tpath)).trimmed();
+            snprintf(tpath, sizeof tpath, "/proc/%d/task/%d/wchan", pid, tid);
+            const QString wchan = QString::fromLocal8Bit(slurp(tpath)).trimmed();
+            out << QStringLiteral("  Thread %1%2%3")
+                       .arg(tid)
+                       .arg(tname.isEmpty() ? QString() : QStringLiteral(" (%1)").arg(tname))
+                       .arg(wchan.isEmpty() || wchan == QLatin1String("0") ? QString() : QStringLiteral("  wchan: %1").arg(wchan));
+            snprintf(tpath, sizeof tpath, "/proc/%d/task/%d/stack", pid, tid);
+            const QByteArray stack = slurp(tpath);
+            if (!stack.isEmpty()) {
+                int framesShown = 0;
+                for (const QByteArray &frame : stack.split('\n')) {
+                    const QByteArray trimmed = frame.trimmed();
+                    if (!trimmed.isEmpty()) {
+                        out << QStringLiteral("    %1").arg(QString::fromLocal8Bit(trimmed));
+                        if (++framesShown >= 8)
+                            break;
+                    }
+                }
+            }
+        }
+        if (tids.size() > maxThreads)
+            out << QStringLiteral("  … %1 additional thread(s) omitted").arg(tids.size() - maxThreads);
+    }
+    return out.join(QLatin1Char('\n'));
+}
+
+QVariantMap Sampler::runSystemDiagnostics()
+{
+    QStringList out;
+    const QDateTime now = QDateTime::currentDateTime();
+    out << QStringLiteral("Ambrosia System Diagnostics (sysdiagnose)");
+    out << QString(72, QLatin1Char('='));
+    out << QStringLiteral("Generated:        %1").arg(now.toString(Qt::ISODateWithMs));
+    out << QStringLiteral("Hostname:         %1").arg(QSysInfo::machineHostName());
+    out << QStringLiteral("OS:               %1").arg(QSysInfo::prettyProductName());
+    out << QStringLiteral("Kernel:           %1 %2 (%3)")
+               .arg(QSysInfo::kernelType(), QSysInfo::kernelVersion(), QSysInfo::currentCpuArchitecture());
+
+    const QString version = QString::fromLatin1(slurp("/proc/version")).trimmed();
+    if (!version.isEmpty())
+        out << QStringLiteral("Proc Version:     %1").arg(version);
+    const QString loadAvg = QString::fromLatin1(slurp("/proc/loadavg")).trimmed();
+    if (!loadAvg.isEmpty())
+        out << QStringLiteral("Load Average:     %1").arg(loadAvg);
+    const QString uptime = QString::fromLatin1(slurp("/proc/uptime")).trimmed();
+    if (!uptime.isEmpty())
+        out << QStringLiteral("Uptime (s):       %1").arg(uptime);
+
+    // CPU info summary
+    const QByteArray cpuinfo = slurp("/proc/cpuinfo");
+    if (!cpuinfo.isEmpty()) {
+        QString model;
+        int cores = 0;
+        for (const QByteArray &line : cpuinfo.split('\n')) {
+            if (line.startsWith("processor"))
+                ++cores;
+            else if (model.isEmpty() && line.startsWith("model name"))
+                model = QString::fromLatin1(line.mid(line.indexOf(':') + 1)).trimmed();
+        }
+        out << QStringLiteral("CPU:              %1 (%2 logical cores)").arg(model.isEmpty() ? QStringLiteral("Unknown") : model).arg(cores);
+    }
+
+    // Memory summary
+    const QByteArray meminfo = slurp("/proc/meminfo");
+    if (!meminfo.isEmpty()) {
+        out << QString();
+        out << QStringLiteral("Memory (/proc/meminfo):");
+        for (const QByteArray &line : meminfo.split('\n')) {
+            if (line.startsWith("MemTotal:") || line.startsWith("MemFree:") || line.startsWith("MemAvailable:")
+                || line.startsWith("Buffers:") || line.startsWith("Cached:") || line.startsWith("SwapTotal:")
+                || line.startsWith("SwapFree:")) {
+                out << QStringLiteral("  %1").arg(QString::fromLatin1(line).trimmed());
+            }
+        }
+    }
+
+    // Mounted storage volumes
+    const auto volumes = QStorageInfo::mountedVolumes();
+    if (!volumes.isEmpty()) {
+        out << QString();
+        out << QStringLiteral("Storage Volumes:");
+        for (const QStorageInfo &vol : volumes) {
+            if (!vol.isValid() || !vol.isReady() || vol.bytesTotal() <= 0)
+                continue;
+            const double totalGb = vol.bytesTotal() / (1024.0 * 1024.0 * 1024.0);
+            const double freeGb = vol.bytesAvailable() / (1024.0 * 1024.0 * 1024.0);
+            out << QStringLiteral("  %1  (%2)  %3 GB free / %4 GB total")
+                       .arg(vol.rootPath(), QString::fromLatin1(vol.fileSystemType()))
+                       .arg(freeGb, 0, 'f', 1)
+                       .arg(totalGb, 0, 'f', 1);
+        }
+    }
+
+    // Network interfaces
+    const QByteArray netdev = slurp("/proc/net/dev");
+    if (!netdev.isEmpty()) {
+        out << QString();
+        out << QStringLiteral("Network Interfaces (/proc/net/dev):");
+        const auto lines = netdev.split('\n');
+        for (int i = 2; i < lines.size(); ++i) {
+            const QString trimmed = QString::fromLatin1(lines.at(i)).trimmed();
+            if (!trimmed.isEmpty())
+                out << QStringLiteral("  %1").arg(trimmed);
+        }
+    }
+
+    // Top 20 processes by CPU and Memory
+    QVariantList byCpu = m_processes;
+    std::sort(byCpu.begin(), byCpu.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("cpu")).toDouble() > b.toMap().value(QStringLiteral("cpu")).toDouble();
+    });
+    out << QString();
+    out << QStringLiteral("Top Processes by CPU:");
+    const int cpuLimit = std::min<int>(20, byCpu.size());
+    for (int i = 0; i < cpuLimit; ++i) {
+        const QVariantMap p = byCpu.at(i).toMap();
+        out << QStringLiteral("  PID %1  %2% CPU  %3 MB  %4 (%5)")
+                   .arg(p.value(QStringLiteral("pid")).toInt(), 7)
+                   .arg(std::max(0.0, p.value(QStringLiteral("cpu")).toDouble()), 5, 'f', 1)
+                   .arg(p.value(QStringLiteral("memory")).toLongLong() / (1024.0 * 1024.0), 7, 'f', 1)
+                   .arg(p.value(QStringLiteral("name")).toString(), p.value(QStringLiteral("user")).toString());
+    }
+
+    QVariantList byMem = m_processes;
+    std::sort(byMem.begin(), byMem.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("memory")).toLongLong() > b.toMap().value(QStringLiteral("memory")).toLongLong();
+    });
+    out << QString();
+    out << QStringLiteral("Top Processes by Memory:");
+    const int memLimit = std::min<int>(20, byMem.size());
+    for (int i = 0; i < memLimit; ++i) {
+        const QVariantMap p = byMem.at(i).toMap();
+        out << QStringLiteral("  PID %1  %2 MB  %3% CPU  %4 (%5)")
+                   .arg(p.value(QStringLiteral("pid")).toInt(), 7)
+                   .arg(p.value(QStringLiteral("memory")).toLongLong() / (1024.0 * 1024.0), 7, 'f', 1)
+                   .arg(std::max(0.0, p.value(QStringLiteral("cpu")).toDouble()), 5, 'f', 1)
+                   .arg(p.value(QStringLiteral("name")).toString(), p.value(QStringLiteral("user")).toString());
+    }
+
+    out << QString();
+    out << runSpindump();
+
+    const QString report = out.join(QLatin1Char('\n'));
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    if (dir.isEmpty() || !QDir(dir).exists())
+        dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    if (dir.isEmpty() || !QDir(dir).exists())
+        dir = QDir::tempPath();
+
+    const QString fileName = QStringLiteral("sysdiagnose_%1.txt").arg(now.toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss")));
+    const QString fullPath = QDir(dir).filePath(fileName);
+    bool saved = false;
+    QSaveFile sf(fullPath);
+    if (sf.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        sf.write(report.toUtf8());
+        saved = sf.commit();
+    }
+    return {
+        { QStringLiteral("ok"), saved },
+        { QStringLiteral("path"), saved ? fullPath : QString() },
+        { QStringLiteral("report"), report },
+        { QStringLiteral("lines"), out.size() },
+    };
 }
 
 QString Sampler::openFiles(int pid)

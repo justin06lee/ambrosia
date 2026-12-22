@@ -54,6 +54,7 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window, bool inspector);
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE void copy(const QString &text);
+    Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text);
     // Show a file in its folder, in Files (org.freedesktop.FileManager1).
     Q_INVOKABLE void reveal(const QString &path);
 

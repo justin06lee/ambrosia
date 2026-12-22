@@ -10,6 +10,8 @@ QtObject {
     property MonitorWindow window: MonitorWindow {
         onInspectRequested: (pid) => main.inspect(pid)
         onSampleRequested: (pid) => main.sample(pid)
+        onSpindumpRequested: main.openDiagnostic("spindump")
+        onDiagnosticsRequested: main.openDiagnostic("sysdiagnose")
         onCpuUsageRequested: main.showCpuUsage()
         onCpuHistoryRequested: main.showCpuHistory()
         onGpuHistoryRequested: main.showGpuHistory()
@@ -47,14 +49,32 @@ QtObject {
     function sample(pid) {
         if (pid <= 0)
             return;
-        const have = samplers.find(w => w.pid === pid);
+        const have = samplers.find(w => w.mode === "sample" && w.pid === pid);
         if (have) {
             App.activate(have);
             return;
         }
-        const made = sampleMaker.createObject(null, { pid: pid, monitor: main.window });
+        const made = sampleMaker.createObject(null, { pid: pid, mode: "sample", monitor: main.window });
         if (!made) {
             console.warn("Activity Monitor: no sample window for", pid, sampleMaker.errorString());
+            return;
+        }
+        samplers = samplers.concat([made]);
+        made.closing.connect(() => {
+            main.samplers = main.samplers.filter(w => w !== made);
+            made.destroy(200);
+        });
+    }
+    function openDiagnostic(mode) {
+        const have = samplers.find(w => w.mode === mode);
+        if (have) {
+            App.activate(have);
+            have.takeSample();
+            return;
+        }
+        const made = sampleMaker.createObject(null, { pid: 0, mode: mode, monitor: main.window });
+        if (!made) {
+            console.warn("Activity Monitor: no diagnostic window for", mode, sampleMaker.errorString());
             return;
         }
         samplers = samplers.concat([made]);

@@ -11,6 +11,7 @@
 #include <QGuiApplication>
 #include <QPalette>
 #include <QQmlEngine>
+#include <QSaveFile>
 #include <QStyleHints>
 #include <QTimer>
 #include <QUrl>
@@ -83,6 +84,18 @@ void App::activate(QQuickWindow *window)
 void App::copy(const QString &text)
 {
     QGuiApplication::clipboard()->setText(text);
+}
+
+bool App::saveTextFile(const QUrl &url, const QString &text)
+{
+    const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    if (path.isEmpty())
+        return false;
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    file.write(text.toUtf8());
+    return file.commit();
 }
 
 void App::reveal(const QString &path)

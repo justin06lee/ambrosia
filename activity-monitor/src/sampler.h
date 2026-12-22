@@ -62,6 +62,10 @@ public:
     Q_INVOKABLE QString openFiles(int pid);
     // Snapshot the process's threads, wait channels, and kernel stacks for Sample.
     Q_INVOKABLE QString sampleProcess(int pid);
+    // System-wide Spindump across the top active processes and threads.
+    Q_INVOKABLE QString runSpindump();
+    // Full macOS sysdiagnose-equivalent system diagnostic report written to Desktop/Documents.
+    Q_INVOKABLE QVariantMap runSystemDiagnostics();
     // Ask it to quit, or end it at once. 0, or the kernel's error (EPERM
     // for another user's: quitAsAdministrator then).
     Q_INVOKABLE int quit(int pid, bool force);
