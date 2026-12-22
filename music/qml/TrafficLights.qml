@@ -45,7 +45,7 @@ Row {
 
             Shape {
                 anchors.fill: parent
-                visible: hover.hovered
+                visible: hover.hovered || (Theme.differentiateWithoutColor && lights.active)
                 scale: light.width / Theme.size.windowControls.diameter
                 transformOrigin: Item.TopLeft
                 preferredRendererType: Shape.CurveRenderer

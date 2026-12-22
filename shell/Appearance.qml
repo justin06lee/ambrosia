@@ -45,6 +45,10 @@ Singleton {
         Quickshell.execDetached(["kwriteconfig6", "--file", "kdeglobals", "--group", "Ambrosia",
             "--key", "HighlightColor", key, "--notify"]);
     }
+    function applyDifferentiateWithoutColor() {
+        Quickshell.execDetached(["kwriteconfig6", "--file", "kdeglobals", "--group", "Ambrosia",
+            "--key", "DifferentiateWithoutColor", Settings.differentiateWithoutColor ? "true" : "false", "--notify"]);
+    }
 
     Connections {
         target: Settings
@@ -53,6 +57,7 @@ Singleton {
             if (Settings.loaded) {
                 appearance.tellGtk();
                 appearance.applyHighlight();
+                appearance.applyDifferentiateWithoutColor();
             }
         }
         // A scheme brings its own accent, so the chosen one goes on after it.
@@ -72,6 +77,11 @@ Singleton {
             if (!Settings.loaded)
                 return;
             appearance.applyHighlight();
+        }
+        function onDifferentiateWithoutColorChanged() {
+            if (!Settings.loaded)
+                return;
+            appearance.applyDifferentiateWithoutColor();
         }
     }
 
