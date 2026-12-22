@@ -37,6 +37,8 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE void finishGrab(QQuickWindow *window, const QString &path);
+    Q_INVOKABLE void copyText(const QString &text);
+    Q_INVOKABLE void openUrl(const QString &url);
 
 public Q_SLOTS:
     Q_SCRIPTABLE void Show(const QString &token);

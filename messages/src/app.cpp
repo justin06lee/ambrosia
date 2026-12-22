@@ -4,12 +4,15 @@
 
 #include <KWindowSystem>
 
+#include <QClipboard>
 #include <QCoreApplication>
+#include <QDesktopServices>
 #include <QGuiApplication>
 #include <QImage>
 #include <QQuickWindow>
 #include <QStyleHints>
 #include <QTimer>
+#include <QUrl>
 
 App *App::s_instance = nullptr;
 
@@ -70,6 +73,19 @@ void App::finishGrab(QQuickWindow *window, const QString &path)
     const QImage img = window->grabWindow();
     img.save(path);
     QCoreApplication::quit();
+}
+
+void App::copyText(const QString &text)
+{
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(text);
+}
+
+void App::openUrl(const QString &url)
+{
+    const QUrl parsed = QUrl::fromUserInput(url.trimmed());
+    if (parsed.isValid())
+        QDesktopServices::openUrl(parsed);
 }
 
 void App::Show(const QString &token)
