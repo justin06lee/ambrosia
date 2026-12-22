@@ -1,5 +1,6 @@
 #include "app.h"
 #include "shadow.h"
+#include "../../kit/highlight.h"
 
 #include <KWindowShadow>
 
@@ -9,6 +10,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QPalette>
+#include <QStyleHints>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
@@ -43,7 +46,25 @@ App::App(const Options &options)
     : m_options(options)
 {
     s_instance = this;
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
+    connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::appearanceChanged);
+    kitWatchHighlight(this, [this] { emit appearanceChanged(); });
     readRates();
+}
+
+bool App::dark() const
+{
+    return QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
+}
+
+QColor App::accent() const
+{
+    return QGuiApplication::palette().color(QPalette::Active, QPalette::Highlight);
+}
+
+QString App::highlightColor() const
+{
+    return kitHighlightColor();
 }
 
 App::~App()

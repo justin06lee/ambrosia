@@ -32,6 +32,35 @@ import "rpn.mjs" as Rpn
 Window {
     id: win
 
+    Binding {
+        target: Theme
+        property: "dark"
+        value: App.dark
+        restoreMode: Binding.RestoreNone
+    }
+    Binding {
+        target: Theme
+        property: "accentName"
+        when: App.accent.valid
+        restoreMode: Binding.RestoreNone
+        value: {
+            const want = App.accent;
+            let best = "blue", distance = 1e9;
+            for (const name of ["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"]) {
+                const c = Theme.lightColors.accents[name].bg;
+                const d = (c.r - want.r) ** 2 + (c.g - want.g) ** 2 + (c.b - want.b) ** 2;
+                if (d < distance) { distance = d; best = name; }
+            }
+            return best;
+        }
+    }
+    Binding {
+        target: Theme
+        property: "highlightName"
+        restoreMode: Binding.RestoreNone
+        value: App.highlightColor
+    }
+
     readonly property int radius: 26
     readonly property int keySize: 48
     readonly property int keyPitch: 54

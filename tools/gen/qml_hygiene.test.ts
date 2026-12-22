@@ -94,7 +94,7 @@ describe("QML runtime hygiene", () => {
 
     test("every themed native app binds Theme.dark, Theme.accentName, and Theme.highlightName", () => {
         const themedApps = [
-            "activity-monitor", "calendar", "disk-utility", "files", "fontbook",
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files", "fontbook",
             "mail", "messages", "music", "notes", "photos", "preview-app",
             "reminders", "settings", "textedit",
         ];
