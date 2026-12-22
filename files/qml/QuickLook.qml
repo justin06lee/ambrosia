@@ -34,6 +34,7 @@ Window {
     // In full screen, whether the pointer moved a moment ago: the bar shows.
     property bool awake: true
     property bool playingShow: false
+    property real imageZoom: 1.0
     onFullChanged: {
         awake = true;
         if (!full)
@@ -106,6 +107,7 @@ Window {
     ItemInfo {
         id: info
         url: look.shown.url ?? ""
+        onUrlChanged: look.imageZoom = 1.0
     }
     DocumentFlow {
         id: flow
@@ -114,17 +116,41 @@ Window {
         ink: Finder.dark ? "#ffffff" : "#000000"
     }
 
-    // Space, Esc and ⌘Y close it; ⌘C / ⌘A copy & select text in Quick Look;
-    // every other key is the window's, as if it had the keyboard.
+    // Space, Esc, ⌘W, ⌘. and ⌘Y close it; ⌥⌘Y toggles Full Screen; ⌘+/⌘-/⌘0 zoom images;
+    // ⌘C / ⌘A copy & select text in Quick Look; every other key is the window's.
     function keyPressed(event) {
-        const ctrl = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
-        if (event.key === Qt.Key_Space || event.key === Qt.Key_Escape || (ctrl && event.key === Qt.Key_Y)) {
+        const ctrl = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        const alt = (event.modifiers & Qt.AltModifier) !== 0;
+        if (ctrl && alt && event.key === Qt.Key_Y) {
+            event.accepted = true;
+            if (full) showNormal(); else showFullScreen();
+            return;
+        }
+        if (event.key === Qt.Key_Space || event.key === Qt.Key_Escape
+                || (ctrl && (event.key === Qt.Key_Y || event.key === Qt.Key_W || event.key === Qt.Key_Period))) {
             event.accepted = true;
             if (full)
                 showNormal();
             else
                 finder.closeLook();
             return;
+        }
+        if (ctrl && look.picture) {
+            if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) {
+                imageZoom = Math.min(4.0, imageZoom * 1.25);
+                event.accepted = true;
+                return;
+            }
+            if (event.key === Qt.Key_Minus) {
+                imageZoom = Math.max(1.0, imageZoom / 1.25);
+                event.accepted = true;
+                return;
+            }
+            if (event.key === Qt.Key_0) {
+                imageZoom = 1.0;
+                event.accepted = true;
+                return;
+            }
         }
         if (ctrl && event.key === Qt.Key_C) {
             if (look.text) {
@@ -496,6 +522,23 @@ Window {
                 sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
                 smooth: true
                 mipmap: true
+                scale: look.imageZoom
+                Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton
+                onDoubleClicked: look.imageZoom = look.imageZoom > 1.05 ? 1.0 : 2.0
+                onWheel: wheel => {
+                    if (!(wheel.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
+                        wheel.accepted = false;
+                        return;
+                    }
+                    const dy = wheel.angleDelta.y;
+                    if (dy > 0) look.imageZoom = Math.min(4.0, look.imageZoom * 1.15);
+                    else if (dy < 0) look.imageZoom = Math.max(1.0, look.imageZoom / 1.15);
+                    wheel.accepted = true;
+                }
             }
         }
         Rectangle {
