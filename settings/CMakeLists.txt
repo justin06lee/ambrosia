@@ -1751,6 +1751,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CloudFollowUpSuggestionSheet.qml
         qml/AccountSignInApprovalSheet.qml
         qml/AccountVerificationCodeSheet.qml
+        qml/AccountSignInMapApprovalSheet.qml
+        qml/FindMyRecoveryMessageSheet.qml
+        qml/ScreenTimeWebsitePermittedSheet.qml
+        qml/ScreenTimeWebsitesBlockedSheet.qml
+        qml/ScreenTimeWebsiteBlockedSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
