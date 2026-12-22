@@ -91,6 +91,38 @@ Item {
             + String(d.getDate()).padStart(2, "0");
     }
 
+    function openWidgetMenu(widgetId, globalY) {
+        const meta = widgetCatalog.find(w => w.id === widgetId);
+        const name = meta ? meta.name : "Widget";
+        const items = [];
+        if (widgetId === "calendar")
+            items.push({ text: "Open Calendar", action: () => { Popups.close(); Session.run(["ambrosia-calendar"]); } });
+        else if (widgetId === "reminders")
+            items.push({ text: "Open Reminders", action: () => { Popups.close(); Session.run(["ambrosia-reminders"]); } });
+        else if (widgetId === "batteries")
+            items.push({ text: "Battery Settings…", action: () => { Popups.close(); Session.settings("battery"); } });
+        else if (widgetId === "worldclock")
+            items.push({ text: "Date & Time Settings…", action: () => { Popups.close(); Session.settings("date-time"); } });
+        else if (widgetId === "notes")
+            items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
+        items.push({ separator: true });
+        items.push({ text: "Edit Widgets…", action: () => { Popups.ncEditWidgets = true; Popups.openNotificationCenter(Popups.screen ?? Quickshell.screens[0]); } });
+        items.push({ text: "Remove “" + name + "”", action: () => nc.toggleWidget(widgetId) });
+        const screen = Popups.screen ?? Quickshell.screens[0];
+        Popups.openMenu(screen, "nc-widget-" + widgetId, items, Math.max(8, screen.width - 240), Math.max(8, globalY));
+    }
+
+    function jumpFocus(first) {
+        const count = NotificationStore.groups.length;
+        if (count === 0) { focusGroup = -1; return; }
+        focusGroup = first ? 0 : count - 1;
+        const item = groups.itemAt(focusGroup);
+        if (item && flick.height > 0) {
+            if (first) flick.contentY = 0;
+            else flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, item.y + item.height - flick.height + 12));
+        }
+    }
+
     function moveFocus(delta) {
         const count = NotificationStore.groups.length;
         if (count === 0) {
@@ -360,6 +392,7 @@ Item {
                     id: calendar
                     visible: nc.widgetShown("calendar")
                     readonly property Region blurArea: Region { item: calendar; radius: 22 }
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("calendar", calendar.mapToItem(null, 0, pt.position.y).y) }
                     WidgetRemoveBadge { widgetId: "calendar" }
                 }
 
@@ -368,6 +401,7 @@ Item {
                     id: remindersWidget
                     visible: nc.widgetShown("reminders") && (nc.dueReminders.length > 0 || nc.editingWidgets)
                     readonly property Region blurArea: Region { item: remindersWidget; radius: 22 }
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("reminders", remindersWidget.mapToItem(null, 0, pt.position.y).y) }
                     WidgetRemoveBadge { widgetId: "reminders" }
                 }
 
@@ -376,6 +410,7 @@ Item {
                     id: batteriesWidget
                     visible: nc.widgetShown("batteries") && (nc.batteries.length > 0 || nc.editingWidgets)
                     readonly property Region blurArea: Region { item: batteriesWidget; radius: 22 }
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("batteries", batteriesWidget.mapToItem(null, 0, pt.position.y).y) }
                     WidgetRemoveBadge { widgetId: "batteries" }
                 }
 
@@ -384,6 +419,7 @@ Item {
                     id: worldClockWidget
                     visible: nc.widgetShown("worldclock")
                     readonly property Region blurArea: Region { item: worldClockWidget; radius: 22 }
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("worldclock", worldClockWidget.mapToItem(null, 0, pt.position.y).y) }
                     WidgetRemoveBadge { widgetId: "worldclock" }
                 }
 
@@ -392,6 +428,7 @@ Item {
                     id: notesWidget
                     visible: nc.widgetShown("notes") && (nc.recentNotes.length > 0 || nc.editingWidgets)
                     readonly property Region blurArea: Region { item: notesWidget; radius: 22 }
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("notes", notesWidget.mapToItem(null, 0, pt.position.y).y) }
                     WidgetRemoveBadge { widgetId: "notes" }
                 }
 
@@ -1316,7 +1353,7 @@ Item {
                     visible: group.focused && card.index === 0
                     anchors.fill: parent
                     anchors.margins: -2
-                    radius: 21
+                    radius: 24
                     color: "transparent"
                     border.width: 2
                     border.color: Qt.rgba(1, 1, 1, 0.85)

@@ -87,6 +87,13 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("10.0.0.5/32")?.answer).toBe("1 host");
         expect(evaluateQuickInfo("b64 hello world")?.answer).toBe("aGVsbG8gd29ybGQ=");
         expect(evaluateQuickInfo("b64 decode aGVsbG8gd29ybGQ=")?.answer).toBe("hello world");
+        expect(evaluateQuickInfo("urlencode hello world&a=1")?.answer).toBe("hello%20world%26a%3D1");
+        expect(evaluateQuickInfo("urldecode hello%20world%26a%3D1")?.answer).toBe("hello world&a=1");
+        expect(evaluateQuickInfo("chmod 755")?.answer).toBe("rwxr-xr-x");
+        expect(evaluateQuickInfo("chmod 4755")?.answer).toBe("rwsr-xr-x");
+        expect(evaluateQuickInfo("chmod rwxr-x---")?.answer).toBe("0750");
+        expect(evaluateQuickInfo("http 418")?.answer).toBe("418 I'm a Teapot");
+        expect(evaluateQuickInfo("http 429")?.detail).toBe("HTTP Client Error");
 
         const uuid = evaluateQuickInfo("uuid");
         expect(uuid?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);

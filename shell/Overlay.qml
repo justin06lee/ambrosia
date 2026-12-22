@@ -152,6 +152,7 @@ PopupWindow {
                     else if (stack.visible) stack.jump(true);
                     else if (statusPopover.visible) statusPopover.jump(true);
                     else if (controlCenter.open) controlCenter.jumpFocus(true);
+                    else if (notificationCenter.open) notificationCenter.jumpFocus(true);
                     break;
                 case Qt.Key_End:
                     if (fielded && depth === 1) return;
@@ -159,6 +160,7 @@ PopupWindow {
                     else if (stack.visible) stack.jump(false);
                     else if (statusPopover.visible) statusPopover.jump(false);
                     else if (controlCenter.open) controlCenter.jumpFocus(false);
+                    else if (notificationCenter.open) notificationCenter.jumpFocus(false);
                     break;
                 case Qt.Key_Right:
                     if (menu) {

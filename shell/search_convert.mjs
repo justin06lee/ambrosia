@@ -756,6 +756,62 @@ export function evaluateQuickInfo(raw, now = new Date()) {
         }
     }
 
+    // URL encode / decode
+    const urlM = s.match(/^(?:url(?:encode|decode)|url\s+(encode|decode))\s+(.+)$/i);
+    if (urlM) {
+        const isDecode = /^urldecode/i.test(s) || (urlM[1] || "").toLowerCase() === "decode";
+        const payload = urlM[2];
+        try {
+            const out = isDecode ? decodeURIComponent(payload) : encodeURIComponent(payload);
+            return { answer: out, copyValue: out, detail: isDecode ? "URL decoded" : "URL encoded", category: "Conversion", icon: "accessories-calculator" };
+        } catch {
+            return null;
+        }
+    }
+
+    // Unix chmod octal <-> symbolic permission calculator (e.g. "chmod 755", "chmod rwxr-x---")
+    const chmodOct = s.match(/^chmod\s+0?([0-7]{3,4})$/i);
+    if (chmodOct) {
+        const digits = chmodOct[1].padStart(4, "0");
+        const sp = parseInt(digits[0], 8);
+        const tri = (d, sBit, sCh) => {
+            const v = parseInt(d, 8);
+            const r = (v & 4) ? "r" : "-";
+            const w = (v & 2) ? "w" : "-";
+            const x = (v & 1) ? (sBit ? sCh : "x") : (sBit ? sCh.toUpperCase() : "-");
+            return r + w + x;
+        };
+        const sym = tri(digits[1], !!(sp & 4), "s") + tri(digits[2], !!(sp & 2), "s") + tri(digits[3], !!(sp & 1), "t");
+        const oct = digits[0] === "0" ? digits.slice(1) : digits;
+        return { answer: sym, copyValue: sym, detail: `chmod ${oct} · u=${sym.slice(0, 3)} g=${sym.slice(3, 6)} o=${sym.slice(6, 9)}`, category: "Conversion", icon: "utilities-terminal" };
+    }
+    const chmodSym = s.match(/^chmod\s+([r-][w-][xsStT-][r-][w-][xsStT-][r-][w-][xsStT-])$/i);
+    if (chmodSym) {
+        const sym = chmodSym[1];
+        const parseTri = (a, b, c) => ((a === "r" ? 4 : 0) + (b === "w" ? 2 : 0) + (c === "x" || c === "s" || c === "t" ? 1 : 0));
+        const sp = ((sym[2] === "s" || sym[2] === "S") ? 4 : 0) + ((sym[5] === "s" || sym[5] === "S") ? 2 : 0) + ((sym[8] === "t" || sym[8] === "T") ? 1 : 0);
+        const oct = `${sp}${parseTri(sym[0], sym[1], sym[2])}${parseTri(sym[3], sym[4], sym[5])}${parseTri(sym[6], sym[7], sym[8])}`;
+        return { answer: oct, copyValue: oct, detail: `Symbolic ${sym} -> octal chmod ${oct}`, category: "Conversion", icon: "utilities-terminal" };
+    }
+
+    // HTTP status code quick lookup (e.g. "http 418", "http 429", "http 502")
+    const httpM = s.match(/^http\s+(\d{3})$/i);
+    if (httpM) {
+        const HTTP_STATUS = {
+            "100": ["Continue", "Informational"], "101": ["Switching Protocols", "Informational"],
+            "200": ["OK", "Success"], "201": ["Created", "Success"], "202": ["Accepted", "Success"], "204": ["No Content", "Success"], "206": ["Partial Content", "Success"],
+            "301": ["Moved Permanently", "Redirection"], "302": ["Found", "Redirection"], "304": ["Not Modified", "Redirection"], "307": ["Temporary Redirect", "Redirection"], "308": ["Permanent Redirect", "Redirection"],
+            "400": ["Bad Request", "Client Error"], "401": ["Unauthorized", "Client Error"], "403": ["Forbidden", "Client Error"], "404": ["Not Found", "Client Error"],
+            "405": ["Method Not Allowed", "Client Error"], "408": ["Request Timeout", "Client Error"], "409": ["Conflict", "Client Error"], "410": ["Gone", "Client Error"],
+            "413": ["Payload Too Large", "Client Error"], "415": ["Unsupported Media Type", "Client Error"], "418": ["I'm a Teapot", "Client Error"], "422": ["Unprocessable Content", "Client Error"], "429": ["Too Many Requests", "Client Error"],
+            "500": ["Internal Server Error", "Server Error"], "501": ["Not Implemented", "Server Error"], "502": ["Bad Gateway", "Server Error"], "503": ["Service Unavailable", "Server Error"], "504": ["Gateway Timeout", "Server Error"],
+        };
+        const info = HTTP_STATUS[httpM[1]];
+        if (info) {
+            return { answer: `${httpM[1]} ${info[0]}`, copyValue: `${httpM[1]} ${info[0]}`, detail: `HTTP ${info[1]}`, category: "Reference", icon: "preferences-system-network" };
+        }
+    }
+
     // Quick UUID v4 generator
     if (low === "uuid" || low === "guid") {
         const hex = "0123456789abcdef";
