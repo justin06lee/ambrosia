@@ -114,6 +114,9 @@ public:
     // customPixels, includeMetadata, fileNameFormat, sequentialPrefix,
     // subfolderFormat, or unmodified: true for verbatim copy). Returns count written.
     Q_INVOKABLE int sendOut(const QStringList &paths, const QUrl &folder, const QVariantMap &options = {});
+    // Print: renders chosen photos into a multi-page PDF sized for `paper` (points),
+    // one centered aspect-fit photo per page, for kit/Printing.qml (CUPS).
+    Q_INVOKABLE bool makePrintPdf(const QStringList &paths, const QUrl &target, const QSizeF &paper) const;
     // For the Info window: name, folder, title, taken, dated, width,
     // height, megapixels, bytes, kind, and the camera's values (shot.h).
     Q_INVOKABLE QVariantMap info(const QString &path) const;

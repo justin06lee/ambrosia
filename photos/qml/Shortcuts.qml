@@ -20,6 +20,7 @@ Item {
     Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newAlbum() }
     Key { sequences: ["Ctrl+Shift+I", "Meta+Shift+I"]; name: "import"; run: () => keys.window.importFiles() }
     Key { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; name: "export"; run: () => keys.window.exportPicked() }
+    Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: () => keys.window.printPicked() }
     Key { sequences: ["Ctrl+I", "Meta+I"]; name: "info"; run: () => keys.window.showInfo() }
     Key { sequences: ["Ctrl+C", "Meta+C"]; name: "copy"; run: () => keys.window.copyPicked() }
     Key { sequences: ["Ctrl+A", "Meta+A"]; name: "all"; run: () => keys.window.pickAll() }

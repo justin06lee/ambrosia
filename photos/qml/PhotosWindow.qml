@@ -471,6 +471,19 @@ Window {
             exporter.open();
         }
     }
+    function printPicked() {
+        const all = targets();
+        if (all.length === 0)
+            return;
+        const title = all.length === 1
+            ? (Library.title(all[0]) || all[0].split("/").pop().replace(/\.[^.]+$/, ""))
+            : (all.length + " Photos");
+        Printing.show({
+            title: title,
+            pdf: true,
+            make: (file, size) => Library.makePrintPdf(all, file, size)
+        }, win);
+    }
     function newSmartAlbum() {
         smartAlbumSheet.open();
     }

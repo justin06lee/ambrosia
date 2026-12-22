@@ -8,11 +8,12 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # (Multimedia: films are played in the window, qml/Viewer.qml.)
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Multimedia)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Multimedia Pdf)
 find_package(KF6WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 # What a camera wrote in a JPEG: when it was taken, with what (LGPL).
 pkg_check_modules(EXIF REQUIRED IMPORTED_TARGET libexif)
+pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-photos
@@ -30,6 +31,8 @@ set_source_files_properties(../kit/AboutWindow.qml PROPERTIES QT_RESOURCE_ALIAS 
 set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS About.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/PreferencesWindow.qml PROPERTIES QT_RESOURCE_ALIAS PreferencesWindow.qml)
 set_source_files_properties(../kit/Preferences.qml PROPERTIES QT_RESOURCE_ALIAS Preferences.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
+set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-photos
     URI Photos
@@ -37,11 +40,14 @@ qt_add_qml_module(ambrosia-photos
     SOURCES
         src/app.h src/app.cpp
         src/library.h src/library.cpp
+        ../kit/printing.h ../kit/printing.cpp
     QML_FILES
         ../kit/AboutWindow.qml
         ../kit/About.qml
         ../kit/PreferencesWindow.qml
         ../kit/Preferences.qml
+        ../kit/PrintPanel.qml
+        ../kit/Printing.qml
         qml/Prefs.qml
         qml/SettingsWindow.qml
         qml/Main.qml
@@ -134,7 +140,7 @@ qt_add_qml_module(ambrosia-photos
 target_include_directories(ambrosia-photos PRIVATE src ../kit)
 
 target_link_libraries(ambrosia-photos PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Multimedia KF6::WindowSystem PkgConfig::EXIF
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Multimedia Qt6::Pdf KF6::WindowSystem PkgConfig::EXIF PkgConfig::CUPS
 )
 # A window's place is kept by a private part of Qt (../kit/placing.h):
 # without its headers the app builds the same and windows open anywhere.

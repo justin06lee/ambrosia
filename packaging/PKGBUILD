@@ -418,7 +418,7 @@ package_ambrosia-photos() {
   # comes with it), and ffmpeg's two programs say what a film is and
   # draw a still of it (without them Photos shows pictures only). The
   # QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative qt6-multimedia kwindowsystem inter-font libexif libjpeg-turbo ffmpeg)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-multimedia qt6-webengine kwindowsystem inter-font libcups libexif libjpeg-turbo ffmpeg)
   optdepends=('kimageformats: HEIF, AVIF, JPEG XL and camera raw pictures')
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-photos"
 }
