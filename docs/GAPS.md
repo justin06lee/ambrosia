@@ -363,9 +363,9 @@ it is a copy.
    squircle, and bold label tucked cleanly at the foot; pixel-aligned diff
    verified against live macOS 27.2.1 on tenet's NVIDIA GPU (0 px box error,
    6.75/255 glass MAE).
-   Short of a Mac's: H while it's up does nothing (nothing in KWin's
-   switcher reaches the effect that hides); a badge is as it was when
-   the strip opened; ⌘Tab let go on the app already in front brings
+   Short of a Mac's: `H` toggles hiding/unhiding the chosen app and dims hidden
+   apps in the strip, and since round 1682 badges refresh live while `⌘Tab` is up
+   (plus `Home`/`End`/`Return` navigation); ⌘Tab let go on the app already in front brings
    nothing forward; windows on other desktops stay where they are (a
    Mac's don't come either, but its Space may change); Q closes windows,
    so an app that lives on without one (Notes) stays running.
@@ -422,8 +422,7 @@ it is a copy.
     into the Dock. Since round 1658 hidden/minimized apps dim smoothly (`0.56`
     opacity) in the Dock, and each Dock app menu lists open windows at top,
     `Options ▸ Keep in Dock / Open at Login (~/.config/autostart) / Show in Files`,
-    and per-app `Hide` / `Show`. Short of a Mac's: a hidden app looks no
-    different in ⌘Tab; the Dock brings back every window of an app that
+    and per-app `Hide` / `Show`. Short of a Mac's: the Dock brings back every window of an app that
     has them all put away, minimized one by one or hidden; an app that
     brings itself forward (a notification's click) gets one window out of
     the Dock before the rest appear. ⌘Q is the app's own Ctrl+Q, as

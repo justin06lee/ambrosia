@@ -100,13 +100,24 @@ KWin.TabBoxSwitcher {
             // made: the list says nothing when it changes, and a binding
             // that read it would be warned about each time.)
             property var windows: []
-            // What the apps say of themselves as this opens.
+            // What the apps say of themselves (refreshed live while the strip is up).
             property var said: ({})
+            property int badgeRev: 0
             Component.onCompleted: {
                 windows = KWin.Workspace.windows;
                 said = tabBox.badges();
             }
+            Timer {
+                interval: 800
+                repeat: true
+                running: tabBox.visible
+                onTriggered: {
+                    said = tabBox.badges();
+                    badgeRev++;
+                }
+            }
             function saidBy(windowId) {
+                badgeRev;
                 return said[tabBox.windowOf(windows, windowId)?.desktopFileName ?? ""];
             }
 
@@ -168,6 +179,9 @@ KWin.TabBoxSwitcher {
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Left) step(-1);
                     else if (event.key === Qt.Key_Right) step(1);
+                    else if (event.key === Qt.Key_Home && count > 0) tabBox.currentIndex = 0;
+                    else if (event.key === Qt.Key_End && count > 0) tabBox.currentIndex = count - 1;
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) tabBox.model.activate(tabBox.currentIndex);
                     else if (event.key === Qt.Key_Q) strip.quitCurrent();
                     else if (event.key === Qt.Key_H) strip.hideCurrent();
                 }
