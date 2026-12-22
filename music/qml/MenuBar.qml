@@ -6,16 +6,23 @@ Platform.MenuBar {
     id: bar
     required property var win
 
+    component Menu: Platform.Menu {
+        onAboutToShow: bar.win.menusOpen += 1
+        onAboutToHide: bar.win.menusOpen = Math.max(0, bar.win.menusOpen - 1)
+    }
+
     Platform.Menu {
+        onAboutToShow: bar.win.shellOpen = true
+        onAboutToHide: bar.win.shellOpen = false
         title: "Music"
-        Platform.MenuItem { text: "About Music"; onTriggered: About.open("org.ambrosia.music", "Music", App.version, "Your music library, organized and played.") }
+        Platform.MenuItem { text: "About Music"; onTriggered: About.show("Music", "org.ambrosia.music") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: Preferences.show("Music", "SettingsWindow") }
         Platform.MenuItem { text: "Sign In to Store…"; onTriggered: bar.win.openStoreAuth() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Quit Music"; shortcut: "Ctrl+Q"; onTriggered: Qt.quit() }
     }
-    Platform.Menu {
+    Menu {
         title: "File"
         Platform.MenuItem { text: "New Playlist"; shortcut: "Ctrl+N"; onTriggered: bar.win.createNewPlaylist() }
         Platform.MenuItem { text: "New Smart Playlist…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.win.openSmartPlaylist() }
@@ -32,7 +39,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }
     }
-    Platform.Menu {
+    Menu {
         title: "Controls"
         Platform.MenuItem { text: Library.playing ? "Pause" : "Play"; shortcut: "Space"; onTriggered: Library.togglePlay() }
         Platform.MenuItem { text: "Next"; shortcut: "Ctrl+Right"; onTriggered: Library.next() }
@@ -65,7 +72,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Shuffle"; checkable: true; checked: Library.shuffle; onTriggered: Library.shuffle = !Library.shuffle }
         Platform.MenuItem { text: "Repeat: " + Library.repeatMode; onTriggered: Library.cycleRepeat() }
     }
-    Platform.Menu {
+    Menu {
         title: "View"
         Platform.MenuItem { text: "Home"; shortcut: "Ctrl+1"; onTriggered: bar.win.go("home", "") }
         Platform.MenuItem { text: "Recently Added"; shortcut: "Ctrl+2"; onTriggered: bar.win.go("recent", "") }
@@ -79,7 +86,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.win.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.win.visibility === Window.FullScreen ? bar.win.showNormal() : bar.win.showFullScreen() }
     }
-    Platform.Menu {
+    Menu {
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.win.showMinimized() }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.win.visibility === Window.Maximized ? bar.win.showNormal() : bar.win.showMaximized() }

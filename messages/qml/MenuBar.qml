@@ -6,11 +6,18 @@ Platform.MenuBar {
     id: bar
     required property var win
 
+    component Menu: Platform.Menu {
+        onAboutToShow: bar.win.menusOpen += 1
+        onAboutToHide: bar.win.menusOpen = Math.max(0, bar.win.menusOpen - 1)
+    }
+
     Platform.Menu {
+        onAboutToShow: bar.win.shellOpen = true
+        onAboutToHide: bar.win.shellOpen = false
         title: "Messages"
         Platform.MenuItem {
             text: "About Messages"
-            onTriggered: About.open("Messages", App.version, "iMessage and SMS via your Mac (BlueBubbles).")
+            onTriggered: About.show("Messages", "org.ambrosia.messages")
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
@@ -30,7 +37,7 @@ Platform.MenuBar {
         }
     }
 
-    Platform.Menu {
+    Menu {
         title: "File"
         Platform.MenuItem {
             text: "New Message"
@@ -61,7 +68,7 @@ Platform.MenuBar {
         }
     }
 
-    Platform.Menu {
+    Menu {
         title: "View"
         Platform.MenuItem {
             text: "All Messages"
@@ -91,7 +98,7 @@ Platform.MenuBar {
         }
     }
 
-    Platform.Menu {
+    Menu {
         title: "Conversation"
         Platform.MenuItem {
             text: bar.win.detailsOpen ? "Hide Details" : "Show Details"
@@ -139,7 +146,7 @@ Platform.MenuBar {
         }
     }
 
-    Platform.Menu {
+    Menu {
         title: "Window"
         Platform.MenuItem {
             text: "Minimize"

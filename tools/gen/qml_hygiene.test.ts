@@ -40,4 +40,17 @@ describe("QML runtime hygiene", () => {
         }
         expect(offenders).toEqual([]);
     });
+
+    test("no QML file calls nonexistent About.open (use About.show)", () => {
+        const offenders: string[] = [];
+        for (const file of collectQml(ROOT)) {
+            const lines = readFileSync(file, "utf8").split("\n");
+            lines.forEach((line, idx) => {
+                if (/\bAbout\.open\s*\(/.test(line)) {
+                    offenders.push(`${relative(ROOT, file)}:${idx + 1}: ${line.trim()}`);
+                }
+            });
+        }
+        expect(offenders).toEqual([]);
+    });
 });
