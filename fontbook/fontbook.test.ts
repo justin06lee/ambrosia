@@ -179,3 +179,26 @@ describe("custom sample text and print models", () => {
         expect(cat.items.length).toBe(fonts.length);
     });
 });
+
+describe("custom smart collections", () => {
+    test("evaluates multi-rule all/any smart collections across family, script, format, and design style", () => {
+        const res = Book.saveSmartCollection([], "", "Mono & Inter", "any", [
+            { field: "design", op: "is", value: "Fixed Width" },
+            { field: "family", op: "begins", value: "Int" },
+        ]);
+        const list = res.list;
+        const sc = res.saved;
+        expect(Book.parseSmartCollections(JSON.stringify(list)).length).toBe(1);
+        const shown = Book.listed(fonts, { section: "smart:" + sc.id, smartCollections: list });
+        expect(shown.map((f: any) => f.family)).toEqual(["Inter", "JetBrains Mono"]);
+        expect(Book.sectionTitle("smart:" + sc.id, [], list)).toBe("Mono & Inter");
+
+        const allMode = Book.saveSmartCollection(list, sc.id, "Latin User", "all", [
+            { field: "script", op: "is", value: "Latin" },
+            { field: "design", op: "is", value: "User Font" },
+        ]);
+        const userLatin = Book.listed(fonts, { section: "smart:" + sc.id, smartCollections: allMode.list });
+        expect(userLatin.every((f: any) => f.user)).toBe(true);
+        expect(Book.withoutSmartCollection(allMode.list, sc.id)).toEqual([]);
+    });
+});

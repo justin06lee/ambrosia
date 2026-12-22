@@ -12,7 +12,7 @@ Item {
     id: sidebar
 
     required property var window
-    readonly property var parts: Book.sections(Library.languages, window.collections)
+    readonly property var parts: Book.sections(Library.languages, window.collections, window.smartCollections)
     property bool sidebarFocused: true
 
     width: Look.sidebarWidth
@@ -135,9 +135,18 @@ Item {
                                     if (mouse.button === Qt.RightButton && row.modelData.collection !== undefined) {
                                         menu.collection = row.modelData.collection;
                                         menu.open();
+                                    } else if (mouse.button === Qt.RightButton && row.modelData.smartId !== undefined) {
+                                        smartMenu.smartId = row.modelData.smartId;
+                                        smartMenu.smartName = row.modelData.title;
+                                        smartMenu.open();
                                     }
                                 }
-                                onDoubleClicked: if (row.modelData.collection !== undefined) sidebar.window.renaming = row.modelData.collection
+                                onDoubleClicked: {
+                                    if (row.modelData.collection !== undefined)
+                                        sidebar.window.renaming = row.modelData.collection;
+                                    else if (row.modelData.smartId !== undefined)
+                                        sidebar.window.editSmartCollection(row.modelData.smartId);
+                                }
                             }
                             // The collection's name, being typed.
                             Rectangle {
@@ -193,5 +202,12 @@ Item {
         property string collection
         Platform.MenuItem { text: "Rename “" + menu.collection + "”"; onTriggered: sidebar.window.renaming = menu.collection }
         Platform.MenuItem { text: "Delete “" + menu.collection + "”"; onTriggered: sidebar.window.deleteCollection(menu.collection) }
+    }
+    Platform.Menu {
+        id: smartMenu
+        property string smartId
+        property string smartName
+        Platform.MenuItem { text: "Edit “" + smartMenu.smartName + "”…"; onTriggered: sidebar.window.editSmartCollection(smartMenu.smartId) }
+        Platform.MenuItem { text: "Delete “" + smartMenu.smartName + "”"; onTriggered: sidebar.window.deleteSmartCollection(smartMenu.smartId) }
     }
 }
