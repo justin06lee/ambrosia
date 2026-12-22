@@ -31,7 +31,7 @@ Window {
     readonly property color faint: dark ? "#979797" : "#858585"
     readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
-    readonly property color focusRing: dark ? "#276c9b" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
 
     readonly property int titleBar: 24
@@ -99,7 +99,7 @@ Window {
             radius: parent.radius - 1
             color: "transparent"
             border.width: 0.5
-            border.color: panel.dark ? "#1e6796" : "#97b7fb"
+            border.color: Theme.accentName === "blue" ? (panel.dark ? "#1e6796" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.48 : 0.42)
             visible: parent.lit
         }
     }

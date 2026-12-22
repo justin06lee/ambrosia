@@ -19,7 +19,7 @@ Rectangle {
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#444242" : "#dadada"
     readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color cbOnBg: activeControls ? (dark ? "#127eff" : "#0078fa") : (dark ? "#3e3e3e" : "#dbdbdb")
+    readonly property color cbOnBg: activeControls ? (Theme.accentName === "blue" ? (dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (dark ? "#3e3e3e" : "#dbdbdb")
     readonly property color cbOnInk: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"

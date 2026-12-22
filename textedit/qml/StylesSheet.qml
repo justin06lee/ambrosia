@@ -156,7 +156,7 @@ Sheet {
                 width: 109.5
                 height: 20
                 radius: 6
-                color: on ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (sheet.dark ? "#127eff" : "#0078fa")) : "transparent"
+                color: on ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)) : "transparent"
                 Accessible.role: Accessible.PageTab
                 Accessible.name: modelData
                 Words {

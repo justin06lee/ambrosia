@@ -94,7 +94,7 @@ Sheet {
         width: 22
         height: 20
         radius: 5.5
-        color: chosen ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (sheet.dark ? "#127eff" : "#0078fa")) : "transparent"
+        color: chosen ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)) : "transparent"
         Glyph {
             anchors.centerIn: parent
             name: sign.glyph
@@ -132,7 +132,7 @@ Sheet {
         height: 20
         radius: 5.5
         opacity: sheet.exact ? 0.45 : 1
-        color: sheet.capped && !sheet.exact ? (sheet.dark ? "#127eff" : "#0078fa") : (sheet.dark ? "#353333" : "#ebebeb")
+        color: sheet.capped && !sheet.exact ? (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (sheet.dark ? "#353333" : "#ebebeb")
         Glyph {
             anchors.centerIn: parent
             name: "atMost"
