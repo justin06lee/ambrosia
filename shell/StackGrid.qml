@@ -10,9 +10,12 @@ Item {
     // Rows of { name, path, url, icon, spare }.
     property var items: []
     property bool loading: false
+    property string folderName: "Downloads"
+    property bool canGoBack: false
     property int selectedIndex: -1
     signal hovered(int index)
-    signal opened(int index)
+    signal opened(int index, bool revealOnly)
+    signal backRequested
     signal folderOpened
     signal itemMenuRequested(int index, real gx, real gy)
 
@@ -72,8 +75,9 @@ Item {
         return line1 + "\n" + head.replace(/\s+$/, "") + ell + tail.replace(/^\s+/, "");
     }
 
+    readonly property int headerHeight: canGoBack ? 32 : 0
     implicitWidth: columns * cell + 2 * pad
-    implicitHeight: pad + shownRows * cellHeight + Theme.space.s2 + button.height + pad
+    implicitHeight: pad + headerHeight + shownRows * cellHeight + Theme.space.s2 + button.height + pad
 
     Glass {
         anchors.fill: parent
@@ -91,10 +95,54 @@ Item {
         anchors.fill: parent
     }
 
+    // Subfolder breadcrumb header when drilled into a folder inside the Grid Stack.
+    Item {
+        visible: grid.canGoBack
+        x: grid.pad
+        y: grid.pad - 4
+        width: grid.columns * grid.cell
+        height: 28
+
+        Rectangle {
+            id: backBtn
+            anchors.verticalCenter: parent.verticalCenter
+            width: 26
+            height: 24
+            radius: 7
+            color: backArea.pressed ? Theme.color.fill.primary : backArea.containsMouse ? Theme.color.fill.secondary : "transparent"
+            Icon {
+                anchors.centerIn: parent
+                name: "right"
+                rotation: 180
+                size: 13
+                color: Theme.color.label.primary
+            }
+            MouseArea {
+                id: backArea
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: grid.backRequested()
+            }
+        }
+        Label {
+            anchors.centerIn: parent
+            width: parent.width - 72
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideMiddle
+            text: grid.folderName
+            style: Theme.text.headline
+        }
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: 0.5
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+        }
+    }
+
     GridView {
         id: view
         x: grid.pad
-        y: grid.pad
+        y: grid.pad + grid.headerHeight
         width: grid.columns * grid.cell
         height: grid.shownRows * grid.cellHeight
         cellWidth: grid.cell
@@ -182,7 +230,7 @@ Item {
                         grid.itemMenuRequested(thing.index, pt.x, pt.y - Theme.size.menubar.height);
                         return;
                     }
-                    grid.opened(thing.index);
+                    grid.opened(thing.index, !!(mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)));
                 }
             }
         }

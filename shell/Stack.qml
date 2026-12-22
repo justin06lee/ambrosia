@@ -13,14 +13,21 @@ Item {
 
     // Popups.stack: { folder, edge, x, y }.
     property var request: null
+    property var navStack: []
     property var items: []
     property bool loading: false
     property int selectedIndex: -1
     property string typeBuffer: ""
 
+    readonly property string currentFolder: navStack.length > 0 ? navStack[navStack.length - 1] : (request?.folder ?? "")
+    readonly property string folderName: {
+        const parts = currentFolder.split("/").filter(Boolean);
+        return parts.length > 0 ? parts[parts.length - 1] : "Folder";
+    }
+    readonly property bool canGoBack: navStack.length > 0
     readonly property string edge: request?.edge ?? "bottom"
-    readonly property bool useFan: Settings.stackView === "fan"
-        || (Settings.stackView === "automatic" && items.length <= 9)
+    readonly property bool useFan: navStack.length === 0 && (Settings.stackView === "fan"
+        || (Settings.stackView === "automatic" && items.length <= 9))
     readonly property int visibleCount: useFan ? Math.min(items.length, fanView.maxShown) : items.length
     readonly property real anchorX: useFan ? fanView.anchorX : width / 2
     readonly property Region gridBlurArea: Region { item: gridView; radius: 22 }
@@ -35,13 +42,24 @@ Item {
         onTriggered: stack.typeBuffer = ""
     }
 
-    function read() {
+    function readFolder() {
         selectedIndex = -1;
         typeBuffer = "";
-        if (!visible || !request) return;
+        if (!visible || !currentFolder) return;
         items = [];
         loading = true;
+        list.running = false;
         list.running = true;
+    }
+    function read() {
+        navStack = [];
+        readFolder();
+    }
+    function goBack() {
+        if (navStack.length === 0) return false;
+        navStack = navStack.slice(0, navStack.length - 1);
+        readFolder();
+        return true;
     }
     onVisibleChanged: read()
     onRequestChanged: read()
@@ -49,7 +67,7 @@ Item {
     Connections {
         target: Settings
         function onStackSortChanged() {
-            if (stack.visible) stack.read();
+            if (stack.visible) stack.readFolder();
         }
     }
 
@@ -106,15 +124,25 @@ Item {
         if (hit >= 0) selectIndex(hit);
     }
 
-    function openItem(index) {
+    function openItem(index, revealOnly) {
         const item = items[index];
         if (!item) return;
+        if (revealOnly) {
+            Popups.close();
+            Session.reveal(item.path);
+            return;
+        }
+        if (!useFan && item.kind === "inode/directory") {
+            navStack = navStack.concat([item.path]);
+            readFolder();
+            return;
+        }
         Popups.close();
         Session.open(item.path);
     }
     function openSelected() {
         if (selectedIndex >= 0 && selectedIndex < visibleCount)
-            openItem(selectedIndex);
+            openItem(selectedIndex, false);
     }
     function quickLookSelected() {
         const item = selectedIndex >= 0 ? items[selectedIndex] : null;
@@ -148,7 +176,7 @@ Item {
         Session.trash([FileKinds.url(item.path)]);
     }
     function openFolder() {
-        const folder = request?.folder ?? "";
+        const folder = currentFolder;
         Popups.close();
         if (folder) Session.open(folder);
     }
@@ -157,18 +185,24 @@ Item {
         if (!item) return;
         selectedIndex = index;
         const p = item.path;
-        Popups.openMenu(Popups.screen ?? Quickshell.screens[0], "stack-item", [
-            { text: "Open", action: () => Session.open(p) },
-            { text: "Quick Look", shortcut: "Space", action: () => Session.quickLook(p) },
-            { separator: true },
-            { text: "Get Info", shortcut: "⌘I", action: () => Session.info([p]) },
-            { text: "Copy", shortcut: "⌘C", action: () => Session.copyFiles([p]) },
-            { text: "Copy as Pathname", shortcut: "⌥⌘C", action: () => Session.copyText(p) },
-            { separator: true },
-            { text: "Show in Files", shortcut: "⌘R", action: () => Session.reveal(p) },
-            { separator: true },
-            { text: "Move to Trash", shortcut: "⌘⌫", action: () => Session.trash([FileKinds.url(p)]) },
-        ], gx, gy);
+        const isDir = item.kind === "inode/directory";
+        const entries = [];
+        if (isDir) {
+            entries.push({ text: "Browse in Stack", action: () => { stack.navStack = stack.navStack.concat([p]); stack.readFolder(); } });
+            entries.push({ text: "Open in Files", action: () => Session.open(p) });
+        } else {
+            entries.push({ text: "Open", action: () => Session.open(p) });
+        }
+        entries.push({ text: "Quick Look", shortcut: "Space", action: () => Session.quickLook(p) });
+        entries.push({ separator: true });
+        entries.push({ text: "Get Info", shortcut: "⌘I", action: () => Session.info([p]) });
+        entries.push({ text: "Copy", shortcut: "⌘C", action: () => Session.copyFiles([p]) });
+        entries.push({ text: "Copy as Pathname", shortcut: "⌥⌘C", action: () => Session.copyText(p) });
+        entries.push({ separator: true });
+        entries.push({ text: "Show in Files", shortcut: "⌘R", action: () => Session.reveal(p) });
+        entries.push({ separator: true });
+        entries.push({ text: "Move to Trash", shortcut: "⌘⌫", action: () => Session.trash([FileKinds.url(p)]) });
+        Popups.openMenu(Popups.screen ?? Quickshell.screens[0], "stack-item", entries, gx, gy);
     }
 
     StackFan {
@@ -177,9 +211,10 @@ Item {
         items: stack.items
         loading: stack.loading
         edge: stack.edge
+        folderName: stack.folderName
         selectedIndex: stack.selectedIndex
         onHovered: index => stack.selectedIndex = index
-        onOpened: index => stack.openItem(index)
+        onOpened: (index, revealOnly) => stack.openItem(index, revealOnly)
         onFolderOpened: stack.openFolder()
         onItemMenuRequested: (index, gx, gy) => stack.showItemMenu(index, gx, gy)
     }
@@ -189,9 +224,12 @@ Item {
         visible: !stack.useFan
         items: stack.items
         loading: stack.loading
+        folderName: stack.folderName
+        canGoBack: stack.canGoBack
         selectedIndex: stack.selectedIndex
         onHovered: index => stack.selectedIndex = index
-        onOpened: index => stack.openItem(index)
+        onOpened: (index, revealOnly) => stack.openItem(index, revealOnly)
+        onBackRequested: stack.goBack()
         onFolderOpened: stack.openFolder()
         onItemMenuRequested: (index, gx, gy) => stack.showItemMenu(index, gx, gy)
     }
@@ -205,10 +243,10 @@ Item {
             + ' else ls -t | head -n "$2"; fi'
             + ' | while IFS= read -r name; do [ -e "$name" ] || [ -L "$name" ] || continue;'
             + ' printf "%s\\t%s\\n" "$(file -b --mime-type -- "$name")" "$name"; done',
-            "sh", stack.request?.folder ?? "", String(Theme.size.stack.newest), Settings.stackSort]
+            "sh", stack.currentFolder, String(Theme.size.stack.newest), Settings.stackSort]
         stdout: StdioCollector {
             onStreamFinished: {
-                const folder = stack.request?.folder ?? "";
+                const folder = stack.currentFolder;
                 const parsed = text.split("\n").filter(line => line.includes("\t")).map(line => {
                     const tab = line.indexOf("\t");
                     const name = line.slice(tab + 1);
