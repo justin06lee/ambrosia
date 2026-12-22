@@ -95,7 +95,7 @@ Item {
         height: 16
         text: root.headerPrefix
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -108,7 +108,7 @@ Item {
         height: 16
         text: root.deviceName
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
@@ -121,7 +121,7 @@ Item {
         height: 14
         text: root.subtitleText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -133,7 +133,7 @@ Item {
         height: 16
         text: root.passcodeLabel
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -158,7 +158,7 @@ Item {
             echoMode: TextInput.Password
             text: root.passcode
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             clip: true
             onTextChanged: root.passcode = text
@@ -205,7 +205,7 @@ Item {
             height: 16
             text: root.ignoreLabel
             color: root.checkText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -228,7 +228,7 @@ Item {
             anchors.centerIn: parent
             text: root.cancelText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -251,7 +251,7 @@ Item {
             anchors.centerIn: parent
             text: root.connectText
             color: root.connectEnabled ? root.buttonText : root.buttonDisabledText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

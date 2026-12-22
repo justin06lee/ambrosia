@@ -111,7 +111,7 @@ Item {
         height: 32
         text: root.promptText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
         wrapMode: Text.WordWrap
@@ -136,7 +136,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.placeholderText
             color: root.placeholderColor
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -148,7 +148,7 @@ Item {
             echoMode: TextInput.Password
             text: root.password
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             clip: true
             onTextChanged: root.password = text
@@ -168,7 +168,7 @@ Item {
             anchors.centerIn: parent
             text: root.cancelText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -191,7 +191,7 @@ Item {
             anchors.centerIn: parent
             text: root.unlockText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

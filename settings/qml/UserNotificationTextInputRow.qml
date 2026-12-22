@@ -35,7 +35,7 @@ Item {
         height: 21
         text: root.labelText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -60,7 +60,7 @@ Item {
             echoMode: root.secure ? TextInput.Password : TextInput.Normal
             text: root.text
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             clip: true
             onTextChanged: root.text = text

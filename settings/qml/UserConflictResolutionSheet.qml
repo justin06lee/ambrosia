@@ -124,7 +124,7 @@ Item {
         height: 16
         text: root.titleText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -161,7 +161,7 @@ Item {
             height: 16
             text: root.replaceLabel
             color: root.controlText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -217,7 +217,7 @@ Item {
         height: 28
         text: root.keepCopyText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         wrapMode: Text.WordWrap
         lineHeight: 14
@@ -255,7 +255,7 @@ Item {
             height: 16
             text: root.keepBothLabel
             color: root.controlText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -273,7 +273,7 @@ Item {
         height: 14
         text: root.transferHint
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -294,7 +294,7 @@ Item {
             height: 16
             text: "Full name:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -317,7 +317,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.fullName
                 color: root.textPrimary
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 13
                 clip: true
                 onTextChanged: root.fullName = text
@@ -331,7 +331,7 @@ Item {
             height: 16
             text: "Account name: "
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -354,7 +354,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.accountName
                 color: root.textPrimary
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 13
                 clip: true
                 onTextChanged: root.accountName = text
@@ -369,7 +369,7 @@ Item {
         height: 16
         text: root.errorText
         color: root.errorColor
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -381,7 +381,7 @@ Item {
         height: 14
         text: root.conflictProgressText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -398,7 +398,7 @@ Item {
             anchors.centerIn: parent
             text: root.cancelText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -421,7 +421,7 @@ Item {
             anchors.centerIn: parent
             text: root.continueText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

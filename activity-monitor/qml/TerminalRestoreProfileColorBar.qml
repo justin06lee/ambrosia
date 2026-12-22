@@ -28,7 +28,7 @@ Item {
             anchors.centerIn: parent
             text: "Restore Profile Color"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
         }
         MouseArea {

@@ -32,7 +32,7 @@ Item {
         x: 20; y: 20; width: 627; height: 16
         text: "Select the encodings you want to appear in text encoding menus."
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -64,7 +64,7 @@ Item {
             anchors.centerIn: parent
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
         }
         MouseArea {
@@ -100,7 +100,7 @@ Item {
             anchors.centerIn: parent
             text: "?"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
         }

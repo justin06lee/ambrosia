@@ -32,7 +32,7 @@ Item {
         height: 16
         text: root.parameterName
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
@@ -45,7 +45,7 @@ Item {
         height: 16
         text: root.minLabel
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         clip: true
         verticalAlignment: Text.AlignVCenter
@@ -76,7 +76,7 @@ Item {
         height: 16
         text: root.valueText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -88,7 +88,7 @@ Item {
         height: 16
         text: root.unitText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }

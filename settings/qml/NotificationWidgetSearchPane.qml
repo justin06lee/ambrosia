@@ -38,7 +38,7 @@ Item {
         height: 14
         text: root.descriptionText
         color: root.textMuted
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -84,7 +84,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.placeholderText
             color: root.placeholderColor
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -95,7 +95,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.query
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             clip: true
             onTextChanged: root.query = text

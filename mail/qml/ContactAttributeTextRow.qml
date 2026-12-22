@@ -30,7 +30,7 @@ Item {
         height: 16
         text: root.labelText
         color: root.labelColor
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -43,7 +43,7 @@ Item {
         height: 16
         text: root.valueText
         color: root.valueColor
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter

@@ -45,7 +45,7 @@ Item {
         height: 28
         text: root.statusText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         wrapMode: Text.WordWrap
         lineHeight: 14
@@ -59,7 +59,7 @@ Item {
         height: 14
         text: root.eraseLabel
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -96,7 +96,7 @@ Item {
             height: 14
             text: "Quickly"
             color: root.radioText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }
@@ -138,7 +138,7 @@ Item {
             height: 14
             text: "Completely"
             color: root.radioText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }
@@ -162,7 +162,7 @@ Item {
             anchors.centerIn: parent
             text: root.ejectText
             color: root.ejectEnabled ? root.buttonText : root.buttonDisabledText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
         }
 
@@ -187,7 +187,7 @@ Item {
             anchors.centerIn: parent
             text: root.eraseText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
         }
 

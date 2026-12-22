@@ -60,7 +60,7 @@ Item {
         height: 14
         text: "Attachment"
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -100,7 +100,7 @@ Item {
                     height: 16
                     text: modelData.k
                     color: root.textPrimary
-                    font.family: Theme.font
+                    font.family: Theme.uiFont
                     font.pixelSize: 13
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -112,7 +112,7 @@ Item {
                     height: 16
                     text: modelData.v
                     color: root.textPrimary
-                    font.family: Theme.font
+                    font.family: Theme.uiFont
                     font.pixelSize: 13
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
@@ -162,7 +162,7 @@ Item {
             height: 16
             text: "Sub attachments:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -174,7 +174,7 @@ Item {
             height: 13
             text: root.subAttachmentSelected
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 9
             verticalAlignment: Text.AlignVCenter
         }
@@ -224,7 +224,7 @@ Item {
             height: 16
             text: "Parent Title:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -235,7 +235,7 @@ Item {
             height: 16
             text: root.parentTitle
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -246,7 +246,7 @@ Item {
             height: 18
             text: "Inspect"
             color: root.textMuted
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
@@ -265,7 +265,7 @@ Item {
             height: 16
             text: "Parent ID:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -276,7 +276,7 @@ Item {
             height: 16
             text: root.parentId
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -298,7 +298,7 @@ Item {
             height: 16
             text: "Title:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -309,7 +309,7 @@ Item {
             height: 16
             text: root.noteTitle
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -321,7 +321,7 @@ Item {
             height: 16
             text: "ID:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -332,7 +332,7 @@ Item {
             height: 16
             text: root.noteId
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -361,7 +361,7 @@ Item {
                 height: 14
                 text: modelData.title
                 color: root.textPrimary
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
@@ -374,7 +374,7 @@ Item {
                 height: 18
                 text: "Clear"
                 color: root.textMuted
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.DemiBold
                 horizontalAlignment: Text.AlignHCenter
@@ -400,7 +400,7 @@ Item {
                     height: parent.height - 14
                     text: modelData.body
                     color: root.textPrimary
-                    font.family: Theme.font
+                    font.family: Theme.uiFont
                     font.pixelSize: 12
                     wrapMode: Text.WordWrap
                     clip: true
@@ -417,7 +417,7 @@ Item {
         height: 14
         text: "Media URL"
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -437,7 +437,7 @@ Item {
             height: 16
             text: "URL:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -449,7 +449,7 @@ Item {
             height: 16
             text: root.mediaUrl
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             horizontalAlignment: Text.AlignRight
             elide: Text.ElideMiddle
@@ -463,7 +463,7 @@ Item {
             height: 18
             text: "Copy To Clipboard"
             color: root.textMuted
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter
@@ -490,7 +490,7 @@ Item {
             anchors.centerIn: parent
             text: "Generate PKDrawing Data"
             color: root.btnText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

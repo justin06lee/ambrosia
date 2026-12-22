@@ -42,7 +42,7 @@ Item {
         height: 44
         text: root.statusText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         wrapMode: Text.WordWrap
@@ -90,7 +90,7 @@ Item {
             anchors.centerIn: parent
             text: root.stopText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
         }
 
@@ -108,7 +108,7 @@ Item {
         height: 14
         text: root.transferredLabel
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -120,7 +120,7 @@ Item {
         height: 14
         text: root.transferredValue
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
@@ -133,7 +133,7 @@ Item {
         height: 14
         text: root.remainingLabel
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -145,7 +145,7 @@ Item {
         height: 14
         text: root.remainingValue
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter

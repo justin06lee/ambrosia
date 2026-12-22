@@ -31,7 +31,7 @@ Item {
         x: 29; y: 10; width: 100; height: 16
         text: "Initial Values:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -50,7 +50,7 @@ Item {
             x: 118; y: 5; width: 12.5; height: 16
             text: "="
             color: root.textPrimary
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -66,7 +66,7 @@ Item {
                 anchors.rightMargin: 6
                 text: parent.parent.value
                 color: root.textPrimary
-                font.family: Theme.fontUi
+                font.family: Theme.uiFont
                 font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true

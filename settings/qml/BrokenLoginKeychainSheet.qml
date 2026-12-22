@@ -120,7 +120,7 @@ Item {
         height: 16
         text: root.titleText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -133,7 +133,7 @@ Item {
         height: 70
         text: root.bodyText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         wrapMode: Text.WordWrap
         lineHeight: 14
@@ -152,7 +152,7 @@ Item {
             anchors.centerIn: parent
             text: root.okText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

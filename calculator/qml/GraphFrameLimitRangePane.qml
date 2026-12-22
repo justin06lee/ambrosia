@@ -37,7 +37,7 @@ Item {
             anchors.rightMargin: 6
             text: parent.value
             color: root.textPrimary
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -49,7 +49,7 @@ Item {
         x: 52; y: 17; width: 18.5; height: 16
         text: "10"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -60,7 +60,7 @@ Item {
         x: 52; y: 59; width: 18.5; height: 16
         text: "10"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }

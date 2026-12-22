@@ -38,7 +38,7 @@ Item {
         height: 16
         text: root.enableLabel
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -59,7 +59,7 @@ Item {
             width: parent.width - 30
             text: root.filterOptions[root.selectedIndex] || ""
             color: root.popupText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             elide: Text.ElideRight
         }
@@ -153,7 +153,7 @@ Item {
             height: 14
             text: root.warningText
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }

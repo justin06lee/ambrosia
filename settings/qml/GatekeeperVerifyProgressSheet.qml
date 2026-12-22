@@ -104,7 +104,7 @@ Item {
         height: 14
         text: root.statusText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }

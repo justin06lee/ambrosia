@@ -61,7 +61,7 @@ Item {
             anchors.rightMargin: 6
             text: parent.value
             color: root.textPrimary
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -97,18 +97,18 @@ Item {
     }
 
     // Title section
-    Text { x: 17; y: 6; width: 45; height: 14; text: "Title"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 17; y: 6; width: 45; height: 14; text: "Title"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
     SmallField { x: 16; y: 27; width: 247; value: root.windowTitleText; onEdited: (t) => root.windowTitleText = t }
     SmallField { x: 16; y: 57; width: 247; value: root.tabTitleText; onEdited: (t) => root.tabTitleText = t }
 
     // Window section
-    Text { x: 17; y: 96; width: 65; height: 14; text: "Window"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-    Text { x: 15; y: 118; width: 70; height: 14; text: "Columns:"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 17; y: 96; width: 65; height: 14; text: "Window"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 118; width: 70; height: 14; text: "Columns:"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     SmallField { x: 90; y: 113; width: 52; value: root.columnsText; onEdited: (t) => root.columnsText = t }
-    Text { x: 170; y: 118; width: 35.5; height: 14; text: "Rows:"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 170; y: 118; width: 35.5; height: 14; text: "Rows:"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     SmallField { x: 210.5; y: 113; width: 52; value: root.rowsText; onEdited: (t) => root.rowsText = t }
 
-    Text { x: 15; y: 147; width: 70; height: 14; text: "Background:"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 147; width: 70; height: 14; text: "Background:"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 91; y: 144; width: 28; height: 20; radius: 10
         color: root.cwRing
@@ -121,28 +121,28 @@ Item {
     }
 
     // Locations section
-    Text { x: 17; y: 180; width: 75; height: 14; text: "Locations"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-    Text { x: 15; y: 199; width: 61.5; height: 14; text: "Directory:"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    Text { x: 80.5; y: 199; width: 162.5; height: 14; text: root.directoryText; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle }
+    Text { x: 17; y: 180; width: 75; height: 14; text: "Locations"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 199; width: 61.5; height: 14; text: "Directory:"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80.5; y: 199; width: 162.5; height: 14; text: root.directoryText; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle }
     ClearBadge { x: 250; y: 201; onClicked: root.clearDirectoryClicked() }
 
-    Text { x: 15; y: 218; width: 61.5; height: 14; text: "Document:"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    Text { x: 80.5; y: 218; width: 162.5; height: 14; text: root.documentText; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle }
+    Text { x: 15; y: 218; width: 61.5; height: 14; text: "Document:"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80.5; y: 218; width: 162.5; height: 14; text: root.documentText; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle }
     ClearBadge { x: 250; y: 220; onClicked: root.clearDocumentClicked() }
 
     // Login section
-    Text { x: 17; y: 248; width: 55; height: 14; text: "Login"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-    Text { x: 15; y: 267; width: 61; height: 14; text: "TTY:"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    Text { x: 80; y: 267; width: 184; height: 14; text: root.ttyText; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-    Text { x: 15; y: 286; width: 61; height: 14; text: "Command:"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    Text { x: 80; y: 286; width: 184; height: 14; text: root.commandText; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-    Text { x: 15; y: 305; width: 61; height: 14; text: "Shell:"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    Text { x: 80; y: 305; width: 184; height: 14; text: root.shellText; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-    Text { x: 15; y: 324; width: 61; height: 14; text: "Script:"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    Text { x: 80; y: 324; width: 184; height: 14; text: root.scriptText; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+    Text { x: 17; y: 248; width: 55; height: 14; text: "Login"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 267; width: 61; height: 14; text: "TTY:"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 267; width: 184; height: 14; text: root.ttyText; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+    Text { x: 15; y: 286; width: 61; height: 14; text: "Command:"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 286; width: 184; height: 14; text: root.commandText; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+    Text { x: 15; y: 305; width: 61; height: 14; text: "Shell:"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 305; width: 184; height: 14; text: root.shellText; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+    Text { x: 15; y: 324; width: 61; height: 14; text: "Script:"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 324; width: 184; height: 14; text: root.scriptText; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
 
     // Running Processes section
-    Text { x: 17; y: 353; width: 120; height: 14; text: "Running Processes"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 17; y: 353; width: 120; height: 14; text: "Running Processes"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
 
     // Action (...) + down chevron pill at (209.5, 350) 52.5x20
     Rectangle {
@@ -190,11 +190,11 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: parent.width; height: 27
                 color: root.rowEven
-                Text { x: 0; y: 0; width: 22; height: 27; text: "•"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                Text { x: 0; y: 0; width: 22; height: 27; text: "•"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 Rectangle { x: 22; y: 6; width: 1; height: 15; color: root.hdrDiv }
-                Text { x: 28; y: 0; width: 130; height: 27; text: "Process"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
+                Text { x: 28; y: 0; width: 130; height: 27; text: "Process"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
                 Rectangle { x: 161; y: 6; width: 1; height: 15; color: root.hdrDiv }
-                Text { x: 162; y: 0; width: 44; height: 27; text: "ID"; color: root.textPrimary; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+                Text { x: 162; y: 0; width: 44; height: 27; text: "ID"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
                 Rectangle { x: 213; y: 6; width: 1; height: 15; color: root.hdrDiv }
             }
             Rectangle { x: 0; y: 27; width: parent.width; height: 1; color: root.hdrRule }

@@ -69,7 +69,7 @@ Item {
             x: 19; y: 0; height: 14
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }
@@ -83,7 +83,7 @@ Item {
         x: 17; y: 6; width: 60; height: 14
         text: "Title"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -107,7 +107,7 @@ Item {
         x: 34; y: 70; width: 95; height: 11
         text: "Escape sequence…"
         color: root.textLink
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 9
         verticalAlignment: Text.AlignVCenter
         MouseArea {
@@ -148,7 +148,7 @@ Item {
         x: 34; y: 183; width: 382; height: 22
         text: "A custom tab title may be displayed on its own or with the other items. The current document is always displayed (when selected)."
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 9
         wrapMode: Text.WordWrap
         lineHeight: 11
@@ -159,7 +159,7 @@ Item {
         x: 34; y: 213; width: 95; height: 11
         text: "Escape sequence…"
         color: root.textLink
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 9
         verticalAlignment: Text.AlignVCenter
         MouseArea {
@@ -179,7 +179,7 @@ Item {
         x: 34; y: 264; width: 382; height: 22
         text: "Displayed while there is output or process activity (spawn, change state, exit). Also displays the process name when not displayed in the tab title."
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 9
         wrapMode: Text.WordWrap
         lineHeight: 11
@@ -194,7 +194,7 @@ Item {
             anchors.centerIn: parent
             text: "?"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
         }

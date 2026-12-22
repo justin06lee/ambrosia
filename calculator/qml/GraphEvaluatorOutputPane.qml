@@ -24,7 +24,7 @@ Item {
         x: 29; y: 10; width: 65; height: 16
         text: "Output"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -38,7 +38,7 @@ Item {
         x: 118; y: 47.5; width: 12.5; height: 16
         text: "="
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -47,7 +47,7 @@ Item {
         x: 132.5; y: 47.5; width: 135.5; height: 16
         text: root.outputValue
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

@@ -111,7 +111,7 @@ Item {
         height: 36
         text: root.promptText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         wrapMode: Text.WordWrap
     }
@@ -134,7 +134,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.inputText
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
             clip: true
             onTextChanged: root.inputText = text
@@ -154,7 +154,7 @@ Item {
             anchors.centerIn: parent
             text: root.leftButtonText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -177,7 +177,7 @@ Item {
             anchors.centerIn: parent
             text: root.cancelButtonText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -200,7 +200,7 @@ Item {
             anchors.centerIn: parent
             text: root.okButtonText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

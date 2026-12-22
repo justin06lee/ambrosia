@@ -28,7 +28,7 @@ Item {
             anchors.centerIn: parent
             text: "OK"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
         MouseArea {

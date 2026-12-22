@@ -81,7 +81,7 @@ Item {
         height: 65
         text: root.messageText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         wrapMode: Text.WordWrap
         lineHeight: 16
@@ -100,7 +100,7 @@ Item {
             anchors.centerIn: parent
             text: root.dontAllowText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -123,7 +123,7 @@ Item {
             anchors.centerIn: parent
             text: root.allowText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

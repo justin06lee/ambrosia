@@ -63,7 +63,7 @@ Item {
         height: 15
         text: root.labelText
         color: root.includeLocation ? root.activeColor : root.labelColor
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter

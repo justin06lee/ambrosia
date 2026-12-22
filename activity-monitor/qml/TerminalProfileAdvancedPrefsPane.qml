@@ -74,7 +74,7 @@ Item {
             x: 19; y: 0; height: 14
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }
@@ -93,7 +93,7 @@ Item {
             x: 10; y: 0; width: parent.width - 24; height: parent.height
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -127,7 +127,7 @@ Item {
         x: 17; y: 6; width: 65; height: 14
         text: "Terminfo"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -136,7 +136,7 @@ Item {
         x: 17; y: 31; width: 108; height: 14
         text: "Declare terminal as:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -150,7 +150,7 @@ Item {
         x: 17; y: 66; width: 50; height: 14
         text: "Input"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -163,7 +163,7 @@ Item {
         x: 34; y: 170; width: 384; height: 11
         text: "While application mode is enabled, use Num Lock to enter numeric digits."
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 9
         verticalAlignment: Text.AlignVCenter
     }
@@ -174,7 +174,7 @@ Item {
         x: 17; y: 221; width: 40; height: 14
         text: "Bell"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -191,7 +191,7 @@ Item {
         x: 17; y: 377; width: 90; height: 14
         text: "International"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -200,7 +200,7 @@ Item {
         x: 17; y: 402; width: 82; height: 14
         text: "Text encoding:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -219,7 +219,7 @@ Item {
             anchors.centerIn: parent
             text: "?"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
         }

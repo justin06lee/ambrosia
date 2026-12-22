@@ -23,7 +23,7 @@ Item {
         x: 0; y: 10; width: parent.width; height: 17
         text: root.message
         color: root.textMuted
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

@@ -75,7 +75,7 @@ Item {
             x: 19; y: 0; height: 14
             text: "Use Shortcuts When Typing"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }

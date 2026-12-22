@@ -34,7 +34,7 @@ Item {
         height: 34
         text: root.messageText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
         wrapMode: Text.WordWrap
@@ -54,7 +54,7 @@ Item {
             anchors.centerIn: parent
             text: root.okText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

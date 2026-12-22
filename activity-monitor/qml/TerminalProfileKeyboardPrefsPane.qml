@@ -74,7 +74,7 @@ Item {
             x: 19; y: 0; height: 14
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }
@@ -97,7 +97,7 @@ Item {
                     x: 10; y: 0; height: 27
                     text: "Key"
                     color: root.textPrimary
-                    font.family: Theme.fontUi
+                    font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
                     verticalAlignment: Text.AlignVCenter
@@ -110,7 +110,7 @@ Item {
                     x: 154; y: 0; height: 27
                     text: "Action"
                     color: root.textPrimary
-                    font.family: Theme.fontUi
+                    font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
                     verticalAlignment: Text.AlignVCenter
@@ -164,7 +164,7 @@ Item {
             x: 43; y: 0; width: 25; height: 20
             text: "Edit"
             color: root.sqInk
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -178,7 +178,7 @@ Item {
         x: 17; y: 338; width: 111; height: 14
         text: "Use Option as Meta:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -190,7 +190,7 @@ Item {
             x: 10; y: 0; width: parent.width - 24; height: parent.height
             text: root.optionAsMeta
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -237,7 +237,7 @@ Item {
         x: 35; y: 405; width: 347; height: 22
         text: "While the alternate screen is displayed, send input instead of scrolling the terminal view; press the Fn or Shift key to scroll the view."
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 9
         wrapMode: Text.WordWrap
         lineHeight: 11
@@ -252,7 +252,7 @@ Item {
             anchors.centerIn: parent
             text: "?"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
         }

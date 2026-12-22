@@ -59,7 +59,7 @@ Item {
             x: 21; y: 0; height: 16
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -80,7 +80,7 @@ Item {
             x: 11; y: 0; width: parent.width - 28; height: parent.height
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -119,7 +119,7 @@ Item {
         x: 122; y: 20; width: 110; height: 16
         text: "On startup, open:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -153,7 +153,7 @@ Item {
         x: 238; y: 143; width: 376; height: 14
         text: "Startup windows are only opened when there are no windows restored."
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -163,7 +163,7 @@ Item {
         x: 125; y: 179; width: 107; height: 16
         text: "Shells open with:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -195,7 +195,7 @@ Item {
             anchors.rightMargin: 6
             text: root.customCommand
             color: root.textPrimary
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -208,7 +208,7 @@ Item {
         x: 78; y: 275; width: 154; height: 16
         text: "New windows open with:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -229,7 +229,7 @@ Item {
         x: 104.5; y: 337; width: 127.5; height: 16
         text: "New tabs open with:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -250,7 +250,7 @@ Item {
         x: 238; y: 393; width: 109; height: 14
         text: "Escape sequence…"
         color: root.textLink
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
         MouseArea {
@@ -289,7 +289,7 @@ Item {
             x: 22; y: 0; height: 16
             text: "Use ⌘-1 through ⌘-9 to switch tabs"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -307,7 +307,7 @@ Item {
             anchors.centerIn: parent
             text: "?"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
         }

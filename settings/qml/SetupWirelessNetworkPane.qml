@@ -53,7 +53,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: typeof modelData === "string" ? modelData : (modelData.name || "")
                     color: root.selectedIndex === index ? "#ffffff" : root.textPrimary
-                    font.family: Theme.font
+                    font.family: Theme.uiFont
                     font.pixelSize: 13
                 }
 
