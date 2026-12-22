@@ -62,7 +62,32 @@ Platform.MenuBar {
     }
 
     Platform.Menu {
+        title: "View"
+        Platform.MenuItem {
+            text: "All Messages"
+            shortcut: "Ctrl+1"
+            checkable: true
+            checked: !bar.win.unreadOnly
+            onTriggered: bar.win.unreadOnly = false
+        }
+        Platform.MenuItem {
+            text: "Unread Messages"
+            shortcut: "Ctrl+2"
+            checkable: true
+            checked: bar.win.unreadOnly
+            onTriggered: bar.win.unreadOnly = true
+        }
+    }
+
+    Platform.Menu {
         title: "Conversation"
+        Platform.MenuItem {
+            text: bar.win.detailsOpen ? "Hide Details" : "Show Details"
+            shortcut: "Ctrl+I"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: bar.win.toggleDetails()
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem {
             text: (MessagesClient.pinnedGuids, MessagesClient.isPinned(MessagesClient.activeChatGuid)) ? "Unpin" : "Pin"
             shortcut: "Ctrl+Shift+P"

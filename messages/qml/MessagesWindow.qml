@@ -9,6 +9,8 @@ Window {
     id: win
 
     property string searchQuery: ""
+    property bool unreadOnly: false
+    property bool detailsOpen: false
     property bool threadFindOpen: false
     property string threadFindQuery: ""
     property int threadFindCursor: 0
@@ -17,6 +19,31 @@ Window {
     readonly property bool looksActive: active || App.active
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
+
+    readonly property var visibleChats: {
+        const list = MessagesClient.filteredChats(win.searchQuery) || [];
+        return win.unreadOnly ? list.filter(c => c.unread === true) : list;
+    }
+    readonly property var sharedLinks: {
+        const msgs = MessagesClient.activeMessages || [];
+        const seen = new Set();
+        const links = [];
+        const re = /https?:\/\/[^\s<>()]+/gi;
+        for (let i = msgs.length - 1; i >= 0 && links.length < 6; --i) {
+            const text = String(msgs[i].text || "");
+            const matches = text.match(re);
+            if (!matches) continue;
+            for (const raw of matches) {
+                const clean = raw.replace(/[.,!?;:]+$/, "");
+                if (!seen.has(clean)) {
+                    seen.add(clean);
+                    links.push(clean);
+                    if (links.length >= 6) break;
+                }
+            }
+        }
+        return links;
+    }
 
     readonly property var threadFindMatches: {
         const q = threadFindQuery.trim().toLowerCase();
@@ -32,6 +59,7 @@ Window {
 
     function openConnect() { connectSheet.openSheet(); }
     function openNewChat() { newChatSheet.openSheet(); }
+    function toggleDetails() { if (MessagesClient.activeChatGuid !== "") detailsOpen = !detailsOpen; }
     function focusSearch() { searchInput.forceActiveFocus(); searchInput.selectAll(); }
     function openThreadFind() {
         threadFindOpen = true;
@@ -147,40 +175,66 @@ Window {
                     }
                 }
 
-                // Search pill
-                Rectangle {
+                // Search pill + Unread filter toggle
+                Item {
                     id: searchBox
                     x: 10; y: sideHeader.height
-                    width: parent.width - 20; height: 30; radius: 15
-                    color: Look.dark ? "#1f1e1d" : "#e3e2e1"
-                    border.width: 1
-                    border.color: searchInput.activeFocus ? "transparent" : Look.hairline
+                    width: parent.width - 20; height: 30
 
                     Rectangle {
-                        visible: searchInput.activeFocus
-                        anchors.fill: parent
-                        anchors.margins: -3
-                        radius: parent.radius + 3
-                        color: "transparent"
-                        border.width: 3
-                        border.color: Look.focusRing
+                        anchors { left: parent.left; right: unreadFilterBtn.left; rightMargin: 6; top: parent.top; bottom: parent.bottom }
+                        radius: 15
+                        color: Look.dark ? "#1f1e1d" : "#e3e2e1"
+                        border.width: 1
+                        border.color: searchInput.activeFocus ? "transparent" : Look.hairline
+
+                        Rectangle {
+                            visible: searchInput.activeFocus
+                            anchors.fill: parent
+                            anchors.margins: -3
+                            radius: parent.radius + 3
+                            color: "transparent"
+                            border.width: 3
+                            border.color: Look.focusRing
+                        }
+
+                        Row {
+                            anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                            spacing: 6
+                            Glyph { name: "search"; width: 14; height: 14; color: Look.tertiary; anchors.verticalCenter: parent.verticalCenter }
+                            TextInput {
+                                id: searchInput
+                                width: parent.width - 20
+                                anchors.verticalCenter: parent.verticalCenter
+                                font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
+                                onTextChanged: win.searchQuery = text
+                                Text {
+                                    visible: searchInput.text === ""
+                                    text: "Search"
+                                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
+                                }
+                            }
+                        }
                     }
 
-                    Row {
-                        anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-                        spacing: 6
-                        Glyph { name: "search"; width: 14; height: 14; color: Look.tertiary; anchors.verticalCenter: parent.verticalCenter }
-                        TextInput {
-                            id: searchInput
-                            width: parent.width - 20
-                            anchors.verticalCenter: parent.verticalCenter
-                            font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
-                            onTextChanged: win.searchQuery = text
-                            Text {
-                                visible: searchInput.text === ""
-                                text: "Search"
-                                font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
-                            }
+                    Rectangle {
+                        id: unreadFilterBtn
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        width: 30; height: 30; radius: 15
+                        color: win.unreadOnly ? Look.imessageBlue : (ufMouse.containsMouse ? Look.pillFill : (Look.dark ? "#1f1e1d" : "#e3e2e1"))
+                        border.width: 0.5
+                        border.color: win.unreadOnly ? Look.imessageBlue : Look.hairline
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 8; height: 8; radius: 4
+                            color: win.unreadOnly ? "#ffffff" : Look.imessageBlue
+                        }
+                        MouseArea {
+                            id: ufMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.unreadOnly = !win.unreadOnly
                         }
                     }
                 }
@@ -265,7 +319,7 @@ Window {
                     }
                     clip: true
                     spacing: 2
-                    model: MessagesClient.filteredChats(win.searchQuery)
+                    model: win.visibleChats
 
                     delegate: Item {
                         id: chatRow
@@ -462,6 +516,12 @@ Window {
                             }
                         }
                     }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: MessagesClient.activeChatGuid !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: win.toggleDetails()
+                    }
                 }
 
                 // Refresh & Hide Alerts buttons on top-right
@@ -492,6 +552,163 @@ Window {
                         border.width: 0.5; border.color: Look.pillRim
                         Glyph { anchors.centerIn: parent; name: "refresh"; width: 15; height: 15; color: Look.ink }
                         MouseArea { id: refMouse; anchors.fill: parent; hoverEnabled: true; onClicked: MessagesClient.refreshChats() }
+                    }
+                }
+            }
+
+            // Floating Conversation Details Popover (⌘I or click contact header capsule)
+            Rectangle {
+                id: detailsPopover
+                visible: win.detailsOpen && MessagesClient.activeChatGuid !== ""
+                z: 18
+                anchors { horizontalCenter: parent.horizontalCenter; top: chatHeader.bottom; topMargin: 4 }
+                width: 280
+                height: detailsCol.implicitHeight + 28
+                radius: 16
+                color: Look.dark ? "#f02c2b2a" : "#f5ffffff"
+                border.width: 0.5
+                border.color: Look.pillRim
+
+                Column {
+                    id: detailsCol
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
+                    spacing: 10
+
+                    Row {
+                        width: parent.width
+                        spacing: 10
+                        Rectangle {
+                            width: 40; height: 40; radius: 20
+                            color: detailPane.curChat.tint || Look.imessageBlue
+                            Text {
+                                anchors.centerIn: parent
+                                text: detailPane.curChat.initials || "?"
+                                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
+                                color: "#ffffff"
+                                renderType: Text.NativeRendering
+                            }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 74
+                            spacing: 2
+                            Text {
+                                width: parent.width; elide: Text.ElideRight
+                                text: detailPane.curChat.name || ""
+                                font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.DemiBold
+                                color: Look.ink; renderType: Text.NativeRendering
+                            }
+                            Text {
+                                width: parent.width; elide: Text.ElideRight
+                                text: (detailPane.curChat.address || detailPane.curChat.service || "iMessage")
+                                font.family: Theme.uiFont; font.pixelSize: 11
+                                color: Look.secondary; renderType: Text.NativeRendering
+                            }
+                        }
+                        Text {
+                            text: "×"
+                            font.pixelSize: 16; color: Look.secondary
+                            MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: win.detailsOpen = false }
+                        }
+                    }
+
+                    Rectangle { width: parent.width; height: 0.5; color: Look.hairline }
+
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        Rectangle {
+                            readonly property bool pinned: (MessagesClient.pinnedGuids, MessagesClient.isPinned(MessagesClient.activeChatGuid))
+                            width: (parent.width - 8) / 2; height: 30; radius: 8
+                            color: pinned ? Look.imessageBlue : Look.pillFill
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.pinned ? "Unpin" : "Pin"
+                                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                                color: parent.pinned ? "#ffffff" : Look.ink
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: MessagesClient.togglePin(MessagesClient.activeChatGuid) }
+                        }
+                        Rectangle {
+                            readonly property bool muted: (MessagesClient.mutedGuids, MessagesClient.isMuted(MessagesClient.activeChatGuid))
+                            width: (parent.width - 8) / 2; height: 30; radius: 8
+                            color: muted ? Look.imessageBlue : Look.pillFill
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.muted ? "Show Alerts" : "Hide Alerts"
+                                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                                color: parent.muted ? "#ffffff" : Look.ink
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: MessagesClient.toggleMute(MessagesClient.activeChatGuid) }
+                        }
+                    }
+
+                    Column {
+                        visible: win.sharedLinks.length > 0
+                        width: parent.width
+                        spacing: 4
+                        Text {
+                            text: "Shared Links"
+                            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+                            color: Look.secondary; renderType: Text.NativeRendering
+                        }
+                        Repeater {
+                            model: win.sharedLinks
+                            Rectangle {
+                                required property string modelData
+                                width: detailsCol.width; height: 24; radius: 6
+                                color: linkMa.containsMouse ? Look.pillFill : "transparent"
+                                Text {
+                                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 6; rightMargin: 6 }
+                                    text: modelData
+                                    elide: Text.ElideRight
+                                    font.family: Theme.uiFont; font.pixelSize: 11
+                                    color: Look.imessageBlue; renderType: Text.NativeRendering
+                                }
+                                MouseArea {
+                                    id: linkMa
+                                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: App.openUrl(modelData)
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle { width: parent.width; height: 0.5; color: Look.hairline }
+
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        Rectangle {
+                            width: (parent.width - 8) / 2; height: 28; radius: 8
+                            color: Look.pillFill
+                            Text {
+                                anchors.centerIn: parent
+                                text: "Mark Unread"
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: Look.ink; renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                onClicked: { MessagesClient.toggleUnread(MessagesClient.activeChatGuid); win.detailsOpen = false; }
+                            }
+                        }
+                        Rectangle {
+                            width: (parent.width - 8) / 2; height: 28; radius: 8
+                            color: Look.pillFill
+                            Text {
+                                anchors.centerIn: parent
+                                text: "Delete"
+                                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                                color: "#ff453a"; renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                onClicked: { MessagesClient.deleteChat(MessagesClient.activeChatGuid); win.detailsOpen = false; }
+                            }
+                        }
                     }
                 }
             }
@@ -674,12 +891,12 @@ Window {
                         }
                     }
 
-                    // Right-click Tapback picker pill
+                    // Right-click Tapback picker & Copy pill
                     Rectangle {
                         visible: win.tapbackTargetGuid === modelData.guid
                         x: Math.max(16, Math.min(parent.width - width - 16, bubble.x))
                         y: bubble.y - 38
-                        width: 196; height: 34; radius: 17
+                        width: 244; height: 34; radius: 17
                         color: Look.dark ? "#323234" : "#ffffff"
                         border.width: 0.5; border.color: Look.pillRim
                         z: 20
@@ -700,6 +917,26 @@ Window {
                                             MessagesClient.sendTapback(msgRow.modelData.guid, modelData);
                                             win.tapbackTargetGuid = "";
                                         }
+                                    }
+                                }
+                            }
+                            Rectangle { width: 1; height: 16; anchors.verticalCenter: parent.verticalCenter; color: Look.hairline }
+                            Rectangle {
+                                width: 38; height: 24; radius: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: copyMa.containsMouse ? Look.pillFill : "transparent"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "Copy"
+                                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                                    color: Look.ink; renderType: Text.NativeRendering
+                                }
+                                MouseArea {
+                                    id: copyMa
+                                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        App.copyText(msgRow.modelData.text || "");
+                                        win.tapbackTargetGuid = "";
                                     }
                                 }
                             }
