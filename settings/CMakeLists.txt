@@ -1984,6 +1984,11 @@ qt_add_qml_module(ambrosia-settings
     qml/ConsoleTabViewPane.qml
     qml/DeviceFinderTabBarPane.qml
     qml/ContactsCleanGroupHeaderRow.qml
+    qml/MessagesTapbackPollCountRow.qml
+    qml/SpotlightCalculationResultRow.qml
+    qml/DeviceSyncCloudCalendarsNotice.qml
+    qml/DeviceSyncCloudEmptyBanner.qml
+    qml/GameCenterLeaderboardSectionHeader.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
