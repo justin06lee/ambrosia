@@ -1264,6 +1264,7 @@ Window {
     Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.act("new", () => win.app.newDocument()); onActivatedAmbiguously: win.act("new", () => win.app.newDocument()) }
     Shortcut { sequences: ["Ctrl+O", "Meta+O"]; onActivated: win.act("open", () => App.chooseFiles()); onActivatedAmbiguously: win.act("open", () => App.chooseFiles()) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
+    Shortcut { sequences: ["Ctrl+Shift+W", "Meta+Shift+W"]; onActivated: win.act("wrap", () => win.paged = !win.paged); onActivatedAmbiguously: win.act("wrap", () => win.paged = !win.paged) }
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: win.act("save", () => win.save(null)); onActivatedAmbiguously: win.act("save", () => win.save(null)) }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printOut); onActivatedAmbiguously: win.act("print", win.printOut) }

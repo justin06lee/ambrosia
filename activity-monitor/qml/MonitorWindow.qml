@@ -400,6 +400,7 @@ Window {
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("inspect", win.inspectSelected); onActivatedAmbiguously: win.act("inspect", win.inspectSelected) }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.act("refresh", win.refreshNow); onActivatedAmbiguously: win.act("refresh", win.refreshNow) }
     Shortcut { sequences: ["Ctrl+Alt+Q", "Meta+Alt+Q"]; onActivated: win.act("quitProcess", win.quitSelected); onActivatedAmbiguously: win.act("quitProcess", win.quitSelected) }
+    Shortcut { sequences: ["Ctrl+Alt+Shift+S", "Meta+Alt+Shift+S"]; onActivated: win.act("spindump", win.runSpindump); onActivatedAmbiguously: win.act("spindump", win.runSpindump) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("cpuUsage", () => win.cpuUsageRequested()); onActivatedAmbiguously: win.act("cpuUsage", () => win.cpuUsageRequested()) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("cpuHistory", () => win.cpuHistoryRequested()); onActivatedAmbiguously: win.act("cpuHistory", () => win.cpuHistoryRequested()) }
     function stepTab(delta) {

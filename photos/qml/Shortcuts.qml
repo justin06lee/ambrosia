@@ -18,6 +18,8 @@ Item {
         onActivatedAmbiguously: keys.window.act(name, run)
     }
     Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newAlbum() }
+    Key { sequences: ["Ctrl+Alt+N", "Meta+Alt+N"]; name: "newSmartAlbum"; run: () => keys.window.newSmartAlbum() }
+    Key { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; name: "newAlbumFolder"; run: () => keys.window.newAlbumFolder() }
     Key { sequences: ["Ctrl+Shift+I", "Meta+Shift+I"]; name: "import"; run: () => keys.window.importFiles() }
     Key { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; name: "export"; run: () => keys.window.exportPicked() }
     Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: () => keys.window.printPicked() }
@@ -34,6 +36,7 @@ Item {
     Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicatePicked() }
     Key { sequences: ["Ctrl+L", "Meta+L"]; name: "hide"; run: () => keys.window.setHidden(keys.window.source !== "hidden") }
     Key { sequences: ["Alt+T"]; name: "whole"; run: () => Prefs.whole = !Prefs.whole }
+    Key { sequences: ["Ctrl+Alt+T", "Meta+Alt+T"]; enabled: keys.window.viewing; name: "thumbnails"; run: () => Prefs.showThumbnails = !Prefs.showThumbnails }
     Key { sequences: ["Alt+Space"]; name: "play"; run: () => keys.window.togglePlay() }
     Key { sequences: ["Ctrl+Shift+P", "Meta+Shift+P"]; name: "pip"; run: () => keys.window.togglePip() }
     Key { sequences: ["Ctrl++", "Ctrl+=", "Meta++", "Meta+="]; name: "in"; run: () => keys.window.zoomIn() }

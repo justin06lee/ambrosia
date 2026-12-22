@@ -18,6 +18,7 @@ Item {
     Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newNote() }
     Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicateNote(keys.window.chosen) }
     Key { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; name: "newFolder"; run: () => keys.window.newFolder() }
+    Key { sequences: ["Ctrl+Alt+N", "Meta+Alt+N"]; name: "newSmartFolder"; run: () => keys.window.newSmartFolder() }
     Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: () => keys.window.close() }
     Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: () => keys.window.printOut() }
     Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: () => keys.window.showMinimized() }
@@ -52,6 +53,7 @@ Item {
     Key { sequences: ["Ctrl+'", "Meta+'"]; name: "quote"; run: () => keys.window.format("quote", false) }
     Key { sequences: ["Ctrl+B", "Meta+B"]; name: "bold"; run: () => keys.window.format("bold", false) }
     Key { sequences: ["Ctrl+I", "Meta+I"]; name: "italic"; run: () => keys.window.format("italic", false) }
+    Key { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; name: "highlightPurple"; run: () => keys.window.format("highlight:purple", false) }
     Key { sequences: ["Ctrl+U", "Meta+U"]; name: "underline"; run: () => keys.window.format("underline", false) }
     // (⌘] and ⌘[ come from the session's keyboard as Forward and Back.)
     Key { sequences: ["Ctrl+]", "Meta+]", "Alt+Right"]; name: "in"; run: () => keys.window.format("in", false) }
