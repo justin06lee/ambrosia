@@ -14,6 +14,8 @@ Item {
     property var items: []
     property bool loading: false
     property string edge: "bottom"
+    property int selectedIndex: -1
+    signal hovered(int index)
     signal opened(int index)
     signal folderOpened
     signal itemMenuRequested(int index, real gx, real gy)
@@ -183,7 +185,7 @@ Item {
             required property int index
             required property var modelData
 
-            readonly property bool hot: rowArea.containsMouse || pillArea.containsMouse
+            readonly property bool hot: rowArea.containsMouse || pillArea.containsMouse || fan.selectedIndex === index
             readonly property real arcDx: Math.pow(index, 1.32) * 3.1
             readonly property real iconCx: fan.labelsRight
                 ? fan.anchorX + arcDx
@@ -246,6 +248,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     drag.target: (pressedButtons & Qt.LeftButton) ? dragCarrier : null
+                    onEntered: fan.hovered(row.index)
                     onPressed: mouse => {
                         if (mouse.button === Qt.LeftButton)
                             iconBox.grabToImage(res => dragCarrier.Drag.imageSource = res.url);
@@ -311,6 +314,7 @@ Item {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onEntered: fan.hovered(row.index)
                     onClicked: mouse => {
                         if (mouse.button === Qt.RightButton) {
                             const pt = pill.mapToItem(null, mouse.x, mouse.y);

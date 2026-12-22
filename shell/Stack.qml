@@ -15,10 +15,13 @@ Item {
     property var request: null
     property var items: []
     property bool loading: false
+    property int selectedIndex: -1
+    property string typeBuffer: ""
 
     readonly property string edge: request?.edge ?? "bottom"
     readonly property bool useFan: Settings.stackView === "fan"
         || (Settings.stackView === "automatic" && items.length <= 9)
+    readonly property int visibleCount: useFan ? Math.min(items.length, fanView.maxShown) : items.length
     readonly property real anchorX: useFan ? fanView.anchorX : width / 2
     readonly property Region gridBlurArea: Region { item: gridView; radius: 22 }
     readonly property Region blurArea: useFan ? null : gridBlurArea
@@ -26,7 +29,15 @@ Item {
     implicitWidth: useFan ? fanView.implicitWidth : gridView.implicitWidth
     implicitHeight: useFan ? fanView.implicitHeight : gridView.implicitHeight
 
+    Timer {
+        id: typeReset
+        interval: 700
+        onTriggered: stack.typeBuffer = ""
+    }
+
     function read() {
+        selectedIndex = -1;
+        typeBuffer = "";
         if (!visible || !request) return;
         items = [];
         loading = true;
@@ -42,11 +53,99 @@ Item {
         }
     }
 
+    function selectIndex(idx) {
+        if (visibleCount <= 0) {
+            selectedIndex = -1;
+            return;
+        }
+        selectedIndex = Math.max(0, Math.min(visibleCount - 1, idx));
+        if (!useFan) gridView.ensureVisible(selectedIndex);
+    }
+    function move(dx, dy) {
+        if (visibleCount <= 0) return;
+        if (useFan) {
+            // Fan rises upward from index 0 (closest to Dock) to visibleCount - 1.
+            const step = dy !== 0 ? -dy : dx;
+            if (selectedIndex < 0) selectIndex(step >= 0 ? 0 : visibleCount - 1);
+            else selectIndex(selectedIndex + step);
+            return;
+        }
+        const cols = gridView.columns;
+        if (selectedIndex < 0) {
+            selectIndex(0);
+            return;
+        }
+        selectIndex(selectedIndex + dx + dy * cols);
+    }
+    function jump(toStart) {
+        if (visibleCount <= 0) return;
+        if (useFan) selectIndex(toStart ? visibleCount - 1 : 0);
+        else selectIndex(toStart ? 0 : visibleCount - 1);
+    }
+    function typeAhead(ch) {
+        if (visibleCount <= 0) return;
+        const c = String(ch ?? "").trim().toLowerCase();
+        if (!c) return;
+        const next = typeReset.running ? (typeBuffer + c) : c;
+        typeBuffer = next;
+        typeReset.restart();
+        const find = (prefix, start) => {
+            for (let i = 0; i < visibleCount; i++) {
+                const idx = (start + i) % visibleCount;
+                const name = String(items[idx]?.name ?? "").toLowerCase();
+                if (name.startsWith(prefix)) return idx;
+            }
+            return -1;
+        };
+        const start = selectedIndex >= 0 ? (selectedIndex + (next.length === 1 ? 1 : 0)) % visibleCount : 0;
+        let hit = find(next, start);
+        if (hit < 0 && next.length > 1) {
+            typeBuffer = c;
+            hit = find(c, (selectedIndex + 1) % visibleCount);
+        }
+        if (hit >= 0) selectIndex(hit);
+    }
+
     function openItem(index) {
         const item = items[index];
         if (!item) return;
         Popups.close();
         Session.open(item.path);
+    }
+    function openSelected() {
+        if (selectedIndex >= 0 && selectedIndex < visibleCount)
+            openItem(selectedIndex);
+    }
+    function quickLookSelected() {
+        const item = selectedIndex >= 0 ? items[selectedIndex] : null;
+        if (!item) return;
+        Popups.close();
+        Session.quickLook(item.path);
+    }
+    function copySelected(asPathname) {
+        const item = selectedIndex >= 0 ? items[selectedIndex] : null;
+        if (!item) return;
+        Popups.close();
+        if (asPathname) Session.copyText(item.path);
+        else Session.copyFiles([item.path]);
+    }
+    function infoSelected() {
+        const item = selectedIndex >= 0 ? items[selectedIndex] : null;
+        if (!item) return;
+        Popups.close();
+        Session.info([item.path]);
+    }
+    function revealSelected() {
+        const item = selectedIndex >= 0 ? items[selectedIndex] : null;
+        if (!item) return;
+        Popups.close();
+        Session.reveal(item.path);
+    }
+    function trashSelected() {
+        const item = selectedIndex >= 0 ? items[selectedIndex] : null;
+        if (!item) return;
+        Popups.close();
+        Session.trash([FileKinds.url(item.path)]);
     }
     function openFolder() {
         const folder = request?.folder ?? "";
@@ -56,14 +155,19 @@ Item {
     function showItemMenu(index, gx, gy) {
         const item = items[index];
         if (!item) return;
+        selectedIndex = index;
         const p = item.path;
         Popups.openMenu(Popups.screen ?? Quickshell.screens[0], "stack-item", [
             { text: "Open", action: () => Session.open(p) },
-            { text: "Quick Look", action: () => Session.quickLook(p) },
+            { text: "Quick Look", shortcut: "Space", action: () => Session.quickLook(p) },
             { separator: true },
-            { text: "Show in Files", action: () => Session.reveal(p) },
+            { text: "Get Info", shortcut: "⌘I", action: () => Session.info([p]) },
+            { text: "Copy", shortcut: "⌘C", action: () => Session.copyFiles([p]) },
+            { text: "Copy as Pathname", shortcut: "⌥⌘C", action: () => Session.copyText(p) },
             { separator: true },
-            { text: "Move to Trash", action: () => Session.trash([FileKinds.url(p)]) },
+            { text: "Show in Files", shortcut: "⌘R", action: () => Session.reveal(p) },
+            { separator: true },
+            { text: "Move to Trash", shortcut: "⌘⌫", action: () => Session.trash([FileKinds.url(p)]) },
         ], gx, gy);
     }
 
@@ -73,6 +177,8 @@ Item {
         items: stack.items
         loading: stack.loading
         edge: stack.edge
+        selectedIndex: stack.selectedIndex
+        onHovered: index => stack.selectedIndex = index
         onOpened: index => stack.openItem(index)
         onFolderOpened: stack.openFolder()
         onItemMenuRequested: (index, gx, gy) => stack.showItemMenu(index, gx, gy)
@@ -83,6 +189,8 @@ Item {
         visible: !stack.useFan
         items: stack.items
         loading: stack.loading
+        selectedIndex: stack.selectedIndex
+        onHovered: index => stack.selectedIndex = index
         onOpened: index => stack.openItem(index)
         onFolderOpened: stack.openFolder()
         onItemMenuRequested: (index, gx, gy) => stack.showItemMenu(index, gx, gy)

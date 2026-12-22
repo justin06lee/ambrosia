@@ -103,38 +103,77 @@ PopupWindow {
                     else Popups.close();
                     break;
                 case Qt.Key_Up:
-                    menu?.move(-1);
+                    if (menu) menu.move(-1);
+                    else if (stack.visible) stack.move(0, -1);
                     break;
                 case Qt.Key_Down:
-                    menu?.move(1);
+                    if (menu) menu.move(1);
+                    else if (stack.visible) stack.move(0, 1);
                     break;
                 case Qt.Key_Home:
                     if (fielded && depth === 1) return;
-                    menu?.jump(true);
+                    if (menu) menu.jump(true);
+                    else if (stack.visible) stack.jump(true);
                     break;
                 case Qt.Key_End:
                     if (fielded && depth === 1) return;
-                    menu?.jump(false);
+                    if (menu) menu.jump(false);
+                    else if (stack.visible) stack.jump(false);
                     break;
                 case Qt.Key_Right:
-                    if (menu && !menu.openCurrent()) Popups.step(1);
+                    if (menu) {
+                        if (!menu.openCurrent()) Popups.step(1);
+                    } else if (stack.visible) {
+                        stack.move(1, 0);
+                    }
                     break;
                 case Qt.Key_Left:
                     if (depth > 1) Popups.closeSubmenus(depth - 2);
                     else if (depth === 1) Popups.step(-1);
+                    else if (stack.visible) stack.move(-1, 0);
                     break;
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
+                    if (menu) menu.activateCurrent();
+                    else if (confirm.visible) confirm.accept();
+                    else if (stack.visible) stack.openSelected();
+                    break;
                 case Qt.Key_Space:
                     if (menu) menu.activateCurrent();
                     else if (confirm.visible) confirm.accept();
+                    else if (stack.visible) stack.quickLookSelected();
+                    break;
+                case Qt.Key_Backspace:
+                case Qt.Key_Delete:
+                    if (stack.visible && (event.modifiers & Qt.ControlModifier)) stack.trashSelected();
+                    else return;
                     break;
                 default:
-                    if (menu && !(fielded && depth === 1)
-                            && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                    if (stack.visible && !menu && (event.modifiers & Qt.ControlModifier)) {
+                        if (event.key === Qt.Key_C) {
+                            stack.copySelected(Boolean(event.modifiers & Qt.AltModifier));
+                            break;
+                        }
+                        if (event.key === Qt.Key_I) {
+                            stack.infoSelected();
+                            break;
+                        }
+                        if (event.key === Qt.Key_R) {
+                            stack.revealSelected();
+                            break;
+                        }
+                        return;
+                    }
+                    if (!(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
                             && event.text.length === 1 && event.text.charCodeAt(0) >= 32) {
-                        menu.typeAhead(event.text);
-                        break;
+                        if (menu && !(fielded && depth === 1)) {
+                            menu.typeAhead(event.text);
+                            break;
+                        }
+                        if (stack.visible && !menu) {
+                            stack.typeAhead(event.text);
+                            break;
+                        }
                     }
                     return;
                 }
