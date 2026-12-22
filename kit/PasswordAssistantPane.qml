@@ -86,6 +86,10 @@ Rectangle {
             text: root.suggestion
             onTextChanged: root.suggestion = text
             color: root.ctrlInk
+            selectionColor: Theme.textHighlight
+            selectedTextColor: root.ctrlInk
+            selectByMouse: true
+            clip: true
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: TextInput.AlignVCenter
