@@ -98,6 +98,24 @@ Window {
         if (canGoForward)
             visit(history[++historyIndex]);
     }
+    function goParent() {
+        const parentId = Panes.parentOf[current];
+        if (parentId)
+            choose(parentId);
+    }
+    function stepPane(delta) {
+        const list = [];
+        for (const group of Panes.groups) {
+            for (const p of group) {
+                if (p.page !== undefined && Panes.available(p))
+                    list.push(p.id);
+            }
+        }
+        if (list.length === 0) return;
+        const cur = list.indexOf(sidebarPane);
+        const next = cur < 0 ? 0 : (cur + delta + list.length) % list.length;
+        choose(list[next]);
+    }
     function findPane() {
         sidebar.search.focusField();
     }
@@ -141,7 +159,10 @@ Window {
 
     Shortcut { sequences: ["Ctrl+[", "Meta+["]; enabled: !win.underSheet; onActivated: win.act("back", win.back); onActivatedAmbiguously: win.act("back", win.back) }
     Shortcut { sequences: ["Ctrl+]", "Meta+]"]; enabled: !win.underSheet; onActivated: win.act("forward", win.forward); onActivatedAmbiguously: win.act("forward", win.forward) }
-    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: !win.underSheet; onActivated: win.act("find", win.findPane); onActivatedAmbiguously: win.act("find", win.findPane) }
+    Shortcut { sequences: ["Ctrl+Up", "Meta+Up"]; enabled: !win.underSheet; onActivated: win.act("parent", win.goParent); onActivatedAmbiguously: win.act("parent", win.goParent) }
+    Shortcut { sequences: ["Ctrl+Alt+Up", "Meta+Alt+Up"]; enabled: !win.underSheet; onActivated: win.act("prevPane", () => win.stepPane(-1)); onActivatedAmbiguously: win.act("prevPane", () => win.stepPane(-1)) }
+    Shortcut { sequences: ["Ctrl+Alt+Down", "Meta+Alt+Down"]; enabled: !win.underSheet; onActivated: win.act("nextPane", () => win.stepPane(1)); onActivatedAmbiguously: win.act("nextPane", () => win.stepPane(1)) }
+    Shortcut { sequences: ["Ctrl+F", "Meta+F", "Ctrl+L", "Meta+L"]; enabled: !win.underSheet; onActivated: win.act("find", win.findPane); onActivatedAmbiguously: win.act("find", win.findPane) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; enabled: !win.underSheet; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", Qt.quit); onActivatedAmbiguously: win.act("quit", Qt.quit) }
@@ -174,6 +195,16 @@ Window {
             // A click on empty space leaves the search field.
             enabled: !win.underSheet
             onTapped: frame.forceActiveFocus()
+        }
+        TapHandler {
+            enabled: !win.underSheet
+            acceptedButtons: Qt.BackButton
+            onTapped: win.back()
+        }
+        TapHandler {
+            enabled: !win.underSheet
+            acceptedButtons: Qt.ForwardButton
+            onTapped: win.forward()
         }
 
         Loader {
