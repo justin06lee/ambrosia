@@ -49,6 +49,25 @@ Item {
     property var dueReminders: []
     property var batteries: []
     property var recentNotes: []
+    property bool editingWidgets: false
+
+    readonly property var widgetCatalog: [
+        { id: "calendar",   name: "Calendar",    detail: "Today & Month",     accent: "#ff3b30" },
+        { id: "reminders",  name: "Reminders",   detail: "Due & Overdue",     accent: "#007aff" },
+        { id: "batteries",  name: "Batteries",   detail: "Mac & Accessories", accent: "#34c759" },
+        { id: "worldclock", name: "World Clock", detail: "4 Cities",          accent: "#ff9500" },
+        { id: "notes",      name: "Notes",       detail: "Recent Notes",      accent: "#f5b800" },
+    ]
+    function widgetShown(id) {
+        return !Settings.ncHiddenWidgets.includes(id);
+    }
+    function toggleWidget(id) {
+        const cur = Array.from(Settings.ncHiddenWidgets ?? []);
+        Settings.ncHiddenWidgets = cur.includes(id)
+            ? cur.filter(x => x !== id)
+            : cur.concat([id]);
+        nc.moved();
+    }
 
     width: 344
     height: flick.y + flick.height
@@ -64,6 +83,7 @@ Item {
     onOpenChanged: {
         if (!open) {
             spread = ({});
+            editingWidgets = false;
         } else {
             if (!calReader.running) calReader.running = true;
             if (!remReader.running) remReader.running = true;
@@ -148,11 +168,13 @@ Item {
             const group = groups.itemAt(i);
             if (group) list.push(...group.areas);
         }
-        list.push(calendar.blurArea);
-        list.push(worldClockWidget.blurArea);
+        if (calendar.visible) list.push(calendar.blurArea);
+        if (worldClockWidget.visible) list.push(worldClockWidget.blurArea);
         if (remindersWidget.visible) list.push(remindersWidget.blurArea);
         if (batteriesWidget.visible) list.push(batteriesWidget.blurArea);
         if (notesWidget.visible) list.push(notesWidget.blurArea);
+        if (widgetGallery.visible) list.push(widgetGallery.blurArea);
+        if (editWidgetsPill.visible) list.push(editWidgetsPill.blurArea);
         return list;
     }
     function moved() {
@@ -261,36 +283,207 @@ Item {
                 // The day and its month, as the Calendar widget under a Mac's notifications.
                 CalendarWidget {
                     id: calendar
+                    visible: nc.widgetShown("calendar")
                     readonly property Region blurArea: Region { item: calendar; radius: 22 }
+                    WidgetRemoveBadge { widgetId: "calendar" }
                 }
 
                 // Live Reminders widget when incomplete due-today or overdue reminders exist.
                 RemindersWidget {
                     id: remindersWidget
-                    visible: nc.dueReminders.length > 0
+                    visible: nc.widgetShown("reminders") && (nc.dueReminders.length > 0 || nc.editingWidgets)
                     readonly property Region blurArea: Region { item: remindersWidget; radius: 22 }
+                    WidgetRemoveBadge { widgetId: "reminders" }
                 }
 
                 // Live macOS-style Batteries widget (laptop + Bluetooth peripherals via UPower).
                 BatteriesWidget {
                     id: batteriesWidget
-                    visible: nc.batteries.length > 0
+                    visible: nc.widgetShown("batteries") && (nc.batteries.length > 0 || nc.editingWidgets)
                     readonly property Region blurArea: Region { item: batteriesWidget; radius: 22 }
+                    WidgetRemoveBadge { widgetId: "batteries" }
                 }
 
                 // Live macOS-style World Clock analog widget (4 major cities, day/night dials).
                 WorldClockWidget {
                     id: worldClockWidget
+                    visible: nc.widgetShown("worldclock")
                     readonly property Region blurArea: Region { item: worldClockWidget; radius: 22 }
+                    WidgetRemoveBadge { widgetId: "worldclock" }
                 }
 
                 // Live macOS-style Notes widget (3 most recently edited local notes).
                 NotesWidget {
                     id: notesWidget
-                    visible: nc.recentNotes.length > 0
+                    visible: nc.widgetShown("notes") && (nc.recentNotes.length > 0 || nc.editingWidgets)
                     readonly property Region blurArea: Region { item: notesWidget; radius: 22 }
+                    WidgetRemoveBadge { widgetId: "notes" }
+                }
+
+                // Inline macOS Widget Gallery drawer when Edit Widgets is active.
+                Item {
+                    id: widgetGallery
+                    visible: nc.editingWidgets
+                    width: nc.width
+                    height: galleryCol.implicitHeight + 24
+                    readonly property Region blurArea: Region { item: widgetGallery; radius: 22 }
+
+                    Glass {
+                        anchors.fill: parent
+                        material: "clear"
+                        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.56)
+                        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
+                        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+                        radius: 22
+                        shadow: Theme.color.shadow.popover
+                        ring: true
+                    }
+
+                    Column {
+                        id: galleryCol
+                        x: 14
+                        y: 12
+                        width: parent.width - 28
+                        spacing: 6
+
+                        Label {
+                            text: "WIDGETS"
+                            font.pixelSize: 10
+                            font.weight: Font.Bold
+                            color: Theme.color.label.secondary
+                        }
+
+                        Repeater {
+                            model: nc.widgetCatalog
+                            Item {
+                                id: catRow
+                                required property var modelData
+                                readonly property bool shown: nc.widgetShown(modelData.id)
+                                width: galleryCol.width
+                                height: 34
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 9
+                                    color: catArea.containsMouse
+                                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
+                                        : "transparent"
+                                }
+
+                                Rectangle {
+                                    x: 6
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 10
+                                    height: 10
+                                    radius: 5
+                                    color: catRow.modelData.accent
+                                }
+
+                                Column {
+                                    x: 24
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width - 78
+                                    Label {
+                                        text: catRow.modelData.name
+                                        font.pixelSize: 12
+                                        font.weight: Font.Medium
+                                        color: Theme.color.label.primary
+                                    }
+                                    Label {
+                                        text: catRow.modelData.detail
+                                        font.pixelSize: 10
+                                        color: Theme.color.label.secondary
+                                    }
+                                }
+
+                                Rectangle {
+                                    anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                    width: 44
+                                    height: 22
+                                    radius: 11
+                                    color: catRow.shown
+                                        ? Theme.accent.bg
+                                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10))
+                                    Label {
+                                        anchors.centerIn: parent
+                                        text: catRow.shown ? "On" : "Add"
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                        color: catRow.shown ? "#ffffff" : Theme.color.label.primary
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: catArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: nc.toggleWidget(catRow.modelData.id)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // macOS "Edit Widgets" / "Done" floating Liquid Glass pill at the foot.
+                Item {
+                    width: nc.width
+                    height: 36
+
+                    Capsule {
+                        id: editWidgetsPill
+                        anchors.centerIn: parent
+                        width: editWidgetsLabel.implicitWidth + 32
+                        height: 28
+                        onClicked: {
+                            nc.editingWidgets = !nc.editingWidgets;
+                            nc.moved();
+                        }
+
+                        Label {
+                            id: editWidgetsLabel
+                            anchors.centerIn: parent
+                            text: nc.editingWidgets ? "Done" : "Edit Widgets"
+                            style: Theme.text.callout
+                            font.weight: Font.Medium
+                            color: Theme.color.label.primary
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    // macOS-style top-left circular '−' remove badge shown on widgets while editing.
+    component WidgetRemoveBadge: Rectangle {
+        id: badge
+        required property string widgetId
+        visible: nc.editingWidgets
+        x: -6
+        y: -6
+        z: 50
+        width: 22
+        height: 22
+        radius: 11
+        color: remArea.containsMouse
+            ? (Theme.dark ? Qt.rgba(0.32, 0.32, 0.34, 0.96) : Qt.rgba(1, 1, 1, 0.98))
+            : (Theme.dark ? Qt.rgba(0.20, 0.20, 0.22, 0.92) : Qt.rgba(0.95, 0.95, 0.96, 0.94))
+        border.width: 0.75
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.16)
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 9
+            height: 1.75
+            radius: 0.9
+            color: Theme.color.label.primary
+        }
+        MouseArea {
+            id: remArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: nc.toggleWidget(badge.widgetId)
         }
     }
 
