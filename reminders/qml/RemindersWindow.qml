@@ -52,8 +52,15 @@ Window {
     readonly property bool searching: query.trim() !== ""
     property bool sidebarShown: true
     property real sidebarWidth: Look.sidebarWidth
-    // The list whose name is being changed in the sidebar.
+    // The list or group whose name is being changed in the sidebar.
     property string renaming: ""
+    property string renamingGroup: ""
+    property var collapsedGroups: ({})
+    readonly property var groups: Logic.parseGroups(Prefs.groupsJson)
+    readonly property var sidebarRows: {
+        revision;
+        return Logic.sidebarRows(lists, groups, collapsedGroups, tally.lists);
+    }
     // Now, for what is due and late: looked at again each while.
     property double now: Date.now()
     // What can be undone and done again: for each, what the lists it
@@ -122,16 +129,23 @@ Window {
     // The chosen ones, in the order shown.
     readonly property var targets: picked.length < 2 ? picked : rowKeys.filter(key => picked.includes(key))
     // Subtasks stand under their parents here: in a list and in All.
-    readonly property bool tree: !searching && (view.startsWith("list:") || view === "all")
+    readonly property bool tree: !searching && (view.startsWith("list:") || view.startsWith("group:") || view === "all")
     readonly property bool canIndent: tree && targets.some(key => indentUnder(key) !== "")
     readonly property bool canOutdent: tree && targets.some(key => (rowOf(key)?.depth ?? 0) === 1)
     readonly property var currentList: { revision; return view.startsWith("list:") ? listOf(view.slice(5)) : null; }
+    readonly property var currentGroup: {
+        if (!view.startsWith("group:"))
+            return null;
+        const gid = view.slice(6);
+        return groups.find(g => g.id === gid) ?? null;
+    }
     readonly property var currentSmart: Logic.smart.find(each => each.key === view) ?? null
     // (With every change: a list is changed in place.)
     readonly property string viewTitle: {
         revision;
         return searching ? "Search"
              : currentList !== null ? currentList.name
+             : currentGroup !== null ? currentGroup.name
              : tagShown === "*" ? "All Tags"
              : selectedTags.length > 0 ? selectedTags.map(t => "#" + t).join(", ")
              : currentSmart?.name ?? "";
@@ -1023,6 +1037,52 @@ Window {
         const list = listOf(id), wanted = name.trim();
         if (list !== null && wanted !== "")
             updateList(id, wanted, list.color);
+    }
+    // ---- list groups ----
+    function newGroup() {
+        commitEdit();
+        const res = Logic.addGroup(groups, "New Group");
+        Prefs.groupsJson = Logic.saveGroups(res.groups);
+        renamingGroup = res.id;
+    }
+    function renameGroup(id, name) {
+        renamingGroup = "";
+        const wanted = name.trim();
+        if (wanted !== "")
+            Prefs.groupsJson = Logic.saveGroups(Logic.renameGroup(groups, id, wanted));
+    }
+    function deleteGroup(id) {
+        const affected = lists.filter(l => (l.group ?? "") === id).map(l => l.id);
+        if (affected.length > 0) {
+            change(affected, () => {
+                for (const l of lists) {
+                    if ((l.group ?? "") === id)
+                        l.group = "";
+                }
+            });
+        }
+        Prefs.groupsJson = Logic.saveGroups(Logic.removeGroup(groups, id));
+        if (view === "group:" + id)
+            show("today");
+    }
+    function moveListToGroup(listId, groupId) {
+        const list = listOf(listId);
+        if (list === null || (list.group ?? "") === (groupId ?? ""))
+            return;
+        change([listId], () => { list.group = groupId ?? ""; });
+        if (groupId && collapsedGroups[groupId]) {
+            const next = Object.assign({}, collapsedGroups);
+            delete next[groupId];
+            collapsedGroups = next;
+        }
+    }
+    function toggleGroup(id) {
+        const next = Object.assign({}, collapsedGroups);
+        if (next[id])
+            delete next[id];
+        else
+            next[id] = true;
+        collapsedGroups = next;
     }
     // A list goes with its reminders: asked first when it has any. The
     // last list stays.

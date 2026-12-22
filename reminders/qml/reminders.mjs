@@ -320,7 +320,7 @@ export function listId(name, taken) {
 }
 
 export function freshList(id, name, color, order) {
-    return { id: id, name: name, color: color ?? blue, order: order ?? 0, sections: [], reminders: [], extra: [], others: [] };
+    return { id: id, name: name, color: color ?? blue, order: order ?? 0, group: "", sections: [], reminders: [], extra: [], others: [] };
 }
 
 export function freshReminder(now, more) {
@@ -432,7 +432,7 @@ export function earlyLabel(trigger) {
     return found ? found.text : (val === "" ? "None" : val);
 }
 
-const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER", "X-AMBROSIA-SECTIONS"];
+const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER", "X-AMBROSIA-SECTIONS", "X-AMBROSIA-GROUP"];
 const todoKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "DESCRIPTION", "DUE", "STATUS", "COMPLETED", "PERCENT-COMPLETE",
                    "PRIORITY", "URL", "X-AMBROSIA-FLAGGED", "X-AMBROSIA-SECTION", "RRULE", "CATEGORIES"];
 
@@ -718,6 +718,7 @@ export function parseList(text, id, stamp) {
         return found === null ? "" : Cal.unescape(found.value);
     };
     const list = freshList(id, said("X-WR-CALNAME").trim() || id, colorOf(said("X-APPLE-CALENDAR-COLOR")), Number(said("X-AMBROSIA-ORDER")) || 0);
+    list.group = said("X-AMBROSIA-GROUP").trim();
     const rawSections = said("X-AMBROSIA-SECTIONS").trim();
     if (rawSections !== "") {
         try {
@@ -806,6 +807,8 @@ export function writeList(list) {
     props.push(Cal.prop("X-WR-CALNAME", Cal.escape(list.name)));
     props.push(Cal.prop("X-APPLE-CALENDAR-COLOR", list.color));
     props.push(Cal.prop("X-AMBROSIA-ORDER", String(list.order)));
+    if (list.group && list.group !== "")
+        props.push(Cal.prop("X-AMBROSIA-GROUP", Cal.escape(list.group)));
     if (list.sections && list.sections.length > 0)
         props.push(Cal.prop("X-AMBROSIA-SECTIONS", Cal.escape(JSON.stringify(list.sections))));
     return Cal.write([Cal.component("VCALENDAR", props, list.others.concat(list.reminders.map(written)))]);
@@ -998,8 +1001,9 @@ export function sections(lists, view, now, options) {
     const words = query === "" ? [] : query.split(/\s+/);
     const searching = words.length > 0;
     const inList = view.startsWith("list:") ? view.slice(5) : "";
+    const inGroup = view.startsWith("group:") ? view.slice(6) : "";
     const tagged = !searching && isTagView(view);
-    const smartView = searching || inList !== "" ? "all" : view;
+    const smartView = searching || inList !== "" || inGroup !== "" ? "all" : view;
     const today = dayOf(now);
     let at = 0;
 
@@ -1023,6 +1027,8 @@ export function sections(lists, view, now, options) {
     const perList = [];
     for (const list of sorted(lists)) {
         if (inList !== "" && !searching && list.id !== inList)
+            continue;
+        if (inGroup !== "" && !searching && (list.group ?? "") !== inGroup)
             continue;
         const mine = [];
         for (const reminder of list.reminders) {
@@ -1481,4 +1487,72 @@ export function overdueToToday(lists, now) {
         }
     }
     return moved;
+}
+
+// ---- list groups (folders of lists) ----
+
+export function parseGroups(json) {
+    if (!json || typeof json !== "string")
+        return [];
+    try {
+        const parsed = JSON.parse(json);
+        if (!Array.isArray(parsed))
+            return [];
+        return parsed
+            .filter(g => g && typeof g.id === "string" && g.id.trim() !== "" && typeof g.name === "string")
+            .map(g => ({ id: g.id.trim(), name: g.name.trim() || "New Group" }));
+    } catch (_) {
+        return [];
+    }
+}
+
+export function saveGroups(groups) {
+    return JSON.stringify((groups ?? []).map(g => ({ id: g.id, name: g.name })));
+}
+
+export function addGroup(groups, name) {
+    const list = Array.isArray(groups) ? groups.slice() : [];
+    const label = String(name ?? "").trim() || "New Group";
+    const taken = list.map(g => g.id);
+    const id = "grp-" + Days.fileId(label, taken.map(t => t.replace(/^grp-/, "")), "group");
+    list.push({ id, name: label });
+    return { groups: list, id };
+}
+
+export function renameGroup(groups, id, name) {
+    const wanted = String(name ?? "").trim();
+    if (!wanted)
+        return groups ?? [];
+    return (groups ?? []).map(g => g.id === id ? { id: g.id, name: wanted } : g);
+}
+
+export function removeGroup(groups, id) {
+    return (groups ?? []).filter(g => g.id !== id);
+}
+
+export function sidebarRows(lists, groups, collapsedGroups, listCounts) {
+    const ordered = sorted(lists ?? []);
+    const grps = Array.isArray(groups) ? groups : [];
+    const collapsed = collapsedGroups ?? {};
+    const countsMap = listCounts ?? {};
+    const validGroupIds = new Set(grps.map(g => g.id));
+    const rows = [];
+
+    for (const g of grps) {
+        const members = ordered.filter(l => (l.group ?? "") === g.id);
+        let total = 0;
+        for (const m of members)
+            total += countsMap[m.id] ?? m.reminders.filter(r => r.completed === 0).length;
+        const isCollapsed = !!collapsed[g.id];
+        rows.push({ kind: "group", id: g.id, name: g.name, count: total, collapsed: isCollapsed, memberCount: members.length });
+        if (!isCollapsed) {
+            for (const m of members)
+                rows.push({ kind: "list", id: m.id, name: m.name, color: m.color, group: g.id, indented: true, list: m });
+        }
+    }
+    for (const l of ordered) {
+        if (!l.group || !validGroupIds.has(l.group))
+            rows.push({ kind: "list", id: l.id, name: l.name, color: l.color, group: "", indented: false, list: l });
+    }
+    return rows;
 }
