@@ -1710,6 +1710,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AvbPtpInstanceInfoInspectorPane.qml
         qml/AvbPtpPortInfoInspectorPane.qml
         qml/AvbExecuteSequenceProgressPane.qml
+        qml/ManagedCloudPromotionPane.qml
+        qml/DeviceManagementAuthSheet.qml
+        qml/DeviceManagementOrgInfoSheet.qml
+        qml/DeviceManagementWelcomePane.qml
+        qml/EnrollmentProfileSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
