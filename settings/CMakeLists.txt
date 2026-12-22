@@ -1934,6 +1934,11 @@ qt_add_qml_module(ambrosia-settings
     qml/VfxArrayInspectorPane.qml
     qml/ContactsCollectionFieldRow.qml
     qml/GameCenterSectionTitleRow.qml
+    qml/GameCenterChallengePickerRow.qml
+    qml/GameCenterDashboardPickerRow.qml
+    qml/GameCenterChallengePlayerRow.qml
+    qml/PrintSubPaperSizeRow.qml
+    qml/PrintPresetGroupRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
