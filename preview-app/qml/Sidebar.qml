@@ -102,6 +102,17 @@ Item {
                 border.width: 3
                 border.color: cell.under
             }
+            // Red macOS bookmark ribbon badge on bookmarked PDF page thumbnails
+            Rectangle {
+                visible: sidebar.pdf && (Prefs.bookmarks, Prefs.isBookmarked(sidebar.window.activeFile, cell.index))
+                x: frame.x + frame.width - 15
+                y: frame.y
+                width: 9
+                height: 14
+                bottomLeftRadius: 2
+                bottomRightRadius: 2
+                color: "#ff3b30"
+            }
             Label {
                 x: frame.x
                 y: frame.y + frame.height
@@ -174,6 +185,113 @@ Item {
                 onClicked: {
                     sidebar.view.jump(entry.modelData.page, entry.modelData.y);
                     sidebar.window.takeKeys();
+                }
+            }
+        }
+    }
+
+    // Bookmarks list (View ▸ Bookmarks, ⌥⌘5; Tools ▸ Add Bookmark, ⌘D).
+    Item {
+        id: bookmarksPanel
+        anchors.fill: parent
+        visible: !sidebar.window.showingSearch && sidebar.window.sidebarMode === "bookmarks"
+
+        Column {
+            visible: sidebar.window.currentBookmarks.length === 0
+            anchors.centerIn: parent
+            width: parent.width - 24
+            spacing: 4
+            Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: "No Bookmarks"
+                style: Theme.text.headline
+                color: Theme.color.label.secondary
+            }
+            Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                text: "Press ⌘D to bookmark a page."
+                style: Theme.text.footnote
+                color: Theme.color.label.tertiary
+            }
+        }
+
+        ListView {
+            id: bookmarksList
+            anchors.fill: parent
+            anchors.topMargin: 6
+            bottomMargin: 10
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: bookmarksPanel.visible ? sidebar.window.currentBookmarks : []
+            Controls.ScrollBar.vertical: ScrollThumb {}
+
+            delegate: Item {
+                id: bmRow
+                required property var modelData
+                required property int index
+                readonly property bool current: (sidebar.view?.currentPage ?? -1) === modelData.page
+                readonly property bool lit: current && sidebar.window.looksActive
+                width: bookmarksList.width
+                height: 36
+
+                Rectangle {
+                    x: 8
+                    width: parent.width - 16
+                    height: parent.height - 2
+                    radius: 8
+                    color: bmRow.current ? Look.highlight(sidebar.window.looksActive)
+                        : (bmArea.containsMouse ? (Look.dark ? "#16ffffff" : "#0c000000") : "transparent")
+                }
+
+                Rectangle {
+                    x: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 6
+                    height: 11
+                    radius: 1.5
+                    color: bmRow.lit ? "#ffffff" : "#ff3b30"
+                }
+
+                Label {
+                    x: 28
+                    width: parent.width - 54
+                    anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
+                    text: bmRow.modelData.label
+                    style: Theme.text.callout
+                    color: bmRow.lit ? Theme.accent.fg : Theme.color.label.primary
+                }
+
+                Label {
+                    visible: bmArea.containsMouse || rmBmArea.containsMouse
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "×"
+                    font.pixelSize: 14
+                    color: bmRow.lit ? Theme.accent.fg : Theme.color.label.secondary
+                    MouseArea {
+                        id: rmBmArea
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Prefs.removeBookmark(sidebar.window.activeFile, bmRow.modelData.page)
+                    }
+                }
+
+                MouseArea {
+                    id: bmArea
+                    anchors.fill: parent
+                    anchors.rightMargin: 26
+                    hoverEnabled: true
+                    onClicked: {
+                        sidebar.view.goToPage(bmRow.modelData.page);
+                        sidebar.window.takeKeys();
+                    }
                 }
             }
         }

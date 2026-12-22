@@ -53,6 +53,18 @@ Window {
     readonly property real side: sidebarShown ? Look.sidebarWidth : 0
     readonly property bool hasOutline: pdf && document.outline.length > 0
     readonly property bool canFind: pdf && document.pageCount > 0
+    readonly property string activeFile: files[pdf ? 0 : index] ?? ""
+    readonly property var currentBookmarks: pdf ? (Prefs.bookmarks, Prefs.bookmarksFor(activeFile)) : []
+    readonly property bool currentPageBookmarked: pdf && view ? (Prefs.bookmarks, Prefs.isBookmarked(activeFile, view.currentPage)) : false
+    function toggleBookmark() {
+        if (!pdf || !showsDocument || !view)
+            return;
+        const page = view.currentPage;
+        let label = "Page " + (page + 1);
+        for (let i = 0; i < document.outline.length && document.outline[i].page <= page; ++i)
+            label = document.outline[i].title + " (Page " + (page + 1) + ")";
+        Prefs.toggleBookmark(activeFile, page, label);
+    }
     // Main, which made this window: Quit asks every window through it.
     property var app: null
     // The picture in view has changes Save would write (cropped, sized,
@@ -548,6 +560,8 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+1", "Meta+Alt+1"]; enabled: win.showsDocument; onActivated: win.act("sidebarNone", () => win.sidebarMode = "none"); onActivatedAmbiguously: win.act("sidebarNone", () => win.sidebarMode = "none") }
     Shortcut { sequences: ["Ctrl+Alt+2", "Meta+Alt+2"]; enabled: win.showsDocument; onActivated: win.act("sidebarThumbnails", () => win.sidebarMode = "thumbnails"); onActivatedAmbiguously: win.act("sidebarThumbnails", () => win.sidebarMode = "thumbnails") }
     Shortcut { sequences: ["Ctrl+Alt+3", "Meta+Alt+3"]; enabled: win.hasOutline; onActivated: win.act("sidebarOutline", () => win.sidebarMode = "outline"); onActivatedAmbiguously: win.act("sidebarOutline", () => win.sidebarMode = "outline") }
+    Shortcut { sequences: ["Ctrl+Alt+5", "Meta+Alt+5"]; enabled: win.canFind; onActivated: win.act("sidebarBookmarks", () => win.sidebarMode = "bookmarks"); onActivatedAmbiguously: win.act("sidebarBookmarks", () => win.sidebarMode = "bookmarks") }
+    Shortcut { sequences: ["Ctrl+D", "Meta+D"]; enabled: win.canFind; onActivated: win.act("bookmark", win.toggleBookmark); onActivatedAmbiguously: win.act("bookmark", win.toggleBookmark) }
     Shortcut { sequences: ["Ctrl+Alt+6", "Meta+Alt+6"]; enabled: win.showsDocument; onActivated: win.act("contactSheet", win.toggleContactSheet); onActivatedAmbiguously: win.act("contactSheet", win.toggleContactSheet) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; enabled: win.canFind; onActivated: win.act("continuous", () => win.view.setMode("continuous")); onActivatedAmbiguously: win.act("continuous", () => win.view.setMode("continuous")) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; enabled: win.canFind; onActivated: win.act("single", () => win.view.setMode("single")); onActivatedAmbiguously: win.act("single", () => win.view.setMode("single")) }
