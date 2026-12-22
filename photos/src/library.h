@@ -125,6 +125,14 @@ public:
     Q_INVOKABLE int trash(const QStringList &paths);
     // A quarter turn each, where they lie: how many turned.
     Q_INVOKABLE int rotate(const QStringList &paths, bool left);
+    // Non-destructive photo editing: adjustment recipes live in library.json
+    // and rendered copies live under <cache>/edits/ so originals are never altered.
+    Q_INVOKABLE bool hasEdits(const QString &path) const { return m_edits.contains(path); }
+    Q_INVOKABLE QVariantMap editParams(const QString &path) const;
+    Q_INVOKABLE QUrl editedUrl(const QString &path) const;
+    Q_INVOKABLE bool applyEdits(const QString &path, const QVariantMap &params);
+    Q_INVOKABLE QVariantMap autoEnhance(const QString &path);
+    Q_INVOKABLE void revertEdits(const QString &path);
     // The files themselves on the clipboard (and one alone as a picture).
     Q_INVOKABLE void copy(const QStringList &paths);
     // The files' addresses (file://…): what a drag out of the window
@@ -213,6 +221,8 @@ private:
     QHash<QString, QString> m_titles;
     QHash<QString, QString> m_captions;
     QHash<QString, QStringList> m_keywords;
+    QHash<QString, QVariantMap> m_edits;
+    QHash<QString, QString> m_editFiles;
     QList<Album> m_albums;
     QList<AlbumFolder> m_albumFolders;
     QList<SmartAlbum> m_smartAlbums;
