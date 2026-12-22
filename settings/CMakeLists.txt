@@ -1698,6 +1698,11 @@ qt_add_qml_module(ambrosia-settings
         qml/KeyboardIdentifyRightShiftDiagram.qml
         qml/ExpansionSlotCardRow.qml
         qml/ExpansionSlotTooltipPopover.qml
+        qml/AvbPtpPortIntervalSheet.qml
+        qml/AvbEntitiesSetupIntroPane.qml
+        qml/AvbMediaClockIntroPane.qml
+        qml/AvbSampleRateIntroPane.qml
+        qml/AvbTuneLatencyIntroPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
