@@ -730,7 +730,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: Theme.text.body.size
                         color: Theme.color.label.primary
-                        selectionColor: Theme.accent.highlight
+                        selectionColor: Theme.textHighlight
                         selectedTextColor: Theme.color.label.primary
                         clip: true
                         onAccepted: {

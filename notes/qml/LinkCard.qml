@@ -86,7 +86,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: Theme.color.label.primary
-            selectionColor: Theme.accent.highlight
+            selectionColor: Theme.textHighlight
             selectedTextColor: Theme.color.label.primary
             selectByMouse: true
             clip: true

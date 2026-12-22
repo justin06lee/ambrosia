@@ -394,7 +394,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: 11
                         color: Look.statText
-                        selectionColor: Theme.accent.highlight
+                        selectionColor: Theme.textHighlight
                         selectedTextColor: Look.statText
                         renderType: Text.NativeRendering
                     }
@@ -525,7 +525,7 @@ Window {
                             font.family: Theme.monoFont
                             font.pixelSize: 11
                             color: Look.statText
-                            selectionColor: Theme.accent.highlight
+                            selectionColor: Theme.textHighlight
                             selectedTextColor: Look.statText
                             renderType: Text.NativeRendering
                         }

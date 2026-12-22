@@ -57,7 +57,7 @@ Capsule {
         font.pixelSize: Theme.text.body.size
         font.letterSpacing: Theme.text.body.tracking
         color: Theme.color.label.primary
-        selectionColor: Theme.accent.highlight
+        selectionColor: Theme.textHighlight
         selectedTextColor: Theme.color.label.primary
         renderType: Text.NativeRendering
         clip: true

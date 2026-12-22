@@ -75,7 +75,7 @@ Rectangle {
         font.pixelSize: Theme.text.caption.size
         color: Theme.color.label.primary
         opacity: field.enabled ? 1 : 0.45
-        selectionColor: Theme.accent.highlight
+        selectionColor: Theme.textHighlight
         selectedTextColor: Theme.color.label.primary
         renderType: Text.NativeRendering
         selectByMouse: true

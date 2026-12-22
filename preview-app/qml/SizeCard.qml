@@ -168,7 +168,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: sheet.ink
-            selectionColor: Theme.accent.highlight
+            selectionColor: Theme.textHighlight
             selectedTextColor: sheet.ink
             renderType: Text.NativeRendering
             selectByMouse: true

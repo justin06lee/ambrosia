@@ -242,7 +242,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.body.size
                 color: Theme.color.label.primary
-                selectionColor: Theme.accent.highlight
+                selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.color.label.primary
                 selectByMouse: true
                 renderType: Text.NativeRendering
