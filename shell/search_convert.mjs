@@ -378,6 +378,64 @@ function rgbToHsl(r, g, b) {
     return `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
 }
 
+function hslToRgb(h, sPct, lPct) {
+    const hn = ((h % 360) + 360) % 360 / 360;
+    const s = Math.max(0, Math.min(1, sPct / 100));
+    const l = Math.max(0, Math.min(1, lPct / 100));
+    if (s === 0) {
+        const v = Math.round(l * 255);
+        return [v, v, v];
+    }
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const hue2rgb = (t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+    };
+    return [Math.round(hue2rgb(hn + 1 / 3) * 255), Math.round(hue2rgb(hn) * 255), Math.round(hue2rgb(hn - 1 / 3) * 255)];
+}
+
+function isoWeekNumber(date) {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+}
+
+const MONTH_MAP = {
+    jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+    apr: 4, april: 4, may: 5, jun: 6, june: 6,
+    jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9,
+    oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+};
+
+function parseNaturalDateUtc(expr, mode, todayDate) {
+    const iso = expr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso)
+        return Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+    const todayUtc = Date.UTC(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
+    let month = 0, day = 0, year = todayDate.getFullYear();
+    if (expr === "christmas" || expr === "xmas") { month = 12; day = 25; }
+    else if (expr === "new year" || expr === "new years" || expr === "new year's") { month = 1; day = 1; }
+    else if (expr === "halloween") { month = 10; day = 31; }
+    else {
+        const md = expr.match(/^([a-z]+)\s+(\d{1,2})(?:,?\s+(\d{4}))?$/);
+        if (!md || !MONTH_MAP[md[1]]) return NaN;
+        month = MONTH_MAP[md[1]];
+        day = Number(md[2]);
+        if (md[3]) return Date.UTC(Number(md[3]), month - 1, day);
+    }
+    let cand = Date.UTC(year, month - 1, day);
+    if (mode === "until" && cand < todayUtc) cand = Date.UTC(year + 1, month - 1, day);
+    if (mode === "since" && cand > todayUtc) cand = Date.UTC(year - 1, month - 1, day);
+    return cand;
+}
+
 export function evaluateQuickInfo(raw, now = new Date()) {
     const s = String(raw ?? "").trim();
     if (!s) return null;
@@ -424,36 +482,96 @@ export function evaluateQuickInfo(raw, now = new Date()) {
         }
     }
 
-    // Color lookup: "#007aff" or "rgb(0, 122, 255)"
-    const hexColor = s.match(/^#([0-9a-f]{6})$/i);
+    // Color lookup: "#007aff", "#07f", "rgb(0, 122, 255)", or "hsl(211, 100%, 50%)"
+    const hexColor = s.match(/^#([0-9a-f]{6}|[0-9a-f]{3})$/i);
     if (hexColor) {
-        const r = parseInt(hexColor[1].slice(0, 2), 16);
-        const g = parseInt(hexColor[1].slice(2, 4), 16);
-        const b = parseInt(hexColor[1].slice(4, 6), 16);
+        const h6 = hexColor[1].length === 3
+            ? hexColor[1].split("").map(c => c + c).join("")
+            : hexColor[1];
+        const r = parseInt(h6.slice(0, 2), 16);
+        const g = parseInt(h6.slice(2, 4), 16);
+        const b = parseInt(h6.slice(4, 6), 16);
         const rgb = `rgb(${r}, ${g}, ${b})`;
-        return { answer: rgb, copyValue: rgb, detail: `${s.toLowerCase()} · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "color-management" };
+        const swatch = "#" + h6.toLowerCase();
+        return { answer: rgb, copyValue: rgb, detail: `${swatch} · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "color-management", swatch };
     }
     const rgbColor = low.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
     if (rgbColor) {
         const r = Number(rgbColor[1]), g = Number(rgbColor[2]), b = Number(rgbColor[3]);
         if (r <= 255 && g <= 255 && b <= 255) {
             const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
-            return { answer: hex, copyValue: hex, detail: `rgb(${r}, ${g}, ${b}) · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "color-management" };
+            return { answer: hex, copyValue: hex, detail: `rgb(${r}, ${g}, ${b}) · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "color-management", swatch: hex };
+        }
+    }
+    const hslColor = low.match(/^hsl\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/);
+    if (hslColor) {
+        const h = Number(hslColor[1]), sat = Number(hslColor[2]), lig = Number(hslColor[3]);
+        if (sat <= 100 && lig <= 100) {
+            const [r, g, b] = hslToRgb(h, sat, lig);
+            const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+            return { answer: hex, copyValue: hex, detail: `rgb(${r}, ${g}, ${b}) · hsl(${h}, ${sat}%, ${lig}%)`, category: "Color", icon: "color-management", swatch: hex };
         }
     }
 
-    // Calendar date distance: "days until 2027-01-01" / "days since 2026-01-01"
-    const daysM = low.match(/^days\s+(until|since)\s+(\d{4}-\d{2}-\d{2})$/);
+    // Calendar date distance: "days until 2027-01-01" / "days until dec 25" / "days since jan 1"
+    const daysM = low.match(/^days\s+(until|since)\s+(.+)$/);
     if (daysM) {
         const d = now instanceof Date ? now : new Date(now);
         const todayUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-        const [y, m, day] = daysM[2].split("-").map(Number);
-        const targetUtc = Date.UTC(y, m - 1, day);
+        const targetUtc = parseNaturalDateUtc(daysM[2].trim(), daysM[1], d);
         if (Number.isFinite(targetUtc)) {
             const diff = Math.round((daysM[1] === "until" ? (targetUtc - todayUtc) : (todayUtc - targetUtc)) / 86400000);
             const ans = `${diff} ${Math.abs(diff) === 1 ? "day" : "days"}`;
             const targetFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date(targetUtc));
             return { answer: ans, copyValue: String(diff), detail: `${daysM[1] === "until" ? "Until" : "Since"} ${targetFmt}`, category: "Date", icon: "org.ambrosia.calendar" };
+        }
+    }
+
+    // Date offset arithmetic: "today + 30 days", "today - 2 weeks", "today + 3 months"
+    const dateOff = low.match(/^today\s*([+-])\s*(\d+)\s*(d|day|days|w|wk|week|weeks|mo|month|months|y|yr|year|years)$/);
+    if (dateOff) {
+        const d = now instanceof Date ? now : new Date(now);
+        const sign = dateOff[1] === "+" ? 1 : -1;
+        const n = Number(dateOff[2]) * sign;
+        const unit = dateOff[3];
+        const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        if (unit.startsWith("d")) target.setUTCDate(target.getUTCDate() + n);
+        else if (unit.startsWith("w")) target.setUTCDate(target.getUTCDate() + n * 7);
+        else if (unit.startsWith("mo")) target.setUTCMonth(target.getUTCMonth() + n);
+        else target.setUTCFullYear(target.getUTCFullYear() + n);
+        const ans = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(target);
+        const isoOut = target.toISOString().slice(0, 10);
+        return { answer: ans, copyValue: isoOut, detail: isoOut, category: "Date", icon: "org.ambrosia.calendar" };
+    }
+
+    // Current ISO week number: "week number" / "what week is it"
+    if (low === "week number" || low === "what week is it" || low === "iso week") {
+        const d = now instanceof Date ? now : new Date(now);
+        const wk = isoWeekNumber(d);
+        const fmt = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(d);
+        return { answer: `Week ${wk}`, copyValue: String(wk), detail: fmt, category: "Date", icon: "org.ambrosia.calendar" };
+    }
+
+    // Unicode / ASCII lookup: "u+2318", "ascii A", "char 65"
+    const uniM = low.match(/^u\+([0-9a-f]{4,6})$/);
+    if (uniM) {
+        const cp = parseInt(uniM[1], 16);
+        if (cp >= 0x20 && cp <= 0x10FFFF) {
+            const ch = String.fromCodePoint(cp);
+            return { answer: ch, copyValue: ch, detail: `U+${cp.toString(16).toUpperCase().padStart(4, "0")} · decimal ${cp}`, category: "Character", icon: "accessories-character-map" };
+        }
+    }
+    const asciiM = s.match(/^ascii\s+(.)$/i);
+    if (asciiM) {
+        const cp = asciiM[1].codePointAt(0);
+        return { answer: String(cp), copyValue: String(cp), detail: `‘${asciiM[1]}’ · U+${cp.toString(16).toUpperCase().padStart(4, "0")} · 0x${cp.toString(16).toUpperCase()}`, category: "Character", icon: "accessories-character-map" };
+    }
+    const charM = low.match(/^char\s+(\d{2,7})$/);
+    if (charM) {
+        const cp = Number(charM[1]);
+        if (cp >= 32 && cp <= 0x10FFFF) {
+            const ch = String.fromCodePoint(cp);
+            return { answer: ch, copyValue: ch, detail: `Code point ${cp} · U+${cp.toString(16).toUpperCase().padStart(4, "0")}`, category: "Character", icon: "accessories-character-map" };
         }
     }
 

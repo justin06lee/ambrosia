@@ -55,10 +55,21 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("42 to binary")?.answer).toBe("0b101010");
 
         expect(evaluateQuickInfo("#007aff")?.answer).toBe("rgb(0, 122, 255)");
+        expect(evaluateQuickInfo("#007aff")?.swatch).toBe("#007aff");
+        expect(evaluateQuickInfo("#07f")?.swatch).toBe("#0077ff");
         expect(evaluateQuickInfo("rgb(0, 122, 255)")?.answer).toBe("#007aff");
+        expect(evaluateQuickInfo("hsl(211, 100%, 50%)")?.swatch).toBe("#007bff");
 
         const until = evaluateQuickInfo("days until 2027-01-01", refNow);
         expect(until?.answer).toBe("10 days");
+        expect(evaluateQuickInfo("days until dec 25", refNow)?.answer).toBe("3 days");
+        expect(evaluateQuickInfo("days until christmas", refNow)?.answer).toBe("3 days");
+        expect(evaluateQuickInfo("today + 30 days", refNow)?.copyValue).toBe("2027-01-21");
+        expect(evaluateQuickInfo("today - 2 weeks", refNow)?.copyValue).toBe("2026-12-08");
+        expect(evaluateQuickInfo("week number", refNow)?.answer).toBe("Week 52");
+        expect(evaluateQuickInfo("u+2318")?.answer).toBe("⌘");
+        expect(evaluateQuickInfo("ascii A")?.answer).toBe("65");
+        expect(evaluateQuickInfo("char 65")?.answer).toBe("A");
 
         const uuid = evaluateQuickInfo("uuid");
         expect(uuid?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
