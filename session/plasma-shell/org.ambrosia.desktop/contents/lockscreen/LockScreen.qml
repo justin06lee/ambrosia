@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
@@ -36,6 +37,34 @@ Item {
     // Let in without a password being asked (an account with none): Return
     // or the arrow leaves.
     property bool open: false
+
+    // User preferences from System Settings -> Lock Screen (~/.config/ambrosia/settings.json).
+    property bool prefShowUser: true
+    property bool prefShowMessage: false
+    property string prefLockMessage: ""
+    property bool prefShowLiveActivities: true
+    property bool prefShowPowerButtons: true
+
+    Component.onCompleted: {
+        try {
+            const url = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/settings.json";
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", url);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== XMLHttpRequest.DONE) return;
+                if (!xhr.responseText) return;
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (typeof data.lockShowUser === "boolean") lock.prefShowUser = data.lockShowUser;
+                    if (typeof data.lockShowMessage === "boolean") lock.prefShowMessage = data.lockShowMessage;
+                    if (typeof data.lockMessage === "string") lock.prefLockMessage = data.lockMessage;
+                    if (typeof data.lockShowLiveActivities === "boolean") lock.prefShowLiveActivities = data.lockShowLiveActivities;
+                    if (typeof data.lockShowPowerButtons === "boolean") lock.prefShowPowerButtons = data.lockShowPowerButtons;
+                } catch (e) {}
+            };
+            xhr.send();
+        } catch (e) {}
+    }
 
     function answer(password) {
         if (open) {
@@ -172,6 +201,9 @@ Item {
         anchors.fill: parent
         focus: true
         lockScreen: true
+        showUser: lock.prefShowUser
+        lockMessage: lock.prefShowMessage ? lock.prefLockMessage : ""
+        showPowerButtons: lock.prefShowPowerButtons
     }
 
     // macOS 26/27 Lock Screen Liquid Glass Now Playing media capsule (MPRIS).
@@ -183,7 +215,7 @@ Item {
             id: mediaCard
             readonly property real u: Math.max(1, lock.height / 900)
             readonly property bool activeMedia: model.playbackStatus > Mpris.PlaybackStatus.Stopped
-            visible: index === 0 && activeMedia && model.canControl
+            visible: lock.prefShowLiveActivities && index === 0 && activeMedia && model.canControl
             anchors.horizontalCenter: parent.horizontalCenter
             y: lock.height * 0.36
             width: 320 * u

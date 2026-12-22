@@ -21,6 +21,9 @@ Item {
     height: 1200
 
     property bool lockScreen: false
+    property bool showUser: true
+    property string lockMessage: ""
+    property bool showPowerButtons: true
 
     // Night from six to six, unless theme.conf says which.
     property date now: new Date()
@@ -274,6 +277,7 @@ Item {
             spacing: Theme.space.s3 * root.u
 
             Row {
+                visible: root.showUser
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: Theme.space.s8 * root.u
 
@@ -543,6 +547,31 @@ Item {
                     blurMax: 10
                 }
             }
+
+            // Optional custom macOS Lock Screen message (System Settings -> Lock Screen -> Show message when locked).
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.lockMessage.trim() !== ""
+                width: Math.min(implicitWidth, root.width * 0.56)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
+                text: root.lockMessage.trim()
+                color: Qt.rgba(1, 1, 1, 0.88)
+                font.family: Theme.uiFont
+                font.pixelSize: 12 * root.u
+                font.weight: Font.Medium
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: "black"
+                    shadowOpacity: 0.40
+                    shadowBlur: 0.45
+                    shadowVerticalOffset: 1
+                    blurMax: 10
+                }
+            }
         }
 
         Row {
@@ -553,7 +582,7 @@ Item {
             spacing: 28 * root.u
             // Kept for its room when locked, so the account stays where it
             // is at login.
-            visible: !root.lockScreen
+            visible: !root.lockScreen && root.showPowerButtons
 
             PowerButton {
                 name: "Sleep"
@@ -581,7 +610,7 @@ Item {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.height * 0.05
             spacing: 28 * root.u
-            visible: root.lockScreen && (Boolean(sddm.canSwitchUser) || sddm.canSuspend)
+            visible: root.lockScreen && root.showPowerButtons && (Boolean(sddm.canSwitchUser) || sddm.canSuspend)
 
             PowerButton {
                 visible: sddm.canSuspend
