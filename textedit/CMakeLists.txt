@@ -171,6 +171,7 @@ qt_add_qml_module(ambrosia-textedit
         qml/SpellingGrammarPanel.qml
         qml/TableOptionsPanel.qml
         qml/FontSizeEditorSheet.qml
+        qml/RulerMarkerInputSheet.qml
 )
 
 target_include_directories(ambrosia-textedit PRIVATE src ../kit)
