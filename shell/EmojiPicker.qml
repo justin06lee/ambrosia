@@ -210,6 +210,17 @@ Item {
 
     readonly property var currentCell: flat[current] ?? null
 
+    function codepointLabel(ch) {
+        if (!ch) return "";
+        const cp = ch.codePointAt(0);
+        if (cp === undefined) return "";
+        return "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+    }
+    function titleCase(s) {
+        if (!s) return "";
+        return s.replace(/\b\w/g, c => c.toUpperCase());
+    }
+
     function find(q) {
         const parts = q.split(/\s+/).filter(part => part !== "");
         const found = [];
@@ -596,6 +607,39 @@ Item {
             }
             onPressed: mouse => jumpTo(mouse.y)
             onPositionChanged: mouse => { if (pressed) jumpTo(mouse.y); }
+        }
+    }
+
+    // Quiet macOS hover/selection name & Unicode codepoint pill right above the bottom strip.
+    Rectangle {
+        visible: panel.highlightActive && panel.currentCell !== null && panel.tonePopup === null
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: rule.top; bottomMargin: 4 }
+        z: 8
+        width: Math.min(panel.width - 28, hoverRow.implicitWidth + 16)
+        height: 20
+        radius: 10
+        color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.88) : Qt.rgba(0.98, 0.98, 0.99, 0.92)
+        border.width: 0.5
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
+
+        Row {
+            id: hoverRow
+            anchors.centerIn: parent
+            spacing: 6
+            Label {
+                text: panel.currentCell ? panel.titleCase(panel.currentCell.name) : ""
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                color: Theme.color.label.primary
+                elide: Text.ElideRight
+                width: Math.min(implicitWidth, panel.width - 110)
+            }
+            Label {
+                text: panel.currentCell ? panel.codepointLabel(panel.currentCell.emoji) : ""
+                font.pixelSize: 10
+                font.features: ({ "tnum": 1 })
+                color: Theme.color.label.secondary
+            }
         }
     }
 

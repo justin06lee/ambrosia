@@ -49,6 +49,7 @@ Window {
 
     property string wanted: ""
     property bool searching: false
+    property bool previewShown: false
     property string collection: "all" // "all" | "favorites" | "recent" | "mono"
     property var favoriteFamilies: []
     property var recentFamilies: []
@@ -58,8 +59,10 @@ Window {
         category: "panel"
         property string favoritesJson: "[]"
         property string recentsJson: "[]"
+        property bool showPreview: false
     }
     Component.onCompleted: {
+        previewShown = fontKept.showPreview;
         try {
             const f = JSON.parse(fontKept.favoritesJson || "[]");
             favoriteFamilies = Array.isArray(f) ? f.filter(x => typeof x === "string") : [];
@@ -577,7 +580,7 @@ Window {
                 }
             }
 
-            // macOS 26 Text Effects / Typography ("Aa") pill button right of size combobox.
+            // macOS 26 Font Preview ("Aa") pill button right of size combobox.
             Rectangle {
                 id: effectsBtn
                 visible: !panel.searching
@@ -586,17 +589,25 @@ Window {
                 width: 24.5
                 height: 22.5
                 radius: height / 2
-                color: panel.capsule
+                color: panel.previewShown ? panel.chosenFamilyActive : panel.capsule
                 border.width: 0.5
-                border.color: panel.dark ? "#4b4a49" : "#dcdcdc"
+                border.color: panel.previewShown ? panel.chosenFamilyActive : (panel.dark ? "#4b4a49" : "#dcdcdc")
                 Accessible.role: Accessible.Button
-                Accessible.name: "Text Effects"
+                Accessible.name: panel.previewShown ? "Hide Preview" : "Show Preview"
                 Words {
                     anchors.centerIn: parent
                     text: "Aa"
                     font.pixelSize: 11
                     font.weight: 500
-                    color: panel.ink
+                    color: panel.previewShown ? "#ffffff" : panel.ink
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        panel.previewShown = !panel.previewShown;
+                        fontKept.showPreview = panel.previewShown;
+                    }
                 }
             }
 
@@ -712,10 +723,48 @@ Window {
             font.pixelSize: 14
             color: panel.faint
         }
+        // Live Font Preview specimen card (toggled via the "Aa" pill button).
+        Rectangle {
+            id: previewBox
+            visible: panel.previewShown && panel.family !== ""
+            x: 236
+            y: 38
+            width: parent.width - x
+            height: 64
+            color: panel.dark ? "#201e1d" : "#f7f7f7"
+            clip: true
+
+            Text {
+                anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 14; rightMargin: 14; topMargin: 6 }
+                height: 36
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                text: panel.family + (panel.face ? " " + panel.face : "")
+                font.family: panel.family
+                font.weight: panel.weight
+                font.italic: panel.italic
+                font.pixelSize: Math.max(11, Math.min(28, Math.round(panel.size)))
+                color: panel.ink
+            }
+            Words {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 5 }
+                horizontalAlignment: Text.AlignHCenter
+                text: Math.round(panel.size * 10) / 10 + " pt · AaBbCc 0123456789"
+                font.pixelSize: 10
+                color: panel.faint
+            }
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: 0.5
+                color: panel.divider
+            }
+        }
+
         ListView {
             id: styles
             x: 236
-            y: 38
+            y: previewBox.visible ? previewBox.y + previewBox.height : 38
             width: parent.width - x
             height: parent.height - y
             topMargin: 10
