@@ -37,9 +37,11 @@ Window {
     property int direction: 1
     property int missed: 0
     property bool wasActive: false
-    // A picture stays this long, of which the dissolve at each end.
-    readonly property int hold: 4500
+    // A picture stays this long, of which the transition at each end.
+    property int hold: 4500
     readonly property int fade: 1000
+    property string transitionStyle: "Dissolve"
+    property bool kenBurns: true
 
     signal ended()
 
@@ -59,9 +61,13 @@ Window {
             return;
         at = Math.max(0, Math.min(count - 1, from));
         paused = false;
-        cross.stop();
+        stopTransitions();
         one.opacity = 0;
         two.opacity = 0;
+        one.x = 0;
+        two.x = 0;
+        one.scale = 1;
+        two.scale = 1;
         first = false;
         missed = 0;
         direction = 1;
@@ -82,7 +88,7 @@ Window {
         wanted = false;
         ready = -1;
         turn.stop();
-        cross.stop();
+        stopTransitions();
         App.stayAwake(false);
         visible = false;
         one.source = "";
@@ -117,19 +123,76 @@ Window {
         ready = -1;
         const old = shownLeaf;
         first = !first;
-        leaf.drift(at % 2 === 0);
-        cross.incoming = leaf;
-        cross.outgoing = old;
-        cross.time = quick ? 260 : fade;
-        cross.restart();
+        if (kenBurns)
+            leaf.drift(at % 2 === 0);
+        else
+            leaf.resetScale();
+        runTransition(leaf, old, quick ? 260 : fade);
         if (!paused)
             turn.restart();
+    }
+    function stopTransitions() {
+        cross.stop();
+        slideAnim.stop();
+        pushAnim.stop();
+        fadeAnim.stop();
+    }
+    function completeTransitions() {
+        cross.complete();
+        slideAnim.complete();
+        pushAnim.complete();
+        fadeAnim.complete();
+    }
+    function finishTransition() {
+        if (show.visible && show.ready < 0) {
+            show.direction = 1;
+            show.prepare(Logic.slideAfter(show.at, 1, show.count));
+        }
+    }
+    function runTransition(incoming, outgoing, dur) {
+        stopTransitions();
+        incoming.z = 2;
+        outgoing.z = 1;
+        const dir = direction >= 0 ? 1 : -1;
+        if (transitionStyle === "Slide") {
+            outgoing.x = 0;
+            incoming.x = dir * show.width;
+            incoming.opacity = 1;
+            slideAnim.incoming = incoming;
+            slideAnim.outgoing = outgoing;
+            slideAnim.time = dur;
+            slideAnim.restart();
+        } else if (transitionStyle === "Push") {
+            outgoing.x = 0;
+            incoming.x = dir * show.width;
+            incoming.opacity = 1;
+            pushAnim.incoming = incoming;
+            pushAnim.outgoing = outgoing;
+            pushAnim.outTo = -dir * show.width;
+            pushAnim.time = dur;
+            pushAnim.restart();
+        } else if (transitionStyle === "Fade") {
+            incoming.x = 0;
+            outgoing.x = 0;
+            incoming.opacity = 0;
+            fadeAnim.incoming = incoming;
+            fadeAnim.outgoing = outgoing;
+            fadeAnim.time = Math.max(120, Math.round(dur / 2));
+            fadeAnim.restart();
+        } else {
+            incoming.x = 0;
+            outgoing.x = 0;
+            cross.incoming = incoming;
+            cross.outgoing = outgoing;
+            cross.time = dur;
+            cross.restart();
+        }
     }
     function step(by) {
         if (count <= 0)
             return;
-        // (A dissolve under way ends where it was going.)
-        cross.complete();
+        // (A transition under way ends where it was going.)
+        completeTransitions();
         direction = by;
         prepare(Logic.slideAfter(at, by, count));
         quick = true;
@@ -170,13 +233,41 @@ Window {
         property int time: show.fade
         NumberAnimation { target: cross.incoming; property: "opacity"; to: 1; duration: cross.time; easing.type: Easing.InOutQuad }
         NumberAnimation { target: cross.outgoing; property: "opacity"; to: 0; duration: cross.time; easing.type: Easing.InOutQuad }
-        // The one that went reads what comes next.
+        onFinished: show.finishTransition()
+    }
+    ParallelAnimation {
+        id: slideAnim
+        property Image incoming: null
+        property Image outgoing: null
+        property int time: show.fade
+        NumberAnimation { target: slideAnim.incoming; property: "x"; to: 0; duration: slideAnim.time; easing.type: Easing.OutCubic }
+        NumberAnimation { target: slideAnim.outgoing; property: "opacity"; to: 0; duration: slideAnim.time; easing.type: Easing.OutCubic }
+        onFinished: show.finishTransition()
+    }
+    ParallelAnimation {
+        id: pushAnim
+        property Image incoming: null
+        property Image outgoing: null
+        property real outTo: -show.width
+        property int time: show.fade
+        NumberAnimation { target: pushAnim.incoming; property: "x"; to: 0; duration: pushAnim.time; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: pushAnim.outgoing; property: "x"; to: pushAnim.outTo; duration: pushAnim.time; easing.type: Easing.InOutCubic }
         onFinished: {
-            if (show.visible && show.ready < 0) {
-                show.direction = 1;
-                show.prepare(Logic.slideAfter(show.at, 1, show.count));
+            if (outgoing) {
+                outgoing.opacity = 0;
+                outgoing.x = 0;
             }
+            show.finishTransition();
         }
+    }
+    SequentialAnimation {
+        id: fadeAnim
+        property Image incoming: null
+        property Image outgoing: null
+        property int time: 500
+        NumberAnimation { target: fadeAnim.outgoing; property: "opacity"; to: 0; duration: fadeAnim.time; easing.type: Easing.InQuad }
+        NumberAnimation { target: fadeAnim.incoming; property: "opacity"; to: 1; duration: fadeAnim.time; easing.type: Easing.OutQuad }
+        onFinished: show.finishTransition()
     }
     Timer {
         id: turn
@@ -206,6 +297,10 @@ Window {
             drifting.to = nearer ? 1.07 : 1;
             drifting.restart();
         }
+        function resetScale() {
+            drifting.stop();
+            scale = 1;
+        }
         NumberAnimation {
             id: drifting
             target: leaf
@@ -226,6 +321,8 @@ Window {
             case Qt.Key_Space: show.togglePaused(); break;
             case Qt.Key_Left: show.step(-1); break;
             case Qt.Key_Right: show.step(1); break;
+            case Qt.Key_T: show.transitionStyle = Logic.nextChoice(Logic.slideshowTransitions, show.transitionStyle); show.controls = true; rest.restart(); break;
+            case Qt.Key_K: show.kenBurns = !show.kenBurns; show.controls = true; rest.restart(); break;
             default: return;
             }
             event.accepted = true;
@@ -282,25 +379,25 @@ Window {
         Row {
             id: buttons
             anchors.centerIn: parent
+            spacing: 2
             Repeater {
                 model: [
                     { glyph: "chevronLeft", name: "Previous", run: () => show.step(-1) },
                     { glyph: show.paused ? "play" : "pause", name: show.paused ? "Play" : "Pause", run: () => show.togglePaused() },
                     { glyph: "chevronRight", name: "Next", run: () => show.step(1) },
-                    { glyph: "close", name: "Close", run: () => show.end() },
                 ]
                 Item {
                     id: button
                     required property var modelData
-                    width: 46
+                    width: 42
                     height: 40
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.name
                     Rectangle {
                         anchors.centerIn: parent
-                        width: 36
-                        height: 36
-                        radius: 18
+                        width: 34
+                        height: 34
+                        radius: 17
                         color: press.pressed ? "#33ffffff" : press.containsMouse ? "#1affffff" : "transparent"
                     }
                     Glyph {
@@ -318,6 +415,141 @@ Window {
                             keys.forceActiveFocus();
                         }
                     }
+                }
+            }
+            Rectangle { width: 1; height: 22; anchors.verticalCenter: parent.verticalCenter; color: "#28ffffff" }
+            // Transition style pill (Dissolve / Slide / Push / Fade)
+            Item {
+                width: transLbl.implicitWidth + 22
+                height: 40
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width - 6
+                    height: 28
+                    radius: 14
+                    color: transMa.pressed ? "#33ffffff" : transMa.containsMouse ? "#1effffff" : "#12ffffff"
+                    Text {
+                        id: transLbl
+                        anchors.centerIn: parent
+                        text: show.transitionStyle
+                        color: "white"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        font.weight: 500
+                        renderType: Text.NativeRendering
+                    }
+                }
+                MouseArea {
+                    id: transMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        show.transitionStyle = Logic.nextChoice(Logic.slideshowTransitions, show.transitionStyle);
+                        rest.restart();
+                        keys.forceActiveFocus();
+                    }
+                }
+            }
+            // Speed pill (3s / 4.5s / 7s)
+            Item {
+                width: speedLbl.implicitWidth + 20
+                height: 40
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width - 6
+                    height: 28
+                    radius: 14
+                    color: speedMa.pressed ? "#33ffffff" : speedMa.containsMouse ? "#1effffff" : "#12ffffff"
+                    Text {
+                        id: speedLbl
+                        anchors.centerIn: parent
+                        text: (show.hold / 1000) + "s"
+                        color: "white"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        font.weight: 500
+                        renderType: Text.NativeRendering
+                    }
+                }
+                MouseArea {
+                    id: speedMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        show.hold = Logic.nextChoice(Logic.slideshowSpeeds, show.hold);
+                        rest.restart();
+                        keys.forceActiveFocus();
+                    }
+                }
+            }
+            // Ken Burns toggle pill
+            Item {
+                width: kbLbl.implicitWidth + 20
+                height: 40
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width - 6
+                    height: 28
+                    radius: 14
+                    color: show.kenBurns ? "#44ffffff" : (kbMa.containsMouse ? "#1effffff" : "#12ffffff")
+                    Text {
+                        id: kbLbl
+                        anchors.centerIn: parent
+                        text: "Ken Burns"
+                        color: show.kenBurns ? "white" : "#99ffffff"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        font.weight: 500
+                        renderType: Text.NativeRendering
+                    }
+                }
+                MouseArea {
+                    id: kbMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        show.kenBurns = !show.kenBurns;
+                        rest.restart();
+                        keys.forceActiveFocus();
+                    }
+                }
+            }
+            // Slide counter
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                leftPadding: 6
+                rightPadding: 6
+                text: (show.at + 1) + " / " + Math.max(1, show.count)
+                color: "#b8ffffff"
+                font.family: Theme.uiFont
+                font.pixelSize: 12
+                renderType: Text.NativeRendering
+            }
+            Rectangle { width: 1; height: 22; anchors.verticalCenter: parent.verticalCenter; color: "#28ffffff" }
+            // Close button
+            Item {
+                width: 42
+                height: 40
+                Accessible.role: Accessible.Button
+                Accessible.name: "Close"
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 34
+                    height: 34
+                    radius: 17
+                    color: closeMa.pressed ? "#33ffffff" : closeMa.containsMouse ? "#1affffff" : "transparent"
+                }
+                Glyph {
+                    anchors.centerIn: parent
+                    name: "close"
+                    size: 20
+                    color: "white"
+                }
+                MouseArea {
+                    id: closeMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: show.end()
                 }
             }
         }

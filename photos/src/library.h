@@ -101,7 +101,9 @@ public:
     Q_INVOKABLE void deleteAlbum(const QString &id);
     Q_INVOKABLE void addToAlbum(const QString &id, const QStringList &paths);
     Q_INVOKABLE void removeFromAlbum(const QString &id, const QStringList &paths);
+    Q_INVOKABLE void reorderAlbum(const QString &id, const QStringList &movedPaths, int targetIndex);
     Q_INVOKABLE QString albumName(const QString &id) const;
+    QStringList albumPhotos(const QString &id) const;
 
     // Live Smart Albums evaluated dynamically from predicate rules.
     Q_INVOKABLE QString newSmartAlbum(const QString &name, const QString &matchMode, const QVariantList &rules);

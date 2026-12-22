@@ -161,3 +161,11 @@ test("keywords parse, deduplicate case-insensitively, and format cleanly", () =>
   expect(Logic.parseKeywords("   , , ")).toEqual([]);
   expect(Logic.formatKeywords(["Travel", "Japan"])).toBe("Travel, Japan");
 });
+
+test("slideshow transition and speed cyclers wrap cleanly across all options", () => {
+  expect(Logic.slideshowTransitions).toEqual(["Dissolve", "Slide", "Push", "Fade"]);
+  expect(Logic.nextChoice(Logic.slideshowTransitions, "Dissolve")).toBe("Slide");
+  expect(Logic.nextChoice(Logic.slideshowTransitions, "Fade")).toBe("Dissolve");
+  expect(Logic.nextChoice(Logic.slideshowSpeeds, 4500)).toBe(7000);
+  expect(Logic.nextChoice(Logic.slideshowSpeeds, 7000)).toBe(3000);
+});
