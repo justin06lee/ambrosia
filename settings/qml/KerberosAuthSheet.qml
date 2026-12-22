@@ -61,7 +61,7 @@ Item {
             ctx.rotate(0.05)
             ctx.fillStyle = "#8f94ab"
             ctx.beginPath()
-            ctx.roundedRect(-11, -22, 22, 44, 3.5)
+            ctx.roundedRect(-11, -22, 22, 44, 3.5, 3.5)
             ctx.fill()
             ctx.restore()
 
@@ -71,7 +71,7 @@ Item {
             ctx.rotate(0.24)
             ctx.fillStyle = "#e6e7ec"
             ctx.beginPath()
-            ctx.roundedRect(-11, -22, 22, 44, 3.5)
+            ctx.roundedRect(-11, -22, 22, 44, 3.5, 3.5)
             ctx.fill()
             ctx.restore()
 
@@ -84,7 +84,7 @@ Item {
             g.addColorStop(1, "#e58932")
             ctx.fillStyle = g
             ctx.beginPath()
-            ctx.roundedRect(-11, -22, 22, 44, 3.5)
+            ctx.roundedRect(-11, -22, 22, 44, 3.5, 3.5)
             ctx.fill()
             // Stylized key silhouette on front card
             ctx.fillStyle = "#fce0a6"
