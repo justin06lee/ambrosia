@@ -702,3 +702,36 @@ describe("multiple alerts and per-event time zone", () => {
         expect(ics).toContain("DTEND;TZID=America/New_York:20261210T100000");
     });
 });
+
+describe("URL, attendees and availability", () => {
+    test("round-trips ATTENDEE, TRANSP Busy/Free, URL and indexes them in search", () => {
+        const cal = C.freshCalendar("work", "Work", C.blue, 0);
+        const ev = C.freshEvent(now, "2026-12-10", "11:00", 60);
+        ev.title = "Design Review";
+        ev.url = "https://meet.ambrosia.dev/design";
+        C.setAvailability(ev, "free");
+        expect(C.addAttendee(ev, "Alice Park <alice@ambrosia.dev>")).toBe(true);
+        expect(C.addAttendee(ev, "alice@ambrosia.dev")).toBe(false); // duplicate email
+        expect(C.addAttendee(ev, "bob@ambrosia.dev")).toBe(true);
+        C.insert(cal, ev);
+
+        const ics = C.writeCalendar(cal);
+        expect(ics).toContain("URL:https://meet.ambrosia.dev/design");
+        expect(ics).toContain("TRANSP:TRANSPARENT");
+        expect(ics).toContain("ATTENDEE;CN=Alice Park:mailto:alice@ambrosia.dev");
+        expect(ics).toContain("ATTENDEE:mailto:bob@ambrosia.dev");
+
+        const reparsed = C.parseCalendar(ics, "work", now);
+        const got = reparsed.events[0];
+        expect(got.availability).toBe("free");
+        expect(got.url).toBe("https://meet.ambrosia.dev/design");
+        expect(got.attendees.length).toBe(2);
+        expect(got.attendees[0].name).toBe("Alice Park");
+        expect(got.attendees[0].email).toBe("alice@ambrosia.dev");
+        expect(C.found([reparsed], "alice@ambrosia.dev", now).length).toBe(1);
+        expect(C.found([reparsed], "meet.ambrosia.dev", now).length).toBe(1);
+
+        expect(C.removeAttendee(got, 0)).toBe(true);
+        expect(got.attendees.length).toBe(1);
+    });
+});
