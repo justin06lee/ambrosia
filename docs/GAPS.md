@@ -2151,8 +2151,10 @@ it is a copy.
     the done copy and resets live subtasks to incomplete).
     Short of a Mac's: no
     places or pictures; in the smart lists a subtask stands by
-    itself; rows don't drag out of the window; no shared
-    lists or Urgent; the lists are this computer's (a
+    itself; since round 1678 dragging reminder rows outside the window hands off
+    to an OS drag carrying formatted plain-text reminders (`textForKeys` +
+    `Drag.Automatic`) so rows can be dropped into TextEdit, Notes, or other apps;
+    no shared lists or Urgent; the lists are this computer's (a
     CalDAV account could hold the same files' VTODOs). Its sizes are a
     Mac's, read from its window; its colors are not measured (a sheet
     stood over that window and faded it): the grounds are near what
