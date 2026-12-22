@@ -467,3 +467,84 @@ export function filterSampleFrames(text, hideIdle) {
     }
     return { text: kept.join("\n"), lines: kept.length, hidden };
 }
+
+// Format battery time remaining / time until full for the Energy panel.
+export function formatBatteryTime(minutes, status, present, acOnline) {
+    if (!present)
+        return "—";
+    if (status === "Full")
+        return "Fully Charged";
+    if (minutes !== undefined && minutes !== null && minutes >= 0) {
+        const h = Math.floor(minutes / 60);
+        const m = String(Math.floor(minutes % 60)).padStart(2, "0");
+        return status === "Charging" ? (h + ":" + m + " until full") : (h + ":" + m);
+    }
+    if (status === "Charging" || acOnline)
+        return "Charging";
+    return "Calculating…";
+}
+
+export function formatWatts(watts) {
+    return (watts !== undefined && watts !== null && watts > 0.05) ? (Number(watts).toFixed(1) + " W") : "—";
+}
+
+// Fold child helper processes into their top-level app row for the Energy tab
+// (matching macOS Activity Monitor, where browsers/Electron apps report total
+// app + renderer/helper energy impact as one row).
+export function foldAppEnergy(processes) {
+    const list = processes || [];
+    const byPid = {};
+    for (const p of list)
+        byPid[p.pid] = p;
+
+    function appRootOf(proc) {
+        if (!proc || proc.pid <= 1)
+            return null;
+        let cur = proc;
+        let root = null;
+        const seen = {};
+        while (cur && !seen[cur.pid]) {
+            seen[cur.pid] = true;
+            if (cur.icon && cur.icon !== "" && cur.pid !== proc.pid)
+                root = cur;
+            const parent = byPid[cur.ppid];
+            if (!parent || parent.pid <= 1)
+                break;
+            cur = parent;
+        }
+        return root;
+    }
+
+    const folded = {};
+    const order = [];
+    const childToRoot = {};
+    for (const p of list) {
+        const root = appRootOf(p);
+        if (root) {
+            childToRoot[p.pid] = root.pid;
+        } else {
+            folded[p.pid] = Object.assign({}, p, { helperCount: 0 });
+            order.push(p.pid);
+        }
+    }
+    for (const p of list) {
+        const rid = childToRoot[p.pid];
+        if (rid === undefined)
+            continue;
+        const target = folded[rid];
+        if (!target) {
+            folded[p.pid] = Object.assign({}, p, { helperCount: 0 });
+            order.push(p.pid);
+            continue;
+        }
+        target.energy = Math.max(0, target.energy || 0) + Math.max(0, p.energy || 0);
+        target.cpu = Math.max(0, target.cpu || 0) + Math.max(0, p.cpu || 0);
+        if (p.wakeups > 0)
+            target.wakeups = Math.max(0, target.wakeups || 0) + p.wakeups;
+        if (p.gpu > 0)
+            target.gpu = Math.max(0, target.gpu || 0) + p.gpu;
+        target.sleep = !!(target.sleep || p.sleep);
+        target.helperCount = (target.helperCount || 0) + 1;
+    }
+    return order.map(pid => folded[pid]);
+}
