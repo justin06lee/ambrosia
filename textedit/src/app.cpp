@@ -11,6 +11,9 @@
 #include <KWindowSystem>
 
 #include <QClipboard>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -505,6 +508,20 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
         return {};
     }
     return QStringLiteral("The document could not be moved or renamed.");
+}
+
+void App::reveal(const QUrl &file) const
+{
+    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (path.isEmpty())
+        return;
+    QDBusMessage call = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.FileManager1"),
+        QStringLiteral("/org/freedesktop/FileManager1"),
+        QStringLiteral("org.freedesktop.FileManager1"),
+        QStringLiteral("ShowItems"));
+    call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
+    QDBusConnection::sessionBus().asyncCall(call);
 }
 
 QStringList App::urls(const QStringList &arguments)

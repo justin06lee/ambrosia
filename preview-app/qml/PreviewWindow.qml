@@ -182,6 +182,12 @@ Window {
     }
     function renameDocument() { relocateDocument("rename"); }
     function moveDocument() { relocateDocument("move"); }
+    function revealDocument() {
+        const at = pdf ? 0 : index;
+        const cur = files[at] ?? "";
+        if (cur && showsDocument)
+            App.reveal(cur);
+    }
 
     // File ▸ Save: each changed picture written over its file (App.save
     // says so itself when one can't be). True when all were.
