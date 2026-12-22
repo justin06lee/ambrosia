@@ -124,6 +124,8 @@ qt_add_qml_module(ambrosia-photos
         qml/photos.mjs
         qml/QuickTimePublishHeaderBar.qml
         qml/CameraImportTableHeader.qml
+        qml/ProjectExtensionTypeRow.qml
+        qml/ProjectExtensionChooserSheet.qml
 )
 
 target_include_directories(ambrosia-photos PRIVATE src ../kit)
