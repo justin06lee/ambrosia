@@ -177,6 +177,8 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Line Break"; enabled: !bar.locked; onTriggered: bar.doc.insertBreak("line") }
             Platform.MenuItem { text: "Paragraph Break"; enabled: !bar.locked; onTriggered: bar.doc.insertBreak("paragraph") }
             Platform.MenuItem { text: "Page Break"; enabled: !bar.locked; onTriggered: bar.doc.insertBreak("page") }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Date and Time"; enabled: !bar.locked; onTriggered: bar.doc.insertDateTime() }
         }
         Platform.MenuItem { text: "Attach Files…"; shortcut: "Ctrl+Shift+A"; enabled: bar.styled; onTriggered: bar.doc.act("attach", bar.doc.attach) }
         Platform.MenuItem { text: "Link…"; shortcut: "Ctrl+K"; enabled: bar.styled; onTriggered: bar.doc.act("link", bar.doc.link) }

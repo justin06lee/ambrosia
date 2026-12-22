@@ -142,6 +142,13 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Make Lower Case"; enabled: bar.can; onTriggered: bar.notes.changeCase("lower") }
             Platform.MenuItem { text: "Capitalize"; enabled: bar.can; onTriggered: bar.notes.changeCase("capitalize") }
         }
+        Menu {
+            title: "Speech"
+            Platform.MenuItem { text: "Start Speaking"; enabled: bar.notes.open !== null; onTriggered: bar.notes.startSpeaking() }
+            Platform.MenuItem { text: "Stop Speaking"; enabled: App.speaking; onTriggered: bar.notes.stopSpeaking() }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Insert Date and Time"; enabled: bar.can; onTriggered: bar.notes.insertDateTime() }
     }
     Menu {
         title: "Format"

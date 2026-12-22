@@ -1753,10 +1753,11 @@ it is a copy.
     plus batch `Replace All` / `Replace in Selection` via `kit/typing.h`), and
     since round 1663 both support `Edit ▸ Substitutions ▸ Data Detectors`
     (`Typing::detectDataAt()` surfacing context-menu actions for URLs, email
-    addresses, phone numbers, and dates).
+    addresses, phone numbers, and dates), and since round 1664 both support
+    `Edit ▸ Speech` (`Start Speaking` / `Stop Speaking` via `spd-say`/`espeak-ng`)
+    and `Insert ▸ Date and Time`.
     Short of a Mac's
-    there: no Speech, no Insert,
-    three hyphens are a long dash and a hyphen, Undo after a
+    there: three hyphens are a long dash and a hyphen, Undo after a
     transformation leaves nothing selected, and Settings' second column
     is placed by eye. Since round 82 Format has Wrap to Page (⇧⌘W,
     then Wrap to Window), and Settings "Wrap to page" for new documents:

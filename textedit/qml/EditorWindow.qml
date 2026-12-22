@@ -310,6 +310,13 @@ Window {
         edit.remove(edit.selectionStart, edit.selectionEnd);
         edit.insert(edit.cursorPosition, kind === "line" ? "\u2028" : kind === "page" ? "\f" : "\n");
     }
+    function insertDateTime() {
+        if (!edit || edit.readOnly)
+            return;
+        const stamp = Qt.formatDateTime(new Date(), "MMM d, yyyy 'at' h:mm AP");
+        edit.remove(edit.selectionStart, edit.selectionEnd);
+        edit.insert(edit.cursorPosition, stamp);
+    }
     // Format ▸ Text ▸ Writing Direction, the selection's.
     function textDirection(direction) {
         if (styled && edit)

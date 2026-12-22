@@ -8,6 +8,7 @@
 
 class QQmlEngine;
 class QJSEngine;
+class QProcess;
 
 // What the window can't do from QML: the system's appearance, the window's
 // shadow (KWin draws it), the Save panel for a PDF, and a second launch
@@ -29,6 +30,7 @@ class App : public QObject
     Q_PROPERTY(QString show READ show CONSTANT)
     // The clock has twenty-four hours here, not twice twelve.
     Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
+    Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
 
 public:
     struct Options {
@@ -39,6 +41,7 @@ public:
     };
 
     explicit App(const Options &options);
+    ~App() override;
     static App *create(QQmlEngine *, QJSEngine *);
 
     bool dark() const;
@@ -47,6 +50,10 @@ public:
     bool offscreen() const;
     QString show() const { return m_options.show; }
     bool hour24() const;
+    bool speaking() const { return m_speaking; }
+
+    Q_INVOKABLE bool speak(const QString &text);
+    Q_INVOKABLE void stopSpeaking();
 
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
     // The window is up: with --grab it is saved a little later and the app
@@ -80,6 +87,7 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     void appearanceChanged();
+    void speakingChanged();
     void showRequested();
     void picturesChosen(const QStringList &files, QQuickWindow *asker);
     void importFilesChosen(const QStringList &files);
@@ -89,4 +97,6 @@ private:
     Options m_options;
     bool m_grabbed = false;
     bool m_choosing = false;
+    bool m_speaking = false;
+    QProcess *m_speech = nullptr;
 };
