@@ -353,9 +353,13 @@ Singleton {
             to("Right & Quarters", "Ambrosia Arrange Right Quarters"),
             to("Quarters", "Ambrosia Arrange Quarters"),
             { separator: true },
+            to("Fill", "Ambrosia Tile Fill"),
             to("Center", "Ambrosia Tile Center"),
             to("Return to Previous Size", "Ambrosia Return Previous Size"),
-        ];
+        ].concat(Quickshell.screens.length > 1 ? [
+            { separator: true },
+            to("Move to Next Display", "Ambrosia Move Next Screen"),
+        ] : []);
     }
 
     // How a Mac's Window menu ends: Bring All to Front, then the app's

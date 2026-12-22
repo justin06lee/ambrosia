@@ -8,16 +8,20 @@
 // Arrange (Left & Right, Left & Quarters, Quarters), and Return to Previous Size.
 const margin = readConfig("Margin", 8);
 const previousGeometry = {};
+const arrangedWindows = {};
+const placingWindows = {};
 
 function keyOf(window) {
     return window ? String(window.internalId) : "";
 }
 
-function saveGeometry(window) {
+function saveGeometry(window, force) {
     if (!window || !window.normalWindow)
         return;
     const k = keyOf(window);
     if (!k)
+        return;
+    if (!force && (placingWindows[k] || arrangedWindows[k]))
         return;
     const g = window.frameGeometry;
     previousGeometry[k] = { x: g.x, y: g.y, width: g.width, height: g.height };
@@ -45,16 +49,24 @@ function watch(window) {
         wasTiled = nowTiled;
     });
     window.frameGeometryChanged.connect(() => {
+        const k = keyOf(window);
+        if (placingWindows[k])
+            return;
         if (!window.tile && !window.fullScreen && window.normalWindow) {
             const area = workspace.clientArea(KWin.MaximizeArea, window);
             const g = window.frameGeometry;
             const nearFull = g.width >= area.width - 2 * margin - 4 && g.height >= area.height - 2 * margin - 4;
-            if (!nearFull)
-                saveGeometry(window);
+            if (!nearFull) {
+                delete arrangedWindows[k];
+                saveGeometry(window, true);
+            }
         }
     });
     window.closed.connect(() => {
-        delete previousGeometry[keyOf(window)];
+        const k = keyOf(window);
+        delete previousGeometry[k];
+        delete arrangedWindows[k];
+        delete placingWindows[k];
     });
     pad(window);
 }
@@ -87,20 +99,29 @@ function eligibleWindows(active) {
 function placeRect(window, x, y, width, height) {
     if (!window)
         return;
-    if (!previousGeometry[keyOf(window)])
-        saveGeometry(window);
+    const k = keyOf(window);
+    if (!previousGeometry[k] || !arrangedWindows[k])
+        saveGeometry(window, false);
+    arrangedWindows[k] = true;
+    placingWindows[k] = true;
     if (window.tile)
         window.tile = null;
     if (window.setMaximize)
         window.setMaximize(false, false);
     window.frameGeometry = Qt.rect(Math.round(x), Math.round(y), Math.round(width), Math.round(height));
+    const timer = new QTimer();
+    timer.singleShot = true;
+    timer.timeout.connect(() => {
+        delete placingWindows[k];
+        timer.destroy();
+    });
+    timer.start(0);
 }
 
 function fillActive() {
     const active = workspace.activeWindow;
     if (!active || !active.normalWindow)
         return;
-    saveGeometry(active);
     const area = workspace.clientArea(KWin.MaximizeArea, active);
     placeRect(active, area.x + margin, area.y + margin, area.width - 2 * margin, area.height - 2 * margin);
 }
@@ -109,8 +130,22 @@ function centerActive() {
     const active = workspace.activeWindow;
     if (!active || !active.normalWindow)
         return;
-    saveGeometry(active);
     const area = workspace.clientArea(KWin.MaximizeArea, active);
+    const g = active.frameGeometry;
+    const w = Math.min(g.width, area.width - 2 * margin);
+    const h = Math.min(g.height, area.height - 2 * margin);
+    placeRect(active, area.x + (area.width - w) / 2, area.y + (area.height - h) / 2, w, h);
+}
+
+function moveNextScreen() {
+    const active = workspace.activeWindow;
+    const screens = workspace.screens;
+    if (!active || !active.normalWindow || !screens || screens.length < 2)
+        return;
+    const idx = screens.indexOf(active.output);
+    const next = screens[(idx + 1 + screens.length) % screens.length];
+    if (!next) return;
+    const area = workspace.clientArea(KWin.MaximizeArea, next, workspace.currentDesktop);
     const g = active.frameGeometry;
     const w = Math.min(g.width, area.width - 2 * margin);
     const h = Math.min(g.height, area.height - 2 * margin);
@@ -144,14 +179,24 @@ function returnPreviousSize() {
     const active = workspace.activeWindow;
     if (!active)
         return;
-    const prev = previousGeometry[keyOf(active)];
+    const k = keyOf(active);
+    const prev = previousGeometry[k];
     if (!prev)
         return;
+    placingWindows[k] = true;
+    delete arrangedWindows[k];
     if (active.tile)
         active.tile = null;
     if (active.setMaximize)
         active.setMaximize(false, false);
     active.frameGeometry = Qt.rect(Math.round(prev.x), Math.round(prev.y), Math.round(prev.width), Math.round(prev.height));
+    const timer = new QTimer();
+    timer.singleShot = true;
+    timer.timeout.connect(() => {
+        delete placingWindows[k];
+        timer.destroy();
+    });
+    timer.start(0);
 }
 
 registerShortcut("Ambrosia Tile Fill", "Fill Window with Margin", "", fillActive);
@@ -191,3 +236,4 @@ registerShortcut("Ambrosia Arrange Quarters", "Arrange Windows in Quarters", "",
     ]);
 });
 registerShortcut("Ambrosia Return Previous Size", "Return Window to Previous Size", "", returnPreviousSize);
+registerShortcut("Ambrosia Move Next Screen", "Move Window to Next Display", "", moveNextScreen);
