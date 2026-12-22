@@ -24,6 +24,8 @@ Scope {
             glyph: "lock",
             title: flow.message,
             text: who ? `Enter the password for “${who}” to allow this.` : "Enter your password to allow this.",
+            account: who,
+            placeholder: "Password",
             password: true,
             // An answer that isn't a secret (a code read off a device) is shown.
             shown: flow.responseVisible,
