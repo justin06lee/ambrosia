@@ -45,6 +45,9 @@ var glyphs = {
     info: { stroke: circle(12, 12, 8.7) + "M12 11v5.6", fill: circle(12, 7.7, 1.1), width: 1.6 },
     // Three lines, a dot before each: a list's own mark.
     list: { stroke: "M9.6 7.4h9M9.6 12h9M9.6 16.6h9", fill: circle(5.4, 7.4, 1.25) + circle(5.4, 12, 1.25) + circle(5.4, 16.6, 1.25), width: 1.9 },
+    // A folder for list groups in the sidebar.
+    folder: { stroke: "M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z", width: 1.7 },
+    chevronDown: { stroke: "M6.5 9.5L12 15l5.5-5.5", width: 2.2 },
     // A calendar's leaf and a clock, small, beside a date and a time.
     clock: { stroke: circle(12, 12, 8.6) + "M12 7.2V12l3.2 2", width: 1.6 },
 };

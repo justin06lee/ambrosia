@@ -705,3 +705,53 @@ describe("list templates", () => {
         expect(created.reminders[0].tags).toEqual(["travel"]);
     });
 });
+
+describe("list groups", () => {
+    test("round-trips X-AMBROSIA-GROUP, builds collapsible sidebar rows, and aggregates group view", () => {
+        const work = list("work", "Work", [reminder("Quarterly deck"), reminder("Done task", { completed: now - 100 })]);
+        work.order = 1;
+        const home = list("home", "Home", [reminder("Buy milk")]);
+        home.order = 2;
+        const inbox = list("inbox", "Reminders", [reminder("Call mom")]);
+        inbox.order = 3;
+
+        let g = R.addGroup([], "Projects");
+        const gid = g.id;
+        work.group = gid;
+        home.group = gid;
+
+        // iCalendar round-trip preserves X-AMBROSIA-GROUP
+        const parsedWork = R.parseList(R.writeList(work), "work", now);
+        expect(parsedWork.group).toBe(gid);
+
+        // JSON persistence round-trip
+        const restored = R.parseGroups(R.saveGroups(g.groups));
+        expect(restored).toEqual([{ id: gid, name: "Projects" }]);
+
+        // Expanded sidebar rows: group header (count=2 open) + 2 indented members + ungrouped inbox
+        const expanded = R.sidebarRows([parsedWork, home, inbox], restored, {});
+        expect(expanded.map(r => `${r.kind}:${r.id}:${r.indented ? "in" : "top"}`)).toEqual([
+            `group:${gid}:top`,
+            "list:work:in",
+            "list:home:in",
+            "list:inbox:top",
+        ]);
+        expect(expanded[0].count).toBe(2);
+
+        // Collapsed group hides member lists
+        const collapsed = R.sidebarRows([parsedWork, home, inbox], restored, { [gid]: true });
+        expect(collapsed.map(r => `${r.kind}:${r.id}`)).toEqual([`group:${gid}`, "list:inbox"]);
+
+        // Group view aggregates only member lists under their list headings
+        const secs = R.sections([parsedWork, home, inbox], "group:" + gid, now, {});
+        expect(secs.map(s => [s.title, s.rows.map(r => r.title)])).toEqual([
+            ["Work", ["Quarterly deck"]],
+            ["Home", ["Buy milk"]],
+        ]);
+
+        // Rename and remove group cleanly
+        const renamed = R.renameGroup(restored, gid, "Active Projects");
+        expect(renamed[0].name).toBe("Active Projects");
+        expect(R.removeGroup(renamed, gid)).toEqual([]);
+    });
+});

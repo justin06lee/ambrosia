@@ -23,9 +23,10 @@ Item {
     function listAt(x, y) {
         const down = y - flick.y + flick.contentY - column.y - Look.heading;
         const index = Math.floor(down / Look.listRow);
-        if (x < 0 || x > width || y < flick.y || down < 0 || index >= window.order.length)
+        const rows = window.sidebarRows;
+        if (x < 0 || x > width || y < flick.y || down < 0 || index >= rows.length)
             return "";
-        return window.order[index].id;
+        return rows[index].kind === "list" ? rows[index].id : "";
     }
     // A smart tile accepting drops ("today", "flagged", "completed") at (x, y); none: "".
     function smartAt(x, y) {
@@ -194,14 +195,18 @@ Item {
             }
 
             Repeater {
-                model: sidebar.window.order
+                model: sidebar.window.sidebarRows
 
                 Item {
                     id: row
                     required property var modelData
-                    readonly property string key: "list:" + modelData.id
+                    readonly property bool isGroup: modelData.kind === "group"
+                    readonly property string key: (isGroup ? "group:" : "list:") + modelData.id
                     readonly property bool chosen: !sidebar.window.searching && sidebar.window.view === key
-                    readonly property bool renaming: sidebar.window.renaming !== "" && sidebar.window.renaming === modelData.id
+                    readonly property bool renaming: isGroup
+                        ? (sidebar.window.renamingGroup !== "" && sidebar.window.renamingGroup === modelData.id)
+                        : (sidebar.window.renaming !== "" && sidebar.window.renaming === modelData.id)
+                    readonly property real indent: !isGroup && modelData.indented ? 18 : 0
 
                     width: column.width
                     height: Look.listRow
@@ -217,9 +222,9 @@ Item {
                         radius: 10
                         color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
                     }
-                    // Reminders carried over it.
+                    // Reminders carried over a list.
                     Rectangle {
-                        visible: sidebar.window.dropList === row.modelData.id
+                        visible: !row.isGroup && sidebar.window.dropList === row.modelData.id
                         x: Look.sidebarInset
                         y: 1
                         width: parent.width - 2 * Look.sidebarInset
@@ -230,35 +235,54 @@ Item {
                         border.color: Theme.accent.bg
                     }
                     Rectangle {
-                        x: Look.listDiscX
+                        x: Look.listDiscX + row.indent
                         anchors.verticalCenter: parent.verticalCenter
                         width: Look.listDisc
                         height: Look.listDisc
-                        radius: Look.listDisc / 2
-                        color: Look.shown(row.modelData.color)
+                        radius: row.isGroup ? 7 : Look.listDisc / 2
+                        color: row.isGroup ? Look.pill : Look.shown(row.modelData.color)
                         opacity: sidebar.front ? 1 : 0.75
                         Glyph {
                             anchors.centerIn: parent
-                            name: "list"
-                            size: 15
-                            color: "white"
+                            name: row.isGroup ? "folder" : "list"
+                            size: row.isGroup ? 14 : 15
+                            color: row.isGroup ? Look.second : "white"
                         }
                     }
                     Label {
                         visible: !row.renaming
-                        x: Look.listTextX
-                        width: count.x - x - 6
+                        x: Look.listTextX + row.indent
+                        width: (row.isGroup ? chevronBtn.x : count.x) - x - 6
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: row.modelData.name
+                        font.weight: row.isGroup ? 600 : 400
                         color: sidebar.front ? Look.text : Look.textInactive
+                    }
+                    Item {
+                        id: chevronBtn
+                        visible: row.isGroup && !row.renaming
+                        x: count.x - 18
+                        width: 16
+                        height: parent.height
+                        Glyph {
+                            anchors.centerIn: parent
+                            name: row.modelData.collapsed ? "chevronRight" : "chevronDown"
+                            size: 11
+                            color: Look.second
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: sidebar.window.toggleGroup(row.modelData.id)
+                        }
                     }
                     Label {
                         id: count
                         visible: !row.renaming
                         x: parent.width - Look.listCountEnd - width
                         anchors.verticalCenter: parent.verticalCenter
-                        text: sidebar.window.tally.lists[row.modelData.id] ?? 0
+                        text: row.isGroup ? (row.modelData.count ?? 0) : (sidebar.window.tally.lists[row.modelData.id] ?? 0)
                         color: Look.second
                         opacity: sidebar.front ? 1 : 0.7
                     }
@@ -266,19 +290,34 @@ Item {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: (mouse) => {
+                            if (row.isGroup && mouse.button === Qt.LeftButton && mouse.x >= chevronBtn.x && mouse.x <= chevronBtn.x + chevronBtn.width) {
+                                sidebar.window.toggleGroup(row.modelData.id);
+                                return;
+                            }
                             sidebar.window.show(row.key);
                             sidebar.window.takeKeys();
                             if (mouse.button === Qt.RightButton) {
-                                listMenu.about = row.modelData.id;
-                                listMenu.open();
+                                if (row.isGroup) {
+                                    groupMenu.about = row.modelData.id;
+                                    groupMenu.open();
+                                } else {
+                                    listMenu.about = row.modelData.id;
+                                    listMenu.aboutGroup = row.modelData.group ?? "";
+                                    listMenu.open();
+                                }
                             }
                         }
-                        onDoubleClicked: sidebar.window.renaming = row.modelData.id
+                        onDoubleClicked: {
+                            if (row.isGroup)
+                                sidebar.window.renamingGroup = row.modelData.id;
+                            else
+                                sidebar.window.renaming = row.modelData.id;
+                        }
                     }
                     // The name, being changed.
                     Loader {
                         active: row.renaming
-                        x: Look.listTextX - 5
+                        x: Look.listTextX + row.indent - 5
                         width: parent.width - x - Look.sidebarInset - 4
                         height: 22
                         anchors.verticalCenter: parent.verticalCenter
@@ -308,13 +347,16 @@ Item {
                                 selectByMouse: true
                                 renderType: Text.NativeRendering
                                 Accessible.role: Accessible.EditableText
-                                Accessible.name: "List name"
+                                Accessible.name: row.isGroup ? "Group name" : "List name"
                                 property bool done: false
                                 function finish(keep) {
                                     if (done)
                                         return;
                                     done = true;
-                                    sidebar.window.renameList(row.modelData.id, keep ? text : "");
+                                    if (row.isGroup)
+                                        sidebar.window.renameGroup(row.modelData.id, keep ? text : "");
+                                    else
+                                        sidebar.window.renameList(row.modelData.id, keep ? text : "");
                                     sidebar.window.takeKeys();
                                 }
                                 Component.onCompleted: {
@@ -460,13 +502,53 @@ Item {
         Platform.MenuItem { text: "Delete Tag"; onTriggered: sidebar.window.deleteTag(tagMenu.about) }
     }
     Platform.Menu {
+        id: groupMenu
+        property string about: ""
+        Platform.MenuItem { text: "Rename Group"; onTriggered: sidebar.window.renamingGroup = groupMenu.about }
+        Platform.MenuItem { text: "Ungroup Lists"; onTriggered: sidebar.window.deleteGroup(groupMenu.about) }
+    }
+    Platform.Menu {
         id: listMenu
         // The list it is about, or none (a click on nothing).
         property string about: ""
+        property string aboutGroup: ""
         Platform.MenuItem { visible: listMenu.about !== ""; text: "Show List Info"; onTriggered: sidebar.window.listInfo(listMenu.about) }
         Platform.MenuItem { visible: listMenu.about !== ""; text: "Rename"; onTriggered: sidebar.window.renaming = listMenu.about }
+        Platform.Menu {
+            id: moveGroupMenu
+            visible: listMenu.about !== ""
+            title: "Move to Group"
+            Instantiator {
+                model: sidebar.window.groups
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    checkable: true
+                    checked: listMenu.aboutGroup === modelData.id
+                    onTriggered: sidebar.window.moveListToGroup(listMenu.about, modelData.id)
+                }
+                onObjectAdded: (index, object) => moveGroupMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => moveGroupMenu.removeItem(object)
+            }
+            Platform.MenuSeparator { visible: sidebar.window.groups.length > 0 && listMenu.aboutGroup !== "" }
+            Platform.MenuItem {
+                visible: listMenu.aboutGroup !== ""
+                text: "Remove from Group"
+                onTriggered: sidebar.window.moveListToGroup(listMenu.about, "")
+            }
+            Platform.MenuSeparator { visible: sidebar.window.groups.length > 0 }
+            Platform.MenuItem {
+                text: "New Group"
+                onTriggered: {
+                    sidebar.window.newGroup();
+                    if (sidebar.window.groups.length > 0)
+                        sidebar.window.moveListToGroup(listMenu.about, sidebar.window.groups[sidebar.window.groups.length - 1].id);
+                }
+            }
+        }
         Platform.MenuItem { visible: listMenu.about !== ""; text: "Delete"; enabled: sidebar.window.lists.length > 1; onTriggered: sidebar.window.deleteList(listMenu.about) }
         Platform.MenuSeparator { visible: listMenu.about !== "" }
         Platform.MenuItem { text: "Add List"; onTriggered: sidebar.window.newList() }
+        Platform.MenuItem { text: "New Group"; onTriggered: sidebar.window.newGroup() }
     }
 }
