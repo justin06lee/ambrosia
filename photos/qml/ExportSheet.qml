@@ -349,7 +349,8 @@ Item {
                         onTextEdited: sheet.customPixels = text
                         font.family: Theme.uiFont; font.pixelSize: 13
                         color: sheet.headingInk
-                        selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                        selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                        selectByMouse: true
                         clip: true
                     }
                 }
@@ -478,7 +479,8 @@ Item {
                     onTextEdited: sheet.sequentialPrefix = text
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: sheet.headingInk
-                    selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                    selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                    selectByMouse: true
                     clip: true
                 }
             }

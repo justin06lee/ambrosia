@@ -160,7 +160,8 @@ Item {
                 onTextEdited: sheet.albumName = text
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: sheet.headingInk
-                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                selectByMouse: true
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()
@@ -251,7 +252,8 @@ Item {
                                 onTextEdited: sheet.setRuleValue(index, text)
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: sheet.headingInk
-                                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                                selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                                selectByMouse: true
                                 clip: true
                             }
                         }

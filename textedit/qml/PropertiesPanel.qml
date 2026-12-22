@@ -127,8 +127,8 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: panel.ink
-            selectionColor: Theme.accent.bg
-            selectedTextColor: Theme.accent.fg
+            selectionColor: Theme.textHighlight
+            selectedTextColor: panel.ink
             selectByMouse: true
             onEditingFinished: settle()
             Connections {
@@ -226,8 +226,8 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     color: panel.ink
-                    selectionColor: Theme.accent.bg
-                    selectedTextColor: Theme.accent.fg
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: panel.ink
                     selectByMouse: true
                     onTextEdited: if (text.includes(",")) settle()
                     onEditingFinished: settle()
@@ -276,8 +276,8 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: panel.ink
-                selectionColor: Theme.accent.bg
-                selectedTextColor: Theme.accent.fg
+                selectionColor: Theme.textHighlight
+                selectedTextColor: panel.ink
                 selectByMouse: true
                 // (Tab goes on to the next field, as in a Mac's.)
                 Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)

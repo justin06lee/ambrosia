@@ -201,7 +201,8 @@ Item {
                 }
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 color: sheet.headingInk
-                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                selectByMouse: true
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
             }
@@ -321,7 +322,8 @@ Item {
                 onTextChanged: sheet.closestCity = text
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: sheet.headingInk
-                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                selectByMouse: true
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
             }

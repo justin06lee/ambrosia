@@ -159,8 +159,8 @@ Flickable {
                                     font.weight: Theme.text.body.weight
                                     font.letterSpacing: Theme.text.body.tracking
                                     color: Theme.color.label.primary
-                                    selectionColor: Theme.accent.bg
-                                    selectedTextColor: Theme.accent.fg
+                                    selectionColor: Theme.textHighlight
+                                    selectedTextColor: Theme.color.label.primary
                                     selectByMouse: true
                                     renderType: Text.NativeRendering
                                     Keys.onReturnPressed: field.end(true)

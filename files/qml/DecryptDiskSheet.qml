@@ -169,8 +169,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.labelInk
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()

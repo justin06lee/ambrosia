@@ -647,8 +647,8 @@ Window {
                     textFormat: TextEdit.PlainText
                     readOnly: true
                     selectByMouse: true
-                    selectionColor: Theme.color.accent.fill
-                    selectedTextColor: "#ffffff"
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: Theme.color.label.primary
                     wrapMode: TextEdit.Wrap
                     font: mono.font
                     color: Theme.color.label.primary
