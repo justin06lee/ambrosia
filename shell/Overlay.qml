@@ -276,6 +276,7 @@ PopupWindow {
                 handle: level?.handle ?? null
                 compose: level?.compose ?? null
                 search: level?.search === true
+                maxHeight: Math.max(240, area.height - 16)
                 keysTo: keys
                 lifted: overlay.bar.lifted ?? ({})
                 // Kept on screen; a submenu with no room on the right opens on the left.
@@ -311,6 +312,7 @@ PopupWindow {
             entries: level?.build ? level.build() : (level?.entries ?? [])
             handle: level?.handle ?? null
             compose: level?.compose ?? null
+            maxHeight: Math.max(240, area.height - 16)
             lifted: overlay.bar.lifted ?? ({})
             spotlightText: preview?.targetText ?? ""
             x: !level ? 0 : Math.max(0, Math.min(level.x, area.width - width))
