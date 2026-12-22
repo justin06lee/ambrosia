@@ -26,6 +26,18 @@ inline QString kitHighlightColor()
     return v.isEmpty() ? QStringLiteral("auto") : v;
 }
 
+inline bool kitDifferentiateWithoutColor()
+{
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        return false;
+    QSettings ini(cfg + QStringLiteral("/kdeglobals"), QSettings::IniFormat);
+    ini.beginGroup(QStringLiteral("Ambrosia"));
+    const bool v = ini.value(QStringLiteral("DifferentiateWithoutColor"), false).toBool();
+    ini.endGroup();
+    return v;
+}
+
 inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
 {
     if (!owner || !onChanged)
@@ -40,12 +52,15 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     if (QFileInfo::exists(file))
         watcher->addPath(file);
     auto last = std::make_shared<QString>(kitHighlightColor());
-    auto check = [watcher, file, last, cb = std::move(onChanged)]() {
+    auto lastDiff = std::make_shared<bool>(kitDifferentiateWithoutColor());
+    auto check = [watcher, file, last, lastDiff, cb = std::move(onChanged)]() {
         if (QFileInfo::exists(file) && !watcher->files().contains(file))
             watcher->addPath(file);
         const QString now = kitHighlightColor();
-        if (now != *last) {
+        const bool nowDiff = kitDifferentiateWithoutColor();
+        if (now != *last || nowDiff != *lastDiff) {
             *last = now;
+            *lastDiff = nowDiff;
             cb();
         }
     };

@@ -60,6 +60,12 @@ Window {
         restoreMode: Binding.RestoreNone
         value: App.highlightColor
     }
+    Binding {
+        target: Theme
+        property: "differentiateWithoutColor"
+        restoreMode: Binding.RestoreNone
+        value: App.differentiateWithoutColor
+    }
 
     readonly property int radius: 26
     readonly property int keySize: 48
