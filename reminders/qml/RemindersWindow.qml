@@ -691,6 +691,44 @@ Window {
     function moveToSection(sectionId) {
         alterAll(targets, (reminder) => reminder.section = sectionId ?? "");
     }
+    function loadTemplates() {
+        const out = [];
+        for (const file of Array.from(Store.readTemplates()))
+            out.push(Logic.parseList(file.text, file.id, file.stamp));
+        return out.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+    }
+    function saveAsTemplate() {
+        if (currentList === null)
+            return;
+        commitEdit();
+        templatesSheet.openSave(currentList);
+    }
+    function showTemplates() {
+        commitEdit();
+        templatesSheet.openManage(loadTemplates());
+    }
+    function commitSaveTemplate(name) {
+        if (currentList === null)
+            return;
+        const existing = loadTemplates().map(t => t.id);
+        const tid = Logic.listId(name, existing);
+        const tmpl = Logic.makeTemplate(currentList, name, tid, Date.now());
+        Store.writeTemplate(tid, Logic.writeList(tmpl));
+    }
+    function createListFromTemplate(id) {
+        const tmpl = loadTemplates().find(t => t.id === id);
+        if (!tmpl)
+            return;
+        const nextId = Logic.listId(tmpl.name, lists.map(l => l.id));
+        const nextOrder = lists.reduce((top, l) => Math.max(top, l.order + 1), 0);
+        const made = Logic.instantiateTemplate(tmpl, nextId, tmpl.name, nextOrder, Date.now());
+        change([nextId], () => lists.push(made));
+        view = "list:" + nextId;
+    }
+    function deleteTemplateById(id) {
+        Store.removeTemplate(id);
+        templatesSheet.templates = loadTemplates();
+    }
     // These chosen, those of them that are listed; `lead` the one the
     // keys go from.
     function rechoose(keys, lead) {
@@ -1246,6 +1284,14 @@ Window {
             id: listSheet
             anchors.fill: parent
             window: win
+        }
+        TemplatesSheet {
+            id: templatesSheet
+            anchors.fill: parent
+            window: win
+            onSaveRequested: (name) => win.commitSaveTemplate(name)
+            onCreateFromTemplate: (id) => win.createListFromTemplate(id)
+            onDeleteTemplate: (id) => win.deleteTemplateById(id)
         }
         TimeZonePickerSheet {
             id: timeZonePickerSheet

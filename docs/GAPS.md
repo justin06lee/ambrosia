@@ -1969,12 +1969,16 @@ it is a copy.
     iCalendar round-tripping, and `--watch` daemon early notifications),
     and since round 1597 supports collapsible List Sections (`File ▸ New
     Section` `⌥⌘N`, inline rename, hover `+` per-section add, `Move to Section`,
-    and `X-AMBROSIA-SECTIONS`/`X-AMBROSIA-SECTION` iCalendar persistence). Short of a Mac's: no
+    and `X-AMBROSIA-SECTIONS`/`X-AMBROSIA-SECTION` iCalendar persistence),
+    and since round 1602 supports List Templates (`File ▸ Save as Template…`,
+    `File ▸ View Templates…` in `TemplatesSheet.qml`, persisting reusable `.ics`
+    templates in `reminders/templates/` with open items, sections, and remapped
+    subtask UIDs). Short of a Mac's: no
     places or pictures; in the smart lists a subtask stands by
     itself, and a parent that repeats leaves its subtasks as they are;
     rows don't drag out of the window,
     and a copied reminder is its title alone; no shared
-    lists, groups, templates, Urgent or columns; the lists are this computer's (a
+    lists, groups, Urgent or columns; the lists are this computer's (a
     CalDAV account could hold the same files' VTODOs). Its sizes are a
     Mac's, read from its window; its colors are not measured (a sheet
     stood over that window and faded it): the grounds are near what
@@ -2300,6 +2304,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1602 (Reminders List Templates — `File ▸ Save as Template…` & `File ▸ View Templates…`, Gap #25):** Added `Store::readTemplates()`, `writeTemplate()`, and `removeTemplate()` (`<root>/templates/<id>.ics`, atomic `QSaveFile`, isolated from live reminder notifications) in `reminders/src/store.h` & `store.cpp`. Added `makeTemplate()` & `instantiateTemplate()` in `reminders/qml/reminders.mjs` (preserving open reminders, sections, flags, priorities, tags, URLs, and remapped parent-child subtask hierarchies with fresh UIDs while excluding completed items). Built `reminders/qml/TemplatesSheet.qml` (Save & Manage modes, registered in `reminders/CMakeLists.txt`), wired `File ▸ Save as Template…` & `File ▸ View Templates…` through `MenuBar.qml` & `RemindersWindow.qml` (with Undo/Redo on list creation). Verified `reminders/src/store.cpp` `-std=c++20 -Wall -Wextra -Werror` zero-warning, visually inspected `TemplatesSheet` in Dark & Light via `qmlshot` (`out/ref/r1602/templates-{dark,light}.png`, zero QML warnings), and added unit test in `reminders/reminders.test.ts` (`59/59` Reminders tests, `510/510` total).
 - **Round 1601 (Shared `kit/typing.h` `Edit ▸ Substitutions ▸ Smart Links` across TextEdit & Notes, Gap #25):** Added `Typing::detectLinkInText()` & `Typing::detectLink()` in `kit/typing.h` to detect `http://`, `https://`, `www.`, and email addresses (`mailto:`) on Space/Return/Tab with unmatched leading/trailing punctuation stripping (preserving balanced parentheses in URLs). Wired `Edit ▸ Substitutions ▸ Smart Links` and `Prefs.smartLinks` into `textedit/qml/{EditorWindow.qml,MenuBar.qml}` and `notes/qml/{Prefs.qml,NotePane.qml,MenuBar.qml}`. Verified `kit/typing.h` with a standalone `-std=c++20 -Wall -Wextra -Werror` Qt6 runtime test asserting URL, `www.`, email, balanced-paren, punctuation-trim, and non-link cases (`SMART_LINKS_TEST_PASS`; `509/509` bun tests + `bun run build` green).
 - **MILESTONE ROUND 1600 (Notes Note-to-Note Links — `ambrosia-note://`, `[[Note Title]]` Wiki Links & Live Note Picker in `LinkCard`, Gap #25):** Added `noteLinkOf()`, `noteTitleLink()`, `isNoteLink()`, `resolveNoteLink()`, `matchingNotes()`, and `[[Note Title]]` inline Markdown link parsing in `notes/qml/notes.mjs`. Upgraded `notes/qml/LinkCard.qml` (`⌘K` Add Link) with live note-title/folder search suggestions that insert `ambrosia-note://<folder>/<id>` links and auto-fill the link name. Wired `openLink()` in `NotesWindow.qml`, `NoteWindow.qml`, and `NotePane.qml` (including `"Open Note"` in the link context menu) so clicking any internal note link navigates straight to the target note in-app across folders while external URLs still open in the browser. Added unit test in `notes/notes.test.ts` (`42/42` Notes tests, `509/509` total).
 - **Round 1599 (Font Book Custom Smart Collections — `File ▸ New Smart Collection…` `⌥⌘N` & Multi-Condition Rule Builder, Gap #25):** Added `smartFields`, `smartOps`, `parseSmartCollections()`, `matchesSmartRule()`, `matchesSmartCollection()`, `saveSmartCollection()`, and `withoutSmartCollection()` in `fontbook/qml/fontbook.mjs` supporting `all`/`any` rule evaluation across `Family Name`, `Style Name`, `Format`, `Language`, `Script`, and `Design Style` (`Fixed Width`, `Color`, `Variable`, `User Font`, `System Font`) with 6 operators (`contains`, `does not contain`, `is`, `is not`, `begins with`, `ends with`). Built `fontbook/qml/SmartCollectionSheet.qml` (registered in `fontbook/CMakeLists.txt`), persisted `smartCollections` in `FontBookWindow.qml`, added `File ▸ New Smart Collection…` (`⌥⌘N`) in `MenuBar.qml`, added sidebar listing & `Edit…`/`Delete` context menu + double-click edit in `Sidebar.qml`, and wired `Toolbar.qml` title resolution. Verified visually in Dark & Light via `qmlshot` (`out/ref/r1599/smart-collection-{dark,light}.png`, zero QML warnings) and added unit test in `fontbook/fontbook.test.ts` (`34/34` Font Book tests, `508/508` total).

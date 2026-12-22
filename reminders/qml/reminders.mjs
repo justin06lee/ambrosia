@@ -363,6 +363,45 @@ export function deleteSection(list, sectionId) {
     return true;
 }
 
+// Clone a list into a reusable template (keeps open reminders, sections,
+// subtask hierarchy, tags, priority, flags, notes and URLs; drops completed).
+export function makeTemplate(list, name, templateId, now) {
+    const stamp = now ?? Date.now();
+    const out = freshList(templateId, String(name ?? "").trim() || list.name, list.color, 0);
+    out.sections = (list.sections ?? []).map(s => ({ id: s.id, name: s.name }));
+    const open = (list.reminders ?? []).filter(r => r.completed === 0);
+    const map = {};
+    for (let i = 0; i < open.length; ++i)
+        map[open[i].uid] = uid(stamp + i);
+    for (let i = 0; i < open.length; ++i) {
+        const src = open[i];
+        out.reminders.push(freshReminder(stamp + i, {
+            uid: map[src.uid],
+            title: src.title,
+            notes: src.notes,
+            due: null,
+            repeat: "none",
+            rule: "",
+            early: "",
+            flagged: !!src.flagged,
+            priority: src.priority || 0,
+            url: src.url || "",
+            parent: src.parent && map[src.parent] ? map[src.parent] : "",
+            section: src.section || "",
+            tags: (src.tags ?? []).slice(),
+        }));
+    }
+    return out;
+}
+
+// Instantiate a brand-new live list from a saved template with fresh UIDs.
+export function instantiateTemplate(tmpl, newId, newName, order, now) {
+    const stamp = now ?? Date.now();
+    const made = makeTemplate(tmpl, newName || tmpl.name, newId, stamp);
+    made.order = order ?? 0;
+    return made;
+}
+
 // Early Reminder choices matching macOS Reminders (RFC 5545 VALARM TRIGGER durations).
 export const earlyOptions = [
     { text: "None", value: "" },

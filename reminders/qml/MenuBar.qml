@@ -66,6 +66,9 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New List"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.reminders.act("newList", bar.reminders.newList) }
         Platform.MenuItem { text: "New Section"; shortcut: "Ctrl+Alt+N"; enabled: bar.reminders.currentList !== null; onTriggered: bar.reminders.act("newSection", bar.reminders.newSection) }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Save as Template…"; enabled: bar.reminders.currentList !== null; onTriggered: bar.reminders.saveAsTemplate() }
+        Platform.MenuItem { text: "View Templates…"; onTriggered: bar.reminders.showTemplates() }
+        Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Show Info"
             shortcut: "Ctrl+I"
