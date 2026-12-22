@@ -465,6 +465,8 @@ PanelWindow {
                 font.weight: Font.Normal
                 color: Theme.dark ? "#ffffff" : Qt.rgba(0, 0, 0, 0.80)
                 selectionColor: Theme.textHighlight
+                selectedTextColor: Theme.dark ? "#ffffff" : Qt.rgba(0, 0, 0, 0.88)
+                selectByMouse: true
                 clip: true
                 focus: search.open
                 onTextChanged: search.query = text
@@ -517,12 +519,27 @@ PanelWindow {
                         event.accepted = true;
                         return;
                     }
+                    if (cmd && alt && event.key === Qt.Key_C && hit && hit.path) {
+                        Session.copyText(String(hit.path));
+                        search.noteQuery(search.query);
+                        Popups.searchOpen = false;
+                        event.accepted = true;
+                        return;
+                    }
                     if (cmd && event.key === Qt.Key_C && field.selectedText === "" && hit) {
                         const toCopy = hit.copyValue ?? hit.path ?? hit.name;
                         if (toCopy) {
                             Session.copyText(String(toCopy));
                             search.noteQuery(search.query);
                             Popups.searchOpen = false;
+                            event.accepted = true;
+                            return;
+                        }
+                    }
+                    if (cmd && !alt && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+                        const idx = event.key - Qt.Key_1;
+                        if (idx < search.results.length) {
+                            search.launch(search.results[idx], false);
                             event.accepted = true;
                             return;
                         }
@@ -535,7 +552,13 @@ PanelWindow {
                         if (search.ghostCompletion !== "" && (search.results[search.current] ?? search.results[0])) {
                             field.text = (search.results[search.current] ?? search.results[0]).name;
                             field.cursorPosition = field.text.length;
+                        } else if (search.results.length > 0) {
+                            search.current = (search.current + 1) % search.results.length;
                         }
+                        break;
+                    case Qt.Key_Backtab:
+                        if (search.results.length > 0)
+                            search.current = (search.current - 1 + search.results.length) % search.results.length;
                         break;
                     case Qt.Key_Down:
                         if (cmd && search.results.length > 0) {
@@ -813,7 +836,7 @@ PanelWindow {
                                     items.push({ text: "Show in Files", shortcut: "⌘R", action: () => search.launch(hit, true) });
                                     items.push({ text: "Get Info", shortcut: "⌘I", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.info([hit.path]); } });
                                     items.push({ separator: true });
-                                    items.push({ text: "Copy Pathname", action: () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; } });
+                                    items.push({ text: "Copy Pathname", shortcut: "⌥⌘C", action: () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; } });
                                 } else {
                                     const toCopy = hit.copyValue ?? hit.name;
                                     if (toCopy)
@@ -823,7 +846,7 @@ PanelWindow {
                                 Popups.openMenu(search.home, "spotlight", items, pt.x, Math.max(8, pt.y - Theme.size.menubar.height));
                                 return;
                             }
-                            search.launch(rowWrap.item);
+                            search.launch(rowWrap.item, (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0);
                         }
                     }
                 }
