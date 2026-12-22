@@ -827,6 +827,10 @@ Window {
         if (local)
             run(FileOps.newFolder(url), { select: true, edit: true });
     }
+    function newFolderWithSelection() {
+        if (hasSelection && local && localItems && !inTrash)
+            run(FileOps.newFolderWithSelection(url, selectedUrls()), { select: true, edit: true });
+    }
     function duplicate() {
         if (hasSelection && local)
             run(FileOps.duplicate(selectedUrls()), { select: true });
@@ -958,6 +962,10 @@ Window {
     function copySelection() {
         if (hasSelection)
             FileOps.copyToClipboard(selectedUrls());
+    }
+    function copyPathnames() {
+        if (hasSelection)
+            FileOps.copyPathnames(selectedUrls());
     }
     function paste(move) {
         if (local)
@@ -1238,7 +1246,10 @@ Window {
             { text: one !== "" ? "Quick Look “" + one + "”" : "Quick Look " + selectedCount + " Items", run: () => { if (!lookOpen) toggleLook(); } },
             { separator: true },
             { text: one !== "" ? "Copy “" + one + "”" : "Copy " + selectedCount + " Items", run: () => copySelection() },
-        ].concat(localItems && !inTrash ? [
+            { text: one !== "" ? "Copy “" + one + "” as Pathname" : "Copy " + selectedCount + " Items as Pathnames", run: () => copyPathnames() },
+        ].concat(local && localItems && !inTrash ? [
+            { text: "New Folder with Selection (" + selectedCount + (selectedCount === 1 ? " Item)" : " Items)"), run: () => newFolderWithSelection() },
+        ] : [], localItems && !inTrash ? [
             { text: "Share", submenu: () => shareItems(selectedUrls()) },
         ] : [], localItems ? [
             { separator: true },
@@ -1860,6 +1871,7 @@ Window {
             break;
         case Qt.Key_C:
             if (ctrl && shift) win.act("computer", () => win.goPlace("computer"));
+            else if (ctrl && alt) win.act("copyPathnames", win.copyPathnames);
             else if (ctrl) win.act("copy", win.copySelection);
             break;
         case Qt.Key_V:
@@ -1871,7 +1883,9 @@ Window {
             else if (ctrl) win.act("undo", FileOps.undo);
             break;
         case Qt.Key_N:
-            if (ctrl && shift) win.act("newFolder", win.newFolder);
+            if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.MetaModifier))
+                win.act("newFolderWithSelection", win.newFolderWithSelection);
+            else if (ctrl && shift) win.act("newFolder", win.newFolder);
             else if (ctrl && !win.isPanel) win.act("new", () => App.openWindow(Prefs.newWindowUrl));
             break;
         case Qt.Key_Comma:

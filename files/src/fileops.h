@@ -102,6 +102,8 @@ public:
 
     // "untitled folder" (then "untitled folder 2" ...) in dir.
     Q_INVOKABLE int newFolder(const QUrl &dir);
+    // "New Folder With Items" in dir containing the selected items moved in one step.
+    Q_INVOKABLE int newFolderWithSelection(const QUrl &dir, const QList<QUrl> &urls);
     Q_INVOKABLE int rename(const QUrl &url, const QString &name);
     // Copies beside the originals: "notes copy.md", "notes copy 2.md".
     Q_INVOKABLE int duplicate(const QList<QUrl> &urls);
@@ -151,6 +153,8 @@ public:
     static void sweepTrash();
     Q_INVOKABLE int putBack(const QList<QUrl> &urls);
     Q_INVOKABLE void copyToClipboard(const QList<QUrl> &urls);
+    // Copies the selected items' full POSIX pathnames as plain text (⌥⌘C).
+    Q_INVOKABLE void copyPathnames(const QList<QUrl> &urls);
     // The clipboard's files into dir: copied, or moved (Move Item Here, or
     // files another app cut).
     Q_INVOKABLE int paste(const QUrl &dir, bool move);

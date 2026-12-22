@@ -38,6 +38,14 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Finder Window"; shortcut: "Ctrl+N"; onTriggered: bar.finder.act("new", () => App.openWindow(Prefs.newWindowUrl)) }
         Platform.MenuItem { text: "New Tab"; shortcut: "Ctrl+T"; onTriggered: bar.finder.act("newTab", () => bar.finder.newTab()) }
         Platform.MenuItem { text: "New Folder"; shortcut: "Ctrl+Shift+N"; enabled: bar.finder.local; onTriggered: bar.finder.act("newFolder", bar.finder.newFolder) }
+        Platform.MenuItem {
+            text: bar.finder.hasSelection
+                ? ("New Folder with Selection (" + bar.finder.selectedCount + (bar.finder.selectedCount === 1 ? " Item)" : " Items)"))
+                : "New Folder with Selection"
+            shortcut: "Meta+Ctrl+N"
+            enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems && !bar.finder.inTrash
+            onTriggered: bar.finder.act("newFolderWithSelection", bar.finder.newFolderWithSelection)
+        }
         Platform.MenuItem { text: "Open"; shortcut: "Ctrl+O"; enabled: bar.finder.hasSelection; onTriggered: bar.finder.act("open", bar.finder.openSelection) }
         // With tabs ⌘W closes the one in front, and the window has ⇧⌘W.
         Platform.MenuItem { text: bar.finder.tabs.length > 1 ? "Close Tab" : "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.finder.act("close", () => bar.finder.closeTab(bar.finder.tabAt)) }
@@ -117,6 +125,13 @@ Platform.MenuBar {
             shortcut: "Ctrl+C"
             enabled: bar.finder.hasSelection
             onTriggered: bar.finder.act("copy", bar.finder.copySelection)
+        }
+        Platform.MenuItem {
+            text: bar.finder.selectedCount === 1 ? "Copy “" + bar.finder.model.nameAt(bar.finder.current) + "” as Pathname"
+                : bar.finder.selectedCount > 1 ? "Copy " + bar.finder.selectedCount + " Items as Pathnames" : "Copy as Pathname"
+            shortcut: "Ctrl+Alt+C"
+            enabled: bar.finder.hasSelection
+            onTriggered: bar.finder.act("copyPathnames", bar.finder.copyPathnames)
         }
         Platform.MenuItem {
             text: FileOps.clipboardCount === 1 ? "Paste Item" : FileOps.clipboardCount > 1 ? "Paste " + FileOps.clipboardCount + " Items" : "Paste"
