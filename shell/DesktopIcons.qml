@@ -441,7 +441,7 @@ Item {
             return;
         }
         if (cmd && event.key === Qt.Key_V) {
-            Session.pasteFiles(desk.folder);
+            Session.pasteFiles(desk.folder, (event.modifiers & Qt.AltModifier) !== 0);
             reread.restart();
             event.accepted = true;
             return;
@@ -518,6 +518,18 @@ Item {
         case Qt.Key_D:
             if (cmd) { duplicate(chosen); event.accepted = true; }
             break;
+        case Qt.Key_L:
+            if (cmd) { makeAlias(chosen); event.accepted = true; }
+            break;
+        case Qt.Key_Y:
+            if (cmd && one !== "") { Session.quickLook(one); event.accepted = true; }
+            break;
+        case Qt.Key_E:
+            if (cmd && one !== "") {
+                const drv = shown.find(t => t.path === one && t.isDrive);
+                if (drv) { ejectDrive(drv.device, drv.path); event.accepted = true; }
+            }
+            break;
         case Qt.Key_I:
             if (cmd) { Session.info(chosen); event.accepted = true; }
             break;
@@ -544,11 +556,11 @@ Item {
         const item = one !== "" ? shown.find(t => t.path === one) : null;
         if (item && item.isDrive) {
             return [
-                { text: "Open", action: () => Session.open(item.path) },
-                { text: "Eject “" + item.name + "”", action: () => desk.ejectDrive(item.device, item.path) },
+                { text: "Open", shortcut: "⌘O", action: () => Session.open(item.path) },
+                { text: "Eject “" + item.name + "”", shortcut: "⌘E", action: () => desk.ejectDrive(item.device, item.path) },
                 { separator: true },
-                { text: "Get Info", action: () => Session.info([item.path]) },
-                { text: "Copy “" + item.name + "” as Pathname", action: () => desk.copyPathnames([item.path]) },
+                { text: "Get Info", shortcut: "⌘I", action: () => Session.info([item.path]) },
+                { text: "Copy “" + item.name + "” as Pathname", shortcut: "⌥⌘C", action: () => desk.copyPathnames([item.path]) },
                 { text: "Show in Files", action: () => Session.reveal(item.path) },
             ];
         }
@@ -556,21 +568,22 @@ Item {
         const localSel = localDesktopPaths(desk.chosen);
         const alt = Popups.optionHeld;
         return [
-            { text: "Open", action: () => desk.open() },
+            { text: "Open", shortcut: "⌘O", action: () => desk.open() },
             { separator: true },
             alt
-                ? { text: "Delete Immediately…", enabled: localSel.length > 0, action: () => desk.deleteImmediately(localSel) }
-                : { text: "Move to Trash", action: () => Session.trash(desk.urls()) },
+                ? { text: "Delete Immediately…", shortcut: "⌥⌘⌫", enabled: localSel.length > 0, action: () => desk.deleteImmediately(localSel) }
+                : { text: "Move to Trash", shortcut: "⌘⌫", action: () => Session.trash(desk.urls()) },
             { separator: true },
-            { text: "Get Info", action: () => Session.info(desk.chosen) },
+            { text: "Get Info", shortcut: "⌘I", action: () => Session.info(desk.chosen) },
             { text: "Rename", enabled: one !== "", action: () => desk.beginRename(one) },
             { text: oneName !== "" ? ("Compress “" + oneName + "”") : ("Compress " + localSel.length + " Items"), enabled: localSel.length > 0, action: () => desk.compress(localSel) },
-            { text: "Duplicate", enabled: localSel.length > 0, action: () => desk.duplicate(localSel) },
-            { text: "Make Alias", enabled: localSel.length > 0, action: () => desk.makeAlias(localSel) },
-            { text: "New Folder with Selection (" + localSel.length + (localSel.length === 1 ? " Item)" : " Items)"), enabled: localSel.length > 0, action: () => desk.newFolderWithSelection(localSel) },
-            { text: oneName !== "" ? ("Copy “" + oneName + "”") : ("Copy " + desk.chosen.length + " Items"), action: () => Session.copyFiles(desk.chosen) },
-            { text: oneName !== "" ? ("Copy “" + oneName + "” as Pathname") : ("Copy " + desk.chosen.length + " Items as Pathnames"), action: () => desk.copyPathnames(desk.chosen) },
-            { text: oneName !== "" ? ("Quick Look “" + oneName + "”") : "Quick Look", enabled: one !== "", action: () => Session.quickLook(one) },
+            { text: "Duplicate", shortcut: "⌘D", enabled: localSel.length > 0, action: () => desk.duplicate(localSel) },
+            { text: "Make Alias", shortcut: "⌘L", enabled: localSel.length > 0, action: () => desk.makeAlias(localSel) },
+            { text: "New Folder with Selection (" + localSel.length + (localSel.length === 1 ? " Item)" : " Items)"), shortcut: "⌃⌘N", enabled: localSel.length > 0, action: () => desk.newFolderWithSelection(localSel) },
+            alt
+                ? { text: oneName !== "" ? ("Copy “" + oneName + "” as Pathname") : ("Copy " + desk.chosen.length + " Items as Pathnames"), shortcut: "⌥⌘C", action: () => desk.copyPathnames(desk.chosen) }
+                : { text: oneName !== "" ? ("Copy “" + oneName + "”") : ("Copy " + desk.chosen.length + " Items"), shortcut: "⌘C", action: () => Session.copyFiles(desk.chosen) },
+            { text: oneName !== "" ? ("Quick Look “" + oneName + "”") : "Quick Look", shortcut: "⌘Y", enabled: one !== "", action: () => Session.quickLook(one) },
             { separator: true },
             { text: "Show in Files", enabled: one !== "", action: () => Session.reveal(one) },
         ];

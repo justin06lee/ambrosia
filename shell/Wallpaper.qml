@@ -91,11 +91,14 @@ PanelWindow {
         const desktopPath = Quickshell.env("HOME") + "/Desktop";
         const sort = (text, by) => ({ text: text, checked: Settings.desktopSort === by, action: () => Settings.desktopSort = by });
         const cleanBy = (text, by) => ({ text: text, action: () => icons.item?.cleanUpBy(by) });
+        const alt = Popups.optionHeld;
         return [
             { text: "New Folder", shortcut: "⇧⌘N", action: () => newFolder.running = true },
             { separator: true },
             { text: "Get Info", shortcut: "⌘I", action: () => Session.info([desktopPath]) },
-            { text: "Paste Item", shortcut: "⌘V", action: () => Session.pasteFiles(desktopPath) },
+            alt
+                ? { text: "Move Item Here", shortcut: "⌥⌘V", action: () => Session.pasteFiles(desktopPath, true) }
+                : { text: "Paste Item", shortcut: "⌘V", action: () => Session.pasteFiles(desktopPath, false) },
             { separator: true },
             { text: "Change Wallpaper…", action: () => Session.settings("wallpaper") },
             { text: "Edit Widgets…", action: () => Popups.openEditWidgets(window.screen) },
@@ -212,7 +215,7 @@ PanelWindow {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onPressed: mouse => {
                 if (mouse.button === Qt.RightButton)
-                    Popups.openMenu(window.screen, "desktop", window.desktopMenu(),
+                    Popups.openMenu(window.screen, "desktop", () => window.desktopMenu(),
                         mouse.x, mouse.y - Settings.menuBarHeight);
                 else if (mouse.button === Qt.LeftButton)
                     window.maybeRevealDesktop();
@@ -230,7 +233,7 @@ PanelWindow {
                 insetBottom: Settings.dockPosition === "bottom" ? window.dockRoom : 0
                 insetLeft: Settings.dockPosition === "left" ? window.dockRoom : 0
                 insetRight: Settings.dockPosition === "right" ? window.dockRoom : 0
-                onMenuRequested: (x, y) => Popups.openMenu(window.screen, "desktop", window.desktopMenu(),
+                onMenuRequested: (x, y) => Popups.openMenu(window.screen, "desktop", () => window.desktopMenu(),
                     x, y - Settings.menuBarHeight)
                 onWallpaperClicked: window.maybeRevealDesktop()
             }
