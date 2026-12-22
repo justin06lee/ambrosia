@@ -50,6 +50,7 @@ Item {
     property var batteries: []
     property var recentNotes: []
     property bool editingWidgets: false
+    property int focusGroup: -1
     readonly property string widgetStyle: Settings.iconStyle || "default"
     function widgetStyleTint(lightAlpha) {
         if (widgetStyle === "dark")
@@ -90,10 +91,68 @@ Item {
             + String(d.getDate()).padStart(2, "0");
     }
 
+    function moveFocus(delta) {
+        const count = NotificationStore.groups.length;
+        if (count === 0) {
+            focusGroup = -1;
+            return;
+        }
+        if (focusGroup < 0) {
+            focusGroup = delta >= 0 ? 0 : count - 1;
+        } else {
+            focusGroup = (focusGroup + delta + count) % count;
+        }
+        const item = groups.itemAt(focusGroup);
+        if (item && flick.height > 0) {
+            const top = item.y;
+            const bottom = item.y + item.height;
+            if (top < flick.contentY)
+                flick.contentY = Math.max(0, top - 8);
+            else if (bottom > flick.contentY + flick.height)
+                flick.contentY = Math.min(Math.max(0, flick.contentHeight - flick.height), bottom - flick.height + 12);
+        }
+    }
+    function expandFocused(expand) {
+        const g = NotificationStore.groups[focusGroup];
+        if (!g || g.records.length < 2) return;
+        const next = Object.assign({}, spread);
+        if (expand) next[g.app] = true;
+        else delete next[g.app];
+        spread = next;
+    }
+    function activateFocused() {
+        const g = NotificationStore.groups[focusGroup];
+        if (!g || g.records.length === 0) return;
+        if (g.records.length > 1 && !spread[g.app]) {
+            expandFocused(true);
+            return;
+        }
+        NotificationStore.open(g.records[0]);
+    }
+    function dismissFocused() {
+        const g = NotificationStore.groups[focusGroup];
+        if (!g || g.records.length === 0) return;
+        if (g.records.length > 1 && !spread[g.app])
+            NotificationStore.clearApp(g.app);
+        else
+            NotificationStore.dismissOne(g.records[0]);
+        const nextCount = NotificationStore.groups.length;
+        if (nextCount === 0) focusGroup = -1;
+        else if (focusGroup >= nextCount) focusGroup = nextCount - 1;
+    }
+    function handleEscape() {
+        if (editingWidgets) {
+            editingWidgets = false;
+            return true;
+        }
+        return false;
+    }
+
     onOpenChanged: {
         if (!open) {
             spread = ({});
             editingWidgets = false;
+            focusGroup = -1;
         } else {
             if (Popups.ncEditWidgets) {
                 editingWidgets = true;
@@ -291,7 +350,9 @@ Item {
                     id: groups
                     model: NotificationStore.groups
 
-                    Group {}
+                    Group {
+                        focused: nc.focusGroup === index
+                    }
                 }
 
                 // The day and its month, as the Calendar widget under a Mac's notifications.
@@ -1107,6 +1168,7 @@ Item {
         id: group
         required property var modelData
         required property int index
+        property bool focused: false
         readonly property var records: modelData.records
         readonly property bool stacked: records.length > 1 && !nc.spread[modelData.app]
         readonly property bool isSpread: records.length > 1 && !stacked
@@ -1249,6 +1311,16 @@ Item {
                 required property int index
                 readonly property var notification: NotificationStore.live(modelData.nid)
                 readonly property Region blurArea: Region { item: card; radius: 22 }
+
+                Rectangle {
+                    visible: group.focused && card.index === 0
+                    anchors.fill: parent
+                    anchors.margins: -2
+                    radius: 21
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Qt.rgba(1, 1, 1, 0.85)
+                }
 
                 // A stack's top card sits over its peeks.
                 parent: group.isSpread ? group : stack

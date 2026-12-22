@@ -113,6 +113,7 @@ PopupWindow {
                 switch (event.key) {
                 case Qt.Key_Escape:
                     if (depth > 1) Popups.closeSubmenus(depth - 2);
+                    else if (notificationCenter.open && notificationCenter.handleEscape()) {}
                     else Popups.close();
                     break;
                 case Qt.Key_Up:
@@ -121,6 +122,7 @@ PopupWindow {
                     else if (tilePopover.visible) tilePopover.move(0, -1);
                     else if (statusPopover.visible) statusPopover.move(-1);
                     else if (controlCenter.open) controlCenter.moveFocus(-1);
+                    else if (notificationCenter.open) notificationCenter.moveFocus(-1);
                     break;
                 case Qt.Key_Down:
                     if (menu) menu.move(1);
@@ -128,13 +130,16 @@ PopupWindow {
                     else if (tilePopover.visible) tilePopover.move(0, 1);
                     else if (statusPopover.visible) statusPopover.move(1);
                     else if (controlCenter.open) controlCenter.moveFocus(1);
+                    else if (notificationCenter.open) notificationCenter.moveFocus(1);
                     break;
                 case Qt.Key_Tab:
                     if (controlCenter.open) controlCenter.moveFocus(1);
+                    else if (notificationCenter.open) notificationCenter.moveFocus(1);
                     else return;
                     break;
                 case Qt.Key_Backtab:
                     if (controlCenter.open) controlCenter.moveFocus(-1);
+                    else if (notificationCenter.open) notificationCenter.moveFocus(-1);
                     else return;
                     break;
                 case Qt.Key_Home:
@@ -158,6 +163,8 @@ PopupWindow {
                         statusPopover.stepHorizontal(1);
                     } else if (controlCenter.open) {
                         controlCenter.stepHorizontal(1);
+                    } else if (notificationCenter.open) {
+                        notificationCenter.expandFocused(true);
                     }
                     break;
                 case Qt.Key_Left:
@@ -167,6 +174,7 @@ PopupWindow {
                     else if (tilePopover.visible) tilePopover.move(-1, 0);
                     else if (statusPopover.visible) statusPopover.stepHorizontal(-1);
                     else if (controlCenter.open) controlCenter.stepHorizontal(-1);
+                    else if (notificationCenter.open) notificationCenter.expandFocused(false);
                     break;
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
@@ -176,6 +184,7 @@ PopupWindow {
                     else if (tilePopover.visible) tilePopover.activateSelected();
                     else if (statusPopover.visible) statusPopover.activateSelected();
                     else if (controlCenter.open) controlCenter.activateFocused(true);
+                    else if (notificationCenter.open) notificationCenter.activateFocused();
                     break;
                 case Qt.Key_Space:
                     if (menu) menu.activateCurrent();
@@ -187,13 +196,24 @@ PopupWindow {
                     else if (tilePopover.visible) tilePopover.activateSelected();
                     else if (statusPopover.visible) statusPopover.activateSelected();
                     else if (controlCenter.open) controlCenter.activateFocused(false);
+                    else if (notificationCenter.open) notificationCenter.activateFocused();
                     break;
                 case Qt.Key_Backspace:
                 case Qt.Key_Delete:
                     if (stack.visible && (event.modifiers & Qt.ControlModifier)) stack.trashSelected();
+                    else if (notificationCenter.open) {
+                        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && (event.modifiers & Qt.ShiftModifier))
+                            NotificationStore.clearAll();
+                        else
+                            notificationCenter.dismissFocused();
+                    }
                     else return;
                     break;
                 default:
+                    if (notificationCenter.open && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) && event.key === Qt.Key_E) {
+                        notificationCenter.editingWidgets = !notificationCenter.editingWidgets;
+                        break;
+                    }
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         if (depth > 1) Popups.closeSubmenus(depth - 2);
                         else Popups.close();
