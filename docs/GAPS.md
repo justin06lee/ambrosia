@@ -1109,7 +1109,12 @@ it is a copy.
     Edit ▸ Select All), ↑ and ↓ go from one to the next (and since round 1628
     immediately select the first/last entry even before clicking a row), a right click
     offers Copy and Delete, and the sheet asks about "2 calculations"
-    or "all calculations" (Clear History) in a Mac's words, what Copy puts on the clipboard for several rows (each
+    or "all calculations" (Clear History) in a Mac's words, since round 1668
+    History supports live search filtering (`⌘F` / `Edit ▸ Find in History…` /
+    right-click `Search History…`, matching expressions, results, operator aliases,
+    and conversion units) and Calculator exports a top-level `Speech` menu
+    (`Speak Button Pressed`, `Speak Result`, `Speak Current Value`, `Stop Speaking`
+    via `spd-say`/`espeak-ng`), what Copy puts on the clipboard for several rows (each
     result on a line) is our guess, and its glyphs and the sheet's
     glass are ours, and what the Programmer
     view works out is not kept (a Mac's hides its sidebar there too);

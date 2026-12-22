@@ -81,3 +81,24 @@ test("deleting several, and what the sheet asks (a Mac's words)", () => {
   expect(History.deleteWords(3, 3)).toEqual({ title: "Are you sure you want to delete all calculations?", button: "Clear History" });
   expect(History.deleteWords(1, 1).button).toBe("Delete");
 });
+
+test("filtering history rows by expression, result, operator alias, or unit", () => {
+  const list = [
+    sum("7×6", "42", 42, now),
+    Object.assign(sum("10", "10", 10, at(2026, 12, 3, 9)), { unit: "kg", other: 22.046, otherUnit: "lb" }),
+    sum("100÷4", "25", 25, at(2026, 12, 2)),
+  ];
+  const byOp = History.rows(list, now, "7*6");
+  expect(byOp.map((r: any) => r.heading ?? r.entry.asked)).toEqual(["Today", "7×6"]);
+  expect(byOp[1].index).toBe(0);
+
+  const byUnit = History.rows(list, now, "LB");
+  expect(byUnit.map((r: any) => r.heading ?? r.entry.asked)).toEqual(["Today", "10"]);
+  expect(byUnit[1].index).toBe(1);
+
+  const bySlash = History.rows(list, now, "/4");
+  expect(bySlash.map((r: any) => r.heading ?? r.entry.asked)).toEqual(["Yesterday", "100÷4"]);
+  expect(bySlash[1].index).toBe(2);
+
+  expect(History.rows(list, now, "99999")).toEqual([]);
+});
