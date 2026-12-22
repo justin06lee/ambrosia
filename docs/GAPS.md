@@ -2235,7 +2235,10 @@ it is a copy.
     Reminder` `⇧⌘N`), edited inline in Calendar (`reminderSheet`, with
     title/date/time/notes + `Open in Reminders`), dragged across days and
     hours in Month/Week/Day views (`reminderMoved()`), and deleted (`⌫` /
-    `Edit ▸ Delete`); a repeating reminder still shows at its next time only,
+    `Edit ▸ Delete`); since round 1670 incomplete repeating reminders expand
+    all future occurrences across the visible Month/Week/Day/Year span via
+    `Rem.stepDue()` (`shownReminders()` with `@YYYY-MM-DD` projected keys
+    resolving back to `{ list, uid }` via `reminderAt()`),
     and a zone
     the system doesn't know is taken as said there; of
     repeat rules only those above are made (a file's weekdays, "second

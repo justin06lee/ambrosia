@@ -195,8 +195,11 @@ Window {
 
     function loadReminders() {
         reminderLists = Logic.readReminders(Array.from(App.reminderFiles()));
-        if (chosenReminder && !Logic.shownReminders(reminderLists, "0000-01-01", "9999-12-31", true).some(each => each.key === chosen))
-            chosen = "";
+        if (chosenReminder) {
+            const at = Logic.reminderAt(chosen);
+            if (at === null || !reminderLists.some(l => l.id === at.list && l.reminders.some(r => r.uid === at.uid)))
+                chosen = "";
+        }
     }
     // A reminder ticked (or its tick taken away): written to its list's
     // file, as Reminders would.

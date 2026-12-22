@@ -581,6 +581,21 @@ describe("reminders among the events", () => {
         expect(round.reminders.filter(each => each.title === "Water the plants").length).toBe(2);
         expect(C.reminderTicked(lists[0].text, "errands", "nobody", now)).toBe("");
     });
+
+    test("repeating reminders expand future occurrences across the visible span while resolving back to their list & uid", () => {
+        const read = C.readReminders(lists);
+        const monthShown = C.shownReminders(read, "2026-12-01", "2026-12-31", false).filter(e => e.uid === "r2");
+        expect(monthShown.map(e => e.start.date)).toEqual(["2026-12-10", "2026-12-17", "2026-12-24", "2026-12-31"]);
+        expect(monthShown[0].key).toBe("@reminders/errands/r2");
+        expect(monthShown[0].projected).toBe(false);
+        expect(monthShown[1].key).toBe("@reminders/errands/r2@2026-12-17");
+        expect(monthShown[1].projected).toBe(true);
+        expect(C.isReminder(monthShown[1].key)).toBe(true);
+        expect(C.reminderAt(monthShown[1].key)).toEqual({ list: "errands", uid: "r2" });
+        // Viewing a future month past the base due date still shows projected occurrences.
+        const janShown = C.shownReminders(read, "2027-01-01", "2027-01-20", false).filter(e => e.uid === "r2");
+        expect(janShown.map(e => e.start.date)).toEqual(["2027-01-07", "2027-01-14"]);
+    });
 });
 
 describe("export", () => {
