@@ -37,7 +37,7 @@ Window {
     readonly property color barFill: dark ? "#272422" : "#ffffff"
     readonly property color divider: dark ? "#504a45" : "#dad9d8"
     readonly property color tile: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color chosenFamilyActive: "#007aff"
+    readonly property color chosenFamilyActive: Theme.accent.bg
     readonly property color chosenFamily: dark ? "#42403f" : "#dcdcdc"
     readonly property color chosenFace: dark ? "#464646" : "#dcdcdc"
     readonly property color field: dark ? "#191818" : "#ffffff"
@@ -233,7 +233,9 @@ Window {
     // document closed. Whatever has the keys here claims it before
     // shortcuts are looked at.
     function claims(event) {
-        return (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && event.key === Qt.Key_W;
+        return (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+            && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier))
+            && (event.key === Qt.Key_W || event.key === Qt.Key_Period);
     }
 
     component Words: Text {
@@ -250,7 +252,8 @@ Window {
         Keys.onShortcutOverride: (event) => {
             if (panel.claims(event)) {
                 event.accepted = true;
-            } else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && event.key === Qt.Key_F) {
+            } else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier))
+                    && (event.key === Qt.Key_F || (event.key >= Qt.Key_1 && event.key <= Qt.Key_4))) {
                 event.accepted = true;
             }
         }
@@ -269,6 +272,10 @@ Window {
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Minus) {
                     panel.chooseSize(panel.size - 1);
+                    event.accepted = true;
+                } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
+                    const cols = ["all", "favorites", "recent", "mono"];
+                    panel.collection = cols[event.key - Qt.Key_1];
                     event.accepted = true;
                 }
             } else if (event.key === Qt.Key_Up) {
