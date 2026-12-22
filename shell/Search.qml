@@ -467,8 +467,27 @@ PanelWindow {
                 }
 
                 Keys.onPressed: event => {
-                    const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+                    const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                    const alt = (event.modifiers & Qt.AltModifier) !== 0;
                     const hit = search.results[search.current];
+                    if (cmd && event.key === Qt.Key_Period) {
+                        Popups.searchOpen = false;
+                        event.accepted = true;
+                        return;
+                    }
+                    if (cmd && event.key === Qt.Key_Backspace) {
+                        if (field.text !== "") field.text = "";
+                        else Popups.searchOpen = false;
+                        event.accepted = true;
+                        return;
+                    }
+                    if (((cmd && event.key === Qt.Key_Y) || (alt && event.key === Qt.Key_Space)) && hit && hit.path && !hit.dir) {
+                        search.noteQuery(search.query);
+                        Popups.searchOpen = false;
+                        Session.quickLook(hit.path);
+                        event.accepted = true;
+                        return;
+                    }
                     if (cmd && event.key === Qt.Key_R && hit && hit.path) {
                         search.launch(hit, true);
                         event.accepted = true;
@@ -510,7 +529,13 @@ PanelWindow {
                         }
                         break;
                     case Qt.Key_Down:
-                        if (search.results.length === 0 && search.historyCursor >= 0) {
+                        if (cmd && search.results.length > 0) {
+                            const curCat = search.results[search.current]?.category ?? "";
+                            let next = search.current + 1;
+                            while (next < search.results.length && (search.results[next]?.category ?? "") === curCat)
+                                next++;
+                            search.current = next < search.results.length ? next : search.results.length - 1;
+                        } else if (search.results.length === 0 && search.historyCursor >= 0) {
                             search.historyCursor -= 1;
                             field.text = search.historyCursor >= 0 ? search.recentQueries[search.historyCursor] : "";
                             field.cursorPosition = field.text.length;
@@ -519,7 +544,20 @@ PanelWindow {
                         }
                         break;
                     case Qt.Key_Up:
-                        if (field.text === "" && search.recentQueries.length > 0) {
+                        if (cmd && search.results.length > 0) {
+                            const curCat = search.results[search.current]?.category ?? "";
+                            let prev = search.current - 1;
+                            while (prev >= 0 && (search.results[prev]?.category ?? "") === curCat)
+                                prev--;
+                            if (prev >= 0) {
+                                const targetCat = search.results[prev]?.category ?? "";
+                                while (prev > 0 && (search.results[prev - 1]?.category ?? "") === targetCat)
+                                    prev--;
+                                search.current = prev;
+                            } else {
+                                search.current = 0;
+                            }
+                        } else if (field.text === "" && search.recentQueries.length > 0) {
                             search.historyCursor = 0;
                             field.text = search.recentQueries[0];
                             field.cursorPosition = field.text.length;
@@ -743,6 +781,7 @@ PanelWindow {
                         visible: !rowWrap.isHeading
                         anchors.fill: parent
                         hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
                         function point() {
                             const at = mapToItem(null, mouseX, mouseY);
                             const moved = search.pointer !== undefined && (at.x !== search.pointer.x || at.y !== search.pointer.y);
@@ -751,7 +790,32 @@ PanelWindow {
                         }
                         onEntered: point()
                         onPositionChanged: point()
-                        onClicked: search.launch(rowWrap.item)
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton) {
+                                const hit = rowWrap.item;
+                                if (!hit) return;
+                                search.current = rowWrap.modelData.resultIndex;
+                                const items = [
+                                    { text: hit.calc ? "Copy Result" : "Open", action: () => search.launch(hit, false) },
+                                ];
+                                if (hit.path) {
+                                    if (!hit.dir)
+                                        items.push({ text: "Quick Look", shortcut: "⌘Y", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.quickLook(hit.path); } });
+                                    items.push({ text: "Show in Files", shortcut: "⌘R", action: () => search.launch(hit, true) });
+                                    items.push({ text: "Get Info", shortcut: "⌘I", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.info([hit.path]); } });
+                                    items.push({ separator: true });
+                                    items.push({ text: "Copy Pathname", action: () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; } });
+                                } else {
+                                    const toCopy = hit.copyValue ?? hit.name;
+                                    if (toCopy)
+                                        items.push({ text: "Copy", shortcut: "⌘C", action: () => { Session.copyText(String(toCopy)); search.noteQuery(search.query); Popups.searchOpen = false; } });
+                                }
+                                const pt = mapToItem(null, mouse.x, mouse.y);
+                                Popups.openMenu(search.home, "spotlight", items, pt.x, Math.max(8, pt.y - Theme.size.menubar.height));
+                                return;
+                            }
+                            search.launch(rowWrap.item);
+                        }
                     }
                 }
             }
