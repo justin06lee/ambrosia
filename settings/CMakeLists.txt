@@ -1648,6 +1648,11 @@ qt_add_qml_module(ambrosia-settings
         qml/InternetAccountAppsSheet.qml
         qml/PrintPanelShell.qml
         qml/PageSetupDialog.qml
+        qml/PrintPaperFeedPane.qml
+        qml/PrintOptionPopupRow.qml
+        qml/PrintOptionSwitchRow.qml
+        qml/PrinterInstallableOptionRow.qml
+        qml/PrintPresetCheckboxRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
