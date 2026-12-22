@@ -1609,6 +1609,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ScreenSharingVncAuthSheet.qml
         qml/ScreenSharingTransferRow.qml
         qml/ScreenSharingHudOverlay.qml
+        qml/SiriImproveAlertSheet.qml
+        qml/SiriVoiceSelectionSheet.qml
+        qml/CloudSignOutKeepDataSheet.qml
+        qml/CloudMailSettingsSheet.qml
+        qml/RecoveryContactCodeSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
