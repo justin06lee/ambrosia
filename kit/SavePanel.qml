@@ -229,18 +229,41 @@ Window {
 
     // ⌘W is the document's Close, and the panel belongs to its window: it
     // is claimed here before shortcuts are looked at (as PrintPanel.qml),
-    // and does nothing, as on a Mac with a sheet up. ⌘D is the Desktop, as
-    // in a Mac's panel; ⌘. cancels.
+    // and does nothing, as on a Mac with a sheet up. Standard macOS Save
+    // panel folder shortcuts: ⌘D / ⇧⌘D Desktop, ⇧⌘O Documents, ⇧⌘H Home,
+    // ⌥⌘L Downloads, ⇧⌘G Browse; ⌘. cancels.
     function claims(event) {
-        return (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier))
-            && (event.key === Qt.Key_W || event.key === Qt.Key_S || event.key === Qt.Key_D || event.key === Qt.Key_Period);
+        const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+        const shift = event.modifiers & Qt.ShiftModifier;
+        const alt = event.modifiers & Qt.AltModifier;
+        if (!cmd)
+            return false;
+        if (!shift && !alt)
+            return event.key === Qt.Key_W || event.key === Qt.Key_S || event.key === Qt.Key_D || event.key === Qt.Key_Period;
+        if (shift && !alt)
+            return event.key === Qt.Key_D || event.key === Qt.Key_O || event.key === Qt.Key_H || event.key === Qt.Key_G;
+        if (alt && !shift)
+            return event.key === Qt.Key_L;
+        return false;
     }
     function typed(event) {
         if (claims(event)) {
+            const shift = event.modifiers & Qt.ShiftModifier;
+            const alt = event.modifiers & Qt.AltModifier;
             if (event.key === Qt.Key_Period)
                 cancel();
-            else if (event.key === Qt.Key_D && taken === "" && Places.desktop() !== "")
-                folder = Places.desktop();
+            else if (taken === "") {
+                if (event.key === Qt.Key_D && Places.desktop() !== "")
+                    folder = Places.desktop();
+                else if (shift && event.key === Qt.Key_O && Places.documents() !== "")
+                    folder = Places.documents();
+                else if (shift && event.key === Qt.Key_H && Places.home() !== "")
+                    folder = Places.home();
+                else if (alt && event.key === Qt.Key_L && Places.downloads() !== "")
+                    folder = Places.downloads();
+                else if (shift && event.key === Qt.Key_G)
+                    browse();
+            }
             event.accepted = true;
         } else if (event.key === Qt.Key_Escape) {
             cancel();

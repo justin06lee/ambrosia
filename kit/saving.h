@@ -26,6 +26,8 @@ public:
     Q_INVOKABLE QVariantList list() const;
     Q_INVOKABLE QString documents() const;
     Q_INVOKABLE QString desktop() const;
+    Q_INVOKABLE QString downloads() const;
+    Q_INVOKABLE QString home() const;
     // A folder's name as it is shown.
     Q_INVOKABLE QString name(const QString &folder) const;
     Q_INVOKABLE bool exists(const QString &path) const;
