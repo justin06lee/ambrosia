@@ -144,8 +144,11 @@ PanelWindow {
     // The shortcuts beside our own rows are the Mac-first keyboard's
     // (docs/keyboard.md): only chords that do the row's thing are named.
     function ambrosiaMenu() {
+        const alt = Popups.optionHeld;
+        const activeApp = Apps.activeName;
+        const activeRow = Apps.activeRow;
         return [
-            { text: "About This Computer", icon: "computer", action: () => Session.settings("about") },
+            { text: alt ? "System Information…" : "About This Computer", icon: "computer", action: () => Session.settings("about") },
             { separator: true },
             { text: "System Settings…", icon: "gear", action: () => Session.settings() },
             { text: "App Store", icon: "appstore", action: () => Session.launch("org.kde.discover") },
@@ -191,14 +194,22 @@ PanelWindow {
                 }
             },
             { separator: true },
-            { text: "Force Quit…", shortcut: "⌥⌘⎋", action: () => Popups.toggleForceQuit(bar.screen) },
+            alt && activeApp !== "" && activeRow >= 0
+                ? { text: `Force Quit ${activeApp}`, shortcut: "⇧⌥⌘⎋", action: () => Apps.forceQuit(activeRow) }
+                : { text: "Force Quit…", shortcut: "⌥⌘⎋", action: () => Popups.toggleForceQuit(bar.screen) },
             { separator: true },
             { text: "Sleep", action: () => Session.sleep() },
-            { text: "Restart…", action: () => Session.askRestart(bar.screen) },
-            { text: "Shut Down…", action: () => Session.askShutDown(bar.screen) },
+            alt
+                ? { text: "Restart", action: () => Session.restart() }
+                : { text: "Restart…", action: () => Session.askRestart(bar.screen) },
+            alt
+                ? { text: "Shut Down", action: () => Session.shutDown() }
+                : { text: "Shut Down…", action: () => Session.askShutDown(bar.screen) },
             { separator: true },
             { text: "Lock Screen", shortcut: "⌃⌘Q", action: () => Session.lock() },
-            { text: `Log Out ${Session.userName}…`, shortcut: "⇧⌘Q", action: () => Session.askLogOut(bar.screen) },
+            alt
+                ? { text: `Log Out ${Session.userName}`, shortcut: "⌥⇧⌘Q", action: () => Session.logOut() }
+                : { text: `Log Out ${Session.userName}…`, shortcut: "⇧⌘Q", action: () => Session.askLogOut(bar.screen) },
         ];
     }
 
@@ -236,7 +247,9 @@ PanelWindow {
             { text: "Hide Others", shortcut: "⌥⌘H", action: () => Apps.hideOthers() },
             { text: "Show All", action: () => Apps.showAll() },
             { separator: true },
-            { text: `Quit ${Apps.activeName}`, shortcut: "⌘Q", action: () => own.quit ? own.quit.triggered() : Apps.quit(row) },
+            Popups.optionHeld
+                ? { text: `Force Quit ${Apps.activeName}`, shortcut: "⌥⌘Q", action: () => Apps.forceQuit(row) }
+                : { text: `Quit ${Apps.activeName}`, shortcut: "⌘Q", action: () => own.quit ? own.quit.triggered() : Apps.quit(row) },
         ]);
     }
 
@@ -247,7 +260,7 @@ PanelWindow {
             { text: "Minimize", shortcut: "⌘M", enabled: any, action: () => Apps.minimizeWindow(window) },
             { text: "Zoom", enabled: any, action: () => Apps.zoomWindow(window) },
             { text: "Fill", enabled: any, action: () => Apps.fillWindow(window) },
-            { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Window Move Center") },
+            { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
             { separator: true },
             { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
             { text: Apps.activeFullScreen ? "Exit Full Screen" : "Enter Full Screen", shortcut: "⌃⌘F", enabled: any, action: () => Apps.fullScreenWindow(window) },
@@ -275,7 +288,7 @@ PanelWindow {
                 placed = true;
                 list.push(
                     { text: "Fill", enabled: any, action: () => Apps.fillWindow(window) },
-                    { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Window Move Center") },
+                    { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
                     { separator: true },
                     { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
                     { separator: true });
