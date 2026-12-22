@@ -1794,6 +1794,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ShaderSourceEditorPane.qml
         qml/HidInputDevicePane.qml
         qml/OpenClKernelEditorPane.qml
+        qml/GameMultiplayerPickerSheet.qml
+        qml/GameExpandedGroupSheet.qml
+        qml/GameLeaderboardFilterPane.qml
+        qml/GamePlayerGroupRow.qml
+        qml/GameChallengePlayerRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
