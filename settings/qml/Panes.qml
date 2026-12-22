@@ -88,7 +88,7 @@ QtObject {
               keywords: ["language", "region", "formats", "calendar"] },
             { id: "loginitems", name: "Login Items", glyph: "loginitems", tint: "gray", page: "loginitems",
               keywords: ["startup", "autostart", "login"] },
-            { id: "sharing", name: "Sharing", glyph: "users", tint: "gray", page: "sharing", keywords: ["computer name", "remote login"] },
+            { id: "sharing", name: "Sharing", glyph: "users", tint: "gray", page: "sharing", keywords: ["computer name", "remote login", "airdrop", "handoff", "file sharing", "screen sharing"] },
         ],
     ]
     // The pages a pane holds, by its id, and the pane each page is in.
