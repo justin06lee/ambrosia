@@ -120,8 +120,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: sheet.ink
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.ink
+                selectByMouse: true
                 clip: true
                 Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
                 Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }

@@ -127,8 +127,8 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: sheet.bodyInk
-                    selectionColor: "#017aff"
-                    selectedTextColor: "#ffffff"
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: sheet.bodyInk
                     Keys.onEscapePressed: sheet.dismiss()
                 }
             }

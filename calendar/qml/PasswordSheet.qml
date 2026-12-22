@@ -138,7 +138,8 @@ Item {
                 echoMode: TextInput.Password
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: sheet.headingInk
-                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                selectByMouse: true
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()

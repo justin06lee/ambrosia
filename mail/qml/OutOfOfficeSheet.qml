@@ -263,7 +263,8 @@ Item {
                 onTextChanged: sheet.startText = text
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
                 color: sheet.headingInk
-                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                selectByMouse: true
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
             }
@@ -296,7 +297,8 @@ Item {
                 onTextChanged: sheet.endText = text
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
                 color: sheet.headingInk
-                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                selectByMouse: true
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
             }
@@ -326,7 +328,8 @@ Item {
                     width: parent.width; wrapMode: TextEdit.Wrap
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: sheet.headingInk
-                    selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                    selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                    selectByMouse: true
                     Keys.onEscapePressed: sheet.dismiss()
                 }
             }
@@ -355,7 +358,8 @@ Item {
                     width: parent.width; wrapMode: TextEdit.Wrap
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: sheet.headingInk
-                    selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                    selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
+                    selectByMouse: true
                     Keys.onEscapePressed: sheet.dismiss()
                 }
             }
