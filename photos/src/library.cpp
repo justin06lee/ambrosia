@@ -4,6 +4,7 @@
 #include "video.h"
 
 #include <QClipboard>
+#include <QColorSpace>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -20,6 +21,7 @@
 #include <QJsonObject>
 #include <QLocale>
 #include <QMimeData>
+#include <QPainter>
 #include <QPointer>
 #include <QProcess>
 #include <QQmlEngine>
@@ -847,15 +849,320 @@ void Library::bringIn(const QList<QUrl> &files)
     });
 }
 
-int Library::sendOut(const QStringList &paths, const QUrl &folder)
+namespace
+{
+void resetExportExifOrientation(QByteArray &payload)
+{
+    if (payload.size() < 14 || !payload.startsWith(QByteArray("Exif\0\0", 6)))
+        return;
+    const int tiff = 6;
+    const auto u8 = [&](int o) -> quint8 { return static_cast<quint8>(payload.at(o)); };
+    const bool le = (payload.at(tiff) == 'I' && payload.at(tiff + 1) == 'I');
+    const bool be = (payload.at(tiff) == 'M' && payload.at(tiff + 1) == 'M');
+    if (!le && !be)
+        return;
+    const auto u16 = [&](int o) -> quint16 {
+        return le ? static_cast<quint16>(u8(o) | (u8(o + 1) << 8))
+                  : static_cast<quint16>((u8(o) << 8) | u8(o + 1));
+    };
+    const auto u32 = [&](int o) -> quint32 {
+        return le ? (quint32(u8(o)) | (quint32(u8(o + 1)) << 8) | (quint32(u8(o + 2)) << 16) | (quint32(u8(o + 3)) << 24))
+                  : ((quint32(u8(o)) << 24) | (quint32(u8(o + 1)) << 16) | (quint32(u8(o + 2)) << 8) | quint32(u8(o + 3)));
+    };
+    if (u16(tiff + 2) != 0x002A)
+        return;
+    const quint32 ifdOff = u32(tiff + 4);
+    if (ifdOff > static_cast<quint32>(payload.size() - tiff - 2))
+        return;
+    const int ifd = tiff + static_cast<int>(ifdOff);
+    const int count = u16(ifd);
+    for (int i = 0; i < count; ++i) {
+        const int entry = ifd + 2 + i * 12;
+        if (entry + 12 > payload.size())
+            break;
+        if (u16(entry) == 0x0112 && u16(entry + 2) == 3 && u32(entry + 4) == 1) {
+            payload[entry + 8] = le ? char(1) : char(0);
+            payload[entry + 9] = le ? char(0) : char(1);
+            break;
+        }
+    }
+}
+
+bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath)
+{
+    QFile sf(srcPath);
+    if (!sf.open(QIODevice::ReadOnly))
+        return false;
+    const QByteArray src = sf.readAll();
+    if (src.size() < 4 || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
+        return false;
+
+    QByteArray preserved;
+    bool hasIcc = false;
+    int pos = 2;
+    while (pos + 4 <= src.size()) {
+        if (static_cast<quint8>(src[pos]) != 0xFF)
+            break;
+        while (pos < src.size() && static_cast<quint8>(src[pos]) == 0xFF)
+            ++pos;
+        if (pos >= src.size())
+            break;
+        const quint8 marker = static_cast<quint8>(src[pos++]);
+        if (marker == 0xDA || marker == 0xD9)
+            break;
+        if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7))
+            continue;
+        if (pos + 2 > src.size())
+            break;
+        const int segLen = (static_cast<quint8>(src[pos]) << 8) | static_cast<quint8>(src[pos + 1]);
+        if (segLen < 2 || pos + segLen > src.size())
+            break;
+        if (marker == 0xE1 || marker == 0xE2 || marker == 0xED || marker == 0xFE) {
+            QByteArray payload = src.mid(pos + 2, segLen - 2);
+            if (marker == 0xE1)
+                resetExportExifOrientation(payload);
+            if (marker == 0xE2 && payload.startsWith("ICC_PROFILE"))
+                hasIcc = true;
+            preserved.append(char(0xFF));
+            preserved.append(static_cast<char>(marker));
+            preserved.append(static_cast<char>((segLen >> 8) & 0xFF));
+            preserved.append(static_cast<char>(segLen & 0xFF));
+            preserved.append(payload);
+        }
+        pos += segLen;
+    }
+    if (preserved.isEmpty())
+        return true;
+
+    QFile df(dstPath);
+    if (!df.open(QIODevice::ReadOnly))
+        return false;
+    const QByteArray dst = df.readAll();
+    df.close();
+    if (dst.size() < 4 || static_cast<quint8>(dst[0]) != 0xFF || static_cast<quint8>(dst[1]) != 0xD8)
+        return false;
+
+    QByteArray out;
+    out.reserve(dst.size() + preserved.size());
+    out.append(dst.left(2));
+    int dpos = 2;
+    if (dpos + 4 <= dst.size() && static_cast<quint8>(dst[dpos]) == 0xFF && static_cast<quint8>(dst[dpos + 1]) == 0xE0) {
+        const int len = (static_cast<quint8>(dst[dpos + 2]) << 8) | static_cast<quint8>(dst[dpos + 3]);
+        if (len >= 2 && dpos + 2 + len <= dst.size()) {
+            out.append(dst.mid(dpos, 2 + len));
+            dpos += 2 + len;
+        }
+    }
+    out.append(preserved);
+    while (hasIcc && dpos + 4 <= dst.size() && static_cast<quint8>(dst[dpos]) == 0xFF && static_cast<quint8>(dst[dpos + 1]) == 0xE2) {
+        const int len = (static_cast<quint8>(dst[dpos + 2]) << 8) | static_cast<quint8>(dst[dpos + 3]);
+        if (len >= 2 && dpos + 2 + len <= dst.size() && dst.mid(dpos + 4, qMin(11, len - 2)) == "ICC_PROFILE")
+            dpos += 2 + len;
+        else
+            break;
+    }
+    out.append(dst.mid(dpos));
+
+    if (!df.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return df.write(out) == out.size();
+}
+
+QString sanitizeFileStem(QString s)
+{
+    s = s.trimmed();
+    s.replace(QLatin1Char('/'), QLatin1Char('-'));
+    s.replace(QLatin1Char('\\'), QLatin1Char('-'));
+    s.replace(QLatin1Char(':'), QLatin1Char('-'));
+    return s;
+}
+} // namespace
+
+int Library::sendOut(const QStringList &paths, const QUrl &folder, const QVariantMap &options)
 {
     const QString to = folder.isLocalFile() ? folder.toLocalFile() : folder.toString();
     if (!QFileInfo(to).isDir())
         return 0;
+
+    const bool unmodified = options.isEmpty() || options.value(QStringLiteral("unmodified")).toBool();
+    const QString photoKind = options.value(QStringLiteral("photoKind"), QStringLiteral("JPEG")).toString();
+    const QString jpegQuality = options.value(QStringLiteral("jpegQuality"), QStringLiteral("High")).toString();
+    const QString colorProfile = options.value(QStringLiteral("colorProfile"), QStringLiteral("Most Compatible")).toString();
+    const QString sizeChoice = options.value(QStringLiteral("sizeChoice"), QStringLiteral("Full Size")).toString();
+    const QString customDim = options.value(QStringLiteral("customDimension"), QStringLiteral("Dimension")).toString();
+    const int customPx = options.value(QStringLiteral("customPixels")).toString().trimmed().toInt();
+    const bool includeMetadata = options.value(QStringLiteral("includeMetadata"), true).toBool();
+    const QString fileNameFmt = options.value(QStringLiteral("fileNameFormat"), QStringLiteral("Use File Name")).toString();
+    const QString seqPrefix = sanitizeFileStem(options.value(QStringLiteral("sequentialPrefix")).toString());
+    const QString subfolderFmt = options.value(QStringLiteral("subfolderFormat"), QStringLiteral("None")).toString();
+
+    int quality = 88;
+    if (jpegQuality.startsWith(QLatin1String("Low")))
+        quality = 55;
+    else if (jpegQuality == QLatin1String("Medium"))
+        quality = 75;
+    else if (jpegQuality == QLatin1String("High"))
+        quality = 88;
+    else if (jpegQuality == QLatin1String("Maximum"))
+        quality = 98;
+
+    QByteArray outFormat = "jpeg";
+    QString outExt = QStringLiteral("jpg");
+    if (photoKind == QLatin1String("PNG")) {
+        outFormat = "png";
+        outExt = QStringLiteral("png");
+    } else if (photoKind == QLatin1String("TIFF")) {
+        outFormat = "tiff";
+        outExt = QStringLiteral("tiff");
+    } else if (photoKind == QLatin1String("HEIC")) {
+        outFormat = "heic";
+        outExt = QStringLiteral("heic");
+    }
+
+    const QList<QByteArray> writable = QImageWriter::supportedImageFormats();
     int count = 0;
+    int seq = 0;
     for (const QString &path : paths) {
-        if (copyKeeping(path, unique(to, QFileInfo(path).fileName())))
+        ++seq;
+        const QFileInfo fi(path);
+        const int row = m_rows.value(path, -1);
+        const bool isVideo = (row >= 0 && row < m_photos.size() && m_photos[row].duration > 0);
+
+        // Determine destination folder (optional Moment Name date subfolder).
+        QString destDir = to;
+        if (!unmodified && subfolderFmt == QLatin1String("Moment Name") && row >= 0 && row < m_photos.size()) {
+            const QDateTime dt = QDateTime::fromMSecsSinceEpoch(m_photos[row].taken);
+            if (dt.isValid()) {
+                destDir = to + QLatin1Char('/') + dt.toString(QStringLiteral("yyyy-MM-dd"));
+                QDir().mkpath(destDir);
+            }
+        }
+
+        // Determine base stem according to fileNameFormat.
+        QString stem = fi.completeBaseName();
+        if (!unmodified) {
+            if (fileNameFmt == QLatin1String("Use Title")) {
+                const QString titled = sanitizeFileStem(m_titles.value(path));
+                if (!titled.isEmpty())
+                    stem = titled;
+            } else if (fileNameFmt == QLatin1String("Sequential")) {
+                const QString pfx = seqPrefix.isEmpty() ? QStringLiteral("Photo") : seqPrefix;
+                stem = QStringLiteral("%1 - %2").arg(pfx).arg(seq);
+            } else if (fileNameFmt == QLatin1String("Album Name With Number")) {
+                QString albumTitle;
+                for (const Album &al : m_albums) {
+                    if (al.photos.contains(path)) {
+                        albumTitle = sanitizeFileStem(al.name);
+                        break;
+                    }
+                }
+                if (!albumTitle.isEmpty())
+                    stem = QStringLiteral("%1 - %2").arg(albumTitle).arg(seq);
+            }
+        }
+
+        if (unmodified || isVideo) {
+            const QString fileName = stem + (fi.suffix().isEmpty() ? QString() : (QLatin1Char('.') + fi.suffix()));
+            if (copyKeeping(path, unique(destDir, fileName)))
+                ++count;
+            continue;
+        }
+
+        QImageReader reader(path);
+        reader.setAutoTransform(true);
+        QImage image = reader.read();
+        if (image.isNull())
+            continue;
+
+        QList<QPair<QString, QString>> textMeta;
+        if (includeMetadata) {
+            for (const QString &k : reader.textKeys())
+                textMeta.append({k, reader.text(k)});
+        }
+
+        // Apply Color Profile conversion.
+        if (colorProfile == QLatin1String("sRGB") || colorProfile == QLatin1String("Most Compatible"))
+            image.convertToColorSpace(QColorSpace(QColorSpace::SRgb));
+        else if (colorProfile == QLatin1String("Display P3"))
+            image.convertToColorSpace(QColorSpace(QColorSpace::DisplayP3));
+        else if (colorProfile == QLatin1String("AdobeRGB"))
+            image.convertToColorSpace(QColorSpace(QColorSpace::AdobeRgb));
+
+        if (!includeMetadata)
+            image.setColorSpace(QColorSpace());
+
+        // Apply Size scaling (never upscale).
+        int maxSide = 0;
+        if (sizeChoice == QLatin1String("Small"))
+            maxSide = 640;
+        else if (sizeChoice == QLatin1String("Medium"))
+            maxSide = 1280;
+        else if (sizeChoice == QLatin1String("Large"))
+            maxSide = 2048;
+
+        if (maxSide > 0 && qMax(image.width(), image.height()) > maxSide) {
+            image = image.scaled(maxSide, maxSide, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        } else if (sizeChoice == QLatin1String("Custom") && customPx > 0) {
+            if (customDim == QLatin1String("Width") && image.width() > customPx)
+                image = image.scaledToWidth(customPx, Qt::SmoothTransformation);
+            else if (customDim == QLatin1String("Height") && image.height() > customPx)
+                image = image.scaledToHeight(customPx, Qt::SmoothTransformation);
+            else if (customDim == QLatin1String("Dimension") && qMax(image.width(), image.height()) > customPx)
+                image = image.scaled(customPx, customPx, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        }
+
+        // Flatten alpha on white for JPEG output.
+        if (outFormat == "jpeg" && image.hasAlphaChannel()) {
+            const QColorSpace cs = image.colorSpace();
+            QImage flat(image.size(), QImage::Format_RGB32);
+            flat.setDotsPerMeterX(image.dotsPerMeterX());
+            flat.setDotsPerMeterY(image.dotsPerMeterY());
+            if (includeMetadata && cs.isValid())
+                flat.setColorSpace(cs);
+            flat.fill(Qt::white);
+            QPainter p(&flat);
+            p.drawImage(0, 0, image);
+            p.end();
+            image = flat;
+        }
+
+        const QString target = unique(destDir, stem + QLatin1Char('.') + outExt);
+        const QString making = destDir + QLatin1String("/.") + QFileInfo(target).fileName() + QStringLiteral(".making");
+        bool wrote = false;
+        if (outFormat == "heic") {
+            const QByteArray qtFmt = writable.contains("heic") ? QByteArray("heic")
+                                                               : (writable.contains("heif") ? QByteArray("heif") : QByteArray());
+            if (!qtFmt.isEmpty()) {
+                QImageWriter writer(making, qtFmt);
+                writer.setQuality(quality);
+                for (const auto &[k, v] : textMeta)
+                    writer.setText(k, v);
+                wrote = writer.write(image);
+            } else {
+                const QString heifEnc = QStandardPaths::findExecutable(QStringLiteral("heif-enc"));
+                if (!heifEnc.isEmpty()) {
+                    const QString tmpPng = making + QStringLiteral(".png");
+                    if (QImageWriter(tmpPng, "png").write(image))
+                        wrote = (QProcess::execute(heifEnc, {QStringLiteral("-q"), QString::number(quality), QStringLiteral("-o"), making, tmpPng}) == 0
+                                 && QFileInfo(making).size() > 0);
+                    QFile::remove(tmpPng);
+                }
+            }
+        } else {
+            QImageWriter writer(making, outFormat);
+            if (outFormat == "jpeg")
+                writer.setQuality(quality);
+            for (const auto &[k, v] : textMeta)
+                writer.setText(k, v);
+            wrote = writer.write(image);
+            if (wrote && includeMetadata && outFormat == "jpeg")
+                spliceExportJpegMetadata(path, making);
+        }
+
+        if (wrote && std::rename(QFile::encodeName(making).constData(), QFile::encodeName(target).constData()) == 0)
             ++count;
+        else
+            QFile::remove(making);
     }
     return count;
 }

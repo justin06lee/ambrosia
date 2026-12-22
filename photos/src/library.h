@@ -109,8 +109,11 @@ public:
     // folders, into Imports in the pictures folder (not those already
     // under it). `brought` says how many came.
     Q_INVOKABLE void bringIn(const QList<QUrl> &files);
-    // Export: copies of these in that folder; how many were written.
-    Q_INVOKABLE int sendOut(const QStringList &paths, const QUrl &folder);
+    // Export: writes chosen items to `folder`, applying macOS Photos export
+    // options (photoKind, jpegQuality, colorProfile, sizeChoice, customDimension,
+    // customPixels, includeMetadata, fileNameFormat, sequentialPrefix,
+    // subfolderFormat, or unmodified: true for verbatim copy). Returns count written.
+    Q_INVOKABLE int sendOut(const QStringList &paths, const QUrl &folder, const QVariantMap &options = {});
     // For the Info window: name, folder, title, taken, dated, width,
     // height, megapixels, bytes, kind, and the camera's values (shot.h).
     Q_INVOKABLE QVariantMap info(const QString &path) const;

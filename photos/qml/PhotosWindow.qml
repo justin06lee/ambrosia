@@ -465,6 +465,12 @@ Window {
         if (targetCount > 0)
             exportSheet.open();
     }
+    function exportOriginals() {
+        if (targetCount > 0) {
+            exporter.pendingOptions = { unmodified: true };
+            exporter.open();
+        }
+    }
     function newSmartAlbum() {
         smartAlbumSheet.open();
     }
@@ -663,14 +669,15 @@ Window {
     }
     Platform.FolderDialog {
         id: exporter
+        property var pendingOptions: ({})
         title: "Export"
         acceptLabel: "Export"
         onAccepted: {
             const all = win.targets();
-            const written = Library.sendOut(all, folder);
+            const written = Library.sendOut(all, folder, pendingOptions);
             if (written < all.length) {
                 win.say(all.length - written === 1 ? "A photo couldn’t be exported." : (all.length - written) + " photos couldn’t be exported.",
-                        "The folder chosen can’t be written to.");
+                        "The folder chosen can’t be written to or the selected format isn’t available.");
             }
         }
     }
@@ -974,7 +981,11 @@ Window {
             id: exportSheet
             anchors.fill: parent
             window: win
-            onConfirmed: (opts) => exporter.open()
+            activeControls: true
+            onConfirmed: (opts) => {
+                exporter.pendingOptions = opts;
+                exporter.open();
+            }
         }
         SmartAlbumSheet {
             id: smartAlbumSheet

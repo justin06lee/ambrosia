@@ -58,6 +58,11 @@ Platform.MenuBar {
             enabled: bar.some > 0
             onTriggered: bar.photos.act("export", bar.photos.exportPicked)
         }
+        Platform.MenuItem {
+            text: bar.some === 0 ? "Export Unmodified Original…" : bar.count("Export Unmodified Original for 1 Photo…", "Export Unmodified Original for % Photos…")
+            enabled: bar.some > 0
+            onTriggered: bar.photos.act("exportOriginal", bar.photos.exportOriginals)
+        }
         Platform.MenuItem { text: "Play Slideshow"; enabled: bar.photos.canPlay; onTriggered: bar.photos.playSlideshow() }
         Platform.MenuItem { text: "Export Slideshow…"; enabled: bar.photos.canPlay; onTriggered: bar.photos.act("exportSlideshow", bar.photos.exportSlideshow) }
         Platform.MenuSeparator {}
