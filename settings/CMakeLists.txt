@@ -1799,6 +1799,10 @@ qt_add_qml_module(ambrosia-settings
         qml/GameLeaderboardFilterPane.qml
         qml/GamePlayerGroupRow.qml
         qml/GameChallengePlayerRow.qml
+        qml/WalletPassViewerSheet.qml
+        qml/PlatformSsoAccessKeyPane.qml
+        qml/PlatformSsoAuthPane.qml
+        qml/PlatformSsoSmartCardPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

@@ -127,6 +127,7 @@ qt_add_qml_module(ambrosia-photos
         qml/ProjectExtensionTypeRow.qml
         qml/ProjectExtensionChooserSheet.qml
         qml/CameraImportWindowPane.qml
+        qml/DeviceBrowserSidebarRow.qml
 )
 
 target_include_directories(ambrosia-photos PRIVATE src ../kit)
