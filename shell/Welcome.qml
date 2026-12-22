@@ -154,6 +154,7 @@ PanelWindow {
                 switch (event.key) {
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
+                case Qt.Key_Space:
                     welcome.next();
                     break;
                 case Qt.Key_Left:
@@ -164,6 +165,10 @@ PanelWindow {
                     break;
                 case Qt.Key_Escape:
                     if (welcome.page === 1) welcome.page = 0;
+                    break;
+                case Qt.Key_Period:
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && welcome.page === 1)
+                        welcome.page = 0;
                     break;
                 }
                 event.accepted = true;

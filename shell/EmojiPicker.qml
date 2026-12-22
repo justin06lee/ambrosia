@@ -164,7 +164,7 @@ Item {
     }
     function copyCurrent() {
         if (!currentCell) return;
-        Quickshell.clipboardText = currentCell.emoji;
+        Session.copyText(currentCell.emoji);
         copiedToast = true;
         copiedTimer.restart();
     }
@@ -336,7 +336,7 @@ Item {
     }
     function choose(emoji) {
         tonePopup = null;
-        if (!symbolsMode) remember(emoji);
+        remember(emoji);
         Popups.close();
         typist.emoji = emoji;
         typist.running = true;
@@ -346,7 +346,7 @@ Item {
         property string emoji: ""
         command: ["/usr/lib/ambrosia/ambrosia-input", "type", emoji]
         onExited: code => {
-            if (code !== 0) Quickshell.clipboardText = emoji;
+            if (code !== 0) Session.copyText(emoji);
         }
     }
     function jump(section) {
@@ -485,6 +485,16 @@ Item {
                     default:
                         if (command && event.key === Qt.Key_A) {
                             selectAll();
+                            break;
+                        }
+                        if (command && event.key === Qt.Key_F) {
+                            forceActiveFocus();
+                            selectAll();
+                            break;
+                        }
+                        if (command && event.key === Qt.Key_Period) {
+                            if (panel.tonePopup) panel.tonePopup = null;
+                            else Popups.close();
                             break;
                         }
                         if (command && event.key === Qt.Key_C && selectedText === "") {
