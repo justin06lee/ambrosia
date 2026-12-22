@@ -21,6 +21,19 @@ Rectangle {
     property bool ignoreCase: true
     property bool wrapAround: true
     property string matchMode: "Contains"
+    property var recentFinds: []
+    property var recentReplaces: []
+
+    function rememberFind(q) {
+        const s = String(q ?? "");
+        if (!s) return;
+        recentFinds = [s].concat(recentFinds.filter(x => x !== s)).slice(0, 12);
+    }
+    function rememberReplace(q) {
+        const s = String(q ?? "");
+        if (!s) return;
+        recentReplaces = [s].concat(recentReplaces.filter(x => x !== s)).slice(0, 12);
+    }
 
     signal replaceAllClicked()
     signal replaceClicked()
@@ -46,24 +59,36 @@ Rectangle {
     component ComboBoxField: Rectangle {
         id: cb
         property string value: ""
+        property var history: []
+        property string emptyLabel: "No Recent Searches"
+        property string clearLabel: "Clear Recent Searches"
+        property alias inputItem: cbInput
+        signal submitted(bool shift)
+        signal clearedHistory()
         width: 411.5; height: 26; radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
 
         TextInput {
+            id: cbInput
             x: 8; y: 0; width: parent.width - 36; height: 26
             text: cb.value
             onTextChanged: cb.value = text
             color: root.ctrlInk
+            selectionColor: Theme.textHighlight
+            clip: true
             font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: TextInput.AlignVCenter
+            Keys.onReturnPressed: event => { cb.submitted((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true; }
+            Keys.onEnterPressed: event => { cb.submitted((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true; }
         }
 
         Rectangle {
+            id: cbBtn
             x: 383; y: 4; width: 23.5; height: 17.5; radius: 4.5
-            color: root.comboBtnFill
+            color: cbMouse.pressed ? (root.dark ? "#444242" : "#dcdcdc") : root.comboBtnFill
             Canvas {
                 anchors.centerIn: parent
                 width: 10; height: 10
@@ -79,6 +104,40 @@ Rectangle {
                     ctx.beginPath()
                     ctx.moveTo(2.0, 3.8); ctx.lineTo(5.0, 6.8); ctx.lineTo(8.0, 3.8)
                     ctx.stroke()
+                }
+            }
+            MouseArea {
+                id: cbMouse
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: historyMenu.open(cbBtn)
+            }
+            Platform.Menu {
+                id: historyMenu
+                Platform.MenuItem {
+                    visible: cb.history.length === 0
+                    enabled: false
+                    text: cb.emptyLabel
+                }
+                Instantiator {
+                    model: cb.history
+                    Platform.MenuItem {
+                        required property string modelData
+                        text: modelData
+                        onTriggered: {
+                            cb.value = modelData;
+                            cbInput.forceActiveFocus();
+                            cbInput.selectAll();
+                        }
+                    }
+                    onObjectAdded: (idx, obj) => historyMenu.insertItem(idx, obj)
+                    onObjectRemoved: (idx, obj) => historyMenu.removeItem(obj)
+                }
+                Platform.MenuSeparator { visible: cb.history.length > 0 }
+                Platform.MenuItem {
+                    visible: cb.history.length > 0
+                    text: cb.clearLabel
+                    onTriggered: cb.clearedHistory()
                 }
             }
         }
@@ -130,7 +189,7 @@ Rectangle {
         property string label: ""
         signal triggered()
         height: 24; radius: 7
-        color: root.ctrlFill
+        color: btnMouse.pressed ? (root.dark ? "#464444" : "#dadada") : root.ctrlFill
         Text {
             anchors.centerIn: parent
             text: btn.label
@@ -140,14 +199,43 @@ Rectangle {
             font.weight: Font.Normal
             renderType: Text.NativeRendering
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: btn.triggered() }
+        MouseArea { id: btnMouse; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: btn.triggered() }
     }
 
     Text { x: 18; y: 16; width: 72.5; height: 14; text: "Find:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    ComboBoxField { x: 97.5; y: 9; value: root.findText; onValueChanged: root.findText = value }
+    ComboBoxField {
+        id: findField
+        x: 97.5; y: 9
+        value: root.findText
+        history: root.recentFinds
+        emptyLabel: "No Recent Searches"
+        clearLabel: "Clear Recent Searches"
+        onValueChanged: root.findText = value
+        onClearedHistory: root.recentFinds = []
+        onSubmitted: shift => {
+            root.rememberFind(root.findText);
+            if (shift) root.previousClicked(); else root.nextClicked();
+        }
+        inputItem.KeyNavigation.tab: replaceField.inputItem
+    }
 
     Text { x: 18; y: 48; width: 72.5; height: 14; text: "Replace with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    ComboBoxField { x: 97.5; y: 41; value: root.replaceText; onValueChanged: root.replaceText = value }
+    ComboBoxField {
+        id: replaceField
+        x: 97.5; y: 41
+        value: root.replaceText
+        history: root.recentReplaces
+        emptyLabel: "No Recent Replacements"
+        clearLabel: "Clear Recent Replacements"
+        onValueChanged: root.replaceText = value
+        onClearedHistory: root.recentReplaces = []
+        onSubmitted: {
+            root.rememberFind(root.findText);
+            root.rememberReplace(root.replaceText);
+            root.replaceAndFindClicked();
+        }
+        inputItem.KeyNavigation.backtab: findField.inputItem
+    }
 
     Text {
         x: 18; y: 84; width: 74.5; height: 14
@@ -208,9 +296,9 @@ Rectangle {
         }
     }
 
-    ActionBtn { x: 20; y: 118; width: 91; label: "Replace All"; onTriggered: root.replaceAllClicked() }
-    ActionBtn { x: 119; y: 118; width: 72.5; label: "Replace"; onTriggered: root.replaceClicked() }
-    ActionBtn { x: 199.5; y: 118; width: 115; label: "Replace & Find"; onTriggered: root.replaceAndFindClicked() }
-    ActionBtn { x: 347; y: 118; width: 76.5; label: "Previous"; onTriggered: root.previousClicked() }
-    ActionBtn { x: 431.5; y: 118; width: 76.5; label: "Next"; onTriggered: root.nextClicked() }
+    ActionBtn { x: 20; y: 118; width: 91; label: "Replace All"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceAllClicked(); } }
+    ActionBtn { x: 119; y: 118; width: 72.5; label: "Replace"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceClicked(); } }
+    ActionBtn { x: 199.5; y: 118; width: 115; label: "Replace & Find"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceAndFindClicked(); } }
+    ActionBtn { x: 347; y: 118; width: 76.5; label: "Previous"; onTriggered: { root.rememberFind(root.findText); root.previousClicked(); } }
+    ActionBtn { x: 431.5; y: 118; width: 76.5; label: "Next"; onTriggered: { root.rememberFind(root.findText); root.nextClicked(); } }
 }
