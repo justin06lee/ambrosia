@@ -2009,6 +2009,11 @@ qt_add_qml_module(ambrosia-settings
     qml/RemindersCustomTimeZoneSheet.qml
     qml/ScreenTimeBlockingOverlayPane.qml
     qml/AirPortExtendWiredNoticePane.qml
+    qml/AccessibilityTransientOverlayHud.qml
+    qml/DeviceSyncCloudContactsNotice.qml
+    qml/DeviceSyncErrorBanner.qml
+    qml/SuggestedEventPopoverPane.qml
+    qml/GameCenterCardContainerPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
