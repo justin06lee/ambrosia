@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtMultimedia
 import Ambrosia
 import Photos
 import "photos.mjs" as Logic
@@ -42,6 +43,8 @@ Window {
     readonly property int fade: 1000
     property string transitionStyle: "Dissolve"
     property bool kenBurns: true
+    property string activeVideoPath: ""
+    readonly property var videoPlayer: slideVideo.item ? slideVideo.item.player : null
 
     signal ended()
 
@@ -87,6 +90,7 @@ Window {
             return;
         wanted = false;
         ready = -1;
+        activeVideoPath = "";
         turn.stop();
         stopTransitions();
         App.stayAwake(false);
@@ -128,8 +132,15 @@ Window {
         else
             leaf.resetScale();
         runTransition(leaf, old, quick ? 260 : fade);
-        if (!paused)
-            turn.restart();
+        const cur = photoAt(at);
+        if ((cur.duration ?? 0) > 0 && (cur.path ?? "") !== "") {
+            turn.stop();
+            activeVideoPath = cur.path;
+        } else {
+            activeVideoPath = "";
+            if (!paused)
+                turn.restart();
+        }
     }
     function stopTransitions() {
         cross.stop();
@@ -203,9 +214,15 @@ Window {
         paused = !paused;
         if (paused) {
             turn.stop();
+            if (videoPlayer)
+                videoPlayer.pause();
         } else {
-            direction = 1;
-            turn.restart();
+            if (activeVideoPath !== "" && videoPlayer) {
+                videoPlayer.play();
+            } else {
+                direction = 1;
+                turn.restart();
+            }
         }
     }
 
@@ -311,6 +328,36 @@ Window {
     }
     Leaf { id: one }
     Leaf { id: two }
+
+    // Plays videos natively during the slideshow and advances when the clip ends.
+    Loader {
+        id: slideVideo
+        anchors.fill: parent
+        z: 3
+        active: show.visible && show.activeVideoPath !== ""
+        sourceComponent: Item {
+            property alias player: mp
+            MediaPlayer {
+                id: mp
+                source: show.activeVideoPath !== "" ? Library.addresses([show.activeVideoPath])[0] : ""
+                videoOutput: vo
+                audioOutput: AudioOutput {}
+                onSourceChanged: if (source.toString() !== "" && !show.paused) play()
+                onMediaStatusChanged: {
+                    if (mediaStatus === MediaPlayer.EndOfMedia && show.visible && !show.paused) {
+                        show.activeVideoPath = "";
+                        show.step(1);
+                    }
+                }
+                Component.onCompleted: if (source.toString() !== "" && !show.paused) play()
+            }
+            VideoOutput {
+                id: vo
+                anchors.fill: parent
+                visible: mp.playbackState !== MediaPlayer.StoppedState || mp.position > 0
+            }
+        }
+    }
 
     Item {
         id: keys

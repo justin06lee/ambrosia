@@ -29,4 +29,8 @@ bool probe(const QString &path, Facts &facts);
 // as it plays: its shorter side `side` long; with no side, within
 // `within`, or whole.
 QImage frame(const QString &path, int side, const QSize &within);
+// Lossless 90-degree stream metadata rotation via ffmpeg (-c copy).
+bool rotate(const QString &path, bool left);
+// Lossless stream-copy trim [startMs, endMs] via ffmpeg; returns output path or empty on error.
+QString trim(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal = false);
 }

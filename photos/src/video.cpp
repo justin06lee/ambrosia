@@ -1,6 +1,8 @@
 #include "video.h"
 
 #include <QDateTime>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -116,4 +118,87 @@ QImage Video::frame(const QString &path, int side, const QSize &within)
     if (picture.isNull())
         picture = still(path, side, within, true);
     return picture;
+}
+
+bool Video::rotate(const QString &path, bool left)
+{
+    if (!is(path))
+        return false;
+    const QByteArray said = run(QStringLiteral("ffprobe"),
+                                {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-select_streams"), QStringLiteral("v:0"),
+                                 QStringLiteral("-show_entries"), QStringLiteral("stream_tags=rotate:stream_side_data=rotation"),
+                                 QStringLiteral("-of"), QStringLiteral("json"), path},
+                                10000);
+    int cur = 0;
+    const QJsonArray streams = QJsonDocument::fromJson(said).object().value(QLatin1String("streams")).toArray();
+    if (!streams.isEmpty()) {
+        const QJsonObject stream = streams.first().toObject();
+        cur = int(std::lround(stream.value(QLatin1String("tags")).toObject().value(QLatin1String("rotate")).toString().toDouble()));
+        for (const QJsonValue side : stream.value(QLatin1String("side_data_list")).toArray()) {
+            const QJsonValue r = side.toObject().value(QLatin1String("rotation"));
+            if (!r.isUndefined())
+                cur = int(std::lround(r.isString() ? r.toString().toDouble() : r.toDouble()));
+        }
+    }
+    const int next = ((cur + (left ? 90 : 270)) % 360 + 360) % 360;
+    const QFileInfo info(path);
+    const QString tmp = info.dir().filePath(QStringLiteral(".amb-rot-%1.%2").arg(info.completeBaseName(), info.suffix()));
+    QFile::remove(tmp);
+    QProcess proc;
+    proc.setProcessChannelMode(QProcess::SeparateChannels);
+    proc.setStandardErrorFile(QProcess::nullDevice());
+    proc.start(QStringLiteral("ffmpeg"),
+               {QStringLiteral("-y"), QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-nostdin"),
+                QStringLiteral("-i"), path, QStringLiteral("-c"), QStringLiteral("copy"),
+                QStringLiteral("-metadata:s:v:0"), QStringLiteral("rotate=%1").arg(next), tmp});
+    if (!proc.waitForFinished(30000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0 || !QFileInfo::exists(tmp)) {
+        QFile::remove(tmp);
+        return false;
+    }
+    QFile::remove(path);
+    if (!QFile::rename(tmp, path)) {
+        QFile::remove(tmp);
+        return false;
+    }
+    return true;
+}
+
+QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal)
+{
+    if (!is(path) || startMs < 0 || endMs <= startMs + 100)
+        return {};
+    const QFileInfo info(path);
+    const QString ext = info.suffix();
+    QString target;
+    if (replaceOriginal) {
+        target = info.dir().filePath(QStringLiteral(".amb-trim-%1.%2").arg(info.completeBaseName(), ext));
+    } else {
+        target = info.dir().filePath(QStringLiteral("%1 (Trimmed).%2").arg(info.completeBaseName(), ext));
+        for (int n = 2; QFileInfo::exists(target); ++n)
+            target = info.dir().filePath(QStringLiteral("%1 (Trimmed %2).%3").arg(info.completeBaseName()).arg(n).arg(ext));
+    }
+    QFile::remove(target);
+    const QString startSec = QString::number(double(startMs) / 1000.0, 'f', 3);
+    const QString endSec = QString::number(double(endMs) / 1000.0, 'f', 3);
+    QProcess proc;
+    proc.setProcessChannelMode(QProcess::SeparateChannels);
+    proc.setStandardErrorFile(QProcess::nullDevice());
+    proc.start(QStringLiteral("ffmpeg"),
+               {QStringLiteral("-y"), QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-nostdin"),
+                QStringLiteral("-ss"), startSec, QStringLiteral("-to"), endSec,
+                QStringLiteral("-i"), path, QStringLiteral("-c"), QStringLiteral("copy"),
+                QStringLiteral("-avoid_negative_ts"), QStringLiteral("make_zero"), target});
+    if (!proc.waitForFinished(60000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0 || !QFileInfo::exists(target)) {
+        QFile::remove(target);
+        return {};
+    }
+    if (replaceOriginal) {
+        QFile::remove(path);
+        if (!QFile::rename(target, path)) {
+            QFile::remove(target);
+            return {};
+        }
+        return path;
+    }
+    return target;
 }

@@ -169,3 +169,15 @@ test("slideshow transition and speed cyclers wrap cleanly across all options", (
   expect(Logic.nextChoice(Logic.slideshowSpeeds, 4500)).toBe(7000);
   expect(Logic.nextChoice(Logic.slideshowSpeeds, 7000)).toBe(3000);
 });
+
+test("video playback speed formatting and trim range clamping", () => {
+  expect(Logic.videoSpeeds).toEqual([0.5, 1, 1.5, 2]);
+  expect(Logic.formatSpeed(1)).toBe("1×");
+  expect(Logic.formatSpeed(0.5)).toBe("0.5×");
+  expect(Logic.formatSpeed(1.5)).toBe("1.5×");
+  expect(Logic.nextChoice(Logic.videoSpeeds, 1)).toBe(1.5);
+  expect(Logic.nextChoice(Logic.videoSpeeds, 2)).toBe(0.5);
+  expect(Logic.clampTrimRange(-500, 5000, 10000)).toEqual({ start: 0, end: 5000 });
+  expect(Logic.clampTrimRange(4000, 4050, 10000)).toEqual({ start: 4000, end: 4250 });
+  expect(Logic.clampTrimRange(9900, 12000, 10000)).toEqual({ start: 9750, end: 10000 });
+});

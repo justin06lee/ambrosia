@@ -51,6 +51,30 @@ Item {
     property bool muted: false
     property real volume: 1.0
     property bool looping: Prefs.loopVideo
+    property real playbackRate: 1.0
+    property bool trimming: false
+    property real trimStart: 0
+    property real trimEnd: 0
+    function beginTrim() {
+        const dur = bar.length;
+        if (!film || dur <= 250)
+            return;
+        trimStart = 0;
+        trimEnd = dur;
+        trimming = true;
+        stir();
+    }
+    function commitTrim() {
+        if (!trimming || !photo.path)
+            return;
+        const clamped = Logic.clampTrimRange(trimStart, trimEnd, bar.length);
+        if (clamped.end <= clamped.start)
+            return;
+        if (player && playing)
+            player.pause();
+        Library.trimVideo(photo.path, clamped.start, clamped.end, false);
+        trimming = false;
+    }
     function togglePlay() {
         if (player === null)
             return;
@@ -68,8 +92,10 @@ Item {
     onRowChanged: {
         refresh();
         zoom = 1;
+        playbackRate = 1.0;
+        trimming = false;
     }
-    onVisibleChanged: if (!visible) { photo = ({}); editing = false; }
+    onVisibleChanged: if (!visible) { photo = ({}); editing = false; trimming = false; playbackRate = 1.0; }
     Connections {
         target: viewer.shelf
         function onRefilled() { viewer.refresh(); }
@@ -168,6 +194,7 @@ Item {
                         id: player
                         source: viewer.photo.path !== undefined ? Library.addresses([viewer.photo.path])[0] : ""
                         loops: viewer.looping ? MediaPlayer.Infinite : 1
+                        playbackRate: viewer.playbackRate
                         videoOutput: output
                         audioOutput: AudioOutput {
                             muted: viewer.muted
@@ -210,19 +237,127 @@ Item {
         }
     }
     Rectangle {
+        id: trimBar
+        visible: viewer.film && viewer.trimming
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: bar.y - height - 10
+        width: Math.min(parent.width - 48, 560)
+        height: 44
+        radius: 14
+        color: "#d4202020"
+        border.width: 1
+        border.color: "#33ffffff"
+
+        Label {
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            font.pixelSize: 11
+            font.weight: 600
+            font.features: ({ "tnum": 1 })
+            color: "#ffd60a"
+            text: Logic.clock(viewer.trimStart) + " – " + Logic.clock(viewer.trimEnd)
+        }
+        Item {
+            id: trimTrack
+            x: 116
+            width: parent.width - x - 128
+            height: parent.height
+            readonly property real dur: Math.max(1, bar.length)
+            readonly property real sx: Math.round(width * Math.max(0, Math.min(1, viewer.trimStart / dur)))
+            readonly property real ex: Math.round(width * Math.max(0, Math.min(1, viewer.trimEnd / dur)))
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 18
+                radius: 4
+                color: "#38ffffff"
+            }
+            Rectangle {
+                x: trimTrack.sx
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(12, trimTrack.ex - trimTrack.sx)
+                height: 22
+                radius: 4
+                color: "#33ffd60a"
+                border.width: 2
+                border.color: "#ffd60a"
+            }
+            // Start handle
+            Rectangle {
+                x: Math.max(0, trimTrack.sx - 5)
+                anchors.verticalCenter: parent.verticalCenter
+                width: 10
+                height: 24
+                radius: 4
+                color: "#ffd60a"
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -6
+                    onPositionChanged: (mouse) => {
+                        if (!pressed) return;
+                        const pt = mapToItem(trimTrack, mouse.x, 0).x;
+                        const ms = Math.round(Math.max(0, Math.min(1, pt / trimTrack.width)) * trimTrack.dur);
+                        const clamped = Logic.clampTrimRange(ms, viewer.trimEnd, trimTrack.dur);
+                        viewer.trimStart = clamped.start;
+                        if (viewer.player) viewer.player.position = clamped.start;
+                    }
+                }
+            }
+            // End handle
+            Rectangle {
+                x: Math.min(trimTrack.width - width, trimTrack.ex - 5)
+                anchors.verticalCenter: parent.verticalCenter
+                width: 10
+                height: 24
+                radius: 4
+                color: "#ffd60a"
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -6
+                    onPositionChanged: (mouse) => {
+                        if (!pressed) return;
+                        const pt = mapToItem(trimTrack, mouse.x, 0).x;
+                        const ms = Math.round(Math.max(0, Math.min(1, pt / trimTrack.width)) * trimTrack.dur);
+                        const clamped = Logic.clampTrimRange(viewer.trimStart, ms, trimTrack.dur);
+                        viewer.trimEnd = clamped.end;
+                        if (viewer.player) viewer.player.position = clamped.end;
+                    }
+                }
+            }
+        }
+        Rectangle {
+            x: parent.width - 118
+            anchors.verticalCenter: parent.verticalCenter
+            width: 52; height: 24; radius: 12
+            color: cancelTrimMa.pressed ? "#44ffffff" : "#26ffffff"
+            Label { anchors.centerIn: parent; text: "Cancel"; font.pixelSize: 11; color: "white" }
+            MouseArea { id: cancelTrimMa; anchors.fill: parent; onClicked: viewer.trimming = false }
+        }
+        Rectangle {
+            x: parent.width - 60
+            anchors.verticalCenter: parent.verticalCenter
+            width: 48; height: 24; radius: 12
+            color: applyTrimMa.pressed ? "#d4b000" : "#ffd60a"
+            Label { anchors.centerIn: parent; text: "Trim"; font.pixelSize: 11; font.weight: 700; color: "#1c1c1e" }
+            MouseArea { id: applyTrimMa; anchors.fill: parent; onClicked: viewer.commitTrim() }
+        }
+    }
+
+    Rectangle {
         id: bar
         readonly property real length: viewer.player !== null ? Math.max(viewer.player.duration, viewer.photo.duration ?? 0) : 0
         readonly property real at: viewer.player !== null ? viewer.player.position : 0
         visible: viewer.film && opacity > 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height - height - 22
-        width: Math.min(parent.width - 48, 540)
+        width: Math.min(parent.width - 48, 640)
         height: 44
         radius: 22
         color: "#b8242424"
         border.width: 1
         border.color: "#24ffffff"
-        opacity: !viewer.playing || viewer.stirred || over.hovered || scrub.pressed || volScrub.pressed ? 1 : 0
+        opacity: !viewer.playing || viewer.stirred || viewer.trimming || over.hovered || scrub.pressed || volScrub.pressed ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200 } }
         HoverHandler { id: over }
 
@@ -321,8 +456,63 @@ Item {
         }
         Time {
             id: remaining
-            x: loopBtn.x - width - 2
+            x: speedBtn.x - width - 4
             text: "−" + Logic.clock(Math.max(0, bar.length - bar.at))
+        }
+        Item {
+            id: speedBtn
+            x: trimBtn.x - width - 2
+            width: 38
+            height: 44
+            Accessible.role: Accessible.Button
+            Accessible.name: "Playback Speed"
+            Rectangle {
+                anchors.centerIn: parent
+                width: 34; height: 24; radius: 12
+                color: viewer.playbackRate !== 1.0 ? "#cc0a84ff" : (speedMa.pressed ? "#33ffffff" : speedMa.containsMouse ? "#1affffff" : "transparent")
+            }
+            Label {
+                anchors.centerIn: parent
+                text: Logic.formatSpeed(viewer.playbackRate)
+                font.pixelSize: 11
+                font.weight: 600
+                color: "white"
+            }
+            MouseArea {
+                id: speedMa
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: {
+                    viewer.playbackRate = Logic.nextChoice(Logic.videoSpeeds, viewer.playbackRate);
+                    viewer.stir();
+                }
+            }
+        }
+        Item {
+            id: trimBtn
+            x: loopBtn.x - width - 2
+            width: 40
+            height: 44
+            Accessible.role: Accessible.Button
+            Accessible.name: "Trim Video"
+            Rectangle {
+                anchors.centerIn: parent
+                width: 36; height: 24; radius: 12
+                color: viewer.trimming ? "#ffd60a" : (trimMa.pressed ? "#33ffffff" : trimMa.containsMouse ? "#1affffff" : "transparent")
+            }
+            Label {
+                anchors.centerIn: parent
+                text: "Trim"
+                font.pixelSize: 11
+                font.weight: 600
+                color: viewer.trimming ? "#1c1c1e" : "white"
+            }
+            MouseArea {
+                id: trimMa
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: viewer.trimming ? (viewer.trimming = false) : viewer.beginTrim()
+            }
         }
         Press {
             id: loopBtn

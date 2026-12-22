@@ -214,6 +214,22 @@ export function formatKeywords(list) {
 
 export const slideshowTransitions = ["Dissolve", "Slide", "Push", "Fade"];
 export const slideshowSpeeds = [3000, 4500, 7000];
+export const videoSpeeds = [0.5, 1, 1.5, 2];
+
+export function formatSpeed(rate) {
+    const r = Number(rate) || 1;
+    return (Number.isInteger(r) ? String(r) : r.toFixed(1)) + "×";
+}
+
+export function clampTrimRange(startMs, endMs, durationMs) {
+    const dur = Math.max(0, Math.round(Number(durationMs) || 0));
+    if (dur <= 0)
+        return { start: 0, end: 0 };
+    const minSpan = Math.min(250, dur);
+    let s = Math.max(0, Math.min(dur - minSpan, Math.round(Number(startMs) || 0)));
+    let e = Math.max(s + minSpan, Math.min(dur, Math.round(Number(endMs) || dur)));
+    return { start: s, end: e };
+}
 
 export function nextChoice(list, current) {
     if (!list || list.length === 0)

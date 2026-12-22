@@ -131,8 +131,11 @@ public:
 
     // To the Trash: how many went.
     Q_INVOKABLE int trash(const QStringList &paths);
-    // A quarter turn each, where they lie: how many turned.
+    // A quarter turn each, where they lie: how many turned (photos and videos).
     Q_INVOKABLE int rotate(const QStringList &paths, bool left);
+    // Losslessly trim a video to [startMs, endMs]; saves a trimmed copy beside
+    // the original (or replaces it) and rescans the library.
+    Q_INVOKABLE QString trimVideo(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal = false);
     // Non-destructive photo editing: adjustment recipes live in library.json
     // and rendered copies live under <cache>/edits/ so originals are never altered.
     Q_INVOKABLE bool hasEdits(const QString &path) const { return m_edits.contains(path); }

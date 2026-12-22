@@ -1199,7 +1199,8 @@ int Library::rotate(const QStringList &paths, bool left)
     int turned = 0;
     for (const QString &path : paths) {
         const QDateTime was = QFileInfo(path).lastModified();
-        if (!Shot::turn(path, left) && !turnWhole(path, left))
+        const bool ok = Video::is(path) ? Video::rotate(path, left) : (Shot::turn(path, left) || turnWhole(path, left));
+        if (!ok)
             continue;
         ++turned;
         // The file's time a second on: a picture with no date of its own
@@ -1211,6 +1212,14 @@ int Library::rotate(const QStringList &paths, bool left)
     if (turned > 0)
         rescan();
     return turned;
+}
+
+QString Library::trimVideo(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal)
+{
+    const QString made = Video::trim(path, startMs, endMs, replaceOriginal);
+    if (!made.isEmpty())
+        rescan();
+    return made;
 }
 
 namespace {
