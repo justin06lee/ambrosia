@@ -41,6 +41,7 @@ Singleton {
     property alias dockAutohide: adapter.dockAutohide
     property alias dockBounce: adapter.dockBounce
     property alias dockIndicators: adapter.dockIndicators
+    property alias dockMinimizeToApp: adapter.dockMinimizeToApp
     // After the kept apps, a line and the apps open or used lately that
     // aren't kept (Apps.recents), as a Mac's Dock shows them.
     property alias dockRecents: adapter.dockRecents
@@ -113,7 +114,7 @@ Singleton {
         "highlightColor", "iconStyle", "doNotDisturb", "dndUntil", "airdrop",
         "stageManager", "wallpaper", "wallpaperFit", "wallpaperRecent",
         "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
-        "dockBounce", "dockIndicators", "menuBarAutohide", "menuBarBackground",
+        "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
         "notificationPreviews", "notificationApps", "notificationsOff", "ncHiddenWidgets",
@@ -223,6 +224,7 @@ Singleton {
             property bool dockAutohide: false
             property bool dockBounce: true
             property bool dockIndicators: true
+            property bool dockMinimizeToApp: false
             property string menuBarAutohide: "fullscreen"
             property bool menuBarBackground: false
             property list<string> menuBarHidden: ["bluetooth"]

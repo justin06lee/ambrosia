@@ -31,6 +31,9 @@ Singleton {
     // `activeFullScreenOn` is that screen's place, "x,y".
     property bool activeFullScreen: false
     property string activeFullScreenOn: ""
+    // Minimized windows across all open apps, for the Dock's right-hand section
+    // when System Settings ▸ Desktop & Dock ▸ Minimize windows into application icon is off.
+    property var minimizedWindows: []
     // Which keyboard layer the focused app has (from KeyLayer.qml): menus
     // write a terminal's shortcuts by it.
     property string keyLayer: "default"
@@ -51,7 +54,53 @@ Singleton {
         precision: SystemClock.Hours
     }
 
+    function refreshMinimized() {
+        const out = [];
+        for (let row = 0; row < tasksModel.rowCount(); row++) {
+            const top = tasksModel.makeModelIndex(row);
+            const appId = (get(top, TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "");
+            const rawApp = get(top, TaskManager.AbstractTasksModel.AppName) || "";
+            const entry = entryFor(appId, rawApp);
+            const appName = entry?.name || rawApp || appId;
+            const icon = entry?.icon ?? "";
+            const suffix = appName ? " — " + appName : "";
+            const count = tasksModel.rowCount(top);
+            if (count === 0) {
+                if (get(top, TaskManager.AbstractTasksModel.IsWindow) === true
+                    && get(top, TaskManager.AbstractTasksModel.IsMinimized) === true) {
+                    let title = String(get(top, Qt.DisplayRole) || appName || "Window");
+                    if (suffix && title.endsWith(suffix) && title.length > suffix.length)
+                        title = title.slice(0, -suffix.length);
+                    out.push({ row: row, child: -1, appId: appId, appName: appName, title: title, icon: icon });
+                }
+            } else {
+                for (let c = 0; c < count; c++) {
+                    const idx = tasksModel.makeModelIndex(row, c);
+                    if (get(idx, TaskManager.AbstractTasksModel.IsMinimized) !== true) continue;
+                    let title = String(get(idx, Qt.DisplayRole) || appName || "Window");
+                    if (suffix && title.endsWith(suffix) && title.length > suffix.length)
+                        title = title.slice(0, -suffix.length);
+                    out.push({ row: row, child: c, appId: appId, appName: appName, title: title, icon: icon });
+                }
+            }
+        }
+        minimizedWindows = out;
+    }
+
+    function restoreWindow(row, child) {
+        if (row < 0) return;
+        const idx = child >= 0 ? tasksModel.makeModelIndex(row, child) : tasksModel.makeModelIndex(row);
+        tasksModel.requestActivate(idx);
+    }
+
+    function closeChildWindow(row, child) {
+        if (row < 0) return;
+        const idx = child >= 0 ? tasksModel.makeModelIndex(row, child) : tasksModel.makeModelIndex(row);
+        tasksModel.requestClose(idx);
+    }
+
     function update() {
+        refreshMinimized();
         if (frozen) return;
         const index = tasksModel.activeTask;
         if (!index.valid) {

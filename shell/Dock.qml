@@ -99,12 +99,14 @@ PanelWindow {
     // distance from there is what magnifies it, so that the Dock's growing
     // doesn't feed back into it. An icon past the apps is past the separator.
     readonly property int appCount: appRepeater.count
+    readonly property var minimizedList: Settings.dockMinimizeToApp ? [] : (Apps.minimizedWindows ?? [])
+    readonly property int minCount: minimizedList.length
     // The apps that aren't kept come after a line of their own, as a Mac's
     // recent apps do (Apps.recents, and whatever else is open): the row
     // that line stands before, or -1 with none to show or the setting off.
     readonly property int lineSlot: Settings.dockRecents && Apps.keptRows > 0 && Apps.keptRows < appCount
         ? Apps.keptRows : -1
-    readonly property real restLength: (appCount + 2) * (icon + gap) + dividerSlot + 2 * endPad + (lineSlot >= 0 ? dividerSlot + gap : 0)
+    readonly property real restLength: (appCount + minCount + 2) * (icon + gap) + dividerSlot + 2 * endPad + (lineSlot >= 0 ? dividerSlot + gap : 0)
     function restMiddle(slot) {
         return (length - restLength) / 2 + endPad + slot * (icon + gap) + icon / 2
             + (lineSlot >= 0 && slot >= lineSlot ? dividerSlot + gap : 0) + (slot >= appCount ? dividerSlot + gap : 0);
@@ -465,6 +467,7 @@ PanelWindow {
                                     { text: "Genie Effect", checked: Session.minimizeEffect === "genie", action: () => Session.setMinimizeEffect("genie") },
                                     { text: "Scale Effect", checked: Session.minimizeEffect === "scale", action: () => Session.setMinimizeEffect("scale") },
                                 ] },
+                                { text: "Minimize Windows into Application Icon", checked: Settings.dockMinimizeToApp, action: () => Settings.dockMinimizeToApp = !Settings.dockMinimizeToApp },
                                 { separator: true },
                                 { text: "Dock Settings…", action: () => Session.settings("dock") },
                             ]);
@@ -505,13 +508,37 @@ PanelWindow {
                 }
             }
 
+            // Minimized windows (shown between the Dock divider and Downloads
+            // whenever "Minimize windows into application icon" is off).
+            Repeater {
+                model: dock.minimizedList
+
+                DockItem {
+                    id: minItem
+                    required property int index
+                    required property var modelData
+                    slot: dock.appCount + index
+                    name: modelData.title || modelData.appName
+                    minimizedCard: true
+                    badgeIcon: Quickshell.iconPath(Apps.iconName(modelData.icon), "application-x-executable")
+                    onClicked: Apps.restoreWindow(modelData.row, modelData.child)
+                    onMiddleClicked: Apps.closeChildWindow(modelData.row, modelData.child)
+                    onMenuRequested: dock.openMenu(minItem, [
+                        { text: "Show", action: () => Apps.restoreWindow(modelData.row, modelData.child) },
+                        { text: "Close Window", action: () => Apps.closeChildWindow(modelData.row, modelData.child) },
+                        { separator: true },
+                        { text: "Quit " + (modelData.appName || "App"), action: () => Apps.quit(modelData.row) },
+                    ])
+                }
+            }
+
             // Downloads: a macOS-style stack showing the newest file's icon / fanned stack
             // (or Downloads folder when empty). Clicked, opens the stack grid over the Dock.
             DockItem {
                 id: downloads
                 readonly property string folder: dock.downloadsDir
                 readonly property bool showStack: Settings.stackDisplay !== "folder" && downloadsFiles.count > 0
-                slot: dock.appCount
+                slot: dock.appCount + dock.minCount
                 name: "Downloads"
                 stackCount: showStack ? downloadsFiles.count : 0
                 iconSource: showStack
@@ -578,7 +605,7 @@ PanelWindow {
 
             DockItem {
                 id: trash
-                slot: dock.appCount + 1
+                slot: dock.appCount + dock.minCount + 1
                 name: "Trash"
                 iconSource: `file://${Quickshell.shellDir}/trash-${dock.trashFull ? "full" : "empty"}.svg`
                 art: dock.tileArt
@@ -824,6 +851,8 @@ PanelWindow {
         // something is on a bar across its foot (-1: none).
         property int badge: 0
         property real progress: -1
+        property bool minimizedCard: false
+        property string badgeIcon: ""
         // Its place along the Dock, and how big the pointer's nearness makes it.
         property int slot: 0
         property real hop: 0
@@ -908,7 +937,7 @@ PanelWindow {
             }
 
             AppTile {
-                visible: item.glyph === ""
+                visible: item.glyph === "" && !item.minimizedCard
                 // Drawn as large as it will ever show, and scaled down from there.
                 readonly property real most: 1 + dock.swell
                 x: (parent.width - width) / 2
@@ -948,6 +977,73 @@ PanelWindow {
                 alwaysRunToEnd: true
                 NumberAnimation { target: item; property: "hop"; to: 16; duration: 300; easing.type: Easing.OutQuad }
                 NumberAnimation { target: item; property: "hop"; to: 0; duration: 300; easing.type: Easing.InQuad }
+            }
+
+            // Minimized window preview card (macOS right-hand Dock section):
+            // rounded Liquid Glass mini-window with traffic lights & bottom-right app badge.
+            Item {
+                visible: item.minimizedCard
+                anchors.fill: parent
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width * 0.90
+                    height: parent.height * 0.72
+                    radius: Math.max(4, Math.round(5 * dock.proportion))
+                    color: Theme.dark ? "#2c2b2a" : "#f7f7f7"
+                    border.width: 0.75
+                    border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.22)
+                    clip: true
+
+                    // Mini titlebar strip + 3 traffic lights.
+                    Rectangle {
+                        width: parent.width
+                        height: Math.max(6, Math.round(8 * dock.proportion))
+                        color: Theme.dark ? "#3a3837" : "#ececeb"
+                        Row {
+                            x: Math.max(3, Math.round(4 * dock.proportion))
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: Math.max(1.5, 2 * dock.proportion)
+                            Repeater {
+                                model: [Theme.windowControls.close, Theme.windowControls.minimize, Theme.windowControls.zoom]
+                                Rectangle {
+                                    required property color modelData
+                                    width: Math.max(2.5, 3 * dock.proportion)
+                                    height: width
+                                    radius: width / 2
+                                    color: modelData
+                                }
+                            }
+                        }
+                    }
+
+                    // Subtle content bars representing the minimized window body.
+                    Column {
+                        x: Math.max(4, Math.round(5 * dock.proportion))
+                        y: Math.max(10, Math.round(13 * dock.proportion))
+                        width: parent.width - 2 * x
+                        spacing: Math.max(2.5, Math.round(3.5 * dock.proportion))
+                        Repeater {
+                            model: [0.76, 0.92, 0.64]
+                            Rectangle {
+                                required property real modelData
+                                width: parent.width * modelData
+                                height: Math.max(2, Math.round(2.5 * dock.proportion))
+                                radius: height / 2
+                                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
+                            }
+                        }
+                    }
+                }
+
+                // Bottom-right app badge identifying the minimized window's owner.
+                IconImage {
+                    visible: item.badgeIcon !== ""
+                    anchors { right: parent.right; bottom: parent.bottom; rightMargin: -1; bottomMargin: 1 }
+                    width: Math.max(16, Math.round(parent.width * 0.44))
+                    height: width
+                    source: item.badgeIcon
+                }
             }
 
             // Folders in the Dock: a glyph on a frosted tile, the app icon's
