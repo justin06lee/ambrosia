@@ -33,8 +33,8 @@ Window {
         return names[category] || "All";
     }
     readonly property bool composing: composeSheet.visible
-    function openCompose(toAddr, subj, bodyText, dId) {
-        composeSheet.openWith(toAddr, subj, bodyText, dId);
+    function openCompose(toAddr, subj, bodyText, dId, ccAddr) {
+        composeSheet.openWith(toAddr, subj, bodyText, dId, ccAddr || "");
     }
     function openAddAccount() { accountSheet.visible = true; }
     function openNewMailbox() { newMailboxSheet.open(); }
@@ -56,18 +56,51 @@ Window {
     function replySelected(all) {
         if (!currentMsg.id) return;
         const subj = currentMsg.subject.startsWith("Re:") ? currentMsg.subject : ("Re: " + currentMsg.subject);
-        openCompose(currentMsg.from || currentMsg.sender, subj, "\n\nOn " + currentMsg.dateLabel + ", " + currentMsg.sender + " wrote:\n> " + currentMsg.body, "");
+        const primaryTo = currentMsg.from || currentMsg.sender;
+        let cc = "";
+        if (all) {
+            const selfEmail = MailStore.accounts.length > 0 ? String(MailStore.accounts[0].email || "").toLowerCase() : "me@ambrosia.local";
+            const extras = [currentMsg.to || "", currentMsg.cc || ""].join(",")
+                .split(/[,;]+/)
+                .map(s => s.trim())
+                .filter(s => s !== "" && s.toLowerCase() !== selfEmail && s.toLowerCase() !== String(primaryTo).toLowerCase());
+            cc = Array.from(new Set(extras)).join(", ");
+        }
+        openCompose(primaryTo, subj, "\n\nOn " + currentMsg.dateLabel + ", " + currentMsg.sender + " wrote:\n> " + currentMsg.body, "", cc);
     }
     function forwardSelected() {
         if (!currentMsg.id) return;
         const subj = currentMsg.subject.startsWith("Fwd:") ? currentMsg.subject : ("Fwd: " + currentMsg.subject);
-        openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "");
+        openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "", "");
     }
     function deleteSelected() {
         if (selectedId === "") return;
         const id = selectedId;
         selectedId = "";
         MailStore.deleteMessage(id);
+    }
+    function archiveSelected() {
+        if (selectedId === "") return;
+        const id = selectedId;
+        selectedId = "";
+        MailStore.moveMessage(id, "archive");
+    }
+    function junkSelected() {
+        if (selectedId === "") return;
+        const id = selectedId;
+        selectedId = "";
+        MailStore.moveMessage(id, "junk");
+    }
+    function toggleReadSelected() {
+        if (!currentMsg.id) return;
+        MailStore.markRead(currentMsg.id, !currentMsg.read);
+    }
+    function stepSelection(delta) {
+        if (listed.length === 0) return;
+        const idx = listed.findIndex(m => m.id === selectedId);
+        const next = idx < 0 ? (delta > 0 ? 0 : listed.length - 1)
+            : Math.max(0, Math.min(listed.length - 1, idx + delta));
+        selectMessage(listed[next].id);
     }
 
     title: mailboxTitle()
@@ -110,6 +143,27 @@ Window {
         border.width: win.maximized ? 0 : 0.5
         border.color: Look.dark ? "#28ffffff" : "#18000000"
         clip: true
+
+        // Keyboard navigation & macOS Mail shortcuts when no modal sheet or search input is active.
+        Item {
+            anchors.fill: parent
+            focus: !win.composing && !accountSheet.visible && !searchInput.activeFocus
+            Keys.onPressed: event => {
+                const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+                const shift = event.modifiers & Qt.ShiftModifier;
+                if (event.key === Qt.Key_Down) { win.stepSelection(1); event.accepted = true; }
+                else if (event.key === Qt.Key_Up) { win.stepSelection(-1); event.accepted = true; }
+                else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) { win.deleteSelected(); event.accepted = true; }
+                else if (cmd && !shift && event.key === Qt.Key_N) { win.openCompose("", "", "", "", ""); event.accepted = true; }
+                else if (cmd && !shift && event.key === Qt.Key_R) { win.replySelected(false); event.accepted = true; }
+                else if (cmd && shift && event.key === Qt.Key_R) { win.replySelected(true); event.accepted = true; }
+                else if (cmd && shift && event.key === Qt.Key_F) { win.forwardSelected(); event.accepted = true; }
+                else if (cmd && shift && event.key === Qt.Key_U) { win.toggleReadSelected(); event.accepted = true; }
+                else if (cmd && shift && event.key === Qt.Key_L && win.selectedId !== "") { MailStore.toggleFlag(win.selectedId); event.accepted = true; }
+                else if (cmd && shift && event.key === Qt.Key_J) { win.junkSelected(); event.accepted = true; }
+                else if (cmd && !shift && event.key === Qt.Key_F) { win.searchOpen = true; Qt.callLater(() => searchInput.forceActiveFocus()); event.accepted = true; }
+            }
+        }
 
         // Pane 1: Flush edge-to-edge macOS 27.3 Sidebar
         Sidebar {

@@ -34,13 +34,25 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Quota Limits…"; onTriggered: bar.win.openQuotaLimits() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get All New Mail"; shortcut: "Ctrl+Shift+N"; onTriggered: MailStore.syncAll() }
+        Platform.MenuItem { text: "Mark All Messages as Read"; onTriggered: MailStore.markAllRead(bar.win.mailbox) }
+        Platform.MenuItem { text: "Erase Deleted Items"; enabled: MailStore.countFor("trash", false) > 0; onTriggered: MailStore.emptyTrash() }
     }
     Platform.Menu {
         title: "Message"
         Platform.MenuItem { text: "Reply"; shortcut: "Ctrl+R"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.replySelected(false) }
+        Platform.MenuItem { text: "Reply All"; shortcut: "Ctrl+Shift+R"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.replySelected(true) }
         Platform.MenuItem { text: "Forward"; shortcut: "Ctrl+Shift+F"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.forwardSelected() }
         Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: bar.win.currentMsg.read ? "Mark as Unread" : "Mark as Read"
+            shortcut: "Ctrl+Shift+U"
+            enabled: bar.win.selectedId !== ""
+            onTriggered: bar.win.toggleReadSelected()
+        }
         Platform.MenuItem { text: "Flag"; shortcut: "Ctrl+Shift+L"; enabled: bar.win.selectedId !== ""; onTriggered: MailStore.toggleFlag(bar.win.selectedId) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Archive"; shortcut: "Meta+Ctrl+A"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.archiveSelected() }
+        Platform.MenuItem { text: "Move to Junk"; shortcut: "Ctrl+Shift+J"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.junkSelected() }
         Platform.MenuItem { text: "Move to Trash"; shortcut: "Backspace"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.deleteSelected() }
     }
     Platform.Menu {

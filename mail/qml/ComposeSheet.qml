@@ -16,10 +16,10 @@ Rectangle {
     color: Look.sheetScrim
     z: 40
 
-    function openWith(toAddr, subj, bodyText, dId) {
+    function openWith(toAddr, subj, bodyText, dId, ccAddr) {
         draftId = dId || "";
         toField.text = toAddr || "";
-        ccField.text = "";
+        ccField.text = ccAddr || "";
         subjField.text = subj || "";
         bodyEdit.text = bodyText || "";
         errorText = "";
