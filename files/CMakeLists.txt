@@ -172,6 +172,9 @@ qt_add_qml_module(ambrosia-files
         qml/EncryptDiskPasswordSheet.qml
         qml/DecryptDiskPasswordSheet.qml
         qml/ChooseAppHandlerAccessoryBar.qml
+        qml/UnmountDiskAlertSheet.qml
+        qml/EjectFailedSheet.qml
+        qml/DiscInsertActionSheet.qml
     RESOURCES
         art/folder.svg
         art/document.svg
