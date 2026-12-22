@@ -1784,6 +1784,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MediaProductHeaderRow.qml
         qml/MediaTrackListRow.qml
         qml/MediaEmptyStateCard.qml
+        qml/GameChallengeFriendsSheet.qml
+        qml/GameLeaderboardDetailCard.qml
+        qml/GameLeaderboardScoresPane.qml
+        qml/GameLeaderboardTopRankRow.qml
+        qml/GameLeaderboardRankRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
