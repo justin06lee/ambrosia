@@ -1619,6 +1619,10 @@ qt_add_qml_module(ambrosia-settings
         qml/CloudMobileDocumentRow.qml
         qml/CloudOfflineActionPane.qml
         qml/AccountRecoveryKeyRow.qml
+        qml/DeviceManagementConsentSheet.qml
+        qml/ProfileInstallProgressSheet.qml
+        qml/AppleIdModalSignInSheet.qml
+        qml/AppleIdSecondFactorSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
