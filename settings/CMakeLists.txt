@@ -1663,6 +1663,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GameCenterNicknameSuggestionsPane.qml
         qml/GameCenterTurnMatchSheet.qml
         qml/GameCenterChallengeDetailCard.qml
+        qml/GameCenterTurnDetailCard.qml
+        qml/GameCenterLeaderboardDetailCard.qml
+        qml/GameCenterLeaderboardMetaRow.qml
+        qml/GameCenterPlayerRow.qml
+        qml/GameCenterLoadingRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
