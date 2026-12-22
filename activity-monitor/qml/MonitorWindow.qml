@@ -94,6 +94,8 @@ Window {
         property var gpuNames: []
         property var memoryHistory: []
         property var energyHistory: []
+        property var battery: ({ present: false, percent: 0, status: "AC Power", watts: 0, acOnline: true, minutesRemaining: -1 })
+        property var batteryHistory: []
         property var ioHistory: []
         property var diskDataHistory: []
         property var packetsHistory: []
@@ -132,6 +134,10 @@ Window {
                 coreHistory = Monitor.pushCoreHistory(coreHistory, coreUsage, Look.history);
             }
             memoryHistory = Monitor.pushed(memoryHistory, memory.pressure, Look.history);
+            if (system.battery) {
+                battery = system.battery;
+                batteryHistory = Monitor.pushed(batteryHistory, system.battery.present ? system.battery.percent : 100, Look.history);
+            }
             before = system;
             now = system;
         }
@@ -154,7 +160,10 @@ Window {
         relist();
     }
     function relist() {
-        rows = Monitor.listed(all, { category: category, me: Sampler.me, chosen: picked, search: toolbar.search.text, sortKey: sort.key, descending: sort.descending, collapsed: collapsed });
+        const source = (tabKey === "energy" && category !== "hierarchy" && category !== "selected")
+            ? Monitor.foldAppEnergy(all)
+            : all;
+        rows = Monitor.listed(source, { category: category, me: Sampler.me, chosen: picked, search: toolbar.search.text, sortKey: sort.key, descending: sort.descending, collapsed: collapsed });
         // Processes that have ended, or that the view no longer lists, aren't chosen any more.
         const alive = new Set(rows.map(p => p.pid));
         const keptSel = selectedPids.filter(id => alive.has(id));

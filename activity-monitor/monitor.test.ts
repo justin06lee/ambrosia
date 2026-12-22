@@ -240,3 +240,26 @@ test("filterSampleFrames hides idle wait kernel frames and preserves active stac
     expect(trimmed.text).not.toContain("ep_poll+0x120");
     expect(trimmed.text).not.toContain("futex_wait_queue");
 });
+
+test("battery formatting and app helper folding for the Energy tab", () => {
+    expect(Monitor.formatBatteryTime(255, "Discharging", true, false)).toBe("4:15");
+    expect(Monitor.formatBatteryTime(42, "Charging", true, true)).toBe("0:42 until full");
+    expect(Monitor.formatBatteryTime(-1, "Full", true, true)).toBe("Fully Charged");
+    expect(Monitor.formatBatteryTime(-1, "AC Power", false, true)).toBe("—");
+    expect(Monitor.formatWatts(11.42)).toBe("11.4 W");
+    expect(Monitor.formatWatts(0)).toBe("—");
+
+    const procs = [
+        { pid: 100, ppid: 1, name: "Firefox", icon: "firefox", energy: 8.0, cpu: 6.0, wakeups: 120, gpu: 2.0, sleep: false },
+        { pid: 101, ppid: 100, name: "Web Content", icon: "", energy: 14.5, cpu: 12.0, wakeups: 300, gpu: 4.0, sleep: true },
+        { pid: 102, ppid: 101, name: "RDD Process", icon: "", energy: 2.5, cpu: 2.0, wakeups: 50, gpu: 0, sleep: false },
+        { pid: 200, ppid: 1, name: "systemd", icon: "", energy: 0.4, cpu: 0.2, wakeups: 10, gpu: 0, sleep: false },
+    ];
+    const folded = Monitor.foldAppEnergy(procs);
+    expect(folded.map((p: any) => p.pid)).toEqual([100, 200]);
+    expect(folded[0].energy).toBeCloseTo(25.0, 5);
+    expect(folded[0].cpu).toBeCloseTo(20.0, 5);
+    expect(folded[0].wakeups).toBe(470);
+    expect(folded[0].sleep).toBe(true);
+    expect(folded[0].helperCount).toBe(2);
+});

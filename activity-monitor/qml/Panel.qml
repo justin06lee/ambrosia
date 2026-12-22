@@ -225,6 +225,35 @@ Item {
             most: Monitor.ceiling(panel.stats.energyHistory, 20)
             history: panel.stats.energyHistory
         }
+        GraphPane {
+            visible: panel.tabKey === "energy"
+            place: 1
+            title: panel.stats.battery.present ? "BATTERY LEVEL" : "POWER SOURCE"
+            kind: "area"
+            most: 100
+            up: panel.stats.battery.present && panel.stats.battery.percent <= 15 && panel.stats.battery.status === "Discharging"
+                ? Look.red
+                : panel.stats.battery.present && panel.stats.battery.percent <= 30 && panel.stats.battery.status === "Discharging"
+                ? Look.yellow
+                : Look.green
+            history: panel.stats.batteryHistory
+        }
+        Pane {
+            visible: panel.tabKey === "energy"
+            place: 2
+            StatRows {
+                anchors.fill: parent
+                ruled: 3
+                leftPad: 13
+                rightPad: 13
+                rows: [
+                    { label: "Remaining Charge:", value: panel.stats.battery.present ? (Math.round(panel.stats.battery.percent) + "%") : "No Battery" },
+                    { label: "Time Remaining:", value: Monitor.formatBatteryTime(panel.stats.battery.minutesRemaining, panel.stats.battery.status, panel.stats.battery.present, panel.stats.battery.acOnline) },
+                    { label: "Power Draw:", value: Monitor.formatWatts(panel.stats.battery.watts) },
+                    { label: "Power Source:", value: panel.stats.battery.acOnline ? "AC Power" : "Battery" },
+                ]
+            }
+        }
 
         // Disk.
         Pane {

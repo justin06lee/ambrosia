@@ -711,6 +711,89 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
     }
     all.insert(QStringLiteral("gpus"), gpus);
 
+    // Battery & AC adapter telemetry from Linux /sys/class/power_supply/* for the Energy tab.
+    bool batPresent = false;
+    bool acOnline = false;
+    bool sawMains = false;
+    double energyNowUwh = 0.0, energyFullUwh = 0.0, powerNowUw = 0.0;
+    double fallbackCapSum = 0.0;
+    int batCount = 0;
+    QString batStatus;
+    if (DIR *ps = opendir("/sys/class/power_supply")) {
+        char ppath[192];
+        auto readNum = [&](const char *dev, const char *attr) -> double {
+            snprintf(ppath, sizeof ppath, "/sys/class/power_supply/%s/%s", dev, attr);
+            const QByteArray raw = slurp(ppath).trimmed();
+            return raw.isEmpty() ? -1.0 : raw.toDouble();
+        };
+        while (const dirent *ent = readdir(ps)) {
+            if (ent->d_name[0] == '.')
+                continue;
+            snprintf(ppath, sizeof ppath, "/sys/class/power_supply/%s/type", ent->d_name);
+            const QByteArray kind = slurp(ppath).trimmed();
+            if (kind == "Mains") {
+                sawMains = true;
+                if (readNum(ent->d_name, "online") > 0.5)
+                    acOnline = true;
+            } else if (kind == "Battery") {
+                const double pres = readNum(ent->d_name, "present");
+                if (pres == 0.0)
+                    continue;
+                batPresent = true;
+                ++batCount;
+                snprintf(ppath, sizeof ppath, "/sys/class/power_supply/%s/status", ent->d_name);
+                const QString st = QString::fromLatin1(slurp(ppath).trimmed());
+                if (batStatus.isEmpty() || st == QLatin1String("Discharging") || st == QLatin1String("Charging"))
+                    batStatus = st;
+                const double eNow = readNum(ent->d_name, "energy_now");
+                const double eFull = readNum(ent->d_name, "energy_full");
+                const double pNow = readNum(ent->d_name, "power_now");
+                if (eFull > 0.0 && eNow >= 0.0) {
+                    energyNowUwh += eNow;
+                    energyFullUwh += eFull;
+                    if (pNow > 0.0)
+                        powerNowUw += pNow;
+                } else {
+                    const double cNow = readNum(ent->d_name, "charge_now");
+                    const double cFull = readNum(ent->d_name, "charge_full");
+                    const double volt = readNum(ent->d_name, "voltage_now");
+                    const double curr = readNum(ent->d_name, "current_now");
+                    if (cFull > 0.0 && cNow >= 0.0 && volt > 0.0) {
+                        energyNowUwh += (cNow * volt) / 1e6;
+                        energyFullUwh += (cFull * volt) / 1e6;
+                        if (curr > 0.0)
+                            powerNowUw += (curr * volt) / 1e6;
+                    }
+                }
+                const double cap = readNum(ent->d_name, "capacity");
+                if (cap >= 0.0)
+                    fallbackCapSum += cap;
+            }
+        }
+        closedir(ps);
+    }
+    if (!sawMains && !batPresent)
+        acOnline = true;
+    const double batPercent = energyFullUwh > 0.0
+        ? qBound(0.0, 100.0 * energyNowUwh / energyFullUwh, 100.0)
+        : (batCount > 0 ? qBound(0.0, fallbackCapSum / batCount, 100.0) : 0.0);
+    const double batWatts = powerNowUw > 0.0 ? powerNowUw / 1e6 : 0.0;
+    int minsRem = -1;
+    if (batPresent && powerNowUw > 1000.0 && energyFullUwh > 0.0) {
+        if (batStatus == QLatin1String("Discharging"))
+            minsRem = qMax(0, qRound((energyNowUwh / powerNowUw) * 60.0));
+        else if (batStatus == QLatin1String("Charging") && energyFullUwh >= energyNowUwh)
+            minsRem = qMax(0, qRound(((energyFullUwh - energyNowUwh) / powerNowUw) * 60.0));
+    }
+    QVariantMap battery;
+    battery.insert(QStringLiteral("present"), batPresent);
+    battery.insert(QStringLiteral("percent"), batPercent);
+    battery.insert(QStringLiteral("status"), batPresent ? (batStatus.isEmpty() ? QStringLiteral("Unknown") : batStatus) : QStringLiteral("AC Power"));
+    battery.insert(QStringLiteral("watts"), batWatts);
+    battery.insert(QStringLiteral("acOnline"), acOnline);
+    battery.insert(QStringLiteral("minutesRemaining"), minsRem);
+    all.insert(QStringLiteral("battery"), battery);
+
     QVariantMap memory;
     const QList<QByteArray> lines = slurp("/proc/meminfo").split('\n');
     for (const QByteArray &line : lines) {
