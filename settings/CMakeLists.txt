@@ -2078,6 +2078,11 @@ qt_add_qml_module(ambrosia-settings
     qml/ForceQuitAppsPanel.qml
     qml/FinderStatusBarView.qml
     qml/AutomatorExportVcardsActionPane.qml
+    qml/SecuritySetPasswordSheet.qml
+    qml/ScreenSharingSettingsSheet.qml
+    qml/PasswordAssistantPanel.qml
+    qml/PasswordStrengthMeterBar.qml
+    qml/CalendarCloudMigrationErrorSheet.qml
     qml/AutomatorRunSelfTestActionPane.qml
     RESOURCES
         art/appearance-dark.svg
