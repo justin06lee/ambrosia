@@ -1823,6 +1823,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AccountAuthPadlockSheet.qml
         qml/PersonalizedPronounsSheet.qml
         qml/FreeformShareExtensionSheet.qml
+        qml/AutoLoginPasswordSheet.qml
+        qml/GameTiltConfigPane.qml
+        qml/WirelessSnifferSheet.qml
+        qml/AutomatorThirdPartyAlertSheet.qml
+        qml/GraphNodeNotesInspectorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
