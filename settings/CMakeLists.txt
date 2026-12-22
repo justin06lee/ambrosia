@@ -1570,6 +1570,10 @@ qt_add_qml_module(ambrosia-settings
         qml/AboutApplicationPanel.qml
         qml/ExceptionAlertSheet.qml
         qml/SystemColorPanel.qml
+        qml/ColorPalettePopover.qml
+        qml/ColorSpectrumPickerPane.qml
+        qml/ColorWheelPickerPane.qml
+        qml/ClassicPreferencesWindow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
