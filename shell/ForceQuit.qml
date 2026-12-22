@@ -238,6 +238,7 @@ Item {
             id: titleBar
             width: parent.width
             height: 32
+            readonly property bool lightsHovered: closeHit.containsMouse || zoomHit.containsMouse
 
             MouseArea {
                 anchors.fill: parent
@@ -249,6 +250,7 @@ Item {
                     if (pressed)
                         panel.dragMoved(mouse.x - startX, mouse.y - startY);
                 }
+                onDoubleClicked: panel.zoomed = !panel.zoomed
             }
 
             // Red close orb (x=9, y=9, 14x14) — exact macOS 26 sRGB glass gradient.
@@ -280,7 +282,7 @@ Item {
                     onClicked: Popups.forceQuitOpen = false
                 }
                 Text {
-                    visible: closeHit.containsMouse
+                    visible: titleBar.lightsHovered
                     anchors.centerIn: parent
                     text: "×"
                     font.pixelSize: 10
@@ -340,7 +342,7 @@ Item {
                     onClicked: panel.zoomed = !panel.zoomed
                 }
                 Text {
-                    visible: zoomHit.containsMouse
+                    visible: titleBar.lightsHovered
                     anchors.centerIn: parent
                     text: "+"
                     font.pixelSize: 10

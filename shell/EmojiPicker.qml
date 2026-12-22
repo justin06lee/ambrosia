@@ -420,7 +420,9 @@ Item {
                 radius: well.radius + 2.5
                 color: "transparent"
                 border.width: 2.5
-                border.color: Theme.dark ? "#3578a6" : "#8bacf2"
+                border.color: Theme.accentName === "blue"
+                    ? (Theme.dark ? "#3578a6" : "#8bacf2")
+                    : Qt.alpha(Theme.accent.bg, Theme.dark ? 0.55 : 0.42)
             }
 
             Icon {
@@ -439,6 +441,8 @@ Item {
                 font.pixelSize: 14
                 color: Theme.color.label.primary
                 selectionColor: Theme.textHighlight
+                selectedTextColor: Theme.color.label.primary
+                selectByMouse: true
                 clip: true
                 focus: panel.visible
                 readOnly: true
@@ -475,7 +479,22 @@ Item {
                     case Qt.Key_PageDown:
                         panel.move(0, 5);
                         break;
+                    case Qt.Key_Home:
+                        if (panel.flat.length > 0) {
+                            panel.highlightActive = true;
+                            panel.current = 0;
+                            list.positionViewAtBeginning();
+                        }
+                        break;
+                    case Qt.Key_End:
+                        if (panel.flat.length > 0) {
+                            panel.highlightActive = true;
+                            panel.current = panel.flat.length - 1;
+                            list.positionViewAtEnd();
+                        }
+                        break;
                     case Qt.Key_Tab:
+                    case Qt.Key_Backtab:
                         panel.symbolsMode = !panel.symbolsMode;
                         break;
                     case Qt.Key_Return:
@@ -497,8 +516,9 @@ Item {
                             else Popups.close();
                             break;
                         }
-                        if (command && event.key === Qt.Key_C && selectedText === "") {
-                            panel.copyCurrent();
+                        if (command && event.key === Qt.Key_C) {
+                            if (selectedText !== "") Session.copyText(selectedText);
+                            else panel.copyCurrent();
                             break;
                         }
                         if (command && event.key === Qt.Key_D && panel.currentCell) {

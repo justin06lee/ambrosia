@@ -75,6 +75,16 @@ Item {
         else chosen = list[(at + delta + list.length) % list.length];
     }
 
+    function jumpEdge(last) {
+        const list = [];
+        for (let i = 0; i < cells.count; i++) {
+            const cell = cells.itemAt(i);
+            if (cell && cell.wanted) list.push(i);
+        }
+        if (list.length === 0) return;
+        chosen = last ? list[list.length - 1] : list[0];
+    }
+
     function stepDesktop(delta) {
         if (!view.all) return;
         const ds = KWin.Workspace.desktops;
@@ -98,6 +108,16 @@ Item {
         else if (event.key === Qt.Key_Down) step(0, 1);
         else if (event.key === Qt.Key_Tab) stepCycle(1);
         else if (event.key === Qt.Key_Backtab) stepCycle(-1);
+        else if (event.key === Qt.Key_Home) jumpEdge(false);
+        else if (event.key === Qt.Key_End) jumpEdge(true);
+        else if ((event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) && view.all) {
+            KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "");
+            bar.visited = true;
+        }
+        else if (event.key === Qt.Key_M && chosen >= 0 && cells.itemAt(chosen)?.wanted) {
+            cells.itemAt(chosen).window.minimized = !cells.itemAt(chosen).window.minimized;
+            chosen = -1;
+        }
         else if ((event.key === Qt.Key_W || event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace)
                  && chosen >= 0 && cells.itemAt(chosen)?.wanted) {
             cells.itemAt(chosen).window.closeWindow();
