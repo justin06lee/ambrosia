@@ -2054,6 +2054,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorNewTextFileActionPane.qml
     qml/AutomatorTextToAudioActionPane.qml
     qml/AutomatorApplySqlActionPane.qml
+    qml/AutomatorBuildXcodeActionPane.qml
+    qml/AutomatorRunJavaScriptActionPane.qml
+    qml/AutomatorRunWorkflowActionPane.qml
+    qml/AutomatorAnnotatedMovieActionPane.qml
+    qml/AutomatorRenderQuartzActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
