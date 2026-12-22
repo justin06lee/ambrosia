@@ -137,6 +137,25 @@ Window {
 
     MenuBar { win: win }
 
+    Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: Preferences.show("Messages", "SettingsWindow"); onActivatedAmbiguously: Preferences.show("Messages", "SettingsWindow") }
+    Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
+    Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.openNewChat(); onActivatedAmbiguously: win.openNewChat() }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: MessagesClient.refreshChats(); onActivatedAmbiguously: MessagesClient.refreshChats() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close(); onActivatedAmbiguously: win.close() }
+    Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized(); onActivatedAmbiguously: win.showMinimized() }
+    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.focusSearch(); onActivatedAmbiguously: win.focusSearch() }
+    Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: win.openThreadFind(); onActivatedAmbiguously: win.openThreadFind() }
+    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.unreadOnly = false; onActivatedAmbiguously: win.unreadOnly = false }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.unreadOnly = true; onActivatedAmbiguously: win.unreadOnly = true }
+    Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.sidebarShown = !win.sidebarShown; onActivatedAmbiguously: win.sidebarShown = !win.sidebarShown }
+    Shortcut { sequences: ["Ctrl+I", "Meta+I"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: win.toggleDetails(); onActivatedAmbiguously: win.toggleDetails() }
+    Shortcut { sequences: ["Ctrl+Shift+P", "Meta+Shift+P"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: MessagesClient.togglePin(MessagesClient.activeChatGuid); onActivatedAmbiguously: MessagesClient.togglePin(MessagesClient.activeChatGuid) }
+    Shortcut { sequences: ["Ctrl+Shift+U", "Meta+Shift+U"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: MessagesClient.toggleUnread(MessagesClient.activeChatGuid); onActivatedAmbiguously: MessagesClient.toggleUnread(MessagesClient.activeChatGuid) }
+    Shortcut { sequences: ["Ctrl+Alt+M", "Meta+Alt+M"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: MessagesClient.toggleMute(MessagesClient.activeChatGuid); onActivatedAmbiguously: MessagesClient.toggleMute(MessagesClient.activeChatGuid) }
+    Shortcut { sequences: ["Ctrl+Tab"]; enabled: MessagesClient.chats.length > 1; onActivated: win.stepChat(1); onActivatedAmbiguously: win.stepChat(1) }
+    Shortcut { sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab"]; enabled: MessagesClient.chats.length > 1; onActivated: win.stepChat(-1); onActivatedAmbiguously: win.stepChat(-1) }
+    Shortcut { sequences: ["Ctrl+.", "Meta+."]; onActivated: { if (win.threadFindOpen) { win.threadFindOpen = false; win.threadFindQuery = ""; } else if (win.detailsOpen) win.detailsOpen = false; } }
+
     Connections {
         target: App
         function onRaiseRequested() { App.activate(win); }
@@ -150,6 +169,8 @@ Window {
         border.width: win.maximized ? 0 : 0.5
         border.color: Look.dark ? "#28ffffff" : "#18000000"
         clip: true
+        TapHandler { acceptedButtons: Qt.BackButton; onTapped: if (MessagesClient.chats.length > 1) win.stepChat(-1) }
+        TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: if (MessagesClient.chats.length > 1) win.stepChat(1) }
 
         // Left flush edge-to-edge macOS 27.3 conversation sidebar
         Item {
