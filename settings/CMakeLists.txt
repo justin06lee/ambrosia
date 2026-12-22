@@ -1949,6 +1949,11 @@ qt_add_qml_module(ambrosia-settings
     qml/CalendarNotificationPreviewPane.qml
     qml/EraseAssistantTimeMachineRow.qml
     qml/ProfilesProgressBanner.qml
+    qml/RemindersQuickBarContactRow.qml
+    qml/RemindersQuickBarContactStandardRow.qml
+    qml/RemindersSuggestionHeaderGlass.qml
+    qml/RemindersSuggestionHeaderRow.qml
+    qml/AccountCompleteProfileBanner.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
