@@ -26,7 +26,16 @@ Scope {
     property bool scrubbing: false
     property double lastPopMs: 0
     readonly property var sink: Pipewire.defaultAudioSink
-    PwObjectTracker { objects: hud.sink ? [hud.sink] : [] }
+    readonly property var source: Pipewire.defaultAudioSource
+    PwObjectTracker { objects: [hud.sink, hud.source].filter(Boolean) }
+
+    Connections {
+        target: InputSources
+        function onSwitched(badge, longName) {
+            if (InputSources.multiple)
+                hud.show("globe", 0, badge + "  " + longName, "text");
+        }
+    }
 
     function popVolume() {
         const now = Date.now();
@@ -59,6 +68,11 @@ Scope {
             }
             if (clamped > 0.001)
                 popVolume();
+        } else if (hud.kind === "mic") {
+            if (hud.source?.audio) {
+                hud.source.audio.muted = clamped <= 0.001;
+                hud.source.audio.volume = clamped;
+            }
         } else if (hud.kind === "brightness" && Brightness.available) {
             Brightness.set(clamped);
         }
@@ -66,6 +80,12 @@ Scope {
     }
 
     function toggleMute() {
+        if (hud.kind === "mic" && hud.source?.audio) {
+            hud.source.audio.muted = !hud.source.audio.muted;
+            hud.level = hud.source.audio.muted ? 0 : Math.min(1, hud.source.audio.volume);
+            linger.restart();
+            return;
+        }
         if (hud.kind !== "volume" || !hud.sink?.audio)
             return;
         hud.sink.audio.muted = !hud.sink.audio.muted;
@@ -94,6 +114,26 @@ Scope {
         case "brightnessChanged":
         case "keyboardBrightnessChanged":
             show("sun", said[0] / 100, "", "brightness");
+            break;
+        case "microphoneVolumeChanged": {
+            const max = said[1] > 0 ? said[1] : 100;
+            show("mic", said[0] > 0 ? said[0] / max : 0, "", "mic");
+            break;
+        }
+        case "kbdLayoutChanged":
+            if (said[0]) show("globe", 0, String(said[0]), "text");
+            break;
+        case "powerProfileChanged": {
+            const p = String(said[0] ?? "").toLowerCase();
+            const label = p === "power-saver" ? "Low Power Mode"
+                : p === "performance" ? "High Power Mode"
+                : p === "balanced" ? "Automatic Power"
+                : String(said[0] ?? "");
+            if (label) show("battery", 0, label, "text");
+            break;
+        }
+        case "touchpadEnabledChanged":
+            show("", 0, said[0] ? "Trackpad Enabled" : "Trackpad Disabled", "text");
             break;
         case "showText":
             // An icon's name and a line: the output that sound moved to.

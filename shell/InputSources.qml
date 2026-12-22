@@ -14,6 +14,8 @@ Singleton {
     // List of { index, shortName, variant, longName, badge }.
     property var layouts: []
     property int current: 0
+    property bool initialized: false
+    signal switched(string badge, string longName)
     readonly property bool multiple: layouts.length > 1
     readonly property var active: layouts[current] ?? layouts[0] ?? ({
         index: 0, shortName: "us", variant: "", longName: "English (US)", badge: "A"
@@ -44,10 +46,18 @@ Singleton {
     function select(index) {
         const idx = Number(index);
         if (!isFinite(idx) || idx < 0 || idx >= layouts.length) return;
+        const changed = idx !== current;
         current = idx;
         switcher.command = ["busctl", "--user", "call", "org.kde.keyboard", "/Layouts",
             "org.kde.KeyboardLayouts", "setLayout", "u", String(idx)];
         switcher.running = true;
+        if (changed && initialized && layouts[idx])
+            switched(layouts[idx].badge, layouts[idx].longName);
+    }
+
+    function next() {
+        if (layouts.length < 2) return;
+        select((current + 1) % layouts.length);
     }
 
     function parseList(raw) {
@@ -77,7 +87,13 @@ Singleton {
         let parsed;
         try { parsed = JSON.parse(raw); } catch (e) { return; }
         const val = parsed?.data?.[0];
-        if (typeof val === "number" && isFinite(val)) current = val;
+        if (typeof val === "number" && isFinite(val)) {
+            const changed = initialized && val !== current;
+            current = val;
+            initialized = true;
+            if (changed && layouts[val])
+                switched(layouts[val].badge, layouts[val].longName);
+        }
     }
 
     function heard(line) {
@@ -85,8 +101,15 @@ Singleton {
         try { call = JSON.parse(line); } catch (e) { return; }
         if (call?.member === "layoutChanged") {
             const idx = call?.payload?.data?.[0];
-            if (typeof idx === "number" && isFinite(idx)) current = idx;
-            else if (!fetchCurrent.running) fetchCurrent.running = true;
+            if (typeof idx === "number" && isFinite(idx)) {
+                const changed = initialized && idx !== current;
+                current = idx;
+                initialized = true;
+                if (changed && layouts[idx])
+                    switched(layouts[idx].badge, layouts[idx].longName);
+            } else if (!fetchCurrent.running) {
+                fetchCurrent.running = true;
+            }
         } else if (call?.member === "layoutListChanged") {
             refresh();
         }
