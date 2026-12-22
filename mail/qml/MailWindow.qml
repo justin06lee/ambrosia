@@ -323,6 +323,7 @@ Window {
                 height: 56
 
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+                TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
                 Column {
                     x: 12; y: 12
@@ -601,6 +602,7 @@ Window {
                 anchors { left: parent.left; right: parent.right; top: parent.top }
                 height: 56
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+                TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
                 component TBtn: Item {
                     property string glyph: ""

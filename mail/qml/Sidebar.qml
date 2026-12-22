@@ -45,6 +45,7 @@ Item {
             width: parent.width
             height: 52
             DragHandler { onActiveChanged: if (active) sidebar.window.startSystemMove() }
+            TapHandler { onDoubleTapped: App.titleBarDoubleClick(sidebar.window) }
             TrafficLights { x: 20; y: 19; window: sidebar.window }
             Glyph {
                 anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }

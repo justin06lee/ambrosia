@@ -214,6 +214,7 @@ Window {
                     id: sideHeader
                     width: parent.width; height: 52
                     DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+                    TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
                     TrafficLights { x: 20; y: 19; window: win }
 
@@ -513,6 +514,7 @@ Window {
                 height: 60
                 z: 10
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+                TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
                 // Soft drop shadow beneath floating contact header capsule
                 Rectangle {

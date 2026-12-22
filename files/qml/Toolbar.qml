@@ -22,6 +22,11 @@ Item {
 
     height: isPanel ? 46 : Finder.control + Finder.toolbarTop
 
+    TapHandler {
+        enabled: !toolbar.isPanel
+        onDoubleTapped: App.titleBarDoubleClick(toolbar.finder)
+    }
+
     // macOS 26 Open & Save panel compact toolbar: <|> nav, View pop-up, Group pop-up,
     // Location ancestry pop-up with blue folder icon, and always-visible Search field.
     Item {

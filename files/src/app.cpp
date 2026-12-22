@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/titlebar.h"
 #include "format.h"
 #include "../../kit/alert.h"
 #include "../../kit/resume.h"
@@ -132,6 +133,11 @@ bool App::differentiateWithoutColor() const
     if (!m_options.appearance.isEmpty())
         return false;
     return kitDifferentiateWithoutColor();
+}
+
+void App::titleBarDoubleClick(QQuickWindow *window) const
+{
+    kitTitleBarDoubleClick(window);
 }
 
 void App::openWindow(const QUrl &url, const QString &select)
