@@ -112,8 +112,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: view.ink
-                selectionColor: view.dark ? "#4a4a4a" : "#d4d4d4"
+                selectionColor: Theme.textHighlight
                 selectedTextColor: view.ink
+                selectByMouse: true
                 clip: true
                 onTextEdited: view.errorText = ""
                 Keys.onReturnPressed: view.tryUnlock()

@@ -571,6 +571,9 @@ Item {
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             color: Look.text
+                            selectionColor: Theme.textHighlight
+                            selectedTextColor: Look.text
+                            selectByMouse: true
                             validator: IntValidator { bottom: 1; top: 999 }
                             onTextEdited: {
                                 const n = parseInt(text, 10);

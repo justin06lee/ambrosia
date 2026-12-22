@@ -423,7 +423,7 @@ Window {
                         id: searchInput
                         anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                         font.family: Theme.uiFont; font.pixelSize: 14
-                        color: Look.ink; selectionColor: Look.accentSoft
+                        color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                         onTextChanged: win.searchQuery = text
                         Text {
                             visible: searchInput.text === ""

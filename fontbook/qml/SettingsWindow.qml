@@ -112,7 +112,7 @@ PreferencesWindow {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: settings.colors.label.primary
-                    selectionColor: settings.dark ? "#3f638b" : "#b3d7ff"
+                    selectionColor: Theme.textHighlight
                     selectedTextColor: settings.colors.label.primary
                     renderType: Text.NativeRendering
                     selectByMouse: true

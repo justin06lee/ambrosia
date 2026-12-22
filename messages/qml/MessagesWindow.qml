@@ -791,7 +791,7 @@ Window {
                         id: threadFindInput
                         width: parent.width - 102
                         anchors.verticalCenter: parent.verticalCenter
-                        font.family: Theme.uiFont; font.pixelSize: 12; color: Look.ink; clip: true
+                        font.family: Theme.uiFont; font.pixelSize: 12; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                         onTextChanged: {
                             win.threadFindQuery = text;
                             win.threadFindCursor = 0;

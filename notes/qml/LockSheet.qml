@@ -174,8 +174,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.ink
-                selectionColor: sheet.dark ? "#4a4a4a" : "#d4d4d4"
+                selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
+                selectByMouse: true
                 clip: true
                 onTextEdited: sheet.errorText = ""
                 Keys.onReturnPressed: sheet.isSet ? verifyInput.forceActiveFocus() : sheet.submit()
@@ -212,8 +213,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.ink
-                selectionColor: sheet.dark ? "#4a4a4a" : "#d4d4d4"
+                selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
+                selectByMouse: true
                 clip: true
                 onTextEdited: sheet.errorText = ""
                 Keys.onReturnPressed: sheet.submit()
@@ -249,8 +251,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.ink
-                selectionColor: sheet.dark ? "#4a4a4a" : "#d4d4d4"
+                selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
+                selectByMouse: true
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
