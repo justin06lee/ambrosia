@@ -51,6 +51,7 @@ Item {
     }
     readonly property var player: screen.item !== null ? screen.item.player : null
     readonly property bool playing: player !== null && player.playbackState === MediaPlayer.PlayingState
+    readonly property bool inPip: window.pipActive && window.pipPath === (photo.path ?? "")
     property bool muted: false
     property real volume: 1.0
     property bool looping: Prefs.loopVideo
@@ -58,6 +59,26 @@ Item {
     property bool trimming: false
     property real trimStart: 0
     property real trimEnd: 0
+    function enterPip() {
+        if (!film || !photo.path)
+            return;
+        const url = Library.addresses([photo.path])[0];
+        const pos = player !== null ? player.position : 0;
+        const wasPlaying = playing;
+        if (player !== null && wasPlaying)
+            player.pause();
+        window.openPip(url, photo.path, pos, wasPlaying || pos === 0, muted, volume, playbackRate);
+    }
+    function resumeFromPip(pos, shouldPlay) {
+        if (!film || player === null)
+            return;
+        player.position = Math.max(0, pos);
+        if (shouldPlay)
+            player.play();
+        else
+            player.pause();
+        stir();
+    }
     function beginTrim() {
         const dur = bar.length;
         if (!film || dur <= 250)
@@ -207,8 +228,47 @@ Item {
                     VideoOutput {
                         id: output
                         anchors.fill: parent
-                        visible: player.playbackState !== MediaPlayer.StoppedState || player.position > 0
+                        visible: !viewer.inPip && (player.playbackState !== MediaPlayer.StoppedState || player.position > 0)
                     }
+                }
+            }
+        }
+    }
+
+    // Centered overlay when this video is currently playing in Picture in Picture.
+    Rectangle {
+        visible: viewer.film && viewer.inPip
+        anchors.centerIn: flick
+        width: 268
+        height: 82
+        radius: 16
+        color: "#cc1e1e1e"
+        border.width: 1
+        border.color: "#2effffff"
+        z: 3
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 10
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "Playing in Picture in Picture"
+                font.pixelSize: 13
+                font.weight: 600
+                color: "white"
+            }
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 138
+                height: 26
+                radius: 13
+                color: retPipMa.pressed ? "#55ffffff" : retPipMa.containsMouse ? "#38ffffff" : "#26ffffff"
+                Label { anchors.centerIn: parent; text: "Return to Window"; font.pixelSize: 12; font.weight: 500; color: "white" }
+                MouseArea {
+                    id: retPipMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: viewer.window.exitPip()
                 }
             }
         }
@@ -351,10 +411,10 @@ Item {
         id: bar
         readonly property real length: viewer.player !== null ? Math.max(viewer.player.duration, viewer.photo.duration ?? 0) : 0
         readonly property real at: viewer.player !== null ? viewer.player.position : 0
-        visible: viewer.film && opacity > 0
+        visible: viewer.film && !viewer.inPip && opacity > 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height - height - 22
-        width: Math.min(parent.width - 48, 640)
+        width: Math.min(parent.width - 48, 680)
         height: 44
         radius: 22
         color: "#b8242424"
@@ -493,7 +553,7 @@ Item {
         }
         Item {
             id: trimBtn
-            x: loopBtn.x - width - 2
+            x: pipBtn.x - width - 2
             width: 40
             height: 44
             Accessible.role: Accessible.Button
@@ -516,6 +576,14 @@ Item {
                 hoverEnabled: true
                 onClicked: viewer.trimming ? (viewer.trimming = false) : viewer.beginTrim()
             }
+        }
+        Press {
+            id: pipBtn
+            x: loopBtn.x - width
+            glyph: "pip"
+            name: viewer.inPip ? "Exit Picture in Picture" : "Picture in Picture"
+            lit: viewer.inPip
+            onPressed: viewer.inPip ? viewer.window.exitPip() : viewer.enterPip()
         }
         Press {
             id: loopBtn

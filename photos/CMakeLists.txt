@@ -66,6 +66,7 @@ qt_add_qml_module(ambrosia-photos
         qml/Cards.qml
         qml/Viewer.qml
         qml/ViewerFilmstrip.qml
+        qml/PipWindow.qml
         qml/EditPanel.qml
         qml/Slideshow.qml
         qml/Carried.qml

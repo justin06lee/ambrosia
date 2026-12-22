@@ -340,6 +340,28 @@ Window {
     }
     readonly property bool filmOpen: viewing && viewer.film
     readonly property bool filmPlaying: viewer.playing
+    property bool pipActive: false
+    property string pipPath: ""
+    function openPip(url, path, pos, shouldPlay, muted, vol, rate) {
+        pipLoader.active = true;
+        pipLoader.item.muted = muted;
+        pipLoader.item.volume = vol;
+        pipLoader.item.playbackRate = rate;
+        pipActive = true;
+        pipPath = path;
+        pipLoader.item.openVideo(url, path, pos, shouldPlay);
+    }
+    function exitPip() {
+        if (pipLoader.item && pipActive)
+            pipLoader.item.restoreBack();
+    }
+    function togglePip() {
+        if (pipActive && (!filmOpen || pipPath === (viewer.photo.path ?? ""))) {
+            exitPip();
+        } else if (filmOpen) {
+            viewer.enterPip();
+        }
+    }
     function togglePlay() {
         if (filmOpen)
             viewer.togglePlay();
@@ -1210,6 +1232,32 @@ Window {
                 DragHandler {
                     target: null
                     onActiveChanged: if (active) win.startSystemResize(parent.modelData.edges)
+                }
+            }
+        }
+    }
+
+    Loader {
+        id: pipLoader
+        active: false
+        sourceComponent: Component {
+            PipWindow {
+                onClosedPip: {
+                    win.pipActive = false;
+                    win.pipPath = "";
+                }
+                onReturnToPhotos: (path, pos, wasPlaying) => {
+                    win.pipActive = false;
+                    win.pipPath = "";
+                    win.raise();
+                    win.requestActivate();
+                    const idx = shelf.indexOfPath ? shelf.indexOfPath(path) : -1;
+                    if (idx >= 0) {
+                        win.showing = idx;
+                    }
+                    if (win.viewing && (viewer.photo.path ?? "") === path) {
+                        viewer.resumeFromPip(pos, wasPlaying);
+                    }
                 }
             }
         }

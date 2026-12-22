@@ -197,6 +197,12 @@ Platform.MenuBar {
             enabled: bar.photos.viewing
             onTriggered: bar.photos.act("loopVideo", () => Prefs.loopVideo = !Prefs.loopVideo)
         }
+        Platform.MenuItem {
+            text: bar.photos.pipActive ? "Exit Picture in Picture" : "Enter Picture in Picture"
+            shortcut: "Ctrl+Shift+P"
+            enabled: bar.photos.filmOpen || bar.photos.pipActive
+            onTriggered: bar.photos.act("pip", bar.photos.togglePip)
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl++"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("in", bar.photos.zoomIn) }
         Platform.MenuItem { text: "Zoom Out"; shortcut: "Ctrl+-"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("out", bar.photos.zoomOut) }

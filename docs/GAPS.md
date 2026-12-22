@@ -2310,8 +2310,12 @@ it is a copy.
     pictures
     (favorites, hidden, titles, albums) is one file,
     `~/.local/share/ambrosia/photos/library.json`; thumbnails are
-    made once and kept. Short of a Mac: no Live Photos, no picture-in-picture
-    (looping and an inline volume slider were added in round 1571; since round
+    made once and kept. Short of a Mac: no Live Photos (since round 1669
+    videos support floating always-on-top Picture-in-Picture via `PipWindow.qml`,
+    the Viewer transport pill button, and `View ▸ Enter/Exit Picture in Picture`
+    `⇧⌘P` with live position/playback/volume/speed handoff, `-15s`/`+15s` skip,
+    scrubber, mute, resize, and seamless return to window;
+    looping and an inline volume slider were added in round 1571; since round
     1621 videos support playback speed `0.5×`–`2×`, interactive lossless Trim via
     `Video::trim`/`Library::trimVideo` (`ffmpeg -c copy`), lossless 90° video
     rotation in `Video::rotate`/`Library::rotate`, and native video playback

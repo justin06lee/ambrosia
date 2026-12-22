@@ -47,6 +47,9 @@ var glyphs = {
     speakerOff: { fill: "M4 9.6h2.9l3.9-3.3a.6.6 0 0 1 1 .5v10.4a.6.6 0 0 1-1 .5l-3.9-3.3H4a.6.6 0 0 1-.6-.6v-3.6a.6.6 0 0 1 .6-.6z", stroke: "M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8", width: 1.7 },
     // Rounded loop arrows for video repeat.
     repeat: { stroke: "M17 6.5h-8.5a4 4 0 0 0-4 4v1.2M14.8 4.2L17.3 6.5l-2.5 2.3M7 17.5h8.5a4 4 0 0 0 4-4v-1.2M9.2 19.8L6.7 17.5l2.5-2.3", width: 1.65 },
+    // Picture in Picture: outer display frame with nested inset mini-window.
+    pip: { stroke: rect(2.8, 4.8, 18.4, 14.4, 2.8), fill: rect(11.6, 11.4, 7.2, 5.4, 1.3), width: 1.65 },
+    pipExit: { stroke: rect(2.8, 4.8, 18.4, 14.4, 2.8) + "M13.5 14.5L7.6 8.6M7.6 12.6V8.6h4", width: 1.65 },
     // An eye with a line through it.
     hidden: { stroke: "M3.2 12s3.2-5.6 8.8-5.6S20.8 12 20.8 12s-3.2 5.6-8.8 5.6S3.2 12 3.2 12z" + circle(12, 12, 2.5) + "M5 19L19 5", width: 1.6 },
     // Two overlapping photo frames for Duplicates.
