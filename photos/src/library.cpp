@@ -985,6 +985,48 @@ QString Library::albumName(const QString &id) const
     return which ? which->name : QString();
 }
 
+QStringList Library::albumPhotos(const QString &id) const
+{
+    const Album *which = album(id);
+    return which ? which->photos : QStringList();
+}
+
+void Library::reorderAlbum(const QString &id, const QStringList &movedPaths, int targetIndex)
+{
+    Album *which = album(id);
+    if (!which || movedPaths.isEmpty())
+        return;
+    const QSet<QString> moving(movedPaths.begin(), movedPaths.end());
+    QStringList kept;
+    QStringList lifted;
+    int adjustedTarget = targetIndex;
+    for (int i = 0; i < which->photos.size(); ++i) {
+        const QString &p = which->photos.at(i);
+        if (moving.contains(p)) {
+            lifted.append(p);
+            if (i < targetIndex)
+                --adjustedTarget;
+        } else {
+            kept.append(p);
+        }
+    }
+    if (lifted.isEmpty())
+        return;
+    const int pos = qBound(0, adjustedTarget, int(kept.size()));
+    QStringList reordered;
+    reordered.reserve(which->photos.size());
+    for (int i = 0; i < pos; ++i)
+        reordered.append(kept.at(i));
+    reordered.append(lifted);
+    for (int i = pos; i < kept.size(); ++i)
+        reordered.append(kept.at(i));
+    if (reordered == which->photos)
+        return;
+    which->photos = reordered;
+    save();
+    tell(true);
+}
+
 int Library::trash(const QStringList &paths)
 {
     int gone = 0;
@@ -1532,7 +1574,15 @@ void Shelf::refill()
     if (m_source == QLatin1String("recents")) {
         std::stable_sort(rows.begin(), rows.end(), [&](int a, int b) { return all.at(a).added < all.at(b).added; });
     } else if (m_source.startsWith(QLatin1String("album:"))) {
-        // (An album's are oldest first too: as the library's.)
+        // Preserve the user's custom order within an album (persisted in library.json).
+        const QStringList order = library->albumPhotos(m_source.mid(6));
+        QHash<QString, int> rank;
+        rank.reserve(order.size());
+        for (int i = 0; i < order.size(); ++i)
+            rank.insert(order.at(i), i);
+        std::stable_sort(rows.begin(), rows.end(), [&](int a, int b) {
+            return rank.value(all.at(a).path, INT_MAX) < rank.value(all.at(b).path, INT_MAX);
+        });
     }
     // The same pictures as before, in the same places: nothing moves,
     // each only says itself again.

@@ -227,6 +227,23 @@ Item {
     property bool banding: false
     property point bandFrom
     property point bandTo
+    // Reordering inside a user album by drag-and-drop.
+    property bool reordering: false
+    property int reorderTarget: -1
+    readonly property bool inUserAlbum: pane.shelf.source.startsWith("album:") && !pane.window.searching
+    Rectangle {
+        visible: pane.reordering && pane.reorderTarget >= 0
+        x: {
+            const col = pane.reorderTarget % pane.columns;
+            return grid.x + col * pane.lay.cell - Math.round(Look.gap / 2) - 1;
+        }
+        y: Math.floor(Math.max(0, pane.reorderTarget) / pane.columns) * pane.lay.cell - pane.scrolled
+        width: 3
+        height: pane.lay.size
+        radius: 1.5
+        color: Theme.accent.bg
+        z: 10
+    }
     Rectangle {
         visible: pane.banding
         x: grid.x + Math.min(pane.bandFrom.x, pane.bandTo.x)
@@ -284,6 +301,15 @@ Item {
             pane.window.pickSet(choice.picked, choice.count);
         }
         function letGo() {
+            if (pane.reordering) {
+                const target = pane.reorderTarget;
+                pane.reordering = false;
+                pane.reorderTarget = -1;
+                if (target >= 0 && pane.inUserAlbum) {
+                    const albumId = pane.shelf.source.slice(6);
+                    Library.reorderAlbum(albumId, pane.window.targets(), target);
+                }
+            }
             if (pane.banding) {
                 pane.banding = false;
                 // (The keys move on from the first of them.)
@@ -337,12 +363,32 @@ Item {
                 moved = true;
                 if (row >= 0) {
                     narrow = false;
-                    pane.window.startDrag(row);
+                    if (pane.inUserAlbum) {
+                        pane.reordering = true;
+                        pane.reorderTarget = row;
+                    } else {
+                        pane.window.startDrag(row);
+                    }
                     return;
                 }
                 before = Object.assign({}, pane.window.picked);
                 pane.bandFrom = among(from.x, from.y);
                 pane.banding = true;
+            }
+            if (pane.reordering) {
+                // Dragging out of the grid into the sidebar hands off to normal drag.
+                if (mouse.x < 4) {
+                    pane.reordering = false;
+                    pane.reorderTarget = -1;
+                    pane.window.startDrag(row);
+                    return;
+                }
+                const gx = Math.max(0, mouse.x - grid.x);
+                const gy = Math.max(0, mouse.y + pane.scrolled);
+                const col = Math.min(pane.columns, Math.round(gx / pane.lay.cell));
+                const r = Math.floor(gy / pane.lay.cell);
+                pane.reorderTarget = Math.max(0, Math.min(grid.count, r * pane.columns + col));
+                return;
             }
             if (pane.banding)
                 stretch();

@@ -211,3 +211,13 @@ export function parseKeywords(raw) {
 export function formatKeywords(list) {
     return (list ?? []).join(", ");
 }
+
+export const slideshowTransitions = ["Dissolve", "Slide", "Push", "Fade"];
+export const slideshowSpeeds = [3000, 4500, 7000];
+
+export function nextChoice(list, current) {
+    if (!list || list.length === 0)
+        return current;
+    const idx = list.indexOf(current);
+    return list[(idx + 1) % list.length];
+}
