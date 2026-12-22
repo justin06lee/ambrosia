@@ -246,7 +246,8 @@ Scope {
                 anchors.fill: parent
                 focus: screenshot.barOpen
                 Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Escape) {
+                    if (event.key === Qt.Key_Escape
+                            || ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period)) {
                         countdownTimer.stop();
                         screenshot.countdown = 0;
                         screenshot.barOpen = false;
@@ -387,13 +388,23 @@ Scope {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                     property real pressX: 0
                     property real pressY: 0
                     property bool moved: false
                     // It waits while the pointer is on it.
                     onContainsMouseChanged: containsMouse ? linger.stop() : screenshot.up && linger.restart()
+                    onWheel: wheel => {
+                        if (wheel.angleDelta.x < -30) {
+                            screenshot.up = false;
+                            wheel.accepted = true;
+                        }
+                    }
                     onPressed: mouse => {
+                        if (mouse.button === Qt.MiddleButton) {
+                            screenshot.up = false;
+                            return;
+                        }
                         if (mouse.button === Qt.RightButton) {
                             linger.stop();
                             const sx = surface.modelData.width - surface.implicitWidth + thumb.x + mouse.x;

@@ -399,7 +399,7 @@ Item {
         width: 76
         height: 36
         radius: 10
-        color: actMouse.pressed ? "#0064d6" : Theme.accent.bg
+        color: actMouse.pressed ? Theme.accent.pressed : Theme.accent.bg
 
         Label {
             anchors.centerIn: parent
