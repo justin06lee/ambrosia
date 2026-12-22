@@ -77,6 +77,13 @@ Singleton {
     property alias stackView: adapter.stackView
     // Order of reorderable status items in the Menu Bar (⌘-dragged).
     property alias menuBarOrder: adapter.menuBarOrder
+    // ⇧⌘5 Screenshot & Screen Recording preferences.
+    property alias screenshotSaveTo: adapter.screenshotSaveTo
+    property alias screenshotTimer: adapter.screenshotTimer
+    property alias screenshotThumbnail: adapter.screenshotThumbnail
+    property alias screenshotPointer: adapter.screenshotPointer
+    property alias screenshotMode: adapter.screenshotMode
+    property alias screenshotRemember: adapter.screenshotRemember
     // A new account's welcome is still to be shown (Welcome.qml).
     property alias welcome: adapter.welcome
     // Read once: from here on, a change is one somebody made.
@@ -171,6 +178,12 @@ Singleton {
             property string stackDisplay: "stack"
             property string stackView: "automatic"
             property list<string> menuBarOrder: ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
+            property string screenshotSaveTo: "desktop"
+            property int screenshotTimer: 0
+            property bool screenshotThumbnail: true
+            property bool screenshotPointer: false
+            property string screenshotMode: "screen"
+            property bool screenshotRemember: true
         }
     }
 
