@@ -117,6 +117,7 @@ QtObject {
     property string accentName: ${JSON.stringify(t.accent.default)}
     property bool reduceTransparency: false
     property bool increaseContrast: false
+    property real glassTint: 0.5
 
     readonly property string uiFont: ${JSON.stringify(t.font.uiAlias)}
     readonly property string monoFont: ${JSON.stringify(t.font.mono[0])}

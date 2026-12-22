@@ -53,4 +53,42 @@ describe("QML runtime hygiene", () => {
         }
         expect(offenders).toEqual([]);
     });
+
+    test("shell/Settings.qml managedKeys matches JsonAdapter properties 1-to-1", () => {
+        const src = readFileSync(join(ROOT, "shell/Settings.qml"), "utf8");
+        const mkMatch = src.match(/managedKeys:\s*\[([\s\S]*?)\]/);
+        const adMatch = src.match(/JsonAdapter\s*\{([\s\S]*?)\n        \}/);
+        expect(mkMatch).not.toBeNull();
+        expect(adMatch).not.toBeNull();
+        const mk = Array.from((mkMatch?.[1] ?? "").matchAll(/"([^"]+)"/g), m => m[1] ?? "").sort();
+        const ap = Array.from((adMatch?.[1] ?? "").matchAll(/property\s+\S+\s+(\w+):/g), m => m[1] ?? "").sort();
+        expect(mk).toEqual(ap);
+    });
+
+    test("no app CMakeLists.txt lists a duplicate .qml file", () => {
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files",
+            "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        const dupes: string[] = [];
+        for (const app of apps) {
+            const path = join(ROOT, app, "CMakeLists.txt");
+            let text: string;
+            try {
+                text = readFileSync(path, "utf8");
+            } catch {
+                continue;
+            }
+            const seen = new Set<string>();
+            for (const raw of text.split("\n")) {
+                const line = raw.trim();
+                if (!line.endsWith(".qml") || line.startsWith("#") || line.startsWith("set_source_files_properties"))
+                    continue;
+                if (seen.has(line)) dupes.push(`${app}/CMakeLists.txt: ${line}`);
+                seen.add(line);
+            }
+        }
+        expect(dupes).toEqual([]);
+    });
 });
