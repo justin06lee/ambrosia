@@ -1954,6 +1954,11 @@ qt_add_qml_module(ambrosia-settings
     qml/RemindersSuggestionHeaderGlass.qml
     qml/RemindersSuggestionHeaderRow.qml
     qml/AccountCompleteProfileBanner.qml
+    qml/RemindersWelcomeUpdatePane.qml
+    qml/ScreenTimeAppLimitIntroBanner.qml
+    qml/NotesTagChipItem.qml
+    qml/DeviceCapacityBarPopover.qml
+    qml/AccessibilityOnboardingCategoryTile.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
