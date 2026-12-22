@@ -2049,6 +2049,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorEncodeMpegAudioActionPane.qml
     qml/AutomatorExtractPdfAnnotationsActionPane.qml
     qml/AutomatorGetPdfMetadataActionPane.qml
+    qml/AutomatorMailAddressPickerPane.qml
+    qml/AutomatorPdfFromImagesActionPane.qml
+    qml/AutomatorNewTextFileActionPane.qml
+    qml/AutomatorTextToAudioActionPane.qml
+    qml/AutomatorApplySqlActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
