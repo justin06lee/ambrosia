@@ -1218,8 +1218,9 @@ export function setCompleted(reminder, done, now) {
 }
 
 // A reminder ticked: done, and with it what is under it. One that
-// repeats stays, due the next time round, and leaves a done copy of
-// itself behind (given back); its subtasks stay as they are.
+// repeats stays, due the next time round, leaves a done copy of
+// itself behind (given back) with any completed subtasks archived under
+// that copy, and resets its own subtasks to incomplete for the next cycle.
 export function complete(list, reminder, now) {
     const next = reminder.completed === 0 ? dueAgain(reminder.due, reminder.repeat, now, reminder.rule) : null;
     if (next === null) {
@@ -1233,6 +1234,15 @@ export function complete(list, reminder, now) {
     const copy = Object.assign({}, reminder, { uid: uid(now), repeat: "none", rule: "", tags: reminder.tags.slice(), extra: reminder.extra.slice(), parts: reminder.parts.slice() });
     setCompleted(copy, true, now);
     insert(list, copy, reminder.uid);
+    let afterUid = copy.uid;
+    for (const kid of subtasks(list, reminder.uid)) {
+        if (kid.completed !== 0) {
+            const kidCopy = Object.assign({}, kid, { uid: uid(now), parent: copy.uid, repeat: "none", rule: "", tags: kid.tags.slice(), extra: kid.extra.slice(), parts: kid.parts.slice() });
+            insert(list, kidCopy, afterUid);
+            afterUid = kidCopy.uid;
+            setCompleted(kid, false, now);
+        }
+    }
     reminder.due = next;
     touch(reminder, now);
     return copy;
@@ -1555,4 +1565,135 @@ export function sidebarRows(lists, groups, collapsedGroups, listCounts) {
             rows.push({ kind: "list", id: l.id, name: l.name, color: l.color, group: "", indented: false, list: l });
     }
     return rows;
+}
+
+// ---- rich copy & paste ----
+
+function formatSingleReminder(item, indent) {
+    const out = [];
+    const prefix = indent > 0 ? "  ".repeat(indent) + "- " : "";
+    const doneMark = item.completed ? "[x] " : "";
+    const pName = priorityName(item.priority || 0);
+    const bangs = pName === "high" ? "!!! " : pName === "medium" ? "!! " : pName === "low" ? "! " : "";
+    let line = prefix + doneMark + bangs + String(item.title ?? "").trim();
+    const clean = cleanTags(item.tags ?? []);
+    if (clean.length > 0)
+        line += " " + clean.map(t => "#" + t).join(" ");
+    if (item.flagged)
+        line += " [flagged]";
+    if (item.due && item.due.date)
+        line += " (due: " + item.due.date + (item.due.time ? " " + item.due.time : "") + ")";
+    out.push(line);
+    const metaPad = "  ".repeat(indent + 1);
+    const urlStr = String(item.url ?? "").trim();
+    if (urlStr !== "")
+        out.push(metaPad + "url: " + urlStr);
+    const noteStr = String(item.notes ?? "").trim();
+    if (noteStr !== "")
+        out.push(metaPad + "notes: " + noteStr.replace(/\r\n|\n|\r/g, "\\n"));
+    return out;
+}
+
+// Format copied reminders (with their subtasks, notes, URL, priority, flag,
+// tags, and due date) into clean, readable, round-trippable plain text.
+// `entries` is an array of { reminder, subtasks?: reminder[] }.
+export function formatCopiedReminders(entries) {
+    const lines = [];
+    for (const entry of (entries ?? [])) {
+        const item = entry.reminder ?? entry;
+        if (!item || !String(item.title ?? "").trim())
+            continue;
+        lines.push(...formatSingleReminder(item, 0));
+        const kids = Array.isArray(entry.subtasks) ? entry.subtasks : [];
+        for (const kid of kids) {
+            if (!kid || !String(kid.title ?? "").trim())
+                continue;
+            lines.push(...formatSingleReminder(kid, 1));
+        }
+    }
+    return lines.join("\n");
+}
+
+function parseReminderLine(raw, now) {
+    let text = raw.replace(/^\s*(?:[-*•]\s+)?/, "");
+    let completed = false;
+    const cb = text.match(/^\[([ xX]?)\]\s+(.*)$/);
+    if (cb) {
+        completed = cb[1].toLowerCase() === "x";
+        text = cb[2];
+    }
+    let priority = 0;
+    const pm = text.match(/^(!{1,3})\s+(.*)$/);
+    if (pm) {
+        priority = pm[1].length >= 3 ? 1 : pm[1].length === 2 ? 5 : 9;
+        text = pm[2];
+    }
+    let due = null;
+    const dm = text.match(/\s*\(due:\s*(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?\)\s*$/i);
+    if (dm) {
+        due = { date: dm[1], time: dm[2] ?? "" };
+        text = text.slice(0, dm.index).trimEnd();
+    }
+    let flagged = false;
+    const fm = text.match(/\s*\[flagged\]\s*$/i);
+    if (fm) {
+        flagged = true;
+        text = text.slice(0, fm.index).trimEnd();
+    }
+    const typed = takeTags(text);
+    const dated = due === null && now !== undefined ? takeDate(typed.title, now) : { title: typed.title, due: null };
+    return {
+        title: dated.title.trim(),
+        notes: "",
+        url: "",
+        due: due ?? dated.due,
+        flagged,
+        priority,
+        tags: cleanTags(typed.tags),
+        completed,
+        subtasks: [],
+    };
+}
+
+// Parse plain text or rich copied reminders back into structured items
+// (preserving notes, URL, due date, priority, flagged, tags, and subtasks).
+export function parsePastedReminders(text, now) {
+    const rawLines = String(text ?? "").split(/\r\n|\n|\r/);
+    const out = [];
+    let lastTop = null;
+    let lastTarget = null;
+    let total = 0;
+    for (const raw of rawLines) {
+        if (!raw.trim())
+            continue;
+        const indentMatch = raw.match(/^(\s*)/);
+        const indent = indentMatch ? indentMatch[1].replace(/\t/g, "  ").length : 0;
+        const trimmed = raw.trim();
+        if (indent >= 2 && lastTarget !== null) {
+            if (/^url:\s+/i.test(trimmed)) {
+                lastTarget.url = trimmed.replace(/^url:\s+/i, "").trim();
+                continue;
+            }
+            if (/^notes:\s+/i.test(trimmed)) {
+                const n = trimmed.replace(/^notes:\s+/i, "").replace(/\\n/g, "\n");
+                lastTarget.notes = lastTarget.notes ? lastTarget.notes + "\n" + n : n;
+                continue;
+            }
+        }
+        if (total >= 500)
+            break;
+        const parsed = parseReminderLine(trimmed, now);
+        if (!parsed.title)
+            continue;
+        if (indent >= 2 && lastTop !== null) {
+            lastTop.subtasks.push(parsed);
+            lastTarget = parsed;
+        } else {
+            out.push(parsed);
+            lastTop = parsed;
+            lastTarget = parsed;
+        }
+        ++total;
+    }
+    return out;
 }

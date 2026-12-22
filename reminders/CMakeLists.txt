@@ -61,6 +61,7 @@ qt_add_qml_module(ambrosia-reminders
         qml/Toolbar.qml
         qml/Sidebar.qml
         qml/ListPane.qml
+        qml/ColumnsPane.qml
         qml/InfoCard.qml
         qml/ListSheet.qml
         qml/TimeZonePickerSheet.qml
