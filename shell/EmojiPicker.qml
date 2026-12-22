@@ -143,8 +143,30 @@ Item {
         JsonAdapter {
             id: kept
             property list<string> recent: []
+            property list<string> favorites: []
             property var tones: ({})
         }
+    }
+    property bool copiedToast: false
+    Timer {
+        id: copiedTimer
+        interval: 900
+        onTriggered: panel.copiedToast = false
+    }
+    function isFavorite(emoji) {
+        return !!emoji && kept.favorites.includes(emoji);
+    }
+    function toggleFavorite(emoji) {
+        if (!emoji) return;
+        kept.favorites = kept.favorites.includes(emoji)
+            ? kept.favorites.filter(e => e !== emoji)
+            : [emoji].concat(kept.favorites).slice(0, 36);
+    }
+    function copyCurrent() {
+        if (!currentCell) return;
+        Quickshell.clipboardText = currentCell.emoji;
+        copiedToast = true;
+        copiedTimer.restart();
     }
     function remember(emoji) {
         kept.recent = [emoji].concat(kept.recent.filter(e => e !== emoji)).slice(0, size.recent);
@@ -161,14 +183,23 @@ Item {
     readonly property var sections: {
         if (activeCatalog.length === 0) return [];
         if (wanted !== "") return [{ title: "", glyph: "", items: find(wanted) }];
-        if (symbolsMode) return mappedSymbolGroups;
-        const byEmoji = {};
+        const lookup = {};
         for (const group of groups)
-            for (const item of group.items) byEmoji[item.emoji] = item;
+            for (const item of group.items) lookup[item.emoji] = item;
+        for (const group of mappedSymbolGroups)
+            for (const item of group.items) lookup[item.emoji] = item;
+        const favItems = kept.favorites
+            .map(e => lookup[e] ?? (lookup[stripTone(e)] ? Object.assign({}, lookup[stripTone(e)], { emoji: e }) : null))
+            .filter(item => item && (symbolsMode ? item.isSymbol : !item.isSymbol));
+        if (symbolsMode)
+            return (favItems.length > 0 ? [{ title: "Favorites", glyph: "heart", items: favItems }] : []).concat(mappedSymbolGroups);
         const lately = kept.recent.concat(starters.filter(e => !kept.recent.includes(e)))
-            .slice(0, 5 * size.columns).map(e => byEmoji[stripTone(e)] ? Object.assign({}, byEmoji[stripTone(e)], { emoji: e }) : null)
+            .slice(0, 5 * size.columns).map(e => lookup[stripTone(e)] ? Object.assign({}, lookup[stripTone(e)], { emoji: e }) : null)
             .filter(item => item);
-        return [{ title: "Frequently Used", glyph: "clock", items: lately }].concat(groups);
+        const head = [{ title: "Frequently Used", glyph: "clock", items: lately }];
+        if (favItems.length > 0)
+            head.push({ title: "Favorites", glyph: "heart", items: favItems });
+        return head.concat(groups);
     }
     property var rows: []
     property var flat: []
@@ -416,6 +447,14 @@ Item {
                         panel.accept();
                         break;
                     default:
+                        if (command && event.key === Qt.Key_C && selectedText === "") {
+                            panel.copyCurrent();
+                            break;
+                        }
+                        if (command && event.key === Qt.Key_D && panel.currentCell) {
+                            panel.toggleFavorite(panel.currentCell.emoji);
+                            break;
+                        }
                         if (event.matches(StandardKey.Paste)) {
                             write(Quickshell.clipboardText.split("\n")[0]);
                             break;
@@ -555,7 +594,8 @@ Item {
                             onPressAndHold: openTones()
                             onClicked: mouse => {
                                 if (mouse.button === Qt.RightButton) {
-                                    openTones();
+                                    if (cell.hasTones) openTones();
+                                    else panel.toggleFavorite(cell.modelData.emoji);
                                     return;
                                 }
                                 if (panel.tonePopup) {
@@ -627,14 +667,27 @@ Item {
             anchors.centerIn: parent
             spacing: 6
             Label {
-                text: panel.currentCell ? panel.titleCase(panel.currentCell.name) : ""
+                readonly property bool fav: panel.currentCell !== null && panel.isFavorite(panel.currentCell.emoji)
+                text: fav ? "★" : "☆"
                 font.pixelSize: 11
-                font.weight: Font.Medium
-                color: Theme.color.label.primary
-                elide: Text.ElideRight
-                width: Math.min(implicitWidth, panel.width - 110)
+                color: fav ? "#ff9f0a" : Theme.color.label.secondary
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: if (panel.currentCell) panel.toggleFavorite(panel.currentCell.emoji)
+                }
             }
             Label {
+                text: panel.copiedToast ? "Copied" : (panel.currentCell ? panel.titleCase(panel.currentCell.name) : "")
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                color: panel.copiedToast ? Theme.accent.bg : Theme.color.label.primary
+                elide: Text.ElideRight
+                width: Math.min(implicitWidth, panel.width - 126)
+            }
+            Label {
+                visible: !panel.copiedToast
                 text: panel.currentCell ? panel.codepointLabel(panel.currentCell.emoji) : ""
                 font.pixelSize: 10
                 font.features: ({ "tnum": 1 })
