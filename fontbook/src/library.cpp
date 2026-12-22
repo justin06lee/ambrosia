@@ -8,7 +8,11 @@
 #include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QFontDatabase>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLocale>
+#include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
 #include <QTimer>
@@ -283,6 +287,42 @@ QVariantMap styleMap(const Face &face, bool user)
         {QStringLiteral("user"), user},
     };
 }
+QString xmlEscape(const QString &in)
+{
+    QString out = in;
+    out.replace(QLatin1Char('&'), QStringLiteral("&amp;"));
+    out.replace(QLatin1Char('<'), QStringLiteral("&lt;"));
+    out.replace(QLatin1Char('>'), QStringLiteral("&gt;"));
+    out.replace(QLatin1Char('"'), QStringLiteral("&quot;"));
+    out.replace(QLatin1Char('\''), QStringLiteral("&apos;"));
+    return out;
+}
+
+QString buildRejectFontConfigXml(const QStringList &disabledFamilies)
+{
+    QStringList sorted = disabledFamilies;
+    sorted.removeDuplicates();
+    std::sort(sorted.begin(), sorted.end());
+    QStringList lines;
+    lines << QStringLiteral("<?xml version=\"1.0\"?>");
+    lines << QStringLiteral("<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">");
+    lines << QStringLiteral("<!-- Managed by Ambrosia Font Book (Activate / Deactivate Fonts) -->");
+    lines << QStringLiteral("<fontconfig>");
+    lines << QStringLiteral("  <selectfont>");
+    lines << QStringLiteral("    <rejectfont>");
+    for (const QString &fam : std::as_const(sorted)) {
+        if (fam.trimmed().isEmpty())
+            continue;
+        lines << QStringLiteral("      <pattern>");
+        lines << QStringLiteral("        <patelt name=\"family\"><string>%1</string></patelt>").arg(xmlEscape(fam));
+        lines << QStringLiteral("      </pattern>");
+    }
+    lines << QStringLiteral("    </rejectfont>");
+    lines << QStringLiteral("  </selectfont>");
+    lines << QStringLiteral("</fontconfig>");
+    lines << QString();
+    return lines.join(QLatin1Char('\n'));
+}
 }
 
 Library::Library(QObject *parent)
@@ -290,6 +330,7 @@ Library::Library(QObject *parent)
     , m_watcher(new QFileSystemWatcher(this))
     , m_settle(new QTimer(this))
 {
+    loadDisabled();
     // A font put into the user's folder by other hands (or taken out)
     // shows without being asked for: a moment after the folder settles.
     m_settle->setSingleShot(true);
@@ -381,6 +422,34 @@ void Library::refresh()
         byFamily[face.family] << face;
     }
 
+    // Also include deactivated families directly from their files on disk so
+    // Font Book continues to display them dimmed with an "Off" badge and lets
+    // the user re-activate them at any time.
+    for (auto it = m_disabledFiles.constBegin(); it != m_disabledFiles.constEnd(); ++it) {
+        const QString &disabledFamily = it.key();
+        if (byFamily.contains(disabledFamily))
+            continue;
+        QSet<QString> seenFiles;
+        for (const QString &filePath : it.value()) {
+            if (filePath.isEmpty() || seenFiles.contains(filePath) || !QFileInfo::exists(filePath))
+                continue;
+            seenFiles.insert(filePath);
+            FcFontSet *fs = FcFontSetCreate();
+            if (FcFreeTypeQueryAll(reinterpret_cast<const FcChar8 *>(QFile::encodeName(filePath).constData()), -1, nullptr, nullptr, fs) > 0) {
+                for (int i = 0; i < fs->nfont; ++i) {
+                    Face face = faceOf(fs->fonts[i]);
+                    if (face.family.isEmpty())
+                        face.family = disabledFamily;
+                    if (face.file.isEmpty())
+                        face.file = filePath;
+                    if (face.family == disabledFamily)
+                        byFamily[disabledFamily] << face;
+                }
+            }
+            FcFontSetDestroy(fs);
+        }
+    }
+
     QStringList names = byFamily.keys();
     QCollator collator;
     collator.setCaseSensitivity(Qt::CaseInsensitive);
@@ -427,6 +496,7 @@ void Library::refresh()
             {QStringLiteral("family"), name},
             {QStringLiteral("styles"), list},
             {QStringLiteral("user"), user},
+            {QStringLiteral("disabled"), m_disabledFiles.contains(name)},
             {QStringLiteral("mono"), plain->mono},
             {QStringLiteral("color"), plain->color},
             {QStringLiteral("format"), plain->format},
@@ -437,6 +507,110 @@ void Library::refresh()
     }
     m_families = families;
     Q_EMIT changed();
+}
+
+QString Library::disabledConfigPath() const
+{
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    return QDir(cfg).filePath(QStringLiteral("fontconfig/conf.d/70-ambrosia-disabled-fonts.conf"));
+}
+
+QString Library::disabledStorePath() const
+{
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    return QDir(data).filePath(QStringLiteral("ambrosia/fontbook-disabled.json"));
+}
+
+void Library::loadDisabled()
+{
+    m_disabledFiles.clear();
+    QFile f(disabledStorePath());
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isObject())
+        return;
+    const QJsonObject obj = doc.object();
+    for (auto it = obj.constBegin(); it != obj.constEnd(); ++it) {
+        QStringList files;
+        for (const QJsonValue &v : it.value().toArray()) {
+            const QString s = v.toString();
+            if (!s.isEmpty())
+                files << s;
+        }
+        if (!it.key().isEmpty() && !files.isEmpty())
+            m_disabledFiles.insert(it.key(), files);
+    }
+}
+
+bool Library::saveDisabled() const
+{
+    const QString store = disabledStorePath();
+    QDir().mkpath(QFileInfo(store).absolutePath());
+    QJsonObject obj;
+    for (auto it = m_disabledFiles.constBegin(); it != m_disabledFiles.constEnd(); ++it) {
+        QJsonArray arr;
+        for (const QString &p : it.value())
+            arr.append(p);
+        obj.insert(it.key(), arr);
+    }
+    {
+        QSaveFile sf(store);
+        if (!sf.open(QIODevice::WriteOnly))
+            return false;
+        sf.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+        if (!sf.commit())
+            return false;
+    }
+
+    const QString confPath = disabledConfigPath();
+    if (m_disabledFiles.isEmpty()) {
+        if (QFile::exists(confPath))
+            QFile::remove(confPath);
+        return true;
+    }
+    QDir().mkpath(QFileInfo(confPath).absolutePath());
+    QSaveFile cf(confPath);
+    if (!cf.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    cf.write(buildRejectFontConfigXml(m_disabledFiles.keys()).toUtf8());
+    return cf.commit();
+}
+
+bool Library::isFamilyDisabled(const QString &family) const
+{
+    return m_disabledFiles.contains(family);
+}
+
+bool Library::setFamilyEnabled(const QString &family, bool enabled)
+{
+    if (family.isEmpty())
+        return false;
+    if (enabled) {
+        if (!m_disabledFiles.contains(family))
+            return true;
+        m_disabledFiles.remove(family);
+    } else {
+        QStringList files;
+        for (const QVariant &entry : std::as_const(m_families)) {
+            const QVariantMap map = entry.toMap();
+            if (map.value(QStringLiteral("family")).toString() != family)
+                continue;
+            for (const QVariant &styleEntry : map.value(QStringLiteral("styles")).toList()) {
+                const QString path = styleEntry.toMap().value(QStringLiteral("file")).toString();
+                if (!path.isEmpty() && !files.contains(path))
+                    files << path;
+            }
+            break;
+        }
+        if (files.isEmpty())
+            return false;
+        m_disabledFiles.insert(family, files);
+    }
+    if (!saveDisabled())
+        return false;
+    refresh();
+    return true;
 }
 
 QVariantMap Library::details(const QString &family) const

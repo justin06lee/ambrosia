@@ -104,6 +104,7 @@ Item {
                 styleName: pane.window.plain(cell.modelData).name
                 size: pane.size
                 locked: !cell.modelData.user
+                disabled: Boolean(cell.modelData.disabled)
                 chosen: pane.window.selected === cell.modelData.family
                 multiStyle: cell.modelData.styles.length > 1
             }

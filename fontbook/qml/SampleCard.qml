@@ -17,6 +17,7 @@ Rectangle {
     property string styleName
     property int size: 34
     property bool locked: false
+    property bool disabled: false
     property bool chosen: false
     property bool multiStyle: false
     property bool styleCard: false
@@ -53,9 +54,10 @@ Rectangle {
         y: 13
         width: parent.width - 70
         elide: Text.ElideRight
-        text: card.title
+        text: card.disabled ? card.title + " · Off" : card.title
         font.weight: 700
         color: card.window.looksActive ? Look.text : Look.textInactive
+        opacity: card.disabled ? 0.5 : 1.0
     }
     Label {
         x: 25
@@ -89,6 +91,7 @@ Rectangle {
             font.styleName: card.styleName
             font.pixelSize: card.size
             color: card.window.looksActive ? Look.text : Look.textInactive
+            opacity: card.disabled ? 0.38 : 1.0
         }
     }
     Rectangle {
