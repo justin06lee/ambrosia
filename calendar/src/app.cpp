@@ -7,6 +7,7 @@
 
 #include <QDate>
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -670,6 +671,16 @@ void App::openReminders() const
 {
     if (!QProcess::startDetached(QStringLiteral("ambrosia-reminders"), {}))
         qWarning("Calendar: couldn’t open Reminders");
+}
+
+void App::openUrl(const QString &raw) const
+{
+    const QString trimmed = raw.trimmed();
+    if (trimmed.isEmpty())
+        return;
+    const QUrl target = QUrl::fromUserInput(trimmed);
+    if (target.isValid())
+        QDesktopServices::openUrl(target);
 }
 
 QVariantList App::read(const QStringList &paths) const

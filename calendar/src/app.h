@@ -108,6 +108,7 @@ public:
     Q_INVOKABLE QVariantList reminderFiles() const;
     Q_INVOKABLE bool writeReminders(const QString &id, const QString &text);
     Q_INVOKABLE void openReminders() const;
+    Q_INVOKABLE void openUrl(const QString &raw) const;
 
 public Q_SLOTS:
     // A second launch: bring the window forward, and take in its files.

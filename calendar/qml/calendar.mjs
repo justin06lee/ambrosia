@@ -665,13 +665,63 @@ export function freshEvent(now, day, time, length, more) {
         uid: uid(now), title: "New Event", location: "", notes: "", url: "", allDay: start.time === "",
         start: start, end: start.time === "" ? { date: day, time: "" } : plus(start, length ?? 60),
         repeat: null, rule: "", excluded: [], added: [], recurrence: null, kept: null,
-        zone: "", alert: null, extraAlerts: [], alarm: null, alarmParts: [], created: now, modified: now, extra: [], parts: [],
+        zone: "", alert: null, extraAlerts: [], alarm: null, alarmParts: [],
+        availability: "busy", availabilityKept: "", attendees: [],
+        created: now, modified: now, extra: [], parts: [],
     }, more ?? {});
+}
+
+export const availabilities = [
+    { text: "Busy", value: "busy" },
+    { text: "Free", value: "free" },
+];
+
+export function parseAttendeeInput(raw) {
+    const s = String(raw ?? "").trim();
+    if (!s)
+        return null;
+    const m = /^(.*?)\s*<([^<>\s]+@[^<>\s]+)>\s*$/.exec(s);
+    if (m)
+        return { name: m[1].replace(/^["']|["']$/g, "").trim(), email: m[2].trim().toLowerCase(), status: "NEEDS-ACTION", kept: null };
+    if (s.includes("@") && !s.includes(" "))
+        return { name: "", email: s.toLowerCase(), status: "NEEDS-ACTION", kept: null };
+    return { name: s, email: "", status: "NEEDS-ACTION", kept: null };
+}
+
+export function addAttendee(each, raw) {
+    const parsed = parseAttendeeInput(raw);
+    if (parsed === null)
+        return false;
+    const list = (each.attendees ?? []).slice();
+    const dup = list.some(a => (parsed.email && a.email.toLowerCase() === parsed.email) || (!parsed.email && a.name.toLowerCase() === parsed.name.toLowerCase()));
+    if (dup)
+        return false;
+    list.push(parsed);
+    each.attendees = list;
+    return true;
+}
+
+export function removeAttendee(each, index) {
+    const list = (each.attendees ?? []).slice();
+    if (index < 0 || index >= list.length)
+        return false;
+    list.splice(index, 1);
+    each.attendees = list;
+    return true;
+}
+
+export function attendeeLabel(a) {
+    return a.name ? (a.email ? a.name + " <" + a.email + ">" : a.name) : a.email;
+}
+
+export function setAvailability(each, value) {
+    each.availability = value === "free" ? "free" : "busy";
+    each.availabilityKept = each.availability === "free" ? "TRANSPARENT" : "OPAQUE";
 }
 
 const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER"];
 const eventKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "LOCATION", "DESCRIPTION", "URL", "DTSTART", "DTEND", "DURATION",
-                    "RRULE"];
+                    "RRULE", "TRANSP", "ATTENDEE"];
 
 // A DATE or DATE-TIME as this computer's day and time (none for a day):
 // one written in UTC, or for another zone (`line`: the line it stands
@@ -759,12 +809,26 @@ function event(part, fallback) {
             extraAlerts.push(alarmParts[i].alert);
     }
     const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
+    const transpRaw = text("TRANSP").trim().toUpperCase();
+    const attendees = [];
+    for (const line of part.props) {
+        if (line.name !== "ATTENDEE")
+            continue;
+        const val = String(line.value ?? "").trim();
+        const email = val.replace(/^mailto:/i, "").trim();
+        const cn = Cal.unescape(Cal.param(line, "CN")).trim();
+        const status = (Cal.param(line, "PARTSTAT").trim().toUpperCase()) || "NEEDS-ACTION";
+        attendees.push({ email: email, name: cn, status: status, kept: line });
+    }
     return {
         uid: text("UID") || uid(fallback),
         title: text("SUMMARY"),
         location: text("LOCATION"),
         notes: text("DESCRIPTION"),
         url: text("URL"),
+        availability: transpRaw === "TRANSPARENT" ? "free" : "busy",
+        availabilityKept: transpRaw,
+        attendees: attendees,
         allDay: allDay,
         start: start,
         end: end,
@@ -847,6 +911,22 @@ function written(each) {
         add("DESCRIPTION", Cal.escape(each.notes));
     if (each.url !== "")
         add("URL", each.url);
+    if (each.availability === "free")
+        add("TRANSP", "TRANSPARENT");
+    else if (each.availabilityKept === "OPAQUE")
+        add("TRANSP", "OPAQUE");
+    for (const a of (each.attendees ?? [])) {
+        if (a.kept) {
+            props.push(a.kept);
+        } else {
+            const params = [];
+            if (a.name)
+                params.push(["CN", a.name]);
+            if (a.status && a.status !== "NEEDS-ACTION")
+                params.push(["PARTSTAT", a.status]);
+            add("ATTENDEE", a.email ? "mailto:" + a.email : Cal.escape(a.name), params);
+        }
+    }
     // What else it came with: the days taken out and which time round it
     // stands for among it (EXDATE, RECURRENCE-ID), in their own words.
     for (const line of each.extra)
@@ -1166,7 +1246,8 @@ export function found(calendars, query, now, hidden) {
         if (hidden !== undefined && hidden.includes(calendar.id))
             continue;
         for (const each of calendar.events) {
-            const where = (each.title + "\n" + each.location + "\n" + each.notes).toLowerCase();
+            const people = (each.attendees ?? []).map(a => (a.name || "") + " " + (a.email || "")).join(" ");
+            const where = (each.title + "\n" + each.location + "\n" + each.notes + "\n" + (each.url ?? "") + "\n" + people).toLowerCase();
             if (!words.every(word => where.includes(word)))
                 continue;
             const coming = each.repeat === null ? [] : occurrences(each, today, addDays(today, 800));
@@ -1195,6 +1276,7 @@ function copyOf(each, day, more) {
     const span = spanOn(each, day);
     return Object.assign({}, each, {
         start: span.start, end: span.end, repeat: null, rule: "", excluded: [], added: [], recurrence: null, kept: null,
+        attendees: (each.attendees ?? []).map(a => Object.assign({}, a)),
         extra: each.extra.filter(line => line.name !== "EXDATE" && line.name !== "RECURRENCE-ID"), parts: each.parts.slice(),
     }, more);
 }

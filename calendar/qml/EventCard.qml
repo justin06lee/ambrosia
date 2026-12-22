@@ -45,6 +45,14 @@ Item {
         window.revision;
         return at === null ? "" : Logic.zoneOf(at.event);
     }
+    readonly property string availability: {
+        window.revision;
+        return at?.event.availability ?? "busy";
+    }
+    readonly property var attendees: {
+        window.revision;
+        return at?.event.attendees ?? [];
+    }
     // Inline Custom Alert editor state (-1 = closed, >= 0 = alert index being edited)
     property int customAlertIndex: -1
     property int customCount: 15
@@ -53,7 +61,7 @@ Item {
     // The event the fields were filled for, and what they were filled
     // with.
     property string filled: ""
-    property var was: ({ title: "", location: "", notes: "" })
+    property var was: ({ title: "", location: "", url: "", notes: "" })
 
     function openCustomAlert(idx, currentMinutes) {
         customAlertIndex = idx;
@@ -83,22 +91,24 @@ Item {
     // what hangs on the key has.)
     function fill() {
         const there = key === "" ? null : window.find(key);
-        was = { title: there?.event.title ?? "", location: there?.event.location ?? "", notes: there?.event.notes ?? "" };
+        was = { title: there?.event.title ?? "", location: there?.event.location ?? "", url: there?.event.url ?? "", notes: there?.event.notes ?? "" };
         titleField.text = was.title;
         placeField.text = was.location;
+        urlField.text = was.url;
         notesField.text = was.notes;
     }
     // The words typed are the event's (one with no title is a New Event).
     function commit() {
         if (filled === "" || window.find(filled) === null)
             return;
-        const now = { title: titleField.text.trim() || "New Event", location: placeField.text.trim(), notes: notesField.text.trim() };
-        if (now.title === was.title && now.location === was.location && now.notes === was.notes)
+        const now = { title: titleField.text.trim() || "New Event", location: placeField.text.trim(), url: urlField.text.trim(), notes: notesField.text.trim() };
+        if (now.title === was.title && now.location === was.location && now.url === was.url && now.notes === was.notes)
             return;
         was = now;
         window.alter(filled, (each) => {
             each.title = now.title;
             each.location = now.location;
+            each.url = now.url;
             each.notes = now.notes;
         });
     }
@@ -129,7 +139,7 @@ Item {
         // Changed from elsewhere (Undo, another program, a change not
         // made after all): shown as it is now, unless being typed.
         function onRevisionChanged() {
-            if (card.visible && !titleField.activeFocus && !placeField.activeFocus && !notesField.activeFocus)
+            if (card.visible && !titleField.activeFocus && !placeField.activeFocus && !urlField.activeFocus && !notesField.activeFocus && !inviteeField.activeFocus)
                 card.fill();
         }
     }
@@ -602,6 +612,132 @@ Item {
                     onChosen: (value) => {
                         card.commit();
                         card.window.setCalendar(card.key, value);
+                    }
+                }
+            }
+            Item {
+                width: parent.width
+                height: 24
+                Name { text: "show as"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: Logic.availabilities
+                    current: card.availability
+                    onChosen: (value) => card.change((each) => Logic.setAvailability(each, value))
+                }
+            }
+            Rule {}
+            // Invitees (ATTENDEE)
+            Column {
+                width: parent.width
+                spacing: 3
+                Repeater {
+                    model: card.attendees
+                    delegate: Item {
+                        required property int index
+                        required property var modelData
+                        width: parent.width
+                        height: 20
+                        Rectangle {
+                            x: 0; anchors.verticalCenter: parent.verticalCenter
+                            width: 6; height: 6; radius: 3
+                            color: modelData.status === "ACCEPTED" ? "#34c759"
+                                 : modelData.status === "DECLINED" ? "#ff3b30"
+                                 : modelData.status === "TENTATIVE" ? "#ff9500"
+                                 : Look.faint
+                        }
+                        Label {
+                            x: 11; anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 30
+                            elide: Text.ElideRight
+                            font.pixelSize: 12
+                            color: Look.text
+                            text: Logic.attendeeLabel(modelData)
+                        }
+                        Label {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "×"
+                            font.pixelSize: 13
+                            color: rmAttMa.containsMouse ? Look.text : Look.faint
+                            MouseArea {
+                                id: rmAttMa
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: card.change((each) => Logic.removeAttendee(each, index))
+                            }
+                        }
+                    }
+                }
+                TextInput {
+                    id: inviteeField
+                    width: parent.width
+                    height: 20
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: Look.text
+                    selectionColor: Look.selection
+                    selectedTextColor: Look.text
+                    selectByMouse: true
+                    renderType: Text.NativeRendering
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Add Invitees"
+                    Keys.onReturnPressed: {
+                        const raw = text.trim();
+                        if (raw !== "") {
+                            text = "";
+                            card.change((each) => Logic.addAttendee(each, raw));
+                        } else {
+                            focus = false;
+                            box.forceActiveFocus();
+                        }
+                    }
+                    Keys.onEnterPressed: Keys.onReturnPressed(event)
+                    Label {
+                        visible: inviteeField.text === ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Add Invitees"
+                        font.pixelSize: 12
+                        color: Look.faint
+                    }
+                }
+            }
+            Rule {}
+            // Event URL with quick-open button
+            Item {
+                width: parent.width
+                height: 20
+                Words {
+                    id: urlField
+                    width: parent.width - (urlField.text.trim() !== "" ? 22 : 0)
+                    hint: "Add URL"
+                    font.pixelSize: 12
+                    color: urlField.text.trim() !== "" ? Theme.accent.bg : Look.second
+                }
+                Label {
+                    visible: urlField.text.trim() !== ""
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "↗"
+                    font.pixelSize: 12
+                    color: openUrlMa.containsMouse ? Look.text : Theme.accent.bg
+                    MouseArea {
+                        id: openUrlMa
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            card.commit();
+                            App.openUrl(urlField.text);
+                        }
                     }
                 }
             }
