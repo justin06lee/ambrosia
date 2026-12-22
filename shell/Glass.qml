@@ -30,6 +30,7 @@ Item {
 
     readonly property bool reducedTransparency: Theme.reduceTransparency
     readonly property bool highContrast: Theme.increaseContrast
+    readonly property real glassTintFactor: Math.max(0, Math.min(1, Theme.glassTint))
     readonly property bool nativeGlass: !reducedTransparency && (pane.whole || compositorWhole) && Theme.material[glass.material].whole
 
     readonly property int shadowRoom: 64
@@ -113,8 +114,28 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: glass.corner
-        color: glass.reducedTransparency ? (Theme.dark ? "#2c2b2a" : "#ececec") : glass.tint
+        color: {
+            if (glass.reducedTransparency)
+                return Theme.dark ? "#2c2b2a" : "#ececec";
+            if (glass.glassTintFactor < 0.49) {
+                const scale = 1 - (0.5 - glass.glassTintFactor) * 0.7;
+                return Qt.alpha(glass.tint, Math.max(0.02, glass.tint.a * scale));
+            }
+            return glass.tint;
+        }
         visible: !glass.nativeGlass
+    }
+
+    // macOS 27.3 Liquid Glass "Tinted" frost veil when Appearance ▸ Liquid Glass
+    // slider is moved above default 0.5 toward Tinted (0.5..1.0); zero pixels at default 0.5.
+    Rectangle {
+        anchors.fill: parent
+        radius: glass.corner
+        visible: !glass.reducedTransparency && glass.glassTintFactor > 0.51
+        readonly property real extraFrost: (glass.glassTintFactor - 0.5) * 0.56
+        color: Theme.dark
+            ? Qt.rgba(0.14, 0.14, 0.15, extraFrost)
+            : Qt.rgba(0.96, 0.96, 0.98, extraFrost)
     }
 
     // Fallback rim when Ambrosia's native Liquid Glass compositor shader isn't
