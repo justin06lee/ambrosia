@@ -1658,6 +1658,11 @@ qt_add_qml_module(ambrosia-settings
         qml/PrinterMultiColorSupplyRow.qml
         qml/GameCenterBanner.qml
         qml/GameCenterPrivacySheet.qml
+        qml/GameCenterChallengeComposeSheet.qml
+        qml/GameCenterReportProblemSheet.qml
+        qml/GameCenterNicknameSuggestionsPane.qml
+        qml/GameCenterTurnMatchSheet.qml
+        qml/GameCenterChallengeDetailCard.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
