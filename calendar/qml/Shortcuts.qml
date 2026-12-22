@@ -25,6 +25,7 @@ Item {
     Key { sequences: ["Ctrl+X", "Meta+X"]; name: "cut"; run: () => keys.window.cutEvent() }
     Key { sequences: ["Ctrl+C", "Meta+C"]; name: "copy"; run: () => keys.window.copyEvent() }
     Key { sequences: ["Ctrl+V", "Meta+V"]; name: "paste"; run: () => keys.window.pasteEvent() }
+    Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: () => keys.window.printCurrent() }
     Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: () => keys.window.close() }
     Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: () => keys.window.showMinimized() }
     Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => keys.window.close() }

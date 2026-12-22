@@ -47,12 +47,20 @@ Platform.MenuBar {
         nameFilters: ["Calendar files (*.ics)", "All files (*)"]
         onAccepted: bar.calendar.takeIn(files.map(file => App.readFile(file)).filter(file => file.text !== undefined))
     }
+    Platform.FolderDialog {
+        id: archiveImporter
+        title: "Import Calendar Archive"
+        onAccepted: bar.calendar.takeIn(App.readArchive(folder))
+    }
     // Export: the chosen event, or a calendar, as an .ics elsewhere (a
     // Save panel the App opens, on the event's or the calendar's name).
     function exportNow() {
         const what = bar.calendar.exportWhat();
         if (what !== null)
             App.exportTo(bar.calendar, what.name, what.text);
+    }
+    function exportArchiveNow() {
+        bar.calendar.exportArchiveNow();
     }
 
     Menu {
@@ -64,10 +72,14 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Publish Calendar…"; onTriggered: bar.calendar.act("publish", bar.calendar.openPublish) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Import…"; onTriggered: importer.open() }
+        Platform.MenuItem { text: "Import Calendar Archive…"; onTriggered: archiveImporter.open() }
         Menu {
             title: "Export"
             Platform.MenuItem { text: bar.one ? "Export Event…" : "Export…"; onTriggered: bar.exportNow() }
+            Platform.MenuItem { text: "Calendar Archive…"; onTriggered: bar.exportArchiveNow() }
         }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.calendar.act("print", bar.calendar.printCurrent) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.calendar.act("close", bar.calendar.close) }
     }

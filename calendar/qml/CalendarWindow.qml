@@ -707,6 +707,20 @@ Window {
         const calendar = (sidebarShown ? calendarOf(listChosen) : null) ?? defaultCalendar();
         return calendar === null ? null : { name: calendar.name, text: Logic.exportText(calendar) };
     }
+    function exportArchiveNow() {
+        const entries = Logic.buildArchiveEntries(calendars);
+        if (entries.length === 0)
+            return;
+        App.exportArchive(win, "Calendar " + today, entries);
+    }
+    function printCurrent() {
+        const model = Logic.buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, Prefs.doneReminders, firstWeekday, App.hour24, Prefs.weekNumbers);
+        Printing.show({
+            title: model.title || "Calendar",
+            pdf: true,
+            make: (file, size) => App.makePrintPdf(model, file, size)
+        }, win);
+    }
     // Something said on an alert, with OK under it.
     function tell(title, detail) {
         alert.ask(title, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], () => {});
