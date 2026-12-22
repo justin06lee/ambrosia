@@ -3,6 +3,7 @@
 #include <Sonnet/Speller>
 
 #include <QAbstractTextDocumentLayout>
+#include <QLocale>
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextLayout>
@@ -100,6 +101,56 @@ Spelling::~Spelling() = default;
 bool Spelling::found() const
 {
     return m_speller->isValid();
+}
+
+void Spelling::setLanguage(const QString &code)
+{
+    if (code == m_language)
+        return;
+    m_language = code;
+    if (code.isEmpty()) {
+        m_speller->setLanguage(QString());
+        if (!m_speller->isValid())
+            m_speller->setLanguage(u"en_US"_s);
+    } else {
+        m_speller->setLanguage(code);
+    }
+    m_known.clear();
+    Q_EMIT languageChanged();
+    scan();
+}
+
+QVariantList Spelling::availableLanguages() const
+{
+    QVariantList out;
+    out.append(QVariantMap{{u"code"_s, QString()}, {u"name"_s, u"Automatic by Language"_s}});
+    const QStringList codes = m_speller->availableLanguages();
+    for (const QString &code : codes) {
+        const QLocale loc(code);
+        QString label = loc.nativeLanguageName();
+        if (label.isEmpty())
+            label = QLocale::languageToString(loc.language());
+        if (label.isEmpty() || label == u"C"_s)
+            label = code;
+        else if (code.contains(u'_') || code.contains(u'-')) {
+            const QString territory = QLocale::territoryToString(loc.territory());
+            if (!territory.isEmpty() && territory != u"Any Territory"_s)
+                label += u" ("_s + territory + u")"_s;
+        }
+        if (!label.isEmpty())
+            label[0] = label[0].toUpper();
+        out.append(QVariantMap{{u"code"_s, code}, {u"name"_s, label}});
+    }
+    return out;
+}
+
+QStringList Spelling::suggest(const QString &word)
+{
+    if (!m_speller->isValid() || word.trimmed().isEmpty())
+        return {};
+    QString asked = word.trimmed();
+    asked.replace(u'’', u'\'');
+    return m_speller->suggest(asked).mid(0, 12);
 }
 
 void Spelling::setDocument(QQuickTextDocument *document)

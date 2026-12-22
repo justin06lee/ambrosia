@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Shared macOS Spelling and Grammar panel (⌘:), pixel-matched to macOS 27.3
@@ -19,6 +20,8 @@ Rectangle {
     property var guesses: []
     property int selectedGuess: -1
     property string language: "Automatic by Language"
+    property string languageCode: ""
+    property var languages: [{ code: "", name: "Automatic by Language" }]
     property bool checkGrammar: false
 
     signal changeClicked()
@@ -27,6 +30,7 @@ Rectangle {
     signal learnClicked()
     signal defineClicked()
     signal guessClicked()
+    signal languageSelected(string code, string name)
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
@@ -46,7 +50,7 @@ Rectangle {
         property bool active: true
         signal clicked()
         x: 309.5; width: 101.5; height: 20; radius: 5
-        color: active ? root.ctrlFill : root.disabledFill
+        color: !active ? root.disabledFill : (btnMouse.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill)
         Text {
             anchors.centerIn: parent
             text: parent.label
@@ -56,6 +60,7 @@ Rectangle {
             font.weight: Font.Medium
         }
         MouseArea {
+            id: btnMouse
             anchors.fill: parent
             enabled: parent.active
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -74,6 +79,15 @@ Rectangle {
             x: 8; y: 0; width: parent.width - 16; height: 26
             text: root.word
             onTextChanged: root.word = text
+            onAccepted: root.changeClicked()
+            Keys.onUpPressed: {
+                if (root.guesses.length > 0)
+                    root.selectedGuess = Math.max(0, (root.selectedGuess < 0 ? 0 : root.selectedGuess) - 1);
+            }
+            Keys.onDownPressed: {
+                if (root.guesses.length > 0)
+                    root.selectedGuess = Math.min(root.guesses.length - 1, root.selectedGuess + 1);
+            }
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -121,18 +135,27 @@ Rectangle {
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                 }
-                MouseArea { anchors.fill: parent; onClicked: root.selectedGuess = index }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.selectedGuess = index
+                    onDoubleClicked: {
+                        root.selectedGuess = index;
+                        root.changeClicked();
+                    }
+                }
             }
         }
     }
 
     // Language popup
     Rectangle {
+        id: langPop
         x: 20; y: 229; width: 275.5; height: 20; radius: 5
-        color: root.ctrlFill
+        color: langArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
         Text {
             x: 10; y: 0; width: parent.width - 26; height: 20
             text: root.language
+            elide: Text.ElideRight
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -155,6 +178,31 @@ Rectangle {
                 ctx.beginPath()
                 ctx.moveTo(2.8, 8.8); ctx.lineTo(5.5, 11.5); ctx.lineTo(8.2, 8.8)
                 ctx.stroke()
+            }
+        }
+        MouseArea {
+            id: langArea
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: langMenu.open(langPop)
+        }
+        Platform.Menu {
+            id: langMenu
+            Instantiator {
+                model: root.languages
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    checkable: true
+                    checked: root.languageCode === modelData.code
+                    onTriggered: {
+                        root.languageCode = modelData.code;
+                        root.language = modelData.name;
+                        root.languageSelected(modelData.code, modelData.name);
+                    }
+                }
+                onObjectAdded: (index, object) => langMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => langMenu.removeItem(object)
             }
         }
     }
