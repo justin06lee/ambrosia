@@ -532,6 +532,7 @@ void Sampler::sample()
         row.insert(QStringLiteral("user"), userName(0));
         row.insert(QStringLiteral("name"), QStringLiteral("kernel_task"));
         row.insert(QStringLiteral("icon"), QString());
+        row.insert(QStringLiteral("windowed"), false);
         row.insert(QStringLiteral("threads"), kernel.threads);
         row.insert(QStringLiteral("ports"), -1);
         row.insert(QStringLiteral("cpu"), kernel.cpu);
@@ -565,6 +566,7 @@ void Sampler::sample()
         row.insert(QStringLiteral("user"), userName(one.uid));
         row.insert(QStringLiteral("name"), app ? known.appName : known.name);
         row.insert(QStringLiteral("icon"), app ? known.icon : QString());
+        row.insert(QStringLiteral("windowed"), app && !known.icon.isEmpty());
         row.insert(QStringLiteral("threads"), one.threads);
         row.insert(QStringLiteral("ports"), one.ports);
         row.insert(QStringLiteral("cpu"), one.cpu);

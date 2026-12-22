@@ -36,6 +36,7 @@ Platform.MenuBar {
     Menu {
         title: "Edit"
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.monitor.selected >= 0; onTriggered: bar.monitor.act("copy", bar.monitor.copy) }
+        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.monitor.act("selectAll", bar.monitor.selectAll) }
     }
     Menu {
         id: viewMenu
@@ -71,6 +72,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Other Users’ Processes"; checkable: true; checked: bar.monitor.category === "others"; onTriggered: bar.monitor.view("others") }
         Platform.MenuItem { text: "Active Processes"; checkable: true; checked: bar.monitor.category === "active"; onTriggered: bar.monitor.view("active") }
         Platform.MenuItem { text: "Inactive Processes"; checkable: true; checked: bar.monitor.category === "inactive"; onTriggered: bar.monitor.view("inactive") }
+        Platform.MenuItem { text: "Windowed Processes"; checkable: true; checked: bar.monitor.category === "windowed"; onTriggered: bar.monitor.view("windowed") }
         Platform.MenuItem { text: "Selected Processes"; checkable: true; checked: bar.monitor.category === "selected"; enabled: bar.monitor.selected >= 0 || bar.monitor.category === "selected"; onTriggered: bar.monitor.view("selected") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Filter Processes"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.monitor.act("filter", bar.monitor.filter) }

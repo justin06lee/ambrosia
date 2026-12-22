@@ -209,7 +209,7 @@ Item {
             onPressed: (mouse) => {
                 table.window.takeKeys();
                 const row = table.rows[rowAt(mouse.y)];
-                table.window.selected = row ? row.pid : -1;
+                table.window.selectRow(row ? row.pid : -1, mouse.modifiers);
             }
             onDoubleClicked: (mouse) => {
                 const row = table.rows[rowAt(mouse.y)];
@@ -226,7 +226,7 @@ Item {
                 // Which row stands here just now.
                 readonly property int at: Math.max(0, Math.floor((flick.contentY - Look.rowsTop) / Look.row)) + index
                 readonly property var process: table.rows[at] ?? null
-                readonly property bool chosen: process !== null && process.pid === table.window.selected
+                readonly property bool chosen: process !== null && (table.window.selectedPids.includes(process.pid) || process.pid === table.window.selected)
                 readonly property color ink: chosen && table.window.looksActive ? Theme.accent.fg : Look.text
                 readonly property bool hierarchical: table.window.category === "hierarchy"
                 readonly property real treeIndent: hierarchical ? Math.min(8, process?.depth ?? 0) * 14 : 0

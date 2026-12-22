@@ -38,11 +38,17 @@ Window {
     property var picked: []
     // Collapsed parent PIDs when viewing All Processes, Hierarchically.
     property var collapsed: []
-    // The chosen process's id, or -1.
+    // The chosen process's id, or -1; plus multi-row selection (`selectedPids`).
     property int selected: -1
+    property var selectedPids: []
+    property int anchorPid: -1
     readonly property var selectedProcess: selected < 0 ? null : (all.find(p => p.pid === selected) ?? null)
+    readonly property var selectedProcesses: {
+        const ids = selectedPids.length > 0 ? selectedPids : (selected >= 0 ? [selected] : []);
+        return all.filter(p => ids.includes(p.pid));
+    }
     // The kernel's own can't be quit.
-    readonly property bool canQuit: selectedProcess !== null && selected > 1
+    readonly property bool canQuit: selectedProcesses.some(p => p.pid > 1)
     // Every process as last read, and those the table lists, in order.
     property var all: []
     property var rows: []
@@ -140,10 +146,26 @@ Window {
     }
     function relist() {
         rows = Monitor.listed(all, { category: category, me: Sampler.me, chosen: picked, search: toolbar.search.text, sortKey: sort.key, descending: sort.descending, collapsed: collapsed });
-        // A process that has ended, or that the view no longer lists, isn't
-        // chosen any more.
-        if (selected >= 0 && !rows.some(p => p.pid === selected))
-            selected = -1;
+        // Processes that have ended, or that the view no longer lists, aren't chosen any more.
+        const alive = new Set(rows.map(p => p.pid));
+        const keptSel = selectedPids.filter(id => alive.has(id));
+        if (keptSel.length !== selectedPids.length)
+            selectedPids = keptSel;
+        if (selected >= 0 && !alive.has(selected))
+            selected = keptSel.length > 0 ? keptSel[keptSel.length - 1] : -1;
+    }
+    function selectRow(pid, modifiers) {
+        const cmd = (modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        const shift = (modifiers & Qt.ShiftModifier) !== 0;
+        const res = Monitor.selectRows(rows, selectedPids, anchorPid, pid, cmd, shift);
+        selectedPids = res.selected;
+        selected = res.primary;
+        anchorPid = res.anchor;
+    }
+    function selectAll() {
+        selectedPids = rows.map(p => p.pid);
+        selected = selectedPids.length > 0 ? selectedPids[0] : -1;
+        anchorPid = selected;
     }
     function toggleCollapsed(pid) {
         collapsed = collapsed.includes(pid) ? collapsed.filter(id => id !== pid) : collapsed.concat([pid]);
@@ -153,9 +175,11 @@ Window {
     onSortChanged: relist()
 
     function view(which) {
-        // Selected Processes keeps the ones chosen as it is asked for.
-        if (which === "selected")
-            picked = selected >= 0 ? [selected] : picked;
+        // Selected Processes keeps ALL chosen PIDs as it is asked for.
+        if (which === "selected") {
+            const ids = selectedPids.length > 0 ? selectedPids : (selected >= 0 ? [selected] : []);
+            picked = ids.length > 0 ? ids.slice() : picked;
+        }
         category = which;
         relist();
     }
@@ -172,6 +196,8 @@ Window {
         const at = rows.findIndex(p => p.pid === selected);
         const to = Math.max(0, Math.min(rows.length - 1, at < 0 ? (by > 0 ? 0 : rows.length - 1) : at + by));
         selected = rows[to].pid;
+        selectedPids = [selected];
+        anchorPid = selected;
         table.reveal(to);
     }
     function inspectSelected() {
@@ -183,18 +209,21 @@ Window {
             sampleRequested(selected);
     }
     function quitSelected() {
-        if (canQuit)
-            alert.quit(selectedProcess);
+        const list = selectedProcesses.filter(p => p.pid > 1);
+        if (list.length > 0)
+            alert.quitMany(list);
     }
     function sendSignalToSelected(sigNum, sigName) {
-        if (canQuit)
-            alert.confirmSignal(selectedProcess, sigNum, sigName);
+        const list = selectedProcesses.filter(p => p.pid > 1);
+        if (list.length > 0)
+            alert.confirmSignalMany(list, sigNum, sigName);
     }
-    // The chosen row as text: its name and what its columns say.
+    // The chosen row(s) as tab-separated lines.
     function copy() {
-        if (toolbar.search.editing || selectedProcess === null)
+        if (toolbar.search.editing || selectedProcesses.length === 0)
             return;
-        App.copy([selectedProcess.name].concat(columns.map(column => Monitor.cell(selectedProcess, column))).join("\t"));
+        const lines = selectedProcesses.map(proc => [proc.name].concat(columns.map(column => Monitor.cell(proc, column))).join("\t"));
+        App.copy(lines.join("\n"));
     }
     function filter() {
         toolbar.search.focusField();
@@ -231,8 +260,11 @@ Window {
         case Qt.Key_Escape:
             if (toolbar.search.text !== "")
                 toolbar.search.text = "";
-            else
+            else {
                 selected = -1;
+                selectedPids = [];
+                anchorPid = -1;
+            }
             break;
         default: return;
         }
@@ -325,6 +357,7 @@ Window {
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.close); onActivatedAmbiguously: win.act("quit", win.close) }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !toolbar.search.editing; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
+    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: !toolbar.search.editing; onActivated: win.act("selectAll", win.selectAll); onActivatedAmbiguously: win.act("selectAll", win.selectAll) }
     Shortcut { sequences: ["Ctrl+Alt+F", "Meta+Alt+F", "Ctrl+F", "Meta+F"]; onActivated: win.act("filter", win.filter); onActivatedAmbiguously: win.act("filter", win.filter) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("inspect", win.inspectSelected); onActivatedAmbiguously: win.act("inspect", win.inspectSelected) }
     Shortcut { sequences: ["Ctrl+Alt+Q", "Meta+Alt+Q"]; onActivated: win.act("quitProcess", win.quitSelected); onActivatedAmbiguously: win.act("quitProcess", win.quitSelected) }

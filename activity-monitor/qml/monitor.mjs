@@ -63,6 +63,7 @@ export const categories = [
     { key: "others", title: "Other Users’ Processes" },
     { key: "active", title: "Active Processes" },
     { key: "inactive", title: "Inactive Processes" },
+    { key: "windowed", title: "Windowed Processes" },
     { key: "selected", title: "Selected Processes" },
 ];
 
@@ -191,6 +192,7 @@ export function kept(processes, category, me, chosen) {
     case "others": return processes.filter(p => p.uid !== 0 && p.uid !== me);
     case "active": return processes.filter(p => p.active);
     case "inactive": return processes.filter(p => !p.active);
+    case "windowed": return processes.filter(p => !!p.windowed || (p.icon && p.icon !== ""));
     case "selected": return processes.filter(p => (chosen || []).indexOf(p.pid) >= 0);
     default: return processes.slice();
     }
@@ -292,6 +294,40 @@ export function listed(processes, view) {
     if (view.category === "hierarchy")
         return hierarchically(found(processes, view.search), view.sortKey, view.descending, view.collapsed);
     return sorted(found(kept(processes, view.category, view.me, view.chosen), view.search), view.sortKey, view.descending);
+}
+
+// Compute the next multi-row PID selection for plain click, Cmd-click toggle, or Shift-click range.
+export function selectRows(rows, currentSelected, anchorPid, clickedPid, cmdHeld, shiftHeld) {
+    if (clickedPid < 0)
+        return { selected: [], primary: -1, anchor: -1 };
+    const cur = Array.isArray(currentSelected) ? currentSelected.slice() : [];
+    if (shiftHeld && anchorPid >= 0) {
+        const aIdx = rows.findIndex(p => p.pid === anchorPid);
+        const cIdx = rows.findIndex(p => p.pid === clickedPid);
+        if (aIdx >= 0 && cIdx >= 0) {
+            const lo = Math.min(aIdx, cIdx), hi = Math.max(aIdx, cIdx);
+            const range = rows.slice(lo, hi + 1).map(p => p.pid);
+            if (cmdHeld) {
+                const merged = cur.slice();
+                for (const pid of range) {
+                    if (merged.indexOf(pid) < 0)
+                        merged.push(pid);
+                }
+                return { selected: merged, primary: clickedPid, anchor: anchorPid };
+            }
+            return { selected: range, primary: clickedPid, anchor: anchorPid };
+        }
+    }
+    if (cmdHeld) {
+        const idx = cur.indexOf(clickedPid);
+        if (idx >= 0) {
+            cur.splice(idx, 1);
+            return { selected: cur, primary: cur.length > 0 ? cur[cur.length - 1] : -1, anchor: cur.length > 0 ? cur[cur.length - 1] : -1 };
+        }
+        cur.push(clickedPid);
+        return { selected: cur, primary: clickedPid, anchor: clickedPid };
+    }
+    return { selected: [clickedPid], primary: clickedPid, anchor: clickedPid };
 }
 
 // The processor's shares between two readings of /proc/stat's first line
