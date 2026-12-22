@@ -79,6 +79,14 @@ KWin.TabBoxSwitcher {
         return true;
     }
 
+    // M toggles minimizing just the highlighted window.
+    function toggleMinimizeOne(windows, windowId) {
+        const window = windowOf(windows, windowId);
+        if (!window || window.deleted) return false;
+        window.minimized = !window.minimized;
+        return true;
+    }
+
     // H toggles hiding (minimizing) every window of the chosen app, as on macOS.
     function toggleHide(windows, windowId) {
         const window = windowOf(windows, windowId);
@@ -120,6 +128,7 @@ KWin.TabBoxSwitcher {
                 repeat: true
                 running: tabBox.visible
                 onTriggered: {
+                    windows = KWin.Workspace.windows;
                     said = tabBox.badges();
                     badgeRev++;
                 }
@@ -190,13 +199,20 @@ KWin.TabBoxSwitcher {
                 }
                 function quitCurrent() {
                     // KWin's own close shuts the one window in its list.
+                    windows = KWin.Workspace.windows;
                     if (!tabBox.quit(windows, currentEntry?.windowId)) tabBox.model.close(tabBox.currentIndex);
                 }
                 function closeCurrentWindow() {
+                    windows = KWin.Workspace.windows;
                     if (!tabBox.closeOne(windows, currentEntry?.windowId)) tabBox.model.close(tabBox.currentIndex);
                 }
                 function hideCurrent() {
+                    windows = KWin.Workspace.windows;
                     if (tabBox.toggleHide(windows, currentEntry?.windowId)) strip.hiddenRev++;
+                }
+                function minimizeCurrent() {
+                    windows = KWin.Workspace.windows;
+                    if (tabBox.toggleMinimizeOne(windows, currentEntry?.windowId)) strip.hiddenRev++;
                 }
                 onPointed: index => tabBox.currentIndex = index
                 onChosen: index => tabBox.model.activate(index)
@@ -219,10 +235,12 @@ KWin.TabBoxSwitcher {
                         const idx = event.key - Qt.Key_1;
                         if (idx < count) tabBox.currentIndex = idx;
                     }
-                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) tabBox.model.activate(tabBox.currentIndex);
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) tabBox.model.activate(tabBox.currentIndex);
+                    else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) tabBox.visible = false;
                     else if (event.key === Qt.Key_Q) strip.quitCurrent();
                     else if (event.key === Qt.Key_W) strip.closeCurrentWindow();
                     else if (event.key === Qt.Key_H) strip.hideCurrent();
+                    else if (event.key === Qt.Key_M) strip.minimizeCurrent();
                 }
             }
 
