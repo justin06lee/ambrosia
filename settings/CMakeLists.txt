@@ -1623,6 +1623,11 @@ qt_add_qml_module(ambrosia-settings
         qml/ProfileInstallProgressSheet.qml
         qml/AppleIdModalSignInSheet.qml
         qml/AppleIdSecondFactorSheet.qml
+        qml/FederatedBrowserSignInSheet.qml
+        qml/AssistantSecondFactorPane.qml
+        qml/TrustedDeviceTileCard.qml
+        qml/AuthWebButtonBar.qml
+        qml/TrustedDevicePasscodePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
