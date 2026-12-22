@@ -53,14 +53,20 @@ export function bounds(mark) {
 }
 
 // A new mark in the middle of what is seen: `span` is how much of the
-// picture it takes across, `style` its { color, width, fill, size }.
+// picture it takes across, `style` its { color, width, fill, size, dash, ends, bold, italic, underline, align, font }.
 export function made(kind, cx, cy, span, style) {
     const mark = { kind: kind, color: style.color, width: style.width };
+    if (style.dash && style.dash !== "solid")
+        mark.dash = style.dash;
     if (kind === "line" || kind === "arrow") {
         mark.x1 = Math.round(cx - span / 2);
         mark.y1 = Math.round(cy);
         mark.x2 = Math.round(cx + span / 2);
         mark.y2 = Math.round(cy);
+        if (kind === "arrow")
+            mark.ends = style.ends === "both" ? "both" : "end";
+        else if (style.ends && style.ends !== "none")
+            mark.ends = style.ends;
     } else if (kind === "text") {
         mark.x = Math.round(cx - span / 2);
         mark.y = Math.round(cy - style.size * 0.6);
@@ -68,6 +74,11 @@ export function made(kind, cx, cy, span, style) {
         mark.h = Math.round(style.size * 1.25);
         mark.text = "Text";
         mark.size = style.size;
+        if (style.bold) mark.bold = true;
+        if (style.italic) mark.italic = true;
+        if (style.underline) mark.underline = true;
+        if (style.align && style.align !== "left") mark.align = style.align;
+        if (style.font && style.font !== "sans") mark.font = style.font;
     } else if (kind === "loupe") {
         const d = Math.round(span * 0.75);
         mark.x = Math.round(cx - d / 2);
@@ -149,35 +160,48 @@ export function radius(mark) {
     return mark.kind === "round" ? Math.min(mark.w, mark.h) * 0.2 : 0;
 }
 
+// Which ends of a line/arrow draw arrowheads: "none", "end", or "both".
+export function arrowEnds(mark) {
+    if (!mark || !isLine(mark))
+        return "none";
+    if (mark.ends)
+        return mark.ends;
+    return mark.kind === "arrow" ? "end" : "none";
+}
+
+function headAt(x1, y1, x2, y2, width) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const length = Math.hypot(dx, dy) || 1;
+    const ux = dx / length, uy = dy / length;
+    const long = Math.min(width * 4 + 6, Math.max(length, 1)), half = long * 0.45;
+    const bx = x2 - ux * long, by = y2 - uy * long;
+    return {
+        tip: [x2, y2],
+        left: [bx - uy * half, by + ux * half],
+        right: [bx + uy * half, by - ux * half],
+        base: [x2 - ux * long * 0.8, y2 - uy * long * 0.8],
+    };
+}
+
 // An arrow's head: its point at the line's end, as long as four of the
 // line's widths and six more, half as wide each side. { tip, left, right,
 // base } (base: where the line itself stops, inside the head).
 export function head(mark) {
-    const dx = mark.x2 - mark.x1, dy = mark.y2 - mark.y1;
-    const length = Math.hypot(dx, dy) || 1;
-    const ux = dx / length, uy = dy / length;
-    const long = Math.min(mark.width * 4 + 6, Math.max(length, 1)), half = long * 0.45;
-    const bx = mark.x2 - ux * long, by = mark.y2 - uy * long;
-    return {
-        tip: [mark.x2, mark.y2],
-        left: [bx - uy * half, by + ux * half],
-        right: [bx + uy * half, by - ux * half],
-        base: [mark.x2 - ux * long * 0.8, mark.y2 - uy * long * 0.8],
-    };
+    return headAt(mark.x1, mark.y1, mark.x2, mark.y2, mark.width);
 }
 
 function n(value) {
     return Math.round(value * 100) / 100;
 }
 
-// What is stroked, as an SVG path: a line (an arrow's as far as its
-// head), a box, an oval, or a sketch drawn through its points' midpoints.
+// What is stroked, as an SVG path: a line (trimmed inside any arrowheads),
+// a box, an oval, or a sketch drawn through its points' midpoints.
 export function outline(mark) {
-    if (mark.kind === "line")
-        return "M" + n(mark.x1) + " " + n(mark.y1) + "L" + n(mark.x2) + " " + n(mark.y2);
-    if (mark.kind === "arrow") {
-        const base = head(mark).base;
-        return "M" + n(mark.x1) + " " + n(mark.y1) + "L" + n(base[0]) + " " + n(base[1]);
+    if (isLine(mark)) {
+        const ends = arrowEnds(mark);
+        const start = ends === "both" ? headAt(mark.x2, mark.y2, mark.x1, mark.y1, mark.width).base : [mark.x1, mark.y1];
+        const finish = ends === "end" || ends === "both" ? headAt(mark.x1, mark.y1, mark.x2, mark.y2, mark.width).base : [mark.x2, mark.y2];
+        return "M" + n(start[0]) + " " + n(start[1]) + "L" + n(finish[0]) + " " + n(finish[1]);
     }
     if (mark.kind === "rect")
         return "M" + n(mark.x) + " " + n(mark.y) + "h" + n(mark.w) + "v" + n(mark.h) + "h" + n(-mark.w) + "z";
@@ -275,12 +299,18 @@ export function outline(mark) {
     return "";
 }
 
-// An arrow's head, filled.
+// Arrowhead(s), filled (supports "end" and "both" on lines/arrows).
 export function headPath(mark) {
-    if (mark.kind !== "arrow")
+    const ends = arrowEnds(mark);
+    if (ends === "none")
         return "";
-    const h = head(mark);
-    return "M" + n(h.tip[0]) + " " + n(h.tip[1]) + "L" + n(h.left[0]) + " " + n(h.left[1]) + "L" + n(h.right[0]) + " " + n(h.right[1]) + "z";
+    const tri = (h) => "M" + n(h.tip[0]) + " " + n(h.tip[1]) + "L" + n(h.left[0]) + " " + n(h.left[1]) + "L" + n(h.right[0]) + " " + n(h.right[1]) + "z";
+    let d = "";
+    if (ends === "end" || ends === "both")
+        d += tri(headAt(mark.x1, mark.y1, mark.x2, mark.y2, mark.width));
+    if (ends === "both")
+        d += tri(headAt(mark.x2, mark.y2, mark.x1, mark.y1, mark.width));
+    return d;
 }
 
 function fromSegment(x, y, x1, y1, x2, y2) {
@@ -401,14 +431,16 @@ export function thinned(points, least) {
     return kept;
 }
 
-// A mark with one of its looks changed: a line's width, the color, a
-// box's fill, words' size (only what the kind has).
+// A mark with one of its looks changed: a line's width/dash/ends, the color,
+// a box's fill, or text's size/bold/italic/underline/align/font (only what the kind has).
 export function styled(mark, key, value) {
     if (key === "fill" && !isBox(mark))
         return mark;
-    if (key === "size" && mark.kind !== "text")
+    if ((key === "size" || key === "bold" || key === "italic" || key === "underline" || key === "align" || key === "font") && mark.kind !== "text")
         return mark;
-    if (key === "width" && mark.kind === "text")
+    if ((key === "width" || key === "dash") && mark.kind === "text")
+        return mark;
+    if (key === "ends" && !isLine(mark))
         return mark;
     const more = {};
     more[key] = value;

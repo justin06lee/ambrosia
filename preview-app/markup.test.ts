@@ -133,4 +133,21 @@ describe("how a mark is drawn", () => {
         expect(Markup.lassoSvgPath([10, 20, 30, 40, 20, 50], 2, false)).toBe("M20.0 40.0L60.0 80.0L40.0 100.0");
         expect(Markup.lassoSvgPath([10, 20, 30, 40, 20, 50], 0.5, true)).toBe("M5.0 10.0L15.0 20.0L10.0 25.0Z");
     });
+    test("line dashes, double arrowheads, and text style attributes", () => {
+        const dbl = Markup.made("arrow", 50, 50, 100, { color: "#e0312f", width: 2, dash: "dashed", ends: "both", size: 18 });
+        expect(dbl.dash).toBe("dashed");
+        expect(Markup.arrowEnds(dbl)).toBe("both");
+        // Double-ended arrow trims BOTH ends and emits two triangle heads
+        expect(Markup.outline(dbl)).toBe("M11.2 50L88.8 50");
+        expect(Markup.headPath(dbl).split("z").filter(Boolean).length).toBe(2);
+
+        const line = Markup.made("line", 50, 50, 100, { color: "#000", width: 2, size: 18 });
+        expect(Markup.arrowEnds(line)).toBe("none");
+        expect(Markup.headPath(Markup.styled(line, "ends", "end"))).toContain("M100 50");
+
+        const txt = Markup.made("text", 100, 100, 120, { color: "#000", width: 2, size: 24, bold: true, italic: true, underline: true, align: "center", font: "serif" });
+        expect([txt.bold, txt.italic, txt.underline, txt.align, txt.font]).toEqual([true, true, true, "center", "serif"]);
+        expect(Markup.styled(txt, "align", "right").align).toBe("right");
+        expect(Markup.styled(line, "bold", true)).toBe(line);
+    });
 });
