@@ -694,13 +694,15 @@ it is a copy.
     the test VM (2026-11-23) on a real lock: a wrong password refused, the
     right one letting in, twice; on tenet in the locker's testing mode. A
     file that doesn't load falls back to KDE's built-in screen, and
-    `loginctl unlock-session` always lets in. Short of a Mac's: the text is
-    dark in the light appearance and light in the dark one, whatever the
-    picture (a Mac's is always light, with the picture dimmed under it), so
-    a dark picture chosen in the light appearance leaves it hard to read;
-    no Touch ID line, no Switch User, no sleep on Esc, no media controls or
-    notifications on it, no blur of the desktop as it comes down; an
-    account without a password is let in on Return. Not seen: dark, Caps
+    `loginctl unlock-session` always lets in. Since round 1672 the lock screen
+    and login screen always render luminous white Liquid Glass ink over a subtle
+    wallpaper luminance scrim (readable on any photo in Light or Dark mode),
+    `LockScreen.qml` wires Plasma's `SessionManagement` for **Sleep on `Esc`**
+    (and Sleep/Switch User buttons when supported by the system) and renders a
+    floating Liquid Glass **Now Playing** media capsule (`Mpris.MultiplexerModel`,
+    artwork, track/artist, Previous/Play-Pause/Next) whenever media is active.
+    Short of a Mac's: no Touch ID line, no notifications on it, no blur of the
+    desktop as it comes down; an account without a password is let in on Return. Not seen: dark, Caps
     Lock's mark, two screens, a fingerprint reader, a custom picture or a
     color.
 18. **Starting up and shutting down: a picture of ours, seen in the test
