@@ -33,6 +33,10 @@ Item {
         window.revision;
         return reminder?.repeat ?? "none";
     }
+    readonly property string early: {
+        window.revision;
+        return reminder?.early ?? "";
+    }
     readonly property bool flagged: {
         window.revision;
         return reminder?.flagged ?? false;
@@ -401,6 +405,24 @@ Item {
                     onChosen: (value) => {
                         if (value !== "custom" && value !== card.repeat)
                             card.window.setRepeat(card.key, value);
+                    }
+                }
+            }
+            Item {
+                visible: card.due !== null
+                width: parent.width
+                height: 24
+                Name { text: "early"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: Logic.earlyOptions
+                    current: card.early
+                    onChosen: (value) => {
+                        if (value !== card.early)
+                            card.window.setEarly(card.key, value);
                     }
                 }
             }

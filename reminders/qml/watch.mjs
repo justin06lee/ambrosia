@@ -18,7 +18,8 @@ export function due(files, after, until, dayTime) {
     const from = Math.max(after, until - 7 * 86400000);
     return Logic.fallingDue(read(files), from, until, dayTime).map(each => {
         const first = each.notes.split("\n").find(line => line.trim() !== "");
-        return { key: each.key, title: each.title, body: first === undefined ? each.list : first.trim() };
+        const baseBody = first === undefined ? each.list : first.trim();
+        return { key: each.key, title: each.title, body: each.early ? (each.earlyLabel + " · " + baseBody) : baseBody };
     });
 }
 

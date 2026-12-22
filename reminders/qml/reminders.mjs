@@ -325,9 +325,39 @@ export function freshList(id, name, color, order) {
 
 export function freshReminder(now, more) {
     return Object.assign({
-        uid: uid(now), title: "", notes: "", due: null, dueKept: null, repeat: "none", rule: "", flagged: false, priority: 0, completed: 0,
+        uid: uid(now), title: "", notes: "", due: null, dueKept: null, repeat: "none", rule: "", early: "", flagged: false, priority: 0, completed: 0,
         status: "", created: now, modified: now, url: "", parent: "", tags: [], extra: [], parts: [],
     }, more ?? {});
+}
+
+// Early Reminder choices matching macOS Reminders (RFC 5545 VALARM TRIGGER durations).
+export const earlyOptions = [
+    { text: "None", value: "" },
+    {},
+    { text: "5 minutes before", value: "-PT5M" },
+    { text: "15 minutes before", value: "-PT15M" },
+    { text: "30 minutes before", value: "-PT30M" },
+    { text: "1 hour before", value: "-PT1H" },
+    { text: "2 hours before", value: "-PT2H" },
+    {},
+    { text: "1 day before", value: "-P1D" },
+    { text: "2 days before", value: "-P2D" },
+    { text: "1 week before", value: "-P1W" },
+    { text: "1 month before", value: "-P30D" },
+];
+
+export function earlyOffsetMs(trigger) {
+    const m = /^-P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i.exec(String(trigger ?? "").trim());
+    if (!m)
+        return 0;
+    const weeks = Number(m[1] || 0), days = Number(m[2] || 0), hours = Number(m[3] || 0), mins = Number(m[4] || 0), secs = Number(m[5] || 0);
+    return ((((weeks * 7 + days) * 24 + hours) * 60 + mins) * 60 + secs) * 1000;
+}
+
+export function earlyLabel(trigger) {
+    const val = String(trigger ?? "").trim().toUpperCase();
+    const found = earlyOptions.find(each => each.value === val);
+    return found ? found.text : (val === "" ? "None" : val);
 }
 
 const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER"];
@@ -562,6 +592,21 @@ function todo(part, fallback) {
         if (each.name === "CATEGORIES")
             tags.push(...listed(each.value));
     }
+    let early = "";
+    let earlyKept = null;
+    const keptParts = [];
+    for (const sub of part.parts) {
+        if (early === "" && sub.name === "VALARM") {
+            const trig = Cal.find(sub, "TRIGGER");
+            const val = trig ? trig.value.trim().toUpperCase() : "";
+            if (earlyOffsetMs(val) > 0) {
+                early = val;
+                earlyKept = { trigger: val, part: sub };
+                continue;
+            }
+        }
+        keptParts.push(sub);
+    }
     return {
         uid: text("UID") || uid(fallback),
         title: text("SUMMARY"),
@@ -574,6 +619,8 @@ function todo(part, fallback) {
         // back until the way is changed).
         repeat: ruleProp === null || due === null ? "none" : repeatOf(ruleProp.value),
         rule: ruleProp === null ? "" : ruleProp.value,
+        early: early,
+        earlyKept: earlyKept,
         flagged: text("X-AMBROSIA-FLAGGED").trim().toUpperCase() === "TRUE",
         priority: priority >= 1 && priority <= 9 ? Math.floor(priority) : 0,
         completed: done ? (when("COMPLETED") || modified || 1) : 0,
@@ -584,7 +631,7 @@ function todo(part, fallback) {
         parent: related === null ? "" : Cal.unescape(related.value).trim(),
         tags: cleanTags(tags),
         extra: part.props.filter(each => each !== related && !todoKnown.includes(each.name)),
-        parts: part.parts,
+        parts: keptParts,
     };
 }
 
@@ -656,7 +703,19 @@ function written(reminder) {
         if (!(moved && each.name === "DTSTART"))
             props.push(each);
     }
-    return Cal.component("VTODO", props, reminder.parts);
+    const outParts = reminder.parts.slice();
+    if (reminder.early && earlyOffsetMs(reminder.early) > 0) {
+        if (reminder.earlyKept && reminder.earlyKept.trigger === reminder.early) {
+            outParts.push(reminder.earlyKept.part);
+        } else if (reminder.due !== null) {
+            outParts.push(Cal.component("VALARM", [
+                Cal.prop("ACTION", "DISPLAY"),
+                Cal.prop("DESCRIPTION", Cal.escape(reminder.title || "Reminder")),
+                Cal.prop("TRIGGER", reminder.early),
+            ], []));
+        }
+    }
+    return Cal.component("VTODO", props, outParts);
 }
 
 export function writeList(list) {
@@ -980,14 +1039,20 @@ export function fallingDue(lists, after, until, dayTime) {
             if (reminder.due === null || reminder.completed !== 0)
                 continue;
             const at = alertMoment(reminder.due, dayTime);
+            const offset = earlyOffsetMs(reminder.early);
+            if (offset > 0) {
+                const earlyAt = at - offset;
+                if (earlyAt > after && earlyAt <= until)
+                    found.push({ key: keyOf(list, reminder), list: list.name, title: reminder.title, notes: reminder.notes, at: earlyAt, early: true, earlyLabel: earlyLabel(reminder.early) });
+            }
             if (at > after && at <= until)
-                found.push({ key: keyOf(list, reminder), list: list.name, title: reminder.title, notes: reminder.notes, at: at });
+                found.push({ key: keyOf(list, reminder), list: list.name, title: reminder.title, notes: reminder.notes, at: at, early: false });
         }
     }
     return found.sort((a, b) => a.at - b.at);
 }
 
-// The next moment after `now` that something falls due; 0 for none.
+// The next moment after `now` that something falls due (or triggers an early reminder); 0 for none.
 export function nextDue(lists, now, dayTime) {
     let next = 0;
     for (const list of lists) {
@@ -995,6 +1060,12 @@ export function nextDue(lists, now, dayTime) {
             if (reminder.due === null || reminder.completed !== 0)
                 continue;
             const at = alertMoment(reminder.due, dayTime);
+            const offset = earlyOffsetMs(reminder.early);
+            if (offset > 0) {
+                const earlyAt = at - offset;
+                if (earlyAt > now && (next === 0 || earlyAt < next))
+                    next = earlyAt;
+            }
             if (at > now && (next === 0 || at < next))
                 next = at;
         }
