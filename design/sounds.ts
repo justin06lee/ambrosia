@@ -146,6 +146,42 @@ export const sounds: Record<string, Sound> = {
       { kind: "tone", at: 0, freq: 987.77, attack: 0.008, decay: 0.24, level: 0.45 },
     ],
   },
+  // Finished file copy/transfer: bright two-note major-third crystalline chime.
+  complete: {
+    says: "a file copy or transfer finished",
+    length: 0.72,
+    peak: -8,
+    layers: [
+      { kind: "tone", at: 0, freq: 880.0, attack: 0.004, decay: 0.13, level: 0.85, partials: [[2, 0.14, 0.55]] },
+      { kind: "tone", at: 0.09, freq: 1108.73, attack: 0.004, decay: 0.14, level: 1, partials: [[2, 0.12, 0.5]] },
+    ],
+    also: ["complete-copy", "complete-download"],
+  },
+  // Sent mail: soft airy upward swoosh with a subtle harmonic lift.
+  "message-sent-email": {
+    says: "a mail message sent",
+    length: 0.48,
+    peak: -8,
+    layers: [
+      { kind: "noise", at: 0, attack: 0.025, decay: 0.075, band: [1200, 4600], level: 0.65 },
+      { kind: "tone", at: 0.015, freq: 440, to: 1320, attack: 0.015, decay: 0.075, level: 0.75, partials: [[2, 0.1, 0.45]] },
+    ],
+  },
+  // Startup / login chime: warm resonant F-major ninth chord.
+  "service-login": {
+    says: "desktop startup chime",
+    length: 1.18,
+    peak: -8,
+    layers: [
+      { kind: "tone", at: 0, freq: 174.61, attack: 0.018, decay: 0.24, level: 0.75, partials: [[2, 0.18, 0.6]] },
+      { kind: "tone", at: 0.005, freq: 261.63, attack: 0.018, decay: 0.23, level: 0.65 },
+      { kind: "tone", at: 0.01, freq: 349.23, attack: 0.018, decay: 0.22, level: 0.8 },
+      { kind: "tone", at: 0.014, freq: 440.0, attack: 0.018, decay: 0.21, level: 0.6 },
+      { kind: "tone", at: 0.018, freq: 523.25, attack: 0.018, decay: 0.2, level: 0.5 },
+      { kind: "tone", at: 0.022, freq: 783.99, attack: 0.02, decay: 0.18, level: 0.35 },
+    ],
+    also: ["desktop-login"],
+  },
 };
 
 /**

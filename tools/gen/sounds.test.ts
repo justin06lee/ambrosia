@@ -39,10 +39,12 @@ test("the theme is one freedesktop sound themes can be read as", () => {
   expect(index).toContain("[Sound Theme]");
   expect(index).toContain("Directories=stereo");
   expect(index).toContain("[stereo]\nOutputProfile=stereo");
-  // The four the design asks for, by the names KDE and GTK look up.
-  for (const name of ["bell", "trash-empty", "screen-capture", "audio-volume-change"]) {
+  // The core desktop sounds, by the names KDE and GTK look up.
+  for (const name of ["bell", "trash-empty", "screen-capture", "audio-volume-change", "complete", "message-sent-email", "service-login"]) {
     expect(theme.files[`${dir}/stereo/${name}.wav`], name).toBeDefined();
   }
+  expect(theme.links[`${dir}/stereo/desktop-login.wav`]).toBe("service-login.wav");
+  expect(theme.links[`${dir}/stereo/complete-copy.wav`]).toBe("complete.wav");
 });
 
 test("every other name is a link to a sound that is there, and none shadows one", () => {

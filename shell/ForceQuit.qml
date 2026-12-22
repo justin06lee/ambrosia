@@ -28,7 +28,8 @@ Item {
     readonly property color wellBorder: Theme.dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color selFill: Theme.dark ? "#0059d1" : "#0064e1"
 
-    function refresh() {
+    function refresh(keepSelection) {
+        const prevId = keepSelection && running[current] ? running[current].appId : "";
         const list = [];
         for (let row = 0; row < Apps.tasks.rowCount(); row++) {
             if (Apps.windowsOf(row).length === 0) continue;
@@ -44,7 +45,12 @@ Item {
         const files = (app) => app.appId === "org.ambrosia.files" || app.name === "Files" || app.name === "Finder";
         list.sort((a, b) => (files(a) - files(b)) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
         running = list;
-        current = Math.max(0, list.findIndex(app => app.active));
+        if (keepSelection && prevId !== "") {
+            const idx = list.findIndex(app => app.appId === prevId);
+            current = idx >= 0 ? idx : Math.max(0, Math.min(current, list.length - 1));
+        } else {
+            current = Math.max(0, list.findIndex(app => app.active));
+        }
     }
     function move(step) {
         if (running.length > 0) current = Math.max(0, Math.min(running.length - 1, current + step));
@@ -66,7 +72,14 @@ Item {
         });
     }
 
-    onVisibleChanged: if (visible) refresh()
+    onVisibleChanged: if (visible) refresh(false)
+
+    Timer {
+        interval: 1500
+        repeat: true
+        running: panel.visible
+        onTriggered: panel.refresh(true)
+    }
 
     width: 370
     height: 310
