@@ -308,10 +308,14 @@ PanelWindow {
                             Apps.activate(index);
                             Apps.hideOthersFor(index);
                         } else if (cmd && id !== "") {
-                            Session.reveal(Apps.desktopFilePath(id));
+                            Session.revealDesktop(id);
                         } else {
                             Apps.activate(index);
                         }
+                    }
+                    onMiddleClicked: {
+                        if (appItem.running) Apps.newWindow(index);
+                        else Apps.activate(index);
                     }
 
                     // Dragging files onto any Dock app icon opens them in that app (macOS Dock).
@@ -339,53 +343,60 @@ PanelWindow {
                     onMenuRequested: (x, y, alt) => {
                         const row = index;
                         const id = (entry?.id ?? model.AppId ?? "").replace(/\.desktop$/, "");
-                        const items = [];
-                        if (appItem.running) {
-                            const winRows = Apps.dockWindowEntries(row, appItem.name);
-                            if (winRows.length > 0) {
-                                for (const w of winRows)
-                                    items.push(w);
-                                items.push({ separator: true });
-                            }
-                            items.push({ text: "New Window", action: () => Apps.newWindow(row) });
-                        } else {
-                            items.push({ text: "Open", action: () => Apps.activate(row) });
-                        }
-                        const optRows = [];
-                        if (!appItem.anchored) {
-                            optRows.push({
-                                text: "Keep in Dock", checked: Apps.isPinned(id),
-                                action: () => Apps.isPinned(id) ? Apps.unpin(id) : Apps.pin(id),
-                            });
-                            if (!appItem.running && !Apps.isPinned(id) && Apps.isRecent(id))
-                                optRows.push({ text: "Remove from Dock", action: () => Apps.forget(id) });
-                        }
-                        if (id !== "") {
-                            optRows.push({
-                                text: "Open at Login", checked: Apps.isLoginItem(id),
-                                action: () => Apps.toggleLoginItem(id),
-                            });
-                            optRows.push({
-                                text: "Show in Files",
-                                action: () => Session.revealDesktop(id),
-                            });
-                        }
-                        if (optRows.length > 0) {
-                            items.push({ separator: true });
-                            items.push({ text: "Options", submenu: () => optRows });
-                        }
-                        if (appItem.running) {
-                            items.push({ separator: true });
-                            items.push({ text: "Show All Windows", action: () => Apps.showWindows(row) });
-                            if (alt) {
-                                items.push({ text: "Hide Others", action: () => Apps.hideOthersFor(row) });
-                                items.push({ text: "Force Quit", action: () => Apps.forceQuit(row) });
+                        const running = appItem.running;
+                        const anchored = appItem.anchored;
+                        const dimmed = appItem.dimmed;
+                        const appName = appItem.name;
+                        dock.openMenu(appItem, () => {
+                            const showAlt = alt || Popups.optionHeld;
+                            const items = [];
+                            if (running) {
+                                const winRows = Apps.dockWindowEntries(row, appName);
+                                if (winRows.length > 0) {
+                                    for (const w of winRows)
+                                        items.push(w);
+                                    items.push({ separator: true });
+                                }
+                                items.push({ text: "New Window", action: () => Apps.newWindow(row) });
                             } else {
-                                items.push({ text: appItem.dimmed ? "Show" : "Hide", action: () => Apps.hideRow(row) });
-                                items.push({ text: "Quit", action: () => Apps.quit(row) });
+                                items.push({ text: "Open", action: () => Apps.activate(row) });
                             }
-                        }
-                        dock.openMenu(appItem, items);
+                            const optRows = [];
+                            if (!anchored) {
+                                optRows.push({
+                                    text: "Keep in Dock", checked: Apps.isPinned(id),
+                                    action: () => Apps.isPinned(id) ? Apps.unpin(id) : Apps.pin(id),
+                                });
+                                if (!running && !Apps.isPinned(id) && Apps.isRecent(id))
+                                    optRows.push({ text: "Remove from Dock", action: () => Apps.forget(id) });
+                            }
+                            if (id !== "") {
+                                optRows.push({
+                                    text: "Open at Login", checked: Apps.isLoginItem(id),
+                                    action: () => Apps.toggleLoginItem(id),
+                                });
+                                optRows.push({
+                                    text: "Show in Files",
+                                    action: () => Session.revealDesktop(id),
+                                });
+                            }
+                            if (optRows.length > 0) {
+                                items.push({ separator: true });
+                                items.push({ text: "Options", submenu: () => optRows });
+                            }
+                            if (running) {
+                                items.push({ separator: true });
+                                items.push({ text: "Show All Windows", action: () => Apps.showWindows(row) });
+                                if (showAlt) {
+                                    items.push({ text: "Hide Others", action: () => Apps.hideOthersFor(row) });
+                                    items.push({ text: "Force Quit", action: () => Apps.forceQuit(row) });
+                                } else {
+                                    items.push({ text: dimmed ? "Show" : "Hide", action: () => Apps.hideRow(row) });
+                                    items.push({ text: "Quit", action: () => Apps.quit(row) });
+                                }
+                            }
+                            return items;
+                        });
                     }
 
                     // Where the app's windows minimize to, the icon at rest.
@@ -443,6 +454,10 @@ PanelWindow {
                                     pos("Bottom", "bottom"),
                                     pos("Right", "right"),
                                 ] },
+                                { text: "Minimize Windows Using", submenu: () => [
+                                    { text: "Genie Effect", checked: Session.minimizeEffect === "genie", action: () => Session.setMinimizeEffect("genie") },
+                                    { text: "Scale Effect", checked: Session.minimizeEffect === "scale", action: () => Session.setMinimizeEffect("scale") },
+                                ] },
                                 { separator: true },
                                 { text: "Dock Settings…", action: () => Session.settings("dock") },
                             ]);
@@ -492,6 +507,7 @@ PanelWindow {
                     else
                         dock.openStack(downloads, folder);
                 }
+                onMiddleClicked: Session.open(downloads.folder)
                 DropArea {
                     id: dlDrop
                     anchors.fill: parent
@@ -544,10 +560,11 @@ PanelWindow {
                 art: dock.tileArt
                 highlighted: dropArea.containsDrag
                 onClicked: Session.open("trash:/")
-                onMenuRequested: (x, y, alt) => dock.openMenu(trash, [
+                onMiddleClicked: Session.open("trash:/")
+                onMenuRequested: (x, y, alt) => dock.openMenu(trash, () => [
                     { text: "Open", action: () => Session.open("trash:/") },
                     { separator: true },
-                    alt
+                    (alt || Popups.optionHeld)
                         ? { text: "Empty Trash", enabled: dock.trashFull, action: () => {
                             if (dock.trashFull)
                                 Session.sound("trash-empty");
@@ -725,7 +742,8 @@ PanelWindow {
     // A menu above an item, or beside it, opened on the Overlay of this screen.
     function openMenu(item, items) {
         // Match MenuView.qml's exact measured macOS 26 heights (padding 5, row 24, separator 11).
-        const menuHeight = items.reduce((h, entry) => h + (entry.separator ? 11 : 24), 10);
+        const resolved = typeof items === "function" ? items() : items;
+        const menuHeight = resolved.reduce((h, entry) => h + (entry.separator ? 11 : 24), 10);
         if (dock.vertical) {
             const point = item.mapToItem(dock.contentItem, 0, item.height / 2);
             const x = dock.side === "left" ? body.x + body.width + Theme.space.s2
@@ -817,6 +835,7 @@ PanelWindow {
         property real zoom: zoomTarget
         Behavior on zoom { SmoothedAnimation { duration: 90; velocity: -1 } }
         signal clicked(int modifiers)
+        signal middleClicked
         signal menuRequested(real x, real y, bool alt)
 
         width: dock.vertical ? dock.icon : dock.icon * zoom
@@ -970,7 +989,7 @@ PanelWindow {
             anchors.rightMargin: dock.side === "left" ? -past : 0
             anchors.leftMargin: dock.side === "right" ? -past : 0
             hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
             onContainsMouseChanged: {
                 if (containsMouse) tip.over = item;
                 else if (tip.over === item) tip.over = null;
@@ -981,6 +1000,7 @@ PanelWindow {
                     return;
                 }
                 if (mouse.button === Qt.RightButton) item.menuRequested(mouse.x, mouse.y, (mouse.modifiers & Qt.AltModifier) !== 0);
+                else if (mouse.button === Qt.MiddleButton) item.middleClicked();
                 else item.clicked(mouse.modifiers);
             }
             onPressAndHold: if (!moving) item.menuRequested(mouseX, mouseY, false)
