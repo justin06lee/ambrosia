@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Bluetooth
+import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
@@ -11,12 +12,67 @@ import Ambrosia
 // 308 pt wide, radius 20, crystal-clear glass with bright top/bottom specular
 // meniscus, header title + macOS 27 oblong-knob toggle switch (or live Sound
 // slider), 26x26 circular white/blue active device badges, and a Settings footer row.
-// Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus" | "nowplaying".
+// Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus" | "airdrop" | "nowplaying".
 Item {
     id: pop
 
     property string kind: "sound"
     property var demoItems: null // optional static list for offline sheet/harness verification
+    property string powerProfile: "balanced"
+
+    function formatBatteryDuration(secs) {
+        if (!secs || secs <= 0)
+            return "";
+        const mins = Math.max(1, Math.round(secs / 60));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return h + ":" + (m < 10 ? "0" : "") + m;
+    }
+
+    function eveningTargetMs() {
+        const d = new Date();
+        const target = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 19, 0, 0, 0);
+        if (target.getTime() <= d.getTime() + 60000)
+            target.setDate(target.getDate() + 1), target.setHours(7, 0, 0, 0);
+        return target.getTime();
+    }
+
+    function formatUntil(ms) {
+        if (!ms || ms <= Date.now())
+            return "";
+        return "Until " + Qt.formatTime(new Date(ms), Settings.clock24 ? "HH:mm" : "h:mm AP");
+    }
+
+    Process {
+        id: readPowerProfile
+        command: ["powerprofilesctl", "get"]
+        stdout: SplitParser {
+            onRead: line => {
+                const p = line.trim();
+                if (p !== "")
+                    pop.powerProfile = p;
+            }
+        }
+    }
+
+    Process {
+        id: setPowerProfile
+        property string target: "balanced"
+        command: ["powerprofilesctl", "set", target]
+        onExited: code => {
+            if (code === 0)
+                pop.powerProfile = target;
+        }
+    }
+
+    onVisibleChanged: {
+        if (visible && kind === "battery")
+            readPowerProfile.running = true;
+    }
+    onKindChanged: {
+        if (visible && kind === "battery")
+            readPowerProfile.running = true;
+    }
 
     readonly property bool isNowPlaying: kind === "nowplaying"
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
@@ -45,6 +101,7 @@ Item {
         : kind === "bluetooth" ? "Bluetooth"
         : kind === "battery" ? "Battery"
         : kind === "focus" ? "Focus"
+        : kind === "airdrop" ? "AirDrop"
         : "Sound"
 
     readonly property string sectionHeading:
@@ -52,6 +109,7 @@ Item {
         : kind === "bluetooth" ? "Devices"
         : kind === "focus" ? ""
         : kind === "battery" ? ""
+        : kind === "airdrop" ? ""
         : "Output"
 
     readonly property string settingsText:
@@ -59,6 +117,7 @@ Item {
         : kind === "bluetooth" ? "Bluetooth Settings…"
         : kind === "battery" ? "Battery Settings…"
         : kind === "focus" ? "Focus Settings…"
+        : kind === "airdrop" ? "AirDrop & Handoff Settings…"
         : "Sound Settings…"
 
     readonly property string settingsPage:
@@ -66,6 +125,7 @@ Item {
         : kind === "bluetooth" ? "bluetooth"
         : kind === "battery" ? "battery"
         : kind === "focus" ? "focus"
+        : kind === "airdrop" ? "sharing"
         : "sound"
 
     readonly property var rows: {
@@ -124,12 +184,78 @@ Item {
             }));
         }
         if (kind === "focus") {
+            const untilLabel = Settings.doNotDisturb ? pop.formatUntil(Settings.dndUntil) : "";
+            const eveningLabel = (new Date().getHours() >= 19) ? "Until Tomorrow Morning" : "Until This Evening";
+            return [
+                {
+                    label: "Do Not Disturb",
+                    icon: "moonSolid",
+                    active: Settings.doNotDisturb,
+                    detail: untilLabel,
+                    action: () => {
+                        Settings.doNotDisturb = !Settings.doNotDisturb;
+                        if (!Settings.doNotDisturb)
+                            Settings.dndUntil = 0;
+                    }
+                },
+                {
+                    label: "For 1 Hour",
+                    icon: "clock",
+                    active: Settings.doNotDisturb && Settings.dndUntil > Date.now() && (Settings.dndUntil - Date.now()) <= 3700000,
+                    detail: "",
+                    action: () => {
+                        Settings.doNotDisturb = true;
+                        Settings.dndUntil = Date.now() + 3600000;
+                    }
+                },
+                {
+                    label: eveningLabel,
+                    icon: "nightlight",
+                    active: Settings.doNotDisturb && Settings.dndUntil > Date.now() + 3700000,
+                    detail: "",
+                    action: () => {
+                        Settings.doNotDisturb = true;
+                        Settings.dndUntil = pop.eveningTargetMs();
+                    }
+                },
+            ];
+        }
+        if (kind === "airdrop") {
+            return [
+                {
+                    label: "Receiving Off",
+                    icon: "airdrop",
+                    active: Settings.airdrop === "off",
+                    detail: "",
+                    action: () => { Settings.airdrop = "off"; }
+                },
+                {
+                    label: "Contacts Only",
+                    icon: "airdrop",
+                    active: Settings.airdrop === "contacts",
+                    detail: "",
+                    action: () => { Settings.airdrop = "contacts"; }
+                },
+                {
+                    label: "Everyone",
+                    icon: "airdrop",
+                    active: Settings.airdrop === "everyone",
+                    detail: "",
+                    action: () => { Settings.airdrop = "everyone"; }
+                },
+            ];
+        }
+        if (kind === "battery") {
+            const lowPower = pop.powerProfile === "power-saver";
             return [{
-                label: "Do Not Disturb",
-                icon: "moonSolid",
-                active: Settings.doNotDisturb,
-                detail: "",
-                action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; }
+                label: "Low Power Mode",
+                icon: "battery",
+                active: lowPower,
+                detail: lowPower ? "On" : "",
+                action: () => {
+                    setPowerProfile.target = lowPower ? "balanced" : "power-saver";
+                    setPowerProfile.running = true;
+                }
             }];
         }
         return [];
@@ -359,11 +485,14 @@ Item {
                 color: pop.ink
             }
             PillSwitch {
-                visible: pop.kind === "wifi" || pop.kind === "bluetooth"
+                visible: pop.kind === "wifi" || pop.kind === "bluetooth" || pop.kind === "airdrop"
                 anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                checked: pop.kind === "wifi" ? Networking.wifiEnabled : (pop.btAdapter?.enabled ?? false)
+                checked: pop.kind === "wifi" ? Networking.wifiEnabled
+                    : pop.kind === "airdrop" ? Settings.airdrop !== "off"
+                    : (pop.btAdapter?.enabled ?? false)
                 onToggled: {
                     if (pop.kind === "wifi") Networking.wifiEnabled = !Networking.wifiEnabled;
+                    else if (pop.kind === "airdrop") Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off";
                     else if (pop.btAdapter) pop.btAdapter.enabled = !pop.btAdapter.enabled;
                 }
             }
@@ -376,19 +505,30 @@ Item {
             }
         }
 
-        // Battery power source subtitle
+        // Battery power source & live time remaining subtitle
         Item {
             visible: pop.kind === "battery"
             width: parent.width
-            height: visible ? 22 : 0
-            Label {
+            readonly property bool discharging: typeof UPowerDeviceState !== "undefined" && pop.battery?.state === UPowerDeviceState.Discharging
+            readonly property string timeNote: discharging
+                ? (pop.formatBatteryDuration(pop.battery?.timeToEmpty ?? 0) !== "" ? pop.formatBatteryDuration(pop.battery.timeToEmpty) + " Remaining" : "")
+                : (pop.formatBatteryDuration(pop.battery?.timeToFull ?? 0) !== "" ? pop.formatBatteryDuration(pop.battery.timeToFull) + " Until Full" : "")
+            height: visible ? (timeNote !== "" ? 38 : 22) : 0
+            Column {
                 x: 14
                 anchors.verticalCenter: parent.verticalCenter
-                text: (typeof UPowerDeviceState !== "undefined" && pop.battery?.state === UPowerDeviceState.Discharging)
-                    ? "Power Source: Battery"
-                    : "Power Source: Power Adapter"
-                font.pixelSize: 12
-                color: pop.subInk
+                spacing: 1
+                Label {
+                    text: parent.parent.discharging ? "Power Source: Battery" : "Power Source: Power Adapter"
+                    font.pixelSize: 12
+                    color: pop.subInk
+                }
+                Label {
+                    visible: parent.parent.timeNote !== ""
+                    text: parent.parent.timeNote
+                    font.pixelSize: 11
+                    color: pop.subInk
+                }
             }
         }
 
@@ -530,7 +670,7 @@ Item {
                 Label {
                     anchors {
                         left: parent.left; leftMargin: 48
-                        right: parent.right; rightMargin: rowItem.modelData.detail !== "" ? 32 : 14
+                        right: parent.right; rightMargin: rowItem.modelData.detail === "lock" ? 32 : (rowItem.modelData.detail !== "" ? 92 : 14)
                         verticalCenter: parent.verticalCenter
                     }
                     text: rowItem.modelData.label
@@ -545,6 +685,14 @@ Item {
                     anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                     name: "lock"
                     size: 13
+                    color: pop.subInk
+                }
+
+                Label {
+                    visible: rowItem.modelData.detail !== "" && rowItem.modelData.detail !== "lock"
+                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                    text: rowItem.modelData.detail
+                    font.pixelSize: 11
                     color: pop.subInk
                 }
 
