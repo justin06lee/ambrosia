@@ -50,6 +50,15 @@ Window {
     readonly property int below: 62
 
     property bool said: false
+    property bool showSecret: false
+    TextEdit { id: clipHelper; visible: false }
+    function copyAlertText() {
+        const msg = [heading, detail].filter(s => s && s !== "").join("\n");
+        if (!msg) return;
+        clipHelper.text = msg;
+        clipHelper.selectAll();
+        clipHelper.copy();
+    }
     function answer(role) {
         if (said)
             return;
@@ -133,6 +142,12 @@ Window {
                     alert.accept();
                 else if (event.key === Qt.Key_Escape || (command && event.key === Qt.Key_Period))
                     alert.cancel();
+                else if (command && event.key === Qt.Key_C && !alert.secret)
+                    alert.copyAlertText();
+                else if (command && (event.key === Qt.Key_D || event.key === Qt.Key_Backspace) && !alert.secret) {
+                    const destructive = alert.shown.find(b => !b.primary && !b.cancel && /^(don[’']t|delete|discard)/i.test(b.text || ""));
+                    if (destructive) alert.answer(destructive.role);
+                }
                 else if (!command)
                     return;
                 // ⌘W and the rest are not the window's under it while this asks.
@@ -180,10 +195,10 @@ Window {
                     TextInput {
                         id: input
                         x: 7
-                        width: parent.width - 14
+                        width: parent.width - (alert.secret && input.text.length > 0 ? 30 : 14)
                         anchors.verticalCenter: parent.verticalCenter
                         clip: true
-                        echoMode: TextInput.Password
+                        echoMode: alert.showSecret ? TextInput.Normal : TextInput.Password
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         color: alert.ink
@@ -195,6 +210,43 @@ Window {
                         Keys.onReturnPressed: alert.accept()
                         Keys.onEnterPressed: alert.accept()
                         Keys.onEscapePressed: alert.cancel()
+                    }
+                    Canvas {
+                        visible: alert.secret && input.text.length > 0
+                        anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter }
+                        width: 16
+                        height: 16
+                        property bool shown: alert.showSecret
+                        property color ink: alert.dark ? "#9e9c9a" : "#6e6e73"
+                        onShownChanged: requestPaint()
+                        onInkChanged: requestPaint()
+                        onPaint: {
+                            var ctx = getContext("2d");
+                            ctx.reset();
+                            ctx.strokeStyle = ink;
+                            ctx.lineWidth = 1.25;
+                            ctx.lineCap = "round";
+                            ctx.beginPath();
+                            ctx.moveTo(2, 8);
+                            ctx.quadraticCurveTo(8, 3.2, 14, 8);
+                            ctx.quadraticCurveTo(8, 12.8, 2, 8);
+                            ctx.stroke();
+                            ctx.beginPath();
+                            ctx.arc(8, 8, 2.0, 0, Math.PI * 2);
+                            ctx.stroke();
+                            if (shown) {
+                                ctx.beginPath();
+                                ctx.moveTo(3, 13);
+                                ctx.lineTo(13, 3);
+                                ctx.stroke();
+                            }
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -3
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: alert.showSecret = !alert.showSecret
+                        }
                     }
                 }
                 Item { width: 1; height: 16 }
