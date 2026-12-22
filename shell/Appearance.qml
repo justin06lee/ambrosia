@@ -40,6 +40,18 @@ Singleton {
         onTriggered: Quickshell.execDetached(["/usr/lib/ambrosia/gtk-appearance", Settings.dark ? "dark" : "light"])
     }
 
+    function rgbTriple(c) {
+        return `${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)}`;
+    }
+    function applyHighlight() {
+        const key = Settings.highlightColor;
+        const chosen = (key && key !== "auto" && Theme.color.accents[key])
+            ? Theme.color.accents[key].highlight
+            : Theme.color.accents[Settings.accent].highlight;
+        Quickshell.execDetached(["kwriteconfig6", "--file", "kdeglobals", "--group", "Colors:Selection",
+            "--key", "BackgroundNormal", rgbTriple(chosen), "--notify"]);
+    }
+
     Connections {
         target: Settings
         // What GTK 3 reads may be from before this session, or another's.
@@ -52,13 +64,26 @@ Singleton {
             if (!Settings.loaded)
                 return;
             appearance.tellGtk();
+            const customHl = Settings.highlightColor && Settings.highlightColor !== "auto" && Theme.color.accents[Settings.highlightColor];
+            const hlCmd = customHl
+                ? `; kwriteconfig6 --file kdeglobals --group Colors:Selection --key BackgroundNormal '${appearance.rgbTriple(customHl.highlight)}' --notify`
+                : "";
             Quickshell.execDetached(["sh", "-c", `plasma-apply-colorscheme ${Settings.dark ? "AmbrosiaDark" : "AmbrosiaLight"}; ` +
-                `plasma-apply-colorscheme --accent-color '${Theme.color.accents[Settings.accent].bg}'`]);
+                `plasma-apply-colorscheme --accent-color '${Theme.color.accents[Settings.accent].bg}'${hlCmd}`]);
         }
         function onAccentChanged() {
             if (!Settings.loaded)
                 return;
-            Quickshell.execDetached(["plasma-apply-colorscheme", "--accent-color", Theme.color.accents[Settings.accent].bg.toString()]);
+            const customHl = Settings.highlightColor && Settings.highlightColor !== "auto" && Theme.color.accents[Settings.highlightColor];
+            const hlCmd = customHl
+                ? `; kwriteconfig6 --file kdeglobals --group Colors:Selection --key BackgroundNormal '${appearance.rgbTriple(customHl.highlight)}' --notify`
+                : "";
+            Quickshell.execDetached(["sh", "-c", `plasma-apply-colorscheme --accent-color '${Theme.color.accents[Settings.accent].bg}'${hlCmd}`]);
+        }
+        function onHighlightColorChanged() {
+            if (!Settings.loaded)
+                return;
+            appearance.applyHighlight();
         }
     }
 

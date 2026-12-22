@@ -115,6 +115,7 @@ import QtQuick
 QtObject {
     property bool dark: false
     property string accentName: ${JSON.stringify(t.accent.default)}
+    property string highlightName: "auto"
     property bool reduceTransparency: false
     property bool increaseContrast: false
     property real glassTint: 0.5
@@ -128,6 +129,8 @@ QtObject {
 
     readonly property QtObject color: dark ? darkColors : lightColors
     readonly property QtObject accent: color.accents[accentName] ?? color.accents[${JSON.stringify(t.accent.default)}]
+    readonly property color textHighlight: (highlightName !== "auto" && color.accents[highlightName])
+        ? color.accents[highlightName].highlight : accent.highlight
     readonly property QtObject windowControls: color.windowControls
 
 ${staticProps}

@@ -226,7 +226,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
             color: Theme.dark ? "#ffffff" : "#1c1c1e"
-            selectionColor: Theme.accent.highlight
+            selectionColor: Theme.textHighlight
             clip: true
             focus: menu.searching
             onTextChanged: if (menu.searching) Popups.query = text
