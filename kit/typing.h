@@ -12,12 +12,14 @@
 #include <QObject>
 #include <QQuickItem>
 #include <QQuickTextDocument>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QString>
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
 #include <QTextFragment>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
 // What a Mac's Edit menu does to a text besides cut, copy and paste, for
@@ -227,6 +229,63 @@ public:
         } else {
             select(edit, from, end);
         }
+    }
+
+    // Smart Links: detect a URL (http://, https://, www.) or email address
+    // ending at the end of `window` (strips unmatched trailing punctuation).
+    static QVariantMap detectLinkInText(const QString &window, int windowOrigin)
+    {
+        if (window.isEmpty())
+            return {};
+        int start = window.size();
+        while (start > 0 && !window.at(start - 1).isSpace())
+            --start;
+        int end = window.size();
+        while (start < end && QStringView(u"(<[\"'“‘").contains(window.at(start)))
+            ++start;
+        while (end > start) {
+            const QChar last = window.at(end - 1);
+            if (QStringView(u".,;:!?\"'”’>]}").contains(last)) {
+                --end;
+            } else if (last == u')') {
+                const QStringView span = QStringView(window).mid(start, end - start);
+                if (span.count(u')') > span.count(u'('))
+                    --end;
+                else
+                    break;
+            } else {
+                break;
+            }
+        }
+        if (end - start < 4)
+            return {};
+        const QString token = window.mid(start, end - start);
+        QString url;
+        static const QRegularExpression httpRe(QStringLiteral("^https?://[^\\s/$.?#][^\\s]*$"), QRegularExpression::CaseInsensitiveOption);
+        static const QRegularExpression wwwRe(QStringLiteral("^www\\.[A-Za-z0-9-]+\\.[A-Za-z]{2,}(?:/[^\\s]*)?$"), QRegularExpression::CaseInsensitiveOption);
+        static const QRegularExpression mailRe(QStringLiteral("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"));
+        if (httpRe.match(token).hasMatch())
+            url = token;
+        else if (wwwRe.match(token).hasMatch())
+            url = QStringLiteral("https://") + token;
+        else if (mailRe.match(token).hasMatch())
+            url = QStringLiteral("mailto:") + token;
+        else
+            return {};
+        return {
+            {QStringLiteral("start"), windowOrigin + start},
+            {QStringLiteral("end"), windowOrigin + end},
+            {QStringLiteral("text"), token},
+            {QStringLiteral("url"), url},
+        };
+    }
+
+    Q_INVOKABLE QVariantMap detectLink(QQuickItem *edit, int endPos) const
+    {
+        if (!edit || endPos <= 0)
+            return {};
+        const int origin = qMax(0, endPos - 256);
+        return detectLinkInText(textOf(edit, origin, endPos), origin);
     }
 
     // Paste and Match Style: the clipboard's words alone, looking as the

@@ -965,10 +965,19 @@ Window {
     // say; the menu's rows then set its own.
     property bool smartQuotes: Prefs.smartQuotes && (rich || !Prefs.smartRichOnly)
     property bool smartDashes: Prefs.smartDashes && (rich || !Prefs.smartRichOnly)
+    property bool smartLinks: Prefs.smartLinks && (rich || !Prefs.smartRichOnly)
     property bool textReplacement: Prefs.textReplacement
     property bool smartCopyPaste: Prefs.smartCopyPaste
     function smartKey(event) {
-        if (readOnly || !(smartQuotes || smartDashes || textReplacement) || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+        if (readOnly || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+            return false;
+        if (rich && smartLinks && edit.selectionStart === edit.selectionEnd
+                && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab)) {
+            const hit = typing.detectLink(edit, edit.selectionStart);
+            if (hit.url !== undefined && hands.linkAt(hit.start).link === undefined)
+                hands.setLink(hit.start, hit.end, hit.url);
+        }
+        if (!(smartQuotes || smartDashes || textReplacement))
             return false;
         return typing.typed(edit, event.text, smartQuotes, smartDashes, textReplacement);
     }
