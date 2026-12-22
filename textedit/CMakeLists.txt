@@ -168,6 +168,7 @@ qt_add_qml_module(ambrosia-textedit
         qml/AppKitFindReplacePanel.qml
         qml/SpellingLanguagesSheet.qml
         qml/DocumentConflictSheet.qml
+        qml/SpellingGrammarPanel.qml
 )
 
 target_include_directories(ambrosia-textedit PRIVATE src ../kit)
