@@ -27,6 +27,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Organize Library…"; onTriggered: bar.win.openOrganizeLibrary() }
         Platform.MenuItem { text: "Home Sharing Settings…"; onTriggered: bar.win.openHomeSharing() }
         Platform.MenuItem { text: "Rescan Library"; shortcut: "Ctrl+R"; onTriggered: Library.rescan() }
+        Platform.MenuItem { text: "Show in Files"; shortcut: "Ctrl+Shift+R"; enabled: !!(Library.currentTrack && Library.currentTrack.path); onTriggered: bar.win.revealCurrentTrack() }
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.win.openPrint() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }
@@ -46,6 +47,12 @@ Platform.MenuBar {
             shortcut: "Ctrl+Shift+L"
             enabled: !!(Library.currentTrack && Library.currentTrack.path)
             onTriggered: Library.toggleFavorite(Library.currentTrack.path)
+        }
+        Platform.MenuItem {
+            text: "Get Info"
+            shortcut: "Ctrl+I"
+            enabled: !!(Library.currentTrack && Library.currentTrack.path)
+            onTriggered: bar.win.openSongInfo(null)
         }
         Platform.MenuItem { text: "Clear Playing Next"; enabled: Library.queue.length > 0; onTriggered: Library.clearQueue() }
         Platform.MenuSeparator {}

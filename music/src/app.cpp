@@ -13,10 +13,12 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPalette>
+#include <QProcess>
 #include <QQuickWindow>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
+#include <QUrl>
 
 #include <pwd.h>
 #include <unistd.h>
@@ -147,6 +149,20 @@ QString App::formatTime(qint64 ms) const
     const qint64 mins = secs / 60;
     const qint64 rem = secs % 60;
     return QStringLiteral("%1:%2").arg(mins).arg(rem, 2, 10, QLatin1Char('0'));
+}
+
+void App::revealInFiles(const QString &path) const
+{
+    if (path.isEmpty())
+        return;
+    const QString uri = QUrl::fromLocalFile(path).toString();
+    QProcess::startDetached(
+        QStringLiteral("sh"),
+        {QStringLiteral("-c"),
+         QStringLiteral("for name in org.ambrosia.files org.freedesktop.FileManager1; do "
+                        "busctl --user --auto-start=yes call \"$name\" /org/freedesktop/FileManager1 "
+                        "org.freedesktop.FileManager1 ShowItems ass 1 \"$1\" \"\" >/dev/null 2>&1 && break; done"),
+         QStringLiteral("sh"), uri});
 }
 
 void App::Show(const QStringList &files, const QString &token)
