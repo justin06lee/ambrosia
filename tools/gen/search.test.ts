@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { convertUnits, evaluateMath } from "../../shell/search_convert.mjs";
+import { convertUnits, evaluateMath, parseLocalItems, parseWebTarget } from "../../shell/search_convert.mjs";
 
 describe("Spotlight unit conversions and natural math", () => {
     test("converts length, compound height, mass, temperature, volume, data, speed, area, time, and angles", () => {
@@ -16,6 +16,20 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(convertUnits("3 hours to minutes")?.answer).toBe("180 min");
         expect(convertUnits("180 deg to rad")?.answer).toBe("3.1416 rad");
         expect(convertUnits("100 km to kg")).toBeNull();
+    });
+
+    test("converts currencies using live or default rates, detects web targets, and parses local index lines", () => {
+        const rates = { EUR: 1, USD: 1.1, JPY: 165, KRW: 1500 };
+        expect(convertUnits("$110 to EUR", rates)?.answer).toBe("100.00 EUR");
+        expect(convertUnits("100 EUR in JPY", rates)?.answer).toBe("16,500 JPY");
+        expect(convertUnits("1500 won to eur", rates)?.answer).toBe("1.00 EUR");
+        expect(parseWebTarget("https://github.com/justin06lee")).toEqual({ url: "https://github.com/justin06lee", display: "github.com/justin06lee" });
+        expect(parseWebTarget("apple.com/macos")).toEqual({ url: "https://apple.com/macos", display: "apple.com/macos" });
+        expect(parseWebTarget("not a url")).toBeNull();
+        expect(parseLocalItems("note\tDesign Spec\tWork\t/tmp/a.md\nevent\tStandup\tHome · 2026-12-23\t/tmp/h.ics\n")).toEqual([
+            { kind: "note", title: "Design Spec", detail: "Work", extra: "/tmp/a.md" },
+            { kind: "event", title: "Standup", detail: "Home · 2026-12-23", extra: "/tmp/h.ics" },
+        ]);
     });
 
     test("evaluates arithmetic, natural percentages, math functions, and constants", () => {
