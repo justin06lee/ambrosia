@@ -424,12 +424,12 @@ PanelWindow {
 
     readonly property var wifiDevice: Networking.devices.values.find(device => device.type === DeviceType.Wifi) ?? null
 
-    // Look for networks while the Wi-Fi menu is open; the menu fills in.
+    // Look for networks while the Wi-Fi popover or menu is open; the list fills in.
     Binding {
         when: bar.wifiDevice !== null
         target: bar.wifiDevice
         property: "scannerEnabled"
-        value: Popups.menuOpen && Popups.owner === "wifi" && Popups.screen === bar.screen
+        value: (Popups.menuOpen || Popups.kind === "statusPopover") && Popups.owner === "wifi" && Popups.screen === bar.screen
     }
 
     function wifiMenu() {
@@ -714,10 +714,28 @@ PanelWindow {
                     if (modelData === "wifi" || modelData === "bluetooth" || modelData === "sound" || modelData === "battery" || modelData === "focus") {
                         Popups.close();
                         Session.settings(modelData);
+                    } else if (modelData === "input") {
+                        InputSources.next();
                     } else if (modelData === "search") {
                         Popups.toggleSearch(bar.screen);
                     } else if (popoverItem) {
                         Popups.toggleStatusPopover(bar.screen, modelData, mapToItem(null, width / 2, 0).x);
+                    }
+                }
+                onMiddlePressed: {
+                    if (modelData === "sound" && Pipewire.defaultAudioSink?.audio) {
+                        Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted;
+                    } else if (modelData === "nowplaying" && bar.player?.canTogglePlaying) {
+                        bar.player.togglePlaying();
+                    } else if (modelData === "focus") {
+                        Settings.doNotDisturb = !Settings.doNotDisturb;
+                        if (!Settings.doNotDisturb) Settings.dndUntil = 0;
+                    } else if (modelData === "wifi") {
+                        Networking.wifiEnabled = !Networking.wifiEnabled;
+                    } else if (modelData === "bluetooth" && Bluetooth.defaultAdapter) {
+                        Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled;
+                    } else if (modelData === "input") {
+                        InputSources.next();
                     }
                 }
                 onWheelStepped: delta => {
@@ -725,6 +743,7 @@ PanelWindow {
                         const a = Pipewire.defaultAudioSink.audio;
                         a.muted = false;
                         a.volume = Math.max(0, Math.min(1, a.volume + delta * 0.05));
+                        Session.sound("audio-volume-change");
                     }
                 }
                 onReordered: delta => bar.moveStatusItem(modelData, delta)
@@ -736,14 +755,23 @@ PanelWindow {
             active: Popups.kind === "controlCenter" && Popups.screen === bar.screen
             onPressed: Popups.toggleControlCenter(bar.screen)
             onAltPressed: { Popups.close(); Session.settings("menubar"); }
+            onWheelStepped: delta => {
+                if (Brightness.available)
+                    Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + delta * 0.05)));
+            }
         }
-        // The clock opens Notification Center; Option-click toggles Do Not Disturb (and dims while active, as on macOS).
+        // The clock opens Notification Center; Option-click or middle-click toggles Do Not Disturb (and dims while active, as on macOS).
         MenuBarItem {
             owner: "clock"
             active: Popups.kind === "notificationCenter" && Popups.screen === bar.screen
             textOpacity: Settings.doNotDisturb ? 0.55 : 1
             onPressed: Popups.toggleNotificationCenter(bar.screen)
             onAltPressed: {
+                Settings.doNotDisturb = !Settings.doNotDisturb;
+                if (!Settings.doNotDisturb)
+                    Settings.dndUntil = 0;
+            }
+            onMiddlePressed: {
                 Settings.doNotDisturb = !Settings.doNotDisturb;
                 if (!Settings.doNotDisturb)
                     Settings.dndUntil = 0;
