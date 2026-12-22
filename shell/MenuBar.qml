@@ -571,20 +571,21 @@ PanelWindow {
     Rectangle {
         id: glass
         anchors.fill: parent
-        visible: Settings.menuBarBackground
-        color: barPane.whole ? "transparent" : Theme.color.material.thin.tint
+        visible: Settings.menuBarBackground || Theme.reduceTransparency
+        color: Theme.reduceTransparency ? (Theme.dark ? "#242322" : "#ececec") : (barPane.whole ? "transparent" : Theme.color.material.thin.tint)
 
         GlassPane {
             id: barPane
             anchors.fill: parent
+            visible: !Theme.reduceTransparency
             material: Theme.dark && whole ? "thin_dark" : "thin"
         }
 
-        // Subtle bottom separator only when menuBarBackground is explicitly enabled (macOS 26 has no harsh divider).
+        // Subtle bottom separator when menuBarBackground is enabled, or crisp 1px edge in Increase Contrast.
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 0.5
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06)
+            height: Theme.increaseContrast ? 1 : 0.5
+            color: Theme.increaseContrast ? (Theme.dark ? "#8e8d8b" : "#5c5b5a") : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06))
         }
     }
 
