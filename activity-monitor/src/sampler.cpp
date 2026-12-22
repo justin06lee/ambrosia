@@ -936,6 +936,26 @@ QVariantMap Sampler::inspect(int pid)
         closedir(tasks);
     }
     about.insert(QStringLiteral("switches"), switches);
+    // Open file descriptor count ("Ports") and syscall/disk I/O totals.
+    int fdCount = 0;
+    snprintf(path, sizeof path, "/proc/%d/fd", pid);
+    if (DIR *fds = opendir(path)) {
+        while (const dirent *fd = readdir(fds)) {
+            if (fd->d_name[0] >= '0' && fd->d_name[0] <= '9')
+                ++fdCount;
+        }
+        closedir(fds);
+    }
+    about.insert(QStringLiteral("ports"), fdCount);
+    snprintf(path, sizeof path, "/proc/%d/io", pid);
+    const QByteArray ioData = slurp(path);
+    const qint64 syscr = qMax<qint64>(0, after(ioData, "syscr:"));
+    const qint64 syscw = qMax<qint64>(0, after(ioData, "syscw:"));
+    const qint64 rbytes = qMax<qint64>(0, after(ioData, "read_bytes:"));
+    const qint64 wbytes = qMax<qint64>(0, after(ioData, "write_bytes:"));
+    about.insert(QStringLiteral("syscalls"), double(syscr + syscw));
+    about.insert(QStringLiteral("readBytes"), double(rbytes));
+    about.insert(QStringLiteral("writeBytes"), double(wbytes));
     about.insert(QStringLiteral("hangs"), 0);
     return about;
 }

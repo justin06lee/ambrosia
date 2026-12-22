@@ -340,14 +340,25 @@ Window {
                     }
                 }
             }
-            Fact {
+            Column {
                 visible: win.tabIndex === 1
                 x: 279
                 y: 33
-                width: 220
-                at: win.past(["Page Ins:"], 80)
-                label: "Page Ins:"
-                value: Monitor.count(win.about.pageIns)
+                Repeater {
+                    model: [
+                        { label: "Page Ins:", value: Monitor.count(win.about.pageIns) },
+                        { label: "Ports:", value: Monitor.count(win.about.ports) },
+                        { label: "System Calls:", value: Monitor.count(win.about.syscalls) },
+                        { label: "Disk I/O:", value: Monitor.bytes((win.about.readBytes ?? 0) + (win.about.writeBytes ?? 0)) },
+                    ]
+                    Fact {
+                        required property var modelData
+                        width: 220
+                        at: win.past(["System Calls:", "Page Ins:"], 84)
+                        label: modelData.label
+                        value: modelData.value
+                    }
+                }
             }
             // Its open files: a descriptor, then what it is, as a Mac lists
             // them. Empty for a process the kernel won't show us.
