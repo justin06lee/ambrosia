@@ -51,10 +51,10 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Scientific"; shortcut: "Ctrl+2"; checkable: true; checked: bar.calculator.mode === "scientific"; onTriggered: bar.calculator.act("scientific", () => bar.calculator.setMode("scientific")) }
         Platform.MenuItem { text: "Programmer"; shortcut: "Ctrl+3"; checkable: true; checked: bar.calculator.mode === "programmer"; onTriggered: bar.calculator.act("programmer", () => bar.calculator.setMode("programmer")) }
         Platform.MenuSeparator {}
-        // A second line that says the sum in another unit.
-        Platform.MenuItem { text: "Convert"; shortcut: "Ctrl+Alt+C"; checkable: true; checked: bar.calculator.convert; enabled: !bar.calculator.programmer && !bar.calculator.rpn; onTriggered: bar.calculator.act("convert", () => bar.calculator.setConverting(!bar.calculator.converting)) }
-        // The Basic and Scientific views work on a stack.
-        Platform.MenuItem { text: "RPN Mode"; shortcut: "Ctrl+R"; checkable: true; checked: bar.calculator.rpn; enabled: !bar.calculator.programmer; onTriggered: bar.calculator.act("rpn", () => bar.calculator.setReverse(!bar.calculator.reverse)) }
+        // A second line that says the sum in another unit (Basic & Scientific, with or without RPN).
+        Platform.MenuItem { text: "Convert"; shortcut: "Ctrl+Alt+C"; checkable: true; checked: bar.calculator.convert; enabled: !bar.calculator.programmer; onTriggered: bar.calculator.act("convert", () => bar.calculator.setConverting(!bar.calculator.converting)) }
+        // Basic, Scientific, and Programmer views work on an RPN stack.
+        Platform.MenuItem { text: "RPN Mode"; shortcut: "Ctrl+R"; checkable: true; checked: bar.calculator.rpn; onTriggered: bar.calculator.act("rpn", () => bar.calculator.setReverse(!bar.calculator.reverse)) }
         Platform.MenuSeparator {}
         // How numbers are written, in the Basic and Scientific views.
         Platform.MenuItem { text: bar.calculator.grouped ? "Hide Thousands Separator" : "Show Thousands Separator"; onTriggered: bar.calculator.grouped = !bar.calculator.grouped }

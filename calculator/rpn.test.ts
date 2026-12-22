@@ -128,3 +128,30 @@ test("an empty stack is a sum calc.mjs can show too, and an empty sum of its a s
   expect(Rpn.rows(Calc.start())).toEqual(["0"]);
   expect(Rpn.clearLabel(Calc.start())).toBe("AC");
 });
+
+test("RPN topValue supports live View ▸ Convert and Programmer RPN supports 64-bit hex/dec/oct stacks", async () => {
+  expect(Rpn.topValue(typed("12[enter]3+"))).toBe(15);
+  expect(Rpn.topValue(Rpn.start())).toBe(0);
+
+  // @ts-ignore
+  const Prog = await import("./qml/prog.mjs");
+  let s = Prog.rpnStart(16);
+  for (const k of ["F", "F", "enter", "1", "0", "AND"])
+    s = Prog.rpnPress(s, k);
+  expect(Prog.rpnRows(s)).toEqual(["10"]);
+  s = Prog.rpnWithBase(s, 10);
+  expect(Prog.rpnRows(s)).toEqual(["16"]);
+  s = Prog.rpnPress(s, "enter");
+  s = Prog.rpnPress(s, "4");
+  s = Prog.rpnPress(s, "+");
+  expect(Prog.rpnRows(s)).toEqual(["20"]);
+  s = Prog.rpnPress(s, "<<");
+  expect(Prog.rpnRows(s)).toEqual(["40"]);
+  s = Prog.rpnToggled(s, 0);
+  expect(Prog.rpnRows(s)).toEqual(["41"]);
+  expect(Prog.rpnCopied(s)).toBe("41");
+  const pasted = Prog.rpnPasted(s, "0x1A");
+  expect(pasted).toBeNull(); // base 10 rejects 0x1A
+  const hexPasted = Prog.rpnPasted(Prog.rpnWithBase(s, 16), "0x1A");
+  expect(Prog.rpnRows(hexPasted)).toEqual(["29", "1A"]);
+});
