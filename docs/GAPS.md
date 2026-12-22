@@ -1336,8 +1336,11 @@ it is a copy.
     now when the window is Dark. Short of a Mac's here: an address typed
     without its kind gets https:// or mailto: by our guess; with
     nothing selected and no link there the address goes in as its own
-    text (not seen on a Mac); Copy Link copies the address as words
-    only; no link to a place in the same document. (A selected link is
+    text (not seen on a Mac); since round 1679 Copy Link copies rich HTML
+    (`<a href="...">label</a>`), `text/uri-list`, and plain URL across both
+    TextEdit and Notes (`App::copyLink` / `Editor::copyLink`), and TextEdit
+    includes a live `Edit ▸ Show Word Count` pill (words, characters, lines for
+    selection or document); no link to a place in the same document. (A selected link is
     drawn in the selection's text color, not blue, and so is any colored
     text: AppKit's own selection does the same.)
     Since round 112 a selection in TextEdit and in a note has a Mac's

@@ -224,6 +224,11 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Start Speaking"; enabled: (bar.edit?.length ?? 0) > 0; onTriggered: bar.doc.startSpeaking() }
             Platform.MenuItem { text: "Stop Speaking"; enabled: App.speaking; onTriggered: bar.doc.stopSpeaking() }
         }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: bar.doc.showWordCount ? "Hide Word Count" : "Show Word Count"
+            onTriggered: bar.doc.showWordCount = !bar.doc.showWordCount
+        }
     }
     Menu {
         title: "Format"

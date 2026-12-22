@@ -2331,6 +2331,18 @@ void Editor::copyText(const QString &text) const
     QGuiApplication::clipboard()->setText(text);
 }
 
+void Editor::copyLink(const QString &url, const QString &label) const
+{
+    if (url.isEmpty())
+        return;
+    const QString shown = label.trimmed().isEmpty() ? url : label.trimmed();
+    auto *mime = new QMimeData;
+    mime->setText(url);
+    mime->setUrls({QUrl::fromUserInput(url)});
+    mime->setHtml(QStringLiteral("<a href=\"%1\">%2</a>").arg(url.toHtmlEscaped(), shown.toHtmlEscaped()));
+    QGuiApplication::clipboard()->setMimeData(mime);
+}
+
 QString Editor::pictureAt(int at) const
 {
     const QTextDocument *document = text_();

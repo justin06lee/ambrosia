@@ -741,7 +741,11 @@ Item {
             visible: context.linked
             onTriggered: pane.window.openLink(context.link.link)
         }
-        Platform.MenuItem { text: "Copy Link"; visible: context.linked; onTriggered: pane.hands.copyText(context.link.link) }
+        Platform.MenuItem {
+            text: "Copy Link"
+            visible: context.linked
+            onTriggered: pane.hands.copyLink(context.link.link, edit.getText(context.link.start, context.link.end))
+        }
         Platform.MenuItem {
             text: "Edit Link…"
             visible: context.linked && pane.window.editable
@@ -765,7 +769,9 @@ Item {
                 : context.detected.kind === "phone" ? "Copy Phone Number"
                 : context.detected.kind === "date" ? ("Copy Date “" + (context.detected.text ?? "") + "”")
                 : "Copy Link"
-            onTriggered: pane.hands.copyText(context.detected.kind === "url" ? context.detected.value : context.detected.text)
+            onTriggered: context.detected.kind === "url"
+                ? pane.hands.copyLink(context.detected.value, context.detected.text)
+                : pane.hands.copyText(context.detected.text)
         }
         Platform.MenuSeparator { visible: context.hasDetected }
         Platform.MenuItem { text: "Open Attachment"; visible: context.picture !== ""; onTriggered: pane.openPicture(context.picture) }

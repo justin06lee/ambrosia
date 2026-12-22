@@ -21,6 +21,7 @@
 #include <QBuffer>
 #include <QIcon>
 #include <QImageReader>
+#include <QMimeData>
 #include <QMimeDatabase>
 #include <QPalette>
 #include <QPointer>
@@ -157,6 +158,18 @@ void App::openLink(const QString &link) const
 void App::copyText(const QString &text) const
 {
     QGuiApplication::clipboard()->setText(text);
+}
+
+void App::copyLink(const QString &url, const QString &label) const
+{
+    if (url.isEmpty())
+        return;
+    const QString shown = label.trimmed().isEmpty() ? url : label.trimmed();
+    auto *mime = new QMimeData;
+    mime->setText(url);
+    mime->setUrls({QUrl::fromUserInput(url)});
+    mime->setHtml(QStringLiteral("<a href=\"%1\">%2</a>").arg(url.toHtmlEscaped(), shown.toHtmlEscaped()));
+    QGuiApplication::clipboard()->setMimeData(mime);
 }
 
 void App::discard(const QUrl &file) const
