@@ -28,7 +28,9 @@ Item {
     // Ambrosia's glass effect to draw the material whole without a Wayland GlassPane.
     property bool compositorWhole: false
 
-    readonly property bool nativeGlass: (pane.whole || compositorWhole) && Theme.material[glass.material].whole
+    readonly property bool reducedTransparency: Theme.reduceTransparency
+    readonly property bool highContrast: Theme.increaseContrast
+    readonly property bool nativeGlass: !reducedTransparency && (pane.whole || compositorWhole) && Theme.material[glass.material].whole
 
     readonly property int shadowRoom: 64
     readonly property real corner: Math.max(0, Math.min(radius, width / 2, height / 2))
@@ -102,6 +104,7 @@ Item {
         id: pane
 
         anchors.fill: parent
+        visible: !glass.reducedTransparency
         material: Theme.dark && Theme.material[glass.material].whole && (whole || glass.material === "regular")
             ? glass.material + "_dark" : glass.material
         radius: glass.corner
@@ -110,7 +113,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: glass.corner
-        color: glass.tint
+        color: glass.reducedTransparency ? (Theme.dark ? "#2c2b2a" : "#ececec") : glass.tint
         visible: !glass.nativeGlass
     }
 
@@ -119,7 +122,7 @@ Item {
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
-        visible: !glass.nativeGlass
+        visible: !glass.nativeGlass && !glass.reducedTransparency
 
         // Subtle ambient rim along the top edge (or faint all-around ring).
         ShapePath {
@@ -146,14 +149,15 @@ Item {
         }
     }
 
-    // The edge: hairline separation only for non-compositor fallback.
+    // The edge: hairline separation for non-compositor fallback, or a crisp
+    // high-contrast border whenever Accessibility ▸ Increase Contrast is enabled.
     Rectangle {
         anchors.fill: parent
-        anchors.margins: -0.5
-        radius: glass.corner + 0.5
+        anchors.margins: glass.highContrast ? -1 : -0.5
+        radius: glass.corner + (glass.highContrast ? 1 : 0.5)
         color: "transparent"
-        border.width: 0.5
-        border.color: glass.edgeColor
-        visible: !glass.nativeGlass
+        border.width: glass.highContrast ? 1 : 0.5
+        border.color: glass.highContrast ? (Theme.dark ? "#8e8d8b" : "#5c5b5a") : glass.edgeColor
+        visible: !glass.nativeGlass || glass.highContrast
     }
 }

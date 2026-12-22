@@ -115,6 +115,8 @@ import QtQuick
 QtObject {
     property bool dark: false
     property string accentName: ${JSON.stringify(t.accent.default)}
+    property bool reduceTransparency: false
+    property bool increaseContrast: false
 
     readonly property string uiFont: ${JSON.stringify(t.font.uiAlias)}
     readonly property string monoFont: ${JSON.stringify(t.font.mono[0])}

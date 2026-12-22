@@ -24,6 +24,8 @@ ShellRoot {
     // The shell's look follows its settings.
     Binding { target: Theme; property: "dark"; value: Settings.dark }
     Binding { target: Theme; property: "accentName"; value: Settings.accent }
+    Binding { target: Theme; property: "reduceTransparency"; value: Settings.reduceTransparency }
+    Binding { target: Theme; property: "increaseContrast"; value: Settings.increaseContrast }
     // Up from the start: it applies them and follows the night.
     readonly property bool nightLight: Appearance.nightLight
 
