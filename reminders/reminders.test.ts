@@ -611,3 +611,27 @@ describe("natural-language dates and URL links", () => {
         expect(titles(R.sections([home], "all", now, { query: "qt.io" }))).toEqual([["Home", ["Read Qt docs"]]]);
     });
 });
+
+describe("early reminders", () => {
+    test("round-trips VALARM triggers and schedules both early and on-time notifications", () => {
+        const home = list("home", "Home", [
+            reminder("Flight check-in", { due: { date: "2026-12-10", time: "14:00" }, early: "-PT15M" }),
+        ]);
+        const ics = R.writeList(home);
+        expect(ics).toContain("BEGIN:VALARM");
+        expect(ics).toContain("TRIGGER:-PT15M");
+        const reparsed = R.parseList(ics, "home", now);
+        expect(reparsed.reminders[0].early).toBe("-PT15M");
+        const t1340 = new Date(2026, 11, 10, 13, 40).getTime();
+        const t1350 = new Date(2026, 11, 10, 13, 50).getTime();
+        const t1405 = new Date(2026, 11, 10, 14, 5).getTime();
+        expect(R.nextDue([reparsed], t1340, "09:00")).toBe(new Date(2026, 11, 10, 13, 45).getTime());
+        const earlyHits = R.fallingDue([reparsed], t1340, t1350, "09:00");
+        expect(earlyHits.length).toBe(1);
+        expect(earlyHits[0].early).toBe(true);
+        expect(earlyHits[0].earlyLabel).toBe("15 minutes before");
+        const onTimeHits = R.fallingDue([reparsed], t1350, t1405, "09:00");
+        expect(onTimeHits.length).toBe(1);
+        expect(onTimeHits[0].early).toBe(false);
+    });
+});
