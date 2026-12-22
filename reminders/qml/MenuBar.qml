@@ -252,6 +252,14 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Menu {
+            title: "Go to Smart List"
+            Tick { text: "Today"; shortcut: "Ctrl+1"; checked: bar.reminders.view === "today"; onTriggered: bar.reminders.act("go-today", () => bar.reminders.show("today")) }
+            Tick { text: "Scheduled"; shortcut: "Ctrl+2"; checked: bar.reminders.view === "scheduled"; onTriggered: bar.reminders.act("go-scheduled", () => bar.reminders.show("scheduled")) }
+            Tick { text: "All"; shortcut: "Ctrl+3"; checked: bar.reminders.view === "all"; onTriggered: bar.reminders.act("go-all", () => bar.reminders.show("all")) }
+            Tick { text: "Flagged"; shortcut: "Ctrl+4"; checked: bar.reminders.view === "flagged"; onTriggered: bar.reminders.act("go-flagged", () => bar.reminders.show("flagged")) }
+            Tick { text: "Completed"; shortcut: "Ctrl+5"; checked: bar.reminders.view === "completed"; onTriggered: bar.reminders.act("go-completed", () => bar.reminders.show("completed")) }
+        }
+        Menu {
             title: "Show Smart List"
             Smart { text: "Today"; key: "today" }
             Smart { text: "Scheduled"; key: "scheduled" }

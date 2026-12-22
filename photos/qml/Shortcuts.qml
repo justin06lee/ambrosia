@@ -39,9 +39,15 @@ Item {
     Key { sequences: ["Ctrl+Alt+T", "Meta+Alt+T"]; enabled: keys.window.viewing; name: "thumbnails"; run: () => Prefs.showThumbnails = !Prefs.showThumbnails }
     Key { sequences: ["Alt+Space"]; name: "play"; run: () => keys.window.togglePlay() }
     Key { sequences: ["Ctrl+Shift+P", "Meta+Shift+P"]; name: "pip"; run: () => keys.window.togglePip() }
+    Key { sequences: ["Ctrl+1", "Meta+1"]; name: "go-library"; run: () => keys.window.go("library") }
+    Key { sequences: ["Ctrl+2", "Meta+2"]; name: "go-favorites"; run: () => keys.window.go("favorites") }
+    Key { sequences: ["Ctrl+3", "Meta+3"]; name: "go-recents"; run: () => keys.window.go("recents") }
+    Key { sequences: ["Ctrl+4", "Meta+4"]; name: "go-videos"; run: () => keys.window.go("videos") }
+    Key { sequences: ["Ctrl+5", "Meta+5"]; name: "go-screenshots"; run: () => keys.window.go("screenshots") }
     Key { sequences: ["Ctrl++", "Ctrl+=", "Meta++", "Meta+="]; name: "in"; run: () => keys.window.zoomIn() }
     Key { sequences: ["Ctrl+-", "Meta+-"]; name: "out"; run: () => keys.window.zoomOut() }
-    Key { sequences: ["Meta+Ctrl+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }
+    Key { sequences: ["Ctrl+0", "Meta+0"]; name: "zoomReset"; run: () => keys.window.zoomReset() }
+    Key { sequences: ["Meta+Ctrl+S", "Ctrl+Alt+S", "Meta+Alt+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }
     Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: () => keys.window.closeFront() }
     Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: () => keys.window.showMinimized() }
     Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => keys.window.close() }
