@@ -88,12 +88,26 @@ Item {
                             height: Look.sidebarRow
 
                             Rectangle {
-                                visible: row.chosen
+                                visible: row.chosen || colDrop.containsDrag
                                 x: Look.sidebarInset
                                 width: parent.width - Look.sidebarInset * 2
                                 height: parent.height
                                 radius: 10
-                                color: row.accentPill ? Look.sidebarActive : (sidebar.window.looksActive ? Look.sidebarChosen : Look.sidebarChosenInactive)
+                                color: row.chosen
+                                    ? (row.accentPill ? Look.sidebarActive : (sidebar.window.looksActive ? Look.sidebarChosen : Look.sidebarChosenInactive))
+                                    : (Look.dark ? "#1a007aff" : "#18007aff")
+                                border.width: colDrop.containsDrag ? 2 : 0
+                                border.color: Theme.accent.bg
+                            }
+                            DropArea {
+                                id: colDrop
+                                anchors.fill: parent
+                                keys: ["fontbook/family"]
+                                enabled: row.modelData.collection !== undefined
+                                onDropped: (drop) => {
+                                    sidebar.window.dropFamilyOnCollection(sidebar.window.dragFamily, row.modelData.collection);
+                                    drop.accept();
+                                }
                             }
                             Glyph {
                                 x: Look.sidebarGlyphX - 2

@@ -109,12 +109,39 @@ Item {
                 multiStyle: cell.modelData.styles.length > 1
             }
             MouseArea {
+                id: sampleMouse
                 anchors.fill: card
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
+                property point pressPt: Qt.point(0, 0)
+                property bool draggingFamily: false
                 onPressed: (mouse) => {
+                    pressPt = Qt.point(mouse.x, mouse.y);
+                    draggingFamily = false;
                     pane.window.select(cell.modelData.family);
                     if (mouse.button === Qt.RightButton)
                         pane.window.menuFor(cell.modelData.family);
+                }
+                onPositionChanged: (mouse) => {
+                    if (!(mouse.buttons & Qt.LeftButton))
+                        return;
+                    if (!draggingFamily && Math.hypot(mouse.x - pressPt.x, mouse.y - pressPt.y) > 8) {
+                        draggingFamily = true;
+                        pane.window.beginFamilyDrag(cell.modelData.family, sampleMouse.mapToItem(null, mouse.x, mouse.y));
+                    } else if (draggingFamily) {
+                        pane.window.updateFamilyDrag(sampleMouse.mapToItem(null, mouse.x, mouse.y));
+                    }
+                }
+                onReleased: {
+                    if (draggingFamily) {
+                        draggingFamily = false;
+                        pane.window.endFamilyDrag();
+                    }
+                }
+                onCanceled: {
+                    if (draggingFamily) {
+                        draggingFamily = false;
+                        pane.window.endFamilyDrag();
+                    }
                 }
                 onDoubleClicked: (mouse) => { if (mouse.button === Qt.LeftButton) pane.window.open(cell.modelData.family); }
             }
