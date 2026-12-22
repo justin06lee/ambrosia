@@ -205,6 +205,15 @@ Window {
 
     MenuBar { win: win }
 
+    Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: Preferences.show("Music", "SettingsWindow"); onActivatedAmbiguously: Preferences.show("Music", "SettingsWindow") }
+    Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close(); onActivatedAmbiguously: win.close() }
+    Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.createNewPlaylist(); onActivatedAmbiguously: win.createNewPlaylist() }
+    Shortcut { sequences: ["Ctrl+Alt+N", "Meta+Alt+N"]; onActivated: win.openSmartPlaylist(); onActivatedAmbiguously: win.openSmartPlaylist() }
+    Shortcut { sequences: ["Ctrl+O", "Meta+O"]; onActivated: App.chooseFiles(); onActivatedAmbiguously: App.chooseFiles() }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: Library.rescan(); onActivatedAmbiguously: Library.rescan() }
+    Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.openPrint(); onActivatedAmbiguously: win.openPrint() }
+
     Connections {
         target: App
         function onRaiseRequested() { App.activate(win); }
@@ -271,16 +280,9 @@ Window {
             }
         }
 
-        // 5-button mouse Back/Forward navigation across library views & albums
-        MouseArea {
-            anchors.fill: parent
-            z: 90
-            acceptedButtons: Qt.BackButton | Qt.ForwardButton
-            onPressed: mouse => {
-                if (mouse.button === Qt.BackButton) win.goBack();
-                else if (mouse.button === Qt.ForwardButton) win.goForward();
-            }
-        }
+        // 5-button mouse Back/Forward navigation across library views & albums (non-stealing TapHandlers)
+        TapHandler { acceptedButtons: Qt.BackButton; onTapped: win.goBack() }
+        TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: win.goForward() }
 
         // Left flush edge-to-edge macOS 27.3 sidebar
         Sidebar {

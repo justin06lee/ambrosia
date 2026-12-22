@@ -231,6 +231,13 @@ Window {
 
     MenuBar { win: win }
 
+    Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: Preferences.show("Mail", "SettingsWindow"); onActivatedAmbiguously: Preferences.show("Mail", "SettingsWindow") }
+    Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close(); onActivatedAmbiguously: win.close() }
+    Shortcut { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; onActivated: MailStore.syncAll(); onActivatedAmbiguously: MailStore.syncAll() }
+    Shortcut { sequences: ["Meta+Ctrl+A"]; enabled: win.selectedId !== ""; onActivated: win.archiveSelected(); onActivatedAmbiguously: win.archiveSelected() }
+    Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.composing; onActivated: win.openAddLink(); onActivatedAmbiguously: win.openAddLink() }
+
     Connections {
         target: MailStore
         function onChanged() { win.rev += 1; }
