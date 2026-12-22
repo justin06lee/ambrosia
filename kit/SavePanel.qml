@@ -508,7 +508,7 @@ Window {
                         readonly property var row: panel.rows[index] ?? ({})
                         readonly property string kind: row.kind ?? "popup"
                         readonly property real nameWidth: name.implicitWidth
-                        readonly property real thingWidth: kind === "slider" ? 184
+                        readonly property real thingWidth: kind === "slider" || kind === "password" ? 184
                             : kind === "check" ? check.implicitWidth
                             : kind === "words" ? words.implicitWidth
                             : kind === "field" ? 50 + 6 + unit.implicitWidth
@@ -653,6 +653,47 @@ Window {
                                 Keys.onPressed: (event) => panel.typed(event)
                             }
                             Words { id: unit; x: 56; anchors.verticalCenter: parent.verticalCenter; text: line.row.unit ?? "" }
+                        }
+                        // A masked password field (e.g., Preview PDF Export encryption).
+                        Rectangle {
+                            visible: line.kind === "password"
+                            x: own.names + 6
+                            width: 184
+                            height: 26
+                            radius: 6
+                            color: panel.field
+                            border.width: 1
+                            border.color: secret.activeFocus && panel.active ? "transparent" : panel.fieldRim
+                            Rectangle {
+                                visible: secret.activeFocus && panel.active
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                radius: 9
+                                color: "transparent"
+                                border.width: 3
+                                border.color: panel.focusRing
+                            }
+                            TextInput {
+                                id: secret
+                                x: 7
+                                width: parent.width - 14
+                                anchors.verticalCenter: parent.verticalCenter
+                                clip: true
+                                echoMode: TextInput.Password
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                color: panel.ink
+                                selectionColor: Theme.accent.highlight
+                                selectedTextColor: panel.ink
+                                renderType: Text.NativeRendering
+                                selectByMouse: true
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: (line.row.label ?? "").replace(/:$/, "")
+                                Component.onCompleted: text = String(panel.values[line.row.key] ?? "")
+                                onTextEdited: panel.choose(line.row.key, text)
+                                Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
+                                Keys.onPressed: (event) => panel.typed(event)
+                            }
                         }
                     }
                 }
