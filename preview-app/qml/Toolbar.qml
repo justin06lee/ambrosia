@@ -78,8 +78,14 @@ Item {
         id: sidebarMenu
         items: [{ text: "Hide Sidebar", value: "none" }, { text: "Thumbnails", value: "thumbnails" }]
             .concat(toolbar.window.pdf ? [{ text: "Table of Contents", value: "outline", enabled: toolbar.window.doc.outline.length > 0 }] : [])
+            .concat([{ text: "Contact Sheet", value: "contact" }])
         current: toolbar.window.sidebarMode
-        onChosen: (value) => toolbar.window.sidebarMode = value
+        onChosen: (value) => {
+            if (value === "contact")
+                toolbar.window.toggleContactSheet();
+            else
+                toolbar.window.sidebarMode = value;
+        }
         onClosed: toolbar.window.takeKeys()
     }
 

@@ -84,6 +84,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Hide Sidebar"; shortcut: "Ctrl+Alt+1"; checkable: true; checked: bar.preview.sidebarMode === "none"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("sidebarNone", () => bar.preview.sidebarMode = "none") }
         Platform.MenuItem { text: "Thumbnails"; shortcut: "Ctrl+Alt+2"; checkable: true; checked: bar.preview.sidebarMode === "thumbnails"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("sidebarThumbnails", () => bar.preview.sidebarMode = "thumbnails") }
         Platform.MenuItem { text: "Table of Contents"; shortcut: "Ctrl+Alt+3"; checkable: true; checked: bar.preview.sidebarMode === "outline"; enabled: bar.preview.hasOutline; onTriggered: bar.preview.act("sidebarOutline", () => bar.preview.sidebarMode = "outline") }
+        Platform.MenuItem { text: "Contact Sheet"; shortcut: "Ctrl+Alt+6"; checkable: true; checked: bar.preview.contactSheet; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("contactSheet", bar.preview.toggleContactSheet) }
         Platform.MenuSeparator {}
         // How a PDF's pages are laid: every page down the view, or one
         // or two at a time.
