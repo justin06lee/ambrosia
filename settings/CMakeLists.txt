@@ -1944,6 +1944,11 @@ qt_add_qml_module(ambrosia-settings
     qml/GameCenterChicletCard.qml
     qml/FindMyMapHeaderBar.qml
     qml/FreeformShapeCategoryHeader.qml
+    qml/RemindersQuickLookSummaryCard.qml
+    qml/GameCenterDashboardSectionRow.qml
+    qml/CalendarNotificationPreviewPane.qml
+    qml/EraseAssistantTimeMachineRow.qml
+    qml/ProfilesProgressBanner.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
