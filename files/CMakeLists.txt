@@ -160,6 +160,7 @@ qt_add_qml_module(ambrosia-files
         qml/InfoWindowSimpleHeader.qml
         qml/AirDropDeviceTile.qml
         qml/FinderSidebarPrefRow.qml
+        qml/SharedServerBannerBar.qml
     RESOURCES
         art/folder.svg
         art/document.svg

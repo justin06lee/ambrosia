@@ -1562,6 +1562,8 @@ qt_add_qml_module(ambrosia-settings
         qml/AutomatorServiceHeaderBar.qml
         qml/AutomatorFolderActionHeaderBar.qml
         qml/AppKitProgressSheet.qml
+        qml/CustomizeToolbarSheet.qml
+        qml/ColorRenameSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
