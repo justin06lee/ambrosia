@@ -62,7 +62,10 @@ signals:
 
 private:
     void readRates();
+    bool saveRates(const QVariantMap &rates);
+    bool takeJsonRates(const QByteArray &json);
     bool takeRates(const QByteArray &xml);
+    void fetchEcbFallback();
 
     static App *s_instance;
     Options m_options;

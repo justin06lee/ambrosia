@@ -20,11 +20,13 @@
 #include <QStandardPaths>
 #include <QTimer>
 #include <QXmlStreamReader>
+#include <cmath>
 
 namespace {
-// The European Central Bank's euro foreign exchange reference rates: one
-// small XML file, new each working day at about 16:00 in Frankfurt.
-const char *const ratesUrl = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
+// Primary: open.er-api.com (160+ world ISO-4217 currencies against EUR, no key).
+// Fallback: European Central Bank's daily XML reference rates.
+const char *const worldRatesUrl = "https://open.er-api.com/v6/latest/EUR";
+const char *const ecbRatesUrl = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
 constexpr double fresh = 6 * 3600 * 1000.0;
 constexpr double patience = 60 * 1000.0; // between two tries that failed
 
@@ -98,20 +100,8 @@ void App::readRates()
     m_ratesAt = m_rates.isEmpty() ? 0 : kept.value(QStringLiteral("at")).toDouble();
 }
 
-bool App::takeRates(const QByteArray &xml)
+bool App::saveRates(const QVariantMap &rates)
 {
-    QVariantMap rates;
-    QXmlStreamReader reader(xml);
-    while (!reader.atEnd()) {
-        if (reader.readNext() != QXmlStreamReader::StartElement || reader.name() != QLatin1String("Cube"))
-            continue;
-        const auto attributes = reader.attributes();
-        const QString code = attributes.value(QLatin1String("currency")).toString();
-        bool ok = false;
-        const double rate = attributes.value(QLatin1String("rate")).toDouble(&ok);
-        if (code.size() == 3 && ok && rate > 0)
-            rates.insert(code, rate);
-    }
     if (rates.isEmpty())
         return false;
     m_rates = rates;
@@ -126,6 +116,54 @@ bool App::takeRates(const QByteArray &xml)
     return true;
 }
 
+bool App::takeJsonRates(const QByteArray &json)
+{
+    const QJsonObject root = QJsonDocument::fromJson(json).object();
+    const QJsonObject raw = root.value(QStringLiteral("rates")).toObject();
+    if (raw.isEmpty())
+        return false;
+    QVariantMap rates;
+    for (auto it = raw.constBegin(); it != raw.constEnd(); ++it) {
+        const QString code = it.key().trimmed().toUpper();
+        const double rate = it.value().toDouble(0.0);
+        if (code.size() == 3 && rate > 0.0 && std::isfinite(rate))
+            rates.insert(code, rate);
+    }
+    return saveRates(rates);
+}
+
+bool App::takeRates(const QByteArray &xml)
+{
+    QVariantMap rates;
+    QXmlStreamReader reader(xml);
+    while (!reader.atEnd()) {
+        if (reader.readNext() != QXmlStreamReader::StartElement || reader.name() != QLatin1String("Cube"))
+            continue;
+        const auto attributes = reader.attributes();
+        const QString code = attributes.value(QLatin1String("currency")).toString();
+        bool ok = false;
+        const double rate = attributes.value(QLatin1String("rate")).toDouble(&ok);
+        if (code.size() == 3 && ok && rate > 0)
+            rates.insert(code, rate);
+    }
+    return saveRates(rates);
+}
+
+void App::fetchEcbFallback()
+{
+    if (!m_network)
+        m_network = new QNetworkAccessManager(this);
+    QNetworkRequest request{QUrl(QString::fromLatin1(ecbRatesUrl))};
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("ambrosia-calculator"));
+    request.setTransferTimeout(15000);
+    QNetworkReply *reply = m_network->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError || !takeRates(reply->readAll()))
+            qWarning("Calculator: no currency rates (%s)", qPrintable(reply->errorString()));
+    });
+}
+
 void App::wantRates()
 {
     const double now = double(QDateTime::currentMSecsSinceEpoch());
@@ -134,13 +172,13 @@ void App::wantRates()
     m_askedAt = now;
     if (!m_network)
         m_network = new QNetworkAccessManager(this);
-    QNetworkRequest request{QUrl(QString::fromLatin1(ratesUrl))};
+    QNetworkRequest request{QUrl(QString::fromLatin1(worldRatesUrl))};
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("ambrosia-calculator"));
     request.setTransferTimeout(15000);
     QNetworkReply *reply = m_network->get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError || !takeRates(reply->readAll()))
-            qWarning("Calculator: no currency rates (%s)", qPrintable(reply->errorString()));
+        if (reply->error() != QNetworkReply::NoError || !takeJsonRates(reply->readAll()))
+            fetchEcbFallback();
     });
 }

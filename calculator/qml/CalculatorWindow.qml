@@ -192,11 +192,15 @@ Window {
         if (chosen.length > 0)
             sum = History.restored(history[chosen[0]], { memory: sum.memory ?? 0, radians: sum.radians ?? false });
     }
-    // ↑ and ↓ with one chosen: the one above or below (with Shift, as
-    // well). False: none is chosen, the key is not the list's.
+    // ↑ and ↓ in History: if nothing is chosen yet, ↓ picks the newest entry
+    // and ↑ picks the oldest so keyboard navigation works immediately.
     function stepEntry(by, extend) {
-        if (!sidebar || chosen.length === 0)
+        if (!sidebar || history.length === 0)
             return false;
+        if (chosen.length === 0) {
+            chooseEntry(by > 0 ? 0 : history.length - 1, "");
+            return true;
+        }
         takeChosen(History.stepped({ chosen: chosen, anchor: anchorEntry, lead: leadEntry }, by, extend, history.length));
         return true;
     }
