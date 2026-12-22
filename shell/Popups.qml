@@ -40,6 +40,8 @@ Singleton {
     property var statusPopover: null
 
     property bool searchOpen: false
+    property bool forceQuitOpen: false
+    property ShellScreen forceQuitScreen: null
     // A new account's welcome (Welcome.qml), which covers the first screen.
     property bool welcomeOpen: false
     // The live image's installer (Installer.qml), which covers it too.
@@ -195,17 +197,16 @@ Singleton {
         close();
     }
 
-    // Force Quit Applications (ForceQuit.qml).
+    // Force Quit Applications (ForceQuit.qml), floating independently of the grabbing Overlay.
     function toggleForceQuit(screen) {
-        if (kind === "forceQuit") {
-            close();
+        if (forceQuitOpen) {
+            forceQuitOpen = false;
             return;
         }
         searchOpen = false;
-        popups.screen = screen;
-        owner = "";
-        levels = [];
-        kind = "forceQuit";
+        close();
+        forceQuitScreen = screen ?? Quickshell.screens[0];
+        forceQuitOpen = true;
     }
 
     // The emoji picker (EmojiPicker.qml).

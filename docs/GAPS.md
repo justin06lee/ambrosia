@@ -932,8 +932,10 @@ it is a copy.
     moving the choice). It offers `Relaunch` for Files (restarting
     `ambrosia-files` in place) and since round 1634 refreshes its running
     app list live every 1.5s while open (preserving selection by `appId`).
-    Short of a Mac's: closes on a click outside rather than floating as an
-    independent window.
+    Since round 1683 Force Quit Applications floats in its own draggable
+    independent `PanelWindow` (`WlrKeyboardFocus.OnDemand` with panel-only
+    input mask, so outside clicks pass through to other windows without closing
+    it, and Spotlight's `"Force Quit Applications"` action opens it directly).
 23. **Sounds: a theme of our own, played where a Mac plays them; nobody
     has heard it.** Since round 36 the session's sound theme is ours
     (`ambrosia`, `/usr/share/sounds/ambrosia`): seven short sounds
