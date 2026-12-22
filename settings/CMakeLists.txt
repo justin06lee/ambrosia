@@ -2019,6 +2019,11 @@ qt_add_qml_module(ambrosia-settings
     qml/DisplayCalibratorNativeGammaExpertPane.qml
     qml/AudioUnitPitchPresetPane.qml
     qml/AudioUnitVarispeedPresetPane.qml
+    qml/AutomatorPdfGridActionPane.qml
+    qml/AutomatorEncryptPdfActionPane.qml
+    qml/AutomatorCsvToSqlActionPane.qml
+    qml/AutomatorSpecifiedUrlsActionPane.qml
+    qml/AutomatorGroupMailerActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
