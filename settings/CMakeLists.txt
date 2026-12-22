@@ -1668,6 +1668,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GameCenterLeaderboardMetaRow.qml
         qml/GameCenterPlayerRow.qml
         qml/GameCenterLoadingRow.qml
+        qml/GameCenterLeaderboardRow.qml
+        qml/GameCenterHighRankScoreRow.qml
+        qml/GameCenterLowRankScoreRow.qml
+        qml/GameCenterParticipantRow.qml
+        qml/GameCenterNearbyTile.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
