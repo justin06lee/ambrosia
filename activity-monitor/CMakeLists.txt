@@ -46,6 +46,7 @@ qt_add_qml_module(ambrosia-activity-monitor
         qml/ConsoleEmptyStreamPane.qml
         qml/ConsoleArchiveShieldSheet.qml
         qml/ConsoleReportErrorPane.qml
+        qml/ConsoleMessageHeaderBar.qml
         qml/Look.qml
         qml/Appearance.qml
         qml/MenuBar.qml
