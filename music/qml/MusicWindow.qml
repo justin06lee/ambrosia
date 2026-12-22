@@ -16,6 +16,7 @@ Window {
     property bool lyricsOpen: false
     property bool infoOpen: false
     property var infoTrack: ({})
+    property bool sidebarShown: true
     property bool miniPlayer: false
     property int savedFullWidth: Look.windowWidth
     property int savedFullHeight: Look.windowHeight
@@ -72,6 +73,18 @@ Window {
         if (!t || !t.path) return;
         infoTrack = t;
         infoOpen = true;
+    }
+    function goToCurrentSong() {
+        const t = Library.currentTrack;
+        if (!t || !t.path) return;
+        if (miniPlayer) toggleMiniPlayer();
+        if (t.album) {
+            section = "albums";
+            selectedPlaylist = "";
+            selectedAlbum = t.album;
+        } else {
+            go("songs", "");
+        }
     }
     function revealCurrentTrack() {
         const t = (infoOpen && infoTrack && infoTrack.path) ? infoTrack : Library.currentTrack;
@@ -156,6 +169,9 @@ Window {
                 else if (cmd && event.key === Qt.Key_Left) { Library.previous(); event.accepted = true; }
                 else if (cmd && event.key === Qt.Key_Up) { Library.volume = Math.min(1, Library.volume + 0.1); event.accepted = true; }
                 else if (cmd && event.key === Qt.Key_Down) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
+                else if (cmd && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && event.key === Qt.Key_L && Library.currentTrack.path) { win.goToCurrentSong(); event.accepted = true; }
+                else if (cmd && (event.modifiers & Qt.AltModifier) && !(event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_S) { win.sidebarShown = !win.sidebarShown; event.accepted = true; }
+                else if (cmd && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && event.key === Qt.Key_M) { win.showMinimized(); event.accepted = true; }
                 else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_L && Library.currentTrack.path) { Library.toggleFavorite(Library.currentTrack.path); event.accepted = true; }
                 else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_M) { win.toggleMiniPlayer(); event.accepted = true; }
                 else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; event.accepted = true; }
@@ -169,7 +185,7 @@ Window {
         // Left flush edge-to-edge macOS 27.3 sidebar
         Sidebar {
             id: sidebar
-            visible: !win.miniPlayer
+            visible: !win.miniPlayer && win.sidebarShown
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             window: win
             current: win.section
@@ -182,7 +198,7 @@ Window {
         Item {
             id: content
             visible: !win.miniPlayer
-            anchors { left: sidebar.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+            anchors { left: sidebar.visible ? sidebar.right : parent.left; right: parent.right; top: parent.top; bottom: parent.bottom }
 
             // Window drag region along top of content pane
             Item {

@@ -19,6 +19,7 @@ Window {
     property string selectedId: ""
     property bool showAllHeaders: false
     property bool showRawSource: false
+    property bool sidebarShown: true
     property int bodyFontSize: 14
     property int rev: 0
 
@@ -222,6 +223,8 @@ Window {
                 if (event.key === Qt.Key_Down) { win.stepSelection(1); event.accepted = true; }
                 else if (event.key === Qt.Key_Up) { win.stepSelection(-1); event.accepted = true; }
                 else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) { win.deleteSelected(); event.accepted = true; }
+                else if (cmd && alt && !shift && event.key === Qt.Key_S) { win.sidebarShown = !win.sidebarShown; event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_M) { win.showMinimized(); event.accepted = true; }
                 else if (cmd && !shift && !alt && event.key === Qt.Key_F) { win.focusSearch(); event.accepted = true; }
                 else if (cmd && shift && !alt && event.key === Qt.Key_H) { win.showAllHeaders = !win.showAllHeaders; event.accepted = true; }
                 else if (cmd && alt && !shift && event.key === Qt.Key_U) { win.showRawSource = !win.showRawSource; event.accepted = true; }
@@ -243,6 +246,7 @@ Window {
         // Pane 1: Flush edge-to-edge macOS 27.3 Sidebar
         Sidebar {
             id: sidebar
+            visible: win.sidebarShown
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             window: win
             mailbox: win.mailbox
@@ -254,7 +258,7 @@ Window {
         // Pane 2: Message List (392 pt wide, matching macOS 26.6.2 Mail hairline at x=608 pt!)
         Item {
             id: listPane
-            anchors { left: sidebar.right; top: parent.top; bottom: parent.bottom }
+            anchors { left: sidebar.visible ? sidebar.right : parent.left; top: parent.top; bottom: parent.bottom }
             width: Look.listWidth
 
             // Header row: Bold Mailbox title + subtitle + [Filter | More] Liquid Glass pill
