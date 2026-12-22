@@ -672,3 +672,33 @@ describe("archive and print builders", () => {
         expect(yearM.busy["2026-12-10"]).toBe(true);
     });
 });
+
+describe("multiple alerts and per-event time zone", () => {
+    test("reads, edits, adds, removes and round-trips multiple VALARMs", () => {
+        const cal = C.freshCalendar("home", "Home", C.blue, 0);
+        const ev = C.freshEvent(now, "2026-12-10", "14:00", 60);
+        ev.title = "Flight";
+        C.setAlerts(ev, [-15, -1440]);
+        C.addAlert(ev, -45);
+        expect(C.eventAlerts(ev)).toEqual([-15, -1440, -45]);
+        C.insert(cal, ev);
+        const ics = C.writeCalendar(cal);
+        expect((ics.match(/BEGIN:VALARM/g) ?? []).length).toBe(3);
+        const parsed = C.parseCalendar(ics, "home", now).events[0];
+        expect(C.eventAlerts(parsed)).toEqual([-15, -1440, -45]);
+        C.removeAlertAt(parsed, 0);
+        expect(C.eventAlerts(parsed)).toEqual([-1440, -45]);
+        C.setAlertAt(parsed, 1, -30);
+        expect(C.eventAlerts(parsed)).toEqual([-1440, -30]);
+    });
+    test("sets and writes per-event TZID via setZone", () => {
+        const cal = C.freshCalendar("home", "Home", C.blue, 0);
+        const ev = C.freshEvent(now, "2026-12-10", "09:00", 60);
+        C.setZone(ev, "America/New_York");
+        expect(C.zoneOf(ev)).toBe("America/New_York");
+        C.insert(cal, ev);
+        const ics = C.writeCalendar(cal);
+        expect(ics).toContain("DTSTART;TZID=America/New_York:20261210T090000");
+        expect(ics).toContain("DTEND;TZID=America/New_York:20261210T100000");
+    });
+});

@@ -1983,18 +1983,21 @@ it is a copy.
     events in year view"; by Year a click on a day lists what it
     holds on a card beside it (a click on one shows it in its day);
     and View ▸ Go to Next and Previous Occurrence (⌘] and ⌘[) step
-    through the times an event that repeats comes round. Short of a
-    Mac: one alert is set from the card (more in a file are told of
-    but not shown), no Custom… alert, no sound with it, Snooze has
+    through the times an event that repeats comes round. Since round
+    1577 `EventCard.qml` supports multiple alerts per event (`+`/`−`
+    buttons, read/edited/written as multiple `VALARM`s), inline
+    `Custom…` alert offsets (count + minutes/hours/days + before/after),
+    and per-event `time zone` selection (when `Prefs.timeZoneSupport` is
+    on or the event has a zone, preserving/writing explicit `TZID` and
+    following DST for repeating events). Short of a Mac: no sound with
+    alerts, Snooze has
     one length, no "time to leave"; no invitations (no Inbox), no
     travel time, attachments or video calls; no accounts (CalDAV,
     iCloud, Google) nor subscribed calendars, birthdays or holidays of
     its own; a reminder isn't made, changed or dragged from Calendar
     (two clicks open Reminders, not on that reminder), and one that
-    repeats shows at its next time only; no "Turn on time zone
-    support" (no zone to view the calendar in, none of its own on an
-    event's card: an event from elsewhere, once changed, is written
-    for here), no VTIMEZONE is written with a zone's name, and a zone
+    repeats shows at its next time only; no VTIMEZONE is written with a
+    zone's name, and a zone
     the system doesn't know is taken as said there; of
     repeat rules only those above are made (a file's weekdays, "second
     Tuesday" and counts are followed; stranger ones show by their
@@ -2242,6 +2245,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1577 (Calendar Multiple Alerts + Inline `Custom…` Alert + Per-Event Time Zone Support, Gap #25):** Upgraded `calendar/qml/calendar.mjs` to parse, expose, edit, and round-trip ALL displayable `VALARM`s per event (`eventAlerts`, `setAlerts`, `addAlert`, `setAlertAt`, `removeAlertAt`, verbatim `alarmParts` preservation) and per-event IANA `TZID` (`commonZones`, `zoneChoices`, `zoneOf`, `setZone`, integrated into `written()` and DST `turned()`). Upgraded `calendar/qml/EventCard.qml` with `+`/`−` multi-alert rows, inline `Custom…` alert editor (count + `minutes|hours|days` + `before|after`), and per-event `time zone` row (shown when `Prefs.timeZoneSupport` is enabled or the event has a zone, with `"Other…"` opening `TimeZoneSheet`). Added +2 unit tests (`49/49` Calendar tests, `489/489` total).
 - **Round 1576 (Reminders Multi-Tag `Any`/`All` Filtering + `File ▸ Print…` `⌘P` via `kit/Printing.qml` & CUPS, Gap #25):** Added multi-tag filtering (`parseTagView`, `formatTagView`, `isTagView`, `tags-all:` / `tags-any:` views, multi-tag `startFor`) & `buildPrintModel` in `reminders/qml/reminders.mjs`. Upgraded `reminders/qml/Sidebar.qml` (multi-tag highlight + `Cmd`/`Shift`-click additive tag toggle), `reminders/qml/ListPane.qml` (inline macOS `Match: All | Any` segmented control when 2+ tags are active), and `reminders/qml/RemindersWindow.qml` (`toggleTagFilter`, `setTagMatchMode`, `printCurrent`, tag-rename & settle preservation). Wired `kit/PrintPanel.qml`, `kit/Printing.qml`, and `kit/printing.cpp` into `reminders/CMakeLists.txt` (`Qt6::Pdf` + `PkgConfig::CUPS`), `packaging/PKGBUILD` (`qt6-webengine` + `libcups`), `reminders/qml/MenuBar.qml` (`Print…` `⌘P`), and `reminders/qml/Shortcuts.qml`, plus implemented `App::makePrintPdf` in `reminders/src/app.h` & `app.cpp` (72pt 1:1 vector PDF with circular checkboxes, completed checkmarks, priority marks, flag badges, subtask indentation, overdue red metadata, and multi-page pagination). Verified visually (`out/ref/r1576/reminders-print.png`), C++20 zero-warning `-Wall -Wextra`, and +2 unit tests (`54/54` Reminders tests, `487/487` total).
 - **MILESTONE ROUND 1575 (Calendar `File ▸ Print…` `⌘P` via `kit/Printing.qml` + CUPS & `Calendar Archive` `.icbu` Export/Import, Gap #25):** Wired `kit/PrintPanel.qml`, `kit/Printing.qml`, and `kit/printing.cpp` into `calendar/CMakeLists.txt` (`Qt6::Pdf` + `PkgConfig::CUPS`) and `packaging/PKGBUILD` (`qt6-webengine` + `libcups`). Implemented `App::makePrintPdf` (72pt 1:1 vector `QPdfWriter` for Month grid with week numbers/today badge/event pills, paginated Week/Day agenda with colored vertical bars/locations/calendar names, and 12-month Year grid with busy highlights), `App::exportArchive` / `writeArchive` (macOS `.icbu` bundle with `Info.plist`, `manifest.json`, and `Calendars/*.ics`), and `App::readArchive` in `calendar/src/app.h` & `app.cpp`. Added `buildArchiveEntries` & `buildPrintModel` in `calendar/qml/calendar.mjs`, wired `MenuBar.qml` (`Print…` `⌘P`, `Export ▸ Calendar Archive…`, `Import Calendar Archive…`), `Shortcuts.qml`, and `CalendarWindow.qml`, plus +2 unit tests (`47/47` Calendar tests, `485/485` total). Verified all 3 rendered PDF layouts visually (`out/ref/r1575/{month,week,year}-print.png`) and C++20 zero-warning `-Wall -Wextra` build + `.icbu` round-trip.
 - **Round 1574 (Calendar Quick Event from natural language + MiniMonth week numbers, Gap #25):** Added `calendar/qml/QuickEventPopover.qml` (floating macOS 27.3 Quick Event popover with live parsed title/date/time-range/location preview, verified via Dark & Light `qmlshot` in `out/ref/r1574/quick-event-{dark,light}.png`) and `parseQuickEvent(input, now, defaultDuration)` in `calendar/qml/calendar.mjs` (relative days, weekday names, explicit dates, single times, time ranges, durations, and `at <location>`). Wired `+` toolbar button (`calendar/qml/Toolbar.qml`), `CalendarWindow.qml`, and `calendar/CMakeLists.txt`. Added ISO week-number left gutter (`showWeekNumbers: Prefs.weekNumbers`) to `calendar/qml/MiniMonth.qml` via `Logic.weekNumber`, plus 3 new unit tests in `calendar/calendar.test.ts` (`45/45` Calendar tests, `483/483` total).
