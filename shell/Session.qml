@@ -230,6 +230,27 @@ Singleton {
         }
     }
 
+    property string minimizeEffect: "genie"
+    function setMinimizeEffect(effect) {
+        const genie = effect === "genie";
+        minimizeEffect = genie ? "genie" : "scale";
+        Quickshell.execDetached(["sh", "-c",
+            'kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled "$1";'
+            + ' kwriteconfig6 --file kwinrc --group Plugins --key squashEnabled "$2";'
+            + ' busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects unloadEffect s "$3" 2>/dev/null || true;'
+            + ' busctl --user call org.kde.KWin /Effects org.kde.kwin.Effects loadEffect s "$4" 2>/dev/null || true',
+            "sh", genie ? "true" : "false", genie ? "false" : "true",
+            genie ? "squash" : "magiclamp", genie ? "magiclamp" : "squash"]);
+    }
+
+    Process {
+        running: true
+        command: ["kreadconfig6", "--file", "kwinrc", "--group", "Plugins", "--key", "magiclampEnabled", "--default", "true"]
+        stdout: StdioCollector {
+            onStreamFinished: session.minimizeEffect = text.trim() === "false" ? "scale" : "genie"
+        }
+    }
+
     Process {
         running: true
         command: ["getent", "passwd", Quickshell.env("USER") ?? ""]
