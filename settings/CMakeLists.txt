@@ -1599,6 +1599,11 @@ qt_add_qml_module(ambrosia-settings
         qml/BetaProgramEnrollSheet.qml
         qml/SysdiagnoseCaptureSheet.qml
         qml/ShareLocationToggleBar.qml
+        qml/MigrationIntentionPane.qml
+        qml/MigrationProgressPane.qml
+        qml/MigrationSourceTile.qml
+        qml/SetupWirelessNetworkPane.qml
+        qml/MultilingualDictationListPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
