@@ -4,6 +4,7 @@ import Quickshell.Widgets
 import Quickshell.Io
 import QtQuick
 import Ambrosia
+import "search_convert.mjs" as Convert
 
 // Search (Super+Space, or the magnifier in the menu bar): type to find an
 // app, one of System Settings' panes, a file or a folder, or a sum to work
@@ -129,57 +130,23 @@ PanelWindow {
         onExited: if (asked !== search.wanted) search.find()
     }
 
-    // Arithmetic typed into the field, worked out: numbers with + - * / % ^
-    // and brackets (× ÷ x too). Undefined unless it's a whole sum.
+    // Arithmetic, math functions, natural percentages, and unit conversions.
     function calculate(text) {
-        const src = text.replace(/[×x]/g, "*").replace(/÷/g, "/").replace(/[\s,]/g, "");
-        if (!/^[-+(.\d]/.test(src) || !/\d[-+*/%^]+[-+(.\d]/.test(src) || /[^-+*/%^().\d]/.test(src)) return undefined;
-        let at = 0;
-        const peek = () => src[at];
-        function primary() {
-            if (peek() === "(") {
-                at++;
-                const value = sum();
-                if (peek() !== ")") throw 0;
-                at++;
-                return value;
-            }
-            const match = /^(\d+\.?\d*|\.\d+)/.exec(src.slice(at));
-            if (!match) throw 0;
-            at += match[0].length;
-            return parseFloat(match[0]);
-        }
-        function unary() {
-            if (peek() === "-") { at++; return -unary(); }
-            if (peek() === "+") { at++; return unary(); }
-            const base = primary();
-            if (peek() === "^") { at++; return Math.pow(base, unary()); }
-            return base;
-        }
-        function product() {
-            let value = unary();
-            while (peek() === "*" || peek() === "/" || peek() === "%") {
-                const op = src[at++], right = unary();
-                value = op === "*" ? value * right : op === "/" ? value / right : value % right;
-            }
-            return value;
-        }
-        function sum() {
-            let value = product();
-            while (peek() === "+" || peek() === "-") {
-                const op = src[at++], right = product();
-                value = op === "+" ? value + right : value - right;
-            }
-            return value;
-        }
-        try {
-            const value = sum();
-            if (at !== src.length || !isFinite(value)) return undefined;
-            return String(parseFloat(value.toPrecision(12)));
-        } catch (e) {
-            return undefined;
-        }
+        return Convert.evaluateMath(text);
     }
+
+    // macOS Spotlight Quick System Actions.
+    readonly property var actions: [
+        { title: Theme.dark ? "Switch to Light Mode" : "Switch to Dark Mode", detail: "Appearance Action", icon: "org.ambrosia.settings", keywords: ["dark", "light", "mode", "theme", "appearance", "toggle"], run: () => Appearance.setDark(!Theme.dark) },
+        { title: "Lock Screen", detail: "System Action", icon: "system-lock-screen", keywords: ["lock", "screen", "security"], run: () => Session.lock() },
+        { title: "Sleep", detail: "System Action", icon: "system-suspend", keywords: ["sleep", "suspend", "power"], run: () => Session.sleep() },
+        { title: "Take Screenshot", detail: "Screenshot Toolbar", icon: "applets-screenshooter", keywords: ["screenshot", "capture", "screen", "record"], run: () => Session.run(["ambrosia", "screenshot", "bar"]) },
+        { title: "Force Quit Applications", detail: "System Action", icon: "utilities-system-monitor", keywords: ["force", "quit", "kill", "freeze"], run: () => { Popups.forceQuitOpen = true; } },
+        { title: Settings.doNotDisturb ? "Turn Off Do Not Disturb" : "Turn On Do Not Disturb", detail: "Focus Action", icon: "notifications-disabled", keywords: ["dnd", "do not disturb", "focus", "mute", "notifications"], run: () => { Settings.doNotDisturb = !Settings.doNotDisturb; } },
+        { title: "Log Out…", detail: "System Action", icon: "system-log-out", keywords: ["logout", "log out", "sign out"], run: () => Session.askLogOut(search.home) },
+        { title: "Restart…", detail: "System Action", icon: "system-reboot", keywords: ["restart", "reboot"], run: () => Session.askRestart(search.home) },
+        { title: "Shut Down…", detail: "System Action", icon: "system-shutdown", keywords: ["shutdown", "shut down", "power off"], run: () => Session.askShutDown(search.home) },
+    ]
 
     // What the query finds, best first: a sum's answer, then apps,
     // Settings' panes and files by how well their names match (an app before
@@ -191,9 +158,18 @@ PanelWindow {
         if (q === "") return [];
         const off = Settings.searchOff;
         const found = [];
-        const answer = off.includes("calculator") ? undefined : calculate(q);
+        const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim());
+        if (conv !== null)
+            found.push({ name: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Quickshell.clipboardText = conv.answer; } });
+        const answer = (conv !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
         if (answer !== undefined)
             found.push({ name: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Quickshell.clipboardText = answer; } });
+        for (const act of actions) {
+            const name = act.title.toLowerCase();
+            const rank = score(q, name, [name].concat(act.keywords));
+            if (rank >= 2)
+                found.push({ name: act.title, detail: act.detail, icon: act.icon, category: "Actions", rank: rank + 0.2, open: act.run });
+        }
         for (const entry of off.includes("apps") ? [] : DesktopEntries.applications.values) {
             if (entry.noDisplay) continue;
             const name = entry.name.toLowerCase();
@@ -232,7 +208,7 @@ PanelWindow {
         if (sliced.length <= 1) return sliced;
         const top = sliced[0];
         const rest = sliced.slice(1);
-        const order = ["Applications", "System Settings", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files"];
+        const order = ["Applications", "Actions", "System Settings", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files"];
         rest.sort((a, b) => {
             const ia = order.indexOf(a.category), ib = order.indexOf(b.category);
             return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || (b.rank - a.rank) || a.name.localeCompare(b.name);
