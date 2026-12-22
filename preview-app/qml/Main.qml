@@ -17,16 +17,24 @@ QtObject {
     property Component settingsMaker: Component { SettingsWindow {} }
     property var settingsWindow: null
 
-    function open(files) {
+    function open(files, wantMarkup) {
+        const showMarkup = Boolean(wantMarkup) || App.markup;
         for (const group of View.groups(files, file => App.isPdf(file), Prefs.separate)) {
             const have = windows.find(w => w.files.length === group.length && w.files.every((file, i) => file === group[i]));
             if (have) {
+                if (wantMarkup && have.canMarkup)
+                    have.markupShown = true;
                 App.activate(have);
                 continue;
             }
             // A PDF's window opens where that PDF's last did, as large; a
             // picture's is fitted to the picture each time, where KWin puts it.
-            const made = maker.createObject(null, { files: group, app: main, frameName: App.isPdf(group[0]) ? App.frameFor(group[0]) : "" });
+            const made = maker.createObject(null, {
+                files: group,
+                app: main,
+                frameName: App.isPdf(group[0]) ? App.frameFor(group[0]) : "",
+                markupShown: showMarkup,
+            });
             if (!made) {
                 console.warn("Preview: no window for", group, maker.errorString());
                 continue;
@@ -65,7 +73,10 @@ QtObject {
     property Connections app: Connections {
         target: App
         function onOpenRequested(files) {
-            main.open(files);
+            main.open(files, false);
+        }
+        function onOpenMarkupRequested(files) {
+            main.open(files, true);
         }
         function onChooseCancelled() {
             if (main.windows.length === 0)

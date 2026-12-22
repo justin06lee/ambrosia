@@ -233,6 +233,12 @@ Item {
             event.accepted = true;
             return;
         }
+        if (cmd && event.key === Qt.Key_V) {
+            Session.pasteFiles(desk.folder);
+            reread.restart();
+            event.accepted = true;
+            return;
+        }
         if (chosen.length === 0) return;
         const one = chosen.length === 1 ? chosen[0] : "";
         switch (event.key) {
@@ -281,6 +287,9 @@ Item {
         case Qt.Key_O:
             if (cmd) { open(); event.accepted = true; }
             break;
+        case Qt.Key_C:
+            if (cmd) { Session.copyFiles(chosen); event.accepted = true; }
+            break;
         case Qt.Key_D:
             if (cmd) { duplicate(chosen); event.accepted = true; }
             break;
@@ -301,6 +310,7 @@ Item {
             { text: "Get Info", action: () => Session.info(desk.chosen) },
             { text: "Rename", enabled: one !== "", action: () => desk.beginRename(one) },
             { text: "Duplicate", action: () => desk.duplicate(desk.chosen) },
+            { text: oneName !== "" ? ("Copy “" + oneName + "”") : ("Copy " + desk.chosen.length + " Items"), action: () => Session.copyFiles(desk.chosen) },
             { text: oneName !== "" ? ("Quick Look “" + oneName + "”") : "Quick Look", enabled: one !== "", action: () => Session.quickLook(one) },
             { separator: true },
             { text: "Show in Files", enabled: one !== "", action: () => Session.reveal(one) },

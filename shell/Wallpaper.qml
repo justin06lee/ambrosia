@@ -84,6 +84,7 @@ PanelWindow {
         const sort = (text, by) => ({ text: text, checked: Settings.desktopSort === by, action: () => Settings.desktopSort = by });
         return [
             { text: "New Folder", action: () => newFolder.running = true },
+            { text: "Paste Item", action: () => Session.pasteFiles(Quickshell.env("HOME") + "/Desktop") },
             { separator: true },
             { text: "Change Wallpaper…", action: () => Session.settings("wallpaper") },
             { separator: true },

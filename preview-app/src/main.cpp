@@ -61,8 +61,10 @@ int main(int argc, char *argv[])
     // activation token) to the first and leaves.
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (options.grab.isEmpty() && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.preview"))) {
-        QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.preview"), QStringLiteral("/org/ambrosia/preview"),
-                                                           QStringLiteral("org.ambrosia.Preview"), QStringLiteral("Open"));
+        QDBusMessage call = QDBusMessage::createMethodCall(
+            QStringLiteral("org.ambrosia.preview"), QStringLiteral("/org/ambrosia/preview"),
+            QStringLiteral("org.ambrosia.Preview"),
+            options.markup ? QStringLiteral("OpenMarkup") : QStringLiteral("Open"));
         call << options.files << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
         bus.call(call);
         return 0;

@@ -574,11 +574,16 @@ it is a copy.
     (2026-11-23), run by the command: the whole screen and a dragged-out
     part saved, the thumbnail in and out again, a click opening the
     picture in Gwenview. Not seen: the keys themselves (keyd is off on
-    tenet). Short of a Mac's: the crosshair for a part is Spectacle's own
-    (its dimmed screen and handles, Return to take it), ⇧⌘5 is
-    Spectacle's window where a Mac has a floating toolbar, the thumbnail
-    can't be dragged into an app or swiped away, a click opens the
-    viewer where a Mac opens Markup, there is no shutter sound,
+    tenet). Since round 1635 clicking the floating screenshot thumbnail
+    opens `ambrosia-preview --markup` directly into Markup mode (including
+    via Preview's new D-Bus `OpenMarkup` slot when already running), dragging
+    the thumbnail left or up drags its `text/uri-list` straight into any app
+    window, dragging right swipes it away, right-clicking offers `Open in
+    Preview Markup` / `Open in Preview` / `Show in Files` / `Copy` / `Move
+    to Trash`, and `Session.sound("screen-capture")` plays the shutter on
+    capture (plus ⇧⌘5 opens the floating Liquid Glass `ScreenshotBar.qml`).
+    Short of a Mac's: the crosshair for a part is Spectacle's own
+    (its dimmed screen and handles, Return to take it),
     ⇧⌘4 then Space (one window) isn't there, and the picture is taken a
     second or two after the key, the time Spectacle takes to start (KWin's
     own ScreenShot2 interface, asked by the shell, would be at once).
@@ -597,12 +602,15 @@ it is a copy.
     picture moves into the folder. The folder is watched, so a screenshot
     or a new folder (chosen as it arrives) appears by itself. Seen on
     tenet (2026-11-23) with a text file, a PDF, a picture and folders:
-    all of that but ⌘-click and a drop from a window. Short of a Mac's:
-    icons can't be put where you like (they are always in order), no
-    renaming in place (Return), no keys at all (the desktop never has the
-    keyboard: no arrows, ⌘⌫, Space for a look), no Get Info, Copy or
-    Duplicate, no stacks or widgets, names cut at the end where a Mac
-    cuts the middle, sizes by eye, and drives don't show.
+    all of that but ⌘-click and a drop from a window. Since round 1635
+    `DesktopIcons.qml` and `Session.qml` also support `⌘C` / `Copy “name”`
+    (`wl-copy --type text/uri-list`) and `⌘V` / `Paste Item` (from
+    `Wallpaper.qml`'s desktop menu, copying `file://` URIs via `kioclient`
+    with `complete-copy` sound), alongside free placement (`Sort By: None` +
+    `Clean Up`), inline `Return` rename, `Space` Quick Look, `⌘I` Get Info,
+    `⌘D` Duplicate, `⌘⌫` Move to Trash, and middle-ellided 2-line names.
+    Short of a Mac's: no stacks or widgets, sizes by eye, and drives don't
+    show.
 15. **Trackpad gestures: a Mac's four, seen in the test VM by a made-up
     trackpad.** Since round 34: three or four fingers sideways go to the
     next desktop (KWin's own, following the fingers); three or four up
