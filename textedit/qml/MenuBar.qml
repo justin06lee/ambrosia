@@ -76,6 +76,16 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Superscript"; enabled: bar.styled; onTriggered: bar.doc.editor.script(1) },
         Platform.MenuItem { text: "Subscript"; enabled: bar.styled; onTriggered: bar.doc.editor.script(-1) }
     ]
+    property list<QtObject> highlightColorRows: [
+        Platform.MenuItem { text: "Accent"; enabled: bar.styled; checkable: true; checked: bar.rich && bar.doc.editor.mark === "default"; onTriggered: bar.doc.highlight("default") },
+        Platform.MenuItem { text: "Purple"; enabled: bar.styled; checkable: true; checked: bar.rich && bar.doc.editor.mark === "purple"; onTriggered: bar.doc.highlight("purple") },
+        Platform.MenuItem { text: "Pink"; enabled: bar.styled; checkable: true; checked: bar.rich && bar.doc.editor.mark === "pink"; onTriggered: bar.doc.highlight("pink") },
+        Platform.MenuItem { text: "Orange"; enabled: bar.styled; checkable: true; checked: bar.rich && bar.doc.editor.mark === "orange"; onTriggered: bar.doc.highlight("orange") },
+        Platform.MenuItem { text: "Mint"; enabled: bar.styled; checkable: true; checked: bar.rich && bar.doc.editor.mark === "mint"; onTriggered: bar.doc.highlight("mint") },
+        Platform.MenuItem { text: "Blue"; enabled: bar.styled; checkable: true; checked: bar.rich && bar.doc.editor.mark === "blue"; onTriggered: bar.doc.highlight("blue") },
+        Platform.MenuSeparator {},
+        Platform.MenuItem { text: "Remove Highlight"; enabled: bar.styled && bar.doc.editor.mark !== ""; onTriggered: bar.doc.highlight("") }
+    ]
     // Format ▸ Text ▸ Writing Direction: the paragraph's, then the
     // selection's, under a heading each as a Mac's menu has them.
     readonly property bool chosen: bar.styled && (bar.edit?.selectedText ?? "") !== ""
@@ -91,6 +101,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Right to Left"; enabled: bar.chosen; checkable: true; checked: bar.rich && bar.doc.editor.textDirection === "rtl"; onTriggered: bar.doc.textDirection("rtl") }
     ]
     Component.onCompleted: {
+        nest(fontMenu, highlightItem, "Highlight Color", highlightColorRows);
         nest(fontMenu, smallerRule, "Baseline", baselineRows);
         nest(fontMenu, smallerRule, "Ligatures", ligatureRows);
         nest(fontMenu, smallerRule, "Kern", kernRows);
@@ -141,8 +152,18 @@ Platform.MenuBar {
     }
     Menu {
         title: "Edit"
-        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: !bar.locked && (bar.edit?.canUndo ?? false); onTriggered: bar.edit.undo() }
-        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: !bar.locked && (bar.edit?.canRedo ?? false); onTriggered: bar.edit.redo() }
+        Platform.MenuItem {
+            text: bar.doc.readOnlyUndo.length > 0 ? (bar.locked ? "Undo Prevent Editing" : "Undo Allow Editing") : "Undo"
+            shortcut: "Ctrl+Z"
+            enabled: bar.doc.canUndoAction
+            onTriggered: bar.doc.undoAction()
+        }
+        Platform.MenuItem {
+            text: bar.doc.readOnlyRedo.length > 0 ? (bar.locked ? "Redo Allow Editing" : "Redo Prevent Editing") : "Redo"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: bar.doc.canRedoAction
+            onTriggered: bar.doc.redoAction()
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: !bar.locked && (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.cut() }
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.copy() }
@@ -210,7 +231,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Italic"; shortcut: "Ctrl+I"; enabled: bar.styled; onTriggered: bar.doc.act("italic", () => bar.doc.format("italic")) }
             Platform.MenuItem { text: "Underline"; shortcut: "Ctrl+U"; enabled: bar.styled; onTriggered: bar.doc.act("underline", () => bar.doc.format("underline")) }
             // (A Mac has Outline before it: Qt Quick draws no outline.)
-            Platform.MenuItem { text: "Highlight"; enabled: bar.styled; onTriggered: bar.doc.highlight() }
+            Platform.MenuItem { id: highlightItem; text: "Highlight"; enabled: bar.styled; onTriggered: bar.doc.highlight() }
             Platform.MenuItem { text: "Styles…"; enabled: bar.styled; onTriggered: bar.doc.showStyles() }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Bigger"; shortcut: "Ctrl++"; enabled: bar.styled; onTriggered: bar.doc.act("bigger", () => bar.doc.format("bigger")) }
