@@ -37,6 +37,8 @@ Item {
     signal chosen(int index)
     signal pointed(int index)
     signal stepped(int by)
+    signal middleClicked(int index)
+    signal rightClicked(int index)
 
     readonly property int count: apps.count
     readonly property int pad: Theme.size.switcher.pad
@@ -164,8 +166,13 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     onPositionChanged: strip.pointed(app.index)
-                    onClicked: strip.chosen(app.index)
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.MiddleButton) strip.middleClicked(app.index);
+                        else if (mouse.button === Qt.RightButton) strip.rightClicked(app.index);
+                        else strip.chosen(app.index);
+                    }
                 }
             }
         }
