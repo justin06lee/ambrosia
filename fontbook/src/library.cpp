@@ -611,6 +611,110 @@ int Library::remove(const QString &family)
     return gone;
 }
 
+int Library::removeFiles(const QStringList &paths)
+{
+    QSet<QString> unique;
+    for (const QString &path : paths) {
+        if (isUser(path))
+            unique.insert(path);
+    }
+    int gone = 0;
+    for (const QString &path : std::as_const(unique)) {
+        if (QFile::moveToTrash(path))
+            ++gone;
+    }
+    if (gone > 0) {
+        m_settle->stop();
+        refresh();
+    }
+    return gone;
+}
+
+QVariantMap Library::validate(const QStringList &files) const
+{
+    QVariantList results;
+    int passed = 0, warnings = 0, errors = 0;
+    QSet<QString> seen;
+    for (const QString &path : files) {
+        if (path.isEmpty() || seen.contains(path))
+            continue;
+        seen.insert(path);
+        const QFileInfo fi(path);
+        QStringList issues;
+        QString status = QStringLiteral("pass");
+        QString family, style;
+        if (!fi.exists() || !fi.isReadable() || fi.size() == 0) {
+            status = QStringLiteral("error");
+            issues << QStringLiteral("Font file is missing, unreadable, or empty.");
+        } else {
+            FT_Face face = nullptr;
+            const FT_Error err = FT_New_Face(freetype(), QFile::encodeName(path).constData(), 0, &face);
+            if (err != 0 || !face) {
+                status = QStringLiteral("error");
+                issues << QStringLiteral("Font table structure is unreadable or corrupt (FreeType error %1).").arg(err);
+            } else {
+                family = QString::fromUtf8(face->family_name ? face->family_name : "");
+                style = QString::fromUtf8(face->style_name ? face->style_name : "");
+                if (face->num_glyphs <= 0) {
+                    status = QStringLiteral("error");
+                    issues << QStringLiteral("Font contains no glyphs.");
+                }
+                if (FT_IS_SCALABLE(face) && face->units_per_EM == 0) {
+                    status = QStringLiteral("error");
+                    issues << QStringLiteral("Invalid units-per-EM in font header.");
+                }
+                if (FT_IS_SFNT(face)) {
+                    if (!FT_Get_Sfnt_Table(face, FT_SFNT_HEAD)) {
+                        status = QStringLiteral("error");
+                        issues << QStringLiteral("Missing required 'head' SFNT table.");
+                    }
+                    if (!FT_Get_Sfnt_Table(face, FT_SFNT_HHEA)) {
+                        if (status == QLatin1String("pass"))
+                            status = QStringLiteral("warning");
+                        issues << QStringLiteral("Missing horizontal header ('hhea') table.");
+                    }
+                    if (FT_Get_Sfnt_Name_Count(face) == 0) {
+                        if (status == QLatin1String("pass"))
+                            status = QStringLiteral("warning");
+                        issues << QStringLiteral("Missing 'name' table entries.");
+                    }
+                }
+                if (family.isEmpty()) {
+                    if (status == QLatin1String("pass"))
+                        status = QStringLiteral("warning");
+                    issues << QStringLiteral("Font does not declare a family name.");
+                }
+                if (FT_Select_Charmap(face, FT_ENCODING_UNICODE) != 0) {
+                    if (status == QLatin1String("pass"))
+                        status = QStringLiteral("warning");
+                    issues << QStringLiteral("No Unicode character map (cmap) found.");
+                }
+                FT_Done_Face(face);
+            }
+        }
+        if (status == QLatin1String("pass"))
+            ++passed;
+        else if (status == QLatin1String("warning"))
+            ++warnings;
+        else
+            ++errors;
+        results.append(QVariantMap{
+            {QStringLiteral("file"), path},
+            {QStringLiteral("name"), fi.fileName()},
+            {QStringLiteral("family"), family.isEmpty() ? fi.completeBaseName() : family},
+            {QStringLiteral("style"), style},
+            {QStringLiteral("status"), status},
+            {QStringLiteral("issues"), issues},
+        });
+    }
+    return {
+        {QStringLiteral("passed"), passed},
+        {QStringLiteral("warnings"), warnings},
+        {QStringLiteral("errors"), errors},
+        {QStringLiteral("results"), results},
+    };
+}
+
 Repertoire::Repertoire(QObject *parent)
     : QAbstractListModel(parent)
 {

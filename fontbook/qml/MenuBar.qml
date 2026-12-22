@@ -37,6 +37,8 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Add Fonts to Current User…"; shortcut: "Ctrl+O"; onTriggered: bar.book.act("add", bar.book.addFonts) }
         Platform.MenuItem { text: "Export Fonts…"; shortcut: "Ctrl+Shift+E"; enabled: bar.book.infoFamily !== null || bar.book.listedFamilies.length > 0; onTriggered: bar.book.act("exportFonts", bar.book.exportSelected) }
+        Platform.MenuItem { text: "Validate Selection"; enabled: bar.book.infoFamily !== null || bar.book.listedFamilies.length > 0; onTriggered: bar.book.validateSelected() }
+        Platform.MenuItem { text: "Resolve Duplicates…"; onTriggered: bar.book.showDuplicates() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show in Files"; shortcut: "Ctrl+R"; enabled: bar.book.infoFamily !== null; onTriggered: bar.book.act("reveal", bar.book.revealSelected) }
         Platform.MenuSeparator {}

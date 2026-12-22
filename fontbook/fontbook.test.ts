@@ -202,3 +202,25 @@ describe("custom smart collections", () => {
         expect(Book.withoutSmartCollection(allMode.list, sc.id)).toEqual([]);
     });
 });
+
+describe("duplicate font detection", () => {
+    test("identifies duplicate PostScript styles, prefers system copy to keep, and lists removable user copies", () => {
+        const dupFonts = [
+            {
+                family: "Inter",
+                format: "OpenType TrueType",
+                styles: [
+                    { name: "Regular", postscript: "Inter-Regular", file: "/home/u/.local/share/fonts/Inter-Regular.ttf", user: true },
+                    { name: "Regular", postscript: "Inter-Regular", file: "/usr/share/fonts/inter/Inter-Regular.ttf", user: false },
+                    { name: "Bold", postscript: "Inter-Bold", file: "/usr/share/fonts/inter/Inter-Bold.ttf", user: false },
+                ],
+            },
+        ];
+        const res = Book.findDuplicates(dupFonts);
+        expect(res.count).toBe(1);
+        expect(res.groups[0].copies[0].file).toBe("/usr/share/fonts/inter/Inter-Regular.ttf");
+        expect(res.groups[0].copies[0].keep).toBe(true);
+        expect(res.groups[0].copies[1].keep).toBe(false);
+        expect(res.removable).toEqual(["/home/u/.local/share/fonts/Inter-Regular.ttf"]);
+    });
+});

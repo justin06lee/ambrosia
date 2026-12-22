@@ -466,3 +466,39 @@ export function buildPrintModel(focus, focusStyle, listed, custom, title) {
         })),
     };
 }
+
+// Detect duplicate font styles (same PostScript name or same Family + Style
+// installed across multiple distinct files). Prefers keeping system copies over
+// user copies so "Resolve Automatically" safely moves redundant user copies to Trash.
+export function findDuplicates(families) {
+    const buckets = {};
+    for (const fam of (families || [])) {
+        for (const st of (fam.styles || [])) {
+            const file = st.file || "";
+            if (file === "")
+                continue;
+            const key = (st.postscript || (fam.family + "::" + (st.name || ""))).toLowerCase();
+            if (!buckets[key])
+                buckets[key] = { key: key, family: fam.family, style: st.name || "Regular", copies: [] };
+            if (!buckets[key].copies.some(c => c.file === file))
+                buckets[key].copies.push({ file: file, user: !!st.user, format: st.format || fam.format || "" });
+        }
+    }
+    const groups = [];
+    const removable = [];
+    for (const key of Object.keys(buckets)) {
+        const g = buckets[key];
+        if (g.copies.length < 2)
+            continue;
+        // System copy first, then deterministic path order.
+        g.copies.sort((a, b) => (a.user === b.user ? a.file.localeCompare(b.file) : a.user ? 1 : -1));
+        for (let i = 0; i < g.copies.length; ++i) {
+            g.copies[i].keep = (i === 0);
+            if (i > 0 && g.copies[i].user && !removable.includes(g.copies[i].file))
+                removable.push(g.copies[i].file);
+        }
+        groups.push(g);
+    }
+    groups.sort((a, b) => a.family.localeCompare(b.family) || a.style.localeCompare(b.style));
+    return { count: groups.length, groups: groups, removable: removable };
+}
