@@ -344,6 +344,12 @@ Item {
                     event.accepted = true;
                     return;
                 }
+                if (Prefs.smartLinks && pane.window.currentKind !== "mono" && edit.selectionStart === edit.selectionEnd
+                        && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab)) {
+                    const hit = typing.detectLink(edit, edit.selectionStart);
+                    if (hit.url !== undefined && pane.hands.linkAt(hit.start).link === undefined)
+                        pane.hands.setLink(hit.start, hit.end, hit.url, hit.text);
+                }
                 if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !(event.modifiers & Qt.ShiftModifier))
                     event.accepted = pane.hands.returnKey();
                 else if (event.key === Qt.Key_Tab)
