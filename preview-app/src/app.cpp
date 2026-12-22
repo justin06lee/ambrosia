@@ -276,16 +276,33 @@ bool App::crop(const QUrl &file, int quarterTurns, const QRectF &part)
     });
 }
 
-bool App::resize(const QUrl &file, int quarterTurns, int width, int height)
+bool App::resize(const QUrl &file, int quarterTurns, int width, int height, double dpi, bool resample)
 {
-    if (width < 1 || height < 1 || width > 30000 || height > 30000)
+    if (resample && (width < 1 || height < 1 || width > 30000 || height > 30000))
         return false;
     return change(file, quarterTurns, [&](const QImage &picture) {
-        QImage sized = picture.scaled(width, height, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-        sized.setDotsPerMeterX(picture.dotsPerMeterX());
-        sized.setDotsPerMeterY(picture.dotsPerMeterY());
+        QImage sized = resample
+            ? picture.scaled(width, height, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+            : picture.copy();
+        sized.setColorSpace(picture.colorSpace());
+        if (dpi > 0.0) {
+            const int dpm = qMax(1, qRound(dpi / 0.0254));
+            sized.setDotsPerMeterX(dpm);
+            sized.setDotsPerMeterY(dpm);
+        } else {
+            sized.setDotsPerMeterX(picture.dotsPerMeterX());
+            sized.setDotsPerMeterY(picture.dotsPerMeterY());
+        }
         return sized;
     });
+}
+
+int App::imageDpi(const QUrl &file) const
+{
+    const QImage picture = Edits::read(file.toLocalFile());
+    if (picture.isNull() || picture.dotsPerMeterX() <= 0)
+        return 72;
+    return qMax(1, qRound(picture.dotsPerMeterX() * 0.0254));
 }
 
 bool App::flip(const QUrl &file, int quarterTurns, bool sideways)

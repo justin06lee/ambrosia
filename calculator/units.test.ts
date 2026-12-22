@@ -94,3 +94,18 @@ test("the picker's foot says how old the rates are", () => {
   expect(Units.updated(now - 5 * 3_600_000, now)).toBe("Updated 5 hours ago");
   expect(Units.updated(now - 49 * 3_600_000, now)).toBe("Updated 2 days ago");
 });
+
+test("recent units deduplicate, cap length, and unclosedParens counts open brackets", () => {
+  let rec: string[] = [];
+  rec = Units.pushRecentUnit(rec, "kilogram", 3);
+  rec = Units.pushRecentUnit(rec, "USD", 3);
+  rec = Units.pushRecentUnit(rec, "meter", 3);
+  rec = Units.pushRecentUnit(rec, "kilogram", 3);
+  expect(rec).toEqual(["kilogram", "meter", "USD"]);
+  rec = Units.pushRecentUnit(rec, "celsius", 3);
+  expect(rec).toEqual(["celsius", "kilogram", "meter"]);
+  expect(Units.recentUnits(rec).map((u: any) => u.id)).toEqual(["celsius", "kilogram", "meter"]);
+  expect(Units.unclosedParens("sin(30")).toBe(1);
+  expect(Units.unclosedParens("((2+3)×(4")).toBe(2);
+  expect(Units.unclosedParens("(2+3)")).toBe(0);
+});

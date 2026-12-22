@@ -92,15 +92,15 @@ Rectangle {
         }
     }
 
-    function ask(size, then) {
+    function ask(size, then, initialDpi) {
         was = size;
         locked = true;
         resample = true;
         fitPreset = "custom";
         unit = "pixels";
-        dpi = 144;
+        dpi = (initialDpi && initialDpi > 0) ? initialDpi : 72;
         dpiUnit = "ppi";
-        resField.input.text = "144";
+        resField.input.text = String(Math.round(dpi));
         syncFieldsFromPixels(size.width, size.height);
         sheet.then = then;
         visible = true;
@@ -111,11 +111,13 @@ Rectangle {
         if (ok && !fine)
             return;
         const then = sheet.then, across = sheet.across, down = sheet.down;
+        const effDpi = dpiUnit === "ppcm" ? dpi * 2.54 : dpi;
+        const doResample = sheet.resample;
         sheet.then = null;
         visible = false;
         window.takeKeys();
         if (ok && then)
-            then(across, down);
+            then(across, down, effDpi, doResample);
     }
 
     visible: false

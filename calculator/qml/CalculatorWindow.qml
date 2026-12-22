@@ -90,6 +90,14 @@ Window {
     property string unitTop: ""
     property string unitBottom: ""
     property bool inputBelow: false
+    readonly property var recentUnits: {
+        try {
+            const parsed = JSON.parse(kept.recentUnitsJson);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
     // View ▸ RPN Mode is on (kept; changed by setReverse: the sum is of
     // another kind), and at work: the Programmer view has none of it.
     property bool reverse: false
@@ -119,6 +127,7 @@ Window {
         property alias unitBottom: win.unitBottom
         property alias inputBelow: win.inputBelow
         property alias reverse: win.reverse
+        property string recentUnitsJson: "[]"
     }
     // The window as large as its view: the limits are moved out of the way
     // first (Qt holds a new size to them) and closed on it after; KWin
@@ -227,6 +236,7 @@ Window {
         const pair = Units.chosen({ from: unitTop, to: unitBottom }, below ? "to" : "from", id);
         unitTop = pair.from;
         unitBottom = pair.to;
+        kept.recentUnitsJson = JSON.stringify(Units.pushRecentUnit(recentUnits, id, 8));
     }
     function pickUnit(below, item) {
         unitPicker.active = true;
@@ -694,7 +704,13 @@ Window {
                 y: 126 - height
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignBottom
-                text: win.shown.main
+                textFormat: Text.StyledText
+                text: {
+                    const raw = String(win.shown.main ?? "");
+                    const esc = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    const open = Units.unclosedParens(raw);
+                    return open > 0 ? esc + '<font color="#6d6b69">' + ")".repeat(open) + "</font>" : esc;
+                }
                 color: "#e1e1e1"
                 font.family: Theme.uiFont
                 font.pixelSize: 31
