@@ -64,6 +64,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Often (2 sec)"; checkable: true; checked: Sampler.interval === 2000; onTriggered: Sampler.interval = 2000 }
             Platform.MenuItem { text: "Normally (5 sec)"; checkable: true; checked: Sampler.interval === 5000; onTriggered: Sampler.interval = 5000 }
         }
+        Platform.MenuItem { text: "Refresh Now"; shortcut: "Ctrl+R"; onTriggered: bar.monitor.act("refresh", bar.monitor.refreshNow) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "All Processes"; checkable: true; checked: bar.monitor.category === "all"; onTriggered: bar.monitor.view("all") }
         Platform.MenuItem { text: "All Processes, Hierarchically"; checkable: true; checked: bar.monitor.category === "hierarchy"; onTriggered: bar.monitor.view("hierarchy") }
