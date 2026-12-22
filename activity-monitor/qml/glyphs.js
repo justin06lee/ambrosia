@@ -18,6 +18,7 @@ var glyphs = {
     // Which processes to list: three dots in a ring.
     more: { stroke: ring, fill: circle(7.9, 12, 1.1) + circle(12, 12, 1.1) + circle(16.1, 12, 1.1) },
     chevronDown: { stroke: "M7 10l5 5 5-5", width: 2.2 },
+    chevronRight: { stroke: "M10 7l5 5-5 5", width: 2.2 },
     // Beside a graph's name that can be changed.
     chevronUpDown: { stroke: "M8 9.5l4-4 4 4M8 14.5l4 4 4-4", width: 2.2 },
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },

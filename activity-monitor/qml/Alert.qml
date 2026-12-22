@@ -48,6 +48,18 @@ Rectangle {
                     Sampler.quitAsAdministrator(process.pid, role === "force");
             });
     }
+    function confirmSignal(process, sigNum, sigName) {
+        const mine = process.uid === Sampler.me;
+        ask("Send " + sigName + "?",
+            (mine ? "" : "The process “" + process.name + "” is owned by " + process.user + ".\n\n") + "Do you want to send " + sigName + " to “" + process.name + "” (PID " + process.pid + ")?",
+            [{ text: "Send", role: "send", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+            (role) => {
+                if (role !== "send")
+                    return;
+                if (Sampler.sendSignal(process.pid, sigNum) === 1)
+                    Sampler.sendSignalAsAdministrator(process.pid, sigNum);
+            });
+    }
 
     visible: false
     radius: window.corner
