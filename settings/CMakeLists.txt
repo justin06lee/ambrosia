@@ -2039,6 +2039,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorTakeScreenshotActionPane.qml
     qml/AutomatorNewDiskImageActionPane.qml
     qml/AutomatorAskConfirmationActionPane.qml
+    qml/AutomatorEncodeMediaActionPane.qml
+    qml/AutomatorExtractPdfTextActionPane.qml
+    qml/AutomatorPdfContactSheetActionPane.qml
+    qml/AutomatorSplitPdfActionPane.qml
+    qml/AutomatorLabelFinderItemsActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
