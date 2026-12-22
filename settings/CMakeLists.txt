@@ -1643,6 +1643,9 @@ qt_add_qml_module(ambrosia-settings
         qml/WifiSecurityMismatchSheet.qml
         qml/LoginPasswordHelpPopover.qml
         qml/LoginPasswordHintPopover.qml
+        qml/CloudTrustedDeviceTile.qml
+        qml/InternetAccountPasswordSheet.qml
+        qml/InternetAccountAppsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

@@ -136,6 +136,8 @@ qt_add_qml_module(ambrosia-mail
         qml/ContactsGroupListRow.qml
         qml/ContactsPersonListHeaderRow.qml
         qml/ContactsPickerGroupHeaderRow.qml
+        qml/RichMessageRow.qml
+        qml/RichMessageChildRow.qml
 )
 
 target_include_directories(ambrosia-mail PRIVATE src ../kit)
