@@ -102,6 +102,17 @@ Item {
         else if (selectedIndex < 8) chooseTile(arrangeRow[selectedIndex - 4]);
         else activateFooter();
     }
+    function stepLinear(delta) {
+        if (selectedIndex < 0) selectedIndex = delta >= 0 ? 0 : 8;
+        else selectedIndex = (selectedIndex + delta + 9) % 9;
+    }
+    function jump(first) {
+        selectedIndex = first ? 0 : 8;
+    }
+    function chooseSlot(index) {
+        if (index >= 0 && index < 4) chooseTile(moveRow[index]);
+        else if (index >= 4 && index < 8) chooseTile(arrangeRow[index - 4]);
+    }
     function activateFooter() {
         const win = targetWindow;
         const zoom = optionHeld;

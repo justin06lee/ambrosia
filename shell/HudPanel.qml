@@ -13,8 +13,9 @@ Item {
     // Shown in place of the level when there is any.
     property string text: ""
     property bool dragging: false
-    signal scrubbed(real level)
-    signal iconClicked()
+    signal scrubbed(real level, bool silent)
+    signal iconClicked(bool altHeld)
+    signal settingsRequested()
 
     readonly property int segments: 16
     readonly property int litSegments: Math.round(Math.max(0, Math.min(1, panel.level)) * segments)
@@ -46,8 +47,12 @@ Item {
         MouseArea {
             anchors.fill: parent
             anchors.margins: -6
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
-            onClicked: panel.iconClicked()
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton) panel.settingsRequested();
+                else panel.iconClicked((mouse.modifiers & Qt.AltModifier) !== 0);
+            }
         }
     }
 
@@ -86,25 +91,31 @@ Item {
 
         MouseArea {
             anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: Qt.PointingHandCursor
-            function emitAt(px) {
-                panel.scrubbed(Math.max(0, Math.min(1, px / Math.max(1, width))));
+            function emitAt(px, silent) {
+                panel.scrubbed(Math.max(0, Math.min(1, px / Math.max(1, width))), silent);
             }
             onPressed: mouse => {
+                if (mouse.button === Qt.RightButton) {
+                    panel.settingsRequested();
+                    return;
+                }
                 panel.dragging = true;
-                emitAt(mouse.x);
+                emitAt(mouse.x, (mouse.modifiers & Qt.ShiftModifier) !== 0);
             }
             onPositionChanged: mouse => {
-                if (pressed)
-                    emitAt(mouse.x);
+                if (pressed && (mouse.buttons & Qt.LeftButton))
+                    emitAt(mouse.x, (mouse.modifiers & Qt.ShiftModifier) !== 0);
             }
             onReleased: panel.dragging = false
             onCanceled: panel.dragging = false
             onWheel: wheel => {
                 const d = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
                 if (d === 0) return;
-                const step = 1 / panel.segments;
-                panel.scrubbed(Math.max(0, Math.min(1, panel.level + (d > 0 ? step : -step))));
+                const fine = (wheel.modifiers & Qt.ShiftModifier) && (wheel.modifiers & Qt.AltModifier);
+                const step = fine ? (1 / (panel.segments * 4)) : (1 / panel.segments);
+                panel.scrubbed(Math.max(0, Math.min(1, panel.level + (d > 0 ? step : -step))), (wheel.modifiers & Qt.ShiftModifier) !== 0 && !fine);
                 wheel.accepted = true;
             }
         }

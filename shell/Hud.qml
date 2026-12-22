@@ -57,7 +57,7 @@ Scope {
             linger.restart();
     }
 
-    function applyLevel(v) {
+    function applyLevel(v, silent) {
         const clamped = Math.max(0, Math.min(1, v));
         hud.level = clamped;
         if (hud.kind === "volume") {
@@ -66,7 +66,7 @@ Scope {
                 hud.sink.audio.muted = clamped <= 0.001;
                 hud.sink.audio.volume = clamped;
             }
-            if (clamped > 0.001)
+            if (clamped > 0.001 && !silent)
                 popVolume();
         } else if (hud.kind === "mic") {
             if (hud.source?.audio) {
@@ -77,6 +77,12 @@ Scope {
             Brightness.set(clamped);
         }
         linger.restart();
+    }
+
+    function openSettings() {
+        hud.up = false;
+        if (hud.kind === "brightness") Session.settings("displays");
+        else if (hud.kind === "volume" || hud.kind === "mic") Session.settings("sound");
     }
 
     function toggleMute() {
@@ -219,8 +225,12 @@ Scope {
                     if (!dragging && hud.up)
                         linger.restart();
                 }
-                onScrubbed: v => hud.applyLevel(v)
-                onIconClicked: hud.toggleMute()
+                onScrubbed: (v, silent) => hud.applyLevel(v, silent)
+                onIconClicked: altHeld => {
+                    if (altHeld) hud.openSettings();
+                    else hud.toggleMute();
+                }
+                onSettingsRequested: hud.openSettings()
 
                 Behavior on opacity {
                     NumberAnimation {
