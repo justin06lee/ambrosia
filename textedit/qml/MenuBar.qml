@@ -179,8 +179,10 @@ Platform.MenuBar {
         // For this window; what a new one starts with is in Settings.
         Menu {
             title: "Substitutions"
+            Platform.MenuItem { text: "Smart Copy/Paste"; checkable: true; checked: bar.doc.smartCopyPaste; onTriggered: bar.doc.smartCopyPaste = !bar.doc.smartCopyPaste }
             Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: bar.doc.smartQuotes; onTriggered: bar.doc.smartQuotes = !bar.doc.smartQuotes }
             Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: bar.doc.smartDashes; onTriggered: bar.doc.smartDashes = !bar.doc.smartDashes }
+            Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: bar.doc.textReplacement; onTriggered: bar.doc.textReplacement = !bar.doc.textReplacement }
         }
         Menu {
             title: "Transformations"

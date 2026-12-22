@@ -33,6 +33,8 @@ QtObject {
     property alias smartCopyPaste: saved.smartCopyPaste
     property alias smartQuotes: saved.smartQuotes
     property alias smartDashes: saved.smartDashes
+    property alias textReplacement: saved.textReplacement
+    property alias smartCopyPaste: saved.smartCopyPaste
     property alias smartLinks: saved.smartLinks
     property alias textReplacement: saved.textReplacement
     property alias smartRichOnly: saved.smartRichOnly
@@ -88,6 +90,8 @@ QtObject {
         smartCopyPaste = true;
         smartQuotes = true;
         smartDashes = true;
+        textReplacement = true;
+        smartCopyPaste = true;
         smartLinks = false;
         textReplacement = true;
         smartRichOnly = true;
@@ -138,6 +142,8 @@ QtObject {
         property bool smartCopyPaste: true
         property bool smartQuotes: true
         property bool smartDashes: true
+        property bool textReplacement: true
+        property bool smartCopyPaste: true
         property bool smartLinks: false
         property bool textReplacement: true
         property bool smartRichOnly: true
