@@ -70,6 +70,10 @@ Window {
         sequences: ["Ctrl+W", "Meta+W"]
         onActivated: win.close()
     }
+    Shortcut {
+        sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]
+        onActivated: FileOps.copyPathnames([info.url])
+    }
 
     onVisibleChanged: if (visible) App.decorate(win, Finder.infoRadius)
     Component.onCompleted: if (visible) App.decorate(win, Finder.infoRadius)
@@ -80,6 +84,7 @@ Window {
         property string label
         property string value
         property bool wrap: false
+        property url copyUrl: ""
         width: parent ? parent.width : 0
         height: Math.max(14, valLbl.lineCount * 14)
         Label {
@@ -105,6 +110,13 @@ Window {
             maximumLineCount: field.wrap ? 2 : 1
             elide: Text.ElideMiddle
         }
+        MouseArea {
+            anchors.fill: valLbl
+            visible: field.copyUrl.toString() !== ""
+            cursorShape: Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: FileOps.copyPathnames([field.copyUrl])
+        }
     }
 
     // macOS 26 Get Info checkbox (Stationery pad, Locked).
@@ -121,7 +133,7 @@ Window {
             width: 14
             height: 14
             radius: 4
-            color: chk.checked ? "#007aff" : (Theme.dark ? "#41403d" : "#e9e9e9")
+            color: chk.checked ? Theme.accent.bg : (Theme.dark ? "#41403d" : "#e9e9e9")
             Canvas {
                 visible: chk.checked
                 anchors.fill: parent
@@ -296,14 +308,21 @@ Window {
                 InfoSection {
                     title: "General:"
                     width: parent.width
+                    readonly property url originalUrl: FileOps.aliasTarget(info.url)
+                    readonly property string originalPath: {
+                        const s = originalUrl.toString();
+                        return s.startsWith("file://") ? decodeURIComponent(s.slice(7)) : "";
+                    }
                     Repeater {
-                        model: [["Kind:", info.kind], ["Size:", info.sizeDetail], ["Where:", info.where],
-                                ["Created:", info.created], ["Modified:", info.modified]].filter(row => row[1] !== "")
+                        model: [["Kind:", info.kind, ""], ["Size:", info.sizeDetail, ""], ["Where:", info.where, info.url],
+                                ["Original:", parent.originalPath, parent.originalUrl],
+                                ["Created:", info.created, ""], ["Modified:", info.modified, ""]].filter(row => row[1] !== "")
                         Field {
                             required property var modelData
                             label: modelData[0]
                             value: modelData[1]
-                            wrap: modelData[0] === "Where:"
+                            wrap: modelData[0] === "Where:" || modelData[0] === "Original:"
+                            copyUrl: modelData[2]
                         }
                     }
                     Item { width: 1; height: 12.5 }
@@ -353,8 +372,8 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 13
                             color: Theme.color.label.primary
-                            selectionColor: Theme.accent.bg
-                            selectedTextColor: Theme.accent.fg
+                            selectionColor: Theme.textHighlight
+                            selectedTextColor: Theme.color.label.primary
                             selectByMouse: true
                             renderType: Text.NativeRendering
                             onEditingFinished: win.rename(text)
@@ -393,8 +412,8 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             color: Theme.color.label.primary
-                            selectionColor: Theme.accent.bg
-                            selectedTextColor: Theme.accent.fg
+                            selectionColor: Theme.textHighlight
+                            selectedTextColor: Theme.color.label.primary
                             selectByMouse: true
                             renderType: Text.NativeRendering
                             onActiveFocusChanged: if (!activeFocus && text !== info.comment) info.comment = text
