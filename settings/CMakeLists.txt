@@ -1548,6 +1548,11 @@ qt_add_qml_module(ambrosia-settings
         qml/FeedbackUploadProgressBar.qml
         qml/FeedbackFileAttachmentRow.qml
         qml/FeedbackNoProjectPane.qml
+        qml/FeedbackLoginWindow.qml
+        qml/FeedbackCorrespondencePane.qml
+        qml/FeedbackFollowupDraftSheet.qml
+        qml/FeedbackDebugResolverBar.qml
+        qml/FeedbackDraftFooterWindow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
