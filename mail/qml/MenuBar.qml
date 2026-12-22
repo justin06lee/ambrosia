@@ -24,10 +24,21 @@ Platform.MenuBar {
     Platform.Menu {
         title: "Edit"
         Platform.MenuItem { text: "Add Link…"; shortcut: "Ctrl+K"; enabled: bar.win.composing; onTriggered: bar.win.openAddLink() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Find…"; shortcut: "Ctrl+F"; onTriggered: bar.win.focusSearch() }
     }
     Platform.Menu {
         title: "View"
         Platform.MenuItem { text: bar.win.filterEnabled ? "Disable Message Filter" : "Enable Message Filter"; shortcut: "Ctrl+L"; onTriggered: bar.win.toggleFilterBar() }
+        Platform.MenuSeparator {}
+        Platform.Menu {
+            title: "Message"
+            Platform.MenuItem { text: "All Headers"; shortcut: "Ctrl+Shift+H"; checkable: true; checked: bar.win.showAllHeaders; onTriggered: bar.win.showAllHeaders = !bar.win.showAllHeaders }
+            Platform.MenuItem { text: "Raw Source"; shortcut: "Ctrl+Alt+U"; checkable: true; checked: bar.win.showRawSource; onTriggered: bar.win.showRawSource = !bar.win.showRawSource }
+        }
+        Platform.MenuItem { text: "Make Text Bigger"; shortcut: "Ctrl++"; onTriggered: bar.win.zoomBody(2) }
+        Platform.MenuItem { text: "Make Text Smaller"; shortcut: "Ctrl+-"; onTriggered: bar.win.zoomBody(-2) }
+        Platform.MenuItem { text: "Actual Size"; shortcut: "Ctrl+0"; onTriggered: bar.win.zoomBody(0) }
         Platform.MenuSeparator {}
         Platform.Menu {
             title: "Sort By"
