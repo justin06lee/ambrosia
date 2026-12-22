@@ -30,6 +30,12 @@ class Trackpad : public QObject
     // "lock" (it holds until the next tap). libinput only drags this way
     // while tap to click is on.
     Q_PROPERTY(QString dragging READ dragging WRITE setDragging NOTIFY changed)
+    // Trackpad ▸ More Gestures (persisted in kwinrc [Effect-ambrosia_mission]):
+    // "off", "three", or "four".
+    Q_PROPERTY(QString missionControlGesture READ missionControlGesture WRITE setMissionControlGesture NOTIFY changed)
+    Q_PROPERTY(QString appExposeGesture READ appExposeGesture WRITE setAppExposeGesture NOTIFY changed)
+    Q_PROPERTY(bool pinchSearch READ pinchSearch WRITE setPinchSearch NOTIFY changed)
+    Q_PROPERTY(bool showDesktopGesture READ showDesktopGesture WRITE setShowDesktopGesture NOTIFY changed)
 
 public:
     explicit Trackpad(QObject *parent = nullptr);
@@ -48,6 +54,14 @@ public:
     void setNaturalScroll(bool on);
     QString dragging() const;
     void setDragging(const QString &how);
+    QString missionControlGesture() const;
+    void setMissionControlGesture(const QString &mode);
+    QString appExposeGesture() const;
+    void setAppExposeGesture(const QString &mode);
+    bool pinchSearch() const;
+    void setPinchSearch(bool on);
+    bool showDesktopGesture() const;
+    void setShowDesktopGesture(bool on);
 
 public Q_SLOTS:
     void read();

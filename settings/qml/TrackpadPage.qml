@@ -89,21 +89,23 @@ Page {
                         // Mini app windows reacting to gesture
                         Rectangle {
                             id: winA
-                            width: page.previewGesture === "mission" ? 48 : 88
-                            height: page.previewGesture === "mission" ? 32 : 56
+                            width: (page.previewGesture === "mission" || page.previewGesture === "app") ? 48 : 88
+                            height: (page.previewGesture === "mission" || page.previewGesture === "app") ? 32 : 56
                             radius: 5
                             x: page.previewGesture === "spaces"
                                 ? 30 - stage.phase * 110
-                                : page.previewGesture === "mission"
+                                : (page.previewGesture === "mission" || page.previewGesture === "app")
                                     ? 30 - stage.phase * 16
                                     : page.previewGesture === "desktop"
                                         ? 30 - stage.phase * 52
                                         : 30
                             y: page.previewGesture === "mission"
                                 ? 22 + stage.phase * 6
-                                : page.previewGesture === "desktop"
-                                    ? 22 - stage.phase * 28
-                                    : 22
+                                : page.previewGesture === "app"
+                                    ? 28 + stage.phase * 8
+                                    : page.previewGesture === "desktop"
+                                        ? 22 - stage.phase * 28
+                                        : 22
                             color: Look.dark ? "#2a2b2f" : "#ffffff"
                             border.width: 0.5
                             border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.2) : Qt.rgba(0, 0, 0, 0.14)
@@ -148,19 +150,43 @@ Page {
                             }
                         }
 
-                        // Second window for Mission Control / Spaces
+                        // Second window for Mission Control / App Exposé / Spaces
                         Rectangle {
-                            visible: page.previewGesture === "mission" || page.previewGesture === "spaces"
-                            width: page.previewGesture === "mission" ? 48 : 88
-                            height: page.previewGesture === "mission" ? 32 : 56
+                            visible: page.previewGesture === "mission" || page.previewGesture === "app" || page.previewGesture === "spaces"
+                            width: (page.previewGesture === "mission" || page.previewGesture === "app") ? 48 : 88
+                            height: (page.previewGesture === "mission" || page.previewGesture === "app") ? 32 : 56
                             radius: 5
                             x: page.previewGesture === "spaces"
                                 ? 140 - stage.phase * 110
                                 : 82 + stage.phase * 6
-                            y: page.previewGesture === "mission" ? 34 : 22
+                            y: (page.previewGesture === "mission" || page.previewGesture === "app") ? 34 : 22
                             color: Look.dark ? "#353942" : "#eef4ff"
                             border.width: 0.5
                             border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.2) : Qt.rgba(0, 0, 0, 0.14)
+                        }
+
+                        // Spotlight Search capsule for four-finger pinch
+                        Rectangle {
+                            visible: page.previewGesture === "search"
+                            anchors.centerIn: parent
+                            width: 82
+                            height: 18
+                            radius: 9
+                            scale: 0.72 + stage.phase * 0.28
+                            opacity: 0.2 + stage.phase * 0.8
+                            color: Look.dark ? Qt.rgba(0.16, 0.16, 0.18, 0.92) : Qt.rgba(1, 1, 1, 0.92)
+                            border.width: 0.5
+                            border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.16)
+                            Rectangle {
+                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                width: 6; height: 6; radius: 3
+                                color: "transparent"; border.width: 1.2; border.color: Look.accentBlue
+                            }
+                            Rectangle {
+                                x: 18; anchors.verticalCenter: parent.verticalCenter
+                                width: 38; height: 3; radius: 1.5
+                                color: Theme.color.label.tertiary
+                            }
                         }
 
                         // Tap ripple indicator for Tap to Click
@@ -190,7 +216,10 @@ Page {
 
                         readonly property int fingers: page.previewGesture === "tap" ? 1
                             : (page.previewGesture === "secondary" || page.previewGesture === "scroll") ? 2
-                            : page.previewGesture === "desktop" ? 4 : 3
+                            : (page.previewGesture === "desktop" || page.previewGesture === "search") ? 4
+                            : (page.previewGesture === "mission" && Trackpad.missionControlGesture === "four") ? 4
+                            : (page.previewGesture === "app" && Trackpad.appExposeGesture === "four") ? 4
+                            : 3
 
                         Repeater {
                             model: pad.fingers
@@ -207,12 +236,15 @@ Page {
                                 border.width: 1.5
                                 border.color: "#ffffff"
                                 x: pad.width / 2 - width / 2
-                                    + spread * (page.previewGesture === "desktop" ? (15 + stage.phase * 10) : 18)
+                                    + spread * (page.previewGesture === "desktop" ? (14 + stage.phase * 10)
+                                        : page.previewGesture === "search" ? (24 - stage.phase * 12) : 18)
                                     + (page.previewGesture === "spaces" ? (stage.phase - 0.5) * 34 : 0)
                                 y: pad.height / 2 - height / 2
                                     + (page.previewGesture === "scroll" ? (0.5 - stage.phase) * 28 : 0)
                                     + (page.previewGesture === "mission" ? (0.5 - stage.phase) * 30 : 0)
+                                    + (page.previewGesture === "app" ? (stage.phase - 0.5) * 30 : 0)
                                     + (page.previewGesture === "desktop" ? (index === 0 ? stage.phase * 14 : -stage.phase * 14) : 0)
+                                    + (page.previewGesture === "search" ? (index === 0 ? (1 - stage.phase) * 14 : -(1 - stage.phase) * 14) : 0)
                             }
                         }
 
@@ -223,7 +255,9 @@ Page {
                                 : page.previewGesture === "scroll" ? qsTr("Two-finger scroll")
                                 : page.previewGesture === "spaces" ? qsTr("Three-finger swipe")
                                 : page.previewGesture === "desktop" ? qsTr("Four-finger spread")
-                                : qsTr("Three-finger swipe up")
+                                : page.previewGesture === "search" ? qsTr("Four-finger pinch")
+                                : page.previewGesture === "app" ? (Trackpad.appExposeGesture === "four" ? qsTr("Four-finger swipe down") : qsTr("Three-finger swipe down"))
+                                : (Trackpad.missionControlGesture === "four" ? qsTr("Four-finger swipe up") : qsTr("Three-finger swipe up"))
                             style: Theme.text.caption
                             color: Theme.color.label.secondary
                         }
@@ -298,30 +332,56 @@ Page {
     Box {
         visible: page.tab === "gestures"
         FormRow {
-            label: qsTr("Mission Control")
-            description: qsTr("Swipe up with three fingers")
-            HoverHandler { onHoveredChanged: if (hovered) page.previewGesture = "mission" }
+            label: qsTr("Swipe between full-screen apps")
+            description: qsTr("Swipe left or right with three or four fingers")
+            HoverHandler { onHoveredChanged: if (hovered) page.previewGesture = "spaces" }
             Label {
-                text: qsTr("Three Fingers")
+                text: qsTr("Three or Four Fingers")
                 color: Theme.color.label.secondary
             }
         }
         FormRow {
-            label: qsTr("Swipe between full-screen apps")
-            description: qsTr("Swipe left or right with three fingers")
-            HoverHandler { onHoveredChanged: if (hovered) page.previewGesture = "spaces" }
-            Label {
-                text: qsTr("Three Fingers")
-                color: Theme.color.label.secondary
+            label: qsTr("Mission Control")
+            HoverHandler { onHoveredChanged: if (hovered) page.previewGesture = "mission" }
+            PopUpButton {
+                items: [
+                    { text: qsTr("Off"), value: "off" },
+                    { text: qsTr("Swipe Up with Three Fingers"), value: "three" },
+                    { text: qsTr("Swipe Up with Four Fingers"), value: "four" },
+                ]
+                current: Trackpad.missionControlGesture
+                onChosen: (value) => Trackpad.missionControlGesture = value
+            }
+        }
+        FormRow {
+            label: qsTr("App Exposé")
+            HoverHandler { onHoveredChanged: if (hovered) page.previewGesture = "app" }
+            PopUpButton {
+                items: [
+                    { text: qsTr("Off"), value: "off" },
+                    { text: qsTr("Swipe Down with Three Fingers"), value: "three" },
+                    { text: qsTr("Swipe Down with Four Fingers"), value: "four" },
+                ]
+                current: Trackpad.appExposeGesture
+                onChosen: (value) => Trackpad.appExposeGesture = value
+            }
+        }
+        FormRow {
+            label: qsTr("Search")
+            description: qsTr("Pinch with thumb and three fingers")
+            HoverHandler { onHoveredChanged: if (hovered) page.previewGesture = "search" }
+            Switch {
+                checked: Trackpad.pinchSearch
+                onToggled: Trackpad.pinchSearch = !checked
             }
         }
         FormRow {
             label: qsTr("Show Desktop")
             description: qsTr("Spread with thumb and three fingers")
             HoverHandler { onHoveredChanged: if (hovered) page.previewGesture = "desktop" }
-            Label {
-                text: qsTr("Enabled")
-                color: Theme.color.label.secondary
+            Switch {
+                checked: Trackpad.showDesktopGesture
+                onToggled: Trackpad.showDesktopGesture = !checked
             }
         }
     }

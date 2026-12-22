@@ -642,8 +642,13 @@ it is a copy.
     Notification Center (KWin is given no edge swipes of a trackpad),
     no swipe between pages or smart zoom (an app's own), no three-finger
     drag, no pinch to Launchpad's grid (there is none; Search stands in),
-    Show Desktop leaves no slivers of the windows at the edges, and
-    Settings' Trackpad pane has no tab to choose or switch these off.
+    and Show Desktop leaves no slivers of the windows at the edges; since
+    round 1636 Settings ▸ Trackpad ▸ More Gestures wires real interactive
+    `Mission Control` (`Off` / `3 Fingers` / `4 Fingers`), `App Exposé`
+    (`Off` / `3 Fingers` / `4 Fingers`), `Search` (4-finger pinch), and
+    `Show Desktop` (4-finger spread) controls backed by `kwinrc`
+    `[Effect-ambrosia_mission]` with instant `reconfigureEffect` D-Bus reload
+    and animated gesture previews.
 16. **Menu bar extras from apps: there, seen on KWin.** Since round 12 an
     app's own status item (the tray) sits in the menu bar, left of ours
     (`shell/MenuBar.qml`, `StatusIcon.qml`). A press opens the app's menu on
