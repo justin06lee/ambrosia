@@ -57,8 +57,9 @@ Item {
             checking = false;
             if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText && xhr.responseText.indexOf("BEGIN:VCALENDAR") >= 0) {
                 visible = false;
+                const host = normalized.replace(/^https?:\/\//i, "").split("/")[0] || "Subscribed Calendar";
                 if (sheet.window && sheet.window.takeIn)
-                    sheet.window.takeIn([xhr.responseText]);
+                    sheet.window.takeIn([{ name: host, text: xhr.responseText, subscriptionUrl: normalized }]);
             } else if ((xhr.status === 401 || xhr.status === 403) && sheet.window && sheet.window.askAuth) {
                 const host = normalized.replace(/^https?:\/\//i, "").split("/")[0];
                 sheet.window.askAuth(

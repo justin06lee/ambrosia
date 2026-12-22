@@ -481,6 +481,37 @@ Item {
             border.color: Theme.accent.bg
         }
 
+        // Shaded travel-time strips directly above timed events with Travel Time set.
+        Repeater {
+            model: week.blocks.filter(b => !b.shown.reminder && (b.shown.travelMinutes ?? 0) > 0 && b.shown.start.date === week.days[b.column])
+            Rectangle {
+                required property var modelData
+                readonly property rect at: week.blockRect(modelData)
+                readonly property real travelH: Math.max(12, modelData.shown.travelMinutes / 60 * Look.hour)
+                x: at.x
+                y: Math.max(0, at.y - travelH)
+                width: at.width
+                height: Math.min(travelH, at.y)
+                topLeftRadius: 4
+                topRightRadius: 4
+                color: Qt.alpha(modelData.shown.color, Look.dark ? 0.16 : 0.12)
+                border.width: 0.5
+                border.color: Qt.alpha(modelData.shown.color, 0.45)
+                clip: true
+                Label {
+                    x: 6
+                    y: 1
+                    width: parent.width - 10
+                    elide: Text.ElideRight
+                    text: Logic.travelLabel(parent.modelData.shown.travelMinutes)
+                    font.pixelSize: 10
+                    font.italic: true
+                    color: Look.eventInk(parent.modelData.shown.color, false)
+                    opacity: 0.85
+                }
+            }
+        }
+
         Repeater {
             model: week.blocks
             Rectangle {

@@ -735,3 +735,32 @@ describe("URL, attendees and availability", () => {
         expect(got.attendees.length).toBe(1);
     });
 });
+
+describe("travel time and subscribed calendars", () => {
+    test("round-trips X-APPLE-TRAVEL-DURATION, adjusts alert firing time, and persists subscriptionUrl", () => {
+        const cal = C.freshCalendar("sub", "Team Feed", C.blue, 0);
+        cal.subscriptionUrl = "https://example.com/team.ics";
+        const ev = C.freshEvent(now, "2026-12-10", "14:00", 60);
+        ev.title = "Airport Pickup";
+        ev.travelMinutes = 30;
+        C.setAlert(ev, -15);
+        C.insert(cal, ev);
+
+        const ics = C.writeCalendar(cal);
+        expect(ics).toContain("X-AMBROSIA-SUBSCRIPTION-URL:https://example.com/team.ics");
+        expect(ics).toContain("X-APPLE-TRAVEL-DURATION;VALUE=DURATION:PT30M");
+
+        const reparsed = C.parseCalendar(ics, "sub", now);
+        expect(reparsed.subscriptionUrl).toBe("https://example.com/team.ics");
+        expect(reparsed.events[0].travelMinutes).toBe(30);
+        expect(C.travelLabel(30)).toBe("30 min travel");
+        expect(C.travelLabel(90)).toBe("1 hr 30 min travel");
+
+        // Alert is 15 min before 30-min travel departure -> 13:15
+        const t1310 = new Date(2026, 11, 10, 13, 10).getTime();
+        const t1320 = new Date(2026, 11, 10, 13, 20).getTime();
+        const due = C.alertsDue([reparsed], t1310, t1320);
+        expect(due.length).toBe(1);
+        expect(due[0].at).toBe(new Date(2026, 11, 10, 13, 15).getTime());
+    });
+});
