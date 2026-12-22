@@ -1534,6 +1534,11 @@ qt_add_qml_module(ambrosia-settings
         qml/MidiIconHeaderRow.qml
         qml/KeychainKeyEditorSheet.qml
         qml/SoftwareUpdatePromptSheet.qml
+        qml/CertAdditionalInfoPane.qml
+        qml/CertBasicConstraintsPane.qml
+        qml/CertChooseIssuingCaPane.qml
+        qml/CertKeyPairAttributesPane.qml
+        qml/CertSubjectAltNamePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
