@@ -136,6 +136,20 @@ Window {
         if (item)
             infoRequested(chosen);
     }
+    function copySelected() {
+        if (!item)
+            return;
+        const lines = [item.name || "Untitled"];
+        if (item.block?.device)
+            lines.push("Device: " + item.block.device);
+        if (item.mounted && item.mountPoint)
+            lines.push("Mount Point: " + item.mountPoint);
+        if (told?.kind)
+            lines.push("Type: " + told.kind);
+        if (told?.capacity)
+            lines.push("Capacity: " + told.capacity);
+        App.copyText(lines.join("\n"));
+    }
     function openImage() {
         App.chooseImage();
     }
@@ -671,6 +685,8 @@ Window {
     Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; onActivated: win.act("restore", win.askRestore); onActivatedAmbiguously: win.act("restore", win.askRestore) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("volumes", () => win.everything = false); onActivatedAmbiguously: win.act("volumes", () => win.everything = false) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("devices", () => win.everything = true); onActivatedAmbiguously: win.act("devices", () => win.everything = true) }
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: win.renaming === "" && win.item !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
+    Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown); onActivatedAmbiguously: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown) }
 
     Item {
         id: frame
