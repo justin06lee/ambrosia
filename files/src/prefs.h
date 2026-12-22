@@ -57,6 +57,8 @@ class Prefs : public QObject
     Q_PROPERTY(bool archiveRevealExpanded READ archiveRevealExpanded WRITE setArchiveRevealExpanded NOTIFY changed)
     // Disabled Finder Quick Action IDs (Customize… in Quick Actions menu & Settings).
     Q_PROPERTY(QStringList quickActionsDisabled READ quickActionsDisabled NOTIFY changed)
+    // Recently visited local folders (Go ▸ Recent Folders), newest first, capped at 10.
+    Q_PROPERTY(QStringList recentFolders READ recentFolders NOTIFY recentFoldersChanged)
     // The Settings window's tab, kept while Files runs.
     Q_PROPERTY(int tab MEMBER m_tab NOTIFY changed)
 
@@ -121,6 +123,10 @@ public:
     QStringList quickActionsDisabled() const;
     Q_INVOKABLE bool quickActionEnabled(const QString &id) const;
     Q_INVOKABLE void setQuickActionEnabled(const QString &id, bool on);
+    QStringList recentFolders() const;
+    Q_INVOKABLE void recordRecentFolder(const QUrl &url);
+    Q_INVOKABLE void clearRecentFolders();
+    Q_INVOKABLE QString recentFolderLabel(const QString &urlString) const;
 
     // Where a search starts looking ("computer" or "folder"), and the
     // scope a search was given, for "previous".
@@ -138,6 +144,7 @@ Q_SIGNALS:
     void trashExpiresChanged();
     void showAllExtensionsChanged();
     void hideExtensionChanged(const QUrl &url);
+    void recentFoldersChanged();
 
 private:
     explicit Prefs(QObject *parent = nullptr);
