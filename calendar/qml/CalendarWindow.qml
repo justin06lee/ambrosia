@@ -419,6 +419,26 @@ Window {
         Qt.callLater(openCard, key, true);
         chosen = key;
     }
+    function openQuickEvent(ax, ay) {
+        quickEventPopover.showAt(ax ?? 140, ay ?? Look.toolbar - 2);
+    }
+    function createQuickEvent(parsed) {
+        const calendar = defaultCalendar();
+        if (calendar === null || !parsed)
+            return;
+        const fresh = Logic.freshEvent(Date.now(), parsed.day, parsed.allDay ? "" : parsed.time, parsed.duration, { alert: Prefs.alertFor(parsed.allDay) });
+        fresh.title = parsed.title;
+        if (parsed.location)
+            fresh.location = parsed.location;
+        change([calendar.id], () => Logic.insert(calendar, fresh));
+        if (hidden.includes(calendar.id))
+            Prefs.setHidden(calendar.id, false);
+        if (span === null || parsed.day < span[0] || parsed.day > span[1])
+            goTo(parsed.day, view === "year" ? "day" : undefined);
+        const key = Logic.keyOf(calendar, fresh, parsed.day);
+        Qt.callLater(openCard, key, false);
+        chosen = key;
+    }
     // An event that repeats is changed for this time only or from this
     // time on: asked first.
     function askWhich(title, detail, one, future, then) {
@@ -1058,6 +1078,13 @@ Window {
         DayCard {
             anchors.fill: parent
             window: win
+        }
+        QuickEventPopover {
+            id: quickEventPopover
+            window: win
+            defaultDuration: Prefs.duration
+            hour24: win.hour24
+            onSubmitted: (parsed) => win.createQuickEvent(parsed)
         }
         CalendarSheet {
             id: calendarSheet

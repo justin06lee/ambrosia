@@ -142,7 +142,7 @@ Item {
             window: toolbar.window
             glyph: "plus"
             glyphSize: 18
-            onClicked: toolbar.window.newEvent()
+            onClicked: toolbar.window.openQuickEvent(parent.x + parent.width / 2, Look.toolbar - 2)
         }
     }
 

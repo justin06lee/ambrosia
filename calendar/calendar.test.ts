@@ -595,3 +595,40 @@ describe("export", () => {
         expect(calendar.events.length).toBe(3);
     });
 });
+
+describe("quick event parser", () => {
+    test("parses relative day, time, duration and location", () => {
+        // now is Thu 2026-12-10
+        const p1 = C.parseQuickEvent("Lunch with Alex tomorrow at 12:30pm for 45 min at Cafe Blue", now, 60);
+        expect(p1).toEqual({
+            title: "Lunch with Alex",
+            day: "2026-12-11",
+            time: "12:30",
+            duration: 45,
+            allDay: false,
+            location: "Cafe Blue",
+        });
+    });
+    test("parses weekday and time range", () => {
+        const p2 = C.parseQuickEvent("Design Sync on Friday 2pm-3:30pm", now, 60);
+        expect(p2).toEqual({
+            title: "Design Sync",
+            day: "2026-12-11",
+            time: "14:00",
+            duration: 90,
+            allDay: false,
+            location: "",
+        });
+    });
+    test("parses explicit date as all-day when no time given", () => {
+        const p3 = C.parseQuickEvent("Flight Home Dec 25", now, 60);
+        expect(p3).toEqual({
+            title: "Flight Home",
+            day: "2026-12-25",
+            time: "",
+            duration: 60,
+            allDay: true,
+            location: "",
+        });
+    });
+});
