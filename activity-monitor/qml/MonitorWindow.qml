@@ -402,11 +402,21 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+Q", "Meta+Alt+Q"]; onActivated: win.act("quitProcess", win.quitSelected); onActivatedAmbiguously: win.act("quitProcess", win.quitSelected) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("cpuUsage", () => win.cpuUsageRequested()); onActivatedAmbiguously: win.act("cpuUsage", () => win.cpuUsageRequested()) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("cpuHistory", () => win.cpuHistoryRequested()); onActivatedAmbiguously: win.act("cpuHistory", () => win.cpuHistoryRequested()) }
+    function stepTab(delta) {
+        const order = ["cpu", "memory", "energy", "disk", "network"];
+        const idx = Math.max(0, order.indexOf(tabKey));
+        tabKey = order[(idx + delta + order.length) % order.length];
+    }
+
+    Shortcut { sequences: ["Ctrl+Tab"]; onActivated: win.stepTab(1); onActivatedAmbiguously: win.stepTab(1) }
+    Shortcut { sequences: ["Ctrl+Backtab", "Ctrl+Shift+Tab"]; onActivated: win.stepTab(-1); onActivatedAmbiguously: win.stepTab(-1) }
     Shortcut { sequences: ["Ctrl+4", "Meta+4"]; onActivated: win.act("gpuHistory", () => win.gpuHistoryRequested()); onActivatedAmbiguously: win.act("gpuHistory", () => win.gpuHistoryRequested()) }
 
     Item {
         id: frame
         anchors.fill: parent
+        TapHandler { acceptedButtons: Qt.BackButton; onTapped: win.stepTab(-1) }
+        TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: win.stepTab(1) }
 
         Item {
             id: keys

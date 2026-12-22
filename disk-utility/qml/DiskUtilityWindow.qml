@@ -678,6 +678,10 @@ Window {
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", Qt.quit); onActivatedAmbiguously: win.act("quit", Qt.quit) }
     Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.act("new", win.askImage); onActivatedAmbiguously: win.act("new", win.askImage) }
+    Shortcut { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; onActivated: win.act("imageFromFolder", win.askImageFromFolder); onActivatedAmbiguously: win.act("imageFromFolder", win.askImageFromFolder) }
+    Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; enabled: win.may.firstAid; onActivated: win.act("firstAid", win.askFirstAid); onActivatedAmbiguously: win.act("firstAid", win.askFirstAid) }
+    Shortcut { sequences: ["Ctrl+Shift+U", "Meta+Shift+U"]; enabled: win.may.mount; onActivated: win.act("mount", win.toggleMount); onActivatedAmbiguously: win.act("mount", win.toggleMount) }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; enabled: win.item?.mounted ?? false; onActivated: win.act("reveal", win.reveal); onActivatedAmbiguously: win.act("reveal", win.reveal) }
     Shortcut { sequences: ["Ctrl+Alt+O", "Meta+Alt+O"]; onActivated: win.act("open", win.openImage); onActivatedAmbiguously: win.act("open", win.openImage) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("info", win.showInfo); onActivatedAmbiguously: win.act("info", win.showInfo) }
     Shortcut { sequences: ["Ctrl+E", "Meta+E"]; onActivated: win.act("eject", () => win.eject(win.chosen)); onActivatedAmbiguously: win.act("eject", () => win.eject(win.chosen)) }
