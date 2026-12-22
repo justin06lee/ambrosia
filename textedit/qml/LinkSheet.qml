@@ -85,7 +85,7 @@ Rectangle {
                 visible: field.activeFocus
                 color: "transparent"
                 border.width: 3
-                border.color: sheet.dark ? "#286d9b" : "#97b7fb"
+                border.color: Theme.accentName === "blue" ? (sheet.dark ? "#286d9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
             }
             MouseArea {
                 anchors.fill: parent

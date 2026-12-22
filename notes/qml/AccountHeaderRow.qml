@@ -21,7 +21,7 @@ Rectangle {
     signal upgradeClicked()
 
     readonly property color infoInk: Theme.dark ? "#6e6e6e" : "#808080"
-    readonly property color blueInk: Theme.dark ? "#0059d1" : "#0064e1"
+    readonly property color blueInk: Theme.accentName === "blue" ? (Theme.dark ? "#0059d1" : "#0064e1") : Theme.accent.bg
     readonly property color pillFill: Theme.dark ? "#323131" : "#f5f5f5"
     readonly property color pillInk: Theme.dark ? "#adadad" : "#8d8d8d"
 

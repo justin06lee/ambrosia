@@ -305,7 +305,7 @@ Rectangle {
             width: 14
             height: 14
             radius: 4
-            color: bar.replacing ? (bar.matchNib ? (bar.dark ? "#434141" : "#dbdbdb") : (bar.dark ? "#127eff" : "#0078fa")) : (bar.dark ? "#393838" : "#e6e6e6")
+            color: bar.replacing ? (bar.matchNib ? (bar.dark ? "#434141" : "#dbdbdb") : (Theme.accentName === "blue" ? (bar.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)) : (bar.dark ? "#393838" : "#e6e6e6")
             Glyph {
                 visible: bar.replacing
                 anchors.centerIn: parent

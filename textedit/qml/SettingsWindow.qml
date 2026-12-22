@@ -35,7 +35,7 @@ Window {
     readonly property color restoreFace: dark ? "#3a3837" : "#efefef"
     readonly property color fieldFill: dark ? "#1a1919" : "#fefefe"
     readonly property color fieldEdge: dark ? "#3a3938" : "#e7e7e7"
-    readonly property color focusRing: dark ? "#2b6f9e" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#2b6f9e" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     property int tab: 0
 
     title: "Settings"

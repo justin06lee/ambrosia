@@ -94,7 +94,7 @@ Window {
                     radius: parent.radius + 2
                     color: "transparent"
                     border.width: 2
-                    border.color: panel.dark ? "#276c9b" : "#97b7fb"
+                    border.color: Theme.accentName === "blue" ? (panel.dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.55 : 0.42)
                     visible: parent.lit
                 }
                 Rectangle {
@@ -103,7 +103,7 @@ Window {
                     radius: parent.radius - 1
                     color: "transparent"
                     border.width: 0.5
-                    border.color: panel.dark ? "#1e6796" : "#97b7fb"
+                    border.color: Theme.accentName === "blue" ? (panel.dark ? "#1e6796" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.48 : 0.42)
                     visible: parent.lit
                 }
                 Text {

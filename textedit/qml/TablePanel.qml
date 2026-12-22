@@ -35,7 +35,7 @@ Window {
     readonly property color digitsOff: dark ? "#515151" : "#bfbfbf"
     readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: dark ? "#343231" : "#eeeeee"
-    readonly property color focusRing: dark ? "#276c9b" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color face: dark ? "#3b3938" : "#efefef"
     readonly property color faceOff: dark ? "#32302e" : "#f6f6f6"
     // The joined buttons' face, chosen part, parting and marks while off.

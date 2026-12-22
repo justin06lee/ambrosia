@@ -38,7 +38,7 @@ Rectangle {
     readonly property color checkInk: dark ? "#e0e0e0" : "#242424"
     readonly property color helperInk: dark ? "#d1d1d1" : "#3e3e3e"
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color accentBlue: Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg
     readonly property color checkOnFill: activeControls ? accentBlue : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color sliderFill: activeControls ? "#0d7eff" : (dark ? "#565454" : "#c5c5c5")

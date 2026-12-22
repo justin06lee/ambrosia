@@ -90,7 +90,7 @@ Rectangle {
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
-            border.color: Look.dark ? "#256b9a" : "#97b7fb"
+            border.color: Theme.accentName === "blue" ? (Look.dark ? "#256b9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
         }
         Glyph {
             visible: field.glyph !== ""
@@ -293,7 +293,7 @@ Rectangle {
             width: 14
             height: 14
             radius: 4
-            color: bar.replacing ? (bar.matchNib ? (bar.dark ? "#434141" : "#dbdbdb") : (bar.dark ? "#127eff" : "#0078fa")) : (bar.dark ? "#393838" : "#e6e6e6")
+            color: bar.replacing ? (bar.matchNib ? (bar.dark ? "#434141" : "#dbdbdb") : (Theme.accentName === "blue" ? (bar.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)) : (bar.dark ? "#393838" : "#e6e6e6")
             Glyph {
                 visible: bar.replacing
                 anchors.centerIn: parent

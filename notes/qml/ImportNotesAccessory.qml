@@ -12,7 +12,7 @@ Rectangle {
     property bool preserveFolders: true
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color accentBlue: Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg
     readonly property color checkOnFill: activeControls
         ? accentBlue
         : (dark ? "#434141" : "#dbdbdb")

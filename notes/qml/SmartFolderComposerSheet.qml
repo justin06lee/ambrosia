@@ -76,7 +76,7 @@ Item {
     readonly property color divider: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color btnBg: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#444242" : "#dadada"
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg) : (dark ? "#434141" : "#dbdbdb")
     readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
