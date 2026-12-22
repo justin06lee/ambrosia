@@ -6,6 +6,7 @@
 #include <QClipboard>
 #include <QColorSpace>
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
@@ -311,6 +312,11 @@ void Library::load()
         if (!smart.id.isEmpty())
             m_smartAlbums.append(smart);
     }
+    const QJsonObject edits = kept.value(QLatin1String("edits")).toObject();
+    for (auto it = edits.begin(); it != edits.end(); ++it) {
+        if (it.value().isObject())
+            m_edits.insert(it.key(), it.value().toObject().toVariantMap());
+    }
 }
 
 void Library::save() const
@@ -362,6 +368,10 @@ void Library::save() const
                                        {QLatin1String("rules"), rulesArr}});
     }
     kept.insert(QLatin1String("smartAlbums"), smartAlbums);
+    QJsonObject editsObj;
+    for (auto it = m_edits.begin(); it != m_edits.end(); ++it)
+        editsObj.insert(it.key(), QJsonObject::fromVariantMap(it.value()));
+    kept.insert(QLatin1String("edits"), editsObj);
     QSaveFile file(m_kept);
     if (file.open(QIODevice::WriteOnly)) {
         file.write(QJsonDocument(kept).toJson());
@@ -1196,6 +1206,265 @@ int Library::rotate(const QStringList &paths, bool left)
     return turned;
 }
 
+namespace {
+QImage renderPhotoEdits(const QImage &source, const QVariantMap &params)
+{
+    if (source.isNull())
+        return {};
+    QImage img = source.convertToFormat(QImage::Format_ARGB32);
+    img.setDotsPerMeterX(source.dotsPerMeterX());
+    img.setDotsPerMeterY(source.dotsPerMeterY());
+    img.setColorSpace(source.colorSpace());
+
+    // Optional aspect-ratio center crop ("original", "1:1", "16:9", "4:3", "3:2")
+    const QString aspect = params.value(QStringLiteral("crop"), QStringLiteral("original")).toString();
+    if (aspect != QLatin1String("original") && !aspect.isEmpty()) {
+        double target = 0.0;
+        if (aspect == QLatin1String("1:1")) target = 1.0;
+        else if (aspect == QLatin1String("16:9")) target = 16.0 / 9.0;
+        else if (aspect == QLatin1String("4:3")) target = 4.0 / 3.0;
+        else if (aspect == QLatin1String("3:2")) target = 3.0 / 2.0;
+        if (target > 0.0 && img.width() > 2 && img.height() > 2) {
+            const double cur = double(img.width()) / double(img.height());
+            int cw = img.width(), ch = img.height();
+            if (cur > target)
+                cw = qMax(1, int(std::lround(ch * target)));
+            else
+                ch = qMax(1, int(std::lround(cw / target)));
+            img = img.copy((img.width() - cw) / 2, (img.height() - ch) / 2, cw, ch);
+        }
+    }
+
+    const auto num = [&](const char *k, double def) {
+        const auto it = params.constFind(QLatin1String(k));
+        return it == params.constEnd() ? def : it.value().toDouble();
+    };
+    double exposure = qBound(-1.0, num("exposure", 0.0), 1.0);
+    double contrast = qBound(-1.0, num("contrast", 0.0), 1.0);
+    double highlights = qBound(-1.0, num("highlights", 0.0), 1.0);
+    double shadows = qBound(-1.0, num("shadows", 0.0), 1.0);
+    double saturation = qBound(0.0, num("saturation", 1.0), 2.0);
+    double warmth = qBound(-1.0, num("warmth", 0.0), 1.0);
+    bool bw = params.value(QStringLiteral("bw"), false).toBool();
+    const QString filter = params.value(QStringLiteral("filter"), QStringLiteral("Original")).toString();
+
+    if (filter == QLatin1String("Vivid")) {
+        contrast = qBound(-1.0, contrast + 0.18, 1.0);
+        saturation = qBound(0.0, saturation * 1.28, 2.0);
+    } else if (filter == QLatin1String("Vivid Warm")) {
+        contrast = qBound(-1.0, contrast + 0.15, 1.0);
+        saturation = qBound(0.0, saturation * 1.24, 2.0);
+        warmth = qBound(-1.0, warmth + 0.35, 1.0);
+    } else if (filter == QLatin1String("Dramatic")) {
+        contrast = qBound(-1.0, contrast + 0.35, 1.0);
+        shadows = qBound(-1.0, shadows - 0.25, 1.0);
+        saturation = qBound(0.0, saturation * 0.78, 2.0);
+    } else if (filter == QLatin1String("Silvertone")) {
+        bw = true;
+        contrast = qBound(-1.0, contrast + 0.18, 1.0);
+        shadows = qBound(-1.0, shadows - 0.10, 1.0);
+    } else if (filter == QLatin1String("Noir")) {
+        bw = true;
+        contrast = qBound(-1.0, contrast + 0.45, 1.0);
+        exposure = qBound(-1.0, exposure - 0.10, 1.0);
+    } else if (filter == QLatin1String("Mono")) {
+        bw = true;
+    }
+
+    const double expGain = std::pow(2.0, exposure * 1.1);
+    const double conGain = 1.0 + contrast * 0.85;
+    const int w = img.width(), h = img.height();
+    for (int y = 0; y < h; ++y) {
+        QRgb *line = reinterpret_cast<QRgb *>(img.scanLine(y));
+        for (int x = 0; x < w; ++x) {
+            const QRgb px = line[x];
+            double r = qRed(px) / 255.0;
+            double g = qGreen(px) / 255.0;
+            double b = qBlue(px) / 255.0;
+            if (std::abs(exposure) > 0.001) {
+                r *= expGain; g *= expGain; b *= expGain;
+            }
+            if (std::abs(highlights) > 0.001 || std::abs(shadows) > 0.001) {
+                const double luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                double delta = 0.0;
+                if (luma > 0.5 && std::abs(highlights) > 0.001)
+                    delta += highlights * 0.35 * (luma - 0.5) * 2.0;
+                if (luma < 0.5 && std::abs(shadows) > 0.001)
+                    delta += shadows * 0.35 * (0.5 - luma) * 2.0;
+                r += delta; g += delta; b += delta;
+            }
+            if (std::abs(contrast) > 0.001) {
+                r = (r - 0.5) * conGain + 0.5;
+                g = (g - 0.5) * conGain + 0.5;
+                b = (b - 0.5) * conGain + 0.5;
+            }
+            if (std::abs(warmth) > 0.001) {
+                r *= (1.0 + warmth * 0.14);
+                b *= (1.0 - warmth * 0.14);
+            }
+            if (bw) {
+                const double gray = 0.299 * r + 0.587 * g + 0.114 * b;
+                r = g = b = gray;
+            } else if (std::abs(saturation - 1.0) > 0.001) {
+                const double luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                r = luma + (r - luma) * saturation;
+                g = luma + (g - luma) * saturation;
+                b = luma + (b - luma) * saturation;
+            }
+            line[x] = qRgba(qBound(0, int(std::lround(qBound(0.0, r, 1.0) * 255.0)), 255),
+                            qBound(0, int(std::lround(qBound(0.0, g, 1.0) * 255.0)), 255),
+                            qBound(0, int(std::lround(qBound(0.0, b, 1.0) * 255.0)), 255),
+                            qAlpha(px));
+        }
+    }
+    return img;
+}
+
+QVariantMap computeAutoEnhance(const QImage &source)
+{
+    if (source.isNull())
+        return {};
+    const QImage small = (source.width() > 256 || source.height() > 256)
+        ? source.scaled(256, 256, Qt::KeepAspectRatio, Qt::FastTransformation).convertToFormat(QImage::Format_ARGB32)
+        : source.convertToFormat(QImage::Format_ARGB32);
+    int hist[256] = {};
+    double sumLuma = 0.0, sumSat = 0.0;
+    int n = 0;
+    for (int y = 0; y < small.height(); ++y) {
+        const QRgb *line = reinterpret_cast<const QRgb *>(small.constScanLine(y));
+        for (int x = 0; x < small.width(); ++x) {
+            const double r = qRed(line[x]) / 255.0;
+            const double g = qGreen(line[x]) / 255.0;
+            const double b = qBlue(line[x]) / 255.0;
+            const double luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            const double hi = std::max({r, g, b}), lo = std::min({r, g, b});
+            hist[qBound(0, int(luma * 255.0), 255)]++;
+            sumLuma += luma;
+            sumSat += (hi > 0.01 ? (hi - lo) / hi : 0.0);
+            ++n;
+        }
+    }
+    if (n == 0)
+        return {};
+    const double meanLuma = sumLuma / n;
+    const double meanSat = sumSat / n;
+    int acc = 0, p02 = 0, p98 = 255;
+    for (int i = 0; i < 256; ++i) {
+        acc += hist[i];
+        if (acc >= n * 0.02) { p02 = i; break; }
+    }
+    acc = 0;
+    for (int i = 255; i >= 0; --i) {
+        acc += hist[i];
+        if (acc >= n * 0.02) { p98 = i; break; }
+    }
+    const double span = qMax(1.0, double(p98 - p02)) / 255.0;
+    const double exposure = qBound(-0.45, (0.48 - meanLuma) * 0.75, 0.55);
+    const double contrast = qBound(0.0, (0.88 - span) * 0.65, 0.35);
+    const double shadows = p02 < 24 ? 0.22 : 0.08;
+    const double highlights = p98 > 240 ? -0.18 : 0.0;
+    const double saturation = meanSat < 0.35 ? 1.18 : 1.06;
+    return {
+        {QStringLiteral("exposure"), std::round(exposure * 100.0) / 100.0},
+        {QStringLiteral("contrast"), std::round(contrast * 100.0) / 100.0},
+        {QStringLiteral("highlights"), highlights},
+        {QStringLiteral("shadows"), shadows},
+        {QStringLiteral("saturation"), saturation},
+        {QStringLiteral("warmth"), 0.0},
+        {QStringLiteral("bw"), false},
+        {QStringLiteral("filter"), QStringLiteral("Original")},
+        {QStringLiteral("crop"), QStringLiteral("original")},
+    };
+}
+} // namespace
+
+QVariantMap Library::editParams(const QString &path) const
+{
+    if (m_edits.contains(path))
+        return m_edits.value(path);
+    return {
+        {QStringLiteral("exposure"), 0.0},
+        {QStringLiteral("contrast"), 0.0},
+        {QStringLiteral("highlights"), 0.0},
+        {QStringLiteral("shadows"), 0.0},
+        {QStringLiteral("saturation"), 1.0},
+        {QStringLiteral("warmth"), 0.0},
+        {QStringLiteral("bw"), false},
+        {QStringLiteral("filter"), QStringLiteral("Original")},
+        {QStringLiteral("crop"), QStringLiteral("original")},
+    };
+}
+
+QUrl Library::editedUrl(const QString &path) const
+{
+    const QString out = m_editFiles.value(path);
+    if (!out.isEmpty() && QFileInfo::exists(out)) {
+        QUrl u = QUrl::fromLocalFile(out);
+        u.setQuery(QStringLiteral("rev=%1").arg(m_revision));
+        return u;
+    }
+    return {};
+}
+
+bool Library::applyEdits(const QString &path, const QVariantMap &params)
+{
+    if (path.isEmpty() || !QFileInfo::exists(path))
+        return false;
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QImage src = reader.read();
+    if (src.isNull())
+        return false;
+    const QImage rendered = renderPhotoEdits(src, params);
+    if (rendered.isNull())
+        return false;
+    const QString dir = m_cache + QStringLiteral("/edits");
+    QDir().mkpath(dir);
+    const QString hash = QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex());
+    const bool alpha = rendered.hasAlphaChannel();
+    const QString outPath = dir + QLatin1Char('/') + hash + (alpha ? QStringLiteral(".png") : QStringLiteral(".jpg"));
+    QSaveFile out(outPath);
+    if (!out.open(QIODevice::WriteOnly))
+        return false;
+    QImageWriter writer(&out, alpha ? "png" : "jpeg");
+    if (!alpha)
+        writer.setQuality(95);
+    if (!writer.write(rendered) || !out.commit())
+        return false;
+    m_edits.insert(path, params);
+    m_editFiles.insert(path, outPath);
+    save();
+    tell(false, {path});
+    return true;
+}
+
+QVariantMap Library::autoEnhance(const QString &path)
+{
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QImage src = reader.read();
+    if (src.isNull())
+        return {};
+    QVariantMap next = computeAutoEnhance(src);
+    if (m_edits.contains(path))
+        next.insert(QStringLiteral("crop"), m_edits.value(path).value(QStringLiteral("crop"), QStringLiteral("original")));
+    if (!applyEdits(path, next))
+        return {};
+    return next;
+}
+
+void Library::revertEdits(const QString &path)
+{
+    const bool had = m_edits.remove(path) > 0;
+    const QString file = m_editFiles.take(path);
+    if (!file.isEmpty())
+        QFile::remove(file);
+    if (had) {
+        save();
+        tell(false, {path});
+    }
+}
+
 void Library::copy(const QStringList &paths)
 {
     if (paths.isEmpty())
@@ -1484,6 +1753,11 @@ int Library::sendOut(const QStringList &paths, const QUrl &folder, const QVarian
         QImage image = reader.read();
         if (image.isNull())
             continue;
+        if (m_edits.contains(path)) {
+            const QImage rendered = renderPhotoEdits(image, m_edits.value(path));
+            if (!rendered.isNull())
+                image = rendered;
+        }
 
         QList<QPair<QString, QString>> textMeta;
         if (includeMetadata) {

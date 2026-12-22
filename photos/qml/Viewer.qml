@@ -41,6 +41,11 @@ Item {
     // A film: its player while it is open (null otherwise).
     readonly property bool film: (photo.duration ?? 0) > 0
     readonly property bool animated: !film && (photo.path ?? "").toLowerCase().endsWith(".gif")
+    property bool editing: false
+    readonly property url editedSource: {
+        Library.revision;
+        return !film && !animated && (photo.path ?? "") !== "" ? Library.editedUrl(photo.path) : "";
+    }
     readonly property var player: screen.item !== null ? screen.item.player : null
     readonly property bool playing: player !== null && player.playbackState === MediaPlayer.PlayingState
     property bool muted: false
@@ -64,7 +69,7 @@ Item {
         refresh();
         zoom = 1;
     }
-    onVisibleChanged: if (!visible) photo = ({})
+    onVisibleChanged: if (!visible) { photo = ({}); editing = false; }
     Connections {
         target: viewer.shelf
         function onRefilled() { viewer.refresh(); }
@@ -102,7 +107,7 @@ Item {
     Flickable {
         id: flick
         y: Look.toolbar
-        width: parent.width
+        width: parent.width - (viewer.editing && !viewer.film && !viewer.animated ? editPanel.width : 0)
         height: parent.height - y - (filmstrip.shown && viewer.shelf.count > 1 ? filmstrip.reservedHeight : 0)
         contentWidth: Math.max(width, viewer.fitWidth * viewer.zoom)
         contentHeight: Math.max(height, viewer.fitHeight * viewer.zoom)
@@ -128,7 +133,9 @@ Item {
                 id: whole
                 anchors.fill: parent
                 // (A film's still is the kept one: it plays over it; animated GIFs use AnimatedImage below.)
-                source: viewer.photo.key !== undefined && !viewer.film && !viewer.animated ? "image://photo/0/" + viewer.photo.key : ""
+                source: viewer.editedSource.toString() !== "" ? viewer.editedSource
+                      : (viewer.photo.key !== undefined && !viewer.film && !viewer.animated ? "image://photo/0/" + viewer.photo.key : "")
+                cache: viewer.editedSource.toString() === ""
                 // (No picture is drawn from more than this.)
                 sourceSize: Qt.size(8192, 8192)
                 asynchronous: true
@@ -425,5 +432,14 @@ Item {
     TapHandler {
         acceptedButtons: Qt.RightButton
         onTapped: viewer.window.menuAt(viewer.row)
+    }
+    EditPanel {
+        id: editPanel
+        visible: viewer.editing && !viewer.film && !viewer.animated && (viewer.photo.path ?? "") !== ""
+        anchors.right: parent.right
+        y: Look.toolbar
+        height: parent.height - y
+        photoPath: viewer.photo.path ?? ""
+        onCloseRequested: viewer.editing = false
     }
 }

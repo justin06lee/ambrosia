@@ -110,6 +110,10 @@ Platform.MenuBar {
         title: "Image"
         Platform.MenuItem { text: "Rotate Left"; shortcut: "Ctrl+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("left", () => bar.photos.rotate(true)) }
         Platform.MenuItem { text: "Rotate Right"; shortcut: "Ctrl+Alt+R"; enabled: bar.some > 0; onTriggered: bar.photos.act("right", () => bar.photos.rotate(false)) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Auto Enhance"; shortcut: "Ctrl+E"; enabled: bar.some > 0; onTriggered: bar.photos.act("autoEnhance", bar.photos.autoEnhancePicked) }
+        Platform.MenuItem { text: "Edit Photo"; shortcut: "Ctrl+Return"; enabled: bar.some > 0; onTriggered: bar.photos.act("editPhoto", bar.photos.toggleEditMode) }
+        Platform.MenuItem { text: "Revert to Original"; enabled: bar.some > 0; onTriggered: bar.photos.revertEditsPicked() }
         Platform.MenuItem { text: "Adjust Date and Time…"; enabled: bar.some > 0; onTriggered: bar.photos.act("adjustDateTime", bar.photos.openAdjustDateTime) }
         Platform.MenuSeparator {}
         // (Space, with no field in use: the window's keys have it.)
