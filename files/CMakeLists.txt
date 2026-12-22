@@ -154,6 +154,7 @@ qt_add_qml_module(ambrosia-files
         qml/NetworkVolumePasswordSheet.qml
         qml/AppInstallProgressBar.qml
         qml/InfoWindowBurningSection.qml
+        qml/FinderSharedBannerBar.qml
     RESOURCES
         art/folder.svg
         art/document.svg

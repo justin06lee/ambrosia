@@ -1539,6 +1539,10 @@ qt_add_qml_module(ambrosia-settings
         qml/CertChooseIssuingCaPane.qml
         qml/CertKeyPairAttributesPane.qml
         qml/CertSubjectAltNamePane.qml
+        qml/CertKeyUsagePane.qml
+        qml/CertExtendedKeyUsagePane.qml
+        qml/CertIdentityNamePane.qml
+        qml/CertCaConclusionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
