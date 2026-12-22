@@ -325,3 +325,20 @@ describe("renaming", () => {
         expect(Disks.can(all, Disks.find(all, B + "sdc#whole"), []).rename).toBe(false);
     });
 });
+
+describe("image from folder, resize, and convert helpers", () => {
+    test("computes default output paths by format and mode", () => {
+        expect(Disks.imageOutputPath("/home/mina/Project/", "read-only", false)).toBe("/home/mina/Project.iso");
+        expect(Disks.imageOutputPath("/home/mina/Project", "compressed", false)).toBe("/home/mina/Project.sqsh");
+        expect(Disks.imageOutputPath("/home/mina/Project", "read/write", false)).toBe("/home/mina/Project.img");
+        expect(Disks.imageOutputPath("/home/mina/Backup.img", "compressed", true)).toBe("/home/mina/Backup-converted.img.zst");
+        expect(Disks.imageOutputPath("/home/mina/Backup.img.zst", "read/write", true)).toBe("/home/mina/Backup-converted.img");
+    });
+    test("converts resize sizes to sector-aligned bytes and resolves loop backing paths", () => {
+        expect(Disks.resizeBytes(2, "GB")).toBe(2000000000);
+        expect(Disks.resizeBytes(10, "MB")).toBe(10000384);
+        expect(Disks.resizeBytes(-1, "GB")).toBe(0);
+        expect(Disks.backingPathOf(all, Disks.find(all, B + "loop0#whole"))).toBe("/home/mina/Downloads/arch.iso");
+        expect(Disks.backingPathOf(all, Disks.find(all, B + "sdb1"))).toBe("");
+    });
+});

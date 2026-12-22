@@ -120,6 +120,43 @@ export function imageFile(typed) {
         return "";
     return /\.(img|raw|iso|dmg)$/i.test(name) ? name : name + ".img";
 }
+
+// Compute a clean default output file path for Image from Folder or Images ▸ Convert…
+export function imageOutputPath(sourcePath, format, isConvert) {
+    const clean = String(sourcePath || "").replace(/\/+$/, "");
+    if (clean === "")
+        return "";
+    const fmt = String(format || "read-only").trim().toLowerCase();
+    const base = isConvert ? clean.replace(/(?:\.(?:img|iso|dmg|raw|sqsh|zst|gz))+$/i, "") + "-converted" : clean;
+    if (fmt === "compressed")
+        return isConvert ? base + ".img.zst" : base + ".sqsh";
+    if (fmt === "read/write")
+        return base + ".img";
+    return base + ".iso";
+}
+
+// Convert ResizeImageSheet's (numericValue, unit) pair to 512-byte sector-aligned bytes.
+export function resizeBytes(value, unit) {
+    const num = Number(value);
+    if (!(num > 0) || !isFinite(num))
+        return 0;
+    const mult = { KB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12 }[String(unit || "GB").toUpperCase()] || 1e9;
+    return Math.ceil((num * mult) / 512) * 512;
+}
+
+// Resolve the backing file path for a loop disk image item (or its parent disk).
+export function backingPathOf(all, item) {
+    if (!item)
+        return "";
+    if (item.block && item.block.backingFile)
+        return item.block.backingFile;
+    if (item.parent) {
+        const p = find(all, item.parent);
+        if (p && p.block && p.block.backingFile)
+            return p.block.backingFile;
+    }
+    return "";
+}
 // What stands in the way of making it: "" when nothing does. `room` is the
 // free space where it is saved (negative when not known).
 export function imageTrouble(type, scheme, bytes, room) {

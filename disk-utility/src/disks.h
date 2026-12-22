@@ -89,6 +89,14 @@ public:
     // there), opened as attach() opens one and erased as erase() erases.
     // The file is taken away again if it comes to nothing.
     Q_INVOKABLE void newImage(const QString &path, double bytes, const QString &format, const QString &name, const QString &scheme);
+    // Create a disk image populated from an existing folder (ISO for read-only/
+    // DVD/CD master, SquashFS/zstd for compressed, ext4 image for read/write).
+    Q_INVOKABLE void imageFromFolder(const QString &folder, const QString &targetPath, const QString &format);
+    // Resize an existing writable disk image file (growing ext2/3/4 when unmounted).
+    Q_INVOKABLE void resizeImage(const QString &backingPath, double newBytes);
+    // Convert a disk image between compressed (.zst/.gz), read/write (.img),
+    // and read-only / DVD/CD master (.iso / read-only .img).
+    Q_INVOKABLE void convertImage(const QString &sourcePath, const QString &targetPath, const QString &targetFormat);
     // The room left where a file in this folder would be saved, in bytes;
     // -1 when it can't be told.
     Q_INVOKABLE double roomIn(const QString &folder) const;
@@ -107,6 +115,8 @@ Q_SIGNALS:
     void renameDone(bool ok, const QString &code, const QString &detail);
     // `step` says how far it got when it failed: file, attach or format.
     void imageDone(bool ok, const QString &step, const QString &code, const QString &detail);
+    void imageOpLine(const QString &line);
+    void imageOpDone(bool ok, const QString &detail);
     void attached(const QString &block);
 
 private:
