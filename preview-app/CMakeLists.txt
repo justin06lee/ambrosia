@@ -163,6 +163,7 @@ qt_add_qml_module(ambrosia-preview
         qml/PdfExportPaperAccessory.qml
         qml/PdfPasswordAlertSheet.qml
         qml/ImageExportOptionsPane.qml
+        qml/MarkupTextAttributesPopover.qml
 )
 
 target_include_directories(ambrosia-preview PRIVATE src ../kit)

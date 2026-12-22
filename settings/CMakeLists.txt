@@ -1735,6 +1735,10 @@ qt_add_qml_module(ambrosia-settings
         qml/SyncStatusTableSheet.qml
         qml/PartitionMapWarningSheet.qml
         qml/PrintVendorOptionRow.qml
+        qml/TwoStepDevicePickerSheet.qml
+        qml/AccountSignInDialogSheet.qml
+        qml/VerificationCodeEntrySheet.qml
+        qml/LegacyAccessKeySheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
