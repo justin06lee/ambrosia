@@ -87,6 +87,7 @@ Singleton {
     property alias stackView: adapter.stackView
     // Order of reorderable status items in the Menu Bar (⌘-dragged).
     property alias menuBarOrder: adapter.menuBarOrder
+    property alias batteryPercentage: adapter.batteryPercentage
     // ⇧⌘5 Screenshot & Screen Recording preferences.
     property alias screenshotSaveTo: adapter.screenshotSaveTo
     property alias screenshotTimer: adapter.screenshotTimer
@@ -114,7 +115,7 @@ Singleton {
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "increaseContrast", "uiSoundEffects",
         "startupSound", "welcome", "migrated", "dockRecents", "stackSort",
-        "stackDisplay", "stackView", "menuBarOrder", "screenshotSaveTo",
+        "stackDisplay", "stackView", "menuBarOrder", "batteryPercentage", "screenshotSaveTo",
         "screenshotTimer", "screenshotThumbnail", "screenshotPointer",
         "screenshotMode", "screenshotRemember",
     ]
@@ -250,6 +251,7 @@ Singleton {
             property string stackDisplay: "stack"
             property string stackView: "automatic"
             property list<string> menuBarOrder: ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
+            property bool batteryPercentage: false
             property string screenshotSaveTo: "desktop"
             property int screenshotTimer: 0
             property bool screenshotThumbnail: true

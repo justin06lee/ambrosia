@@ -144,6 +144,22 @@ Page {
         Control { key: "bluetooth"; text: qsTr("Bluetooth"); glyph: "bluetooth" }
         Control { key: "airdrop"; text: qsTr("AirDrop"); glyph: "airdrop"; tint: "white" }
         Control { key: "battery"; text: qsTr("Battery"); glyph: "battery"; tint: "green"; visible: App.hasBattery }
+        Item {
+            visible: App.hasBattery
+            width: parent.width
+            height: 43
+            Label {
+                x: Look.boxPadding + 30
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Show Percentage")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.batteryPercentage === true
+                onToggled: Preferences.set("batteryPercentage", !checked)
+            }
+        }
         Control { key: "focus"; text: qsTr("Focus"); glyph: "focus"; tint: "indigo"; idles: true }
         Control { key: "mirror"; text: qsTr("Screen Mirroring"); glyph: "screenMirroring"; tint: "teal"; idles: true }
         Control { key: "display"; text: qsTr("Display"); glyph: "displays"; tint: "blue"; idles: true }

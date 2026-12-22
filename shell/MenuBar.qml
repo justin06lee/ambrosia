@@ -664,6 +664,8 @@ PanelWindow {
                 leftPadding: modelData === "search" ? 9 : modelData === "wifi" ? 9 : 9.5
                 padding: modelData === "search" ? 10 : modelData === "wifi" ? 9 : 9.5
                 text: modelData === "input" ? InputSources.active.badge : ""
+                leadingText: (modelData === "battery" && Settings.batteryPercentage)
+                    ? `${Math.round(UPower.displayDevice.percentage * 100)}%` : ""
                 icon: modelData === "input" ? ""
                     : modelData === "battery" ? "battery"
                     : modelData === "wifi" ? "wifi"
@@ -695,6 +697,23 @@ PanelWindow {
                     if (modelData === "search") Popups.toggleSearch(bar.screen);
                     else if (popoverItem) Popups.toggleStatusPopover(bar.screen, modelData, mapToItem(null, width / 2, 0).x);
                 }
+                onAltPressed: {
+                    if (modelData === "wifi" || modelData === "bluetooth" || modelData === "sound" || modelData === "battery" || modelData === "focus") {
+                        Popups.close();
+                        Session.settings(modelData);
+                    } else if (modelData === "search") {
+                        Popups.toggleSearch(bar.screen);
+                    } else if (popoverItem) {
+                        Popups.toggleStatusPopover(bar.screen, modelData, mapToItem(null, width / 2, 0).x);
+                    }
+                }
+                onWheelStepped: delta => {
+                    if (modelData === "sound" && Pipewire.defaultAudioSink?.audio) {
+                        const a = Pipewire.defaultAudioSink.audio;
+                        a.muted = false;
+                        a.volume = Math.max(0, Math.min(1, a.volume + delta * 0.05));
+                    }
+                }
                 onReordered: delta => bar.moveStatusItem(modelData, delta)
                 onDraggedOff: bar.hideStatusItem(modelData)
             }
@@ -703,12 +722,19 @@ PanelWindow {
             owner: "controlCenter"; icon: "controls"; iconSize: 16; leftPadding: 10.5; padding: 10.5
             active: Popups.kind === "controlCenter" && Popups.screen === bar.screen
             onPressed: Popups.toggleControlCenter(bar.screen)
+            onAltPressed: { Popups.close(); Session.settings("menubar"); }
         }
-        // The clock opens Notification Center, as on macOS 26.
+        // The clock opens Notification Center; Option-click toggles Do Not Disturb (and dims while active, as on macOS).
         MenuBarItem {
             owner: "clock"
             active: Popups.kind === "notificationCenter" && Popups.screen === bar.screen
+            textOpacity: Settings.doNotDisturb ? 0.55 : 1
             onPressed: Popups.toggleNotificationCenter(bar.screen)
+            onAltPressed: {
+                Settings.doNotDisturb = !Settings.doNotDisturb;
+                if (!Settings.doNotDisturb)
+                    Settings.dndUntil = 0;
+            }
             text: Qt.formatDateTime(clock.date, bar.clockFormat)
             leftPadding: 10
             padding: 10
