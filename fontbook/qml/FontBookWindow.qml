@@ -171,6 +171,14 @@ Window {
         if (at >= 0 && to >= 0 && to < listedFamilies.length)
             open(listedFamilies[to].family);
     }
+    function copySelected() {
+        if (!infoFamily)
+            return;
+        if (opened !== "" && openedFamily && openedFamily.styles[openedStyle])
+            App.copyText(openedFamily.family + " " + openedFamily.styles[openedStyle].name);
+        else
+            App.copyText(infoFamily.family);
+    }
     function move(by) {
         if (listedFamilies.length === 0)
             return;
@@ -537,6 +545,10 @@ Window {
     Shortcut { sequences: ["Ctrl++", "Meta++", "Ctrl+=", "Meta+="]; onActivated: win.act("larger", () => win.setSize(win.size + 0.1)); onActivatedAmbiguously: win.act("larger", () => win.setSize(win.size + 0.1)) }
     Shortcut { sequences: ["Ctrl+-", "Meta+-"]; onActivated: win.act("smaller", () => win.setSize(win.size - 0.1)); onActivatedAmbiguously: win.act("smaller", () => win.setSize(win.size - 0.1)) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("info", () => win.infoShown = !win.infoShown); onActivatedAmbiguously: win.act("info", () => win.infoShown = !win.infoShown) }
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !toolbar.search.editing && win.infoFamily !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
+    Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown); onActivatedAmbiguously: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown) }
+    Shortcut { sequences: ["Ctrl+Alt+Right", "Meta+Alt+Right"]; enabled: win.opened !== ""; onActivated: win.act("nextFace", () => win.step(1)); onActivatedAmbiguously: win.act("nextFace", () => win.step(1)) }
+    Shortcut { sequences: ["Ctrl+Alt+Left", "Meta+Alt+Left"]; enabled: win.opened !== ""; onActivated: win.act("prevFace", () => win.step(-1)); onActivatedAmbiguously: win.act("prevFace", () => win.step(-1)) }
     Shortcut { sequences: ["Ctrl+Alt+F", "Meta+Alt+F"]; onActivated: win.act("filterBar", () => win.filterShown = !win.filterShown); onActivatedAmbiguously: win.act("filterBar", () => win.filterShown = !win.filterShown) }
 
     Item {

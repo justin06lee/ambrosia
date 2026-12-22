@@ -48,6 +48,8 @@ Platform.MenuBar {
     }
     Menu {
         title: "Edit"
+        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.book.infoFamily !== null; onTriggered: bar.book.act("copy", bar.book.copySelected) }
+        Platform.MenuSeparator {}
         Platform.MenuItem {
             text: bar.book.selectedDisabled ? "Activate" : "Deactivate"
             shortcut: "Ctrl+Shift+D"
@@ -70,12 +72,12 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Decrease Font Size"; shortcut: "Ctrl+-"; onTriggered: bar.book.act("smaller", () => bar.book.setSize(bar.book.size - 0.1)) }
         Platform.MenuItem { text: "Reset Sample Text"; enabled: bar.book.customSample !== ""; onTriggered: bar.book.customSample = "" }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Next Typeface"; enabled: bar.book.opened !== ""; onTriggered: bar.book.step(1) }
-        Platform.MenuItem { text: "Previous Typeface"; enabled: bar.book.opened !== ""; onTriggered: bar.book.step(-1) }
+        Platform.MenuItem { text: "Next Typeface"; shortcut: "Ctrl+Alt+Right"; enabled: bar.book.opened !== ""; onTriggered: bar.book.act("nextFace", () => bar.book.step(1)) }
+        Platform.MenuItem { text: "Previous Typeface"; shortcut: "Ctrl+Alt+Left"; enabled: bar.book.opened !== ""; onTriggered: bar.book.act("prevFace", () => bar.book.step(-1)) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.book.infoShown ? "Hide Info Pane" : "Show Info Pane"; shortcut: "Ctrl+I"; onTriggered: bar.book.act("info", () => bar.book.infoShown = !bar.book.infoShown) }
         Platform.MenuItem { text: bar.book.filterShown ? "Hide Filter Bar" : "Show Filter Bar"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.book.act("filterBar", () => bar.book.filterShown = !bar.book.filterShown) }
-        Platform.MenuItem { text: bar.book.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; onTriggered: bar.book.sidebarShown = !bar.book.sidebarShown }
+        Platform.MenuItem { text: bar.book.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.book.act("sidebar", () => bar.book.sidebarShown = !bar.book.sidebarShown) }
         Platform.MenuSeparator {}
         // Full screen and back, as the green light and ⌃⌘F (the session's key):
         // the last of View, where a Mac has it.

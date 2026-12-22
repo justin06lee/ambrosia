@@ -4,6 +4,7 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QClipboard>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
@@ -173,4 +174,10 @@ void App::chooseFolder(const QString &from)
             Q_EMIT folderChosen(dialog->selectedUrls().constFirst().toLocalFile());
     });
     dialog->open();
+}
+
+void App::copyText(const QString &text) const
+{
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(text);
 }
