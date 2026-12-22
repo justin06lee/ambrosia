@@ -1,7 +1,9 @@
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
+import "nc_calendar.mjs" as NcCal
 
 // Notification Center, which the clock opens as on macOS 26: a column down
 // the right of the screen, on the glass of its cards alone. At the top, the
@@ -39,12 +41,49 @@ Item {
     // item's own geometry only, not its parents' moving or scrolling.
     property int revision: 0
     property real maxHeight: 600
+    property var todayEvents: []
+    property var dueReminders: []
 
     width: 344
     height: flick.y + flick.height
     visible: shown
 
-    onOpenChanged: if (!open) spread = ({})
+    function todayIso() {
+        const d = clock.date;
+        return String(d.getFullYear()).padStart(4, "0") + "-"
+            + String(d.getMonth() + 1).padStart(2, "0") + "-"
+            + String(d.getDate()).padStart(2, "0");
+    }
+
+    onOpenChanged: {
+        if (!open) {
+            spread = ({});
+        } else {
+            if (!calReader.running) calReader.running = true;
+            if (!remReader.running) remReader.running = true;
+        }
+    }
+
+    Process {
+        id: calReader
+        command: ["sh", "-c", 'dir="$HOME/.local/share/ambrosia/calendars"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
+                nc.todayEvents = NcCal.parseTodayEvents(chunks, nc.todayIso());
+            }
+        }
+    }
+    Process {
+        id: remReader
+        command: ["sh", "-c", 'dir="$HOME/.local/share/ambrosia/reminders"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
+                nc.dueReminders = NcCal.parseDueReminders(chunks, nc.todayIso());
+            }
+        }
+    }
 
     function cardAreas() {
         const list = [];
@@ -53,6 +92,7 @@ Item {
             if (group) list.push(...group.areas);
         }
         list.push(calendar.blurArea);
+        if (remindersWidget.visible) list.push(remindersWidget.blurArea);
         return list;
     }
     function moved() {
@@ -163,6 +203,13 @@ Item {
                     id: calendar
                     readonly property Region blurArea: Region { item: calendar; radius: 22 }
                 }
+
+                // Live Reminders widget when incomplete due-today or overdue reminders exist.
+                RemindersWidget {
+                    id: remindersWidget
+                    visible: nc.dueReminders.length > 0
+                    readonly property Region blurArea: Region { item: remindersWidget; radius: 22 }
+                }
             }
         }
     }
@@ -193,14 +240,14 @@ Item {
             anchors.fill: parent
             onClicked: {
                 Popups.close();
-                Session.settings("datetime");
+                Session.run(["ambrosia-calendar"]);
             }
         }
 
         Column {
             x: Theme.space.s4
             y: Theme.space.s4
-            width: 120
+            width: 132
             Label {
                 text: Qt.formatDate(widget.today, "dddd").toUpperCase()
                 style: Theme.text.footnote
@@ -210,14 +257,56 @@ Item {
             Label {
                 text: widget.today.getDate()
                 style: Theme.text.largeTitle
-                font.pixelSize: 40
+                font.pixelSize: 38
                 font.weight: Font.Normal
             }
             Label {
-                topPadding: Theme.space.s2
+                visible: nc.todayEvents.length === 0
+                topPadding: Theme.space.s1
                 text: "No events today"
                 style: Theme.text.callout
                 color: Theme.color.label.secondary
+            }
+            Column {
+                visible: nc.todayEvents.length > 0
+                topPadding: 4
+                width: parent.width
+                spacing: 4
+                Repeater {
+                    model: nc.todayEvents.slice(0, 2)
+                    Item {
+                        required property var modelData
+                        width: parent.width
+                        height: 24
+                        Rectangle {
+                            x: 0; y: 2; width: 3; height: 20; radius: 1.5
+                            color: modelData.color || Theme.accent.bg
+                        }
+                        Column {
+                            x: 7; width: parent.width - 7
+                            Label {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: modelData.title
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                            }
+                            Label {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: modelData.timeLabel
+                                font.pixelSize: 10
+                                color: Theme.color.label.secondary
+                            }
+                        }
+                    }
+                }
+                Label {
+                    visible: nc.todayEvents.length > 2
+                    text: "+" + (nc.todayEvents.length - 2) + " more"
+                    font.pixelSize: 10
+                    color: Theme.color.label.secondary
+                }
             }
         }
 
@@ -275,6 +364,83 @@ Item {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // Live Reminders widget showing due-today and overdue reminders on Liquid Glass.
+    component RemindersWidget: Item {
+        id: rw
+        width: nc.width
+        height: 44 + Math.min(3, nc.dueReminders.length) * 26 + (nc.dueReminders.length > 3 ? 18 : 0)
+
+        Glass {
+            anchors.fill: parent
+            material: "clear"
+            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
+            edgeColor: Qt.rgba(1, 1, 1, 0.16)
+            radius: 22
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                Popups.close();
+                Session.run(["ambrosia-reminders"]);
+            }
+        }
+        Column {
+            anchors { fill: parent; margins: Theme.space.s4 }
+            spacing: 4
+            Item {
+                width: parent.width; height: 20
+                Label {
+                    text: "REMINDERS"
+                    style: Theme.text.footnote
+                    font.weight: Font.DemiBold
+                    color: Theme.accent.bg
+                }
+                Label {
+                    anchors.right: parent.right
+                    text: String(nc.dueReminders.length)
+                    style: Theme.text.footnote
+                    font.weight: Font.DemiBold
+                    color: Theme.color.label.secondary
+                }
+            }
+            Repeater {
+                model: nc.dueReminders.slice(0, 3)
+                Item {
+                    required property var modelData
+                    width: parent.width; height: 22
+                    Rectangle {
+                        y: 5; width: 12; height: 12; radius: 6
+                        color: "transparent"
+                        border.width: 1.5
+                        border.color: modelData.overdue ? Theme.color.palette.red : (modelData.color || Theme.accent.bg)
+                    }
+                    Label {
+                        x: 18; width: parent.width - 78; anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: modelData.title
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                    }
+                    Label {
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        text: modelData.timeLabel
+                        font.pixelSize: 11
+                        color: modelData.overdue ? Theme.color.palette.red : Theme.color.label.secondary
+                    }
+                }
+            }
+            Label {
+                visible: nc.dueReminders.length > 3
+                text: "+" + (nc.dueReminders.length - 3) + " more reminders"
+                font.pixelSize: 10
+                color: Theme.color.label.secondary
             }
         }
     }
