@@ -118,6 +118,25 @@ Scope {
 
                     onActivated: NotificationStore.openLive(nid)
                     onCloseClicked: notification?.dismiss()
+                    onSwipedDismiss: NotificationStore.bannerDone(banner.nid)
+                    onContextRequested: (gx, gy) => {
+                        const app = banner.appName;
+                        const items = [];
+                        if (app && !Settings.notificationsOff.includes(app)) {
+                            items.push({
+                                text: "Turn Off Notifications from “" + app + "”",
+                                action: () => {
+                                    Settings.notificationsOff = Settings.notificationsOff.concat([app]);
+                                    NotificationStore.bannerDone(banner.nid);
+                                }
+                            });
+                        }
+                        items.push({ text: "Notification Settings…", action: () => Session.settings("notifications") });
+                        items.push({ separator: true });
+                        items.push({ text: "Dismiss", action: () => banner.notification?.dismiss() });
+                        const sx = banners.modelData.width - banners.implicitWidth + gx;
+                        Popups.openMenu(banners.modelData, "notif-banner", items, Math.max(8, sx - 200), Math.max(8, gy));
+                    }
 
                     // Leaves on its own unless urgent or the app says it never expires (0: a
                     // pairing request waits for its answer, and expiring it would refuse); the

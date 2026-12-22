@@ -25,9 +25,22 @@ Item {
     // Drawn behind a stack: no text, only the glass.
     property bool blank: false
     readonly property alias hovered: area.containsMouse
+    property real swipeX: 0
+    property bool swiping: false
 
     signal activated
     signal closeClicked
+    signal swipedDismiss
+    signal contextRequested(real gx, real gy)
+
+    transform: Translate {
+        x: card.swipeX
+        Behavior on x {
+            enabled: !card.swiping
+            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        }
+    }
+    opacity: card.swiping ? Math.max(0.18, 1 - card.swipeX / 160) : 1.0
 
     readonly property int bodyHeight: Math.max(row.implicitHeight + 2 * 12, 58)
     implicitWidth: 344
@@ -64,7 +77,43 @@ Item {
         id: area
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: card.activated()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        property real pressX: 0
+        property bool moved: false
+        onPressed: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                const pt = mapToItem(null, mouse.x, mouse.y);
+                card.contextRequested(pt.x, pt.y);
+                return;
+            }
+            pressX = mouse.x;
+            moved = false;
+        }
+        onPositionChanged: mouse => {
+            if (!(mouse.buttons & Qt.LeftButton) || card.blank) return;
+            const dx = mouse.x - pressX;
+            if (!moved && Math.abs(dx) > 6) moved = true;
+            if (moved && dx > 0) {
+                card.swiping = true;
+                card.swipeX = dx;
+            }
+        }
+        onReleased: mouse => {
+            if (mouse.button !== Qt.LeftButton) return;
+            if (card.swiping) {
+                const dismiss = card.swipeX >= 64;
+                card.swiping = false;
+                card.swipeX = 0;
+                if (dismiss) card.swipedDismiss();
+                return;
+            }
+            if (!moved) card.activated();
+        }
+        onCanceled: {
+            card.swiping = false;
+            card.swipeX = 0;
+            moved = false;
+        }
     }
 
     Row {
