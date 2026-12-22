@@ -90,12 +90,12 @@ PanelWindow {
     function desktopMenu() {
         const desktopPath = Quickshell.env("HOME") + "/Desktop";
         const sort = (text, by) => ({ text: text, checked: Settings.desktopSort === by, action: () => Settings.desktopSort = by });
-        const cleanBy = (text, by) => ({ text: text, action: () => { Settings.desktopSort = by; icons.item?.cleanUp(); } });
+        const cleanBy = (text, by) => ({ text: text, action: () => icons.item?.cleanUpBy(by) });
         return [
-            { text: "New Folder", action: () => newFolder.running = true },
+            { text: "New Folder", shortcut: "⇧⌘N", action: () => newFolder.running = true },
             { separator: true },
-            { text: "Get Info", action: () => Session.info([desktopPath]) },
-            { text: "Paste Item", action: () => Session.pasteFiles(desktopPath) },
+            { text: "Get Info", shortcut: "⌘I", action: () => Session.info([desktopPath]) },
+            { text: "Paste Item", shortcut: "⌘V", action: () => Session.pasteFiles(desktopPath) },
             { separator: true },
             { text: "Change Wallpaper…", action: () => Session.settings("wallpaper") },
             { text: "Edit Widgets…", action: () => Popups.openEditWidgets(window.screen) },
@@ -115,7 +115,7 @@ PanelWindow {
                 sort("Date Modified", "date"),
             ] },
             { separator: true },
-            { text: "Show View Options", action: () => Session.settings("dock") },
+            { text: "Show View Options", shortcut: "⌘J", action: () => Session.settings("dock") },
         ];
     }
     Process {

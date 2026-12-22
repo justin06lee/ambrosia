@@ -70,6 +70,25 @@ Item {
         customPositions = ({});
         savePositions();
     }
+    // macOS "Clean Up By": snaps icons to the grid once in the requested order
+    // without locking Settings.desktopSort away from free placement ("none").
+    function cleanUpBy(by) {
+        const ordered = shown.slice();
+        if (by === "name")
+            ordered.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+        else if (by === "kind")
+            ordered.sort((a, b) => String(a.kind ?? "").localeCompare(String(b.kind ?? "")) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+        else if (by === "date")
+            ordered.sort((a, b) => (b.modified ?? 0) - (a.modified ?? 0) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+        const next = {};
+        for (let i = 0; i < ordered.length; i++) {
+            const pt = gridPlace(i);
+            next[ordered[i].name] = { x: Math.round(pt.x), y: Math.round(pt.y) };
+        }
+        Settings.desktopSort = "none";
+        customPositions = next;
+        savePositions();
+    }
     function setCustomPosition(name, px, py) {
         const next = Object.assign({}, customPositions);
         const minX = insetLeft + margin;
@@ -424,6 +443,16 @@ Item {
         if (cmd && event.key === Qt.Key_V) {
             Session.pasteFiles(desk.folder);
             reread.restart();
+            event.accepted = true;
+            return;
+        }
+        if (cmd && event.key === Qt.Key_J) {
+            Session.settings("dock");
+            event.accepted = true;
+            return;
+        }
+        if (cmd && event.key === Qt.Key_Period) {
+            chosen = [];
             event.accepted = true;
             return;
         }
