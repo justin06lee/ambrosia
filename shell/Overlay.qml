@@ -120,12 +120,22 @@ PopupWindow {
                     else if (stack.visible) stack.move(0, -1);
                     else if (tilePopover.visible) tilePopover.move(0, -1);
                     else if (statusPopover.visible) statusPopover.move(-1);
+                    else if (controlCenter.open) controlCenter.moveFocus(-1);
                     break;
                 case Qt.Key_Down:
                     if (menu) menu.move(1);
                     else if (stack.visible) stack.move(0, 1);
                     else if (tilePopover.visible) tilePopover.move(0, 1);
                     else if (statusPopover.visible) statusPopover.move(1);
+                    else if (controlCenter.open) controlCenter.moveFocus(1);
+                    break;
+                case Qt.Key_Tab:
+                    if (controlCenter.open) controlCenter.moveFocus(1);
+                    else return;
+                    break;
+                case Qt.Key_Backtab:
+                    if (controlCenter.open) controlCenter.moveFocus(-1);
+                    else return;
                     break;
                 case Qt.Key_Home:
                     if (fielded && depth === 1) return;
@@ -146,6 +156,8 @@ PopupWindow {
                         tilePopover.move(1, 0);
                     } else if (statusPopover.visible) {
                         statusPopover.stepHorizontal(1);
+                    } else if (controlCenter.open) {
+                        controlCenter.stepHorizontal(1);
                     }
                     break;
                 case Qt.Key_Left:
@@ -154,6 +166,7 @@ PopupWindow {
                     else if (stack.visible) stack.move(-1, 0);
                     else if (tilePopover.visible) tilePopover.move(-1, 0);
                     else if (statusPopover.visible) statusPopover.stepHorizontal(-1);
+                    else if (controlCenter.open) controlCenter.stepHorizontal(-1);
                     break;
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
@@ -162,6 +175,7 @@ PopupWindow {
                     else if (stack.visible) stack.openSelected();
                     else if (tilePopover.visible) tilePopover.activateSelected();
                     else if (statusPopover.visible) statusPopover.activateSelected();
+                    else if (controlCenter.open) controlCenter.activateFocused(true);
                     break;
                 case Qt.Key_Space:
                     if (menu) menu.activateCurrent();
@@ -169,6 +183,7 @@ PopupWindow {
                     else if (stack.visible) stack.quickLookSelected();
                     else if (tilePopover.visible) tilePopover.activateSelected();
                     else if (statusPopover.visible) statusPopover.activateSelected();
+                    else if (controlCenter.open) controlCenter.activateFocused(false);
                     break;
                 case Qt.Key_Backspace:
                 case Qt.Key_Delete:
