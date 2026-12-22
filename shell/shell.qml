@@ -126,7 +126,13 @@ ShellRoot {
                     if (event.key === Qt.Key_Escape) { Popups.forceQuitOpen = false; event.accepted = true; }
                     else if (event.key === Qt.Key_Up) { fqPanel.move(-1); event.accepted = true; }
                     else if (event.key === Qt.Key_Down) { fqPanel.move(1); event.accepted = true; }
+                    else if (event.key === Qt.Key_Home) { fqPanel.jump(0); event.accepted = true; }
+                    else if (event.key === Qt.Key_End) { fqPanel.jump(fqPanel.running.length - 1); event.accepted = true; }
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { fqPanel.accept(); event.accepted = true; }
+                    else if (event.text.length === 1 && event.text.charCodeAt(0) >= 32 && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
+                        fqPanel.typeAhead(event.text);
+                        event.accepted = true;
+                    }
                 }
             }
 
