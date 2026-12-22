@@ -241,10 +241,17 @@ Window {
     function askResizeImage() {
         if (!item) return;
         const thing = item;
-        resizeImageSheet.open("", "GB", (sizeVal, unit) => {
+        const backing = Logic.backingPathOf(all, thing);
+        const curGB = thing.size > 0 ? (thing.size / 1e9).toFixed(2).replace(/\.?0+$/, "") : "";
+        resizeImageSheet.open(curGB, "GB", (sizeVal, unit) => {
+            const bytes = Logic.resizeBytes(sizeVal, unit);
+            if (!backing) {
+                sheets.ask(iconOf, "“" + thing.name + "” can’t be resized.", "Only mounted disk image files (.img) can be resized.",
+                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                return;
+            }
             sheets.progress(iconOf, "Resizing “" + thing.name + "”", "Operation successful.", "Click Done to continue.");
-            sheets.say("Resized disk image “" + thing.name + "” to " + sizeVal + " " + unit + ".");
-            sheets.finish(true, "Operation successful.", "Click Done to continue.");
+            Disks.resizeImage(backing, bytes);
         });
     }
     function askPartition() {
@@ -303,11 +310,39 @@ Window {
             return;
         raidDeleteSheet.open(item.name, null);
     }
+    property string pendingFolderOp: ""
+    property string pendingImageOp: ""
+
     function askImageFromFolder() {
-        imageFromFolderSheet.open(App.home || "", (cfg) => {
-            sheets.progress(iconOf, "Creating Disk Image", "Disk image created.", "Click Done to continue.");
-            sheets.say("Format: " + cfg.imageFormat + ", Encryption: " + cfg.encryption + ".");
-            sheets.finish(true, "Operation successful.", "Click Done to continue.");
+        pendingFolderOp = "imageFromFolder";
+        const places = App.places();
+        App.chooseFolder(places.length > 0 ? places[0].path : "");
+    }
+    function runImageFromFolderSheet(folderPath) {
+        imageFromFolderSheet.open(folderPath, (cfg) => {
+            const target = Logic.imageOutputPath(cfg.folder, cfg.imageFormat, false);
+            sheets.progress(iconOf, "Creating Disk Image from “" + App.folderName(cfg.folder) + "”", "Disk image created.", "Click Done to continue.");
+            sheets.say("Source: " + cfg.folder);
+            sheets.say("Destination: " + target + " (" + cfg.imageFormat + ")");
+            Disks.imageFromFolder(cfg.folder, target, cfg.imageFormat);
+        });
+    }
+    function askConvertImage() {
+        const backing = Logic.backingPathOf(all, item);
+        if (backing !== "") {
+            runConvertSheet(backing);
+            return;
+        }
+        pendingImageOp = "convert";
+        App.chooseImage();
+    }
+    function runConvertSheet(sourcePath) {
+        imageFromFolderSheet.open(sourcePath, (cfg) => {
+            const target = Logic.imageOutputPath(sourcePath, cfg.imageFormat, true);
+            sheets.progress(iconOf, "Converting Disk Image", "Disk image converted.", "Click Done to continue.");
+            sheets.say("Source: " + sourcePath);
+            sheets.say("Destination: " + target + " (" + cfg.imageFormat + ")");
+            Disks.convertImage(sourcePath, target, cfg.imageFormat);
         });
     }
     function askErase() {
@@ -401,6 +436,14 @@ Window {
             sheets.ask(win.iconOf, title, code === "busy" ? "Quit the apps using it and try again." : detail,
                 [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
         }
+        function onImageOpLine(line) {
+            sheets.say(line);
+        }
+        function onImageOpDone(ok, detail) {
+            if (!ok && detail !== "")
+                sheets.say(detail);
+            sheets.finish(ok, ok ? "Operation successful." : "Operation failed.", ok ? "Click Done to continue." : detail);
+        }
         function onAttached(block) {
             win.wanted = block;
             win.settle();
@@ -409,9 +452,22 @@ Window {
     Connections {
         target: App
         function onImageChosen(file) {
+            if (win.pendingImageOp === "convert") {
+                win.pendingImageOp = "";
+                const p = String(file).replace(/^file:\/\//, "");
+                if (p !== "")
+                    win.runConvertSheet(p);
+                return;
+            }
             Disks.attach(file);
         }
         function onFolderChosen(path) {
+            if (win.pendingFolderOp === "imageFromFolder") {
+                win.pendingFolderOp = "";
+                if (path !== "")
+                    win.runImageFromFolderSheet(path);
+                return;
+            }
             sheets.folderChosen(path);
         }
     }
