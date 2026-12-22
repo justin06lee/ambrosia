@@ -1,0 +1,47 @@
+import { describe, expect, test } from "bun:test";
+// @ts-ignore pure ES module shared with QML shell
+import { parseUpowerDump } from "../../shell/nc_batteries.mjs";
+
+const SAMPLE = `
+Device: /org/freedesktop/UPower/devices/line_power_AC
+  native-path:          AC
+  line-power
+    online:             yes
+
+Device: /org/freedesktop/UPower/devices/battery_BAT0
+  native-path:          BAT0
+  model:                Framework 13
+  battery
+    state:              discharging
+    percentage:         78%
+
+Device: /org/freedesktop/UPower/devices/headset_dev_AA_BB
+  native-path:          /org/bluez/hci0/dev_AA_BB
+  model:                AirPods Pro
+  headphones
+    rechargeable:       yes
+    state:              charging
+    percentage:         92%
+
+Device: /org/freedesktop/UPower/devices/mouse_hidpp
+  native-path:          hidpp_battery_0
+  model:                MX Master 3S
+  mouse
+    rechargeable:       yes
+    state:              discharging
+    percentage:         15%
+
+Device: /org/freedesktop/UPower/devices/DisplayDevice
+  battery
+    percentage:         78%
+`;
+
+describe("Notification Center Batteries widget parser", () => {
+    test("extracts laptop battery and Bluetooth peripherals while ignoring AC & DisplayDevice", () => {
+        expect(parseUpowerDump(SAMPLE)).toEqual([
+            { name: "Framework 13", kind: "laptop", percent: 78, charging: false, low: false },
+            { name: "AirPods Pro", kind: "headphones", percent: 92, charging: true, low: false },
+            { name: "MX Master 3S", kind: "mouse", percent: 15, charging: false, low: true },
+        ]);
+    });
+});
