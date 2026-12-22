@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/highlight.h"
 #include "../../kit/placing.h"
 #include "shadow.h"
 
@@ -214,6 +215,13 @@ QColor App::accent() const
     if (!m_options.appearance.isEmpty())
         return {};
     return QGuiApplication::palette().color(QPalette::Active, QPalette::Highlight);
+}
+
+QString App::highlightColor() const
+{
+    if (!m_options.appearance.isEmpty())
+        return QStringLiteral("auto");
+    return kitHighlightColor();
 }
 
 bool App::offscreen() const
