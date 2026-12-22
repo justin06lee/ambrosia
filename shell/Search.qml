@@ -20,8 +20,9 @@ PanelWindow {
     readonly property bool open: Popups.searchOpen && Popups.searchScreen === home
     property string query: ""
     property int current: 0
-    // Session history of submitted queries (press Up on empty input to recall).
-    property var recentQueries: []
+    // Persisted history of submitted queries (press Up on empty input to recall;
+    // cleared via System Settings ▸ Spotlight ▸ Delete Search History…).
+    readonly property var recentQueries: Array.from(Settings.searchHistory ?? [])
     property int historyCursor: -1
     // Where the pointer last was over the rows, while open.
     property var pointer: undefined
@@ -357,7 +358,8 @@ PanelWindow {
     function noteQuery(q) {
         const clean = String(q ?? "").trim();
         if (!clean) return;
-        recentQueries = [clean].concat(recentQueries.filter(x => x !== clean)).slice(0, 10);
+        const cur = Array.from(Settings.searchHistory ?? []);
+        Settings.searchHistory = [clean].concat(cur.filter(x => x !== clean)).slice(0, 12);
     }
 
     // reveal: show a file in its folder instead of opening it (⌘Return / ⌘R).

@@ -68,6 +68,7 @@ Singleton {
     // "calculator", "files" and "folders", and kinds of file as
     // "files:images" (Search.qml's kinds).
     property alias searchOff: adapter.searchOff
+    property alias searchHistory: adapter.searchHistory
     // How the desktop's icons are ordered: "name", "kind" or "date", whether
     // files are grouped into macOS Desktop Stacks by kind, whether icons are
     // shown on the Desktop / in Stage Manager, and wallpaper click-to-reveal.
@@ -112,7 +113,7 @@ Singleton {
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
         "notificationPreviews", "notificationApps", "notificationsOff", "ncHiddenWidgets",
-        "searchOff", "desktopSort", "desktopStacks", "desktopShowItems",
+        "searchOff", "searchHistory", "desktopSort", "desktopStacks", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "increaseContrast", "uiSoundEffects",
         "startupSound", "welcome", "migrated", "dockRecents", "stackSort",
@@ -235,6 +236,7 @@ Singleton {
             property list<string> notificationsOff: []
             property list<string> ncHiddenWidgets: []
             property list<string> searchOff: []
+            property list<string> searchHistory: []
             property string desktopSort: "name"
             property bool desktopStacks: false
             property bool desktopShowItems: true
