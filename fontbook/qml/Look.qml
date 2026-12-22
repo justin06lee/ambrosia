@@ -112,7 +112,7 @@ QtObject {
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color track: dark ? "#626060" : "#e2e2e2"
     readonly property color trackFilled: dark ? "#727271" : "#bcbcbc"
-    readonly property color trackFilledActive: dark ? "#1b7df9" : "#007aff"
+    readonly property color trackFilledActive: Theme.accentName === "blue" ? (dark ? "#1b7df9" : "#007aff") : Theme.accent.bg
     readonly property color knob: "#ffffff"
     // A toolbar glyph and the title: in the window in front, behind, and
     // when what it does can't be done.
@@ -132,7 +132,7 @@ QtObject {
     readonly property color sidebarHeadingInactive: dark ? "#676362" : "#b9b9b9"
     readonly property color sidebarText: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color sidebarTextInactive: dark ? "#7c7776" : "#a4a4a4"
-    readonly property color sidebarActive: dark ? "#007aff" : "#0170f5"
+    readonly property color sidebarActive: Theme.accentName === "blue" ? (dark ? "#007aff" : "#0170f5") : Theme.accent.bg
     readonly property color sidebarChosen: dark ? "#504b4b" : "#dddcdc"
     readonly property color sidebarChosenInactive: dark ? "#3f3a39" : "#e7e7e7"
     readonly property color chosenInactive: dark ? "#464646" : "#e0e0e0"

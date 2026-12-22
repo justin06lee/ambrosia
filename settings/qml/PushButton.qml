@@ -18,7 +18,7 @@ Rectangle {
     implicitHeight: Look.popupHeight
     radius: Look.pushRadius
     color: !enabled ? Look.faceDisabled
-         : primary ? (tap.pressed ? "#0062cc" : "#007aff")
+         : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                    : (tap.pressed ? Look.facePressed : (onWindow ? Look.windowFace : Look.face))
     activeFocusOnTab: true
     Accessible.role: Accessible.Button

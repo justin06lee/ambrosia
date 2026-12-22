@@ -172,7 +172,7 @@ QtObject {
     readonly property color sidebarChevron: dark ? "#a5a19e" : "#706f6e"
     readonly property color sidebarEject: dark ? "#575553" : "#bfbfbf"
     readonly property color sidebarGlyphInactive: dark ? "#a2a09e" : "#a4a4a4"
-    readonly property color sidebarChosen: dark ? "#007aff" : "#0170f5"
+    readonly property color sidebarChosen: Theme.accentName === "blue" ? (dark ? "#007aff" : "#0170f5") : Theme.accent.bg
     readonly property color sidebarChosenInactive: dark ? "#52504e" : "#d5d4d4"
 
     readonly property color sheetFill: dark ? "#302b27" : "#ffffff"

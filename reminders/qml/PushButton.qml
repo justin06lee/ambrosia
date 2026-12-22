@@ -15,7 +15,7 @@ Rectangle {
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
     radius: 6
-    color: primary ? (tap.pressed ? "#0062cc" : "#007aff")
+    color: primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                    : (tap.pressed ? (Theme.dark ? "#464544" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#565656" : "#e2e2e2") : (Theme.dark ? "#383737" : "#efefef")))
     opacity: enabled ? 1 : 0.45
     Accessible.role: Accessible.Button

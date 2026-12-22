@@ -16,7 +16,7 @@ Rectangle {
     implicitHeight: 24
     radius: 6
     color: !enabled ? (Theme.dark ? "#2d2b2b" : "#f5f5f5")
-                    : primary ? (tap.pressed ? "#0064d6" : "#007aff")
+                    : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                               : (tap.pressed ? (Theme.dark ? "#444343" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#565656" : "#e2e2e2") : (Theme.dark ? "#353333" : "#ebebeb")))
     clip: true
     Accessible.role: Accessible.Button

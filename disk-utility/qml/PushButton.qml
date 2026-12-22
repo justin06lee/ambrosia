@@ -15,7 +15,7 @@ Rectangle {
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
     radius: 6
-    color: primary ? (tap.pressed ? "#0064d6" : "#007aff")
+    color: primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                    : alert ? (tap.pressed ? (Theme.dark ? "#5b5959" : "#cecece") : (Theme.dark ? "#4f4d4d" : "#dcdcdc"))
                            : (tap.pressed ? (Theme.dark ? "#454343" : "#dcdcdc") : (Theme.dark ? "#353333" : "#ebebeb"))
     opacity: enabled ? 1 : 0.45
