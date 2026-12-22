@@ -8,6 +8,7 @@
 #include <QJsonObject>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QProcess>
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <QUrlQuery>
@@ -78,6 +79,12 @@ void MessagesClient::loadConfig()
     const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
     m_serverUrl = obj.value(QStringLiteral("serverUrl")).toString().trimmed();
     m_password = obj.value(QStringLiteral("password")).toString();
+    m_pinnedGuids.clear();
+    for (const QJsonValue &v : obj.value(QStringLiteral("pinnedGuids")).toArray()) {
+        const QString s = v.toString();
+        if (!s.isEmpty() && !m_pinnedGuids.contains(s))
+            m_pinnedGuids.append(s);
+    }
 }
 
 void MessagesClient::saveConfig() const
@@ -85,6 +92,10 @@ void MessagesClient::saveConfig() const
     QJsonObject obj;
     obj[QStringLiteral("serverUrl")] = m_serverUrl;
     obj[QStringLiteral("password")] = m_password;
+    QJsonArray pins;
+    for (const QString &g : m_pinnedGuids)
+        pins.append(g);
+    obj[QStringLiteral("pinnedGuids")] = pins;
     QFile f(m_cfgFile);
     if (f.open(QIODevice::WriteOnly)) {
         f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
@@ -435,6 +446,7 @@ void MessagesClient::sendText(const QString &text)
         {QStringLiteral("reactions"), QStringList{}},
     };
     m_activeMessages.append(optimistic);
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("message-sent-email")});
     if (!m_connected) {
         m_localMessages[m_activeChatGuid] = m_activeMessages;
         for (int i = 0; i < m_chats.size(); ++i) {
@@ -560,11 +572,92 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
     });
 }
 
+bool MessagesClient::isPinned(const QString &guid) const
+{
+    return !guid.isEmpty() && m_pinnedGuids.contains(guid);
+}
+
+void MessagesClient::togglePin(const QString &guid)
+{
+    if (guid.isEmpty())
+        return;
+    if (m_pinnedGuids.contains(guid)) {
+        m_pinnedGuids.removeAll(guid);
+    } else if (m_pinnedGuids.size() < 9) {
+        m_pinnedGuids.append(guid);
+    }
+    saveConfig();
+    Q_EMIT chatsChanged();
+}
+
+QVariantList MessagesClient::pinnedChats() const
+{
+    QVariantList out;
+    for (const QString &guid : m_pinnedGuids) {
+        for (const QVariant &v : m_chats) {
+            if (v.toMap().value(QStringLiteral("guid")).toString() == guid) {
+                out.append(v);
+                break;
+            }
+        }
+    }
+    return out;
+}
+
+void MessagesClient::toggleUnread(const QString &guid)
+{
+    if (guid.isEmpty())
+        return;
+    for (int i = 0; i < m_chats.size(); ++i) {
+        QVariantMap c = m_chats[i].toMap();
+        if (c.value(QStringLiteral("guid")).toString() == guid) {
+            c[QStringLiteral("unread")] = !c.value(QStringLiteral("unread")).toBool();
+            m_chats[i] = c;
+            Q_EMIT chatsChanged();
+            return;
+        }
+    }
+}
+
+void MessagesClient::deleteChat(const QString &guid)
+{
+    if (guid.isEmpty())
+        return;
+    m_pinnedGuids.removeAll(guid);
+    saveConfig();
+    for (int i = 0; i < m_chats.size(); ++i) {
+        if (m_chats[i].toMap().value(QStringLiteral("guid")).toString() == guid) {
+            m_chats.removeAt(i);
+            break;
+        }
+    }
+    m_localMessages.remove(guid);
+    if (m_activeChatGuid == guid) {
+        m_activeChatGuid = m_chats.isEmpty() ? QString() : m_chats.first().toMap().value(QStringLiteral("guid")).toString();
+        Q_EMIT activeChatChanged();
+        if (!m_activeChatGuid.isEmpty())
+            selectChat(m_activeChatGuid);
+        else {
+            m_activeMessages.clear();
+            Q_EMIT messagesChanged();
+        }
+    }
+    Q_EMIT chatsChanged();
+}
+
 QVariantList MessagesClient::filteredChats(const QString &query) const
 {
     const QString q = query.trimmed().toLower();
-    if (q.isEmpty())
-        return m_chats;
+    if (q.isEmpty()) {
+        if (m_pinnedGuids.isEmpty())
+            return m_chats;
+        QVariantList out;
+        for (const QVariant &v : m_chats) {
+            if (!m_pinnedGuids.contains(v.toMap().value(QStringLiteral("guid")).toString()))
+                out.append(v);
+        }
+        return out;
+    }
     QVariantList out;
     for (const QVariant &v : m_chats) {
         const QVariantMap c = v.toMap();
