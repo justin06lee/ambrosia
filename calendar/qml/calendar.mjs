@@ -1222,3 +1222,139 @@ export function whenText(shown, hour24) {
     const from = dayLabel(shown.start.date) + ", " + timeText(shown.start.time, hour24);
     return from + " – " + (shown.end.date === shown.start.date ? "" : dayLabel(shown.end.date) + ", ") + timeText(shown.end.time, hour24);
 }
+
+// Natural-language Quick Event parser (macOS Calendar "+" popover):
+// understands relative days (today, tomorrow, next Friday, on Monday),
+// explicit dates (Dec 25, December 25 2027, 2026-12-25, 12/25),
+// single times & ranges (7pm, 12:30pm, 14:00, 2pm-3:30pm, from 9am to 10am),
+// durations (for 45 min, for 2 hours), and locations (at <Place>).
+export function parseQuickEvent(input, now, defaultDuration = 60) {
+    let text = String(input ?? "").trim();
+    if (text === "")
+        return null;
+
+    const todayStr = dayOf(now);
+    const [curYear] = parts(todayStr);
+    let day = todayStr;
+    let time = "";
+    let duration = defaultDuration;
+    let location = "";
+
+    const parseClock = (hStr, mStr, apStr) => {
+        let h = Number(hStr);
+        const m = mStr ? Number(mStr) : 0;
+        const ap = (apStr ?? "").toLowerCase();
+        if (ap === "pm" && h < 12) h += 12;
+        else if (ap === "am" && h === 12) h = 0;
+        if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+        return two(h) + ":" + two(m);
+    };
+
+    // 1. Duration ("for 45 min", "for 1.5 hours", "for 2 hrs")
+    const durRe = /\bfor\s+(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)\b/i;
+    const durM = text.match(durRe);
+    if (durM) {
+        const val = Number(durM[1]);
+        const unit = durM[2].toLowerCase();
+        duration = Math.max(15, Math.round(unit.startsWith("h") ? val * 60 : val));
+        text = text.replace(durRe, " ");
+    }
+
+    // 2. Time range ("from 2pm to 3:30pm", "9:00am-10:30am", "14:00 - 15:30")
+    const rangeRe = /\b(?:from\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:-|–|to)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i;
+    const rangeM = text.match(rangeRe);
+    if (rangeM && (rangeM[2] || rangeM[3] || rangeM[5] || rangeM[6])) {
+        const ap2 = rangeM[6] || rangeM[3] || "";
+        const ap1 = rangeM[3] || (Number(rangeM[1]) <= 12 && ap2 ? ap2 : "");
+        const t1 = parseClock(rangeM[1], rangeM[2], ap1);
+        const t2 = parseClock(rangeM[4], rangeM[5], ap2);
+        if (t1 && t2) {
+            time = t1;
+            const mins = minutesBetween({ date: day, time: t1 }, { date: day, time: t2 });
+            if (mins > 0) duration = mins;
+            text = text.replace(rangeRe, " ");
+        }
+    }
+
+    // 3. Single time ("at 7pm", "at 12:30 pm", "14:00", "7pm")
+    if (time === "") {
+        const singleRe = /\b(?:at\s+)?(?:(\d{1,2})(?::(\d{2}))\s*(am|pm)?|(\d{1,2})\s*(am|pm))\b/i;
+        const singleM = text.match(singleRe);
+        if (singleM) {
+            const t = singleM[1] ? parseClock(singleM[1], singleM[2], singleM[3]) : parseClock(singleM[4], "00", singleM[5]);
+            if (t) {
+                time = t;
+                text = text.replace(singleRe, " ");
+            }
+        }
+    }
+
+    // 4. Relative & weekday dates ("today", "tomorrow", "next Friday", "on Monday")
+    const relRe = /\b(today|tomorrow)\b/i;
+    const relM = text.match(relRe);
+    if (relM) {
+        day = relM[1].toLowerCase() === "tomorrow" ? addDays(todayStr, 1) : todayStr;
+        text = text.replace(relRe, " ");
+    } else {
+        const wdNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+        const wdShort = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+        const wdRe = /\b(?:(on|next|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|wed|thu|fri|sat)\b/i;
+        const wdM = text.match(wdRe);
+        if (wdM) {
+            const wLow = wdM[2].toLowerCase();
+            const targetWd = wdNames.indexOf(wLow) >= 0 ? wdNames.indexOf(wLow) : wdShort.indexOf(wLow);
+            const curWd = weekdayOf(todayStr);
+            let delta = (targetWd - curWd + 7) % 7;
+            if (delta === 0 || (wdM[1] && wdM[1].toLowerCase() === "next"))
+                delta = delta === 0 ? 7 : delta;
+            day = addDays(todayStr, delta);
+            text = text.replace(wdRe, " ");
+        }
+    }
+
+    // 5. Explicit ISO or Month-Day dates ("2026-12-25", "Dec 25", "December 25, 2027", "12/25")
+    const isoRe = /\b(\d{4})-(\d{2})-(\d{2})\b/;
+    const isoM = text.match(isoRe);
+    if (isoM) {
+        day = isoM[1] + "-" + isoM[2] + "-" + isoM[3];
+        text = text.replace(isoRe, " ");
+    } else {
+        const monthMap = {
+            jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
+            may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8,
+            sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+        };
+        const mdRe = /\b(?:on\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i;
+        const mdM = text.match(mdRe);
+        if (mdM) {
+            const mo = monthMap[mdM[1].toLowerCase()];
+            const d = Number(mdM[2]);
+            const y = mdM[3] ? Number(mdM[3]) : curYear;
+            if (mo && d >= 1 && d <= 31) {
+                day = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                text = text.replace(mdRe, " ");
+            }
+        } else {
+            const slashRe = /\b(?:on\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/;
+            const slashM = text.match(slashRe);
+            if (slashM) {
+                const mo = Number(slashM[1]), d = Number(slashM[2]), y = slashM[3] ? Number(slashM[3]) : curYear;
+                if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+                    day = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                    text = text.replace(slashRe, " ");
+                }
+            }
+        }
+    }
+
+    // 6. Location ("at <Place>" remaining at end)
+    const locRe = /\s+at\s+([^,]+?)\s*$/i;
+    const locM = text.match(locRe);
+    if (locM && locM[1].trim().length > 0) {
+        location = locM[1].trim();
+        text = text.replace(locRe, " ");
+    }
+
+    const title = text.replace(/\s+/g, " ").replace(/^\s*(?:on|at)\s+/i, "").replace(/\s+(?:on|at)\s*$/i, "").trim() || "New Event";
+    return { title, day, time, duration, allDay: time === "", location };
+}

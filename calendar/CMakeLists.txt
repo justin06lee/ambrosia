@@ -60,6 +60,7 @@ qt_add_qml_module(ambrosia-calendar
         qml/DayCard.qml
         qml/Tick.qml
         qml/EventCard.qml
+        qml/QuickEventPopover.qml
         qml/CalendarSheet.qml
         qml/SubscribeSheet.qml
         qml/AuthSheet.qml

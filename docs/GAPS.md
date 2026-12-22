@@ -1995,8 +1995,10 @@ it is a copy.
     the system doesn't know is taken as said there; of
     repeat rules only those above are made (a file's weekdays, "second
     Tuesday" and counts are followed; stranger ones show by their
-    plain part and say Custom); no Quick Event from typed words, no
-    week numbers in the small months, no printing, no Calendar
+    plain part and say Custom); Quick Event from typed words
+    (`QuickEventPopover.qml` + `parseQuickEvent` in `calendar.mjs`) and
+    week numbers in the sidebar mini-months (`MiniMonth.qml`) added in
+    round 1574; no printing, no Calendar
     Archive; an event cut or copied is
     Calendar's own (not on the clipboard other programs read); one is
     chosen at a time; where
@@ -2235,6 +2237,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1574 (Calendar Quick Event from natural language + MiniMonth week numbers, Gap #25):** Added `calendar/qml/QuickEventPopover.qml` (floating macOS 27.3 Quick Event popover with live parsed title/date/time-range/location preview, verified via Dark & Light `qmlshot` in `out/ref/r1574/quick-event-{dark,light}.png`) and `parseQuickEvent(input, now, defaultDuration)` in `calendar/qml/calendar.mjs` (relative days, weekday names, explicit dates, single times, time ranges, durations, and `at <location>`). Wired `+` toolbar button (`calendar/qml/Toolbar.qml`), `CalendarWindow.qml`, and `calendar/CMakeLists.txt`. Added ISO week-number left gutter (`showWeekNumbers: Prefs.weekNumbers`) to `calendar/qml/MiniMonth.qml` via `Logic.weekNumber`, plus 3 new unit tests in `calendar/calendar.test.ts` (`45/45` Calendar tests, `483/483` total).
 - **Round 1573 (Photos `File ▸ Print…` `⌘P` via `kit/Printing.qml` + CUPS, Gap #25):** Wired `kit/PrintPanel.qml`, `kit/Printing.qml`, and `kit/printing.cpp` into `photos/CMakeLists.txt` (`Qt6::Pdf` + `PkgConfig::CUPS`) and `packaging/PKGBUILD` (`qt6-webengine` + `libcups`). Added `Library::makePrintPdf(paths, target, paper)` in `photos/src/library.h` & `library.cpp` (300 DPI `QPdfWriter`, exact paper size/orientation, `18pt` margins, `setAutoTransform(true)`, centered aspect-fit photo pages) and wired `File ▸ Print…` (`Ctrl+P` / `Meta+P`) in `photos/qml/MenuBar.qml`, `photos/qml/Shortcuts.qml`, and `photos/qml/PhotosWindow.qml`.
 - **Round 1572 (Reminders Hourly & Custom Interval Repeats + Drag onto Smart Lists + Tag Renaming, Gap #25):** Upgraded `reminders/qml/reminders.mjs`, `reminders/qml/Sidebar.qml`, `reminders/qml/ListPane.qml`, `reminders/qml/RemindersWindow.qml`, and `reminders/reminders.test.ts` (+3 unit tests, 480/480 pass). Added `Hourly` (`FREQ=HOURLY`) & custom interval `RRULE` stepping/formatting (`Every N Hours|Days|Weeks|Months|Years`), inline tag renaming across all lists (`renameTag` with case-insensitive merge/dedup + `Rename Tag…` context menu & double-click), and drag-and-drop onto Smart List tiles (`Today` sets today's due date, `Flagged` flags, `Completed` completes with repeat support, accent ring hover feedback).
 - **MILESTONE ROUND 1570 (Photos real end-to-end `File ▸ Export…` + `Export Unmodified Original…` pipeline, Gap #25):** Wired `photos/qml/ExportSheet.qml` (`activeControls: true`) through `photos/qml/PhotosWindow.qml` & `photos/qml/MenuBar.qml` (`Export N Photos…` + `Export Unmodified Original…`) into a full C++20 export pipeline in `photos/src/library.h` & `photos/src/library.cpp` (`Library::sendOut(paths, folder, options)`): format conversion (`JPEG`/`PNG`/`TIFF`/`HEIC` via Qt plugin or `heif-enc`), JPEG quality (`Low 55` / `Medium 75` / `High 88` / `Maximum 98`), size scaling (`Small 640` / `Medium 1280` / `Large 2048` / `Full Size` / `Custom Width|Height|Dimension`, never upscaling), color space conversion (`Most Compatible`/`sRGB`/`Display P3`/`AdobeRGB`/`Original`), metadata preservation/stripping (JPEG APP1 EXIF with Orientation→1, XMP, APP2 ICC, APP13 IPTC, COM + Qt `textKeys`), file naming (`Use File Name`, `Use Title`, `Sequential` + prefix, `Album Name With Number`), and `Moment Name` (`yyyy-MM-dd`) subfolders (verified in Dark & Light via `qmlshot` in `out/ref/r1570/`).
