@@ -43,6 +43,7 @@ Singleton {
     property var statusPopover: null
 
     property bool searchOpen: false
+    property bool ncEditWidgets: false
     property bool forceQuitOpen: false
     property ShellScreen forceQuitScreen: null
     // A new account's welcome (Welcome.qml), which covers the first screen.
@@ -168,6 +169,15 @@ Singleton {
         kind = "notificationCenter";
     }
 
+    function openEditWidgets(screen) {
+        searchOpen = false;
+        popups.screen = screen ?? Quickshell.screens[0];
+        owner = "notificationCenter";
+        levels = [];
+        ncEditWidgets = true;
+        kind = "notificationCenter";
+    }
+
     function confirm(screen, confirmation) {
         // Taking its place refuses the one before.
         const before = refusal;
@@ -240,6 +250,7 @@ Singleton {
         owner = "";
         levels = [];
         optionHeld = false;
+        ncEditWidgets = false;
         helpPreview = null;
         confirmation = null;
         stack = null;

@@ -88,15 +88,25 @@ PanelWindow {
     // names one) appears among the icons, chosen; on a screen without them
     // it is shown in Files.
     function desktopMenu() {
+        const desktopPath = Quickshell.env("HOME") + "/Desktop";
         const sort = (text, by) => ({ text: text, checked: Settings.desktopSort === by, action: () => Settings.desktopSort = by });
+        const cleanBy = (text, by) => ({ text: text, action: () => { Settings.desktopSort = by; icons.item?.cleanUp(); } });
         return [
             { text: "New Folder", action: () => newFolder.running = true },
-            { text: "Paste Item", action: () => Session.pasteFiles(Quickshell.env("HOME") + "/Desktop") },
+            { separator: true },
+            { text: "Get Info", action: () => Session.info([desktopPath]) },
+            { text: "Paste Item", action: () => Session.pasteFiles(desktopPath) },
             { separator: true },
             { text: "Change Wallpaper…", action: () => Session.settings("wallpaper") },
+            { text: "Edit Widgets…", action: () => Popups.openEditWidgets(window.screen) },
             { separator: true },
             { text: "Use Stacks", checked: Settings.desktopStacks, action: () => Settings.desktopStacks = !Settings.desktopStacks },
             { text: "Clean Up", enabled: Settings.desktopSort === "none" && !Settings.desktopStacks, action: () => icons.item?.cleanUp() },
+            { text: "Clean Up By", enabled: !Settings.desktopStacks, submenu: () => [
+                cleanBy("Name", "name"),
+                cleanBy("Kind", "kind"),
+                cleanBy("Date Modified", "date"),
+            ] },
             { text: "Sort By", submenu: () => [
                 sort("None", "none"),
                 { separator: true },
@@ -104,6 +114,8 @@ PanelWindow {
                 sort("Kind", "kind"),
                 sort("Date Modified", "date"),
             ] },
+            { separator: true },
+            { text: "Show View Options", action: () => Session.settings("dock") },
         ];
     }
     Process {
