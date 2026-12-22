@@ -96,6 +96,9 @@ public:
     Q_INVOKABLE bool adjustColor(const QUrl &file, int quarterTurns, const QVariantMap &params, bool commitStep);
     // Compute 64-bin normalized R/G/B histograms for the active picture.
     Q_INVOKABLE QVariantMap colorHistogram(const QUrl &file) const;
+    // Tools ▸ Assign Profile…: assign a ColorSync / ICC QColorSpace to the picture.
+    Q_INVOKABLE bool assignProfile(const QUrl &file, int quarterTurns, const QString &profileName);
+    Q_INVOKABLE QString colorProfile(const QUrl &file) const;
     // Markup's marks drawn into the picture, in order (qml/markup.mjs
     // says what a mark is and how it is drawn; this draws the same). Words
     // are set in `family`.

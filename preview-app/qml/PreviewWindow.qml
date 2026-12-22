@@ -237,7 +237,7 @@ Window {
     // Tools ▸ Assign Profile…
     function assignProfile() {
         if (editable)
-            profileCard.open();
+            profileCard.open(App.colorProfile(view.source));
     }
     // Tools ▸ Adjust Size…
     function adjustSize() {
@@ -759,6 +759,10 @@ Window {
             id: profileCard
             anchors.fill: parent
             window: win
+            onAssigned: (profileName) => {
+                if (win.view && win.view.assignProfile)
+                    win.view.assignProfile(profileName);
+            }
         }
         GoCard {
             id: goCard
