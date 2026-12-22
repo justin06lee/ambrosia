@@ -1855,6 +1855,11 @@ qt_add_qml_module(ambrosia-settings
     qml/LockScreenMessageSheet.qml
     qml/StartupDiskCardPane.qml
     qml/OpticalDiscSharingPane.qml
+    qml/ScreenTimeAppLimitSheet.qml
+    qml/ScreenTimeDailyLimitSheet.qml
+    qml/AudioNBandEqPane.qml
+    qml/StartupDiskVolumeTile.qml
+    qml/StartupDiskOwnerPickerRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
