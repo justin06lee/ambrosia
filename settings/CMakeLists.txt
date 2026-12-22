@@ -1999,6 +1999,11 @@ qt_add_qml_module(ambrosia-settings
     qml/ScreenTimeUsageLegendTabPane.qml
     qml/CameraIconCellTile.qml
     qml/RemindersSuggestionTableCell.qml
+    qml/MailGeneralPreferencesPane.qml
+    qml/MailPrivacyPreferencesPane.qml
+    qml/MusicGeneralPreferencesPane.qml
+    qml/TvGeneralPreferencesPane.qml
+    qml/FreeformImageHudWindow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
