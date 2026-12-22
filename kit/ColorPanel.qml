@@ -352,7 +352,7 @@ Window {
             radius: parent.radius + 2.5
             color: "transparent"
             border.width: 2.5
-            border.color: panel.dark ? "#2c6f9d" : "#97b7fb"
+            border.color: Theme.accentName === "blue" ? (panel.dark ? "#2c6f9d" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.55 : 0.42)
         }
         Accessible.role: Accessible.EditableText
         Accessible.name: name

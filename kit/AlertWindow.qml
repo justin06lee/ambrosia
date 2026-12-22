@@ -38,7 +38,7 @@ Window {
     readonly property color ground: dark ? "#464646" : "#f2f2f2"
     readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
-    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color push: dark ? "#565656" : "#e2e2e2"
     readonly property color ink: dark ? "#e4e4e4" : "#272727"
     readonly property bool centered: !secret && headText.lineCount <= 1 && (detail === "" || detailText.lineCount <= 1)

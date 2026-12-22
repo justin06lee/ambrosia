@@ -237,7 +237,7 @@ Item {
         Rectangle {
             x: 468; y: 93; width: 66; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
-                : okMa.pressed ? "#0066d6" : "#007aff"
+                : okMa.pressed ? Theme.accent.pressed : Theme.accent.bg
             Text {
                 anchors.centerIn: parent
                 text: "OK"

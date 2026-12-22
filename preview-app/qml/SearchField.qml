@@ -37,7 +37,7 @@ Capsule {
         radius: height / 2
         color: "transparent"
         border.width: 3
-        border.color: Look.dark ? "#296c99" : "#97b7fb"
+        border.color: Theme.accentName === "blue" ? (Look.dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
         visible: input.activeFocus
     }
     Glyph {

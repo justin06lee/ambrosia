@@ -43,7 +43,7 @@ Window {
     readonly property color rule: dark ? "#3f3d3b" : "#e5e5e5"
     readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: dark ? "#333231" : "#eeeeee"
-    readonly property color focusRing: dark ? "#276c9a" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color push: dark ? "#3b3937" : "#efefef"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#a7a5a4" : "#7a7a7a"

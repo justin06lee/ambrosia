@@ -30,7 +30,7 @@ Rectangle {
     readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
     readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: activeControls ? (dark ? "#127eff" : "#0078fa") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOnFill: activeControls ? (Theme.accentName === "blue" ? (dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Text {

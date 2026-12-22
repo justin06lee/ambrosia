@@ -183,7 +183,7 @@ QtObject {
     readonly property color dim: dark ? "#20000000" : "#2d000000"
     readonly property color field: dark ? "#1a1919" : "#ffffff"
     readonly property color fieldRim: dark ? "#3c3733" : "#eeeeee"
-    readonly property color focusRing: dark ? "#2b6e9b" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#2b6e9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color logFill: dark ? "#1d1c1b" : "#f7f7f7"
 
     readonly property color infoBar: dark ? "#31302e" : "#ffffff"

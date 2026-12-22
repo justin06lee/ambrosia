@@ -119,7 +119,7 @@ PreferencesWindow {
                     radius: 9
                     color: "transparent"
                     border.width: 3
-                    border.color: settings.dark ? "#276c9b" : "#97b7fb"
+                    border.color: Theme.accentName === "blue" ? (settings.dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, settings.dark ? 0.55 : 0.42)
                 }
                 TextInput {
                     id: nameInput
