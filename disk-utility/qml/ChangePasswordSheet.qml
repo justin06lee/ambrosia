@@ -26,7 +26,7 @@ Item {
     readonly property color keyRim: dark ? "#5b5959" : "#b4b4b4"
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#007aff" : btnFace
+    readonly property color primaryFill: activeControls ? Theme.accent.bg : btnFace
     readonly property color primaryInk: activeControls ? "#ffffff" : bodyInk
     readonly property color ink: dark ? "#fafafa" : "#060606"
     readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
@@ -211,7 +211,7 @@ Item {
             x: 124; y: 141; width: 265; height: 63
             color: sheet.hintFill
             border.width: 1
-            border.color: hintInput.activeFocus ? "#007aff" : sheet.hintRim
+            border.color: hintInput.activeFocus ? Theme.accent.bg : sheet.hintRim
             TextEdit {
                 id: hintInput
                 anchors.fill: parent; anchors.margins: 4

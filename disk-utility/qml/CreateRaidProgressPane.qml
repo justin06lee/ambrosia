@@ -31,7 +31,7 @@ Rectangle {
             width: Math.max(4, Math.min(parent.width, parent.width * root.progress))
             height: parent.height
             radius: 4
-            color: root.progress > 0 ? (root.dark ? "#0a84ff" : "#007aff") : (root.dark ? "#b2b2b2" : "#b8b8b8")
+            color: root.progress > 0 ? (Theme.accentName === "blue" ? (root.dark ? "#0a84ff" : "#007aff") : Theme.accent.bg) : (root.dark ? "#b2b2b2" : "#b8b8b8")
         }
     }
 

@@ -33,7 +33,7 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color accentBlue: "#007aff"
+    readonly property color accentBlue: Theme.accent.bg
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 

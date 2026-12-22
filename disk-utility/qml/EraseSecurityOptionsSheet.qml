@@ -26,7 +26,7 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
+    readonly property color primaryFill: activeControls ? Theme.accent.bg : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
     readonly property color tickFill: dark ? "#585656" : "#b8b8b8"
