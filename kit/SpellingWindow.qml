@@ -95,7 +95,7 @@ Window {
         }
     }
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: win.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: win.close() }
 
     Rectangle {
         anchors.fill: parent

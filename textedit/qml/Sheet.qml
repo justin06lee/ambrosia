@@ -54,6 +54,12 @@ Rectangle {
         Keys.onReturnPressed: sheet.accepted()
         Keys.onEnterPressed: sheet.accepted()
         Keys.onEscapePressed: sheet.cancelled()
+        Keys.onPressed: (event) => {
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                sheet.cancelled();
+                event.accepted = true;
+            }
+        }
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true

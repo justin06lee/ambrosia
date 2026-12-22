@@ -73,6 +73,19 @@ Rectangle {
         Keys.onReturnPressed: alert.dismiss()
         Keys.onEnterPressed: alert.dismiss()
         Keys.onEscapePressed: alert.dismiss()
+        Keys.onPressed: (event) => {
+            if (!(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) return;
+            if (event.key === Qt.Key_Period) {
+                alert.dismiss();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_C) {
+                copyHelper.text = [alert.title, alert.detail].filter(s => s && s.length > 0).join("\n\n");
+                copyHelper.selectAll();
+                copyHelper.copy();
+                event.accepted = true;
+            }
+        }
+        TextEdit { id: copyHelper; visible: false }
 
         Column {
             id: column

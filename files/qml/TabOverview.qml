@@ -99,7 +99,10 @@ Rectangle {
             highlightedIndex = (highlightedIndex + 1) % tabItems.length;
     }
     Keys.onPressed: (event) => {
-        if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.ShiftModifier)
+        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+            event.accepted = true;
+            overview.closeOverview();
+        } else if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.ShiftModifier)
             && (event.key === Qt.Key_Backslash || event.key === Qt.Key_Bar)) {
             event.accepted = true;
             overview.closeOverview();

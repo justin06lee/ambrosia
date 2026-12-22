@@ -84,6 +84,12 @@ Rectangle {
         Keys.onReturnPressed: convert.accept()
         Keys.onEnterPressed: convert.accept()
         Keys.onEscapePressed: convert.dismiss()
+        Keys.onPressed: (event) => {
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                convert.dismiss();
+                event.accepted = true;
+            }
+        }
 
         // Title ("Convert Image", 13pt Bold centered)
         Text {
