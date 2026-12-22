@@ -1914,6 +1914,11 @@ qt_add_qml_module(ambrosia-settings
     qml/GameCenterChallengeHeaderRow.qml
     qml/GameCenterDashboardHeaderRow.qml
     qml/InternetAccountChooserRadioRow.qml
+    qml/ScreenTimeUsageChartHeaderPane.qml
+    qml/RapportPairedDevicesSheet.qml
+    qml/RapportAuthCodeSheet.qml
+    qml/ScreenTimeCommLimitsPane.qml
+    qml/InternetAccountAppToggleRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
