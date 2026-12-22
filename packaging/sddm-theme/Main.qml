@@ -552,6 +552,30 @@ Item {
             }
         }
 
+        // Lock screen Switch User button (only when the locker reports switching is available).
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: root.height * 0.05
+            spacing: 28 * root.u
+            visible: root.lockScreen && (Boolean(sddm.canSwitchUser) || sddm.canSuspend)
+
+            PowerButton {
+                visible: sddm.canSuspend
+                name: "Sleep"
+                path: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"
+                enabled: sddm.canSuspend
+                onPressed: sddm.suspend()
+            }
+            PowerButton {
+                visible: Boolean(sddm.canSwitchUser)
+                name: "Switch User"
+                path: "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 19.5a6 6 0 0 1 12 0"
+                enabled: Boolean(sddm.canSwitchUser)
+                onPressed: if (typeof sddm.switchUser === "function") sddm.switchUser()
+            }
+        }
+
         // What to log into, when there is more than Ambrosia: click for the next.
         Text {
             anchors.right: parent.right

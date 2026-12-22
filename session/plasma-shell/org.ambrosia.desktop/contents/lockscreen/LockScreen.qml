@@ -1,5 +1,9 @@
 import QtQuick
+import QtQuick.Effects
+import QtQuick.Shapes
 import org.kde.plasma.private.keyboardindicator as KeyboardIndicator
+import org.kde.plasma.private.sessions
+import org.kde.plasma.private.mpris as Mpris
 import Ambrosia
 
 // Ambrosia's lock screen: the login screen's own picture (Login.qml is the
@@ -107,10 +111,15 @@ Item {
         asynchronous: true
     }
 
+    SessionManagement {
+        id: sessionManagement
+    }
+
     // What SDDM hands its theme, as the locker has it.
     QtObject {
         id: sddm
-        readonly property bool canSuspend: false
+        readonly property bool canSuspend: sessionManagement.canSuspend
+        readonly property bool canSwitchUser: sessionManagement.canSwitchUser
         readonly property bool canReboot: false
         readonly property bool canPowerOff: false
         signal loginFailed()
@@ -118,7 +127,14 @@ Item {
         function login(user, password, session) {
             lock.answer(password);
         }
-        function suspend() {}
+        function suspend() {
+            if (sessionManagement.canSuspend)
+                sessionManagement.suspend();
+        }
+        function switchUser() {
+            if (sessionManagement.canSwitchUser)
+                sessionManagement.switchUser();
+        }
         function reboot() {}
         function powerOff() {}
     }
@@ -155,5 +171,167 @@ Item {
         anchors.fill: parent
         focus: true
         lockScreen: true
+    }
+
+    // macOS 26/27 Lock Screen Liquid Glass Now Playing media capsule (MPRIS).
+    Repeater {
+        id: mediaPlayers
+        model: Mpris.MultiplexerModel {}
+
+        delegate: Rectangle {
+            id: mediaCard
+            readonly property real u: Math.max(1, lock.height / 900)
+            readonly property bool activeMedia: model.playbackStatus > Mpris.PlaybackStatus.Stopped
+            visible: index === 0 && activeMedia && model.canControl
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: lock.height * 0.36
+            width: 320 * u
+            height: 66 * u
+            radius: 20 * u
+            color: Qt.rgba(1, 1, 1, lock.night ? 0.20 : 0.26)
+            border.width: 0.75
+            border.color: Qt.rgba(1, 1, 1, lock.night ? 0.42 : 0.58)
+            z: 5
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 0.75
+                radius: parent.radius - 0.75
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, 0.24) }
+                    GradientStop { position: 0.30; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 0.76; color: Qt.rgba(1, 1, 1, 0.0) }
+                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, 0.14) }
+                }
+            }
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "black"
+                shadowOpacity: 0.24
+                shadowBlur: 0.55
+                shadowVerticalOffset: 3
+                blurMax: 18
+            }
+
+            // Album artwork tile
+            Rectangle {
+                id: artBox
+                x: 11 * mediaCard.u
+                anchors.verticalCenter: parent.verticalCenter
+                width: 44 * mediaCard.u
+                height: 44 * mediaCard.u
+                radius: 10 * mediaCard.u
+                color: Qt.rgba(1, 1, 1, 0.14)
+                clip: true
+
+                Image {
+                    id: artImg
+                    anchors.fill: parent
+                    source: model.artUrl || ""
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    visible: status === Image.Ready
+                }
+                Text {
+                    anchors.centerIn: parent
+                    visible: artImg.status !== Image.Ready
+                    text: "♪"
+                    color: Qt.rgba(1, 1, 1, 0.85)
+                    font.pixelSize: 20 * mediaCard.u
+                }
+            }
+
+            Column {
+                x: 65 * mediaCard.u
+                width: mediaCard.width - x - 108 * mediaCard.u
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2 * mediaCard.u
+
+                Text {
+                    width: parent.width
+                    text: (model.track && model.track.length > 0) ? model.track : (model.identity || "Now Playing")
+                    color: Qt.rgba(1, 1, 1, 0.96)
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13 * mediaCard.u
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
+                Text {
+                    width: parent.width
+                    text: model.artist || model.identity || ""
+                    visible: text.length > 0
+                    color: Qt.rgba(1, 1, 1, 0.76)
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11 * mediaCard.u
+                    elide: Text.ElideRight
+                }
+            }
+
+            // Transport controls: Previous / Play-Pause / Next
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: 10 * mediaCard.u
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 4 * mediaCard.u
+
+                Rectangle {
+                    width: 28 * mediaCard.u; height: 28 * mediaCard.u; radius: width / 2
+                    color: prevMa.pressed ? Qt.rgba(1, 1, 1, 0.28) : prevMa.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+                    opacity: model.canGoPrevious ? 1 : 0.35
+                    Shape {
+                        id: prevShape
+                        anchors.centerIn: parent; width: 14 * mediaCard.u; height: 14 * mediaCard.u
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: -1; fillColor: Qt.rgba(1, 1, 1, 0.95)
+                            scale: Qt.size(prevShape.width / 24, prevShape.height / 24)
+                            PathSvg { path: "M6 5h2.2v14H6zM18 6v12l-9-6z" }
+                        }
+                    }
+                    MouseArea {
+                        id: prevMa; anchors.fill: parent; hoverEnabled: true; enabled: model.canGoPrevious
+                        onClicked: model.container.Previous()
+                    }
+                }
+                Rectangle {
+                    width: 32 * mediaCard.u; height: 32 * mediaCard.u; radius: width / 2
+                    color: ppMa.pressed ? Qt.rgba(1, 1, 1, 0.32) : ppMa.containsMouse ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.12)
+                    Shape {
+                        id: ppShape
+                        anchors.centerIn: parent; width: 16 * mediaCard.u; height: 16 * mediaCard.u
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: -1; fillColor: Qt.rgba(1, 1, 1, 0.98)
+                            scale: Qt.size(ppShape.width / 24, ppShape.height / 24)
+                            PathSvg { path: model.playbackStatus === Mpris.PlaybackStatus.Playing ? "M6.5 5h4v14h-4zM13.5 5h4v14h-4z" : "M8 5.2v13.6L19 12z" }
+                        }
+                    }
+                    MouseArea {
+                        id: ppMa; anchors.fill: parent; hoverEnabled: true
+                        onClicked: model.container.PlayPause()
+                    }
+                }
+                Rectangle {
+                    width: 28 * mediaCard.u; height: 28 * mediaCard.u; radius: width / 2
+                    color: nextMa.pressed ? Qt.rgba(1, 1, 1, 0.28) : nextMa.containsMouse ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
+                    opacity: model.canGoNext ? 1 : 0.35
+                    Shape {
+                        id: nextShape
+                        anchors.centerIn: parent; width: 14 * mediaCard.u; height: 14 * mediaCard.u
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: -1; fillColor: Qt.rgba(1, 1, 1, 0.95)
+                            scale: Qt.size(nextShape.width / 24, nextShape.height / 24)
+                            PathSvg { path: "M15.8 5H18v14h-2.2zM6 6v12l9-6z" }
+                        }
+                    }
+                    MouseArea {
+                        id: nextMa; anchors.fill: parent; hoverEnabled: true; enabled: model.canGoNext
+                        onClicked: model.container.Next()
+                    }
+                }
+            }
+        }
     }
 }
