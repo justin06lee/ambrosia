@@ -20,11 +20,11 @@ Scope {
     // Floating ⇧⌘5 Screenshot Bar state & persisted preferences.
     property bool barOpen: false
     property string mode: Settings.screenshotRemember ? Settings.screenshotMode : "screen"
-    property alias saveTo: Settings.screenshotSaveTo
-    property alias timerSeconds: Settings.screenshotTimer
-    property alias showThumbnail: Settings.screenshotThumbnail
-    property alias showPointer: Settings.screenshotPointer
-    property alias rememberLastSelection: Settings.screenshotRemember
+    readonly property string saveTo: Settings.screenshotSaveTo
+    readonly property int timerSeconds: Settings.screenshotTimer
+    readonly property bool showThumbnail: Settings.screenshotThumbnail
+    readonly property bool showPointer: Settings.screenshotPointer
+    readonly property bool rememberLastSelection: Settings.screenshotRemember
     property int countdown: 0
     property string pendingMode: ""
 
@@ -89,8 +89,8 @@ Scope {
     }
 
     function optionsEntries() {
-        const dest = (label, key) => ({ text: label, checked: saveTo === key, action: () => screenshot.saveTo = key });
-        const tm = (label, sec) => ({ text: label, checked: timerSeconds === sec, action: () => screenshot.timerSeconds = sec });
+        const dest = (label, key) => ({ text: label, checked: saveTo === key, action: () => Settings.screenshotSaveTo = key });
+        const tm = (label, sec) => ({ text: label, checked: timerSeconds === sec, action: () => Settings.screenshotTimer = sec });
         return [
             { text: "Save to", heading: true },
             dest("Desktop", "desktop"),
@@ -105,9 +105,9 @@ Scope {
             tm("10 Seconds", 10),
             { separator: true },
             { text: "Options", heading: true },
-            { text: "Show Floating Thumbnail", checked: showThumbnail, action: () => screenshot.showThumbnail = !screenshot.showThumbnail },
-            { text: "Remember Last Selection", checked: rememberLastSelection, action: () => screenshot.rememberLastSelection = !screenshot.rememberLastSelection },
-            { text: "Show Mouse Pointer", checked: showPointer, action: () => screenshot.showPointer = !screenshot.showPointer },
+            { text: "Show Floating Thumbnail", checked: showThumbnail, action: () => Settings.screenshotThumbnail = !Settings.screenshotThumbnail },
+            { text: "Remember Last Selection", checked: rememberLastSelection, action: () => Settings.screenshotRemember = !Settings.screenshotRemember },
+            { text: "Show Mouse Pointer", checked: showPointer, action: () => Settings.screenshotPointer = !Settings.screenshotPointer },
         ];
     }
 
