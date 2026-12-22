@@ -33,6 +33,7 @@ PanelWindow {
     // sidebar shows; a pane this computer lacks just opens Settings).
     readonly property var panes: [
         ["wifi", "Wi‑Fi", "wireless network internet"], ["bluetooth", "Bluetooth", "devices pair"],
+        ["appleaccount", "Apple Account", "icloud apple id drive account"],
         ["network", "Network", "ethernet vpn"], ["battery", "Battery", "energy power low power mode"],
         ["general", "General", ""], ["about", "About", "name version serial"],
         ["softwareupdate", "Software Update", "updates upgrade"], ["storage", "Storage", "disk space"],

@@ -137,4 +137,31 @@ describe("QML runtime hygiene", () => {
             expect(mimeapps).toContain(line);
         }
     });
+
+    test("every System Settings deep link (Session.settings, settings.choose, Spotlight panes) targets a valid Panes.qml id", () => {
+        const panesSrc = readFileSync(join(ROOT, "settings/qml/Panes.qml"), "utf8");
+        const validIds = new Set(Array.from(panesSrc.matchAll(/\{\s*id:\s*"([^"]+)"/g), m => m[1] ?? ""));
+        expect(validIds.size).toBeGreaterThan(25);
+        const bad: string[] = [];
+        for (const dir of ["shell", "settings/qml"]) {
+            for (const file of collectQml(join(ROOT, dir))) {
+                const lines = readFileSync(file, "utf8").split("\n");
+                lines.forEach((line, idx) => {
+                    for (const m of line.matchAll(/(?:Session\.settings|settings\.choose)\(\s*"([^"?]+)(?:\?[^"]*)?"\s*\)/g)) {
+                        const target = m[1] ?? "";
+                        if (!validIds.has(target))
+                            bad.push(`${relative(ROOT, file)}:${idx + 1}: unknown Settings pane "${target}"`);
+                    }
+                });
+            }
+        }
+        const searchSrc = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        const panesBlock = searchSrc.match(/readonly property var panes:\s*\[([\s\S]*?)\n    \]/)?.[1] ?? "";
+        for (const m of panesBlock.matchAll(/\[\s*"([^"]+)"\s*,/g)) {
+            const target = m[1] ?? "";
+            if (!validIds.has(target))
+                bad.push(`shell/Search.qml: unknown Spotlight Settings pane "${target}"`);
+        }
+        expect(bad).toEqual([]);
+    });
 });
