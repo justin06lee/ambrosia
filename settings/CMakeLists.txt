@@ -1543,6 +1543,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CertExtendedKeyUsagePane.qml
         qml/CertIdentityNamePane.qml
         qml/CertCaConclusionPane.qml
+        qml/CertRequestInfoPane.qml
+        qml/FeedbackScreenClippingHud.qml
+        qml/FeedbackUploadProgressBar.qml
+        qml/FeedbackFileAttachmentRow.qml
+        qml/FeedbackNoProjectPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
