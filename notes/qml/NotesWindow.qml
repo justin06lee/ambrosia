@@ -1220,11 +1220,15 @@ Window {
             smartLinks: Prefs.smartLinks
             textReplacement: Prefs.textReplacement
             smartQuotes: Prefs.smartQuotes
+            doubleQuoteStyle: pane.typist.doubleQuoteStyle
+            singleQuoteStyle: pane.typist.singleQuoteStyle
             transientParent: win
             onSmartDashesToggled: (v) => Prefs.smartDashes = v
             onSmartLinksToggled: (v) => Prefs.smartLinks = v
             onTextReplacementToggled: (v) => Prefs.textReplacement = v
             onSmartQuotesToggled: (v) => Prefs.smartQuotes = v
+            onDoubleQuoteStyleSelected: (v) => pane.typist.doubleQuoteStyle = v
+            onSingleQuoteStyleSelected: (v) => pane.typist.singleQuoteStyle = v
             onReplaceAllRequested: pane.applySubstitutions(false)
             onReplaceInSelectionRequested: pane.applySubstitutions(true)
             onTextSettingsRequested: win.showSettings()

@@ -39,9 +39,33 @@ class Typing : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
+    Q_PROPERTY(QString doubleQuoteStyle READ doubleQuoteStyle WRITE setDoubleQuoteStyle NOTIFY quoteStyleChanged)
+    Q_PROPERTY(QString singleQuoteStyle READ singleQuoteStyle WRITE setSingleQuoteStyle NOTIFY quoteStyleChanged)
 
 public:
     using QObject::QObject;
+
+    QString doubleQuoteStyle() const { return m_doubleQuoteStyle; }
+    void setDoubleQuoteStyle(const QString &style)
+    {
+        if (style.size() >= 2 && style != m_doubleQuoteStyle) {
+            m_doubleQuoteStyle = style;
+            Q_EMIT quoteStyleChanged();
+        }
+    }
+    QString singleQuoteStyle() const { return m_singleQuoteStyle; }
+    void setSingleQuoteStyle(const QString &style)
+    {
+        if (style.size() >= 2 && style != m_singleQuoteStyle) {
+            m_singleQuoteStyle = style;
+            Q_EMIT quoteStyleChanged();
+        }
+    }
+
+Q_SIGNALS:
+    void quoteStyleChanged();
+
+public:
 
     // A key about to go into `edit` (call from Keys.onPressed with the
     // event's text): true when something else was typed in its place.
@@ -60,8 +84,10 @@ public:
         QString put;
         if (quotes && (key == u'"' || key == u'\'')) {
             const QString before = from > 0 ? textOf(edit, from - 1, from) : QString();
-            const bool opens = before.isEmpty() || before.at(0).isSpace() || QStringView(u"([{<“‘—–-/").contains(before.at(0));
-            put = key == u'"' ? (opens ? QStringLiteral(u"“") : QStringLiteral(u"”")) : (opens ? QStringLiteral(u"‘") : QStringLiteral(u"’"));
+            const bool opens = before.isEmpty() || before.at(0).isSpace() || QStringView(u"([{<“‘«„‹‚—–-/").contains(before.at(0));
+            const QChar openD = m_doubleQuoteStyle.front(), closeD = m_doubleQuoteStyle.back();
+            const QChar openS = m_singleQuoteStyle.front(), closeS = m_singleQuoteStyle.back();
+            put = key == u'"' ? QString(opens ? openD : closeD) : QString(opens ? openS : closeS);
         } else if (dashes && key == u'-' && from == to && from > 0 && textOf(edit, from - 1, from) == QStringLiteral(u"-")) {
             select(edit, from - 1, from);
             put = QStringLiteral(u"—");
@@ -353,7 +379,8 @@ public:
     }
 
     // Batch substitutions for SubstitutionsPanel ("Replace All" / "Replace in Selection").
-    static QString substituteString(const QString &input, bool quotes, bool dashes, bool textReplace)
+    static QString substituteString(const QString &input, bool quotes, bool dashes, bool textReplace,
+                                    QChar openD = u'“', QChar closeD = u'”', QChar openS = u'‘', QChar closeS = u'’')
     {
         QString out = input;
         if (textReplace) {
@@ -376,8 +403,8 @@ public:
             for (int i = 0; i < out.size(); ++i) {
                 const QChar c = out.at(i);
                 if (c == u'"' || c == u'\'') {
-                    const bool opens = i == 0 || out.at(i - 1).isSpace() || QStringView(u"([{<“‘—–-/").contains(out.at(i - 1));
-                    curled.append(c == u'"' ? (opens ? u'“' : u'”') : (opens ? u'‘' : u'’'));
+                    const bool opens = i == 0 || out.at(i - 1).isSpace() || QStringView(u"([{<“‘«„‹‚—–-/").contains(out.at(i - 1));
+                    curled.append(c == u'"' ? (opens ? openD : closeD) : (opens ? openS : closeS));
                 } else {
                     curled.append(c);
                 }
@@ -409,7 +436,9 @@ public:
             c.setPosition(bStart);
             c.setPosition(bEnd, QTextCursor::KeepAnchor);
             const QString was = c.selectedText();
-            const QString now = substituteString(was, quotes, dashes, textReplace);
+            const QString now = substituteString(was, quotes, dashes, textReplace,
+                                                 m_doubleQuoteStyle.front(), m_doubleQuoteStyle.back(),
+                                                 m_singleQuoteStyle.front(), m_singleQuoteStyle.back());
             if (now != was) {
                 c.insertText(now);
                 ++replaced;
@@ -466,4 +495,6 @@ private:
     }
 
     bool m_typing = false;
+    QString m_doubleQuoteStyle = QStringLiteral(u"“abc”");
+    QString m_singleQuoteStyle = QStringLiteral(u"‘abc’");
 };

@@ -1206,11 +1206,15 @@ Window {
             smartLinks: win.smartLinks
             textReplacement: win.textReplacement
             smartQuotes: win.smartQuotes
+            doubleQuoteStyle: typing.doubleQuoteStyle
+            singleQuoteStyle: typing.singleQuoteStyle
             transientParent: win
             onSmartDashesToggled: (v) => win.smartDashes = v
             onSmartLinksToggled: (v) => { if (win.rich) win.smartLinks = v; }
             onTextReplacementToggled: (v) => win.textReplacement = v
             onSmartQuotesToggled: (v) => win.smartQuotes = v
+            onDoubleQuoteStyleSelected: (v) => typing.doubleQuoteStyle = v
+            onSingleQuoteStyleSelected: (v) => typing.singleQuoteStyle = v
             onReplaceAllRequested: win.applySubstitutions(false)
             onReplaceInSelectionRequested: win.applySubstitutions(true)
             onTextSettingsRequested: Preferences.show("TextEditor", "SettingsWindow")

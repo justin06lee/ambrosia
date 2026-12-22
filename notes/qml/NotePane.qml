@@ -643,6 +643,7 @@ Item {
         Platform.MenuItem { text: "Add Row Below"; onTriggered: pane.window.table("rowBelow") }
         Platform.MenuItem { text: rowMenu.count > 1 ? "Delete " + rowMenu.count + " Rows" : "Delete Row"; onTriggered: pane.window.table("deleteRows") }
     }
+    readonly property var typist: typing
     Typing { id: typing }
     // Edit ▸ Transformations. (Not `transform`: an Item has a property
     // of that name, which a function here would never be reached past.)
