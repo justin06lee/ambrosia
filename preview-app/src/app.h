@@ -84,6 +84,7 @@ public:
     // its pixels as shown) when one is selected.
     Q_INVOKABLE void copyPicture(const QUrl &file, int quarterTurns, const QRectF &part = QRectF(), bool inverted = false);
     Q_INVOKABLE bool clearSelection(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted = false);
+    Q_INVOKABLE bool instantAlpha(const QUrl &file, int quarterTurns, int seedX, int seedY, int tolerance);
     // Tools' changes to a picture (edits.h keeps the changed picture until
     // it is saved). Each takes the quarter turns the view shows it by and
     // makes them part of the picture: the view then shows it unturned.
