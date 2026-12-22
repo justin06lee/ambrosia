@@ -23,13 +23,26 @@ Item {
         { key: "keywords", glyph: "search", name: "Keywords" },
         { key: "annotations", glyph: "highlighter", name: "Annotations" },
     ]
-    property var keywords: []
+    readonly property var keywords: pdf
+        ? (window.doc.pageCount >= 0 ? window.doc.keywords() : [])
+        : []
+    property string copiedRow: ""
+    Timer { id: copiedClear; interval: 1100; onTriggered: panel.copiedRow = "" }
+    function copyField(label, value) {
+        if (!value || value === "-")
+            return;
+        App.copy(value);
+        copiedRow = label;
+        copiedClear.restart();
+    }
     onPdfChanged: tab = "general"
 
     readonly property var general: pdf
         ? (window.doc.pageCount >= 0 ? window.doc.info(page) : [])
         : (App.revision >= 0 ? App.info(file) : [])
-    readonly property var more: !pdf && tab === "more" && App.revision >= 0 ? App.moreInfo(file) : []
+    readonly property var more: tab === "more"
+        ? (pdf ? (window.doc.pageCount >= 0 ? window.doc.moreInfo(page) : []) : (App.revision >= 0 ? App.moreInfo(file) : []))
+        : []
     property int group: 0
     onMoreChanged: if (group >= more.length) group = 0
 
@@ -210,11 +223,16 @@ Item {
                                     y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 32 : Math.round((36 - height) / 2))
                                     horizontalAlignment: Text.AlignRight
                                     elide: Text.ElideMiddle
-                                    text: infoRow.modelData.value
+                                    text: panel.copiedRow === infoRow.modelData.label ? "Copied" : infoRow.modelData.value
                                     font.family: Theme.uiFont
                                     font.pixelSize: 12
-                                    color: panel.valueInk
+                                    color: panel.copiedRow === infoRow.modelData.label ? panel.segActive : panel.valueInk
                                     renderType: Text.NativeRendering
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: infoRow.modelData.value !== "-" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                    onClicked: panel.copyField(infoRow.modelData.label, infoRow.modelData.value)
                                 }
                             }
                         }
@@ -327,11 +345,16 @@ Item {
                                 width: parent.width * 0.52 - 10
                                 horizontalAlignment: Text.AlignRight
                                 elide: Text.ElideRight
-                                text: mRow.modelData[1]
+                                text: panel.copiedRow === mRow.modelData[0] ? "Copied" : mRow.modelData[1]
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
-                                color: panel.valueInk
+                                color: panel.copiedRow === mRow.modelData[0] ? panel.segActive : panel.valueInk
                                 renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: mRow.modelData[1] !== "-" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: panel.copyField(mRow.modelData[0], mRow.modelData[1])
                             }
                         }
                     }
@@ -419,18 +442,47 @@ Item {
                 width: parent.width - 20
                 Repeater {
                     model: parent.parent.items
-                    Text {
+                    Rectangle {
+                        id: annRow
                         required property var modelData
                         required property int index
+                        readonly property bool chosen: (panel.window.view?.chosen ?? -1) === index
+                        width: annCol.width
                         height: 28
-                        verticalAlignment: Text.AlignVCenter
-                        text: (modelData.kind ?? "Annotation") + (modelData.text ? ": " + modelData.text : " #" + (index + 1))
-                        font.family: Theme.uiFont
-                        font.pixelSize: 12
-                        color: panel.labelInk
-                        elide: Text.ElideRight
-                        width: parent.width
-                        renderType: Text.NativeRendering
+                        radius: 6
+                        color: chosen ? panel.segActive : "transparent"
+
+                        Text {
+                            anchors { left: parent.left; leftMargin: 6; right: delBtn.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                            text: (annRow.modelData.kind ?? "Annotation") + (annRow.modelData.text ? ": " + annRow.modelData.text : " #" + (annRow.index + 1))
+                            font.family: Theme.uiFont
+                            font.pixelSize: 12
+                            color: annRow.chosen ? "#ffffff" : panel.labelInk
+                            elide: Text.ElideRight
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: delBtn.left }
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: if (panel.window.view) panel.window.view.chosen = annRow.index
+                        }
+                        Text {
+                            id: delBtn
+                            anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                            text: "×"
+                            font.family: Theme.uiFont
+                            font.pixelSize: 14
+                            color: annRow.chosen ? "#ffffff" : panel.valueInk
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (panel.window.view && panel.window.view.deleteMark)
+                                        panel.window.view.deleteMark(annRow.index);
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -85,6 +85,10 @@ public:
     // PDF's version, how many pages and the size of page `page`, then
     // what it says of itself.
     Q_INVOKABLE QVariantList info(int page) const;
+    // The inspector's More Info groups for a PDF (PDF details & Security).
+    Q_INVOKABLE QVariantList moreInfo(int page) const;
+    // Document keywords from PDF metadata, split & trimmed.
+    Q_INVOKABLE QStringList keywords() const;
 
 Q_SIGNALS:
     void sourceChanged();
@@ -110,6 +114,7 @@ private:
     QVariantList m_pageSizes;
     QVariantList m_outline;
     bool m_locked = false;
+    bool m_wasUnlocked = false;
     bool m_failed = false;
     QString m_find;
     QList<Match> m_matches;

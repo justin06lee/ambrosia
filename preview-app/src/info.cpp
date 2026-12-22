@@ -2,8 +2,10 @@
 #include "edits.h"
 
 #include <QColorSpace>
+#include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QImageReader>
 #include <QLocale>
 #include <QMimeDatabase>
 #include <QPixelFormat>
@@ -176,6 +178,9 @@ QVariantList Info::picture(const QString &path)
 QVariantList Info::pictureMore(const QString &path)
 {
     QVariantList groups;
+    QImageReader reader(path);
+    const QByteArray fmt = reader.format().toUpper();
+    const int frameCount = reader.imageCount();
     const QImage picture = Edits::read(path);
     if (!picture.isNull()) {
         QVariantList rows = {
@@ -187,26 +192,75 @@ QVariantList Info::pictureMore(const QString &path)
             QVariant(row(QStringLiteral("Pixel Height"), QLocale().toString(picture.height()))),
             QVariant(row(QStringLiteral("Pixel Width"), QLocale().toString(picture.width()))),
         };
+        if (!fmt.isEmpty())
+            rows.append(QVariant(row(QStringLiteral("Format"), QString::fromLatin1(fmt))));
+        if (frameCount > 1)
+            rows.append(QVariant(row(QStringLiteral("Frames"), QLocale().toString(frameCount))));
         if (!profile(picture).isEmpty())
             rows.append(QVariant(row(QStringLiteral("Profile Name"), profile(picture))));
         groups.append(group(QStringLiteral("General"), rows));
+
+        // Embedded text metadata (PNG tEXt/iTXt/zTXt, TIFF descriptions, WebP/GIF comments).
+        QStringList textKeys = picture.textKeys();
+        std::sort(textKeys.begin(), textKeys.end(), [](const QString &a, const QString &b) {
+            return a.localeAwareCompare(b) < 0;
+        });
+        QVariantList textRows;
+        for (const QString &key : textKeys) {
+            const QString val = picture.text(key).trimmed();
+            if (!val.isEmpty())
+                textRows.append(QVariant(row(key, val)));
+        }
+        if (!textRows.isEmpty())
+            groups.append(group(fmt.isEmpty() ? QStringLiteral("Metadata") : QString::fromLatin1(fmt), textRows));
     }
 #ifdef PREVIEW_EXIF
-    // What the file itself says: a changed picture's are still its
-    // file's until it is saved.
+    // What the file itself says: JPEG APP1, raw TIFF (II/MM), or PNG eXIf chunk.
     // (Only what is written there: libexif would add the tags the
     // standard asks for.)
     ExifData *data = exif_data_new();
     if (data) {
         exif_data_unset_option(data, EXIF_DATA_OPTION_FOLLOW_SPECIFICATION);
+        bool loaded = false;
         if (ExifLoader *loader = exif_loader_new()) {
             exif_loader_write_file(loader, path.toLocal8Bit().constData());
             const unsigned char *bytes = nullptr;
             unsigned int count = 0;
             exif_loader_get_buf(loader, &bytes, &count);
-            if (bytes && count > 0)
+            if (bytes && count > 0) {
                 exif_data_load_data(data, bytes, count);
+                loaded = true;
+            }
             exif_loader_unref(loader);
+        }
+        if (!loaded) {
+            QFile rawFile(path);
+            if (rawFile.open(QIODevice::ReadOnly)) {
+                const QByteArray raw = rawFile.read(16 * 1024 * 1024);
+                // Direct TIFF header ("II*\0" or "MM\0*")
+                if (raw.size() >= 8 && ((raw[0] == 'I' && raw[1] == 'I' && raw[2] == 42 && raw[3] == 0)
+                                        || (raw[0] == 'M' && raw[1] == 'M' && raw[2] == 0 && raw[3] == 42))) {
+                    exif_data_load_data(data, reinterpret_cast<const unsigned char *>(raw.constData()),
+                                        static_cast<unsigned int>(raw.size()));
+                } else if (raw.size() >= 24 && raw.startsWith("\x89PNG\r\n\x1a\n")) {
+                    // PNG eXIf chunk carries a raw TIFF header payload.
+                    int pos = 8;
+                    while (pos + 12 <= raw.size()) {
+                        const quint32 len = (quint32(quint8(raw[pos])) << 24) | (quint32(quint8(raw[pos + 1])) << 16)
+                                          | (quint32(quint8(raw[pos + 2])) << 8) | quint32(quint8(raw[pos + 3]));
+                        if (pos + 12 + qint64(len) > raw.size())
+                            break;
+                        if (raw.mid(pos + 4, 4) == "eXIf" && len >= 8) {
+                            QByteArray exifBuf("Exif\0\0", 6);
+                            exifBuf.append(raw.constData() + pos + 8, int(len));
+                            exif_data_load_data(data, reinterpret_cast<const unsigned char *>(exifBuf.constData()),
+                                                static_cast<unsigned int>(exifBuf.size()));
+                            break;
+                        }
+                        pos += 12 + int(len);
+                    }
+                }
+            }
         }
         const QVariantList exif = tags(data, EXIF_IFD_EXIF);
         const QVariantList gps = tags(data, EXIF_IFD_GPS);
