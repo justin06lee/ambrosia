@@ -39,6 +39,8 @@ Item {
     property var customPositions: ({})
     // The right button on the picture itself, at a place in this item.
     signal menuRequested(real x, real y)
+    // A plain left click on empty wallpaper (no selection cleared, no drag).
+    signal wallpaperClicked()
 
     focus: chosen.length > 0 && renaming === ""
 
@@ -439,9 +441,13 @@ Item {
         property point from
         property var before: []
         property bool banding: false
+        property bool hadSelection: false
+        property bool dragged: false
 
         onPressed: mouse => {
             desk.renaming = "";
+            hadSelection = desk.chosen.length > 0;
+            dragged = false;
             const adding = mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.ShiftModifier);
             if (!adding)
                 desk.chosen = [];
@@ -456,6 +462,8 @@ Item {
         onPositionChanged: mouse => {
             if (!banding)
                 return;
+            if (!dragged && (Math.abs(mouse.x - from.x) >= 4 || Math.abs(mouse.y - from.y) >= 4))
+                dragged = true;
             band.x = Math.min(from.x, mouse.x);
             band.y = Math.min(from.y, mouse.y);
             band.width = Math.abs(mouse.x - from.x);
@@ -469,11 +477,14 @@ Item {
             }
             desk.chosen = before.filter(path => !crossed.includes(path)).concat(crossed);
         }
-        onReleased: {
+        onReleased: mouse => {
+            const wasBanding = banding;
             banding = false;
             band.width = band.height = 0;
             if (desk.chosen.length > 0)
                 desk.forceActiveFocus();
+            else if (wasBanding && !dragged && !hadSelection && mouse.button === Qt.LeftButton)
+                desk.wallpaperClicked();
         }
     }
 

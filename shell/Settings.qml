@@ -5,7 +5,8 @@ import QtQuick
 
 // The shell's settings, kept in ~/.config/ambrosia/settings.json, which the
 // Settings app reads and writes too: a change from either reaches the other.
-// Changing one from QML writes the file, dropping any key not declared here.
+// Writes preserve any extra keys written by Settings (Preferences.set) so
+// shell updates never clobber System Settings preferences.
 Singleton {
     id: settings
 
@@ -66,10 +67,19 @@ Singleton {
     // "calculator", "files" and "folders", and kinds of file as
     // "files:images" (Search.qml's kinds).
     property alias searchOff: adapter.searchOff
-    // How the desktop's icons are ordered: "name", "kind" or "date", and whether
-    // files are grouped into macOS Desktop Stacks by kind.
+    // How the desktop's icons are ordered: "name", "kind" or "date", whether
+    // files are grouped into macOS Desktop Stacks by kind, whether icons are
+    // shown on the Desktop / in Stage Manager, and wallpaper click-to-reveal.
     property alias desktopSort: adapter.desktopSort
     property alias desktopStacks: adapter.desktopStacks
+    property alias desktopShowItems: adapter.desktopShowItems
+    property alias stageManagerShowItems: adapter.stageManagerShowItems
+    property alias clickWallpaperToShowDesktop: adapter.clickWallpaperToShowDesktop
+    // Accessibility & sound settings shared with System Settings.
+    property alias reduceTransparency: adapter.reduceTransparency
+    property alias increaseContrast: adapter.increaseContrast
+    property alias uiSoundEffects: adapter.uiSoundEffects
+    property alias startupSound: adapter.startupSound
     // How the Dock Downloads stack is sorted ("date", "name", "kind"),
     // displayed on the Dock ("stack", "folder"), and opened ("automatic", "fan", "grid").
     property alias stackSort: adapter.stackSort
@@ -88,6 +98,59 @@ Singleton {
     property alias welcome: adapter.welcome
     // Read once: from here on, a change is one somebody made.
     property bool loaded: false
+    // Extra keys written by Settings (Preferences.set) that aren't shell-owned.
+    property var extraKeys: ({})
+    property string lastWritten: ""
+    readonly property var managedKeys: [
+        "dock", "appearance", "dark", "accent", "accentMode", "glassTint",
+        "highlightColor", "iconStyle", "doNotDisturb", "dndUntil", "airdrop",
+        "stageManager", "wallpaper", "wallpaperFit", "wallpaperRecent",
+        "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
+        "dockBounce", "dockIndicators", "menuBarAutohide", "menuBarBackground",
+        "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
+        "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
+        "notificationPreviews", "notificationApps", "notificationsOff",
+        "searchOff", "desktopSort", "desktopStacks", "desktopShowItems",
+        "stageManagerShowItems", "clickWallpaperToShowDesktop",
+        "reduceTransparency", "increaseContrast", "uiSoundEffects",
+        "startupSound", "welcome", "migrated", "dockRecents", "stackSort",
+        "stackDisplay", "stackView", "menuBarOrder", "screenshotSaveTo",
+        "screenshotTimer", "screenshotThumbnail", "screenshotPointer",
+        "screenshotMode", "screenshotRemember",
+    ]
+    function toPlain(v) {
+        if (v !== null && typeof v === "object" && typeof v.length === "number") {
+            const arr = [];
+            for (let i = 0; i < v.length; i++) arr.push(v[i]);
+            return arr;
+        }
+        return v;
+    }
+    function absorbExtras(rawText) {
+        if (!rawText) return;
+        try {
+            const parsed = JSON.parse(rawText);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
+            const kept = {};
+            const known = new Set(managedKeys);
+            for (const key in parsed) {
+                if (!known.has(key))
+                    kept[key] = parsed[key];
+            }
+            extraKeys = kept;
+        } catch (_) {}
+    }
+    function savePreservingExtras() {
+        const merged = Object.assign({}, extraKeys);
+        for (let i = 0; i < managedKeys.length; i++) {
+            const key = managedKeys[i];
+            merged[key] = toPlain(adapter[key]);
+        }
+        const json = JSON.stringify(merged, null, 4) + "\n";
+        if (json === lastWritten) return;
+        lastWritten = json;
+        file.setText(json);
+    }
 
     // Where they were before: the first start here takes them from there.
     FileView {
@@ -103,22 +166,24 @@ Singleton {
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
+            settings.absorbExtras(text());
             settings.migrate();
             Qt.callLater(() => settings.loaded = true);
         }
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: settings.savePreservingExtras()
         onLoadFailed: error => {
             if (error !== FileViewError.FileNotFound)
                 return;
             const old = before.text();
             if (old) {
+                settings.absorbExtras(old);
                 setText(old);
             } else {
                 // No settings at all: an account's first login. Nothing is
                 // read back after this write, so what onLoaded does is
                 // done here.
                 adapter.welcome = true;
-                writeAdapter();
+                settings.savePreservingExtras();
                 settings.migrate();
                 Qt.callLater(() => settings.loaded = true);
             }
@@ -169,6 +234,13 @@ Singleton {
             property list<string> searchOff: []
             property string desktopSort: "name"
             property bool desktopStacks: false
+            property bool desktopShowItems: true
+            property bool stageManagerShowItems: false
+            property string clickWallpaperToShowDesktop: "always"
+            property bool reduceTransparency: false
+            property bool increaseContrast: false
+            property bool uiSoundEffects: true
+            property bool startupSound: true
             // True from an account's first login until its welcome is done.
             property bool welcome: false
             // How many of migrate()'s steps this file has been through.
