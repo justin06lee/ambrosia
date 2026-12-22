@@ -27,6 +27,7 @@
 #include <QPageSize>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPolygonF>
 #include <QPdfWriter>
 #include <QPalette>
 #include <QProcess>
@@ -108,7 +109,75 @@ void App::copy(const QString &text)
     QGuiApplication::clipboard()->setText(text);
 }
 
-void App::copyPicture(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted)
+namespace
+{
+QPainterPath buildSelectionPath(const QRect &chosen, const QString &shape, const QVariantList &points)
+{
+    QPainterPath path;
+    if (shape == QLatin1String("ellipse")) {
+        path.addEllipse(QRectF(chosen));
+    } else if (shape == QLatin1String("lasso") && points.size() >= 6) {
+        QPolygonF poly;
+        poly.reserve(points.size() / 2);
+        for (int i = 0; i + 1 < points.size(); i += 2)
+            poly.append(QPointF(points.at(i).toDouble(), points.at(i + 1).toDouble()));
+        path.addPolygon(poly);
+        path.closeSubpath();
+    } else {
+        path.addRect(QRectF(chosen));
+    }
+    return path;
+}
+
+QImage cropWithPath(const QImage &picture, const QRect &chosen, const QString &shape, const QVariantList &points)
+{
+    if (chosen.isEmpty())
+        return {};
+    if (shape != QLatin1String("ellipse") && shape != QLatin1String("lasso"))
+        return picture.copy(chosen);
+    const QPainterPath path = buildSelectionPath(chosen, shape, points);
+    if (path.isEmpty())
+        return picture.copy(chosen);
+    QImage out(chosen.size(), QImage::Format_ARGB32);
+    out.fill(Qt::transparent);
+    out.setColorSpace(picture.colorSpace());
+    out.setDotsPerMeterX(picture.dotsPerMeterX());
+    out.setDotsPerMeterY(picture.dotsPerMeterY());
+    QPainter p(&out);
+    p.setRenderHint(QPainter::Antialiasing, true);
+    p.setClipPath(path.translated(-chosen.topLeft()));
+    p.drawImage(0, 0, picture.copy(chosen));
+    p.end();
+    return out;
+}
+
+QImage clearWithPath(const QImage &picture, const QRect &chosen, bool inverted, const QString &shape, const QVariantList &points)
+{
+    if (chosen.isEmpty())
+        return {};
+    const QPainterPath sel = buildSelectionPath(chosen, shape, points);
+    if (sel.isEmpty())
+        return {};
+    QImage out = picture.convertToFormat(QImage::Format_ARGB32);
+    out.setColorSpace(picture.colorSpace());
+    out.setDotsPerMeterX(picture.dotsPerMeterX());
+    out.setDotsPerMeterY(picture.dotsPerMeterY());
+    QPainter p(&out);
+    p.setRenderHint(QPainter::Antialiasing, shape != QLatin1String("rect"));
+    p.setCompositionMode(QPainter::CompositionMode_Clear);
+    if (!inverted) {
+        p.fillPath(sel, Qt::transparent);
+    } else {
+        QPainterPath full;
+        full.addRect(QRectF(out.rect()));
+        p.fillPath(full.subtracted(sel), Qt::transparent);
+    }
+    p.end();
+    return out;
+}
+} // namespace
+
+void App::copyPicture(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted, const QString &shape, const QVariantList &points)
 {
     QImage picture = Edits::read(file.toLocalFile());
     if (picture.isNull())
@@ -117,48 +186,19 @@ void App::copyPicture(const QUrl &file, int quarterTurns, const QRectF &part, bo
         picture = picture.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
     const QRect chosen = part.toAlignedRect().intersected(picture.rect());
     if (!part.isEmpty() && !chosen.isEmpty()) {
-        if (!inverted) {
-            picture = picture.copy(chosen);
-        } else {
-            QImage out = picture.convertToFormat(QImage::Format_ARGB32);
-            out.setColorSpace(picture.colorSpace());
-            QPainter p(&out);
-            p.setCompositionMode(QPainter::CompositionMode_Clear);
-            p.fillRect(chosen, Qt::transparent);
-            p.end();
-            picture = out;
-        }
+        if (!inverted)
+            picture = cropWithPath(picture, chosen, shape, points);
+        else
+            picture = clearWithPath(picture, chosen, false, shape, points);
     }
     QGuiApplication::clipboard()->setImage(picture);
 }
 
-bool App::clearSelection(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted)
+bool App::clearSelection(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted, const QString &shape, const QVariantList &points)
 {
     return change(file, quarterTurns, [&](const QImage &picture) {
         const QRect chosen = part.toAlignedRect().intersected(picture.rect());
-        if (chosen.isEmpty())
-            return QImage();
-        QImage out = picture.convertToFormat(QImage::Format_ARGB32);
-        out.setColorSpace(picture.colorSpace());
-        out.setDotsPerMeterX(picture.dotsPerMeterX());
-        out.setDotsPerMeterY(picture.dotsPerMeterY());
-        QPainter p(&out);
-        p.setCompositionMode(QPainter::CompositionMode_Clear);
-        if (!inverted) {
-            p.fillRect(chosen, Qt::transparent);
-        } else {
-            const QRect full = out.rect();
-            if (chosen.top() > full.top())
-                p.fillRect(QRect(full.left(), full.top(), full.width(), chosen.top() - full.top()), Qt::transparent);
-            if (chosen.bottom() < full.bottom())
-                p.fillRect(QRect(full.left(), chosen.bottom() + 1, full.width(), full.bottom() - chosen.bottom()), Qt::transparent);
-            if (chosen.left() > full.left())
-                p.fillRect(QRect(full.left(), chosen.top(), chosen.left() - full.left(), chosen.height()), Qt::transparent);
-            if (chosen.right() < full.right())
-                p.fillRect(QRect(chosen.right() + 1, chosen.top(), full.right() - chosen.right(), chosen.height()), Qt::transparent);
-        }
-        p.end();
-        return out;
+        return clearWithPath(picture, chosen, inverted, shape, points);
     });
 }
 
@@ -268,11 +308,11 @@ bool App::change(const QUrl &file, int quarterTurns, const std::function<QImage(
     return true;
 }
 
-bool App::crop(const QUrl &file, int quarterTurns, const QRectF &part)
+bool App::crop(const QUrl &file, int quarterTurns, const QRectF &part, const QString &shape, const QVariantList &points)
 {
     return change(file, quarterTurns, [&](const QImage &picture) {
         const QRect chosen = part.toAlignedRect().intersected(picture.rect());
-        return chosen.isEmpty() ? QImage() : picture.copy(chosen);
+        return cropWithPath(picture, chosen, shape, points);
     });
 }
 
@@ -921,11 +961,62 @@ QImage exportPicture(const QString &from, bool fromPdf, int page, int quarterTur
     return picture;
 }
 
+QImage applyQuartzFilter(const QImage &source, const QString &filter)
+{
+    if (source.isNull() || filter.isEmpty() || filter == QLatin1String("none"))
+        return source;
+    if (filter == QLatin1String("reduce")) {
+        const int longest = qMax(source.width(), source.height());
+        if (longest <= 1600)
+            return source;
+        const QSize target = source.size().scaled(1600, 1600, Qt::KeepAspectRatio);
+        QImage small = source.scaled(target, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        small.setColorSpace(source.colorSpace());
+        small.setDotsPerMeterX(source.dotsPerMeterX());
+        small.setDotsPerMeterY(source.dotsPerMeterY());
+        return small;
+    }
+    QImage out = source.convertToFormat(QImage::Format_ARGB32);
+    out.setColorSpace(source.colorSpace());
+    out.setDotsPerMeterX(source.dotsPerMeterX());
+    out.setDotsPerMeterY(source.dotsPerMeterY());
+    const int w = out.width(), h = out.height();
+    for (int y = 0; y < h; ++y) {
+        QRgb *line = reinterpret_cast<QRgb *>(out.scanLine(y));
+        for (int x = 0; x < w; ++x) {
+            const QRgb px = line[x];
+            const int r = qRed(px), g = qGreen(px), b = qBlue(px), a = qAlpha(px);
+            if (filter == QLatin1String("gray")) {
+                const int v = qBound(0, int(std::lround(0.2126 * r + 0.7152 * g + 0.0722 * b)), 255);
+                line[x] = qRgba(v, v, v, a);
+            } else if (filter == QLatin1String("bw")) {
+                const double luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                const int v = luma >= 128.0 ? 255 : 0;
+                line[x] = qRgba(v, v, v, a);
+            } else if (filter == QLatin1String("sepia")) {
+                const int sr = qBound(0, int(std::lround(r * 0.393 + g * 0.769 + b * 0.189)), 255);
+                const int sg = qBound(0, int(std::lround(r * 0.349 + g * 0.686 + b * 0.168)), 255);
+                const int sb = qBound(0, int(std::lround(r * 0.272 + g * 0.534 + b * 0.131)), 255);
+                line[x] = qRgba(sr, sg, sb, a);
+            } else if (filter == QLatin1String("lighter") || filter == QLatin1String("darker")) {
+                const double gamma = filter == QLatin1String("lighter") ? 0.72 : 1.38;
+                const int nr = qBound(0, int(std::lround(std::pow(r / 255.0, gamma) * 255.0)), 255);
+                const int ng = qBound(0, int(std::lround(std::pow(g / 255.0, gamma) * 255.0)), 255);
+                const int nb = qBound(0, int(std::lround(std::pow(b / 255.0, gamma) * 255.0)), 255);
+                line[x] = qRgba(nr, ng, nb, a);
+            }
+        }
+    }
+    return out;
+}
+
 // The picture written as a jpeg, png or tiff, by what the Export sheet
 // chose: `quality` (0 to 1, a JPEG's), `alpha` (false: a PNG or TIFF with
-// nothing see-through) and `compression` ("lzw", a TIFF's).
+// nothing see-through), `compression` ("lzw", a TIFF's), and `quartzFilter`.
 bool writePicture(QIODevice *to, QImage picture, const QString &format, const QVariantMap &options, QString *why)
 {
+    const QString filter = options.value(QStringLiteral("quartzFilter"), QStringLiteral("none")).toString();
+    picture = applyQuartzFilter(picture, filter);
     const bool flat = format == QLatin1String("jpeg") || !options.value(QStringLiteral("alpha"), true).toBool();
     if (flat && picture.hasAlphaChannel()) {
         // No see-through: white under it, as a Mac's.
@@ -940,9 +1031,12 @@ bool writePicture(QIODevice *to, QImage picture, const QString &format, const QV
         picture = ground;
     }
     QImageWriter writer(to, format.toLatin1());
-    if (format == QLatin1String("jpeg"))
-        writer.setQuality(qBound(0, qRound(options.value(QStringLiteral("quality"), 0.85).toDouble() * 100), 100));
-    else if (format == QLatin1String("tiff"))
+    if (format == QLatin1String("jpeg")) {
+        double q = options.value(QStringLiteral("quality"), 0.85).toDouble();
+        if (filter == QLatin1String("reduce"))
+            q = qMin(q, 0.55);
+        writer.setQuality(qBound(0, qRound(q * 100), 100));
+    } else if (format == QLatin1String("tiff"))
         writer.setCompression(options.value(QStringLiteral("compression")).toString() == QLatin1String("lzw") ? 1 : 0);
     if (!writer.write(picture)) {
         *why = writer.errorString();
@@ -967,11 +1061,50 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         return false;
     };
     const bool fromPdf = isPdf(source);
+    const QString filter = options.value(QStringLiteral("quartzFilter"), QStringLiteral("none")).toString();
     if (fromPdf && format == QLatin1String("pdf")) {
-        if (QFileInfo(from) == QFileInfo(to))
-            return true;
-        QFile::remove(to);
-        return QFile::copy(from, to) ? true : fail(QStringLiteral("The file couldn’t be written there."));
+        if (filter.isEmpty() || filter == QLatin1String("none")) {
+            if (QFileInfo(from) == QFileInfo(to))
+                return true;
+            QFile::remove(to);
+            return QFile::copy(from, to) ? true : fail(QStringLiteral("The file couldn’t be written there."));
+        }
+        // Apply Quartz Filter across every page of the exported PDF.
+        QPdfDocument doc;
+        if (doc.load(from) != QPdfDocument::Error::None || doc.pageCount() < 1)
+            return fail(QStringLiteral("The PDF couldn’t be read."));
+        const int renderDpi = filter == QLatin1String("reduce") ? 110 : 180;
+        QPdfWriter writer(to);
+        writer.setCreator(QStringLiteral("Preview"));
+        writer.setResolution(renderDpi);
+        QPainter painter;
+        for (int i = 0; i < doc.pageCount(); ++i) {
+            const QSizeF pts = doc.pagePointSize(i);
+            writer.setPageSize(QPageSize(pts, QPageSize::Point, QString(), QPageSize::ExactMatch));
+            writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
+            if (i == 0) {
+                if (!painter.begin(&writer))
+                    return fail(QStringLiteral("The file couldn’t be written there."));
+                painter.setRenderHint(QPainter::SmoothPixmapTransform);
+            } else {
+                writer.newPage();
+            }
+            const QSize px = (pts * renderDpi / 72.0).toSize();
+            QImage rendered = doc.render(i, px);
+            if (rendered.isNull())
+                continue;
+            QImage pageImg(px, QImage::Format_RGB32);
+            pageImg.fill(Qt::white);
+            {
+                QPainter gp(&pageImg);
+                gp.drawImage(0, 0, rendered);
+            }
+            pageImg = applyQuartzFilter(pageImg, filter);
+            painter.drawImage(QRectF(0, 0, writer.width(), writer.height()), pageImg);
+        }
+        if (painter.isActive())
+            painter.end();
+        return true;
     }
     QString why;
     const QImage picture = exportPicture(from, fromPdf, page, quarterTurns, exportDpi(options), &why);
@@ -979,11 +1112,12 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         return fail(why);
 
     if (format == QLatin1String("pdf")) {
+        const QImage filtered = applyQuartzFilter(picture, filter);
         // One page the picture's own size: a point a pixel unless the
         // picture says how many it has to the inch.
-        const qreal dpi = picture.dotsPerMeterX() > 0 ? picture.dotsPerMeterX() * 0.0254 : 72.0;
+        const qreal dpi = filtered.dotsPerMeterX() > 0 ? filtered.dotsPerMeterX() * 0.0254 : 72.0;
         const qreal scale = dpi > 20 && dpi < 2400 ? 72.0 / dpi : 1.0;
-        const QSizeF points = QSizeF(picture.size()) * scale;
+        const QSizeF points = QSizeF(filtered.size()) * scale;
         QPdfWriter writer(to);
         writer.setCreator(QStringLiteral("Preview"));
         writer.setResolution(300);
@@ -993,7 +1127,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         if (!painter.begin(&writer))
             return fail(QStringLiteral("The file couldn’t be written there."));
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
-        painter.drawImage(QRectF(0, 0, writer.width(), writer.height()), picture);
+        painter.drawImage(QRectF(0, 0, writer.width(), writer.height()), filtered);
         painter.end();
         return true;
     }

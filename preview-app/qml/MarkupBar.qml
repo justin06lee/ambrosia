@@ -205,8 +205,17 @@ Item {
         width: 573
         height: Look.markupControl
 
-        // Group 1: Selection, Instant Alpha, Draw/Sketch
-        Tool { x: -3; width: 35; glyph: "selectRect"; menu: true; name: "Rectangular Selection"; lit: bar.ready && bar.view.tool === ""; onClicked: bar.view.tool = "" }
+        // Group 1: Selection (Rect / Ellipse / Lasso menu), Instant Alpha, Draw/Sketch
+        Tool {
+            id: selectTool
+            x: -3
+            width: 35
+            glyph: bar.ready && bar.view.tool === "lasso" ? "selectLasso" : bar.ready && bar.view.tool === "ellipse" ? "selectOval" : "selectRect"
+            menu: true
+            name: bar.ready && bar.view.tool === "lasso" ? "Lasso Selection" : bar.ready && bar.view.tool === "ellipse" ? "Elliptical Selection" : "Rectangular Selection"
+            lit: bar.ready && (bar.view.tool === "" || bar.view.tool === "ellipse" || bar.view.tool === "lasso")
+            onClicked: selectionMenu.openUnder(selectTool)
+        }
         Tool { x: 38.5; glyph: "magicWand"; name: "Instant Alpha"; lit: bar.ready && bar.view.tool === "alpha"; onClicked: bar.view.tool = bar.view.tool === "alpha" ? "" : "alpha" }
         Tool { x: 72.5; glyph: "penNib"; name: "Sketch"; lit: bar.ready && bar.view.tool === "sketch"; onClicked: bar.view.tool = bar.view.tool === "sketch" ? "" : "sketch" }
 
@@ -330,9 +339,21 @@ Item {
             x: 558
             glyph: "crop"
             name: "Crop"
-            dimmed: !(bar.view && bar.view.selection && bar.view.selection.width > 0 && bar.view.selection.height > 0)
+            dimmed: !(bar.view && bar.view.selected)
             onClicked: bar.view.crop()
         }
+    }
+
+    PopupMenu {
+        id: selectionMenu
+        items: [
+            { text: "Rectangular Selection", value: "" },
+            { text: "Elliptical Selection", value: "ellipse" },
+            { text: "Lasso Selection", value: "lasso" },
+        ]
+        current: (bar.view && (bar.view.tool === "" || bar.view.tool === "ellipse" || bar.view.tool === "lasso")) ? bar.view.tool : ""
+        onChosen: (value) => bar.view.tool = value
+        onClosed: bar.window.takeKeys()
     }
 
     PopupMenu {

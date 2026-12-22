@@ -114,6 +114,10 @@ Platform.MenuBar {
     }
     Menu {
         title: "Tools"
+        Platform.MenuItem { text: "Rectangular Selection"; checkable: true; checked: bar.preview.editable && (bar.view?.tool ?? "") === ""; enabled: bar.preview.editable; onTriggered: bar.view.tool = "" }
+        Platform.MenuItem { text: "Elliptical Selection"; checkable: true; checked: bar.preview.editable && (bar.view?.tool ?? "") === "ellipse"; enabled: bar.preview.editable; onTriggered: bar.view.tool = "ellipse" }
+        Platform.MenuItem { text: "Lasso Selection"; checkable: true; checked: bar.preview.editable && (bar.view?.tool ?? "") === "lasso"; enabled: bar.preview.editable; onTriggered: bar.view.tool = "lasso" }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.preview.inspecting ? "Hide Inspector" : "Show Inspector"; shortcut: "Ctrl+I"; enabled: bar.preview.showsDocument || bar.preview.inspecting; onTriggered: bar.preview.act("inspect", bar.preview.inspect) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Adjust Color…"; shortcut: "Ctrl+Alt+C"; enabled: bar.preview.editable; onTriggered: bar.preview.act("adjustColor", bar.preview.adjustColor) }

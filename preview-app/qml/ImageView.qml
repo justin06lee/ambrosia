@@ -56,7 +56,12 @@ Item {
     readonly property bool canSelectAll: editable
     // The part selected, in the picture's pixels as it shows.
     property rect selection: Qt.rect(0, 0, 0, 0)
-    readonly property bool selected: selection.width >= 1 && selection.height >= 1
+    property string selectionShape: "rect"
+    property var selectionPoints: []
+    property bool lassoClosed: false
+    readonly property bool selected: selectionShape === "lasso"
+        ? (lassoClosed && selectionPoints.length >= 6 && selection.width >= 1 && selection.height >= 1)
+        : (selection.width >= 1 && selection.height >= 1)
     // Something Save would write: a change kept in memory, or a turn.
     readonly property bool edited: !failed && revision >= 0 && (App.edited(source) || quarter !== 0 || marks.length > 0)
     readonly property bool canFind: false
@@ -210,7 +215,7 @@ Item {
         if (!editable || !selected)
             return;
         burn(index);
-        changed(App.crop(source, quarter, selection), quarter);
+        changed(App.crop(source, quarter, selection, selectionShape, selectionPoints), quarter);
     }
     function flip(sideways) {
         if (!editable)
@@ -487,11 +492,17 @@ Item {
     function selectAll() {
         if (editable) {
             selectionInverted = false;
+            selectionShape = "rect";
+            selectionPoints = [];
+            lassoClosed = false;
             selection = Qt.rect(0, 0, shown.width, shown.height);
         }
     }
     function clearSelection() {
         selectionInverted = false;
+        selectionShape = "rect";
+        selectionPoints = [];
+        lassoClosed = false;
         selection = Qt.rect(0, 0, 0, 0);
     }
     function invertSelection() {
@@ -507,20 +518,20 @@ Item {
         if (!editable || !selected)
             return;
         burn(index);
-        changed(App.clearSelection(source, quarter, selection, selectionInverted), quarter);
+        changed(App.clearSelection(source, quarter, selection, selectionInverted, selectionShape, selectionPoints), quarter);
     }
     function cut() {
         if (!editable || !selected)
             return;
         burn(index);
-        App.copyPicture(source, quarter, selection, selectionInverted);
-        changed(App.clearSelection(source, quarter, selection, selectionInverted), quarter);
+        App.copyPicture(source, quarter, selection, selectionInverted, selectionShape, selectionPoints);
+        changed(App.clearSelection(source, quarter, selection, selectionInverted, selectionShape, selectionPoints), quarter);
     }
     function copy() {
         if (failed)
             return;
         burn(index);
-        App.copyPicture(source, quarter, selected ? selection : Qt.rect(0, 0, 0, 0), selected && selectionInverted);
+        App.copyPicture(source, quarter, selected ? selection : Qt.rect(0, 0, 0, 0), selected && selectionInverted, selected ? selectionShape : "rect", selected ? selectionPoints : []);
     }
     function findNext(direction) {}
 
@@ -623,11 +634,34 @@ Item {
                 border.width: 1
                 border.color: Theme.accent.bg
             }
-            // The selection: a white line with black dashes crawling
-            // along it, and a handle at each corner and side.
+            // Freehand Lasso selection outline (while tracing or after closing).
+            Shape {
+                id: lassoMarquee
+                visible: view.selectionShape === "lasso" && view.selectionPoints.length >= 4
+                anchors.fill: parent
+                readonly property string d: Markup.lassoSvgPath(view.selectionPoints, view.zoom, view.lassoClosed)
+                ShapePath {
+                    strokeColor: "white"
+                    strokeWidth: 1.25
+                    fillColor: view.selectionInverted && view.lassoClosed ? "#28000000" : "transparent"
+                    PathSvg { path: lassoMarquee.d }
+                }
+                ShapePath {
+                    strokeColor: "black"
+                    strokeWidth: 1.25
+                    fillColor: "transparent"
+                    strokeStyle: ShapePath.DashLine
+                    dashPattern: [4, 4]
+                    PathSvg { path: lassoMarquee.d }
+                    NumberAnimation on dashOffset { running: lassoMarquee.visible; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
+                }
+            }
+
+            // Rectangular / Elliptical selection: white line with black marching ants,
+            // and eight resize handles around the bounding box.
             Item {
                 id: marquee
-                visible: view.selected
+                visible: view.selected && view.selectionShape !== "lasso"
                 x: Math.round(view.selection.x * view.zoom)
                 y: Math.round(view.selection.y * view.zoom)
                 width: Math.round(view.selection.width * view.zoom)
@@ -636,10 +670,12 @@ Item {
                 Rectangle {
                     visible: view.selectionInverted
                     anchors.fill: parent
+                    radius: view.selectionShape === "ellipse" ? Math.min(width, height) / 2 : 0
                     color: "#28000000"
                 }
 
                 Shape {
+                    visible: view.selectionShape !== "ellipse"
                     anchors.fill: parent
                     ShapePath {
                         strokeColor: "white"
@@ -663,7 +699,33 @@ Item {
                         PathLine { x: marquee.width - 0.5; y: marquee.height - 0.5 }
                         PathLine { x: 0.5; y: marquee.height - 0.5 }
                         PathLine { x: 0.5; y: 0.5 }
-                        NumberAnimation on dashOffset { running: marquee.visible; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
+                        NumberAnimation on dashOffset { running: marquee.visible && view.selectionShape !== "ellipse"; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
+                    }
+                }
+                Shape {
+                    id: ellipseMarquee
+                    visible: view.selectionShape === "ellipse"
+                    anchors.fill: parent
+                    readonly property string d: {
+                        const rx = Math.max(0.5, marquee.width / 2 - 0.5);
+                        const ry = Math.max(0.5, marquee.height / 2 - 0.5);
+                        const cx = marquee.width / 2, cy = marquee.height / 2;
+                        return `M${cx - rx} ${cy}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`;
+                    }
+                    ShapePath {
+                        strokeColor: "white"
+                        strokeWidth: 1
+                        fillColor: "transparent"
+                        PathSvg { path: ellipseMarquee.d }
+                    }
+                    ShapePath {
+                        strokeColor: "black"
+                        strokeWidth: 1
+                        fillColor: "transparent"
+                        strokeStyle: ShapePath.DashLine
+                        dashPattern: [4, 4]
+                        PathSvg { path: ellipseMarquee.d }
+                        NumberAnimation on dashOffset { running: marquee.visible && view.selectionShape === "ellipse"; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
                     }
                 }
                 Repeater {
@@ -732,6 +794,8 @@ Item {
                     return onPicture(x, y) ? "alpha" : "";
                 if (view.tool === "sketch" && view.window.markupShown)
                     return onPicture(x, y) ? "sketch" : "";
+                if (view.tool === "lasso")
+                    return onPicture(x, y) ? "lasso" : "";
                 if (view.marks.length > 0) {
                     const mark = view.editing < 0 ? view.marks[view.chosen] : null;
                     if (mark) {
@@ -745,7 +809,7 @@ Item {
                     if (overMark >= 0)
                         return "mark";
                 }
-                if (view.selected) {
+                if (view.selected && view.selectionShape !== "lasso") {
                     const left = slot.x + marquee.x, top = slot.y + marquee.y;
                     for (const handle of handles) {
                         if (Math.abs(x - (left + handle.fx * marquee.width)) <= 7 && Math.abs(y - (top + handle.fy * marquee.height)) <= 7)
@@ -762,6 +826,14 @@ Item {
                 if (doing === "alpha") {
                     const dist = Math.hypot(x - alphaStart.x, y - alphaStart.y);
                     alphaTol = Math.min(180, Math.round(14 + dist * 0.85));
+                    return;
+                }
+                if (doing === "lasso") {
+                    const point = at(x, y);
+                    const pts = view.selectionPoints;
+                    if (pts.length < 2 || Math.hypot(point.x - pts[pts.length - 2], point.y - pts[pts.length - 1]) >= 2 / view.zoom) {
+                        view.selectionPoints = pts.concat([point.x, point.y]);
+                    }
                     return;
                 }
                 if (doing === "sketch") {
@@ -806,7 +878,7 @@ Item {
             property point alphaStart: Qt.point(0, 0)
             cursorShape: {
                 const which = doing !== "" ? doing : over;
-                if (which === "sketch" || which === "alpha") return Qt.CrossCursor;
+                if (which === "sketch" || which === "alpha" || which === "lasso") return Qt.CrossCursor;
                 if (which === "mark") return pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor;
                 if (which === "mark:a" || which === "mark:b") return Qt.CrossCursor;
                 const what = which.startsWith("mark:") ? which.slice(5) : which;
@@ -839,6 +911,13 @@ Item {
                     view.clearSelection();
                     return;
                 }
+                if (doing === "lasso") {
+                    view.clearSelection();
+                    view.selectionShape = "lasso";
+                    view.selectionPoints = [from.x, from.y];
+                    view.lassoClosed = false;
+                    return;
+                }
                 if (doing === "sketch") {
                     strokePoints = [from.x, from.y];
                     sheet.stroke = { kind: "sketch", color: view.style.color, width: view.style.width * view.unit, points: strokePoints };
@@ -846,8 +925,10 @@ Item {
                     return;
                 }
                 had = view.selection;
-                if (doing === "" || doing === "new")
+                if (doing === "" || doing === "new") {
                     view.clearSelection();
+                    view.selectionShape = view.tool === "ellipse" ? "ellipse" : "rect";
+                }
             }
             // Two clicks on words: they are typed in.
             onDoubleClicked: (mouse) => {
@@ -869,6 +950,20 @@ Item {
                     alphaTol = 0;
                     view.burn(view.index);
                     view.changed(App.instantAlpha(view.source, view.quarter, Math.round(from.x), Math.round(from.y), tol), view.quarter);
+                    doing = "";
+                    over = hit(mouse.x, mouse.y);
+                    return;
+                }
+                if (doing === "lasso") {
+                    const thinned = Markup.thinned(view.selectionPoints, 1.5 * view.unit);
+                    const box = Markup.lassoBounds(thinned, view.shown.width, view.shown.height);
+                    if (thinned.length >= 6 && box.w >= 2 && box.h >= 2) {
+                        view.selectionPoints = thinned;
+                        view.selection = Qt.rect(box.x, box.y, box.w, box.h);
+                        view.lassoClosed = true;
+                    } else {
+                        view.clearSelection();
+                    }
                     doing = "";
                     over = hit(mouse.x, mouse.y);
                     return;
