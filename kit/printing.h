@@ -71,6 +71,10 @@ public:
     Q_INVOKABLE void send(const QString &printer, const QUrl &file, const QString &title, const QVariantMap &options);
     // Opens a PDF in Preview, under a name (applying optional scale/headerFooter).
     Q_INVOKABLE void preview(const QUrl &file, const QString &title, const QVariantMap &options = {});
+    // Saves a PDF into ~/Documents/Web Receipts/ (macOS Print ▸ PDF ▸ Save PDF to Web Receipts).
+    Q_INVOKABLE bool saveWebReceipt(const QUrl &file, const QString &title, const QVariantMap &options = {});
+    // Opens the PDF as an attachment in Mail (macOS Print ▸ PDF ▸ Send in Mail).
+    Q_INVOKABLE void mailPdf(const QUrl &file, const QString &title, const QVariantMap &options = {});
     // Settings' Printers & Scanners.
     Q_INVOKABLE void settings();
     // The shadow KWin draws round the panel (the app's own shadow.cpp).

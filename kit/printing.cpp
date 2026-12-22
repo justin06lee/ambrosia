@@ -23,6 +23,7 @@
 #include <QQmlEngine>
 #include <QQuickImageProvider>
 #include <QQuickWindow>
+#include <QStandardPaths>
 #include <QThread>
 
 #include <algorithm>
@@ -527,6 +528,55 @@ void Cups::preview(const QUrl &file, const QString &title, const QVariantMap &op
         : QFile::copy(file.toLocalFile(), copy);
     if (ok)
         QProcess::startDetached(u"ambrosia-preview"_s, {copy});
+}
+
+bool Cups::saveWebReceipt(const QUrl &file, const QString &title, const QVariantMap &options)
+{
+    QString name = title.trimmed();
+    name.replace(u'/', u'-');
+    if (name.isEmpty())
+        name = u"Untitled"_s;
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString receipts = (docs.isEmpty() ? QDir::homePath() + u"/Documents"_s : docs) + u"/Web Receipts"_s;
+    QDir dir(receipts);
+    if (!dir.mkpath(u"."_s))
+        return false;
+    QString dest = dir.filePath(name + u".pdf"_s);
+    for (int n = 2; QFileInfo::exists(dest); ++n)
+        dest = dir.filePath(QStringLiteral("%1 %2.pdf").arg(name).arg(n));
+    const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
+    const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
+    const bool ok = (scalePercent != 100 || headerFooter)
+        ? composePrintPdf(file.toLocalFile(), dest, title, scalePercent, headerFooter)
+        : QFile::copy(file.toLocalFile(), dest);
+    if (ok)
+        QProcess::startDetached(u"/usr/lib/ambrosia/sound"_s, {u"complete"_s});
+    return ok;
+}
+
+void Cups::mailPdf(const QUrl &file, const QString &title, const QVariantMap &options)
+{
+    QString name = title.trimmed();
+    name.replace(u'/', u'-');
+    if (name.isEmpty())
+        name = u"Untitled"_s;
+    const QString within = folder() + u"/mail-"_s + QString::number(++m_files);
+    QDir().mkpath(within);
+    const QString copy = within + u'/' + name + u".pdf"_s;
+    const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
+    const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
+    const bool ok = (scalePercent != 100 || headerFooter)
+        ? composePrintPdf(file.toLocalFile(), copy, title, scalePercent, headerFooter)
+        : QFile::copy(file.toLocalFile(), copy);
+    if (!ok)
+        return;
+    QProcess::startDetached(u"sh"_s, {
+        u"-c"_s,
+        u"if command -v xdg-email >/dev/null 2>&1; then xdg-email --subject \"$1\" --attach \"$2\"; else ambrosia-mail \"$2\"; fi"_s,
+        u"sh"_s,
+        name,
+        copy,
+    });
 }
 
 void Cups::settings()
