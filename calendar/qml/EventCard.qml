@@ -32,15 +32,50 @@ Item {
         return at?.event.repeat ?? null;
     }
     readonly property string repeat: Logic.repeatValue(rule)
-    // Minutes from its start; null: no alert.
+    // Minutes from its start; null: no alert. Plus all alerts & active time zone.
     readonly property var alert: {
         window.revision;
         return at?.event.alert ?? null;
     }
+    readonly property var allAlerts: {
+        window.revision;
+        return at === null ? [] : Logic.eventAlerts(at.event);
+    }
+    readonly property string eventZone: {
+        window.revision;
+        return at === null ? "" : Logic.zoneOf(at.event);
+    }
+    // Inline Custom Alert editor state (-1 = closed, >= 0 = alert index being edited)
+    property int customAlertIndex: -1
+    property int customCount: 15
+    property string customUnit: "minutes"
+    property string customRel: "before"
     // The event the fields were filled for, and what they were filled
     // with.
     property string filled: ""
     property var was: ({ title: "", location: "", notes: "" })
+
+    function openCustomAlert(idx, currentMinutes) {
+        customAlertIndex = idx;
+        if (typeof currentMinutes === "number" && currentMinutes !== 0) {
+            customRel = currentMinutes < 0 ? "before" : "after";
+            const absM = Math.abs(currentMinutes);
+            if (absM % 1440 === 0) { customCount = absM / 1440; customUnit = "days"; }
+            else if (absM % 60 === 0) { customCount = absM / 60; customUnit = "hours"; }
+            else { customCount = absM; customUnit = "minutes"; }
+        } else {
+            customCount = 15;
+            customUnit = "minutes";
+            customRel = "before";
+        }
+    }
+    function applyCustomAlert() {
+        const mult = customUnit === "days" ? 1440 : customUnit === "hours" ? 60 : 1;
+        const mins = Math.max(1, customCount) * mult * (customRel === "after" ? 1 : -1);
+        const idx = customAlertIndex;
+        customAlertIndex = -1;
+        card.change((each) => Logic.setAlertAt(each, idx, mins));
+    }
 
     visible: key !== "" && at !== null
 
@@ -77,6 +112,7 @@ Item {
     }
     onKeyChanged: {
         commit();
+        customAlertIndex = -1;
         filled = key;
         if (key === "")
             return;
@@ -329,6 +365,27 @@ Item {
                 }
             }
             Item {
+                visible: !card.allDay && (Prefs.timeZoneSupport || card.eventZone !== "")
+                width: parent.width
+                height: 24
+                Name { text: "time zone"; anchors.verticalCenter: parent.verticalCenter }
+                PrefPopup {
+                    x: 78
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - x
+                    small: true
+                    items: Logic.zoneChoices(card.eventZone).concat([{}, { text: "Other…", value: "__other__" }])
+                    current: card.eventZone
+                    onChosen: (value) => {
+                        if (value === "__other__") {
+                            card.window.pickTimeZone();
+                        } else if (value !== card.eventZone) {
+                            card.change((each) => Logic.setZone(each, value));
+                        }
+                    }
+                }
+            }
+            Item {
                 width: parent.width
                 height: 24
                 Name { text: "repeat"; anchors.verticalCenter: parent.verticalCenter }
@@ -383,15 +440,152 @@ Item {
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
+                    width: parent.width - x - (card.alert !== null ? 22 : 0)
                     small: true
-                    items: Logic.alertChoices(card.allDay, card.alert)
+                    items: Logic.alertChoices(card.allDay, card.alert).concat([{}, { text: "Custom…", value: "custom" }])
                     current: card.alert ?? "none"
                     onChosen: (value) => {
+                        if (value === "custom") {
+                            card.openCustomAlert(0, card.alert);
+                            return;
+                        }
                         const to = value === "none" ? null : value;
                         if (to !== card.alert)
-                            card.change((each) => Logic.setAlert(each, to));
+                            card.change((each) => Logic.setAlertAt(each, 0, to));
                     }
+                }
+                Rectangle {
+                    visible: card.alert !== null
+                    x: parent.width - 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 18
+                    height: 18
+                    radius: 4.5
+                    color: addAlertMa.containsMouse ? (Look.dark ? "#4a4948" : "#e5e5e5") : "transparent"
+                    Label {
+                        anchors.centerIn: parent
+                        text: "+"
+                        font.pixelSize: 13
+                        font.weight: 600
+                        color: Look.second
+                    }
+                    MouseArea {
+                        id: addAlertMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: card.change((each) => Logic.addAlert(each))
+                    }
+                }
+            }
+            Repeater {
+                model: card.allAlerts.length > 1 ? card.allAlerts.slice(1) : []
+                Item {
+                    required property var modelData
+                    required property int index
+                    readonly property int alertIndex: index + 1
+                    width: column.width
+                    height: 24
+                    Name { text: "alert " + (parent.alertIndex + 1); anchors.verticalCenter: parent.verticalCenter }
+                    PrefPopup {
+                        x: 78
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - x - 22
+                        small: true
+                        items: Logic.alertChoices(card.allDay, parent.modelData).concat([{}, { text: "Custom…", value: "custom" }])
+                        current: parent.modelData
+                        onChosen: (value) => {
+                            if (value === "custom") {
+                                card.openCustomAlert(parent.alertIndex, parent.modelData);
+                                return;
+                            }
+                            const to = value === "none" ? null : value;
+                            card.change((each) => Logic.setAlertAt(each, parent.alertIndex, to));
+                        }
+                    }
+                    Rectangle {
+                        x: parent.width - 18
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 18
+                        height: 18
+                        radius: 4.5
+                        color: rmAlertMa.containsMouse ? (Look.dark ? "#4a4948" : "#e5e5e5") : "transparent"
+                        Label {
+                            anchors.centerIn: parent
+                            text: "−"
+                            font.pixelSize: 13
+                            font.weight: 600
+                            color: Look.second
+                        }
+                        MouseArea {
+                            id: rmAlertMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: card.change((each) => Logic.removeAlertAt(each, parent.parent.alertIndex))
+                        }
+                    }
+                }
+            }
+            // Inline Custom Alert editor
+            Rectangle {
+                visible: card.customAlertIndex >= 0
+                width: parent.width
+                height: 60
+                radius: 8
+                color: Look.dark ? "#2f2e2d" : "#f3f3f3"
+                border.width: 0.5
+                border.color: Look.divider
+                Row {
+                    x: 8
+                    y: 7
+                    spacing: 5
+                    Rectangle {
+                        width: 44
+                        height: 20
+                        radius: 5
+                        color: Look.dark ? "#1b1a19" : "#ffffff"
+                        border.width: 0.5
+                        border.color: Look.divider
+                        TextInput {
+                            anchors.fill: parent
+                            anchors.leftMargin: 5
+                            anchors.rightMargin: 5
+                            verticalAlignment: TextInput.AlignVCenter
+                            horizontalAlignment: TextInput.AlignRight
+                            text: String(card.customCount)
+                            font.family: Theme.uiFont
+                            font.pixelSize: 11
+                            color: Look.text
+                            validator: IntValidator { bottom: 1; top: 999 }
+                            onTextEdited: {
+                                const n = parseInt(text, 10);
+                                if (!isNaN(n) && n > 0) card.customCount = n;
+                            }
+                        }
+                    }
+                    PrefPopup {
+                        width: 82
+                        small: true
+                        items: [{ text: "minutes", value: "minutes" }, { text: "hours", value: "hours" }, { text: "days", value: "days" }]
+                        current: card.customUnit
+                        onChosen: (v) => card.customUnit = v
+                    }
+                    PrefPopup {
+                        width: 72
+                        small: true
+                        items: [{ text: "before", value: "before" }, { text: "after", value: "after" }]
+                        current: card.customRel
+                        onChosen: (v) => card.customRel = v
+                    }
+                }
+                Row {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    y: 33
+                    spacing: 6
+                    PushButton { text: "Cancel"; width: 54; height: 20; onClicked: card.customAlertIndex = -1 }
+                    PushButton { text: "OK"; width: 46; height: 20; primary: true; onClicked: card.applyCustomAlert() }
                 }
             }
             Item {

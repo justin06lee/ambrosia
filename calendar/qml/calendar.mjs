@@ -493,6 +493,81 @@ export function setAlert(each, alert) {
     each.alert = alert;
 }
 
+export function eventAlerts(each) {
+    if (!each)
+        return [];
+    const out = each.alert === null || each.alert === undefined ? [] : [each.alert];
+    for (const extra of (each.extraAlerts ?? [])) {
+        if (extra !== null && extra !== undefined && !out.includes(extra))
+            out.push(extra);
+    }
+    return out;
+}
+
+export function setAlerts(each, list) {
+    const clean = [];
+    for (const v of (list ?? [])) {
+        if (typeof v === "number" && !Number.isNaN(v) && !clean.includes(v))
+            clean.push(v);
+    }
+    each.alert = clean.length > 0 ? clean[0] : null;
+    each.extraAlerts = clean.slice(1);
+}
+
+export function addAlert(each, offset) {
+    const cur = eventAlerts(each);
+    const presets = each.allDay ? [540, -900, -2340, -10080] : [-15, -30, -60, -1440, -5, 0];
+    const next = typeof offset === "number" ? offset : (presets.find(v => !cur.includes(v)) ?? -15);
+    if (!cur.includes(next))
+        cur.push(next);
+    setAlerts(each, cur);
+}
+
+export function setAlertAt(each, index, offset) {
+    const cur = eventAlerts(each);
+    if (offset === null || offset === undefined) {
+        if (index >= 0 && index < cur.length)
+            cur.splice(index, 1);
+    } else if (index >= 0 && index < cur.length) {
+        cur[index] = offset;
+    } else {
+        cur.push(offset);
+    }
+    setAlerts(each, cur);
+}
+
+export function removeAlertAt(each, index) {
+    setAlertAt(each, index, null);
+}
+
+export const commonZones = [
+    { text: "Floating (Local)", value: "" },
+    { text: "UTC", value: "UTC" },
+    { text: "Pacific (Los Angeles)", value: "America/Los_Angeles" },
+    { text: "Mountain (Denver)", value: "America/Denver" },
+    { text: "Central (Chicago)", value: "America/Chicago" },
+    { text: "Eastern (New York)", value: "America/New_York" },
+    { text: "London", value: "Europe/London" },
+    { text: "Paris", value: "Europe/Paris" },
+    { text: "Berlin", value: "Europe/Berlin" },
+    { text: "Tokyo", value: "Asia/Tokyo" },
+    { text: "Seoul", value: "Asia/Seoul" },
+    { text: "Singapore", value: "Asia/Singapore" },
+    { text: "Sydney", value: "Australia/Sydney" },
+];
+
+export function zoneChoices(current) {
+    const cur = current ?? "";
+    if (cur === "" || commonZones.some(z => z.value === cur))
+        return commonZones;
+    return commonZones.concat([{}, { text: cur, value: cur }]);
+}
+
+export function setZone(each, tzid) {
+    each.zone = String(tzid ?? "").trim();
+    each.kept = null;
+}
+
 // A day and a time (a day alone: its midnight) as a moment here.
 export function momentOf(point) {
     const [year, month, date] = parts(point.date);
@@ -500,9 +575,9 @@ export function momentOf(point) {
     return new Date(year, month - 1, date, hour, minute, 0).getTime();
 }
 
-// Every alert an event has: the card's, and any more its file holds.
+// Every alert an event has: all card alerts, plus any unparsed alarms in parts.
 function offsetsOf(each) {
-    const out = each.alert === null ? [] : [each.alert];
+    const out = eventAlerts(each);
     for (const part of each.parts) {
         const more = alarmOffset(part, each.start, each.end, each.repeat !== null);
         if (more !== null && !out.includes(more))
@@ -590,7 +665,7 @@ export function freshEvent(now, day, time, length, more) {
         uid: uid(now), title: "New Event", location: "", notes: "", url: "", allDay: start.time === "",
         start: start, end: start.time === "" ? { date: day, time: "" } : plus(start, length ?? 60),
         repeat: null, rule: "", excluded: [], added: [], recurrence: null, kept: null,
-        alert: null, alarm: null, created: now, modified: now, extra: [], parts: [],
+        zone: "", alert: null, extraAlerts: [], alarm: null, alarmParts: [], created: now, modified: now, extra: [], parts: [],
     }, more ?? {});
 }
 
@@ -666,15 +741,22 @@ function event(part, fallback) {
         }
     }
     const idLine = Cal.find(part, "RECURRENCE-ID");
-    // The first alarm to tell of is the card's alert; any more stay
-    // among the parts.
-    let alarm = null;
+    // Collect all displayable VALARMs so multiple alerts are shown, edited,
+    // and written back verbatim when unchanged.
+    const alarmParts = [];
+    const consumedAlarms = new Set();
     for (const inner of part.parts) {
         const offset = alarmOffset(inner, start, end, repeat !== null);
         if (offset !== null) {
-            alarm = { part: inner, alert: offset };
-            break;
+            alarmParts.push({ part: inner, alert: offset });
+            consumedAlarms.add(inner);
         }
+    }
+    const alarm = alarmParts.length > 0 ? alarmParts[0] : null;
+    const extraAlerts = [];
+    for (let i = 1; i < alarmParts.length; ++i) {
+        if (alarmParts[i].alert !== alarm.alert && !extraAlerts.includes(alarmParts[i].alert))
+            extraAlerts.push(alarmParts[i].alert);
     }
     const modified = when("LAST-MODIFIED") || when("DTSTAMP") || fallback;
     return {
@@ -699,13 +781,16 @@ function event(part, fallback) {
         // it is another than here.
         kept: { allDay: allDay, start: start, end: end, lines: [startLine, endLine ?? lengthLine].filter(line => line !== null),
                 zone: allDay ? "" : Cal.zoneOf(startLine) },
+        zone: "",
         alert: alarm === null ? null : alarm.alert,
-        // The alarm as it came, written back while the alert is unchanged.
+        extraAlerts: extraAlerts,
+        // The alarms as they came, written back while unchanged.
         alarm: alarm,
+        alarmParts: alarmParts,
         created: when("CREATED") || modified,
         modified: modified,
         extra: part.props.filter(each => !eventKnown.includes(each.name)),
-        parts: alarm === null ? part.parts : part.parts.filter(inner => inner !== alarm.part),
+        parts: part.parts.filter(inner => !consumedAlarms.has(inner)),
     };
 }
 
@@ -737,9 +822,10 @@ function stampText(point, allDay) {
 function written(each) {
     const props = [];
     const add = (name, value, params) => props.push(Cal.prop(name, value, params));
-    // A time made here is written for this computer's zone (where the
-    // window says which that is: else as it stands, for no zone).
-    const here = Cal.zoneHere() === "" ? [] : [["TZID", Cal.zoneHere()]];
+    // A time made here is written for its explicit zone (if set) or this
+    // computer's zone (where the window says which that is: else floating).
+    const activeZone = each.zone ? each.zone : Cal.zoneHere();
+    const here = activeZone === "" ? [] : [["TZID", activeZone]];
     const day = each.allDay ? [["VALUE", "DATE"]] : here;
     add("UID", Cal.escape(each.uid));
     add("DTSTAMP", Cal.stamp(each.modified));
@@ -769,7 +855,16 @@ function written(each) {
         add("EXDATE", stampText(each.allDay ? { date: gone, time: "" } : spanOn(each, gone).start, each.allDay), day);
     if (each.recurrence !== null && !each.extra.some(line => line.name === "RECURRENCE-ID"))
         add("RECURRENCE-ID", stampText(each.recurrence, each.recurrence.time === ""), each.recurrence.time === "" ? [["VALUE", "DATE"]] : here);
-    const alarms = each.alert === null ? [] : [each.alarm !== null && each.alarm.alert === each.alert ? each.alarm.part : alarmFor(each.alert)];
+    const origAlarms = each.alarmParts ?? (each.alarm !== null ? [each.alarm] : []);
+    const usedOrig = new Set();
+    const alarms = eventAlerts(each).map(offset => {
+        const match = origAlarms.find(a => a.alert === offset && !usedOrig.has(a));
+        if (match) {
+            usedOrig.add(match);
+            return match.part;
+        }
+        return alarmFor(offset);
+    });
     return Cal.component("VEVENT", props, alarms.concat(each.parts));
 }
 
@@ -823,7 +918,11 @@ export function locate(calendars, key) {
 
 // The zone an event's times were written for, while they stand as they
 // came; none: this computer's.
-function zoneOf(each) {
+export function zoneOf(each) {
+    if (!each || each.allDay)
+        return "";
+    if (each.zone)
+        return each.zone;
     return each.kept !== null && each.kept.zone && sameTimes(each.kept, each) ? each.kept.zone : "";
 }
 
