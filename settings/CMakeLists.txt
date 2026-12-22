@@ -2124,6 +2124,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorFlipImagesActionPane.qml
     qml/AutomatorCreateThumbnailsActionPane.qml
     qml/VoiceOverBluetoothDeviceLoadingPane.qml
+    qml/TerminalInsertBookmarkSheet.qml
+    qml/TerminalProfileSaveAccessoryPane.qml
+    qml/TerminalRunCommandSheet.qml
+    qml/TerminalWorkspaceSaveAccessoryPane.qml
+    qml/TerminalRemoteConnectionSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
