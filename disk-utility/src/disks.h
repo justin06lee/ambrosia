@@ -78,8 +78,19 @@ public:
     Q_INVOKABLE void firstAid(const QString &filesystem, bool mounted);
     // Erase a block: a new file system of `format` named `name` on it, or,
     // with a `scheme` (gpt or dos), a new partition map with one such
-    // volume over the whole of it. What is mounted on it is unmounted first.
-    Q_INVOKABLE void erase(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme);
+    // volume over the whole of it. `securityLevel > 0` requests zero-overwrite;
+    // non-empty `passphrase` creates a LUKS2 encrypted container first.
+    Q_INVOKABLE void erase(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme, int securityLevel = 0, const QString &passphrase = QString());
+    // Repartition a whole disk via UDisks2: unmounts/locks existing volumes,
+    // writes a `gpt`/`dos` table, and sequentially creates & formats `specs`
+    // (`[{ name, format, offset, size }]`).
+    Q_INVOKABLE void partition(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &scheme, const QVariantList &specs);
+    // Block-level restore to `targetBlock` from a local image file or another
+    // UDisks2 block path (polkit-authenticated via OpenForRestore / OpenForBackup).
+    Q_INVOKABLE void restore(const QString &targetBlock, const QStringList &filesystems, const QStringList &lock, const QString &sourcePath);
+    // Create a raw disk image (.img) from an existing UDisks2 disk or volume
+    // via OpenForBackup, streaming asynchronously with live progress.
+    Q_INVOKABLE void imageFromDevice(const QString &sourceBlock, const QString &targetPath);
     // Open a disk image file: a loop device over it, its volumes mounted.
     Q_INVOKABLE void attach(const QUrl &file);
     // Give a file system another name. A mounted one is unmounted for it
@@ -135,7 +146,8 @@ private:
     void call(const Step &step, std::function<void(const QDBusMessage &)> then);
     void run(QList<Step> steps, Done done);
     void mountNew();
-    void make(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme, Made made);
+    void make(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme, Made made, int securityLevel = 0, const QString &passphrase = QString());
+    void streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cleanupPathOnFail);
     static QList<Step> letGo(const QStringList &filesystems, const QStringList &lock);
     static QString codeOf(const QDBusMessage &reply);
 

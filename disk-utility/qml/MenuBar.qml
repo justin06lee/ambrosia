@@ -34,6 +34,11 @@ Platform.MenuBar {
             title: "New Image"
             Platform.MenuItem { text: "Blank Image…"; shortcut: "Ctrl+N"; onTriggered: bar.disks.act("new", bar.disks.askImage) }
             Platform.MenuItem { text: "Image from Folder…"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.disks.act("imageFromFolder", bar.disks.askImageFromFolder) }
+            Platform.MenuItem {
+                text: bar.disks.item ? ("Image from “" + bar.disks.item.name + "”…") : "Image from Device…"
+                enabled: bar.disks.item !== null && !!(bar.disks.item.block && bar.disks.item.block.path)
+                onTriggered: bar.disks.act("imageFromDevice", bar.disks.askImageFromDevice)
+            }
         }
         Platform.MenuItem { text: "Open Disk Image…"; shortcut: "Ctrl+Alt+O"; onTriggered: bar.disks.act("open", bar.disks.openImage) }
         Platform.MenuSeparator {}

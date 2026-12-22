@@ -65,6 +65,68 @@ const eraseNames = [["ext4", "ext4"], ["exfat", "ExFAT"], ["vfat", "MS-DOS (FAT)
 export function eraseFormats(types) {
     return eraseNames.filter(entry => types.includes(entry[0])).map(entry => ({ type: entry[0], name: entry[1] }));
 }
+export function eraseFormatsWithEncrypted(types) {
+    const out = [];
+    for (const entry of eraseFormats(types)) {
+        out.push({ type: entry.type, name: entry.name, encrypted: false });
+        if (entry.type === "ext4" || entry.type === "btrfs" || entry.type === "xfs")
+            out.push({ type: entry.type, name: entry.name + " (Encrypted)", encrypted: true });
+    }
+    return out;
+}
+export function normalizeEraseFormat(fmtName, availableTypes) {
+    const raw = String(fmtName || "").trim();
+    const encrypted = /\(encrypted\)/i.test(raw);
+    const bare = raw.replace(/\s*\(encrypted\)/i, "").trim().toLowerCase();
+    const avail = availableTypes || [];
+    const byName = eraseNames.find(e => e[1].toLowerCase() === bare || e[0] === bare);
+    if (byName)
+        return { format: byName[0], encrypted: encrypted };
+    if (bare.includes("fat32") || bare === "ms-dos (fat32)")
+        return { format: "vfat", encrypted: encrypted };
+    if (bare === "exfat")
+        return { format: "exfat", encrypted: encrypted };
+    if (bare.includes("ntfs"))
+        return { format: "ntfs", encrypted: encrypted };
+    return { format: avail.includes("ext4") ? "ext4" : (avail[0] || "ext4"), encrypted: encrypted };
+}
+
+// Compute 1 MiB-aligned UDisks2 CreatePartitionAndFormat specs from PartitionSheet entries.
+export function partitionSpecs(parts, totalBytes, scheme) {
+    const align = 1048576; // 1 MiB GPT/MBR standard alignment
+    const list = (parts || []).filter(p => p && Number(p.sizeGB) > 0);
+    if (list.length === 0)
+        return [];
+    const total = Math.max(align * 2, Math.floor(Number(totalBytes) || 0));
+    const usableEnd = scheme === "dos" ? total : Math.max(align * 2, total - align);
+    let offset = align;
+    const out = [];
+    for (let i = 0; i < list.length; ++i) {
+        const p = list[i];
+        const norm = normalizeEraseFormat(p.format || "ext4", ["ext4", "exfat", "vfat", "btrfs", "xfs", "ntfs"]);
+        const isLast = i === list.length - 1;
+        let size = 0;
+        if (!isLast) {
+            const want = Math.max(align, Math.round((Number(p.sizeGB) * 1e9) / align) * align);
+            const maxAllow = Math.max(align, usableEnd - offset - align * (list.length - 1 - i));
+            size = Math.min(want, maxAllow);
+        }
+        out.push({
+            name: labelFor(norm.format, p.name || ("Partition " + (i + 1))),
+            format: norm.format,
+            offset: offset,
+            size: size,
+        });
+        offset += size;
+    }
+    return out;
+}
+
+export function deviceImagePath(folder, name) {
+    const dir = String(folder || "").replace(/\/+$/, "");
+    const clean = String(name || "Disk").trim().replace(/[/\\:*?"<>|]+/g, "-") || "Disk";
+    return (dir !== "" ? dir + "/" : "") + clean + ".img";
+}
 export const schemes = [{ key: "gpt", name: "GUID Partition Map" }, { key: "dos", name: "Master Boot Record" }];
 export function schemeName(table) {
     return table === "gpt" ? "GUID Partition Map" : table === "dos" ? "Master Boot Record" : "Not Supported";
