@@ -243,7 +243,7 @@ PanelWindow {
             found.push({ name: conv.answer, copyValue: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Quickshell.clipboardText = conv.answer; } });
         const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim());
         if (quickInfo !== null)
-            found.push({ name: quickInfo.answer, copyValue: quickInfo.copyValue, detail: quickInfo.detail, icon: quickInfo.icon, category: quickInfo.category, calc: true, expr: quickInfo.detail || query.trim(), rank: 9.3, open: () => { Quickshell.clipboardText = quickInfo.copyValue; } });
+            found.push({ name: quickInfo.answer, copyValue: quickInfo.copyValue, detail: quickInfo.detail, icon: quickInfo.icon, swatch: quickInfo.swatch || "", category: quickInfo.category, calc: true, expr: quickInfo.detail || query.trim(), rank: 9.3, open: () => { Quickshell.clipboardText = quickInfo.copyValue; } });
         const answer = (conv !== null || quickInfo !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
         if (answer !== undefined)
             found.push({ name: answer, copyValue: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Quickshell.clipboardText = answer; } });
@@ -574,10 +574,21 @@ PanelWindow {
                 height: 30
                 tiled: !hit || !hit.app || Theme.tileIcons.includes(hit.icon)
                 IconImage {
+                    visible: !(topHitTile.hit?.swatch)
                     anchors.fill: parent
                     source: !topHitTile.hit ? "" : topHitTile.hit.picture ? "file://" + topHitTile.hit.picture
                         : Quickshell.iconPath(Apps.iconName(topHitTile.hit.icon), topHitTile.hit.fallback
                             ?? (topHitTile.hit.icon === "accessories-calculator" ? "accessories-calculator-symbolic" : "application-x-executable"))
+                }
+                Rectangle {
+                    visible: Boolean(topHitTile.hit?.swatch)
+                    anchors.centerIn: parent
+                    width: 24
+                    height: 24
+                    radius: 7
+                    color: topHitTile.hit?.swatch || "transparent"
+                    border.width: 1
+                    border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.18)
                 }
             }
         }
@@ -652,8 +663,19 @@ PanelWindow {
                             height: 34
                             tiled: true
                             IconImage {
+                                visible: !(rowWrap.isCalcHero && rowWrap.item.swatch)
                                 anchors.fill: parent
                                 source: Quickshell.iconPath(Apps.iconName(rowWrap.isCalcHero && rowWrap.item.icon ? rowWrap.item.icon : "accessories-calculator"), "accessories-calculator-symbolic")
+                            }
+                            Rectangle {
+                                visible: Boolean(rowWrap.isCalcHero && rowWrap.item.swatch)
+                                anchors.centerIn: parent
+                                width: 28
+                                height: 28
+                                radius: 8
+                                color: (rowWrap.isCalcHero && rowWrap.item.swatch) ? rowWrap.item.swatch : "transparent"
+                                border.width: 1
+                                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.20)
                             }
                         }
                         Label {
