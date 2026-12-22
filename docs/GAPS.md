@@ -887,7 +887,11 @@ it is a copy.
     presets persisted in `printing.conf`), **click-to-select sidebar pages**
     (sending compact CUPS `page-ranges` like `"1,3-5,8"` with accent thumbnail
     rings), and **Layout `Pages per Sheet`** (`1/2/4/6/9/16` via CUPS
-    `number-up`) across all printable apps; no scaling, no header and footer, no ink levels; the
+    `number-up`) across all printable apps; since round 1651 `kit/PrintPanel.qml`
+    and `kit/printing.cpp` also support percentage **Scale (`25%`–`400%`)**
+    and **Print Headers and Footers** (live scaled & annotated page preview,
+    real 300 DPI `QPdfWriter` burn-in for both CUPS print jobs and `Open in
+    Preview`, and preset persistence); no ink levels; the
     panel grows downward from where it stood as a printer with more
     rows is chosen, where a Mac's stays about its middle; a PDF opened
     with a password doesn't print; a printer found on the network and
