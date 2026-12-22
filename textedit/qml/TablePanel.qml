@@ -141,8 +141,8 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: panel.on ? panel.ink : panel.digitsOff
-            selectionColor: Theme.accent.bg
-            selectedTextColor: Theme.accent.fg
+            selectionColor: Theme.textHighlight
+            selectedTextColor: panel.on ? panel.ink : panel.digitsOff
             selectByMouse: true
             validator: IntValidator { bottom: 0; top: 1000 }
             onEditingFinished: {

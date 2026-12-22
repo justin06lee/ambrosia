@@ -137,8 +137,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: sheet.labelInk
-                selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+                selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 renderType: Text.NativeRendering
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
