@@ -54,6 +54,10 @@ public:
     // Moves a typeface's files to the Trash, those the user owns: how many
     // went.
     Q_INVOKABLE int remove(const QString &family);
+    // Moves specific user-owned font files to the Trash (used by Resolve Duplicates).
+    Q_INVOKABLE int removeFiles(const QStringList &paths);
+    // Runs FreeType structural/table/glyph/charmap validation on font files.
+    Q_INVOKABLE QVariantMap validate(const QStringList &files) const;
     Q_INVOKABLE void refresh();
 
 Q_SIGNALS:

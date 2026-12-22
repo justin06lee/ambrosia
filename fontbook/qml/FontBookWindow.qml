@@ -270,6 +270,25 @@ Window {
         if (section === "smart:" + id)
             section = "all";
     }
+    function validateSelected() {
+        const targets = infoFamily !== null ? [infoFamily] : listedFamilies;
+        const files = [];
+        for (const fam of targets) {
+            for (const st of (fam.styles ?? [])) {
+                if (st.file && !files.includes(st.file))
+                    files.push(st.file);
+            }
+        }
+        validationSheet.openValidation(Library.validate(files));
+    }
+    function showDuplicates() {
+        validationSheet.openDuplicates(Book.findDuplicates(families));
+    }
+    function resolveDuplicates(files) {
+        const gone = Library.removeFiles(files);
+        say(gone === 1 ? "1 duplicate font file was moved to the Trash."
+                       : gone + " duplicate font files were moved to the Trash.", "");
+    }
 
     // A key that is also a menu item's shortcut is handed to one of the two
     // in turn, the window's own marked ambiguous: either way it runs, once.
@@ -640,6 +659,12 @@ Window {
             anchors.fill: parent
             window: win
             onSaved: (id, name, match, rules) => win.saveSmartCollection(id, name, match, rules)
+        }
+        ValidationSheet {
+            id: validationSheet
+            anchors.fill: parent
+            window: win
+            onResolveRequested: (files) => win.resolveDuplicates(files)
         }
 
         // Resizing by the edges and corners.
