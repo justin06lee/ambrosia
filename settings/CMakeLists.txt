@@ -1725,6 +1725,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceMediaTabListPane.qml
         qml/HomeSharingEnabledSheet.qml
         qml/MediaSharingPrefsPane.qml
+        qml/SyncConfusedClientSheet.qml
+        qml/SyncStateResetSheet.qml
+        qml/SyncMajorStatusSheet.qml
+        qml/SyncMultipleClientsResetSheet.qml
+        qml/SyncDatabaseRepairedSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
