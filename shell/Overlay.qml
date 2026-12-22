@@ -117,11 +117,13 @@ PopupWindow {
                     if (menu) menu.move(-1);
                     else if (stack.visible) stack.move(0, -1);
                     else if (tilePopover.visible) tilePopover.move(0, -1);
+                    else if (statusPopover.visible) statusPopover.move(-1);
                     break;
                 case Qt.Key_Down:
                     if (menu) menu.move(1);
                     else if (stack.visible) stack.move(0, 1);
                     else if (tilePopover.visible) tilePopover.move(0, 1);
+                    else if (statusPopover.visible) statusPopover.move(1);
                     break;
                 case Qt.Key_Home:
                     if (fielded && depth === 1) return;
@@ -140,6 +142,8 @@ PopupWindow {
                         stack.move(1, 0);
                     } else if (tilePopover.visible) {
                         tilePopover.move(1, 0);
+                    } else if (statusPopover.visible) {
+                        statusPopover.stepHorizontal(1);
                     }
                     break;
                 case Qt.Key_Left:
@@ -147,6 +151,7 @@ PopupWindow {
                     else if (depth === 1) Popups.step(-1);
                     else if (stack.visible) stack.move(-1, 0);
                     else if (tilePopover.visible) tilePopover.move(-1, 0);
+                    else if (statusPopover.visible) statusPopover.stepHorizontal(-1);
                     break;
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
@@ -154,12 +159,14 @@ PopupWindow {
                     else if (confirm.visible) confirm.accept();
                     else if (stack.visible) stack.openSelected();
                     else if (tilePopover.visible) tilePopover.activateSelected();
+                    else if (statusPopover.visible) statusPopover.activateSelected();
                     break;
                 case Qt.Key_Space:
                     if (menu) menu.activateCurrent();
                     else if (confirm.visible) confirm.accept();
                     else if (stack.visible) stack.quickLookSelected();
                     else if (tilePopover.visible) tilePopover.activateSelected();
+                    else if (statusPopover.visible) statusPopover.activateSelected();
                     break;
                 case Qt.Key_Backspace:
                 case Qt.Key_Delete:
