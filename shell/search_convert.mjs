@@ -335,3 +335,139 @@ export function evaluateMath(raw) {
         return undefined;
     }
 }
+
+const WORLD_CITIES = {
+    utc: { name: "UTC", tz: "UTC" }, gmt: { name: "GMT", tz: "UTC" },
+    sf: { name: "San Francisco", tz: "America/Los_Angeles" },
+    "san francisco": { name: "San Francisco", tz: "America/Los_Angeles" },
+    cupertino: { name: "Cupertino", tz: "America/Los_Angeles" },
+    la: { name: "Los Angeles", tz: "America/Los_Angeles" },
+    "los angeles": { name: "Los Angeles", tz: "America/Los_Angeles" },
+    seattle: { name: "Seattle", tz: "America/Los_Angeles" },
+    chicago: { name: "Chicago", tz: "America/Chicago" },
+    nyc: { name: "New York", tz: "America/New_York" },
+    "new york": { name: "New York", tz: "America/New_York" },
+    toronto: { name: "Toronto", tz: "America/Toronto" },
+    london: { name: "London", tz: "Europe/London" },
+    paris: { name: "Paris", tz: "Europe/Paris" },
+    berlin: { name: "Berlin", tz: "Europe/Berlin" },
+    zurich: { name: "Zurich", tz: "Europe/Zurich" },
+    dubai: { name: "Dubai", tz: "Asia/Dubai" },
+    singapore: { name: "Singapore", tz: "Asia/Singapore" },
+    "hong kong": { name: "Hong Kong", tz: "Asia/Hong_Kong" },
+    taipei: { name: "Taipei", tz: "Asia/Taipei" },
+    shanghai: { name: "Shanghai", tz: "Asia/Shanghai" },
+    seoul: { name: "Seoul", tz: "Asia/Seoul" },
+    tokyo: { name: "Tokyo", tz: "Asia/Tokyo" },
+    sydney: { name: "Sydney", tz: "Australia/Sydney" },
+};
+
+function rgbToHsl(r, g, b) {
+    const rn = r / 255, gn = g / 255, bn = b / 255;
+    const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+    let h = 0, s = 0;
+    const l = (max + min) / 2;
+    if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+        else if (max === gn) h = (bn - rn) / d + 2;
+        else h = (rn - gn) / d + 4;
+        h /= 6;
+    }
+    return `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
+}
+
+export function evaluateQuickInfo(raw, now = new Date()) {
+    const s = String(raw ?? "").trim();
+    if (!s) return null;
+    const low = s.toLowerCase();
+
+    // World clock queries: "time in tokyo", "what time in london"
+    const timeM = low.match(/^(?:what\s+)?time\s+(?:in|at)\s+([a-z\s]+)$/);
+    if (timeM) {
+        const city = WORLD_CITIES[timeM[1].trim()];
+        if (city) {
+            try {
+                const d = now instanceof Date ? now : new Date(now);
+                const tStr = new Intl.DateTimeFormat("en-US", {
+                    timeZone: city.tz, hour: "numeric", minute: "2-digit", hour12: true,
+                }).format(d);
+                const dStr = new Intl.DateTimeFormat("en-US", {
+                    timeZone: city.tz, weekday: "short", month: "short", day: "numeric",
+                }).format(d);
+                return { answer: `${tStr} · ${dStr}`, copyValue: tStr, detail: `${city.name} (${city.tz})`, category: "World Clock", icon: "preferences-system-time" };
+            } catch (_) {}
+        }
+    }
+
+    // Hex / binary / octal literals & conversions: "0xff", "0b101010", "255 in hex", "42 to bin"
+    const litHex = s.match(/^0x([0-9a-f]{1,12})$/i);
+    if (litHex) {
+        const n = parseInt(litHex[1], 16);
+        return { answer: String(n), copyValue: String(n), detail: `${s} = ${n} (0b${n.toString(2)})`, category: "Conversion", icon: "accessories-calculator" };
+    }
+    const litBin = s.match(/^0b([01]{1,48})$/i);
+    if (litBin) {
+        const n = parseInt(litBin[1], 2);
+        return { answer: String(n), copyValue: String(n), detail: `${s} = ${n} (0x${n.toString(16).toUpperCase()})`, category: "Conversion", icon: "accessories-calculator" };
+    }
+    const baseConv = low.match(/^(\d+)\s+(?:to|in|as)\s+(hex|hexadecimal|bin|binary|oct|octal)$/);
+    if (baseConv) {
+        const n = parseInt(baseConv[1], 10);
+        if (Number.isSafeInteger(n)) {
+            const target = baseConv[2];
+            const ans = target.startsWith("hex") ? ("0x" + n.toString(16).toUpperCase())
+                : target.startsWith("bin") ? ("0b" + n.toString(2))
+                : ("0o" + n.toString(8));
+            return { answer: ans, copyValue: ans, detail: `${n} in ${target}`, category: "Conversion", icon: "accessories-calculator" };
+        }
+    }
+
+    // Color lookup: "#007aff" or "rgb(0, 122, 255)"
+    const hexColor = s.match(/^#([0-9a-f]{6})$/i);
+    if (hexColor) {
+        const r = parseInt(hexColor[1].slice(0, 2), 16);
+        const g = parseInt(hexColor[1].slice(2, 4), 16);
+        const b = parseInt(hexColor[1].slice(4, 6), 16);
+        const rgb = `rgb(${r}, ${g}, ${b})`;
+        return { answer: rgb, copyValue: rgb, detail: `${s.toLowerCase()} · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "color-management" };
+    }
+    const rgbColor = low.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
+    if (rgbColor) {
+        const r = Number(rgbColor[1]), g = Number(rgbColor[2]), b = Number(rgbColor[3]);
+        if (r <= 255 && g <= 255 && b <= 255) {
+            const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+            return { answer: hex, copyValue: hex, detail: `rgb(${r}, ${g}, ${b}) · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "color-management" };
+        }
+    }
+
+    // Calendar date distance: "days until 2027-01-01" / "days since 2026-01-01"
+    const daysM = low.match(/^days\s+(until|since)\s+(\d{4}-\d{2}-\d{2})$/);
+    if (daysM) {
+        const d = now instanceof Date ? now : new Date(now);
+        const todayUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+        const [y, m, day] = daysM[2].split("-").map(Number);
+        const targetUtc = Date.UTC(y, m - 1, day);
+        if (Number.isFinite(targetUtc)) {
+            const diff = Math.round((daysM[1] === "until" ? (targetUtc - todayUtc) : (todayUtc - targetUtc)) / 86400000);
+            const ans = `${diff} ${Math.abs(diff) === 1 ? "day" : "days"}`;
+            const targetFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date(targetUtc));
+            return { answer: ans, copyValue: String(diff), detail: `${daysM[1] === "until" ? "Until" : "Since"} ${targetFmt}`, category: "Date", icon: "org.ambrosia.calendar" };
+        }
+    }
+
+    // Quick UUID v4 generator
+    if (low === "uuid" || low === "guid") {
+        const hex = "0123456789abcdef";
+        let out = "";
+        for (let i = 0; i < 36; i++) {
+            if (i === 8 || i === 13 || i === 18 || i === 23) out += "-";
+            else if (i === 14) out += "4";
+            else if (i === 19) out += hex[(Math.floor(Math.random() * 4) + 8)];
+            else out += hex[Math.floor(Math.random() * 16)];
+        }
+        return { answer: out, copyValue: out, detail: "Generated UUID v4 (Return to copy)", category: "Conversion", icon: "accessories-calculator" };
+    }
+    return null;
+}

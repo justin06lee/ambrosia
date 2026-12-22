@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { convertUnits, evaluateMath, parseLocalItems, parseWebTarget } from "../../shell/search_convert.mjs";
+import { convertUnits, evaluateMath, evaluateQuickInfo, parseLocalItems, parseWebTarget } from "../../shell/search_convert.mjs";
 
 describe("Spotlight unit conversions and natural math", () => {
     test("converts length, compound height, mass, temperature, volume, data, speed, area, time, and angles", () => {
@@ -40,5 +40,27 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateMath("2 * pi")).toBe(String(parseFloat((2 * Math.PI).toPrecision(12))));
         expect(evaluateMath("12 x 8")).toBe("96");
         expect(evaluateMath("42")).toBeUndefined();
+    });
+
+    test("evaluates world time, number bases, hex/rgb colors, date distances, and uuid", () => {
+        const refNow = new Date("2026-12-22T15:30:00Z");
+        const tokyo = evaluateQuickInfo("time in tokyo", refNow);
+        expect(tokyo?.category).toBe("World Clock");
+        expect(tokyo?.answer).toContain("12:30 AM");
+        expect(tokyo?.detail).toBe("Tokyo (Asia/Tokyo)");
+
+        expect(evaluateQuickInfo("0xff")?.answer).toBe("255");
+        expect(evaluateQuickInfo("0b101010")?.answer).toBe("42");
+        expect(evaluateQuickInfo("255 in hex")?.answer).toBe("0xFF");
+        expect(evaluateQuickInfo("42 to binary")?.answer).toBe("0b101010");
+
+        expect(evaluateQuickInfo("#007aff")?.answer).toBe("rgb(0, 122, 255)");
+        expect(evaluateQuickInfo("rgb(0, 122, 255)")?.answer).toBe("#007aff");
+
+        const until = evaluateQuickInfo("days until 2027-01-01", refNow);
+        expect(until?.answer).toBe("10 days");
+
+        const uuid = evaluateQuickInfo("uuid");
+        expect(uuid?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     });
 });
