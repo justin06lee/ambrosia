@@ -1770,6 +1770,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceContactsSyncSettingsPane.qml
         qml/DeviceIdentifiersRowPane.qml
         qml/DeviceSetupInFilesPane.qml
+        qml/DeviceBooksTabListPane.qml
+        qml/DeviceShowsEpisodesTabListPane.qml
+        qml/DeviceMoviesTabListPane.qml
+        qml/DeviceRentalsTabListPane.qml
+        qml/DeviceActivationFailedPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
