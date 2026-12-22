@@ -1180,14 +1180,18 @@ it is a copy.
     view's size and what it says of itself: title, author, subject,
     producer, creator, dates), its rows placed as a Mac's own layout
     files place them, and for a picture More Info (General, and what a
-    JPEG's camera wrote: Exif, GPS, TIFF); short of a Mac's inspector:
+    JPEG's camera wrote: Exif, GPS, TIFF); since round 1639 Preview's
+    Inspector also supports live PDF **More Info** (`PDF` & `Security`
+    encryption/linearized/permissions groups via `Document::moreInfo()`),
+    live PDF **Keywords** (`Document::keywords()`), interactive
+    **Annotations** selection and undoable deletion (`ImageView.deleteMark()`),
+    PNG/TIFF/WebP/GIF embedded text & PNG `eXIf` / raw TIFF EXIF metadata
+    in `Info::pictureMore()`, and click-to-copy on every Inspector value row;
+    short of a Mac's inspector:
     there is one to a window where a Mac has one that follows the window
     in front, it first opens over the middle of its window, its bar and
-    tabs are from memory, a PDF's has the one tab (no Keywords,
-    Encryption, Crop or Annotations), More Info reads only a JPEG's
-    notes (not a HEIC's, TIFF's or PNG's), nothing in it can be
-    selected or changed, and a picture that states no profile shows
-    none; what a search found is
+    tabs are from memory, PDF Crop tab isn't wired yet, and a picture that
+    states no profile shows none; what a search found is
     marked on the pages and counted in the field, not listed in the
     sidebar; a selection stays on one page; since round 94 a PDF's
     links are followed (the pointer a hand over one: a click goes to its

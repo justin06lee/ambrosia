@@ -12,6 +12,7 @@
 #include <QPdfSearchModel>
 #include <QPdfSelection>
 #include <QPolygonF>
+#include <QRegularExpression>
 
 #include <functional>
 
@@ -57,6 +58,8 @@ bool Document::unlock(const QString &password)
 {
     m_document->setPassword(password);
     load();
+    if (!m_locked && !m_failed)
+        m_wasUnlocked = true;
     return !m_locked && !m_failed;
 }
 
@@ -150,6 +153,75 @@ QVariantList Document::info(int page) const
     rows.append(row("Creation date:", said(QPdfDocument::MetaDataField::CreationDate)));
     rows.append(row("Modification date:", said(QPdfDocument::MetaDataField::ModificationDate)));
     return rows;
+}
+
+QStringList Document::keywords() const
+{
+    if (m_locked || m_failed || m_document->pageCount() <= 0)
+        return {};
+    const QString raw = m_document->metaData(QPdfDocument::MetaDataField::Keywords).toString();
+    if (raw.trimmed().isEmpty())
+        return {};
+    QStringList out;
+    const QStringList parts = raw.split(QRegularExpression(QStringLiteral("[,;\\n]+")), Qt::SkipEmptyParts);
+    for (const QString &part : parts) {
+        const QString clean = part.trimmed();
+        if (!clean.isEmpty() && !out.contains(clean))
+            out.append(clean);
+    }
+    return out;
+}
+
+QVariantList Document::moreInfo(int page) const
+{
+    const QString path = m_source.toLocalFile();
+    const bool open = !m_locked && !m_failed && m_document->pageCount() > 0;
+    const auto row = [](const QString &label, const QString &value) {
+        return QVariant(QVariantList{label, value.isEmpty() ? QStringLiteral("-") : value});
+    };
+    const auto group = [](const QString &title, const QVariantList &rows) {
+        return QVariantMap{{QStringLiteral("title"), title}, {QStringLiteral("rows"), rows}};
+    };
+
+    QString version;
+    bool linearized = false;
+    bool encrypted = m_locked || m_wasUnlocked;
+    QFile file(path);
+    if (file.open(QIODevice::ReadOnly)) {
+        const QByteArray head = file.read(2048);
+        const int at = head.indexOf("%PDF-");
+        if (at >= 0)
+            version = QString::fromLatin1(head.mid(at + 5, 3)).trimmed();
+        linearized = head.contains("/Linearized");
+        if (!encrypted) {
+            const qint64 tailStart = qMax<qint64>(0, file.size() - 65536);
+            file.seek(tailStart);
+            const QByteArray tail = file.read(65536);
+            encrypted = tail.contains("/Encrypt");
+        }
+    }
+
+    QVariantList pdfRows;
+    pdfRows.append(row(QStringLiteral("PDF Version"), version));
+    pdfRows.append(row(QStringLiteral("Pages"), open ? QLocale().toString(m_document->pageCount()) : QString()));
+    if (open && page >= 0 && page < m_document->pageCount()) {
+        const QSizeF pts = m_document->pagePointSize(page);
+        pdfRows.append(row(QStringLiteral("Page Points"), QStringLiteral("%1 × %2 pt").arg(qRound(pts.width())).arg(qRound(pts.height()))));
+    }
+    pdfRows.append(row(QStringLiteral("Linearized"), linearized ? QStringLiteral("Yes") : QStringLiteral("No")));
+    pdfRows.append(row(QStringLiteral("Outline Items"), QLocale().toString(m_outline.size())));
+    pdfRows.append(row(QStringLiteral("Links on Page"), open ? QLocale().toString(linksOn(page).size()) : QStringLiteral("0")));
+
+    QVariantList secRows;
+    secRows.append(row(QStringLiteral("Encrypted"), encrypted ? QStringLiteral("Yes") : QStringLiteral("No")));
+    secRows.append(row(QStringLiteral("Password Required"), (m_locked || m_wasUnlocked) ? QStringLiteral("Yes") : QStringLiteral("No")));
+    secRows.append(row(QStringLiteral("Printing"), open ? QStringLiteral("Allowed") : QStringLiteral("Locked")));
+    secRows.append(row(QStringLiteral("Copying Text"), open ? QStringLiteral("Allowed") : QStringLiteral("Locked")));
+
+    return {
+        group(QStringLiteral("PDF"), pdfRows),
+        group(QStringLiteral("Security"), secRows),
+    };
 }
 
 void Document::setFind(const QString &text)

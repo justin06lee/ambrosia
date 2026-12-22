@@ -350,11 +350,12 @@ Item {
         next[chosen] = made;
         changeMarks(next);
     }
-    function deleteMark() {
-        if (chosen < 0 || chosen >= marks.length)
+    function deleteMark(at) {
+        const idx = at === undefined ? chosen : at;
+        if (idx < 0 || idx >= marks.length)
             return false;
         const next = marks.slice();
-        next.splice(chosen, 1);
+        next.splice(idx, 1);
         editing = -1;
         chosen = -1;
         changeMarks(next);
