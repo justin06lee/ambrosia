@@ -5,6 +5,7 @@
 #include <KConfig>
 #include <KConfigGroup>
 
+#include <QDir>
 #include <QFileInfo>
 #include <QJSEngine>
 #include <QStandardPaths>
@@ -292,6 +293,50 @@ void Prefs::setQuickActionEnabled(const QString &id, bool on)
         disabled.append(id);
         set(u"quickActionsDisabled"_s, disabled);
     }
+}
+
+QStringList Prefs::recentFolders() const
+{
+    return m_settings.value(u"recentFolders"_s).toStringList();
+}
+
+void Prefs::recordRecentFolder(const QUrl &url)
+{
+    if (!url.isLocalFile())
+        return;
+    const QString clean = QDir::cleanPath(url.toLocalFile());
+    if (clean.isEmpty() || !QFileInfo(clean).isDir())
+        return;
+    const QString entry = QUrl::fromLocalFile(clean).toString();
+    QStringList list = recentFolders();
+    if (!list.isEmpty() && list.first() == entry)
+        return;
+    list.removeAll(entry);
+    list.prepend(entry);
+    while (list.size() > 10)
+        list.removeLast();
+    m_settings.setValue(u"recentFolders"_s, list);
+    Q_EMIT recentFoldersChanged();
+}
+
+void Prefs::clearRecentFolders()
+{
+    if (recentFolders().isEmpty())
+        return;
+    m_settings.remove(u"recentFolders"_s);
+    Q_EMIT recentFoldersChanged();
+}
+
+QString Prefs::recentFolderLabel(const QString &urlString) const
+{
+    const QUrl u(urlString);
+    if (!u.isLocalFile())
+        return urlString;
+    const QString path = QDir::cleanPath(u.toLocalFile());
+    if (path == "/"_L1)
+        return u"/"_s;
+    const QString name = QFileInfo(path).fileName();
+    return name.isEmpty() ? path : name;
 }
 
 QString Prefs::startScope() const

@@ -205,6 +205,27 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Applications"; shortcut: "Ctrl+Shift+A"; onTriggered: bar.finder.act("applications", () => bar.finder.goPlace("applications")) }
         Platform.MenuItem { text: "Trash"; onTriggered: bar.finder.act("trash", () => bar.finder.goPlace("trash")) }
         Platform.MenuSeparator {}
+        Platform.Menu {
+            id: recentFoldersMenu
+            title: "Recent Folders"
+            Instantiator {
+                model: Prefs.recentFolders
+                delegate: Platform.MenuItem {
+                    required property string modelData
+                    text: Prefs.recentFolderLabel(modelData)
+                    onTriggered: bar.finder.act("recentFolder", () => bar.finder.go(modelData))
+                }
+                onObjectAdded: (index, object) => recentFoldersMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => recentFoldersMenu.removeItem(object)
+            }
+            Platform.MenuSeparator { visible: Prefs.recentFolders.length > 0 }
+            Platform.MenuItem {
+                text: "Clear Menu"
+                enabled: Prefs.recentFolders.length > 0
+                onTriggered: bar.finder.act("clearRecentFolders", Prefs.clearRecentFolders)
+            }
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Go to Folder…"; shortcut: "Ctrl+Shift+G"; onTriggered: bar.finder.act("goToFolder", bar.finder.openGoTo) }
         Platform.MenuItem { text: "Connect to Server…"; shortcut: "Ctrl+K"; onTriggered: bar.finder.act("connectToServer", bar.finder.openConnect) }
     }

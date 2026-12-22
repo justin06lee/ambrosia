@@ -635,6 +635,8 @@ Window {
         columnRoot = target;
         galleryAt = 0;
         url = target;
+        if (!isPanel)
+            Prefs.recordRecentFolder(target);
         if (!folder.loading && reselect === "")
             galleryKeep(); // a folder already read shows at once
     }
