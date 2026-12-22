@@ -21,6 +21,7 @@ Singleton {
     property alias highlightColor: adapter.highlightColor
     property alias iconStyle: adapter.iconStyle
     property alias doNotDisturb: adapter.doNotDisturb
+    property alias dndUntil: adapter.dndUntil
     property alias airdrop: adapter.airdrop
     property alias stageManager: adapter.stageManager
     // The desktop picture: "nectar" (ours, day or night with the appearance),
@@ -128,6 +129,7 @@ Singleton {
             property string highlightColor: "auto"
             property string iconStyle: "default"
             property bool doNotDisturb: false
+            property double dndUntil: 0
             property string airdrop: "contacts"
             property bool stageManager: false
             property string wallpaper: "nectar"
@@ -166,6 +168,19 @@ Singleton {
             property string stackDisplay: "stack"
             property string stackView: "automatic"
             property list<string> menuBarOrder: ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
+        }
+    }
+
+    // Automatically turns off timed Do Not Disturb when dndUntil expires.
+    Timer {
+        interval: 15000
+        repeat: true
+        running: settings.doNotDisturb && settings.dndUntil > 0
+        onTriggered: {
+            if (Date.now() >= settings.dndUntil) {
+                settings.doNotDisturb = false;
+                settings.dndUntil = 0;
+            }
         }
     }
 

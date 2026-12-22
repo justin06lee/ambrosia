@@ -246,10 +246,7 @@ Item {
             on: Settings.airdrop !== "off"
             detail: Settings.airdrop === "off" ? "Off" : Settings.airdrop === "everyone" ? "Everyone" : "Contacts\nOnly"
             onToggled: Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off"
-            onOpened: {
-                Popups.close();
-                Session.settings("sharing");
-            }
+            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "airdrop", (QsWindow.window?.width ?? 1440) - 160)
         }
 
         // Stage Manager
@@ -303,10 +300,16 @@ Item {
             icon: "moonSolid"
             glyph: 21
             title: "Focus"
-            detail: on ? "Do Not Disturb" : ""
+            detail: !on ? "" : (Settings.dndUntil > Date.now()
+                ? "Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm AP")
+                : "Do Not Disturb")
             on: Settings.doNotDisturb
-            onToggled: Settings.doNotDisturb = !Settings.doNotDisturb
-            onOpened: Settings.doNotDisturb = !Settings.doNotDisturb
+            onToggled: {
+                Settings.doNotDisturb = !Settings.doNotDisturb;
+                if (!Settings.doNotDisturb)
+                    Settings.dndUntil = 0;
+            }
+            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "focus", (QsWindow.window?.width ?? 1440) - 160)
         }
 
         // Display brightness: macOS 27.3 Golden Gate removed the right-end monitor
