@@ -133,6 +133,51 @@ Item {
         closable: !sidebar.settings.underSheet
     }
 
+    function stepSearch(delta) {
+        const flat = [];
+        const groupsList = Panes.listed(search.text);
+        for (let g = 0; g < groupsList.length; g++) {
+            for (let i = 0; i < groupsList[g].length; i++)
+                flat.push(groupsList[g][i]);
+        }
+        if (flat.length === 0) return;
+        const idx = flat.findIndex(p => p.id === sidebar.settings.sidebarPane);
+        const next = idx < 0
+            ? (delta >= 0 ? 0 : flat.length - 1)
+            : (idx + delta + flat.length) % flat.length;
+        sidebar.settings.choose(flat[next].id);
+    }
+
+    function revealPane(paneId) {
+        if (list.height <= 0 || !paneId) return;
+        if (paneId === "appleaccount" && appleCard.visible) {
+            if (appleCard.y < list.contentY) list.contentY = 0;
+            return;
+        }
+        for (let g = 0; g < groupRepeater.count; g++) {
+            const grp = groupRepeater.itemAt(g);
+            if (!grp) continue;
+            for (let i = 0; i < grp.rowRepeater.count; i++) {
+                const r = grp.rowRepeater.itemAt(i);
+                if (!r || r.modelData.id !== paneId) continue;
+                const top = grp.y + r.y;
+                const bottom = top + r.height;
+                if (top < list.contentY)
+                    list.contentY = Math.max(0, top - 8);
+                else if (bottom > list.contentY + list.height)
+                    list.contentY = Math.min(Math.max(0, list.contentHeight - list.height), bottom - list.height + 10);
+                return;
+            }
+        }
+    }
+
+    Connections {
+        target: sidebar.settings
+        function onSidebarPaneChanged() {
+            Qt.callLater(() => sidebar.revealPane(sidebar.settings.sidebarPane));
+        }
+    }
+
     SearchField {
         id: search
         x: Look.searchX - sidebar.inset
@@ -144,6 +189,7 @@ Item {
             if (first)
                 sidebar.settings.choose(first.id);
         }
+        onStepped: delta => sidebar.stepSearch(delta)
     }
 
     Flickable {
@@ -243,13 +289,16 @@ Item {
             }
 
             Repeater {
+                id: groupRepeater
                 model: Panes.listed(search.text)
                 Column {
                     id: group
                     required property var modelData
+                    readonly property alias rowRepeater: rowsRep
                     width: groups.width
 
                     Repeater {
+                        id: rowsRep
                         model: group.modelData
                         Item {
                             id: row

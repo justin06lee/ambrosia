@@ -9,6 +9,8 @@ Rectangle {
 
     property alias text: input.text
     signal accepted()
+    signal stepped(int delta)
+    signal cancelled()
     function focusField() {
         input.forceActiveFocus();
         input.selectAll();
@@ -52,7 +54,23 @@ Rectangle {
         renderType: Text.NativeRendering
         clip: true
         selectByMouse: true
-        Keys.onEscapePressed: text = ""
+        Keys.onEscapePressed: {
+            if (text !== "") text = "";
+            else { focus = false; field.cancelled(); }
+        }
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Down) {
+                field.stepped(1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Up) {
+                field.stepped(-1);
+                event.accepted = true;
+            } else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                if (text !== "") text = "";
+                else { focus = false; field.cancelled(); }
+                event.accepted = true;
+            }
+        }
         onAccepted: field.accepted()
     }
     Label {
