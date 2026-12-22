@@ -1939,6 +1939,11 @@ qt_add_qml_module(ambrosia-settings
     qml/GameCenterChallengePlayerRow.qml
     qml/PrintSubPaperSizeRow.qml
     qml/PrintPresetGroupRow.qml
+    qml/SetupAssistantRestartPane.qml
+    qml/MailFavoritesMenuItem.qml
+    qml/GameCenterChicletCard.qml
+    qml/FindMyMapHeaderBar.qml
+    qml/FreeformShapeCategoryHeader.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
