@@ -25,6 +25,9 @@ Window {
     // chosen note's key and the note itself.
     property var rows: []
     property var folderNames: []
+    property var smartFolders: []
+    property var collapsedFolders: []
+    property bool smartSheetOpen: false
     property string folder: Logic.home
     property string chosen: ""
     property var open: null
@@ -49,11 +52,11 @@ Window {
     // Now, for the list's dates: looked at again each half minute.
     property double now: Date.now()
 
-    readonly property var side: Logic.sidebar(folderNames, rows)
+    readonly property var side: Logic.sidebar(folderNames, rows, smartFolders, collapsedFolders)
     readonly property var allTags: Logic.allTags(rows)
     readonly property bool found: searching && query.trim() !== ""
     readonly property var listed: {
-        const base = found ? Logic.found(Logic.inFolder(rows, Logic.everything), query) : Logic.inFolder(rows, folder);
+        const base = found ? Logic.found(Logic.inFolder(rows, Logic.everything), query) : Logic.inFolder(rows, folder, smartFolders, now);
         if (allTagsMode)
             return base.filter(r => (r.tags ?? []).length > 0);
         return Logic.filterByTags(base, selectedTags);
@@ -154,6 +157,7 @@ Window {
                 made.push(row);
         }
         folderNames = Array.from(Store.folders());
+        smartFolders = Array.from(Store.smartFolders());
         rows = made;
         // Pictures no note shows any more go.
         const used = [];
@@ -211,7 +215,7 @@ Window {
         const names = Array.from(Store.folders());
         if (names.join("/") !== folderNames.join("/"))
             folderNames = names;
-        if (folder !== Logic.everything && folder !== Logic.deleted && !names.includes(folder))
+        if (folder !== Logic.everything && folder !== Logic.deleted && !folder.startsWith(Logic.smartPrefix) && !names.includes(folder))
             folder = Logic.home;
         if (!changed)
             return;
@@ -458,7 +462,7 @@ Window {
         endSearch();
         formatShown = false;
         leave();
-        if (folder === Logic.deleted)
+        if (folder === Logic.deleted || folder.startsWith(Logic.smartPrefix))
             folder = Logic.home;
         const target = folder === Logic.everything ? Logic.home : folder;
         const note = fresh();
@@ -640,14 +644,96 @@ Window {
     function openSharedNotesNotify(cb) {
         sharedNotesNotifySheet.open(cb);
     }
+    function toggleFolderCollapsed(key) {
+        collapsedFolders = collapsedFolders.includes(key)
+            ? collapsedFolders.filter(k => k !== key)
+            : collapsedFolders.concat([key]);
+    }
+    function newSubfolder(parentKey) {
+        if (!parentKey || !folderNames.includes(parentKey) || parentKey === Logic.home || parentKey === Logic.deleted)
+            return;
+        endSearch();
+        const siblings = folderNames.filter(n => Logic.folderParent(n) === parentKey).map(Logic.folderLeaf);
+        const suggested = Logic.freeName(siblings);
+        folderSheet.ask("New Subfolder", suggested, (wanted) => {
+            const leaf = String(wanted).trim();
+            const fault = Logic.subfolderFault(leaf, parentKey, folderNames);
+            if (fault !== "") {
+                alert.ask(leaf === "" ? "A folder needs a name." : "The name “" + leaf + "” can’t be used.",
+                    fault === "That name is taken." ? "Choose a different name." : "",
+                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                return;
+            }
+            const full = parentKey + "/" + leaf;
+            if (!Store.createFolder(full))
+                return;
+            collapsedFolders = collapsedFolders.filter(k => k !== parentKey);
+            folderNames = Array.from(Store.folders());
+            sidebarShown = true;
+            chooseFolder(full);
+        });
+    }
+    function newSmartFolder() {
+        endSearch();
+        smartComposer.editingId = "";
+        smartComposer.folderName = "New Smart Folder";
+        smartComposer.makeSmart = true;
+        smartComposer.matchMode = "all";
+        smartComposer.rules = [{ kind: "tags", value: "" }];
+        smartSheetOpen = true;
+    }
+    function editSmartFolder(id) {
+        const sf = smartFolders.find(s => s.id === id);
+        if (!sf)
+            return;
+        smartComposer.editingId = sf.id;
+        smartComposer.folderName = sf.name || "Smart Folder";
+        smartComposer.makeSmart = true;
+        smartComposer.matchMode = sf.matchMode || "all";
+        smartComposer.rules = (sf.rules && sf.rules.length > 0)
+            ? sf.rules.map(r => ({ kind: r.kind || "tags", value: r.value ?? "" }))
+            : [{ kind: "tags", value: "" }];
+        smartSheetOpen = true;
+    }
+    function saveSmartFolder(id, name, smart, matchMode, rules) {
+        smartSheetOpen = false;
+        const cleanName = String(name || "").trim() || "New Smart Folder";
+        if (!smart) {
+            const fault = Logic.nameFault(cleanName, folderNames);
+            if (fault === "" && Store.createFolder(cleanName)) {
+                folderNames = Array.from(Store.folders());
+                sidebarShown = true;
+                chooseFolder(cleanName);
+            }
+            return;
+        }
+        const cleanRules = (rules || []).map(r => ({ kind: String(r.kind || "tags"), value: String(r.value ?? "") }));
+        const finalId = id && id !== "" ? id : ("sf-" + Date.now().toString(36));
+        const entry = { id: finalId, name: cleanName, matchMode: matchMode === "any" ? "any" : "all", rules: cleanRules };
+        const exists = smartFolders.some(s => s.id === finalId);
+        const next = exists ? smartFolders.map(s => s.id === finalId ? entry : s) : smartFolders.concat([entry]);
+        smartFolders = next;
+        Store.saveSmartFolders(next);
+        sidebarShown = true;
+        chooseFolder(Logic.smartPrefix + finalId);
+    }
+    function deleteSmartFolder(id) {
+        const next = smartFolders.filter(s => s.id !== id);
+        smartFolders = next;
+        Store.saveSmartFolders(next);
+        if (folder === Logic.smartPrefix + id)
+            chooseFolder(Logic.home);
+    }
     function renameFolder(from, to) {
         renaming = "";
-        const wanted = String(to).trim();
+        const leaf = String(to).trim();
+        const parent = Logic.folderParent(from);
+        const wanted = leaf.includes("/") ? leaf : (parent !== "" ? parent + "/" + leaf : leaf);
         if (wanted === from || !folderNames.includes(from))
             return;
-        const fault = Logic.nameFault(wanted, folderNames.filter(name => name !== from));
+        const fault = Logic.subfolderFault(Logic.folderLeaf(wanted), Logic.folderParent(wanted), folderNames.filter(name => name !== from));
         if (fault !== "") {
-            alert.ask(wanted === "" ? "A folder needs a name." : "The name “" + wanted + "” can’t be used.", fault === "That name is taken." ? "Choose a different name." : "",
+            alert.ask(leaf === "" ? "A folder needs a name." : "The name “" + leaf + "” can’t be used.", fault === "That name is taken." ? "Choose a different name." : "",
                 [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
             return;
         }
@@ -656,43 +742,48 @@ Window {
             each.flush();
         if (!Store.renameFolder(from, wanted))
             return;
+        const remapFolder = (f) => f === from ? wanted : (f.startsWith(from + "/") ? wanted + f.slice(from.length) : f);
         for (const each of windows) {
             if (each.key.startsWith(from + "/"))
-                each.key = keyOf(wanted, each.key.slice(from.length + 1));
+                each.key = wanted + each.key.slice(from.length);
         }
         const was = chosen;
         rows = rows.map(row => {
-            if (row.folder !== from)
+            const nf = remapFolder(row.folder);
+            if (nf === row.folder)
                 return row;
             const made = Object.assign({}, row);
-            made.folder = wanted;
-            made.key = keyOf(wanted, row.id);
+            made.folder = nf;
+            made.key = keyOf(nf, row.id);
             return made;
         });
         if (was.startsWith(from + "/"))
-            chosen = keyOf(wanted, was.slice(from.length + 1));
+            chosen = wanted + was.slice(from.length);
         folderNames = Array.from(Store.folders());
-        if (folder === from)
-            folder = wanted;
+        if (folder === from || folder.startsWith(from + "/"))
+            folder = remapFolder(folder);
     }
     function deleteFolder(name) {
         if (name === Logic.home || name === Logic.deleted || !folderNames.includes(name))
             return;
-        const inside = rows.filter(row => row.folder === name);
+        const inside = rows.filter(row => row.folder === name || row.folder.startsWith(name + "/"));
+        const subdirs = folderNames.filter(n => n === name || n.startsWith(name + "/")).sort((a, b) => b.length - a.length);
         const go = () => {
             for (const row of inside)
                 drop(row.key, false);
-            if (!Store.removeFolder(name))
-                console.warn("Notes: couldn’t remove the folder", name);
+            for (const dir of subdirs) {
+                if (!Store.removeFolder(dir))
+                    console.warn("Notes: couldn’t remove the folder", dir);
+            }
             folderNames = Array.from(Store.folders());
-            if (folder === name)
+            if (folder === name || folder.startsWith(name + "/"))
                 chooseFolder(Logic.home);
         };
-        if (inside.length === 0) {
+        if (inside.length === 0 && subdirs.length === 1) {
             go();
             return;
         }
-        alert.ask("Are you sure you want to delete “" + name + "”?", "Its notes will be moved to Recently Deleted.",
+        alert.ask("Are you sure you want to delete “" + Logic.folderLeaf(name) + "”?", "Its notes and subfolders will be moved to Recently Deleted.",
             [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
             (role) => {
                 if (role === "delete")
@@ -1070,6 +1161,32 @@ Window {
             id: newFolderNameSheet
             anchors.fill: parent
             window: win
+        }
+        Item {
+            visible: win.smartSheetOpen
+            anchors.fill: parent
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, Look.dark ? 0.45 : 0.25)
+                MouseArea { anchors.fill: parent; onClicked: win.smartSheetOpen = false }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: Math.min(parent.width - 40, smartComposer.implicitWidth)
+                height: smartComposer.implicitHeight
+                radius: 12
+                clip: true
+                color: smartComposer.ground
+                border.width: 1
+                border.color: Look.rim
+                SmartFolderComposerSheet {
+                    id: smartComposer
+                    anchors.fill: parent
+                    dark: Look.dark
+                    onCancelled: win.smartSheetOpen = false
+                    onSaved: (id, name, smart, matchMode, rules) => win.saveSmartFolder(id, name, smart, matchMode, rules)
+                }
+            }
         }
         Alert {
             id: alert

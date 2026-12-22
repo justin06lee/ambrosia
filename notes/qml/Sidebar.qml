@@ -27,7 +27,7 @@ Item {
             return "";
         const at = Math.floor((py - flick.y + flick.contentY - Look.sidebarHeading) / Look.sidebarRow);
         const entry = at >= 0 && at < folders.length ? folders[at] : null;
-        return entry && entry.key !== Logic.everything && entry.key !== from ? entry.key : "";
+        return entry && !entry.smart && entry.key !== Logic.everything && entry.key !== from ? entry.key : "";
     }
 
     Rectangle {
@@ -129,8 +129,23 @@ Item {
                         border.width: 2
                         border.color: Look.tint
                     }
+                    readonly property int indent: (modelData.depth ?? 0) * 14
                     Glyph {
-                        x: Look.sidebarGlyphX - 1.5
+                        visible: row.modelData.hasChildren ?? false
+                        x: Look.sidebarInset + 4 + row.indent
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: (row.modelData.collapsed ?? false) ? "chevronRight" : "chevronDown"
+                        size: 11
+                        weight: 2.0
+                        color: sidebar.front ? Look.sidebarCount : Look.sidebarCountInactive
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -5
+                            onClicked: sidebar.window.toggleFolderCollapsed(row.modelData.key)
+                        }
+                    }
+                    Glyph {
+                        x: Look.sidebarGlyphX - 1.5 + row.indent
                         anchors.verticalCenter: parent.verticalCenter
                         name: row.modelData.glyph
                         size: 21
@@ -140,7 +155,7 @@ Item {
                     Label {
                         id: name
                         visible: !row.renaming
-                        x: Look.sidebarTextX
+                        x: Look.sidebarTextX + row.indent
                         width: count.x - x - 6
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
@@ -164,11 +179,15 @@ Item {
                             sidebar.window.focusSidebar();
                             if (mouse.button === Qt.RightButton) {
                                 folderMenu.about = row.modelData.fixed ? "" : row.modelData.key;
+                                folderMenu.aboutSmart = !!row.modelData.smart;
+                                folderMenu.aboutSmartId = row.modelData.id ?? "";
                                 folderMenu.open();
                             }
                         }
                         onDoubleClicked: {
-                            if (!row.modelData.fixed)
+                            if (row.modelData.smart)
+                                sidebar.window.editSmartFolder(row.modelData.id);
+                            else if (!row.modelData.fixed)
                                 sidebar.window.renaming = row.modelData.key;
                         }
                     }
@@ -296,9 +315,30 @@ Item {
         // The folder it is about, or none (a click on nothing, or on one
         // that can't be changed).
         property string about: ""
+        property bool aboutSmart: false
+        property string aboutSmartId: ""
         Platform.MenuItem { text: "New Folder"; onTriggered: sidebar.window.newFolder() }
+        Platform.MenuItem {
+            visible: folderMenu.about !== "" && !folderMenu.aboutSmart
+            text: "New Subfolder…"
+            onTriggered: sidebar.window.newSubfolder(folderMenu.about)
+        }
+        Platform.MenuItem { text: "New Smart Folder…"; onTriggered: sidebar.window.newSmartFolder() }
         Platform.MenuSeparator { visible: folderMenu.about !== "" }
-        Platform.MenuItem { visible: folderMenu.about !== ""; text: "Rename Folder"; onTriggered: sidebar.window.renaming = folderMenu.about }
-        Platform.MenuItem { visible: folderMenu.about !== ""; text: "Delete Folder"; onTriggered: sidebar.window.deleteFolder(folderMenu.about) }
+        Platform.MenuItem {
+            visible: folderMenu.aboutSmart
+            text: "Edit Smart Folder…"
+            onTriggered: sidebar.window.editSmartFolder(folderMenu.aboutSmartId)
+        }
+        Platform.MenuItem {
+            visible: folderMenu.about !== "" && !folderMenu.aboutSmart
+            text: "Rename Folder"
+            onTriggered: sidebar.window.renaming = folderMenu.about
+        }
+        Platform.MenuItem {
+            visible: folderMenu.about !== ""
+            text: folderMenu.aboutSmart ? "Delete Smart Folder" : "Delete Folder"
+            onTriggered: folderMenu.aboutSmart ? sidebar.window.deleteSmartFolder(folderMenu.aboutSmartId) : sidebar.window.deleteFolder(folderMenu.about)
+        }
     }
 }
