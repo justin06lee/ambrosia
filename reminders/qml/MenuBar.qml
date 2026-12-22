@@ -64,6 +64,7 @@ Platform.MenuBar {
         title: "File"
         Platform.MenuItem { text: "New Reminder"; shortcut: "Ctrl+N"; enabled: bar.reminders.canAdd; onTriggered: bar.reminders.act("new", bar.reminders.newReminder) }
         Platform.MenuItem { text: "New List"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.reminders.act("newList", bar.reminders.newList) }
+        Platform.MenuItem { text: "New Section"; shortcut: "Ctrl+Alt+N"; enabled: bar.reminders.currentList !== null; onTriggered: bar.reminders.act("newSection", bar.reminders.newSection) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Show Info"
