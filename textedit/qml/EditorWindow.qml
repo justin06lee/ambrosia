@@ -43,6 +43,7 @@ Window {
     // go on in a copy, as a Mac's TextEdit does (askLossy).
     property bool lossy: false
     property string untitledName: "Untitled"
+    property bool showWordCount: false
     // The document's properties (File ▸ Show Properties): title, author,
     // company, copyright, subject, comment as words and keywords as a
     // list, only those that say something (rtf.mjs's `info`). A new
@@ -1894,12 +1895,19 @@ Window {
                         spelling.learn(context.word);
                     else if (what === "openLink")
                         App.openLink(context.link);
-                    else if (what === "copyLink")
-                        App.copyText(context.link);
+                    else if (what === "copyLink") {
+                        const found = hands.linkAt(context.linkAt);
+                        const label = found.link !== undefined ? edit.getText(found.start, found.end) : context.link;
+                        App.copyLink(context.link, label);
+                    }
                     else if (what === "detOpen")
                         App.openLink(context.detected.value);
-                    else if (what === "detCopy")
-                        App.copyText(context.detected.kind === "url" ? context.detected.value : context.detected.text);
+                    else if (what === "detCopy") {
+                        if (context.detected.kind === "url")
+                            App.copyLink(context.detected.value, context.detected.text);
+                        else
+                            App.copyText(context.detected.text);
+                    }
                     else if (what === "removeLink")
                         win.removeLink(context.linkAt);
                     else if (what === "editLink") {
@@ -2069,6 +2077,68 @@ Window {
             id: alert
             anchors.fill: parent
             window: win
+        }
+
+        // Live Word Count / Document Statistics pill (Edit ▸ Show Word Count).
+        Rectangle {
+            id: wordCountPill
+            visible: win.showWordCount
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.rightMargin: 16
+            anchors.bottomMargin: 12
+            z: 20
+            width: wcRow.implicitWidth + 22
+            height: 26
+            radius: 13
+            color: Look.dark ? "#e02b2927" : "#eef5f5f5"
+            border.width: 0.5
+            border.color: Look.dark ? "#545250" : "#d0d0d0"
+
+            readonly property string sampleText: {
+                const sel = edit.selectedText ?? "";
+                return sel.length > 0 ? sel : (edit.getText(0, edit.length) ?? "");
+            }
+            readonly property bool isSel: (edit.selectedText ?? "").length > 0
+            readonly property int chars: sampleText.length
+            readonly property int words: {
+                const m = sampleText.trim().match(/\S+/g);
+                return m ? m.length : 0;
+            }
+            readonly property int lines: sampleText.length === 0 ? 0 : sampleText.split(/\r?\n|\u2029/).length
+
+            Row {
+                id: wcRow
+                anchors.centerIn: parent
+                spacing: 8
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (wordCountPill.isSel ? "Selection: " : "")
+                        + wordCountPill.words + (wordCountPill.words === 1 ? " word" : " words")
+                        + " · " + wordCountPill.chars + (wordCountPill.chars === 1 ? " char" : " chars")
+                        + " · " + wordCountPill.lines + (wordCountPill.lines === 1 ? " line" : " lines")
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    font.features: ({ "tnum": 1 })
+                    color: Look.dark ? "#e5e5e5" : "#2c2c2c"
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "×"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    color: Look.dark ? "#9e9e9e" : "#707070"
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.showWordCount = false
+                    }
+                }
+            }
         }
 
         // Resizing by the edges and corners.

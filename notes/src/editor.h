@@ -210,6 +210,7 @@ public:
     Q_INVOKABLE QString pictureAt(int at) const;
     Q_INVOKABLE bool savePicture(const QString &file, const QUrl &to) const;
     Q_INVOKABLE void copyText(const QString &text) const;
+    Q_INVOKABLE void copyLink(const QString &url, const QString &label = QString()) const;
 
     // The clipboard: paragraphs whole between notes; a picture, or picture
     // files, from anywhere; text to and from anything else, what is a web

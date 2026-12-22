@@ -123,6 +123,7 @@ public:
     // text put on the clipboard (Copy Link).
     Q_INVOKABLE void openLink(const QString &link) const;
     Q_INVOKABLE void copyText(const QString &text) const;
+    Q_INVOKABLE void copyLink(const QString &url, const QString &label = QString()) const;
     // A document's old file put out of the way once it is saved as an
     // .rtfd in its stead (to the Trash, where it can be had back).
     Q_INVOKABLE void discard(const QUrl &file) const;
