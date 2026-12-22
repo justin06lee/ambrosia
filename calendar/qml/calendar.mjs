@@ -1253,28 +1253,59 @@ export function isReminder(key) {
 }
 
 // { list (its file's name), uid } for a reminder's key, or null.
+// Projected repeating occurrences append `@YYYY-MM-DD[THH:MM]` after the UID.
 export function reminderAt(key) {
     const rest = isReminder(key) ? key.slice(remindersId.length + 1) : "";
     const cut = rest.indexOf("/");
-    return cut <= 0 ? null : { list: rest.slice(0, cut), uid: rest.slice(cut + 1) };
+    if (cut <= 0)
+        return null;
+    const rawUid = rest.slice(cut + 1);
+    const atMark = rawUid.indexOf("@");
+    return { list: rest.slice(0, cut), uid: atMark > 0 ? rawUid.slice(0, atMark) : rawUid };
 }
 
 // The reminders due from one day to another, shaped as what `shown`
 // gives, each with `reminder` (true), `done` and `list` (its list's
 // name), in its list's color: one with a time stands at its time, one
-// with a day alone among what lasts the day. Those done only with `done`.
+// with a day alone among what lasts the day. Incomplete repeating
+// reminders expand across the visible span [from, to] using Rem.stepDue.
+// Those done only with `done`.
 export function shownReminders(lists, from, to, done) {
     const out = [];
+    const unbounded = from === "0000-01-01" && to === "9999-12-31";
+    const maxProjected = 400;
     for (const list of lists) {
         for (const each of list.reminders) {
-            if (each.due === null || each.due.date < from || each.due.date > to || (each.completed !== 0 && !done))
+            if (each.due === null || (each.completed !== 0 && !done))
                 continue;
-            const at = { date: each.due.date, time: each.due.time };
-            out.push({
-                key: remindersId + "/" + list.id + "/" + each.uid, calendar: remindersId, color: list.color, uid: each.uid,
-                title: each.title === "" ? "New Reminder" : each.title, location: "", allDay: at.time === "", start: at, end: at, last: at.date,
-                repeats: each.repeat !== "none", reminder: true, done: each.completed !== 0, list: list.name,
-            });
+            const title = each.title === "" ? "New Reminder" : each.title;
+            const repeats = each.repeat !== "none";
+            const isDone = each.completed !== 0;
+            const baseKey = remindersId + "/" + list.id + "/" + each.uid;
+            const pushAt = (at, projected) => {
+                out.push({
+                    key: projected ? baseKey + "@" + at.date + (at.time ? "T" + at.time : "") : baseKey,
+                    calendar: remindersId, color: list.color, uid: each.uid,
+                    title: title, location: "", allDay: at.time === "", start: at, end: at, last: at.date,
+                    repeats: repeats, reminder: true, done: isDone, list: list.name,
+                    projected: projected,
+                });
+            };
+            if (each.due.date >= from && each.due.date <= to)
+                pushAt({ date: each.due.date, time: each.due.time }, false);
+            if (!isDone && repeats && !unbounded && each.due.date <= to) {
+                let cur = { date: each.due.date, time: each.due.time };
+                for (let step = 0; step < maxProjected; ++step) {
+                    const next = Rem.stepDue(cur, each.repeat, each.rule ?? "");
+                    if (next === null || (next.date === cur.date && next.time === cur.time))
+                        break;
+                    if (next.date > to)
+                        break;
+                    if (next.date >= from)
+                        pushAt({ date: next.date, time: next.time }, true);
+                    cur = next;
+                }
+            }
         }
     }
     return out;

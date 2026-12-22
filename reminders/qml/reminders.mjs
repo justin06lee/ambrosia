@@ -269,7 +269,7 @@ function dayAfter(day, repeat) {
     return addMonths(day, by);
 }
 
-function stepDue(due, repeat, rule) {
+export function stepDue(due, repeat, rule) {
     if (repeat === "hourly")
         return addHoursDue(due, 1);
     if (repeat === "custom") {
