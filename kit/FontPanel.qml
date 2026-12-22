@@ -86,6 +86,24 @@ Window {
         recentFamilies = next;
         fontKept.recentsJson = JSON.stringify(next);
     }
+    function clearRecentFamilies() {
+        recentFamilies = [];
+        fontKept.recentsJson = "[]";
+    }
+    function copyText(text) {
+        if (!text) return;
+        fontClipHelper.text = text;
+        fontClipHelper.selectAll();
+        fontClipHelper.copy();
+    }
+    function stepFamily(delta) {
+        const only = listed.filter(e => e.family !== "").map(e => e.family);
+        if (only.length === 0) return;
+        const cur = only.indexOf(family);
+        const next = cur < 0 ? 0 : Math.max(0, Math.min(only.length - 1, cur + delta));
+        chooseFamily(only[next]);
+        Qt.callLater(reveal);
+    }
     readonly property string collectionTitle: collection === "favorites" ? "Favorites"
         : collection === "recent" ? "Recently Used"
         : collection === "mono" ? "Fixed Width"
@@ -229,12 +247,43 @@ Window {
         id: keys
         anchors.fill: parent
         focus: true
-        Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
+        Keys.onShortcutOverride: (event) => {
+            if (panel.claims(event)) {
+                event.accepted = true;
+            } else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && event.key === Qt.Key_F) {
+                event.accepted = true;
+            }
+        }
         Keys.onPressed: (event) => {
             if (panel.claims(event)) {
                 panel.close();
                 event.accepted = true;
+            } else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & Qt.AltModifier)) {
+                if (event.key === Qt.Key_F) {
+                    panel.searching = true;
+                    asked.forceActiveFocus();
+                    asked.selectAll();
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) {
+                    panel.chooseSize(panel.size + 1);
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Minus) {
+                    panel.chooseSize(panel.size - 1);
+                    event.accepted = true;
+                }
+            } else if (event.key === Qt.Key_Up) {
+                panel.stepFamily(-1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Down) {
+                panel.stepFamily(1);
+                event.accepted = true;
             }
+        }
+        TextEdit {
+            id: fontClipHelper
+            visible: false
+            width: 0
+            height: 0
         }
 
         Rectangle {
@@ -443,7 +492,31 @@ Window {
                     MouseArea {
                         anchors.fill: parent
                         enabled: !row.heading
-                        onClicked: panel.chooseFamily(row.modelData.family)
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                familyContextMenu.targetFamily = row.modelData.family;
+                                familyContextMenu.open();
+                            } else {
+                                panel.chooseFamily(row.modelData.family);
+                            }
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: familyContextMenu
+                    property string targetFamily: ""
+                    Platform.MenuItem {
+                        text: panel.favoriteFamilies.includes(familyContextMenu.targetFamily)
+                            ? "Remove “" + familyContextMenu.targetFamily + "” from Favorites"
+                            : "Add “" + familyContextMenu.targetFamily + "” to Favorites"
+                        enabled: familyContextMenu.targetFamily !== ""
+                        onTriggered: panel.toggleFavoriteFamily(familyContextMenu.targetFamily)
+                    }
+                    Platform.MenuItem {
+                        text: "Copy Font Name"
+                        enabled: familyContextMenu.targetFamily !== ""
+                        onTriggered: panel.copyText(familyContextMenu.targetFamily)
                     }
                 }
             }
@@ -641,7 +714,40 @@ Window {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: sizes.open(moreBtn)
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: fontActionsMenu.open(moreBtn)
+                }
+                Platform.Menu {
+                    id: fontActionsMenu
+                    Platform.MenuItem {
+                        text: panel.previewShown ? "Hide Preview" : "Show Preview"
+                        onTriggered: {
+                            panel.previewShown = !panel.previewShown;
+                            fontKept.showPreview = panel.previewShown;
+                        }
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: panel.favoriteFamilies.includes(panel.family)
+                            ? "Remove “" + panel.family + "” from Favorites"
+                            : "Add “" + panel.family + "” to Favorites"
+                        enabled: panel.family !== ""
+                        onTriggered: panel.toggleFavoriteFamily(panel.family)
+                    }
+                    Platform.MenuItem {
+                        text: "Copy Font Name"
+                        enabled: panel.family !== ""
+                        onTriggered: panel.copyText(panel.family + (panel.face ? " " + panel.face : ""))
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Bigger"; onTriggered: panel.chooseSize(panel.size + 1) }
+                    Platform.MenuItem { text: "Smaller"; onTriggered: panel.chooseSize(panel.size - 1) }
+                    Platform.MenuSeparator { visible: panel.recentFamilies.length > 0 }
+                    Platform.MenuItem {
+                        text: "Clear Recently Used"
+                        visible: panel.recentFamilies.length > 0
+                        onTriggered: panel.clearRecentFamilies()
+                    }
                 }
             }
 
