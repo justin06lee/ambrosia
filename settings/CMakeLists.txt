@@ -1828,6 +1828,10 @@ qt_add_qml_module(ambrosia-settings
         qml/WirelessSnifferSheet.qml
         qml/AutomatorThirdPartyAlertSheet.qml
         qml/GraphNodeNotesInspectorPane.qml
+        qml/ViewHierarchyInspectorBar.qml
+        qml/DeviceTrackListHeaderPane.qml
+        qml/GameChicletMetadataTile.qml
+        qml/CalendarPrintChooserPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
