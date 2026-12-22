@@ -252,9 +252,21 @@ Page {
     Sheet {
         id: replacementsSheet
         settings: page.settings
-        sheetWidth: 400
+        sheetWidth: 440
         below: 20
-        onAccepted: close()
+        property int selectedRow: -1
+        function addCurrent() {
+            if (repKeyField.text.trim() !== "" && repValField.text.trim() !== "") {
+                Keyboard.addTextReplacement(repKeyField.text, repValField.text);
+                repKeyField.text = "";
+                repValField.text = "";
+                selectedRow = -1;
+            }
+        }
+        onAccepted: {
+            addCurrent();
+            close();
+        }
         Label {
             font.weight: 600
             text: qsTr("Text Replacements")
@@ -264,7 +276,123 @@ Page {
             wrapMode: Text.WordWrap
             style: Theme.text.caption
             color: Theme.color.label.secondary
-            text: qsTr("Automatically replace short phrases with longer text as you type.")
+            text: qsTr("Automatically replace short phrases with longer text as you type in TextEdit and Notes.")
+        }
+        // Two-column macOS Text Replacements table
+        Rectangle {
+            width: parent.width
+            height: 180
+            radius: 6
+            color: Theme.dark ? "#1e1e1e" : "#ffffff"
+            border.width: 1
+            border.color: Theme.dark ? "#3e3e3e" : "#dcdcdc"
+            clip: true
+
+            // Header row
+            Rectangle {
+                id: repHead
+                width: parent.width
+                height: 24
+                color: Theme.dark ? "#2b2a2a" : "#f5f5f5"
+                Text {
+                    x: 10; width: 130; anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Replace")
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+                    color: Theme.color.label.secondary
+                }
+                Text {
+                    x: 150; width: parent.width - 160; anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("With")
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+                    color: Theme.color.label.secondary
+                }
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 1; color: Theme.dark ? "#3e3e3e" : "#e5e5e5"
+                }
+            }
+
+            ListView {
+                anchors { left: parent.left; right: parent.right; top: repHead.bottom; bottom: parent.bottom }
+                clip: true
+                model: Keyboard.textReplacements
+                delegate: Rectangle {
+                    required property int index
+                    required property var modelData
+                    readonly property bool sel: index === replacementsSheet.selectedRow
+                    width: parent ? parent.width : 400
+                    height: 24
+                    color: sel ? Theme.accent.bg : (index % 2 === 1 ? (Theme.dark ? "#242424" : "#f9f9f9") : "transparent")
+
+                    Text {
+                        x: 10; width: 130; anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: modelData.replace
+                        font.family: Theme.uiFont; font.pixelSize: 12
+                        color: sel ? "#ffffff" : Theme.color.label.primary
+                    }
+                    Text {
+                        x: 150; width: parent.width - 160; anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: modelData.with
+                        font.family: Theme.uiFont; font.pixelSize: 12
+                        color: sel ? "#ffffff" : Theme.color.label.primary
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: replacementsSheet.selectedRow = index
+                    }
+                }
+            }
+        }
+        // Inline Add / Remove bar
+        Row {
+            width: parent.width
+            spacing: 8
+            Rectangle {
+                width: 126; height: 24; radius: 5
+                color: Theme.dark ? "#171717" : "#ffffff"
+                border.width: 1; border.color: repKeyField.activeFocus ? Theme.accent.bg : (Theme.dark ? "#3f3e3e" : "#d8d8d8")
+                TextInput {
+                    id: repKeyField
+                    anchors { fill: parent; leftMargin: 7; rightMargin: 7 }
+                    verticalAlignment: TextInput.AlignVCenter
+                    font.family: Theme.uiFont; font.pixelSize: 12
+                    color: Theme.color.label.primary; clip: true; selectByMouse: true
+                    Keys.onReturnPressed: repValField.forceActiveFocus()
+                    Text { visible: repKeyField.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Replace"); font: repKeyField.font; color: Theme.color.label.tertiary }
+                }
+            }
+            Rectangle {
+                width: parent.width - 126 - 68 - 24; height: 24; radius: 5
+                color: Theme.dark ? "#171717" : "#ffffff"
+                border.width: 1; border.color: repValField.activeFocus ? Theme.accent.bg : (Theme.dark ? "#3f3e3e" : "#d8d8d8")
+                TextInput {
+                    id: repValField
+                    anchors { fill: parent; leftMargin: 7; rightMargin: 7 }
+                    verticalAlignment: TextInput.AlignVCenter
+                    font.family: Theme.uiFont; font.pixelSize: 12
+                    color: Theme.color.label.primary; clip: true; selectByMouse: true
+                    Keys.onReturnPressed: replacementsSheet.addCurrent()
+                    Text { visible: repValField.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("With phrase"); font: repValField.font; color: Theme.color.label.tertiary }
+                }
+            }
+            PushButton {
+                minimumWidth: 28
+                text: "+"
+                enabled: repKeyField.text.trim() !== "" && repValField.text.trim() !== ""
+                onClicked: replacementsSheet.addCurrent()
+            }
+            PushButton {
+                minimumWidth: 28
+                text: "−"
+                enabled: replacementsSheet.selectedRow >= 0 && replacementsSheet.selectedRow < Keyboard.textReplacements.length
+                onClicked: {
+                    const row = Keyboard.textReplacements[replacementsSheet.selectedRow];
+                    if (row) Keyboard.removeTextReplacement(row.replace);
+                    replacementsSheet.selectedRow = -1;
+                }
+            }
         }
         trailing: [
             PushButton {
