@@ -1684,3 +1684,116 @@ export function buildPrintModel(view, day, today, calendars, hidden, reminderLis
         sections,
     };
 }
+
+// ---- built-in US Holidays calendar ("Other > US Holidays") ----
+
+export const holidaysId = ":holidays";
+export const holidaysColor = "#5E5CE6";
+
+export function isHoliday(key) {
+    return typeof key === "string" && key.startsWith(holidaysId + "/");
+}
+
+function pad2(n) {
+    return n < 10 ? "0" + n : String(n);
+}
+
+function ymd(y, m, d) {
+    return y + "-" + pad2(m) + "-" + pad2(d);
+}
+
+// Nth weekday (0=Sun..6=Sat) of a 1-indexed month, or last weekday when nth < 0.
+function holidayNthWeekday(year, month, weekday, nth) {
+    if (nth > 0) {
+        const first = new Date(year, month - 1, 1).getDay();
+        const day = 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;
+        return ymd(year, month, day);
+    }
+    const lastDayNum = new Date(year, month, 0).getDate();
+    const lastDow = new Date(year, month - 1, lastDayNum).getDay();
+    const day = lastDayNum - ((lastDow - weekday + 7) % 7);
+    return ymd(year, month, day);
+}
+
+// Anonymous Gregorian algorithm for Easter Sunday.
+function easterSunday(year) {
+    const a = year % 19;
+    const b = Math.floor(year / 100);
+    const c = year % 100;
+    const d = Math.floor(b / 4);
+    const e = b % 4;
+    const f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4);
+    const k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31);
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return ymd(year, month, day);
+}
+
+export function holidayEvents(fromDay, toDay) {
+    if (!fromDay || !toDay || toDay < fromDay)
+        return [];
+    const y0 = Number(fromDay.slice(0, 4));
+    const y1 = Number(toDay.slice(0, 4));
+    if (isNaN(y0) || isNaN(y1))
+        return [];
+    const out = [];
+    for (let y = y0; y <= y1; ++y) {
+        const list = [
+            [ymd(y, 1, 1), "New Year’s Day"],
+            [holidayNthWeekday(y, 1, 1, 3), "Martin Luther King Jr. Day"],
+            [ymd(y, 2, 14), "Valentine’s Day"],
+            [holidayNthWeekday(y, 2, 1, 3), "Presidents’ Day"],
+            [easterSunday(y), "Easter Sunday"],
+            [holidayNthWeekday(y, 5, 0, 2), "Mother’s Day"],
+            [holidayNthWeekday(y, 5, 1, -1), "Memorial Day"],
+            [ymd(y, 6, 19), "Juneteenth"],
+            [holidayNthWeekday(y, 6, 0, 3), "Father’s Day"],
+            [ymd(y, 7, 4), "Independence Day"],
+            [holidayNthWeekday(y, 9, 1, 1), "Labor Day"],
+            [holidayNthWeekday(y, 10, 1, 2), "Indigenous Peoples’ Day"],
+            [ymd(y, 10, 31), "Halloween"],
+            [ymd(y, 11, 11), "Veterans Day"],
+            [holidayNthWeekday(y, 11, 4, 4), "Thanksgiving Day"],
+            [ymd(y, 12, 24), "Christmas Eve"],
+            [ymd(y, 12, 25), "Christmas Day"],
+            [ymd(y, 12, 31), "New Year’s Eve"],
+        ];
+        for (const [date, title] of list) {
+            if (date < fromDay || date > toDay)
+                continue;
+            const nextDate = addDays(date, 1);
+            out.push({
+                key: holidaysId + "/" + date + "/" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                calendar: holidaysId,
+                uid: "holiday-" + date,
+                title: title,
+                location: "",
+                notes: "US Holiday",
+                url: "",
+                allDay: true,
+                start: { date: date, time: "" },
+                end: { date: nextDate, time: "" },
+                color: holidaysColor,
+                repeats: false,
+                reminder: false,
+                holiday: true,
+                readOnly: true,
+                completed: false,
+                travelMinutes: 0,
+            });
+        }
+    }
+    return out;
+}
+
+export function withHolidays(events, fromDay, toDay) {
+    const hols = holidayEvents(fromDay, toDay);
+    if (hols.length === 0)
+        return events;
+    return events.concat(hols);
+}

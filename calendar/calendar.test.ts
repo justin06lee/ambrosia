@@ -764,3 +764,23 @@ describe("travel time and subscribed calendars", () => {
         expect(due[0].at).toBe(new Date(2026, 11, 10, 13, 15).getTime());
     });
 });
+
+describe("built-in US Holidays calendar", () => {
+    test("computes accurate fixed, nth-weekday, last-weekday, and Gregorian Easter dates for 2026", () => {
+        const hols = C.holidayEvents("2026-01-01", "2026-12-31");
+        const byTitle = Object.fromEntries(hols.map((h: any) => [h.title, h.start.date]));
+        expect(byTitle["New Year’s Day"]).toBe("2026-01-01");
+        expect(byTitle["Martin Luther King Jr. Day"]).toBe("2026-01-19");
+        expect(byTitle["Presidents’ Day"]).toBe("2026-02-16");
+        expect(byTitle["Easter Sunday"]).toBe("2026-04-05");
+        expect(byTitle["Memorial Day"]).toBe("2026-05-25");
+        expect(byTitle["Independence Day"]).toBe("2026-07-04");
+        expect(byTitle["Labor Day"]).toBe("2026-09-07");
+        expect(byTitle["Thanksgiving Day"]).toBe("2026-11-26");
+        expect(byTitle["Christmas Day"]).toBe("2026-12-25");
+        expect(hols.every((h: any) => h.allDay && h.holiday && h.readOnly && C.isHoliday(h.key))).toBe(true);
+
+        const decOnly = C.withHolidays([], "2026-12-01", "2026-12-31");
+        expect(decOnly.map((h: any) => h.start.date)).toEqual(["2026-12-24", "2026-12-25", "2026-12-31"]);
+    });
+});
