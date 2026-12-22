@@ -43,6 +43,7 @@ Item {
     readonly property int shotHeight: 92
     readonly property int shotWidth: Math.round(91.125 * aspect)
 
+    readonly property color ringAccent: Theme.accentName === "blue" ? "#3b99fc" : Theme.accent.bg
     // Highlighted while a window is dragged over the + button to make a new Space.
     property bool plusDropHighlight: false
 
@@ -120,7 +121,7 @@ Item {
                     width: 3
                     height: bar.shotHeight
                     radius: 1.5
-                    color: "#3b99fc"
+                    color: bar.ringAccent
                     z: 20
                 }
 
@@ -167,7 +168,7 @@ Item {
                         radius: 4
                         color: "transparent"
                         border.width: 3
-                        border.color: space.current ? "#3b99fc" : Qt.rgba(1, 1, 1, over.hovered ? 0.55 : 0)
+                        border.color: space.current ? bar.ringAccent : Qt.rgba(1, 1, 1, over.hovered ? 0.55 : 0)
                     }
 
                     // Removes the desktop; its windows go to the one beside it.
@@ -276,12 +277,12 @@ Item {
             width: 32
             height: 32
             radius: Theme.radius.control
-            color: bar.plusDropHighlight ? Qt.rgba(0.23, 0.60, 0.99, 0.25)
+            color: bar.plusDropHighlight ? Qt.rgba(bar.ringAccent.r, bar.ringAccent.g, bar.ringAccent.b, 0.25)
                 : adding.pressed ? Theme.color.fill.primary
                 : overPlus.hovered ? Theme.color.fill.secondary
                 : "transparent"
             border.width: bar.plusDropHighlight ? 2 : 0
-            border.color: "#3b99fc"
+            border.color: bar.ringAccent
 
             Repeater {
                 model: [0, 90]

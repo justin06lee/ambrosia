@@ -31,7 +31,20 @@ Item {
     implicitWidth: lead + trackWidth + (maxGlyph !== "" ? maxGap + maxSize + endPad : 0)
     implicitHeight: captions.length > 0 ? 30 : ticks > 0 ? Look.sliderKnobHeight + 2 : Look.sliderKnobHeight
     opacity: enabled ? 1 : 0.45
+    activeFocusOnTab: true
     Accessible.role: Accessible.Slider
+    Keys.onLeftPressed: {
+        const step = (snaps && ticks > 1) ? (1 / (ticks - 1)) : 0.05;
+        moved(Math.max(0, Math.min(1, value - step)));
+    }
+    Keys.onRightPressed: {
+        const step = (snaps && ticks > 1) ? (1 / (ticks - 1)) : 0.05;
+        moved(Math.max(0, Math.min(1, value + step)));
+    }
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Home) { moved(0); event.accepted = true; }
+        else if (event.key === Qt.Key_End) { moved(1); event.accepted = true; }
+    }
 
     Glyph {
         visible: slider.minGlyph !== ""
