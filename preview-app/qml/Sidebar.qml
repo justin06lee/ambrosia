@@ -15,10 +15,17 @@ Item {
     readonly property var view: window.view
     readonly property bool pdf: window.pdf
 
+    function escapeHtml(text) {
+        return String(text ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
     ListView {
         id: thumbs
         anchors.fill: parent
-        visible: sidebar.window.sidebarMode === "thumbnails"
+        visible: !sidebar.window.showingSearch && sidebar.window.sidebarMode === "thumbnails"
         clip: true
         bottomMargin: 10
         boundsBehavior: Flickable.StopAtBounds
@@ -120,7 +127,7 @@ Item {
         id: outline
         anchors.fill: parent
         anchors.topMargin: 4
-        visible: sidebar.window.sidebarMode === "outline"
+        visible: !sidebar.window.showingSearch && sidebar.window.sidebarMode === "outline"
         clip: true
         bottomMargin: 10
         boundsBehavior: Flickable.StopAtBounds
@@ -165,6 +172,158 @@ Item {
                 onClicked: {
                     sidebar.view.jump(entry.modelData.page, entry.modelData.y);
                     sidebar.window.takeKeys();
+                }
+            }
+        }
+    }
+
+    // Search Results list: shown automatically while a PDF search query is active.
+    Item {
+        id: searchPanel
+        anchors.fill: parent
+        visible: sidebar.window.showingSearch
+
+        Item {
+            id: searchHeader
+            width: parent.width
+            height: 30
+
+            Label {
+                x: 12
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 66
+                elide: Text.ElideRight
+                text: sidebar.window.doc.searching
+                    ? (sidebar.window.doc.matchCount > 0 ? sidebar.window.doc.matchCount + " matches…" : "Searching…")
+                    : (sidebar.window.doc.matchCount === 0 ? "No matches found"
+                        : sidebar.window.doc.matchCount + (sidebar.window.doc.matchCount === 1 ? " match" : " matches"))
+                style: Theme.text.footnote
+                font.weight: 600
+                color: Theme.color.label.secondary
+            }
+
+            Row {
+                visible: sidebar.window.doc.matchCount > 0
+                anchors.right: parent.right
+                anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                Repeater {
+                    model: [{ dir: -1, label: "‹", name: "Previous Match" }, { dir: 1, label: "›", name: "Next Match" }]
+                    Rectangle {
+                        required property var modelData
+                        width: 22
+                        height: 20
+                        radius: 5
+                        color: stepMouse.pressed ? Look.pressed : (stepMouse.containsMouse ? (Look.dark ? "#16ffffff" : "#10000000") : "transparent")
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.name
+                        Label {
+                            anchors.centerIn: parent
+                            text: parent.modelData.label
+                            font.pixelSize: 14
+                            font.weight: 600
+                            color: Theme.color.label.primary
+                        }
+                        MouseArea {
+                            id: stepMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: sidebar.view.findNext(parent.modelData.dir)
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 0.5
+                color: Look.sidebarRule
+            }
+        }
+
+        ListView {
+            id: searchList
+            anchors.top: searchHeader.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.topMargin: 4
+            bottomMargin: 10
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: searchPanel.visible ? sidebar.window.doc.matchSummaries : []
+            currentIndex: sidebar.view?.currentMatch ?? -1
+            onCurrentIndexChanged: {
+                if (currentIndex >= 0 && currentIndex < count)
+                    positionViewAtIndex(currentIndex, ListView.Contain);
+            }
+            Controls.ScrollBar.vertical: ScrollThumb {}
+
+            delegate: Item {
+                id: hit
+                required property var modelData
+                required property int index
+                readonly property bool current: (sidebar.view?.currentMatch ?? -1) === modelData.index
+                readonly property bool lit: current && sidebar.window.looksActive
+                width: searchList.width
+                height: hitCol.implicitHeight + 14
+
+                Rectangle {
+                    x: 8
+                    y: 2
+                    width: parent.width - 16
+                    height: parent.height - 4
+                    radius: 8
+                    color: Look.highlight(sidebar.window.looksActive)
+                    visible: hit.current
+                }
+                Column {
+                    id: hitCol
+                    x: 16
+                    y: 7
+                    width: parent.width - 32
+                    spacing: 2
+
+                    Label {
+                        width: parent.width
+                        text: "Page " + (hit.modelData.page + 1)
+                        font.pixelSize: 11
+                        font.weight: 600
+                        color: hit.lit ? Theme.accent.fg : Theme.color.label.secondary
+                    }
+                    Text {
+                        width: parent.width
+                        textFormat: Text.RichText
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        color: hit.lit ? Theme.accent.fg : Theme.color.label.primary
+                        text: sidebar.escapeHtml(hit.modelData.before)
+                            + (hit.modelData.before !== "" ? " " : "")
+                            + "<b>" + sidebar.escapeHtml(hit.modelData.term) + "</b>"
+                            + (hit.modelData.after !== "" ? " " : "")
+                            + sidebar.escapeHtml(hit.modelData.after)
+                    }
+                }
+                Rectangle {
+                    visible: !hit.current && hit.index < searchList.count - 1
+                    x: 16
+                    anchors.bottom: parent.bottom
+                    width: parent.width - 32
+                    height: 0.5
+                    color: Look.sidebarRule
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        sidebar.view.showMatch(hit.modelData.index);
+                        sidebar.window.takeKeys();
+                    }
                 }
             }
         }

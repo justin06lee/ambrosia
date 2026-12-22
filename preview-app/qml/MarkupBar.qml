@@ -195,6 +195,52 @@ Item {
                     }
                 }
             }
+            Rectangle {
+                width: 162
+                height: 1
+                color: Look.menuRim
+            }
+            Item {
+                width: 162
+                height: 24
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 5
+                    color: showColorsArea.containsMouse ? Theme.accent.bg : "transparent"
+                }
+                Rectangle {
+                    x: 5
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 12
+                    height: 12
+                    radius: 6
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: "#ff453a" }
+                        GradientStop { position: 0.33; color: "#ffd60a" }
+                        GradientStop { position: 0.66; color: "#30d158" }
+                        GradientStop { position: 1.0; color: "#0a84ff" }
+                    }
+                    border.width: 0.5
+                    border.color: Theme.dark ? "#50ffffff" : "#30000000"
+                }
+                Label {
+                    x: 22
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Show Colors…"
+                    color: showColorsArea.containsMouse ? Theme.accent.fg : Theme.color.label.primary
+                }
+                MouseArea {
+                    id: showColorsArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        const initial = swatches.current !== "" ? swatches.current : "#007aff";
+                        swatches.close();
+                        Colors.show(initial, (color) => swatches.chosen(color.toString()), bar.window);
+                    }
+                }
+            }
         }
     }
 

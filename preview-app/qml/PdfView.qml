@@ -346,6 +346,12 @@ Item {
         }
         flick.contentY = View.clamp(pages.y + plan.tops[at.page] + (turned ? 0 : at.y * zoom) - flick.height / 3, 0, Math.max(0, flick.contentHeight - flick.height));
     }
+    function showMatch(index) {
+        if (index < 0 || index >= doc.matchCount)
+            return;
+        currentMatch = index;
+        reveal(index);
+    }
     function findNext(direction) {
         const count = doc.matchCount;
         if (count === 0)

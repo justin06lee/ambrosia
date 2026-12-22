@@ -252,14 +252,38 @@ void Document::searchMore()
     while (m_searched < pages && spent.elapsed() < 10) {
         const QList<QPdfLink> found = m_search->resultsOnPage(m_searched);
         m_firstOnPage.append(found.isEmpty() ? -1 : int(m_matches.size()));
-        for (const QPdfLink &link : found)
-            m_matches.append({m_searched, link.rectangles()});
+        for (const QPdfLink &link : found) {
+            QString before = link.contextBefore().simplified();
+            if (before.size() > 44)
+                before = QStringLiteral("…") + before.right(43).trimmed();
+            QString after = link.contextAfter().simplified();
+            if (after.size() > 72)
+                after = after.left(71).trimmed() + QStringLiteral("…");
+            m_matches.append({m_searched, link.rectangles(), before, after});
+        }
         ++m_searched;
     }
     if (m_searched >= pages)
         m_searchTimer.stop();
     ++m_matchRevision;
     Q_EMIT matchesChanged();
+}
+
+QVariantList Document::matchSummaries() const
+{
+    QVariantList out;
+    out.reserve(m_matches.size());
+    for (int i = 0; i < m_matches.size(); ++i) {
+        const Match &m = m_matches.at(i);
+        out.append(QVariantMap{
+            {QStringLiteral("index"), i},
+            {QStringLiteral("page"), m.page},
+            {QStringLiteral("before"), m.before},
+            {QStringLiteral("term"), m_find},
+            {QStringLiteral("after"), m.after},
+        });
+    }
+    return out;
 }
 
 QVariantList Document::matchesOn(int page) const

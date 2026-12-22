@@ -1180,8 +1180,7 @@ it is a copy.
     Speech Bubble, Highlight Mask (dims outside selection), 2× Magnifying Loupe,
     and saved Handwritten Signatures (freehand drawing pad in the Sign popover,
     persisted in `Prefs.signaturesJson`, scalable vector stamping & C++20 burn-in
-    in `App::draw()`) (since round 1591 Tools ▸ Adjust Color… ⌥⌘C and the Markup toolbar button run live C++20 per-pixel Exposure, Contrast, Highlights, Shadows, Saturation, Temperature, Tint, Sepia, Sharpness, Levels, Auto Levels, and real 64-bin RGB histogram computation with single-step Undo); since round 1626 Preview Markup supports **Dashed / Dotted Lines**, **Single & Double Arrowhead Ends** (`MarkupBar.qml` Shape Style popover + `markup.mjs` + `MarkupLayer.qml` + `App::draw()`), and **Rich Text Styling** (Sans / Serif / Mono font family, size, Bold / Italic / Underline, and Left / Center / Right alignment); a line has no curve handle; the palette is twelve colors with no Show
-    Colors; Annotate's rows have no keys (a Mac's ⌃⌘R and ⌃⌘A are the
+    in `App::draw()`) (since round 1591 Tools ▸ Adjust Color… ⌥⌘C and the Markup toolbar button run live C++20 per-pixel Exposure, Contrast, Highlights, Shadows, Saturation, Temperature, Tint, Sepia, Sharpness, Levels, Auto Levels, and real 64-bin RGB histogram computation with single-step Undo); since round 1626 Preview Markup supports **Dashed / Dotted Lines**, **Single & Double Arrowhead Ends** (`MarkupBar.qml` Shape Style popover + `markup.mjs` + `MarkupLayer.qml` + `App::draw()`), and **Rich Text Styling** (Sans / Serif / Mono font family, size, Bold / Italic / Underline, and Left / Center / Right alignment); a line has no curve handle; since round 1650 Preview Markup color pickers include **Show Colors…** (`Colors.show()` system color panel in both Stroke & Fill popovers) and PDF search automatically opens the **Search Results** sidebar list (showing match count, Prev/Next navigation, page numbers, and bolded `QPdfLink` context snippets that jump directly to any hit via `PdfView.showMatch()`); Annotate's rows have no keys (a Mac's ⌃⌘R and ⌃⌘A are the
     desktop's here: Spectacle's Record Window, KWin's window wanting
     attention); the bar and its pictures are ours, from memory, not
     measured (a Mac's can't be opened from behind); no Share; since
@@ -1205,8 +1204,8 @@ it is a copy.
     in front, it first opens over the middle of its window, its bar and
     tabs are from memory, PDF Crop tab isn't wired yet, and a picture that
     states no profile shows none; what a search found is
-    marked on the pages and counted in the field, not listed in the
-    sidebar; a selection stays on one page; since round 94 a PDF's
+    marked on the pages, counted in the field, and listed with page numbers
+    and context snippets in the sidebar (round 1650); a selection stays on one page; since round 94 a PDF's
     links are followed (the pointer a hand over one: a click goes to its
     place in the document, or hands a web address to what opens it), Go
     has Go to Page… (⌥⌘G, a card asking which of how many) and Back and

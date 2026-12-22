@@ -30,7 +30,8 @@ Window {
 
     // "none", "thumbnails" or "outline" (a PDF's table of contents).
     property string sidebarMode: "none"
-    readonly property bool sidebarShown: sidebarMode !== "none" && showsDocument
+    readonly property bool showingSearch: pdf && document.find !== "" && showsDocument
+    readonly property bool sidebarShown: (sidebarMode !== "none" || showingSearch) && showsDocument
     readonly property real side: sidebarShown ? Look.sidebarWidth : 0
     readonly property bool hasOutline: pdf && document.outline.length > 0
     readonly property bool canFind: pdf && document.pageCount > 0
