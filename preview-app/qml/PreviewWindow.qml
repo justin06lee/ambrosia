@@ -28,10 +28,28 @@ Window {
     readonly property bool showsDocument: pdf ? document.pageCount > 0 : files.length > 1 || !(view?.failed ?? true)
     readonly property bool unreadable: pdf ? document.failed : (view?.failed ?? false)
 
-    // "none", "thumbnails" or "outline" (a PDF's table of contents).
+    // "none", "thumbnails", "outline" (a PDF's table of contents) or "contact" (Contact Sheet).
     property string sidebarMode: "none"
+    property string preContactSidebarMode: "thumbnails"
+    readonly property bool contactSheet: sidebarMode === "contact" && showsDocument
     readonly property bool showingSearch: pdf && document.find !== "" && showsDocument
-    readonly property bool sidebarShown: (sidebarMode !== "none" || showingSearch) && showsDocument
+    readonly property bool sidebarShown: ((sidebarMode !== "none" && sidebarMode !== "contact") || showingSearch) && showsDocument
+    function toggleContactSheet() {
+        if (!showsDocument)
+            return;
+        if (sidebarMode === "contact") {
+            sidebarMode = preContactSidebarMode;
+        } else {
+            preContactSidebarMode = sidebarMode;
+            sidebarMode = "contact";
+        }
+        takeKeys();
+    }
+    function exitContactSheet() {
+        if (sidebarMode === "contact")
+            sidebarMode = preContactSidebarMode;
+        takeKeys();
+    }
     readonly property real side: sidebarShown ? Look.sidebarWidth : 0
     readonly property bool hasOutline: pdf && document.outline.length > 0
     readonly property bool canFind: pdf && document.pageCount > 0
@@ -291,6 +309,17 @@ Window {
     function keyPressed(event) {
         if (!view || !showsDocument || (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)))
             return;
+        if (contactSheet) {
+            switch (event.key) {
+            case Qt.Key_Left: contactSheetView.step(-1, 0); event.accepted = true; return;
+            case Qt.Key_Right: contactSheetView.step(1, 0); event.accepted = true; return;
+            case Qt.Key_Up: contactSheetView.step(0, -1); event.accepted = true; return;
+            case Qt.Key_Down: contactSheetView.step(0, 1); event.accepted = true; return;
+            case Qt.Key_Return:
+            case Qt.Key_Enter: contactSheetView.openSelected(); event.accepted = true; return;
+            case Qt.Key_Escape: exitContactSheet(); event.accepted = true; return;
+            }
+        }
         // A chosen mark's keys are Markup's.
         if (!pdf && view.markKey(event)) {
             event.accepted = true;
@@ -519,6 +548,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+1", "Meta+Alt+1"]; enabled: win.showsDocument; onActivated: win.act("sidebarNone", () => win.sidebarMode = "none"); onActivatedAmbiguously: win.act("sidebarNone", () => win.sidebarMode = "none") }
     Shortcut { sequences: ["Ctrl+Alt+2", "Meta+Alt+2"]; enabled: win.showsDocument; onActivated: win.act("sidebarThumbnails", () => win.sidebarMode = "thumbnails"); onActivatedAmbiguously: win.act("sidebarThumbnails", () => win.sidebarMode = "thumbnails") }
     Shortcut { sequences: ["Ctrl+Alt+3", "Meta+Alt+3"]; enabled: win.hasOutline; onActivated: win.act("sidebarOutline", () => win.sidebarMode = "outline"); onActivatedAmbiguously: win.act("sidebarOutline", () => win.sidebarMode = "outline") }
+    Shortcut { sequences: ["Ctrl+Alt+6", "Meta+Alt+6"]; enabled: win.showsDocument; onActivated: win.act("contactSheet", win.toggleContactSheet); onActivatedAmbiguously: win.act("contactSheet", win.toggleContactSheet) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; enabled: win.canFind; onActivated: win.act("continuous", () => win.view.setMode("continuous")); onActivatedAmbiguously: win.act("continuous", () => win.view.setMode("continuous")) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; enabled: win.canFind; onActivated: win.act("single", () => win.view.setMode("single")); onActivatedAmbiguously: win.act("single", () => win.view.setMode("single")) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; enabled: win.canFind; onActivated: win.act("two", () => win.view.setMode("two")); onActivatedAmbiguously: win.act("two", () => win.view.setMode("two")) }
@@ -560,11 +590,21 @@ Window {
 
             Loader {
                 id: viewLoader
+                visible: !win.contactSheet
                 x: win.side
                 y: win.markupUp ? Look.markupBar : 0
                 width: parent.width - x - win.inspectorWidth
                 height: parent.height - y
                 sourceComponent: win.pdf ? pdfView : imageView
+            }
+            ContactSheetView {
+                id: contactSheetView
+                visible: win.contactSheet
+                x: win.side
+                y: 0
+                width: parent.width - x - win.inspectorWidth
+                height: parent.height
+                window: win
             }
             // The Markup toolbar, flush beneath the toolbar and beside the sidebar.
             MarkupBar {

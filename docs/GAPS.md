@@ -1235,10 +1235,13 @@ it is a copy.
     persists PDF view layout per document (`Prefs.modeFor`/`rememberMode` +
     default `Prefs.pdfViewMode`), supports Two Pages **Cover Page** book
     order (`View ▸ Two Pages Cover Page`, `Prefs.pdfBookCover`), highlights
-    both visible pages in the sidebar during Two Pages spreads, and plays
+    both visible pages in the sidebar during Two Pages spreads, plays
     animated GIF & animated WebP files smoothly (`AnimatedImage` with Space
-    pause/resume in `ImageView.qml`); short of a Mac's: a page turns
-    at once with no slide, and no Contact Sheet; a
+    pause/resume in `ImageView.qml`), and since round 1661 supports
+    **Contact Sheet** view (`View ▸ Contact Sheet` `⌥⌘6` & sidebar menu,
+    `ContactSheetView.qml` with responsive zoomable thumbnail grid, keyboard
+    navigation, and click/Return jump); short of a Mac's: a page turns
+    at once with no slide; a
     link's place is its page and height, not its zoom;
     the Go to Page card isn't a Mac's sheet; a page zoomed past about five times goes soft; its light colors aren't measured
     (that Mac stays in Dark). Since round 59 Preview has its Settings

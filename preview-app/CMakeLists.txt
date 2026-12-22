@@ -85,6 +85,7 @@ qt_add_qml_module(ambrosia-preview
         qml/PopupMenu.qml
         qml/Toolbar.qml
         qml/Sidebar.qml
+        qml/ContactSheetView.qml
         qml/PdfView.qml
         qml/ImageView.qml
         qml/SizeCard.qml
