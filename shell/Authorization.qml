@@ -56,7 +56,12 @@ Scope {
         target: agent.flow
         function onIsResponseRequiredChanged() { authorization.ask(); }
         // Polkit starts over for the same account by itself.
-        function onAuthenticationFailed() { if (authorization.asking) Popups.refused(); }
+        function onAuthenticationFailed() {
+            if (authorization.asking) {
+                Session.sound("bell");
+                Popups.refused();
+            }
+        }
         function onAuthenticationSucceeded() { authorization.done(); }
         function onAuthenticationRequestCancelled() { authorization.done(); }
     }
