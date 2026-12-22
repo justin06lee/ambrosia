@@ -1964,6 +1964,11 @@ qt_add_qml_module(ambrosia-settings
     qml/NotesTagDetailHeaderRow.qml
     qml/NotesInlinePopupLabel.qml
     qml/NotesNamedTextStyleRow.qml
+    qml/AssistiveControlAppearanceRow.qml
+    qml/AnnotationTextAttributesPopover.qml
+    qml/AppKitTextAlignmentTouchBar.qml
+    qml/AppKitMiniTypefacePopup.qml
+    qml/PreviewSidebarSectionHeader.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
