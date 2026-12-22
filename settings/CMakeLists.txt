@@ -1806,6 +1806,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SetupWiredNetworkPane.qml
         qml/SetupAccountPasswordSheet.qml
         qml/AirPortGuestIpPopover.qml
+        qml/SetupUpdateProgressPane.qml
+        qml/SetupWelcomeChoicePane.qml
+        qml/SetupPairingCodePane.qml
+        qml/SetupSourceCarouselPane.qml
+        qml/AirPortGuestMacPopover.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
