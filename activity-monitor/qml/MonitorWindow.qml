@@ -207,6 +207,11 @@ Window {
         // the most on top, names from A.
         sorts[tabKey] = sort.key === key ? { key: key, descending: !sort.descending } : { key: key, descending: key !== "name" && key !== "user" };
         win.sorts = sorts;
+        if (remembers && ready)
+            kept.sorts = JSON.stringify(sorts);
+    }
+    function refreshNow() {
+        Sampler.sample();
     }
     function move(by) {
         if (rows.length === 0)
@@ -320,6 +325,7 @@ Window {
         property string diskGraph: "io"
         property string networkGraph: "packets"
         property string hidden: ""
+        property string sorts: ""
     }
     readonly property bool remembers: App.tab === ""
     onTabKeyChanged: if (remembers && ready) kept.tab = tabKey
@@ -360,6 +366,13 @@ Window {
             Sampler.interval = kept.interval;
             diskGraph = kept.diskGraph === "data" ? "data" : "io";
             networkGraph = kept.networkGraph === "data" ? "data" : "packets";
+            if (kept.sorts) {
+                try {
+                    const parsed = JSON.parse(kept.sorts);
+                    if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+                        sorts = parsed;
+                } catch (_) {}
+            }
         } else {
             tabKey = Monitor.tab(App.tab).key;
         }
@@ -385,6 +398,7 @@ Window {
     Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: !toolbar.search.editing; onActivated: win.act("selectAll", win.selectAll); onActivatedAmbiguously: win.act("selectAll", win.selectAll) }
     Shortcut { sequences: ["Ctrl+Alt+F", "Meta+Alt+F", "Ctrl+F", "Meta+F"]; onActivated: win.act("filter", win.filter); onActivatedAmbiguously: win.act("filter", win.filter) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("inspect", win.inspectSelected); onActivatedAmbiguously: win.act("inspect", win.inspectSelected) }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.act("refresh", win.refreshNow); onActivatedAmbiguously: win.act("refresh", win.refreshNow) }
     Shortcut { sequences: ["Ctrl+Alt+Q", "Meta+Alt+Q"]; onActivated: win.act("quitProcess", win.quitSelected); onActivatedAmbiguously: win.act("quitProcess", win.quitSelected) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("cpuUsage", () => win.cpuUsageRequested()); onActivatedAmbiguously: win.act("cpuUsage", () => win.cpuUsageRequested()) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("cpuHistory", () => win.cpuHistoryRequested()); onActivatedAmbiguously: win.act("cpuHistory", () => win.cpuHistoryRequested()) }
