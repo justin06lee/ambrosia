@@ -29,6 +29,7 @@ Platform.MenuBar {
     }
     Platform.Menu {
         title: "View"
+        Platform.MenuItem { text: bar.win.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.win.sidebarShown = !bar.win.sidebarShown }
         Platform.MenuItem { text: bar.win.filterEnabled ? "Disable Message Filter" : "Enable Message Filter"; shortcut: "Ctrl+L"; onTriggered: bar.win.toggleFilterBar() }
         Platform.MenuSeparator {}
         Platform.Menu {
@@ -47,6 +48,8 @@ Platform.MenuBar {
             Platform.MenuItem { text: "From"; checkable: true; checked: bar.win.sortOrder === "sender"; onTriggered: bar.win.sortOrder = "sender" }
             Platform.MenuItem { text: "Subject"; checkable: true; checked: bar.win.sortOrder === "subject"; onTriggered: bar.win.sortOrder = "subject" }
         }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.win.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.win.visibility === Window.FullScreen ? bar.win.showNormal() : bar.win.showFullScreen() }
     }
     Platform.Menu {
         title: "Mailbox"
@@ -85,6 +88,9 @@ Platform.MenuBar {
     }
     Platform.Menu {
         title: "Window"
+        Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.win.showMinimized() }
+        Platform.MenuItem { text: "Zoom"; onTriggered: bar.win.visibility === Window.Maximized ? bar.win.showNormal() : bar.win.showMaximized() }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Connection Doctor"; onTriggered: bar.win.openConnectionDoctor() }
         Platform.MenuItem { text: "Previous Recipients"; onTriggered: bar.win.openPreviousRecipients() }
         Platform.MenuItem { text: "Mail Privacy Protection…"; onTriggered: bar.win.openTrackingProtection() }

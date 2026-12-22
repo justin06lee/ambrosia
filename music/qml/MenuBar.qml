@@ -49,6 +49,12 @@ Platform.MenuBar {
             onTriggered: Library.toggleFavorite(Library.currentTrack.path)
         }
         Platform.MenuItem {
+            text: "Go to Current Song"
+            shortcut: "Ctrl+L"
+            enabled: !!(Library.currentTrack && Library.currentTrack.path)
+            onTriggered: bar.win.goToCurrentSong()
+        }
+        Platform.MenuItem {
             text: "Get Info"
             shortcut: "Ctrl+I"
             enabled: !!(Library.currentTrack && Library.currentTrack.path)
@@ -67,11 +73,17 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Songs"; shortcut: "Ctrl+4"; onTriggered: bar.win.go("songs", "") }
         Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.win.go("search", "") }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.win.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; shortcut: "Ctrl+Alt+S"; enabled: !bar.win.miniPlayer; onTriggered: bar.win.sidebarShown = !bar.win.sidebarShown }
         Platform.MenuItem { text: bar.win.queueOpen ? "Hide Playing Next" : "Show Playing Next"; shortcut: "Ctrl+Alt+U"; onTriggered: { bar.win.queueOpen = !bar.win.queueOpen; if (bar.win.queueOpen) bar.win.lyricsOpen = false; } }
         Platform.MenuItem { text: bar.win.lyricsOpen ? "Hide Lyrics" : "Show Lyrics"; shortcut: "Ctrl+Alt+L"; onTriggered: { bar.win.lyricsOpen = !bar.win.lyricsOpen; if (bar.win.lyricsOpen) bar.win.queueOpen = false; } }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.win.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.win.visibility === Window.FullScreen ? bar.win.showNormal() : bar.win.showFullScreen() }
     }
     Platform.Menu {
         title: "Window"
+        Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.win.showMinimized() }
+        Platform.MenuItem { text: "Zoom"; onTriggered: bar.win.visibility === Window.Maximized ? bar.win.showNormal() : bar.win.showMaximized() }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.win.miniPlayer ? "Switch to Full Player" : "Switch to MiniPlayer"; shortcut: "Ctrl+Shift+M"; onTriggered: bar.win.toggleMiniPlayer() }
         Platform.MenuItem { text: "Equalizer Presets…"; shortcut: "Ctrl+Alt+E"; onTriggered: bar.win.openEQPresets() }
     }
