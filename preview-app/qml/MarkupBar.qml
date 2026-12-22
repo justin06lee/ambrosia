@@ -207,7 +207,7 @@ Item {
 
         // Group 1: Selection, Instant Alpha, Draw/Sketch
         Tool { x: -3; width: 35; glyph: "selectRect"; menu: true; name: "Rectangular Selection"; lit: bar.ready && bar.view.tool === ""; onClicked: bar.view.tool = "" }
-        Tool { x: 38.5; glyph: "magicWand"; name: "Instant Alpha"; onClicked: bar.view.tool = "" }
+        Tool { x: 38.5; glyph: "magicWand"; name: "Instant Alpha"; lit: bar.ready && bar.view.tool === "alpha"; onClicked: bar.view.tool = bar.view.tool === "alpha" ? "" : "alpha" }
         Tool { x: 72.5; glyph: "penNib"; name: "Sketch"; lit: bar.ready && bar.view.tool === "sketch"; onClicked: bar.view.tool = bar.view.tool === "sketch" ? "" : "sketch" }
 
         Divider { x: 112 }

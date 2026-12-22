@@ -727,8 +727,9 @@ Item {
             function hit(x, y) {
                 if (!view.editable)
                     return "";
-                // Markup first: the Sketch tool draws; a chosen mark's
-                // handles reshape it; a mark is chosen and moved.
+                // Markup first: Instant Alpha wand, Sketch tool, chosen mark handles, or mark hit.
+                if (view.tool === "alpha" && view.window.markupShown)
+                    return onPicture(x, y) ? "alpha" : "";
                 if (view.tool === "sketch" && view.window.markupShown)
                     return onPicture(x, y) ? "sketch" : "";
                 if (view.marks.length > 0) {
@@ -756,7 +757,13 @@ Item {
                 // From the ground too: the part begins at the picture's edge.
                 return "new";
             }
+            property int alphaTol: 0
             function drag(x, y) {
+                if (doing === "alpha") {
+                    const dist = Math.hypot(x - alphaStart.x, y - alphaStart.y);
+                    alphaTol = Math.min(180, Math.round(14 + dist * 0.85));
+                    return;
+                }
                 if (doing === "sketch") {
                     const point = at(x, y);
                     strokePoints.push(point.x, point.y);
@@ -796,9 +803,10 @@ Item {
                 view.selection = Qt.rect(left, top, Math.round(Math.max(x1, x2)) - left, Math.round(Math.max(y1, y2)) - top);
             }
 
+            property point alphaStart: Qt.point(0, 0)
             cursorShape: {
                 const which = doing !== "" ? doing : over;
-                if (which === "sketch") return Qt.CrossCursor;
+                if (which === "sketch" || which === "alpha") return Qt.CrossCursor;
                 if (which === "mark") return pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor;
                 if (which === "mark:a" || which === "mark:b") return Qt.CrossCursor;
                 const what = which.startsWith("mark:") ? which.slice(5) : which;
@@ -825,6 +833,12 @@ Item {
                 }
                 view.chosen = -1;
                 from = at(mouse.x, mouse.y);
+                if (doing === "alpha") {
+                    alphaStart = Qt.point(mouse.x, mouse.y);
+                    alphaTol = 18;
+                    view.clearSelection();
+                    return;
+                }
                 if (doing === "sketch") {
                     strokePoints = [from.x, from.y];
                     sheet.stroke = { kind: "sketch", color: view.style.color, width: view.style.width * view.unit, points: strokePoints };
@@ -850,6 +864,15 @@ Item {
                     over = hit(mouse.x, mouse.y);
             }
             onReleased: (mouse) => {
+                if (doing === "alpha") {
+                    const tol = Math.max(8, alphaTol);
+                    alphaTol = 0;
+                    view.burn(view.index);
+                    view.changed(App.instantAlpha(view.source, view.quarter, Math.round(from.x), Math.round(from.y), tol), view.quarter);
+                    doing = "";
+                    over = hit(mouse.x, mouse.y);
+                    return;
+                }
                 if (doing === "sketch") {
                     // The stroke is a mark like the others, its points
                     // thinned to what draws the same line.

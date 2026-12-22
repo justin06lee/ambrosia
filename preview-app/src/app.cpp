@@ -38,7 +38,9 @@
 #include <QTransform>
 
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <vector>
 
 App *App::s_instance = nullptr;
 
@@ -157,6 +159,93 @@ bool App::clearSelection(const QUrl &file, int quarterTurns, const QRectF &part,
         }
         p.end();
         return out;
+    });
+}
+
+namespace
+{
+QImage applyInstantAlpha(const QImage &picture, int seedX, int seedY, int tolerance)
+{
+    if (picture.isNull())
+        return {};
+    const int w = picture.width(), h = picture.height();
+    if (seedX < 0 || seedY < 0 || seedX >= w || seedY >= h)
+        return {};
+
+    QImage out = picture.convertToFormat(QImage::Format_ARGB32);
+    out.setColorSpace(picture.colorSpace());
+    out.setDotsPerMeterX(picture.dotsPerMeterX());
+    out.setDotsPerMeterY(picture.dotsPerMeterY());
+
+    const QRgb seed = out.pixel(seedX, seedY);
+    if (qAlpha(seed) == 0)
+        return {};
+    const int sr = qRed(seed), sg = qGreen(seed), sb = qBlue(seed);
+    const int tol = qBound(1, tolerance, 255);
+    // Max RGB Euclidean distance is sqrt(3 * 255^2) ~= 441.67; map tol [1..255] linearly.
+    const double maxDist = double(tol) * 1.73205;
+    const double maxDistSq = maxDist * maxDist;
+    const double featherDist = maxDist * 1.18;
+    const double featherDistSq = featherDist * featherDist;
+
+    std::vector<uint8_t> visited(size_t(w) * size_t(h), 0);
+    std::vector<int> queue;
+    queue.reserve(size_t(w) * size_t(h) / 8);
+
+    const int start = seedY * w + seedX;
+    visited[start] = 1;
+    queue.push_back(start);
+
+    size_t head = 0;
+    int removed = 0;
+    const int dx[4] = { 1, -1, 0, 0 };
+    const int dy[4] = { 0, 0, 1, -1 };
+
+    while (head < queue.size()) {
+        const int idx = queue[head++];
+        const int x = idx % w;
+        const int y = idx / w;
+        QRgb *row = reinterpret_cast<QRgb *>(out.scanLine(y));
+        row[x] = qRgba(0, 0, 0, 0);
+        ++removed;
+
+        for (int k = 0; k < 4; ++k) {
+            const int nx = x + dx[k];
+            const int ny = y + dy[k];
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h)
+                continue;
+            const int nidx = ny * w + nx;
+            if (visited[nidx])
+                continue;
+            QRgb *nrow = reinterpret_cast<QRgb *>(out.scanLine(ny));
+            const QRgb px = nrow[nx];
+            if (qAlpha(px) == 0) {
+                visited[nidx] = 1;
+                continue;
+            }
+            const double dr = double(qRed(px) - sr);
+            const double dg = double(qGreen(px) - sg);
+            const double db = double(qBlue(px) - sb);
+            const double d2 = dr * dr + dg * dg + db * db;
+            if (d2 <= maxDistSq) {
+                visited[nidx] = 1;
+                queue.push_back(nidx);
+            } else if (d2 <= featherDistSq) {
+                visited[nidx] = 1;
+                const double t = (std::sqrt(d2) - maxDist) / qMax(1.0, featherDist - maxDist);
+                const int newAlpha = qBound(0, int(std::lround(qAlpha(px) * t)), 255);
+                nrow[nx] = qRgba(qRed(px), qGreen(px), qBlue(px), newAlpha);
+            }
+        }
+    }
+    return removed > 0 ? out : QImage();
+}
+}
+
+bool App::instantAlpha(const QUrl &file, int quarterTurns, int seedX, int seedY, int tolerance)
+{
+    return change(file, quarterTurns, [&](const QImage &picture) {
+        return applyInstantAlpha(picture, seedX, seedY, tolerance);
     });
 }
 
