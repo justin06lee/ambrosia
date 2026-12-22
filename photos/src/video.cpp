@@ -10,6 +10,8 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QStringList>
+#include <QTemporaryDir>
+#include <QTextStream>
 
 #include <cmath>
 
@@ -201,4 +203,86 @@ QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool repl
         return path;
     }
     return target;
+}
+
+bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath, int width, int height)
+{
+    if (!available() || paths.isEmpty() || outputPath.isEmpty())
+        return false;
+    const double dur = qBound(1.0, secondsPerSlide, 30.0);
+    const int w = qBound(320, width - (width % 2), 3840);
+    const int h = qBound(240, height - (height % 2), 2160);
+
+    QTemporaryDir tmp;
+    if (!tmp.isValid())
+        return false;
+
+    QStringList frames;
+    int idx = 0;
+    for (const QString &p : paths) {
+        if (!QFileInfo::exists(p))
+            continue;
+        if (is(p)) {
+            const QImage still = frame(p, 0, QSize(w, h));
+            if (still.isNull())
+                continue;
+            const QString png = tmp.filePath(QStringLiteral("slide_%1.png").arg(idx++));
+            if (still.save(png, "PNG"))
+                frames.append(png);
+        } else {
+            frames.append(p);
+        }
+    }
+    if (frames.isEmpty())
+        return false;
+
+    const QString listPath = tmp.filePath(QStringLiteral("slides.txt"));
+    QFile listFile(listPath);
+    if (!listFile.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    QTextStream ts(&listFile);
+    auto quote = [](QString s) {
+        s.replace(QLatin1Char('\''), QStringLiteral("'\\''"));
+        return QStringLiteral("'") + s + QStringLiteral("'");
+    };
+    for (const QString &f : frames) {
+        ts << "file " << quote(f) << "\n";
+        ts << "duration " << QString::number(dur, 'f', 2) << "\n";
+    }
+    // ffmpeg concat demuxer requires repeating the final file without duration.
+    ts << "file " << quote(frames.last()) << "\n";
+    listFile.close();
+
+    QFile::remove(outputPath);
+    QStringList args{
+        QStringLiteral("-y"), QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-nostdin"),
+        QStringLiteral("-f"), QStringLiteral("concat"), QStringLiteral("-safe"), QStringLiteral("0"),
+        QStringLiteral("-i"), listPath,
+    };
+    const bool hasMusic = !audioPath.isEmpty() && QFileInfo::exists(audioPath);
+    if (hasMusic) {
+        args << QStringLiteral("-stream_loop") << QStringLiteral("-1")
+             << QStringLiteral("-i") << audioPath;
+    }
+    const QString vf = QStringLiteral("scale=%1:%2:force_original_aspect_ratio=decrease,pad=%1:%2:(ow-iw)/2:(oh-ih)/2:black,format=yuv420p").arg(w).arg(h);
+    args << QStringLiteral("-vf") << vf
+         << QStringLiteral("-c:v") << QStringLiteral("libx264")
+         << QStringLiteral("-r") << QStringLiteral("30")
+         << QStringLiteral("-movflags") << QStringLiteral("+faststart");
+    if (hasMusic) {
+        args << QStringLiteral("-c:a") << QStringLiteral("aac")
+             << QStringLiteral("-b:a") << QStringLiteral("160k")
+             << QStringLiteral("-shortest");
+    }
+    args << outputPath;
+
+    QProcess proc;
+    proc.setProcessChannelMode(QProcess::SeparateChannels);
+    proc.setStandardErrorFile(QProcess::nullDevice());
+    proc.start(QStringLiteral("ffmpeg"), args);
+    if (!proc.waitForFinished(300000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
+        QFile::remove(outputPath);
+        return false;
+    }
+    return QFileInfo(outputPath).size() > 0;
 }

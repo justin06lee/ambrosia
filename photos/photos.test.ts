@@ -181,3 +181,12 @@ test("video playback speed formatting and trim range clamping", () => {
   expect(Logic.clampTrimRange(4000, 4050, 10000)).toEqual({ start: 4000, end: 4250 });
   expect(Logic.clampTrimRange(9900, 12000, 10000)).toEqual({ start: 9750, end: 10000 });
 });
+
+test("slideshow export filename, music label, and total duration formatting", () => {
+  expect(Logic.slideshowTargetName("Summer / 2026?")).toBe("Summer   2026.mp4");
+  expect(Logic.slideshowTargetName("")).toBe("Slideshow.mp4");
+  expect(Logic.slideshowMusicLabel("")).toBe("Music");
+  expect(Logic.slideshowMusicLabel("/home/u/Music/Chill Vibes.m4a")).toBe("Chill Vibes");
+  expect(Logic.formatSlideshowDuration(10, 4500)).toBe("0:45");
+  expect(Logic.formatSlideshowDuration(20, 4500)).toBe("1:30");
+});

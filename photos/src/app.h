@@ -62,6 +62,9 @@ public:
     // While a slideshow plays, the screen neither dims nor locks
     // (org.freedesktop.ScreenSaver, as a film's player asks).
     Q_INVOKABLE void stayAwake(bool on);
+    // File pickers for Slideshow background music and Export Slideshow (.mp4).
+    Q_INVOKABLE void chooseMusicFile();
+    Q_INVOKABLE void chooseSlideshowTarget(const QString &suggestedName);
 
 public Q_SLOTS:
     // A second launch: bring the window forward, and import its files.
@@ -71,6 +74,8 @@ Q_SIGNALS:
     void appearanceChanged();
     void showRequested();
     void filesGiven(const QList<QUrl> &files);
+    void musicChosen(const QString &path);
+    void slideshowTargetChosen(const QString &path);
 
 private:
     static App *s_instance;

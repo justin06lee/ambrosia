@@ -237,3 +237,23 @@ export function nextChoice(list, current) {
     const idx = list.indexOf(current);
     return list[(idx + 1) % list.length];
 }
+
+export function slideshowTargetName(title) {
+    const clean = String(title ?? "").replace(/[\/:*?"<>|]/g, " ").trim();
+    return (clean !== "" ? clean : "Slideshow") + ".mp4";
+}
+
+export function slideshowMusicLabel(path) {
+    const raw = String(path ?? "").trim();
+    if (raw === "")
+        return "Music";
+    const base = raw.split("/").pop().replace(/\.[^.]+$/, "");
+    return base.length > 18 ? base.slice(0, 17) + "…" : (base || "Music");
+}
+
+export function formatSlideshowDuration(count, holdMs) {
+    const totalSec = Math.max(0, Math.round((Math.max(0, Number(count) || 0) * Math.max(1000, Number(holdMs) || 4500)) / 1000));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return mins + ":" + String(secs).padStart(2, "0");
+}

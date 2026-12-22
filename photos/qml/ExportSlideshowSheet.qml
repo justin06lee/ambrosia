@@ -19,6 +19,7 @@ Item {
     property string previewSource: ""
     property real progress: 0
     property bool running: false
+    property bool liveJob: false
     property var onCancelled: null
     property var onFinished: null
 
@@ -31,10 +32,11 @@ Item {
     readonly property color titleInk: dark ? "#e5e5e5" : "#303030"
     readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
-    function start(thumbSrc, title, onDone, onAbort) {
+    function start(thumbSrc, title, onDone, onAbort, isLive) {
         previewSource = thumbSrc || "";
         statusText = title || "Exporting Slideshow…";
-        progress = 0;
+        progress = isLive ? 0.08 : 0;
+        liveJob = !!isLive;
         onFinished = onDone || null;
         onCancelled = onAbort || null;
         running = true;
@@ -42,9 +44,22 @@ Item {
         stepTimer.restart();
     }
 
+    function finishLive(ok) {
+        stepTimer.stop();
+        progress = 1;
+        running = false;
+        liveJob = false;
+        const cb = onFinished;
+        onFinished = null;
+        onCancelled = null;
+        visible = false;
+        if (cb) cb(ok);
+    }
+
     function cancel() {
         stepTimer.stop();
         running = false;
+        liveJob = false;
         const cb = onCancelled;
         onCancelled = null;
         onFinished = null;
@@ -57,6 +72,10 @@ Item {
         interval: 80
         repeat: true
         onTriggered: {
+            if (sheet.liveJob) {
+                sheet.progress = Math.min(0.92, sheet.progress + (0.92 - sheet.progress) * 0.05);
+                return;
+            }
             sheet.progress = Math.min(1, sheet.progress + 0.04);
             if (sheet.progress >= 1) {
                 stepTimer.stop();

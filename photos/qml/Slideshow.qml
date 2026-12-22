@@ -44,7 +44,9 @@ Window {
     property string transitionStyle: "Dissolve"
     property bool kenBurns: true
     property string activeVideoPath: ""
+    property string musicPath: ""
     readonly property var videoPlayer: slideVideo.item ? slideVideo.item.player : null
+    readonly property var bgMusic: musicLoader.item ? musicLoader.item.player : null
 
     signal ended()
 
@@ -84,6 +86,8 @@ Window {
         quick = true;
         wanted = true;
         arrive();
+        if (bgMusic && musicPath !== "")
+            bgMusic.play();
     }
     function end() {
         if (!visible)
@@ -91,6 +95,8 @@ Window {
         wanted = false;
         ready = -1;
         activeVideoPath = "";
+        if (bgMusic)
+            bgMusic.stop();
         turn.stop();
         stopTransitions();
         App.stayAwake(false);
@@ -216,7 +222,11 @@ Window {
             turn.stop();
             if (videoPlayer)
                 videoPlayer.pause();
+            if (bgMusic)
+                bgMusic.pause();
         } else {
+            if (bgMusic && musicPath !== "")
+                bgMusic.play();
             if (activeVideoPath !== "" && videoPlayer) {
                 videoPlayer.play();
             } else {
@@ -359,6 +369,35 @@ Window {
         }
     }
 
+    // Looping slideshow background music (automatically muted while a video slide plays).
+    Loader {
+        id: musicLoader
+        active: show.visible && show.musicPath !== ""
+        sourceComponent: Item {
+            property alias player: bgm
+            MediaPlayer {
+                id: bgm
+                source: show.musicPath !== "" ? Library.addresses([show.musicPath])[0] : ""
+                loops: MediaPlayer.Infinite
+                audioOutput: AudioOutput {
+                    volume: 0.65
+                    muted: show.activeVideoPath !== ""
+                }
+                onSourceChanged: if (source.toString() !== "" && show.visible && !show.paused) play()
+                Component.onCompleted: if (source.toString() !== "" && show.visible && !show.paused) play()
+            }
+        }
+    }
+
+    Connections {
+        target: App
+        function onMusicChosen(path) {
+            show.musicPath = path;
+            if (show.visible && !show.paused && show.bgMusic)
+                show.bgMusic.play();
+        }
+    }
+
     Item {
         id: keys
         focus: true
@@ -370,6 +409,7 @@ Window {
             case Qt.Key_Right: show.step(1); break;
             case Qt.Key_T: show.transitionStyle = Logic.nextChoice(Logic.slideshowTransitions, show.transitionStyle); show.controls = true; rest.restart(); break;
             case Qt.Key_K: show.kenBurns = !show.kenBurns; show.controls = true; rest.restart(); break;
+            case Qt.Key_M: App.chooseMusicFile(); show.controls = true; rest.restart(); break;
             default: return;
             }
             event.accepted = true;
@@ -556,6 +596,43 @@ Window {
                     hoverEnabled: true
                     onClicked: {
                         show.kenBurns = !show.kenBurns;
+                        rest.restart();
+                        keys.forceActiveFocus();
+                    }
+                }
+            }
+            // Background music picker pill (click to choose track; right-click to clear)
+            Item {
+                width: musicLbl.implicitWidth + 20
+                height: 40
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width - 6
+                    height: 28
+                    radius: 14
+                    color: show.musicPath !== "" ? "#44ffffff" : (musicMa.containsMouse ? "#1effffff" : "#12ffffff")
+                    Text {
+                        id: musicLbl
+                        anchors.centerIn: parent
+                        text: Logic.slideshowMusicLabel(show.musicPath)
+                        color: show.musicPath !== "" ? "white" : "#99ffffff"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        font.weight: 500
+                        renderType: Text.NativeRendering
+                    }
+                }
+                MouseArea {
+                    id: musicMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: (mouse) => {
+                        if (mouse.button === Qt.RightButton && show.musicPath !== "") {
+                            show.musicPath = "";
+                        } else {
+                            App.chooseMusicFile();
+                        }
                         rest.restart();
                         keys.forceActiveFocus();
                     }

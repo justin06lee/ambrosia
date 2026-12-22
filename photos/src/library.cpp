@@ -2433,6 +2433,25 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
     return true;
 }
 
+bool Library::exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath)
+{
+    if (!Video::available() || paths.isEmpty() || outputPath.isEmpty())
+        return false;
+    QStringList resolved;
+    resolved.reserve(paths.size());
+    for (const QString &p : paths) {
+        const QString edited = m_editFiles.value(p);
+        resolved.append(!edited.isEmpty() && QFileInfo::exists(edited) ? edited : p);
+    }
+    QThreadPool::globalInstance()->start([this, resolved, outputPath, secondsPerSlide, audioPath]() {
+        const bool ok = Video::exportSlideshow(resolved, outputPath, secondsPerSlide, audioPath);
+        QMetaObject::invokeMethod(this, [this, ok, outputPath]() {
+            Q_EMIT slideshowExported(ok, outputPath);
+        }, Qt::QueuedConnection);
+    });
+    return true;
+}
+
 QString Shelf::pathAt(int row) const
 {
     const Photo *which = photo(row);
