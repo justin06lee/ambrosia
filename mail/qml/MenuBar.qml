@@ -62,6 +62,11 @@ Platform.MenuBar {
             onTriggered: bar.win.toggleReadSelected()
         }
         Platform.MenuItem { text: "Flag"; shortcut: "Ctrl+Shift+L"; enabled: bar.win.selectedId !== ""; onTriggered: MailStore.toggleFlag(bar.win.selectedId) }
+        Platform.MenuItem {
+            text: bar.win.currentSenderIsVip ? "Remove Sender from VIPs" : "Add Sender to VIPs"
+            enabled: bar.win.selectedId !== ""
+            onTriggered: bar.win.toggleVipSelected()
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Archive"; shortcut: "Meta+Ctrl+A"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.archiveSelected() }
         Platform.MenuItem { text: "Move to Junk"; shortcut: "Ctrl+Shift+J"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.junkSelected() }

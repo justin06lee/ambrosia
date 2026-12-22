@@ -55,7 +55,7 @@ Window {
     readonly property int unreadCount: (rev, MailStore.countFor(mailbox, true))
 
     function mailboxTitle() {
-        const names = { inbox: "Inbox", drafts: "All Drafts", sent: "Sent", flagged: "Flagged", archive: "Archive", junk: "Junk", trash: "Trash", unread: "Unread" };
+        const names = { inbox: "Inbox", vip: "VIPs", drafts: "All Drafts", sent: "Sent", flagged: "Flagged", archive: "Archive", junk: "Junk", trash: "Trash", unread: "Unread" };
         if (mailbox.startsWith("account:")) return mailbox.slice(8);
         return names[mailbox] || "Mail";
     }
@@ -126,6 +126,13 @@ Window {
         if (!currentMsg.id) return;
         MailStore.markRead(currentMsg.id, !currentMsg.read);
     }
+    function toggleVipSelected() {
+        if (!currentMsg.id) return;
+        const addr = currentMsg.from || currentMsg.sender || "";
+        if (addr !== "")
+            MailStore.toggleVip(addr);
+    }
+    readonly property bool currentSenderIsVip: (rev, currentMsg.id ? (MailStore.isVip(currentMsg.from || "") || MailStore.isVip(currentMsg.sender || "")) : false)
     function stepSelection(delta) {
         if (listed.length === 0) return;
         const idx = listed.findIndex(m => m.id === selectedId);
@@ -408,12 +415,13 @@ Window {
                         color: Look.accent
                     }
 
-                    // Sender + Date row
+                    // Sender + Date row (with gold ★ for VIP senders)
                     Text {
+                        readonly property bool vip: (win.rev, MailStore.isVip(mRow.modelData.from || "") || MailStore.isVip(mRow.modelData.sender || ""))
                         x: 28; y: 9
                         width: parent.width - 104
                         elide: Text.ElideRight
-                        text: mRow.modelData.sender
+                        text: (vip ? "★ " : "") + mRow.modelData.sender
                         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
                         color: Look.ink
                         renderType: Text.NativeRendering

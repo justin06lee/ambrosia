@@ -22,6 +22,7 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
     s_instance = this;
     QDir().mkpath(m_dir);
     m_msgFile = m_dir + QStringLiteral("/messages.json");
+    m_vipsFile = m_dir + QStringLiteral("/vips.json");
     const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
     QDir().mkpath(cfgDir);
     m_accFile = cfgDir + QStringLiteral("/mail-accounts.json");
@@ -59,8 +60,60 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
 
     loadAccounts();
     loadContacts();
+    loadVips();
     load();
     seedWelcomeIfEmpty();
+}
+
+QString MailStore::normalizeVipKey(const QString &sender)
+{
+    const QString trimmed = sender.trimmed().toLower();
+    const QRegularExpression angle(QStringLiteral("<([^>]+)>"));
+    const auto m = angle.match(trimmed);
+    return m.hasMatch() ? m.captured(1).trimmed() : trimmed;
+}
+
+void MailStore::loadVips()
+{
+    m_vips.clear();
+    QFile f(m_vipsFile);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonArray arr = QJsonDocument::fromJson(f.readAll()).array();
+    for (const QJsonValue &v : arr) {
+        const QString k = normalizeVipKey(v.toString());
+        if (!k.isEmpty() && !m_vips.contains(k))
+            m_vips.append(k);
+    }
+}
+
+void MailStore::saveVips() const
+{
+    QJsonArray arr;
+    for (const QString &k : m_vips)
+        arr.append(k);
+    QFile f(m_vipsFile);
+    if (f.open(QIODevice::WriteOnly))
+        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+}
+
+bool MailStore::isVip(const QString &sender) const
+{
+    const QString k = normalizeVipKey(sender);
+    return !k.isEmpty() && m_vips.contains(k);
+}
+
+void MailStore::toggleVip(const QString &sender)
+{
+    const QString k = normalizeVipKey(sender);
+    if (k.isEmpty())
+        return;
+    if (m_vips.contains(k))
+        m_vips.removeAll(k);
+    else
+        m_vips.append(k);
+    saveVips();
+    Q_EMIT changed();
 }
 
 void MailStore::load()
@@ -220,6 +273,9 @@ QVariantList MailStore::filtered(const QString &mailbox, const QString &category
         bool matchBox = false;
         if (mailbox == QLatin1String("flagged"))
             matchBox = m.value(QStringLiteral("flagged")).toBool() && mb != QLatin1String("trash");
+        else if (mailbox == QLatin1String("vip"))
+            matchBox = (isVip(m.value(QStringLiteral("from")).toString()) || isVip(m.value(QStringLiteral("sender")).toString()))
+                && mb != QLatin1String("trash") && mb != QLatin1String("junk");
         else if (mailbox == QLatin1String("unread"))
             matchBox = !m.value(QStringLiteral("read")).toBool() && mb == QLatin1String("inbox");
         else if (mailbox.startsWith(QLatin1String("account:")))
@@ -260,6 +316,9 @@ int MailStore::countFor(const QString &mailbox, bool unreadOnly) const
         bool match = false;
         if (mailbox == QLatin1String("flagged"))
             match = m.value(QStringLiteral("flagged")).toBool() && mb != QLatin1String("trash");
+        else if (mailbox == QLatin1String("vip"))
+            match = (isVip(m.value(QStringLiteral("from")).toString()) || isVip(m.value(QStringLiteral("sender")).toString()))
+                && mb != QLatin1String("trash") && mb != QLatin1String("junk");
         else if (mailbox == QLatin1String("unread"))
             match = !m.value(QStringLiteral("read")).toBool() && mb == QLatin1String("inbox");
         else if (mailbox.startsWith(QLatin1String("account:")))
