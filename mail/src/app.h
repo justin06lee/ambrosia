@@ -40,6 +40,7 @@ public:
     QColor accent() const;
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
+    Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     bool active() const { return m_options.active; }
     QString grab() const { return m_options.grab; }
     QString initialMailto() const { return m_options.mailto; }

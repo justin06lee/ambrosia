@@ -69,6 +69,7 @@ public:
     QColor accent() const;
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
+    Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     QString view() const { return m_options.view; }
     QStringList expand() const { return m_options.expand; }
     QString select() const { return m_options.select; }

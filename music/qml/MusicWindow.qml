@@ -314,6 +314,7 @@ Window {
                 anchors { left: parent.left; right: parent.right; top: parent.top }
                 height: 36
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
+                TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
             }
 
             // Embedded Apple Music streaming view (lazy-loaded only when selected)

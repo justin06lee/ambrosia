@@ -13,6 +13,16 @@ Item {
 
     height: Look.toolbar
 
+    TapHandler {
+        enabled: !toolbar.settings.underSheet
+        onDoubleTapped: {
+            const cmd = Windowing.titleBarDoubleClick;
+            if (cmd === "Nothing") return;
+            if (cmd === "Minimize") toolbar.settings.showMinimized();
+            else App.zoom(toolbar.settings);
+        }
+    }
+
     Capsule {
         id: nav
         x: Look.navX

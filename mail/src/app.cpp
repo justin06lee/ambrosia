@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/titlebar.h"
 #include "shadow.h"
 
 #include <KWindowShadow>
@@ -44,6 +45,11 @@ bool App::differentiateWithoutColor() const
     if (!m_options.appearance.isEmpty())
         return false;
     return kitDifferentiateWithoutColor();
+}
+
+void App::titleBarDoubleClick(QQuickWindow *window) const
+{
+    kitTitleBarDoubleClick(window);
 }
 
 QString App::version() const
