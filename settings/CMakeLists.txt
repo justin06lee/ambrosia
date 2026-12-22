@@ -1715,6 +1715,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceManagementOrgInfoSheet.qml
         qml/DeviceManagementWelcomePane.qml
         qml/EnrollmentProfileSheet.qml
+        qml/DeviceManagementWifiWelcomePane.qml
+        qml/BluetoothDeviceListRow.qml
+        qml/BluetoothPasskeyPairSheet.qml
+        qml/EraseConfirmAlertSheet.qml
+        qml/CloudSyncWarningSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

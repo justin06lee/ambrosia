@@ -1,0 +1,89 @@
+import QtQuick
+import Ambrosia 1.0
+
+// Matches macOS 27.3 CoreBluetoothUI.framework CBPairViewController.nib (515x232).
+Item {
+    id: root
+    property bool dark: Theme.dark
+    property bool matchNib: false
+    property string headingText: "Pairing Request Text"
+    property string explanationText: "Pairing Request Explanation"
+    property string passkeyText: "000000"
+
+    signal cancelClicked()
+
+    implicitWidth: 515
+    implicitHeight: 232
+
+    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color pinInk: dark ? "#828181" : "#8c8c8c"
+    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlPress: dark ? "#464444" : "#dcdcdc"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+
+    Rectangle { anchors.fill: parent; color: root.windowBg }
+
+    // Original Ambrosia 64x64 Bluetooth squircle icon (20, 20)
+    Canvas {
+        id: btIcon
+        x: 20; y: 20; width: 64; height: 64
+        onPaint: {
+            var ctx = getContext("2d");
+            ctx.clearRect(0, 0, width, height);
+            var g = ctx.createLinearGradient(0, 6, 0, 58);
+            g.addColorStop(0.0, "#19a7ff");
+            g.addColorStop(1.0, "#006eff");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.roundedRect(6, 6, 52, 52, 13, 13);
+            ctx.fill();
+            // Bluetooth rune
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(22.5, 22.5);
+            ctx.lineTo(41.5, 40.5);
+            ctx.lineTo(31.5, 49.5);
+            ctx.lineTo(31.5, 14.5);
+            ctx.lineTo(41.5, 23.5);
+            ctx.lineTo(22.5, 41.5);
+            ctx.stroke();
+        }
+        Connections { target: root; function onDarkChanged() { btIcon.requestPaint(); } }
+    }
+
+    Text {
+        x: 92; y: 20; width: 403; height: 17
+        text: root.headingText
+        font.family: Theme.uiFont; font.pixelSize: 13
+        color: root.ink
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    Text {
+        x: 92; y: 45; width: 403; height: 28
+        text: root.explanationText
+        font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.ink
+        wrapMode: Text.WordWrap
+    }
+
+    Text {
+        x: 185; y: 97; width: 175; height: 52
+        text: root.passkeyText
+        font.family: Theme.uiFont; font.pixelSize: 44
+        color: root.pinInk
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+    }
+
+    Rectangle {
+        x: 424; y: 188; width: 71; height: 24; radius: 6
+        color: canMa.pressed ? root.ctrlPress : root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk }
+        MouseArea { id: canMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
+    }
+}
