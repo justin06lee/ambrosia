@@ -56,6 +56,7 @@ Window {
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized() }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: App.activate(win.monitor) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.monitor.cpuHistoryRequested() }
+    Shortcut { sequences: ["Ctrl+4", "Meta+4"]; onActivated: win.monitor.gpuHistoryRequested() }
 
     Component.onCompleted: visible = true
     onVisibleChanged: {

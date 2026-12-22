@@ -96,7 +96,7 @@ Window {
     }
     Component.onCompleted: takeSample()
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: win.close() }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.takeSample() }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: saveDialog.open() }
 
