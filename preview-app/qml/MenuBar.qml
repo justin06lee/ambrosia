@@ -90,6 +90,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Continuous Scroll"; shortcut: "Ctrl+1"; checkable: true; checked: bar.preview.pdf && (bar.view?.mode ?? "") === "continuous"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("continuous", () => bar.view.setMode("continuous")) }
         Platform.MenuItem { text: "Single Page"; shortcut: "Ctrl+2"; checkable: true; checked: bar.preview.pdf && (bar.view?.mode ?? "") === "single"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("single", () => bar.view.setMode("single")) }
         Platform.MenuItem { text: "Two Pages"; shortcut: "Ctrl+3"; checkable: true; checked: bar.preview.pdf && (bar.view?.mode ?? "") === "two"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("two", () => bar.view.setMode("two")) }
+        Platform.MenuItem { text: "Two Pages Cover Page"; checkable: true; checked: bar.preview.pdf && (bar.view?.bookCover ?? false); enabled: bar.preview.canFind && (bar.view?.mode ?? "") === "two"; onTriggered: bar.view.toggleBookCover() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.preview.markupUp ? "Hide Markup Toolbar" : "Show Markup Toolbar"; shortcut: "Ctrl+Shift+A"; enabled: bar.preview.canMarkup || bar.preview.markupShown; onTriggered: bar.preview.act("markup", bar.preview.toggleMarkup) }
         Platform.MenuSeparator {}

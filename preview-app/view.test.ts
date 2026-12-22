@@ -115,3 +115,24 @@ test("a PDF at the size of its printout: the screen's density over 72", () => {
     expect(View.printScale(0)).toBe(1);
     expect(View.printScale(40)).toBe(1);
 });
+
+test("two pages book cover order puts page 0 solo on the right, then pairs 1-2 and 3-4", () => {
+    const sizes = [
+        { width: 600, height: 800 },
+        { width: 600, height: 800 },
+        { width: 600, height: 800 },
+        { width: 600, height: 800 },
+    ];
+    expect(View.rowCount(4, 2, true)).toBe(3);
+    expect(View.rowOf(0, 2, true)).toBe(0);
+    expect(View.rowOf(1, 2, true)).toBe(1);
+    expect(View.rowOf(2, 2, true)).toBe(1);
+    expect(View.rowOf(3, 2, true)).toBe(2);
+    expect(View.rowRange(0, 4, 2, true)).toEqual([0, 0]);
+    expect(View.rowRange(1, 4, 2, true)).toEqual([1, 2]);
+    expect(View.rowRange(2, 4, 2, true)).toEqual([3, 3]);
+    const cover = View.layout(sizes, {}, 1, 10, 2, -1, true);
+    expect(cover.width).toBe(1210);
+    expect(cover.lefts).toEqual([610, 0, 610, 0]);
+    expect(cover.tops).toEqual([0, 810, 810, 1620]);
+});

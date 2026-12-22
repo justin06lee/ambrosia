@@ -39,7 +39,9 @@ Item {
         delegate: Item {
             id: cell
             required property int index
-            readonly property bool current: ListView.isCurrentItem
+            readonly property bool current: sidebar.pdf && sidebar.view && (sidebar.view.shownPages ?? []).length === 2
+                ? (index >= sidebar.view.shownPages[0] && index <= sidebar.view.shownPages[1])
+                : ListView.isCurrentItem
             readonly property int quarter: sidebar.view?.turns[index] ?? 0
             readonly property size natural: sidebar.pdf ? (sidebar.window.doc.pageSizes[index] ?? Qt.size(612, 792)) : App.revision >= 0 ? App.imageSize(sidebar.window.files[index]) : Qt.size(0, 0)
             readonly property var shown: View.turned(natural, quarter)

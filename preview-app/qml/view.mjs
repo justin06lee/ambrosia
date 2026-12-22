@@ -36,16 +36,21 @@ export function turned(size, turns) {
 // Pages one under another, `gap` apart: each one's top and left, the
 // widest row, and the whole height. `sizes` are in points, `turns`
 // quarter turns by page. `across` 2 lays them two to a row (a last one
-// alone keeps the left place), each centered on its row's height. `only`
-// a row lays that row alone, as Single Page and Two Pages show one at a
-// time: the others' tops are 0 and they aren't counted.
-export function layout(sizes, turns, zoom, gap, across = 1, only = -1) {
+// alone keeps the left place; with `cover` true, page 0 sits alone on the
+// right as a book cover, then 1–2, 3–4, …), each centered on its row's
+// height. `only` a row lays that row alone, as Single Page and Two Pages
+// show one at a time: the others' tops are 0 and they aren't counted.
+export function layout(sizes, turns, zoom, gap, across = 1, only = -1, cover = false) {
     const tops = [], lefts = [], rows = [];
     let y = 0, width = 0;
-    for (let first = 0; first < sizes.length; first += across) {
-        const laid = only < 0 || only === first / across;
-        const row = { first: first, widths: [], heights: [], tall: 0, wide: 0 };
-        for (let i = first; i < Math.min(sizes.length, first + across); ++i) {
+    const book = across === 2 && cover;
+    let first = 0, rowIndex = 0;
+    while (first < sizes.length) {
+        const count = book && rowIndex === 0 ? 1 : Math.min(across, sizes.length - first);
+        const rightCover = book && rowIndex === 0;
+        const laid = only < 0 || only === rowIndex;
+        const row = { first: first, widths: [], heights: [], tall: 0, wide: 0, rightCover: rightCover };
+        for (let i = first; i < first + count; ++i) {
             const size = turned(sizes[i], turns[i] ?? 0);
             row.widths.push(Math.round(size.width * zoom));
             row.heights.push(Math.round(size.height * zoom));
@@ -60,9 +65,13 @@ export function layout(sizes, turns, zoom, gap, across = 1, only = -1) {
             y += row.tall + gap;
             width = Math.max(width, row.wide);
         }
+        first += count;
+        ++rowIndex;
     }
     for (const row of rows) {
         let x = Math.round((Math.max(width, row.wide) - row.wide) / 2);
+        if (row.rightCover && row.widths.length === 1)
+            x += row.widths[0] + gap;
         for (let i = 0; i < row.widths.length; ++i) {
             tops.push(row.y + Math.round((row.tall - row.heights[i]) / 2));
             lefts.push(x);
@@ -72,17 +81,45 @@ export function layout(sizes, turns, zoom, gap, across = 1, only = -1) {
     return { tops: tops, lefts: lefts, width: width, height: Math.max(0, y - gap) };
 }
 
-// How many rows `count` pages make, `across` to a row.
-export function rowCount(count, across) {
+// How many rows `count` pages make, `across` to a row (or with a solo cover).
+export function rowCount(count, across, cover = false) {
+    if (count <= 0)
+        return 0;
+    if (across === 2 && cover)
+        return 1 + Math.ceil((count - 1) / 2);
     return Math.ceil(count / across);
+}
+
+// Which row holds `page` (0-based).
+export function rowOf(page, across, cover = false) {
+    if (page <= 0)
+        return 0;
+    if (across === 2 && cover)
+        return 1 + Math.floor((page - 1) / 2);
+    return Math.floor(page / across);
+}
+
+// The [first, last] 0-based page indices on `row`.
+export function rowRange(row, count, across, cover = false) {
+    if (count <= 0)
+        return [0, 0];
+    if (across === 2 && cover) {
+        if (row <= 0)
+            return [0, 0];
+        const first = Math.min(count - 1, 2 * row - 1);
+        return [first, Math.min(count - 1, first + 1)];
+    }
+    const first = Math.max(0, Math.min(count - 1, row * across));
+    return [first, Math.min(count - 1, first + across - 1)];
 }
 
 // What fits a row whole: the widest any row is and the tallest, in points
 // (`gap` is in pixels at any zoom: it is left out here and taken off the
 // view by whoever fits).
-export function rowSize(sizes, turns, across, first) {
+export function rowSize(sizes, turns, across, first, countOverride = 0) {
     let wide = 0, tall = 0, count = 0, firstWidth = 0;
-    for (let i = first; i < Math.min(sizes.length, first + across); ++i) {
+    const limit = countOverride > 0 ? Math.min(sizes.length, first + countOverride) : Math.min(sizes.length, first + across);
+    for (let i = first; i < limit; ++i) {
         const size = turned(sizes[i], turns[i] ?? 0);
         if (count === 0)
             firstWidth = size.width;

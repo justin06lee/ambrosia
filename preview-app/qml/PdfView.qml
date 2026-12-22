@@ -31,28 +31,39 @@ Item {
     readonly property real most: 8
     // "continuous", "single" or "two" (View's three): every page down
     // the view, or one row of them at a time, a page or two across.
-    property string mode: "continuous"
+    property string mode: Prefs.modeFor(window.files[0] ?? "")
+    property bool bookCover: Prefs.pdfBookCover
     readonly property bool paged: mode !== "continuous"
     readonly property int across: mode === "two" ? 2 : 1
     // The row that shows while paged, and how many there are.
     property int row: 0
-    readonly property int rows: View.rowCount(doc.pageCount, across)
-    readonly property var plan: View.layout(doc.pageSizes, turns, zoom, Look.pageGap, across, paged ? row : -1)
+    readonly property int rows: View.rowCount(doc.pageCount, across, bookCover)
+    readonly property var plan: View.layout(doc.pageSizes, turns, zoom, Look.pageGap, across, paged ? row : -1, bookCover)
     readonly property int pageCount: doc.pageCount
+    readonly property var activeRange: paged ? View.rowRange(row, pageCount, across, bookCover)
+        : [View.pageAt(plan.tops, flick.contentY - pages.y + flick.height / 2), View.pageAt(plan.tops, flick.contentY - pages.y + flick.height / 2)]
     // The page across the middle of the view; the row's first while paged.
-    readonly property int currentPage: paged ? Math.max(0, Math.min(pageCount - 1, row * across))
-                                             : View.pageAt(plan.tops, flick.contentY - pages.y + flick.height / 2)
+    readonly property int currentPage: activeRange[0]
     // The pages in view while paged: [first, last].
-    readonly property var shownPages: [currentPage, Math.min(pageCount - 1, currentPage + across - 1)]
+    readonly property var shownPages: activeRange
     function setMode(next) {
         if (next === mode)
             return;
         const page = currentPage;
         mode = next;
-        row = Math.floor(page / across);
+        Prefs.rememberMode(file, next);
+        row = View.rowOf(page, across, bookCover);
         // A page or two at a time show whole; every page down the view,
         // as wide as the view.
         fitting = paged ? "page" : "width";
+        refit();
+        goToPage(page);
+    }
+    function toggleBookCover() {
+        const page = currentPage;
+        bookCover = !bookCover;
+        Prefs.pdfBookCover = bookCover;
+        row = View.rowOf(page, across, bookCover);
         refit();
         goToPage(page);
     }
@@ -84,7 +95,8 @@ Item {
             return wide > 0 ? (flick.width - Look.pagesBeside - between) / wide : zoom;
         }
         if (fitting === "page" && doc.pageSizes.length > 0) {
-            const size = View.rowSize(doc.pageSizes, turns, across, currentPage - currentPage % across);
+            const range = View.rowRange(row, doc.pageSizes.length, across, bookCover);
+            const size = View.rowSize(doc.pageSizes, turns, across, range[0], range[1] - range[0] + 1);
             return View.fit(size.width, size.height, flick.width - between, flick.height);
         }
         return zoom;
@@ -137,7 +149,7 @@ Item {
         if (page < 0 || page >= pageCount)
             return;
         if (paged) {
-            row = Math.floor(page / across);
+            row = View.rowOf(page, across, bookCover);
             if (fitting === "page")
                 refit();
         }
@@ -340,7 +352,7 @@ Item {
             return;
         const turned = (turns[at.page] ?? 0) !== 0;
         if (paged) {
-            row = Math.floor(at.page / across);
+            row = View.rowOf(at.page, across, bookCover);
             if (fitting === "page")
                 refit();
         }
@@ -445,7 +457,7 @@ Item {
                     readonly property int quarter: view.turns[index] ?? 0
                     readonly property bool sideways: quarter % 2 !== 0
                     // Near enough the view to be worth drawing.
-                    readonly property bool shown: !view.paged || Math.floor(index / view.across) === view.row
+                    readonly property bool shown: !view.paged || View.rowOf(index, view.across, view.bookCover) === view.row
                     readonly property bool near: shown && y + height > flick.contentY - pages.y - 900 && y < flick.contentY - pages.y + flick.height + 900
 
                     visible: shown
