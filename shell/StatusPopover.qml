@@ -20,11 +20,20 @@ Item {
     property var demoItems: null // optional static list for offline sheet/harness verification
     property string powerProfile: "balanced"
     property int selectedIndex: -1
+    property int playerIndex: -1
+    property bool showTotalTime: false
 
     readonly property int totalNavItems: rows.length + inputRows.length + 1 // +1 for Settings footer
 
     function move(delta) {
-        if (isNowPlaying) return;
+        if (isNowPlaying) {
+            const list = Mpris.players.values;
+            if (list.length > 1) {
+                const cur = playerIndex >= 0 && playerIndex < list.length ? playerIndex : Math.max(0, list.indexOf(player));
+                playerIndex = (cur + delta + list.length) % list.length;
+            }
+            return;
+        }
         const count = totalNavItems;
         if (count <= 0) return;
         if (selectedIndex < 0) selectedIndex = delta > 0 ? 0 : count - 1;
@@ -119,17 +128,23 @@ Item {
 
     onVisibleChanged: {
         selectedIndex = -1;
+        playerIndex = -1;
         if (visible && kind === "battery")
             readPowerProfile.running = true;
     }
     onKindChanged: {
         selectedIndex = -1;
+        playerIndex = -1;
         if (visible && kind === "battery")
             readPowerProfile.running = true;
     }
 
     readonly property bool isNowPlaying: kind === "nowplaying"
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property var players: Mpris.players.values
+    readonly property var player: {
+        if (playerIndex >= 0 && playerIndex < players.length) return players[playerIndex];
+        return players.find(p => p.isPlaying) ?? players[0] ?? null;
+    }
     readonly property Region blurArea: Region { item: pop; radius: 20 }
     readonly property color ink: (Theme.dark || isNowPlaying) ? "#ffffff" : "#1c1c1e"
     readonly property color subInk: (Theme.dark || isNowPlaying) ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.48)
@@ -147,9 +162,16 @@ Item {
     readonly property var battery: UPower.displayDevice
     PwObjectTracker { objects: [pop.sink, pop.source].filter(Boolean) }
     Binding {
+        when: pop.wifiDevice !== null
         target: pop.wifiDevice
         property: "scannerEnabled"
         value: pop.visible && pop.kind === "wifi"
+    }
+    Binding {
+        when: pop.btAdapter !== null
+        target: pop.btAdapter
+        property: "discovering"
+        value: pop.visible && pop.kind === "bluetooth" && (pop.btAdapter?.enabled ?? false)
     }
 
     readonly property string heading:
@@ -340,8 +362,9 @@ Item {
     // tall (112 pt with live progress bar + elapsed/remaining timestamps when
     // playing); Sound/Wi-Fi/BT size to rows (290 pt for 5 output devices).
     width: 308
-    height: isNowPlaying ? (npScrubVisible ? 112 : 76) : (content.implicitHeight + 15)
+    height: isNowPlaying ? ((npScrubVisible ? 112 : 76) + (npMultiPlayer ? 30 : 0)) : (content.implicitHeight + 15)
     readonly property bool npScrubVisible: isNowPlaying && player !== null && (player.length ?? 0) > 0
+    readonly property bool npMultiPlayer: isNowPlaying && players.length > 1
     property int npTickRev: 0
 
     Timer {
@@ -393,6 +416,15 @@ Item {
                 asynchronous: true
                 visible: status === Image.Ready
             }
+            MouseArea {
+                anchors.fill: parent
+                enabled: pop.player?.canRaise ?? false
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: {
+                    pop.player.raise();
+                    Popups.close();
+                }
+            }
         }
 
         Column {
@@ -418,6 +450,15 @@ Item {
                 font.pixelSize: 11
                 color: Qt.rgba(1, 1, 1, 0.68)
                 elide: Text.ElideRight
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: pop.player?.canRaise ?? false
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: {
+                    pop.player.raise();
+                    Popups.close();
+                }
             }
         }
 
@@ -533,21 +574,70 @@ Item {
                 color: Qt.rgba(1, 1, 1, 0.62)
             }
             Label {
+                id: remTimeLabel
                 anchors.right: parent.right
                 y: 16
-                text: "-" + pop.formatTrackTime(Math.max(0, npScrub.lenSecs - npScrub.posSecs))
+                text: pop.showTotalTime ? pop.formatTrackTime(npScrub.lenSecs) : ("-" + pop.formatTrackTime(Math.max(0, npScrub.lenSecs - npScrub.posSecs)))
                 font.pixelSize: 10
-                font.features: ({ tnum: 1 })
+                font.features: ({ "tnum": 1 })
                 color: Qt.rgba(1, 1, 1, 0.62)
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: pop.showTotalTime = !pop.showTotalTime
+                }
             }
             MouseArea {
                 id: npScrubMouse
-                anchors.fill: parent
+                anchors.left: parent.left
+                anchors.right: parent.right
+                y: 0
+                height: 16
                 hoverEnabled: true
                 enabled: pop.player?.canSeek ?? false
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onPressed: mouse => npScrub.seekAt(mouse.x)
                 onPositionChanged: mouse => { if (pressed) npScrub.seekAt(mouse.x); }
+            }
+        }
+
+        // Source switcher pills when multiple media players are running (hidden at 0–1 players).
+        Row {
+            visible: pop.npMultiPlayer
+            x: 14
+            y: pop.npScrubVisible ? 108 : 72
+            width: parent.width - 28
+            spacing: 6
+
+            Repeater {
+                model: pop.players
+                Rectangle {
+                    id: pChip
+                    required property var modelData
+                    required property int index
+                    readonly property bool active: modelData === pop.player
+                    height: 22
+                    width: Math.min(110, chipLbl.implicitWidth + 16)
+                    radius: 11
+                    color: active ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.10)
+
+                    Label {
+                        id: chipLbl
+                        anchors.centerIn: parent
+                        width: Math.min(implicitWidth, 94)
+                        elide: Text.ElideRight
+                        text: pChip.modelData.identity || ("Player " + (pChip.index + 1))
+                        font.pixelSize: 11
+                        font.weight: pChip.active ? Font.DemiBold : Font.Normal
+                        color: "#ffffff"
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: pop.playerIndex = pChip.index
+                    }
+                }
             }
         }
     }
@@ -811,7 +901,7 @@ Item {
                         anchors.centerIn: parent
                         name: rowItem.modelData.icon || "speakerHigh"
                         size: 15
-                        color: rowItem.modelData.active ? "#007aff" : pop.ink
+                        color: rowItem.modelData.active ? Theme.accent.bg : pop.ink
                     }
                 }
 
@@ -915,7 +1005,7 @@ Item {
                         anchors.centerIn: parent
                         name: inRowItem.modelData.icon || "mic"
                         size: 15
-                        color: inRowItem.modelData.active ? "#007aff" : pop.ink
+                        color: inRowItem.modelData.active ? Theme.accent.bg : pop.ink
                     }
                 }
                 Label {
