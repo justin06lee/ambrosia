@@ -27,7 +27,7 @@ Item {
     readonly property color btnInk: dark ? "#e3e2e2" : "#242424"
     readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color barFill: matchNib ? "#aaaaaa" : (dark ? "#0a84ff" : "#007aff")
+    readonly property color barFill: matchNib ? "#aaaaaa" : (Theme.accentName === "blue" ? (dark ? "#0a84ff" : "#007aff") : Theme.accent.bg)
 
     Rectangle {
         anchors.fill: parent

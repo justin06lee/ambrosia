@@ -59,7 +59,7 @@ Item {
                     y: 0
                     width: parent.index === 0 ? 23 : 24
                     height: 21
-                    color: root.dark ? "#0a84ff" : "#007aff"
+                    color: Theme.accentName === "blue" ? (root.dark ? "#0a84ff" : "#007aff") : Theme.accent.bg
                 }
 
                 Text {

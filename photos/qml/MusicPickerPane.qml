@@ -174,7 +174,7 @@ Rectangle {
                 width: ListView.view.width
                 height: 22
                 color: index === root.selectedTrack
-                     ? (root.dark ? "#2f67c8" : "#007aff")
+                     ? (Theme.accentName === "blue" ? (root.dark ? "#2f67c8" : "#007aff") : Theme.accent.bg)
                      : "transparent"
 
                 Text {

@@ -45,7 +45,7 @@ Rectangle {
                 x: 0; y: 0
                 width: Math.max(4, Math.min(parent.width, Math.round(parent.width * root.progress)))
                 height: parent.height; radius: 3.5
-                color: (root.activeControls && root.progress > 0) ? "#007aff" : "#aaaaaa"
+                color: (root.activeControls && root.progress > 0) ? Theme.accent.bg : "#aaaaaa"
             }
         }
     }

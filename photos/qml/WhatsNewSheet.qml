@@ -58,7 +58,7 @@ Rectangle {
                 radius: 6.5
                 color: "transparent"
                 border.width: 1
-                border.color: "#007aff"
+                border.color: Theme.accent.bg
             }
 
             Text {

@@ -22,7 +22,7 @@ Item {
     readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
     readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color barFill: progress > 0 && activeControls
-        ? "#007aff"
+        ? Theme.accent.bg
         : "#aaaaaa"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 

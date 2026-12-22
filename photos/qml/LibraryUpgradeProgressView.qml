@@ -15,7 +15,7 @@ Rectangle {
     property string footerText: "iCloud Photos is not turned on. You can turn on iCloud Photos in Photos Preferences."
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color accentBlue: "#007aff"
+    readonly property color accentBlue: Theme.accent.bg
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     implicitWidth: 970
