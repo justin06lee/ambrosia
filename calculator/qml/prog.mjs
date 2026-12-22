@@ -514,3 +514,186 @@ export function press(state, key) {
     }
     return state;
 }
+
+// ---------------------------------------------------------------------------
+// 64-bit unsigned integer RPN Mode for the Programmer view.
+
+export function rpnStart(base = 16) {
+    return { rows: [], fresh: false, cleared: false, base: base, tokens: [], result: null, asked: "" };
+}
+
+export function rpnCurrent(state) {
+    const list = state?.rows ?? [];
+    return list.length > 0 ? list[list.length - 1].n : zero;
+}
+
+export function rpnRows(state) {
+    const base = state?.base ?? 16;
+    const list = state?.rows ?? [];
+    return list.length === 0 ? ["0"] : list.map(r => digits(r.n, base));
+}
+
+export function rpnClearLabel(state) {
+    return (state?.rows ?? []).length > 0 && !state.cleared ? "C" : "AC";
+}
+
+export function rpnBits(state) {
+    const v = rpnCurrent(state), out = [];
+    for (let bit = 63; bit >= 0; --bit)
+        out.push(bit >= 32 ? (v[0] >>> (bit - 32)) & 1 : (v[1] >>> bit) & 1);
+    return out;
+}
+
+export function rpnToggled(state, bit) {
+    const mask = shiftLeft(one, bit);
+    const flip = (v) => u(v[0] ^ mask[0], v[1] ^ mask[1]);
+    const list = (state.rows ?? []).slice();
+    if (list.length === 0)
+        list.push({ n: zero, typed: true });
+    const last = list[list.length - 1];
+    list[list.length - 1] = { n: flip(last.n), typed: true };
+    return Object.assign({}, state, { rows: list, fresh: false, cleared: false });
+}
+
+export function rpnCharacter(state, mode) {
+    const v = rpnCurrent(state);
+    if (mode === "ascii") {
+        const code = v[1] & 0x7f;
+        return v[0] === 0 && v[1] < 128 && code > 32 && code < 127 ? String.fromCharCode(code) : "";
+    }
+    if (mode !== "unicode" || v[0] !== 0)
+        return "";
+    const code = v[1];
+    if (code <= 32 || (code >= 127 && code < 161) || (code >= 0xd800 && code <= 0xdfff) || code > 0x10ffff)
+        return "";
+    return String.fromCodePoint(code);
+}
+
+export function rpnWithBase(state, base) {
+    return Object.assign({}, state, { base: base });
+}
+
+export function rpnCopied(state) {
+    return digits(rpnCurrent(state), state?.base ?? 16);
+}
+
+export function rpnPasted(state, text) {
+    const base = state?.base ?? 16;
+    let cleaned = String(text ?? "").trim().replace(/[,\s_]/g, "");
+    if (base === 16)
+        cleaned = cleaned.replace(/^0x/i, "");
+    const v = parsed(cleaned, base);
+    if (v === null)
+        return null;
+    const list = (state.rows ?? []).map(r => ({ n: r.n, typed: false }));
+    if (state.fresh || state.cleared)
+        list.pop();
+    list.push({ n: v, typed: false });
+    return Object.assign({}, state, { rows: list, fresh: false, cleared: false });
+}
+
+export function rpnPress(state, key) {
+    const base = state?.base ?? 16;
+    const rows = state?.rows ?? [];
+    const next = (list, more) => Object.assign({ rows: list, fresh: false, cleared: false, base: base, tokens: [], result: null, asked: "" }, more);
+    const settled = () => rows.map(r => ({ n: r.n, typed: false }));
+    const last = rows[rows.length - 1];
+
+    if (key === "ac") {
+        if (rpnClearLabel(state) === "AC")
+            return rpnStart(base);
+        return next(rows.slice(0, -1).concat([{ n: zero, typed: true }]), { cleared: true });
+    }
+    if (key === "enter" || key === "=") {
+        if (rows.length === 0)
+            return next([{ n: zero, typed: false }, { n: zero, typed: false }], { fresh: true });
+        const list = settled();
+        list.push({ n: list[list.length - 1].n, typed: false });
+        return next(list, { fresh: true });
+    }
+    if (key === "FF" || key === "00") {
+        if (key === "FF" && base !== 16)
+            return state;
+        const list = rows.slice();
+        if (last && last.typed && !state.fresh && !state.cleared) {
+            const more = parsed(digits(last.n, base) + key, base);
+            if (more === null)
+                return state;
+            list[list.length - 1] = { n: more, typed: true };
+        } else {
+            if (state.fresh || state.cleared)
+                list.pop();
+            list.push({ n: [0, key === "FF" ? 255 : 0], typed: true });
+        }
+        return next(list);
+    }
+    if (key.length === 1 && figures.includes(key)) {
+        const digit = figures.indexOf(key);
+        if (digit >= base)
+            return state;
+        const list = rows.slice();
+        if (last && last.typed && !state.fresh && !state.cleared) {
+            const more = parsed(digits(last.n, base) + key, base);
+            if (more === null)
+                return state;
+            list[list.length - 1] = { n: more, typed: true };
+        } else {
+            if (state.fresh || state.cleared)
+                list.pop();
+            list.push({ n: [0, digit], typed: true });
+        }
+        return next(list);
+    }
+    if (key === "back") {
+        if (rows.length === 0 || state.cleared)
+            return state;
+        const list = rows.slice();
+        if (last.typed && compare(last.n, [0, base]) >= 0) {
+            list[list.length - 1] = { n: divide(last.n, [0, base])[0], typed: true };
+            return next(list);
+        }
+        list[list.length - 1] = { n: zero, typed: true };
+        return next(list, { cleared: true });
+    }
+    if (key === "swap" || key === "down" || key === "up" || key === "drop") {
+        if (rows.length === 0)
+            return state;
+        const list = settled();
+        if (key === "drop")
+            list.pop();
+        else if (list.length < 2)
+            return next(list);
+        else if (key === "swap")
+            list.push(list.pop(), list.pop());
+        else if (key === "down")
+            list.unshift(list.pop());
+        else
+            list.push(list.shift());
+        return next(list);
+    }
+    // Single-operand unary ops & shift/rotate-by-1 ops work on top of stack
+    if (key === "NOT" || key === "NEG" || key === "flip8" || key === "flip16" || byOne[key] !== undefined) {
+        const list = settled();
+        const x = list.length > 0 ? list.pop().n : zero;
+        let out = zero;
+        if (key === "NOT") out = not(x);
+        else if (key === "NEG") out = negated(x);
+        else if (key === "flip8") out = flipped(x, 8);
+        else if (key === "flip16") out = flipped(x, 16);
+        else out = applied(byOne[key], x, one);
+        list.push({ n: out, typed: false });
+        return next(list);
+    }
+    // Two-operand binary ops
+    const op = keyOps[key] ?? (tight.includes(key) || worded.includes(key) ? key : undefined);
+    if (op !== undefined) {
+        if (rows.length < 2)
+            return state;
+        const list = settled();
+        const x = list.pop().n;
+        const y = list.pop().n;
+        list.push({ n: applied(op, y, x), typed: false });
+        return next(list);
+    }
+    return state;
+}

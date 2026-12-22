@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import Ambrosia
 import Calculator
 import "calc.mjs" as Calc
+import "rpn.mjs" as Rpn
 import "units.mjs" as Units
 
 // The display while View ▸ Convert is on, measured from macOS 27's
@@ -22,7 +23,11 @@ Item {
     required property var window
     readonly property string typedUnit: window.inputBelow ? window.unitBottom : window.unitTop
     readonly property string otherUnit: window.inputBelow ? window.unitTop : window.unitBottom
-    readonly property real other: Units.converted(Calc.valueNow(window.sum), typedUnit, otherUnit, App.rates)
+    readonly property real currentNum: window.rpn ? Rpn.topValue(window.sum) : Calc.valueNow(window.sum)
+    readonly property real other: Units.converted(currentNum, typedUnit, otherUnit, App.rates)
+    readonly property string typedText: window.rpn
+        ? (window.stackRows.length > 0 ? window.stackRows[window.stackRows.length - 1] : "0")
+        : window.shown.main
     readonly property string otherText: {
         if (!Number.isFinite(other))
             return "—";
@@ -51,7 +56,7 @@ Item {
             y: 38 - height
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignBottom
-            text: line.typedInto ? view.window.shown.main : view.otherText
+            text: line.typedInto ? view.typedText : view.otherText
             color: line.typedInto ? "#e1e1e1" : "#a6a5a4"
             font.family: Theme.uiFont
             font.pixelSize: 31

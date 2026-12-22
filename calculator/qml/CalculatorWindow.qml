@@ -86,7 +86,7 @@ Window {
     // lines' units (units.mjs's ids; "" until first switched on) and
     // which line is typed into. Kept, as a Mac's are.
     property bool converting: false
-    readonly property bool convert: converting && !programmer && !rpn
+    readonly property bool convert: converting && !programmer
     property string unitTop: ""
     property string unitBottom: ""
     property bool inputBelow: false
@@ -98,14 +98,16 @@ Window {
             return [];
         }
     }
-    // View ▸ RPN Mode is on (kept; changed by setReverse: the sum is of
-    // another kind), and at work: the Programmer view has none of it.
+    // View ▸ RPN Mode is on (works in Basic, Scientific, Programmer, and with Convert).
     property bool reverse: false
-    readonly property bool rpn: reverse && !programmer
-    readonly property int extra: convert ? 53 : rpn ? (scientific ? 62 : 90) : 0
-    readonly property int tall: programmer ? (binaryShown ? 582 : 505) : 408 + extra
+    readonly property bool rpn: reverse
+    readonly property int extra: (convert && rpn) ? (scientific ? 168 : 200)
+        : convert ? 53
+        : rpn ? (programmer ? 62 : scientific ? 62 : 90)
+        : 0
+    readonly property int tall: programmer ? ((binaryShown ? 582 : 505) + extra) : (408 + extra)
     // Where the programmer's keys begin.
-    readonly property int progKeysY: binaryShown ? 254 : 177
+    readonly property int progKeysY: (binaryShown ? 254 : 177) + extra
     Settings {
         id: kept
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/calculator.conf"
@@ -156,7 +158,7 @@ Window {
         second = false;
         chooseOnly(-1);
         deleting = false;
-        sum = to === "programmer" ? Prog.start(base) : fresh(reverse);
+        sum = to === "programmer" ? (reverse ? Prog.rpnStart(base) : Prog.start(base)) : fresh(reverse);
         mode = to;
     }
     // A new sum for the Basic and Scientific views, on a stack or not,
@@ -164,16 +166,14 @@ Window {
     function fresh(stacked) {
         return Object.assign(stacked ? Rpn.start() : Calc.start(), programmer ? {} : { memory: sum.memory ?? 0, radians: sum.radians ?? false });
     }
-    // RPN Mode on or off: the new sum first, as setMode (an empty one of
-    // either kind is one the other can show).
+    // RPN Mode on or off: works in Basic, Scientific, Programmer, and with Convert.
     function setReverse(on) {
         if (on === reverse)
             return;
         second = false;
         chooseOnly(-1);
         deleting = false;
-        if (!programmer)
-            sum = fresh(on);
+        sum = programmer ? (on ? Prog.rpnStart(base) : Prog.start(base)) : fresh(on);
         reverse = on;
     }
     // A sum in the sidebar chosen: shown again, to be carried on from.
@@ -248,10 +248,10 @@ Window {
     onWantsRatesChanged: if (wantsRates) App.wantRates()
     function setBase(to) {
         base = to;
-        sum = Prog.withBase(sum, to);
+        sum = rpn ? Prog.rpnWithBase(sum, to) : Prog.withBase(sum, to);
     }
     function toggleBit(place) {
-        sum = Prog.toggled(sum, place);
+        sum = rpn ? Prog.rpnToggled(sum, place) : Prog.toggled(sum, place);
     }
     // The programmer's keys, seven to a row.
     readonly property var programmerKeys: [
@@ -285,12 +285,12 @@ Window {
     // What has been typed (calc.mjs, or prog.mjs in the Programmer view),
     // and what the display says of it.
     property var sum: Calc.start()
-    readonly property var shown: programmer ? Prog.display(sum) : rpn ? ({ main: "", top: "" }) : Calc.display(sum, look)
+    readonly property var shown: rpn ? ({ main: "", top: "" }) : programmer ? Prog.display(sum) : Calc.display(sum, look)
     // In RPN Mode: the stack's rows, the first to the last.
-    readonly property var stackRows: rpn ? Rpn.rows(sum, look) : []
+    readonly property var stackRows: rpn ? (programmer ? Prog.rpnRows(sum) : Rpn.rows(sum, look)) : []
     // C while there is a number to take away, AC otherwise.
-    readonly property string clearLabel: programmer ? Prog.clearLabel(sum) : rpn ? Rpn.clearLabel(sum) : Calc.clearLabel(sum)
-    readonly property var bitList: programmer ? Prog.bits(sum) : []
+    readonly property string clearLabel: programmer ? (rpn ? Prog.rpnClearLabel(sum) : Prog.clearLabel(sum)) : rpn ? Rpn.clearLabel(sum) : Calc.clearLabel(sum)
+    readonly property var bitList: programmer ? (rpn ? Prog.rpnBits(sum) : Prog.bits(sum)) : []
     // The key last pressed on the keyboard: its button lights for a moment.
     property string flashed: ""
 
@@ -308,7 +308,7 @@ Window {
             return;
         }
         if (programmer) {
-            sum = Prog.press(sum, key);
+            sum = rpn ? Prog.rpnPress(sum, key === "=" ? "enter" : key) : Prog.press(sum, key);
             return;
         }
         if (rpn) {
@@ -351,10 +351,11 @@ Window {
         if (sidebar && chosen.length > 1)
             App.copy(chosen.map(at => Calc.plain(history[at].value)).join("\n"));
         else
-            App.copy(programmer ? Prog.copied(sum) : rpn ? Rpn.copied(sum) : Calc.copied(sum));
+            App.copy(programmer ? (rpn ? Prog.rpnCopied(sum) : Prog.copied(sum)) : rpn ? Rpn.copied(sum) : Calc.copied(sum));
     }
     function paste() {
-        const next = programmer ? Prog.pasted(sum, App.clipboard()) : rpn ? Rpn.pasted(sum, App.clipboard()) : Calc.pasted(sum, App.clipboard());
+        const next = programmer ? (rpn ? Prog.rpnPasted(sum, App.clipboard()) : Prog.pasted(sum, App.clipboard()))
+            : rpn ? Rpn.pasted(sum, App.clipboard()) : Calc.pasted(sum, App.clipboard());
         if (next)
             sum = next;
     }
@@ -449,7 +450,7 @@ Window {
             setConverting(true);
         fit();
         if (programmer)
-            sum = Prog.start(base);
+            sum = reverse ? Prog.rpnStart(base) : Prog.start(base);
         else if (reverse)
             sum = Rpn.start();
         for (const key of App.keys.match(/\[[^\]]+\]|./g) ?? [])
@@ -478,8 +479,8 @@ Window {
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("basic", () => win.setMode("basic")); onActivatedAmbiguously: win.act("basic", () => win.setMode("basic")) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("scientific", () => win.setMode("scientific")); onActivatedAmbiguously: win.act("scientific", () => win.setMode("scientific")) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("programmer", () => win.setMode("programmer")); onActivatedAmbiguously: win.act("programmer", () => win.setMode("programmer")) }
-    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; enabled: !win.programmer; onActivated: win.act("rpn", () => win.setReverse(!win.reverse)); onActivatedAmbiguously: win.act("rpn", () => win.setReverse(!win.reverse)) }
-    Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: !win.programmer && !win.rpn; onActivated: win.act("convert", () => win.setConverting(!win.converting)); onActivatedAmbiguously: win.act("convert", () => win.setConverting(!win.converting)) }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.act("rpn", () => win.setReverse(!win.reverse)); onActivatedAmbiguously: win.act("rpn", () => win.setReverse(!win.reverse)) }
+    Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: !win.programmer; onActivated: win.act("convert", () => win.setConverting(!win.converting)); onActivatedAmbiguously: win.act("convert", () => win.setConverting(!win.converting)) }
     Shortcut { sequences: ["Meta+Ctrl+S"]; enabled: !win.programmer && !win.rpn; onActivated: win.act("history", () => win.historyShown = !win.historyShown); onActivatedAmbiguously: win.act("history", () => win.historyShown = !win.historyShown) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
 
@@ -492,7 +493,7 @@ Window {
         Platform.MenuItem { text: "Scientific"; checkable: true; checked: win.mode === "scientific"; onTriggered: win.setMode("scientific") }
         Platform.MenuItem { text: "Programmer"; checkable: true; checked: win.mode === "programmer"; onTriggered: win.setMode("programmer") }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer && !win.rpn; onTriggered: win.setConverting(!win.converting) }
+        Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer; onTriggered: win.setConverting(!win.converting) }
     }
     // The units, in a window of their own: made when first asked for.
     Loader {
@@ -665,7 +666,7 @@ Window {
             // The character the value is (ASCII or Unicode chosen), on a chip
             // at the display's left.
             Rectangle {
-                readonly property string letter: win.programmer ? Prog.character(win.sum, win.charMode) : ""
+                readonly property string letter: win.programmer ? (win.rpn ? Prog.rpnCharacter(win.sum, win.charMode) : Prog.character(win.sum, win.charMode)) : ""
                 visible: letter !== ""
                 x: 10
                 y: 100
@@ -735,17 +736,18 @@ Window {
                 id: stack
                 visible: win.rpn
                 x: 10
-                y: 52
-                width: parent.width - 20 - (win.scientific ? 64 : 0)
-                height: 138
+                y: win.convert ? 184 : 52
+                width: parent.width - 20 - ((win.scientific || win.programmer) ? 64 : 0)
+                height: win.convert ? 104 : 138
                 clip: true
                 interactive: contentHeight > height
                 verticalLayoutDirection: ListView.BottomToTop
                 boundsBehavior: Flickable.StopAtBounds
                 model: {
                     if (!win.rpn) return [];
+                    const minRows = win.convert ? 3 : 4;
                     const rows = win.stackRows.slice();
-                    while (rows.length < 4) rows.unshift("");
+                    while (rows.length < minRows) rows.unshift("");
                     return rows.reverse();
                 }
                 onCountChanged: positionViewAtBeginning()
@@ -782,10 +784,10 @@ Window {
                 Key {
                     required property var modelData
                     required property int index
-                    x: win.scientific ? 614 : win.keysX + index * win.keyPitch
-                    y: win.scientific ? 55.5 + index * 34.5 : 190
-                    width: win.scientific ? 50 : win.keySize
-                    height: 28
+                    x: (win.scientific || win.programmer) ? (parent.width - 60) : win.keysX + index * win.keyPitch
+                    y: (win.scientific || win.programmer) ? ((win.convert ? 186 : 55.5) + index * (win.convert ? 26 : 34.5)) : (win.convert ? 292 : 190)
+                    width: (win.scientific || win.programmer) ? 50 : win.keySize
+                    height: (win.scientific && win.convert) ? 23 : 28
                     name: modelData.name
                     label: modelData.label
                     kind: "science"
@@ -800,13 +802,13 @@ Window {
             Rectangle {
                 visible: win.programmer
                 x: 10
-                y: 132
+                y: 132 + win.extra
                 width: parent.width - 20
                 height: 1
                 color: "#413f3c"
             }
             Loader {
-                y: 137
+                y: 137 + win.extra
                 active: win.programmer
                 sourceComponent: Component { ProgrammerPanel { window: win } }
             }
@@ -821,11 +823,12 @@ Window {
                     width: 61
                     height: 48
                     name: modelData.name
-                    label: modelData.name === "ac" ? win.clearLabel : modelData.label ?? ""
+                    label: modelData.name === "ac" ? win.clearLabel : (modelData.name === "=" && win.rpn ? "enter" : modelData.label ?? "")
                     glyph: modelData.glyph ?? ""
                     kind: modelData.kind ?? "digit"
-                    textSize: modelData.size ?? (modelData.name === "ac" ? 21 : 0)
+                    textSize: modelData.name === "=" && win.rpn ? 16 : (modelData.size ?? (modelData.name === "ac" ? 21 : 0))
                     lit: win.looksActive
+                    dimmed: win.rpn && (modelData.name === "(" || modelData.name === ")")
                     usable: Prog.allowed(win.base, modelData.name)
                     flashed: win.flashed === modelData.name
                     onPressed: win.press(modelData.name)

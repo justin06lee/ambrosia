@@ -91,6 +91,14 @@ export function clearLabel(state) {
     return (state.rows ?? []).length > 0 && !state.cleared ? "C" : "AC";
 }
 
+// Numeric value at the top of the stack (0 when empty), for View ▸ Convert in RPN Mode.
+export function topValue(state) {
+    const list = state?.rows ?? [];
+    if (list.length === 0)
+        return 0;
+    return valueOf(list[list.length - 1]);
+}
+
 // What Copy takes: the last row.
 export function copied(state) {
     const x = valueOf(state.rows[state.rows.length - 1]);
