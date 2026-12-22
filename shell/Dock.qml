@@ -63,7 +63,7 @@ PanelWindow {
     BackgroundEffect.blurRegion: Region { item: body; radius: dock.corner }
 
     // Hidden, the Dock is off the edge, and reaching the edge brings it back.
-    readonly property bool awake: !hides || hover.hovered || Popups.menuOpen
+    readonly property bool awake: !hides || hover.hovered || Popups.menuOpen || Popups.kind === "stack"
         || dropArea.containsDrag || dlDrop.containsDrag || dragWake.running
     property bool asleep: false
     property real slide: asleep ? thickness + margin : 0
@@ -309,6 +309,13 @@ PanelWindow {
                             Apps.hideOthersFor(index);
                         } else if (cmd && id !== "") {
                             Session.revealDesktop(id);
+                        } else if (alt && !cmd) {
+                            if (index === Apps.activeRow) {
+                                Apps.hideRow(index);
+                            } else {
+                                if (Apps.activeRow >= 0) Apps.hideRow(Apps.activeRow);
+                                Apps.activate(index);
+                            }
                         } else {
                             Apps.activate(index);
                         }
@@ -467,14 +474,31 @@ PanelWindow {
                         startPos = dock.vertical ? pt.x : pt.y;
                         startSize = Settings.dockSize;
                     }
+                    onDoubleClicked: mouse => {
+                        if (mouse.button === Qt.LeftButton)
+                            Settings.dockSize = 52;
+                    }
                     onPositionChanged: mouse => {
                         if (!(mouse.buttons & Qt.LeftButton)) return;
                         const pt = mapToItem(null, mouse.x, mouse.y);
+                        if (mouse.modifiers & Qt.ShiftModifier) {
+                            const sw = dock.screen?.width ?? dock.width;
+                            const sh = dock.screen?.height ?? dock.height;
+                            const gx = dock.side === "right" ? (sw - dock.width + pt.x) : pt.x;
+                            const gy = dock.vertical ? pt.y : (sh - dock.height + pt.y);
+                            if (gx < sw * 0.22 && Settings.dockPosition !== "left")
+                                Settings.dockPosition = "left";
+                            else if (gx > sw * 0.78 && Settings.dockPosition !== "right")
+                                Settings.dockPosition = "right";
+                            else if (gy > sh * 0.78 && gx >= sw * 0.22 && gx <= sw * 0.78 && Settings.dockPosition !== "bottom")
+                                Settings.dockPosition = "bottom";
+                            return;
+                        }
                         const cur = dock.vertical ? pt.x : pt.y;
                         const delta = dock.side === "left" ? (cur - startPos)
                             : dock.side === "right" ? (startPos - cur)
                             : (startPos - cur);
-                        const next = Math.round(Math.max(32, Math.min(96, startSize + delta)));
+                        const next = Math.round(Math.max(28, Math.min(96, startSize + delta)));
                         if (next !== Settings.dockSize)
                             Settings.dockSize = next;
                     }
