@@ -1,0 +1,46 @@
+// Pure parser for Ambrosia Notification Center's recent Notes widget.
+// Input lines are tab-separated: mtimeSec\tfolder\ttitle\tsnippet\tpath
+
+export function formatShortWhen(mtimeSec, nowMs) {
+    const sec = Number(mtimeSec);
+    if (!Number.isFinite(sec) || sec <= 0) return "";
+    const d = new Date(sec * 1000);
+    const now = nowMs instanceof Date ? nowMs : new Date(nowMs ?? Date.now());
+    const sameDay = d.getFullYear() === now.getFullYear()
+        && d.getMonth() === now.getMonth()
+        && d.getDate() === now.getDate();
+    if (sameDay) {
+        const hh = d.getHours();
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const h12 = ((hh + 11) % 12) + 1;
+        return `${h12}:${mm} ${hh >= 12 ? "PM" : "AM"}`;
+    }
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${months[d.getMonth()]} ${d.getDate()}`;
+}
+
+export function parseRecentNotes(raw, limit = 3, nowMs = Date.now()) {
+    if (!raw || typeof raw !== "string") return [];
+    const items = [];
+    for (const line of raw.split(/\r?\n/)) {
+        if (!line.trim()) continue;
+        const parts = line.split("\t");
+        if (parts.length < 5) continue;
+        const mtime = Number(parts[0]) || 0;
+        const folder = (parts[1] || "Notes").trim();
+        const title = (parts[2] || "").trim();
+        const snippet = (parts[3] || "").trim();
+        const path = parts.slice(4).join("\t").trim();
+        if (!title || !path) continue;
+        items.push({
+            mtime,
+            folder,
+            title,
+            snippet,
+            path,
+            when: formatShortWhen(mtime, nowMs),
+        });
+    }
+    items.sort((a, b) => b.mtime - a.mtime || a.title.localeCompare(b.title));
+    return items.slice(0, Math.max(0, limit));
+}
