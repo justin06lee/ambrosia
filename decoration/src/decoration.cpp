@@ -10,6 +10,8 @@
 #include <QHoverEvent>
 #include <QPainter>
 #include <QPainterPath>
+#include <QSettings>
+#include <QStandardPaths>
 
 namespace Ambrosia {
 
@@ -75,6 +77,13 @@ bool Decoration::init()
 void Decoration::updateScheme()
 {
     m_dark = window()->palette().color(QPalette::Window).lightnessF() < 0.5;
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (!cfg.isEmpty()) {
+        QSettings ini(cfg + QStringLiteral("/kdeglobals"), QSettings::IniFormat);
+        ini.beginGroup(QStringLiteral("Ambrosia"));
+        m_diffWithoutColor = ini.value(QStringLiteral("DifferentiateWithoutColor"), false).toBool();
+        ini.endGroup();
+    }
     updateLayout();
 }
 

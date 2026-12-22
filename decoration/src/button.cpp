@@ -165,7 +165,7 @@ void Button::paint(QPainter *painter, const QRectF &)
         painter->drawEllipse(r);
     }
 
-    if (hovered) {
+    if (hovered || (isEnabled() && deco->differentiateWithoutColor() && deco->window()->isActive())) {
         // The tokens' glyph, filled in each light's jewel-tinted dark ink.
         const double *glyph = type() == DecorationButtonType::Close ? Tokens::closeGlyph
             : type() == DecorationButtonType::Minimize               ? Tokens::minimizeGlyph
