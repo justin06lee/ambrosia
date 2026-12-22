@@ -161,6 +161,7 @@ qt_add_qml_module(ambrosia-files
         qml/AirDropDeviceTile.qml
         qml/FinderSidebarPrefRow.qml
         qml/SharedServerBannerBar.qml
+        qml/SharedServerDetailPane.qml
     RESOURCES
         art/folder.svg
         art/document.svg
