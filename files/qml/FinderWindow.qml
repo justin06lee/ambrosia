@@ -861,6 +861,9 @@ Window {
     function convertImage(urls) {
         convertCard.ask(urls ?? selectedUrls());
     }
+    function removeBackground(urls) {
+        run(FileOps.removeBackground(urls ?? selectedUrls()), { select: true });
+    }
     function quickActionsItems(urls) {
         if (!urls || urls.length === 0)
             return [];
@@ -873,6 +876,7 @@ Window {
             if (urls.length === 1)
                 rows.push({ text: "Markup", run: () => App.markup(urls[0]) });
             rows.push(
+                { text: "Remove Background", run: () => removeBackground(urls) },
                 { text: "Create PDF", run: () => createPdf(urls) },
                 { text: "Convert Image", run: () => convertImage(urls) }
             );
