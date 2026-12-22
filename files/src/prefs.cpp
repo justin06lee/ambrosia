@@ -5,6 +5,7 @@
 #include <KConfig>
 #include <KConfigGroup>
 
+#include <QFileInfo>
 #include <QJSEngine>
 #include <QStandardPaths>
 
@@ -228,6 +229,46 @@ QString Prefs::searchScope() const
 void Prefs::setSearchScope(const QString &scope)
 {
     set(u"searchScope"_s, scope);
+}
+
+QString Prefs::archiveExpandInto() const
+{
+    return m_settings.value(u"archiveExpandInto"_s, u"same"_s).toString();
+}
+
+void Prefs::setArchiveExpandInto(const QString &where)
+{
+    set(u"archiveExpandInto"_s, where);
+}
+
+QString Prefs::archiveAfterExpand() const
+{
+    return m_settings.value(u"archiveAfterExpand"_s, u"leave"_s).toString();
+}
+
+void Prefs::setArchiveAfterExpand(const QString &action)
+{
+    set(u"archiveAfterExpand"_s, action);
+}
+
+bool Prefs::archiveRevealExpanded() const
+{
+    return m_settings.value(u"archiveRevealExpanded"_s, true).toBool();
+}
+
+void Prefs::setArchiveRevealExpanded(bool on)
+{
+    set(u"archiveRevealExpanded"_s, on);
+}
+
+QString Prefs::archiveDestinationDir(const QString &archivePath) const
+{
+    const QString where = archiveExpandInto();
+    if (where == "downloads"_L1)
+        return QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    if (where == "desktop"_L1)
+        return QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    return QFileInfo(archivePath).canonicalPath();
 }
 
 QString Prefs::startScope() const

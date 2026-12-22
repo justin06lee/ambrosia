@@ -3,9 +3,11 @@
 #include "previews.h"
 #include "thumbnailer.h"
 
+#include <QClipboard>
 #include <QFile>
 #include <QFileInfo>
 #include <QFutureWatcher>
+#include <QGuiApplication>
 #include <QHash>
 #include <QMutex>
 #include <QUrl>
@@ -130,6 +132,18 @@ int DocumentFlow::strips() const
 QString DocumentFlow::source() const
 {
     return m_flow ? QStringLiteral("image://flow/") + QString::number(m_id) : QString();
+}
+
+QString DocumentFlow::plainText() const
+{
+    return m_flow ? m_flow->plainText() : QString();
+}
+
+void DocumentFlow::copyAll() const
+{
+    const QString text = plainText();
+    if (!text.isEmpty() && QGuiApplication::clipboard())
+        QGuiApplication::clipboard()->setText(text);
 }
 
 FlowStrips::FlowStrips() : QQuickImageProvider(QQuickImageProvider::Image, QQmlImageProviderBase::ForceAsynchronousImageLoading) {}

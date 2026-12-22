@@ -35,6 +35,7 @@ class DocumentFlow : public QObject
     Q_PROPERTY(int strips READ strips NOTIFY changed)
     Q_PROPERTY(int stripTall READ stripTall CONSTANT)
     Q_PROPERTY(QString source READ source NOTIFY changed)
+    Q_PROPERTY(QString plainText READ plainText NOTIFY changed)
 
 public:
     explicit DocumentFlow(QObject *parent = nullptr);
@@ -53,6 +54,8 @@ public:
     int strips() const;
     int stripTall() const { return 512; }
     QString source() const;
+    QString plainText() const;
+    Q_INVOKABLE void copyAll() const;
 
     // Whether a file of this name is flowed at all (rich text, a Word
     // document, an OpenDocument text): by its name alone.

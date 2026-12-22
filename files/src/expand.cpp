@@ -104,13 +104,14 @@ QString why(struct archive *a, const QString &otherwise, bool *locked = nullptr)
 
 }
 
-ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &password, const std::shared_ptr<State> &state)
+ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &password, const std::shared_ptr<State> &state, const QString &destDir)
 {
     Result result;
     const QFileInfo info(archive);
     // The folder by its real path: nothing is expanded through a link, and
     // a link on the way to the folder itself must not count as one.
-    const QDir dir(info.canonicalPath());
+    const QString targetPath = destDir.isEmpty() ? info.canonicalPath() : QFileInfo(destDir).canonicalFilePath();
+    const QDir dir(targetPath.isEmpty() ? info.canonicalPath() : targetPath);
     if (!info.isFile() || !dir.exists()) {
         result.error = QStringLiteral("The archive can’t be read.");
         return result;
@@ -273,10 +274,11 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
     return result;
 }
 
-ExpandJob::ExpandJob(const QString &archive, const QString &password, QObject *parent)
+ExpandJob::ExpandJob(const QString &archive, const QString &password, const QString &destDir, QObject *parent)
     : KJob(parent)
     , m_archive(archive)
     , m_password(password)
+    , m_destDir(destDir)
     , m_state(std::make_shared<State>())
 {
     setCapabilities(Killable);
@@ -304,7 +306,7 @@ void ExpandJob::start()
         }
         emitResult();
     });
-    watcher->setFuture(QtConcurrent::run([archive = m_archive, password = m_password, state = m_state] { return expand(archive, password, state); }));
+    watcher->setFuture(QtConcurrent::run([archive = m_archive, password = m_password, destDir = m_destDir, state = m_state] { return expand(archive, password, state, destDir); }));
 }
 
 bool ExpandJob::doKill()

@@ -1122,7 +1122,8 @@ int FileOps::expand(const QList<QUrl> &urls)
 // again; Cancel there ends it with nothing said.
 void FileOps::expandOne(int id, const QUrl &url, const QString &password)
 {
-    auto *job = new ExpandJob(url.toLocalFile(), password, this);
+    const QString destDir = Prefs::instance()->archiveDestinationDir(url.toLocalFile());
+    auto *job = new ExpandJob(url.toLocalFile(), password, destDir, this);
     m_jobs->add(job, QStringLiteral("Archive Utility"), QStringLiteral("Expanding “%1”").arg(url.fileName()));
     connect(job, &KJob::result, this, [this, id, url, password](KJob *done) {
         const bool ok = !done->error();
@@ -1143,9 +1144,20 @@ void FileOps::expandOne(int id, const QUrl &url, const QString &password)
                       });
             return;
         }
-        if (!ok && done->error() != KJob::KilledJobError)
+        if (ok) {
+            const QString after = Prefs::instance()->archiveAfterExpand();
+            if (after == QLatin1String("trash")) {
+                KIO::trash(url, KIO::HideProgressInfo);
+            } else if (after == QLatin1String("delete")) {
+                QFile::remove(url.toLocalFile());
+            }
+        } else if (done->error() != KJob::KilledJobError) {
             alert(QStringLiteral("“%1” couldn’t be expanded.").arg(url.fileName()), done->errorText());
-        Q_EMIT finished(id, ok ? QList<QUrl>{QUrl::fromLocalFile(expanded->made())} : QList<QUrl>(), ok);
+        }
+        const QList<QUrl> select = (ok && Prefs::instance()->archiveRevealExpanded())
+            ? QList<QUrl>{QUrl::fromLocalFile(expanded->made())}
+            : QList<QUrl>();
+        Q_EMIT finished(id, select, ok);
     });
     job->start();
 }
