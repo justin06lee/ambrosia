@@ -75,11 +75,24 @@ Scope {
         shoot.running = true;
     }
 
+    function mailShot(path) {
+        if (!path) return;
+        screenshot.up = false;
+        Quickshell.execDetached(["sh", "-c",
+            'p="$1"; if command -v xdg-email >/dev/null 2>&1; then xdg-email --attach "$p" >/dev/null 2>&1 & '
+            + 'else ambrosia-mail "mailto:?subject=Screenshot&body=file://$p" >/dev/null 2>&1 & fi',
+            "sh", path]);
+    }
+
     function show(path) {
         // The shutter, once there is a picture.
         Session.sound("screen-capture");
         if (saveTo === "preview" && path) {
             Session.run(["ambrosia-preview", path]);
+            return;
+        }
+        if (saveTo === "mail" && path) {
+            mailShot(path);
             return;
         }
         if (!showThumbnail || !path) return;
@@ -97,6 +110,7 @@ Scope {
             dest("Documents", "documents"),
             dest("Pictures", "pictures"),
             dest("Clipboard", "clipboard"),
+            dest("Mail", "mail"),
             dest("Preview", "preview"),
             { separator: true },
             { text: "Timer", heading: true },
@@ -125,6 +139,7 @@ Scope {
         return [
             { text: "Open in Preview Markup", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--markup", p]); } },
             { text: "Open in Preview", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", p]); } },
+            { text: "Send in Mail", action: () => screenshot.mailShot(p) },
             { text: "Show in Files", action: () => { screenshot.up = false; Session.reveal(p); } },
             { separator: true },
             { text: "Save to Desktop", action: () => screenshot.moveShot(p, "DESKTOP", "Desktop") },
@@ -132,7 +147,7 @@ Scope {
             { text: "Save to Pictures", action: () => screenshot.moveShot(p, "PICTURES", "Pictures") },
             { separator: true },
             { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'wl-copy < "$1"', "sh", p]); } },
-            { text: "Copy Pathname", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | wl-copy', "sh", p]); } },
+            { text: "Copy Pathname", action: () => { screenshot.up = false; Session.copyText(p); } },
             { separator: true },
             { text: "Move to Trash", action: () => { screenshot.up = false; Session.trash([FileKinds.url(p)]); } },
         ];
@@ -258,6 +273,12 @@ Scope {
                         else if (screenshot.mode === "window") screenshot.mode = "region";
                         else if (screenshot.mode === "record-region") screenshot.mode = "record-window";
                         else if (screenshot.mode === "record-window") screenshot.mode = "record-region";
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+                        const modes = ["screen", "window", "region", "record-screen", "record-window", "record-region"];
+                        const idx = Math.max(0, modes.indexOf(screenshot.mode));
+                        const step = event.key === Qt.Key_Right ? 1 : -1;
+                        screenshot.mode = modes[(idx + step + modes.length) % modes.length];
                         event.accepted = true;
                     } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_6) {
                         const modes = ["screen", "window", "region", "record-screen", "record-window", "record-region"];

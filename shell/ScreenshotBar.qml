@@ -19,6 +19,8 @@ Item {
     property bool showPointer: false
     property int countdown: 0
     property ShellScreen screen: null
+    property string hoveredTip: ""
+    property real hoveredCx: 0
 
     readonly property bool recordingMode: mode.startsWith("record-")
     readonly property color ink: Theme.dark ? "#e8e8ea" : "#404042"
@@ -98,6 +100,7 @@ Item {
         id: btn
         required property string key
         required property string kind    // "screen" | "window" | "region"
+        property string tip: ""
         property bool recordBadge: false
         property real cx: 0
 
@@ -284,22 +287,52 @@ Item {
             id: btnMouse
             anchors.fill: parent
             hoverEnabled: true
+            onEntered: {
+                bar.hoveredTip = btn.tip;
+                bar.hoveredCx = btn.cx;
+            }
+            onExited: {
+                if (bar.hoveredTip === btn.tip) bar.hoveredTip = "";
+            }
             onClicked: bar.mode = btn.key
         }
     }
 
     // 3 Capture modes: cx = 63.5, 111.5, 159.5
-    ModeButton { key: "screen"; kind: "screen"; cx: 63.5 }
-    ModeButton { key: "window"; kind: "window"; cx: 111.5 }
-    ModeButton { key: "region"; kind: "region"; cx: 159.5 }
+    ModeButton { key: "screen"; kind: "screen"; tip: "Capture Entire Screen"; cx: 63.5 }
+    ModeButton { key: "window"; kind: "window"; tip: "Capture Selected Window"; cx: 111.5 }
+    ModeButton { key: "region"; kind: "region"; tip: "Capture Selected Portion"; cx: 159.5 }
 
     // Separator 1 at x=190
     Rectangle { x: 190; y: 13.5; width: 1; height: 23; color: bar.sepColor }
 
     // 3 Record modes: cx = 228, 285, 342
-    ModeButton { key: "record-screen"; kind: "screen"; recordBadge: true; cx: 228.0 }
-    ModeButton { key: "record-window"; kind: "window"; recordBadge: true; cx: 285.0 }
-    ModeButton { key: "record-region"; kind: "region"; recordBadge: true; cx: 342.0 }
+    ModeButton { key: "record-screen"; kind: "screen"; tip: "Record Entire Screen"; recordBadge: true; cx: 228.0 }
+    ModeButton { key: "record-window"; kind: "window"; tip: "Record Selected Window"; recordBadge: true; cx: 285.0 }
+    ModeButton { key: "record-region"; kind: "region"; tip: "Record Selected Portion"; recordBadge: true; cx: 342.0 }
+
+    // Hover tooltip above the hovered mode icon (invisible at rest).
+    Rectangle {
+        id: modeTip
+        visible: bar.hoveredTip !== ""
+        y: -26
+        x: Math.max(4, Math.min(bar.width - width - 4, Math.round(bar.hoveredCx - width / 2)))
+        width: modeTipLabel.implicitWidth + 16
+        height: 20
+        radius: 6
+        color: Theme.dark ? Qt.rgba(0.18, 0.18, 0.19, 0.94) : Qt.rgba(0.97, 0.97, 0.98, 0.96)
+        border.width: 0.5
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+
+        Label {
+            id: modeTipLabel
+            anchors.centerIn: parent
+            text: bar.hoveredTip
+            style: Theme.text.caption
+            font.pixelSize: 11
+            color: Theme.color.label.primary
+        }
+    }
 
     // Separator 2 at x=375
     Rectangle { x: 375; y: 13.5; width: 1; height: 23; color: bar.sepColor }
