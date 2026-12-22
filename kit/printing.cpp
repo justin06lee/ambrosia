@@ -344,9 +344,24 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
         count = cupsAddOption(CUPS_COPIES, QByteArray::number(copies).constData(), count, &list);
         if (copies > 1)
             count = cupsAddOption("multiple-document-handling", "separate-documents-collated-copies", count, &list);
-        const int from = options.value(u"from"_s).toInt(), to = options.value(u"to"_s).toInt();
-        if (from >= 1 && to >= from)
-            count = cupsAddOption("page-ranges", (QByteArray::number(from) + '-' + QByteArray::number(to)).constData(), count, &list);
+        const QString pageRanges = options.value(u"pageRanges"_s).toString().trimmed();
+        bool validRanges = !pageRanges.isEmpty();
+        for (const QChar ch : pageRanges) {
+            if (!ch.isDigit() && ch != QLatin1Char(',') && ch != QLatin1Char('-')) {
+                validRanges = false;
+                break;
+            }
+        }
+        if (validRanges) {
+            count = cupsAddOption("page-ranges", pageRanges.toLatin1().constData(), count, &list);
+        } else {
+            const int from = options.value(u"from"_s).toInt(), to = options.value(u"to"_s).toInt();
+            if (from >= 1 && to >= from)
+                count = cupsAddOption("page-ranges", (QByteArray::number(from) + '-' + QByteArray::number(to)).constData(), count, &list);
+        }
+        const int numberUp = options.value(u"numberUp"_s, 1).toInt();
+        if (numberUp == 2 || numberUp == 4 || numberUp == 6 || numberUp == 9 || numberUp == 16)
+            count = cupsAddOption("number-up", QByteArray::number(numberUp).constData(), count, &list);
         const QByteArray paper = options.value(u"paper"_s).toString().toUtf8();
         if (!paper.isEmpty())
             count = cupsAddOption(CUPS_MEDIA, paper.constData(), count, &list);

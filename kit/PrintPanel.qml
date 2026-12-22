@@ -66,6 +66,8 @@ Window {
         property string printer: ""
         property string paper: ""
         property string sides: "one-sided"
+        property string lastUsedJson: ""
+        property string presetsJson: "[]"
     }
 
     // The printers, and the one chosen ("" while there is none).
@@ -85,8 +87,86 @@ Window {
     property int toPage: 1
     property var selectedPages: []
     property string preset: "default"
+    property var savedPresets: []
     property bool layoutOpen: false
     property int pagesPerSheet: 1
+    // Format sorted 1-based selected page numbers into a compact CUPS page-ranges string ("1,3-5,8").
+    function formatPageRanges(pages) {
+        const sorted = Array.from(new Set((pages ?? []).map(Number).filter(n => n >= 1 && n <= pageCount))).sort((a, b) => a - b);
+        if (sorted.length === 0)
+            return "";
+        const out = [];
+        let start = sorted[0], prev = sorted[0];
+        for (let i = 1; i < sorted.length; ++i) {
+            if (sorted[i] === prev + 1) {
+                prev = sorted[i];
+            } else {
+                out.push(start === prev ? String(start) : start + "-" + prev);
+                start = prev = sorted[i];
+            }
+        }
+        out.push(start === prev ? String(start) : start + "-" + prev);
+        return out.join(",");
+    }
+    function toggleSelectedPage(pageNum) {
+        if (pageNum < 1 || pageNum > pageCount)
+            return;
+        const idx = selectedPages.indexOf(pageNum);
+        const next = idx >= 0
+            ? selectedPages.filter(n => n !== pageNum)
+            : selectedPages.concat([pageNum]).sort((a, b) => a - b);
+        selectedPages = next;
+        pageMode = next.length > 0 ? "selection" : "all";
+    }
+    function loadSavedPresets() {
+        try {
+            const arr = JSON.parse(kept.presetsJson || "[]");
+            savedPresets = Array.isArray(arr) ? arr.filter(p => p && typeof p.id === "string" && typeof p.name === "string") : [];
+        } catch (_) {
+            savedPresets = [];
+        }
+    }
+    function applyPreset(id) {
+        preset = id;
+        const applyObj = (cfg) => {
+            if (!cfg)
+                return;
+            if (typeof cfg.copies === "number") copies = Math.max(1, Math.min(999, Math.round(cfg.copies)));
+            if (typeof cfg.colored === "boolean" && can.color) colored = cfg.colored;
+            if (typeof cfg.sides === "string" && can.duplex) { sides = cfg.sides; kept.sides = cfg.sides; }
+            if (typeof cfg.pagesPerSheet === "number") pagesPerSheet = cfg.pagesPerSheet;
+            if (typeof cfg.landscape === "boolean") turn(cfg.landscape);
+        };
+        if (id === "default") {
+            applyObj({ copies: 1, colored: true, sides: "one-sided", pagesPerSheet: 1, landscape: false });
+        } else if (id === "bw") {
+            applyObj({ colored: false, sides: "two-sided-long-edge", pagesPerSheet: 1 });
+        } else if (id === "2up") {
+            applyObj({ pagesPerSheet: 2, sides: "two-sided-long-edge" });
+        } else if (id === "last") {
+            try { applyObj(JSON.parse(kept.lastUsedJson || "null")); } catch (_) {}
+        } else {
+            const found = savedPresets.find(p => p.id === id);
+            if (found)
+                applyObj(found);
+        }
+    }
+    function saveCurrentAsPreset() {
+        const idx = savedPresets.length + 1;
+        const entry = {
+            id: "custom-" + Date.now(),
+            name: "Custom Preset " + idx,
+            copies: copies,
+            colored: colored,
+            sides: sides,
+            pagesPerSheet: pagesPerSheet,
+            landscape: landscape,
+        };
+        const next = savedPresets.concat([entry]).slice(-12);
+        savedPresets = next;
+        kept.presetsJson = JSON.stringify(next);
+        preset = entry.id;
+    }
     // What the printer can do besides ({ duplex, color }, Cups.ask), and
     // what is chosen of it.
     property var can: ({ duplex: false, color: false })
@@ -147,6 +227,7 @@ Window {
         toPage = every ? pageCount : Math.max(fromPage, Math.min(toPage, pageCount));
     }
     function present() {
+        loadSavedPresets();
         paper = papers.some(each => each.key === kept.paper) ? kept.paper : Cups.usual();
         // A document with a paper of its own (its Page Setup) starts on
         // that, the way up it is.
@@ -168,15 +249,26 @@ Window {
             return;
         trouble = "";
         sending = true;
+        kept.lastUsedJson = JSON.stringify({
+            copies: copies,
+            colored: colored,
+            sides: sides,
+            pagesPerSheet: pagesPerSheet,
+            landscape: landscape,
+        });
         const options = { copies: copies, paper: paper };
         if (can.color)
             options.color = colored;
         if (can.duplex)
             options.sides = sides;
-        if (!every) {
+        if (pageMode === "selection" && selectedPages.length > 0) {
+            options.pageRanges = formatPageRanges(selectedPages);
+        } else if (pageMode === "range") {
             options.from = fromPage;
             options.to = toPage;
         }
+        if (pagesPerSheet > 1)
+            options.numberUp = pagesPerSheet;
         // A PDF of the app's own isn't made for the paper.
         if (!job.make) {
             options.fit = true;
@@ -608,6 +700,19 @@ Window {
                                     color: panel.side
                                     opacity: 0.6
                                 }
+                                // Accent selection ring when picked via sidebar page selection.
+                                Rectangle {
+                                    anchors.fill: parent
+                                    visible: panel.pageMode === "selection" && leaf.prints
+                                    color: "transparent"
+                                    border.width: 2
+                                    border.color: Theme.accent.bg
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: panel.toggleSelectedPage(leaf.index + 1)
+                                }
                                 Rectangle {
                                     visible: leaf.height >= 60
                                     x: (parent.width - width) / 2
@@ -699,14 +804,23 @@ Window {
                             x: parent.width - 12 - width
                             y: 54.5
                             name: "Presets"
-                            readonly property var presetItems: [
-                                { text: "Default Settings", value: "default" },
-                                { text: "Last Used Settings", value: "last" },
-                            ]
+                            readonly property var presetItems: {
+                                const base = [
+                                    { text: "Default Settings", value: "default" },
+                                    { text: "Last Used Settings", value: "last" },
+                                    {},
+                                    { text: "Black & White — Draft", value: "bw" },
+                                    { text: "2 Pages per Sheet", value: "2up" },
+                                ];
+                                const custom = panel.savedPresets.map(p => ({ text: p.name, value: p.id }));
+                                return base
+                                    .concat(custom.length > 0 ? [{}] : [], custom)
+                                    .concat([{}, { text: "Save Current Settings as Preset…", act: () => panel.saveCurrentAsPreset() }]);
+                            }
                             text: presetItems.find(each => each.value === panel.preset)?.text ?? "Default Settings"
                             current: panel.preset
                             items: presetItems
-                            onChosen: (value) => panel.preset = value
+                            onChosen: (value) => panel.applyPreset(value)
                         }
                     }
 
