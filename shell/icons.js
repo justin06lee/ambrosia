@@ -128,6 +128,7 @@ var glyphs = {
         width: 1.35,
     },
     headphones: { stroke: "M4 14v-2a8 8 0 0 1 16 0v2" + rect(3.5, 13.5, 4, 7, 1.5) + rect(16.5, 13.5, 4, 7, 1.5) },
+    mic: { stroke: rect(9, 3.5, 6, 10, 3) + "M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6" },
     speakerbox: { stroke: rect(6.5, 3.5, 11, 17, 2.5) + circle(12, 14.5, 2.5), fill: circle(12, 7.5, 1) },
     gear: {
         stroke: circle(12, 12, 3) + circle(12, 12, 6.5) +

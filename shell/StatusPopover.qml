@@ -19,6 +19,51 @@ Item {
     property string kind: "sound"
     property var demoItems: null // optional static list for offline sheet/harness verification
     property string powerProfile: "balanced"
+    property int selectedIndex: -1
+
+    readonly property int totalNavItems: rows.length + inputRows.length + 1 // +1 for Settings footer
+
+    function move(delta) {
+        if (isNowPlaying) return;
+        const count = totalNavItems;
+        if (count <= 0) return;
+        if (selectedIndex < 0) selectedIndex = delta > 0 ? 0 : count - 1;
+        else selectedIndex = (selectedIndex + delta + count) % count;
+    }
+    function stepHorizontal(delta) {
+        if (isNowPlaying) {
+            if (!player) return;
+            if (delta < 0 && player.canGoPrevious) player.previous();
+            else if (delta > 0 && player.canGoNext) player.next();
+            return;
+        }
+        if (kind === "sound" && sink?.audio) {
+            const next = Math.max(0, Math.min(1, (sink.audio.muted ? 0 : sink.audio.volume) + (delta > 0 ? 0.05 : -0.05)));
+            sink.audio.muted = next <= 0.005;
+            sink.audio.volume = next;
+            Session.sound("audio-volume-change");
+        }
+    }
+    function activateSelected() {
+        if (isNowPlaying) {
+            if (player?.canTogglePlaying) player.togglePlaying();
+            return;
+        }
+        if (selectedIndex < 0) return;
+        if (selectedIndex < rows.length) {
+            const r = rows[selectedIndex];
+            if (r?.action) r.action();
+            return;
+        }
+        const inIdx = selectedIndex - rows.length;
+        if (inIdx < inputRows.length) {
+            const r = inputRows[inIdx];
+            if (r?.action) r.action();
+            return;
+        }
+        Popups.close();
+        Session.settings(settingsPage);
+    }
 
     function formatTrackTime(secs) {
         const s = Math.max(0, Math.floor(secs || 0));
@@ -73,10 +118,12 @@ Item {
     }
 
     onVisibleChanged: {
+        selectedIndex = -1;
         if (visible && kind === "battery")
             readPowerProfile.running = true;
     }
     onKindChanged: {
+        selectedIndex = -1;
         if (visible && kind === "battery")
             readPowerProfile.running = true;
     }
@@ -95,8 +142,10 @@ Item {
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+    readonly property var source: Pipewire.defaultAudioSource
+    readonly property var sources: Pipewire.nodes.values.filter(n => !n.isSink && !n.isStream && n.audio && !(n.name || "").endsWith(".monitor"))
     readonly property var battery: UPower.displayDevice
-    PwObjectTracker { objects: pop.sink ? [pop.sink] : [] }
+    PwObjectTracker { objects: [pop.sink, pop.source].filter(Boolean) }
     Binding {
         target: pop.wifiDevice
         property: "scannerEnabled"
@@ -184,13 +233,18 @@ Item {
                 .filter(d => d.paired || d.connected)
                 .sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name))
                 .slice(0, 7);
-            return devs.map(d => ({
-                label: d.name || d.address,
-                icon: /airpod|head|ear|bud|beat|bose|sony/i.test(d.name || "") ? "headphones" : "bluetooth",
-                active: d.connected === true,
-                detail: "",
-                action: () => { d.connected = !d.connected; }
-            }));
+            return devs.map(d => {
+                const pct = d.connected && d.batteryAvailable && typeof d.battery === "number" && d.battery >= 0
+                    ? Math.round(d.battery * 100) + "%"
+                    : "";
+                return {
+                    label: d.name || d.address,
+                    icon: /airpod|head|ear|bud|beat|bose|sony/i.test(d.name || "") ? "headphones" : "bluetooth",
+                    active: d.connected === true,
+                    detail: pct,
+                    action: () => { d.connected = !d.connected; }
+                };
+            });
         }
         if (kind === "focus") {
             const untilLabel = Settings.doNotDisturb ? pop.formatUntil(Settings.dndUntil) : "";
@@ -268,6 +322,18 @@ Item {
             }];
         }
         return [];
+    }
+
+    // Sound popover Input devices (microphones), shown below Output when present.
+    readonly property var inputRows: {
+        if (demoItems !== null || kind !== "sound") return [];
+        return sources.slice(0, 5).map(node => ({
+            label: node.description || node.nickname || node.name,
+            icon: /head|ear|airpod|bud/i.test(node.description || node.name) ? "headphones" : "mic",
+            active: node === pop.source,
+            detail: "",
+            action: () => { Pipewire.preferredDefaultAudioSource = node; }
+        }));
     }
 
     // Exact measured macOS 26 geometry: 308 pt wide; Now Playing idle is 76 pt
@@ -718,6 +784,7 @@ Item {
 
             Item {
                 id: rowItem
+                required property int index
                 required property var modelData
                 width: content.width
                 height: 32
@@ -728,7 +795,7 @@ Item {
                     width: parent.width - 12
                     height: parent.height - 2
                     radius: 10
-                    color: rowMouse.containsMouse ? pop.hoverFill : "transparent"
+                    color: (rowMouse.containsMouse || pop.selectedIndex === rowItem.index) ? pop.hoverFill : "transparent"
                 }
 
                 // 26×26 circular badge: pure white disc + #007aff blue glyph when active
@@ -781,8 +848,96 @@ Item {
                     id: rowMouse
                     anchors.fill: parent
                     hoverEnabled: true
+                    onEntered: pop.selectedIndex = rowItem.index
+                    onExited: if (pop.selectedIndex === rowItem.index) pop.selectedIndex = -1
                     onClicked: {
                         if (rowItem.modelData.action) rowItem.modelData.action();
+                    }
+                }
+            }
+        }
+
+        // Sound Input section (microphones)
+        Item {
+            visible: pop.inputRows.length > 0
+            width: parent.width
+            height: visible ? 9 : 0
+            Rectangle {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 28
+                height: 0.5
+                color: pop.ruleColor
+            }
+        }
+        Item {
+            visible: pop.inputRows.length > 0
+            width: parent.width
+            height: visible ? 24 : 0
+            Label {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 2
+                text: "Input"
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                color: pop.subInk
+            }
+        }
+        Repeater {
+            model: pop.inputRows
+
+            Item {
+                id: inRowItem
+                required property int index
+                required property var modelData
+                readonly property int flatIndex: pop.rows.length + index
+                width: content.width
+                height: 32
+
+                Rectangle {
+                    x: 6
+                    y: 1
+                    width: parent.width - 12
+                    height: parent.height - 2
+                    radius: 10
+                    color: (inRowMouse.containsMouse || pop.selectedIndex === inRowItem.flatIndex) ? pop.hoverFill : "transparent"
+                }
+                Rectangle {
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 26
+                    height: 26
+                    radius: 13
+                    color: inRowItem.modelData.active ? "#ffffff" : pop.offDisc
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: inRowItem.modelData.icon || "mic"
+                        size: 15
+                        color: inRowItem.modelData.active ? "#007aff" : pop.ink
+                    }
+                }
+                Label {
+                    anchors {
+                        left: parent.left; leftMargin: 48
+                        right: parent.right; rightMargin: 14
+                        verticalCenter: parent.verticalCenter
+                    }
+                    text: inRowItem.modelData.label
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                    color: pop.ink
+                }
+                MouseArea {
+                    id: inRowMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: pop.selectedIndex = inRowItem.flatIndex
+                    onExited: if (pop.selectedIndex === inRowItem.flatIndex) pop.selectedIndex = -1
+                    onClicked: {
+                        if (inRowItem.modelData.action) inRowItem.modelData.action();
                     }
                 }
             }
@@ -803,6 +958,7 @@ Item {
 
         // Settings footer row ("Sound Settings…", "Wi-Fi Settings…", etc.)
         Item {
+            readonly property int footerIndex: pop.rows.length + pop.inputRows.length
             width: parent.width
             height: 24
 
@@ -812,7 +968,7 @@ Item {
                 width: parent.width - 12
                 height: parent.height
                 radius: 8
-                color: setMouse.containsMouse ? pop.hoverFill : "transparent"
+                color: (setMouse.containsMouse || pop.selectedIndex === parent.footerIndex) ? pop.hoverFill : "transparent"
             }
             Label {
                 x: 14
@@ -826,6 +982,8 @@ Item {
                 id: setMouse
                 anchors.fill: parent
                 hoverEnabled: true
+                onEntered: pop.selectedIndex = parent.footerIndex
+                onExited: if (pop.selectedIndex === parent.footerIndex) pop.selectedIndex = -1
                 onClicked: {
                     Popups.close();
                     Session.settings(pop.settingsPage);
