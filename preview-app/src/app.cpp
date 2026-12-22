@@ -106,7 +106,7 @@ void App::copy(const QString &text)
     QGuiApplication::clipboard()->setText(text);
 }
 
-void App::copyPicture(const QUrl &file, int quarterTurns, const QRectF &part)
+void App::copyPicture(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted)
 {
     QImage picture = Edits::read(file.toLocalFile());
     if (picture.isNull())
@@ -114,9 +114,50 @@ void App::copyPicture(const QUrl &file, int quarterTurns, const QRectF &part)
     if (quarterTurns % 4 != 0)
         picture = picture.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
     const QRect chosen = part.toAlignedRect().intersected(picture.rect());
-    if (!part.isEmpty() && !chosen.isEmpty())
-        picture = picture.copy(chosen);
+    if (!part.isEmpty() && !chosen.isEmpty()) {
+        if (!inverted) {
+            picture = picture.copy(chosen);
+        } else {
+            QImage out = picture.convertToFormat(QImage::Format_ARGB32);
+            out.setColorSpace(picture.colorSpace());
+            QPainter p(&out);
+            p.setCompositionMode(QPainter::CompositionMode_Clear);
+            p.fillRect(chosen, Qt::transparent);
+            p.end();
+            picture = out;
+        }
+    }
     QGuiApplication::clipboard()->setImage(picture);
+}
+
+bool App::clearSelection(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted)
+{
+    return change(file, quarterTurns, [&](const QImage &picture) {
+        const QRect chosen = part.toAlignedRect().intersected(picture.rect());
+        if (chosen.isEmpty())
+            return QImage();
+        QImage out = picture.convertToFormat(QImage::Format_ARGB32);
+        out.setColorSpace(picture.colorSpace());
+        out.setDotsPerMeterX(picture.dotsPerMeterX());
+        out.setDotsPerMeterY(picture.dotsPerMeterY());
+        QPainter p(&out);
+        p.setCompositionMode(QPainter::CompositionMode_Clear);
+        if (!inverted) {
+            p.fillRect(chosen, Qt::transparent);
+        } else {
+            const QRect full = out.rect();
+            if (chosen.top() > full.top())
+                p.fillRect(QRect(full.left(), full.top(), full.width(), chosen.top() - full.top()), Qt::transparent);
+            if (chosen.bottom() < full.bottom())
+                p.fillRect(QRect(full.left(), chosen.bottom() + 1, full.width(), full.bottom() - chosen.bottom()), Qt::transparent);
+            if (chosen.left() > full.left())
+                p.fillRect(QRect(full.left(), chosen.top(), chosen.left() - full.left(), chosen.height()), Qt::transparent);
+            if (chosen.right() < full.right())
+                p.fillRect(QRect(chosen.right() + 1, chosen.top(), full.right() - chosen.right(), chosen.height()), Qt::transparent);
+        }
+        p.end();
+        return out;
+    });
 }
 
 // One of Tools' changes: the picture as it stands, turned as it shows,
@@ -510,6 +551,15 @@ QUrl App::shownAs(const QUrl &file) const
 bool App::undo(const QUrl &file)
 {
     if (!Edits::undo(file.toLocalFile()))
+        return false;
+    ++m_revision;
+    Q_EMIT pictureChanged();
+    return true;
+}
+
+bool App::redo(const QUrl &file)
+{
+    if (!Edits::redo(file.toLocalFile()))
         return false;
     ++m_revision;
     Q_EMIT pictureChanged();

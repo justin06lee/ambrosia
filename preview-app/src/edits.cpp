@@ -12,9 +12,10 @@ namespace
 struct Store {
     QMutex lock;
     QHash<QString, QImage> pictures;
-    // What each was before its last changes, newest last; a null one is
+    // What each was before/after its last changes, newest last; a null one is
     // the file itself.
     QHash<QString, QList<QImage>> before;
+    QHash<QString, QList<QImage>> after;
     // Unmodified base for the active Adjust Color session (so repeated drags don't compound).
     QHash<QString, QImage> bases;
     QHash<QString, int> revisions;
@@ -53,8 +54,9 @@ void Edits::set(const QString &path, const QImage &picture)
     QMutexLocker locker(&store().lock);
     QList<QImage> &before = store().before[path];
     before.append(store().pictures.value(path));
-    if (before.size() > 6)
+    if (before.size() > 20)
         before.removeFirst();
+    store().after.remove(path);
     store().pictures.insert(path, picture);
     store().bases.remove(path);
     store().revisions[path] += 1;
@@ -95,6 +97,7 @@ void Edits::drop(const QString &path)
 {
     QMutexLocker locker(&store().lock);
     store().before.remove(path);
+    store().after.remove(path);
     store().bases.remove(path);
     if (store().pictures.remove(path) > 0)
         store().revisions[path] += 1;
@@ -107,11 +110,35 @@ bool Edits::undo(const QString &path)
     const auto before = store().before.find(path);
     if (before == store().before.end() || before->isEmpty())
         return false;
+    QList<QImage> &after = store().after[path];
+    after.append(store().pictures.value(path));
+    if (after.size() > 20)
+        after.removeFirst();
     const QImage was = before->takeLast();
     if (was.isNull())
         store().pictures.remove(path);
     else
         store().pictures.insert(path, was);
+    store().revisions[path] += 1;
+    return true;
+}
+
+bool Edits::redo(const QString &path)
+{
+    QMutexLocker locker(&store().lock);
+    store().bases.remove(path);
+    const auto after = store().after.find(path);
+    if (after == store().after.end() || after->isEmpty())
+        return false;
+    QList<QImage> &before = store().before[path];
+    before.append(store().pictures.value(path));
+    if (before.size() > 20)
+        before.removeFirst();
+    const QImage next = after->takeLast();
+    if (next.isNull())
+        store().pictures.remove(path);
+    else
+        store().pictures.insert(path, next);
     store().revisions[path] += 1;
     return true;
 }

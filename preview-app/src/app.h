@@ -82,7 +82,8 @@ public:
     Q_INVOKABLE void copy(const QString &text);
     // A picture to the clipboard, turned as it shows; `part` of it (in
     // its pixels as shown) when one is selected.
-    Q_INVOKABLE void copyPicture(const QUrl &file, int quarterTurns, const QRectF &part = QRectF());
+    Q_INVOKABLE void copyPicture(const QUrl &file, int quarterTurns, const QRectF &part = QRectF(), bool inverted = false);
+    Q_INVOKABLE bool clearSelection(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted = false);
     // Tools' changes to a picture (edits.h keeps the changed picture until
     // it is saved). Each takes the quarter turns the view shows it by and
     // makes them part of the picture: the view then shows it unturned.
@@ -116,6 +117,7 @@ public:
     Q_INVOKABLE void revert(const QUrl &file);
     // Undo: the picture as it was before its last change.
     Q_INVOKABLE bool undo(const QUrl &file);
+    Q_INVOKABLE bool redo(const QUrl &file);
     // Whether the file is a PDF (by what it holds, not its name).
     Q_INVOKABLE bool isPdf(const QUrl &file) const;
     // Pictures as a PDF to print, a page each, as large as the paper

@@ -112,16 +112,27 @@ Item {
         fitting = "window";
         refit();
     }
-    // What ⌘Z takes back, by picture, newest last: a turn or a change,
-    // each with the quarter turns the picture showed by before it.
+    // What ⌘Z / ⇧⌘Z take back and bring forward, by picture, newest last:
+    // a turn, change, marks edit, or burn, with the quarter turns before it.
     property var steps: ({})
+    property var redos: ({})
+    property bool selectionInverted: false
     readonly property bool canUndo: (steps[index] ?? []).length > 0
+    readonly property bool canRedo: (redos[index] ?? []).length > 0
     readonly property bool canGoBack: false
     readonly property bool canGoForward: false
+    function clearRedo(at) {
+        if ((redos[at] ?? []).length === 0)
+            return;
+        const next = Object.assign({}, redos);
+        next[at] = [];
+        redos = next;
+    }
     function remember(kind, was) {
         const next = Object.assign({}, steps);
-        next[index] = (steps[index] ?? []).concat([{ kind: kind, turns: was }]);
+        next[index] = (steps[index] ?? []).concat([{ kind: kind, turns: was }]).slice(-20);
         steps = next;
+        clearRedo(index);
     }
     function setTurns(at, to) {
         const next = Object.assign({}, turns);
@@ -132,6 +143,8 @@ Item {
         const mine = (steps[index] ?? []).slice(), last = mine.pop();
         if (!last)
             return;
+        const curTurns = quarter;
+        const curMarks = marks.slice();
         if (last.kind === "change" || last.kind === "burn")
             App.undo(source);
         if (last.kind === "marks" || last.kind === "burn") {
@@ -140,15 +153,42 @@ Item {
             setMarksAt(index, last.marks);
         }
         setTurns(index, last.turns);
-        const next = Object.assign({}, steps);
-        next[index] = mine;
-        steps = next;
+        const nextSteps = Object.assign({}, steps);
+        nextSteps[index] = mine;
+        steps = nextSteps;
+        const nextRedos = Object.assign({}, redos);
+        nextRedos[index] = (redos[index] ?? []).concat([{ kind: last.kind, turns: curTurns, marks: curMarks }]).slice(-20);
+        redos = nextRedos;
+        clearSelection();
+        Qt.callLater(refit);
+    }
+    function redo() {
+        const mine = (redos[index] ?? []).slice(), nextStep = mine.pop();
+        if (!nextStep)
+            return;
+        const curTurns = quarter;
+        const curMarks = marks.slice();
+        if (nextStep.kind === "change" || nextStep.kind === "burn")
+            App.redo(source);
+        if (nextStep.kind === "marks" || nextStep.kind === "burn") {
+            editing = -1;
+            chosen = -1;
+            setMarksAt(index, nextStep.marks);
+        }
+        setTurns(index, nextStep.turns);
+        const nextRedos = Object.assign({}, redos);
+        nextRedos[index] = mine;
+        redos = nextRedos;
+        const nextSteps = Object.assign({}, steps);
+        nextSteps[index] = (steps[index] ?? []).concat([{ kind: nextStep.kind, turns: curTurns, marks: curMarks }]).slice(-20);
+        steps = nextSteps;
         clearSelection();
         Qt.callLater(refit);
     }
     // After Save or Revert there is nothing to take back.
     function forget() {
         steps = ({});
+        redos = ({});
     }
     function rotate(direction) {
         burn(index);
@@ -197,10 +237,7 @@ Item {
             burn(index);
         const ok = App.adjustColor(source, quarter, params, commitStep);
         if (ok && commitStep) {
-            const list = (steps[index] ?? []).concat([{ kind: "edit", was: quarter }]);
-            const allSteps = Object.assign({}, steps);
-            allSteps[index] = list;
-            steps = allSteps;
+            remember("change", quarter);
             setTurns(index, 0);
         }
         return ok;
@@ -228,8 +265,9 @@ Item {
     // What the marks were, kept for Undo before they change.
     function rememberMarks() {
         const next = Object.assign({}, steps);
-        next[index] = (steps[index] ?? []).concat([{ kind: "marks", turns: quarter, marks: marks }]);
+        next[index] = (steps[index] ?? []).concat([{ kind: "marks", turns: quarter, marks: marks }]).slice(-20);
         steps = next;
+        clearRedo(index);
     }
     function changeMarks(next) {
         rememberMarks();
@@ -339,8 +377,9 @@ Item {
         if (!App.draw(files[at], was, mine, Theme.uiFont))
             return;
         const next = Object.assign({}, steps);
-        next[at] = (steps[at] ?? []).concat([{ kind: "burn", turns: was, marks: mine }]);
+        next[at] = (steps[at] ?? []).concat([{ kind: "burn", turns: was, marks: mine }]).slice(-20);
         steps = next;
+        clearRedo(at);
         setMarksAt(at, []);
         setTurns(at, 0);
         if (at === index)
@@ -366,8 +405,13 @@ Item {
             tool = "";
             return true;
         }
-        if (chosen < 0 || chosen >= marks.length)
+        if (chosen < 0 || chosen >= marks.length) {
+            if (selected && (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete)) {
+                deleteSelection();
+                return true;
+            }
             return false;
+        }
         const far = unit * (event.modifiers & Qt.ShiftModifier ? 10 : 1);
         switch (event.key) {
         case Qt.Key_Backspace:
@@ -425,17 +469,42 @@ Item {
             goToPage(files.length - 1);
     }
     function selectAll() {
-        if (editable)
+        if (editable) {
+            selectionInverted = false;
             selection = Qt.rect(0, 0, shown.width, shown.height);
+        }
     }
     function clearSelection() {
+        selectionInverted = false;
         selection = Qt.rect(0, 0, 0, 0);
+    }
+    function invertSelection() {
+        if (!editable || !selected)
+            return;
+        selectionInverted = !selectionInverted;
+    }
+    function deleteSelection() {
+        if (chosen >= 0 && chosen < marks.length) {
+            deleteMark();
+            return;
+        }
+        if (!editable || !selected)
+            return;
+        burn(index);
+        changed(App.clearSelection(source, quarter, selection, selectionInverted), quarter);
+    }
+    function cut() {
+        if (!editable || !selected)
+            return;
+        burn(index);
+        App.copyPicture(source, quarter, selection, selectionInverted);
+        changed(App.clearSelection(source, quarter, selection, selectionInverted), quarter);
     }
     function copy() {
         if (failed)
             return;
         burn(index);
-        App.copyPicture(source, quarter, selected ? selection : Qt.rect(0, 0, 0, 0));
+        App.copyPicture(source, quarter, selected ? selection : Qt.rect(0, 0, 0, 0), selected && selectionInverted);
     }
     function findNext(direction) {}
 
@@ -530,6 +599,14 @@ Item {
                 }
             }
 
+            // Subtle dim inside the excluded rect + outer border when selection is inverted.
+            Rectangle {
+                visible: view.selected && view.selectionInverted
+                anchors.fill: parent
+                color: "transparent"
+                border.width: 1
+                border.color: Theme.accent.bg
+            }
             // The selection: a white line with black dashes crawling
             // along it, and a handle at each corner and side.
             Item {
@@ -539,6 +616,12 @@ Item {
                 y: Math.round(view.selection.y * view.zoom)
                 width: Math.round(view.selection.width * view.zoom)
                 height: Math.round(view.selection.height * view.zoom)
+
+                Rectangle {
+                    visible: view.selectionInverted
+                    anchors.fill: parent
+                    color: "#28000000"
+                }
 
                 Shape {
                     anchors.fill: parent
