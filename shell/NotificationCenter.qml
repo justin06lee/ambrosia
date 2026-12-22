@@ -6,6 +6,7 @@ import QtQuick.Shapes
 import Ambrosia
 import "nc_calendar.mjs" as NcCal
 import "nc_batteries.mjs" as NcBat
+import "nc_worldclock.mjs" as NcClock
 
 // Notification Center, which the clock opens as on macOS 26: a column down
 // the right of the screen, on the glass of its cards alone. At the top, the
@@ -106,6 +107,7 @@ Item {
             if (group) list.push(...group.areas);
         }
         list.push(calendar.blurArea);
+        list.push(worldClockWidget.blurArea);
         if (remindersWidget.visible) list.push(remindersWidget.blurArea);
         if (batteriesWidget.visible) list.push(batteriesWidget.blurArea);
         return list;
@@ -231,6 +233,12 @@ Item {
                     id: batteriesWidget
                     visible: nc.batteries.length > 0
                     readonly property Region blurArea: Region { item: batteriesWidget; radius: 22 }
+                }
+
+                // Live macOS-style World Clock analog widget (4 major cities, day/night dials).
+                WorldClockWidget {
+                    id: worldClockWidget
+                    readonly property Region blurArea: Region { item: worldClockWidget; radius: 22 }
                 }
             }
         }
@@ -542,6 +550,129 @@ Item {
                         text: ringCol.modelData.charging ? (ringCol.modelData.percent + "%") : ringCol.modelData.name
                         font.pixelSize: 10
                         font.weight: Font.Medium
+                        color: Theme.color.label.secondary
+                    }
+                }
+            }
+        }
+    }
+
+    // macOS 27.3 World Clock medium widget: 4 analog dials with day/night faces.
+    component WorldClockWidget: Item {
+        id: wc
+        readonly property var clocks: NcClock.worldClocksFor(clock.date)
+        width: nc.width
+        height: 114
+        onYChanged: nc.moved()
+        onHeightChanged: nc.moved()
+
+        Glass {
+            anchors.fill: parent
+            material: "clear"
+            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.56)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            radius: 22
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: { Popups.notificationCenterOpen = false; Session.settings("datetime"); }
+        }
+        Row {
+            anchors.centerIn: parent
+            spacing: 16
+
+            Repeater {
+                model: wc.clocks
+                Column {
+                    id: dialCol
+                    required property var modelData
+                    readonly property bool night: modelData.night
+                    readonly property color handInk: night ? "#ffffff" : "#1c1c1e"
+                    width: 66
+                    spacing: 4
+
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 54
+                        height: 54
+                        radius: 27
+                        color: dialCol.night ? "#1c1c1e" : "#f7f7f7"
+                        border.width: 0.5
+                        border.color: dialCol.night ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.12)
+
+                        // 12 crisp radial hour ticks
+                        Repeater {
+                            model: 12
+                            Item {
+                                required property int index
+                                x: 27; y: 27
+                                rotation: index * 30
+                                Rectangle {
+                                    x: -0.75
+                                    y: -24
+                                    width: (index % 3 === 0) ? 1.5 : 1
+                                    height: (index % 3 === 0) ? 4.5 : 3
+                                    radius: 0.5
+                                    color: dialCol.night ? Qt.rgba(1, 1, 1, index % 3 === 0 ? 0.85 : 0.42) : Qt.rgba(0, 0, 0, index % 3 === 0 ? 0.78 : 0.36)
+                                }
+                            }
+                        }
+
+                        // Hour hand
+                        Item {
+                            x: 27; y: 27
+                            rotation: dialCol.modelData.hourAngle
+                            Rectangle {
+                                x: -1.25
+                                y: -14
+                                width: 2.5
+                                height: 15.5
+                                radius: 1.25
+                                color: dialCol.handInk
+                            }
+                        }
+
+                        // Minute hand
+                        Item {
+                            x: 27; y: 27
+                            rotation: dialCol.modelData.minuteAngle
+                            Rectangle {
+                                x: -0.9
+                                y: -20
+                                width: 1.8
+                                height: 21.5
+                                radius: 0.9
+                                color: dialCol.handInk
+                            }
+                        }
+
+                        // macOS orange center pivot dot
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 4
+                            height: 4
+                            radius: 2
+                            color: "#ff9500"
+                        }
+                    }
+
+                    Label {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: dialCol.modelData.label
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        color: Theme.color.label.primary
+                    }
+                    Label {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: dialCol.modelData.offset
+                        font.pixelSize: 9
+                        font.features: ({ "tnum": 1 })
                         color: Theme.color.label.secondary
                     }
                 }
