@@ -160,7 +160,7 @@ Item {
     Label {
         x: Look.titleX
         y: Look.toolbar
-        width: parent.width - 2 * Look.titleX - (tagMatchToggle.visible ? tagMatchToggle.width + 12 : 0)
+        width: parent.width - 2 * Look.titleX - (tagMatchToggle.visible ? tagMatchToggle.width + 12 : 0) - viewModeToggle.width - 12
         height: Look.titleHeight
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -171,12 +171,52 @@ Item {
         opacity: pane.front ? 1 : 0.7
     }
 
+    // List / Columns switcher pill matching ColumnsPane
+    Rectangle {
+        id: viewModeToggle
+        anchors.right: parent.right
+        anchors.rightMargin: Look.titleX
+        y: Look.toolbar + Math.round((Look.titleHeight - height) / 2)
+        width: 124
+        height: 24
+        radius: 6
+        color: Look.pill
+        Row {
+            anchors.fill: parent
+            anchors.margins: 2
+            spacing: 2
+            Repeater {
+                model: [{ key: false, label: "List" }, { key: true, label: "Columns" }]
+                Rectangle {
+                    required property var modelData
+                    readonly property bool active: Prefs.columnsView === modelData.key
+                    width: 59
+                    height: 20
+                    radius: 4
+                    color: active ? (Look.dark ? "#545352" : "#ffffff") : "transparent"
+                    Label {
+                        anchors.centerIn: parent
+                        text: parent.modelData.label
+                        font.pixelSize: 11
+                        font.weight: parent.active ? 600 : 500
+                        color: parent.active ? Look.text : Look.second
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Prefs.columnsView = parent.modelData.key
+                    }
+                }
+            }
+        }
+    }
+
     // Multi-tag Match mode toggle (All Selected Tags vs Any Selected Tag)
     Row {
         id: tagMatchToggle
         visible: !pane.window.searching && pane.window.selectedTags.length >= 2
-        anchors.right: parent.right
-        anchors.rightMargin: Look.titleX
+        anchors.right: viewModeToggle.left
+        anchors.rightMargin: 10
         y: Look.toolbar + Math.round((Look.titleHeight - height) / 2)
         spacing: 6
         Label {

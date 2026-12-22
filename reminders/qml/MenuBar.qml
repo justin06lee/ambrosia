@@ -223,6 +223,19 @@ Platform.MenuBar {
     }
     Menu {
         title: "View"
+        Tick {
+            text: "as List"
+            shortcut: "Ctrl+Alt+1"
+            checked: !Prefs.columnsView
+            onTriggered: bar.reminders.act("view-list", () => Prefs.columnsView = false)
+        }
+        Tick {
+            text: "as Columns"
+            shortcut: "Ctrl+Alt+2"
+            checked: Prefs.columnsView
+            onTriggered: bar.reminders.act("view-columns", () => Prefs.columnsView = true)
+        }
+        Platform.MenuSeparator {}
         Menu {
             title: "Sort By"
             Sort { text: "Manual"; by: "manual" }

@@ -413,7 +413,7 @@ Window {
             pick(next, "range");
         else
             choose(next);
-        pane.reveal(chosen);
+        activePane.reveal(chosen);
     }
 
     // A new reminder, its title to be typed: after the one named (or, in
@@ -451,7 +451,7 @@ Window {
         draft = "";
         draftNotes = "";
         editing = key;
-        pane.reveal(key);
+        activePane.reveal(key);
     }
     function startEdit(key) {
         if (editing === key)
@@ -540,7 +540,7 @@ Window {
             else
                 change(unique(found.map(at => at.list.id)), () => found.forEach(at => Logic.removeWith(at.list, at.reminder.uid)));
             choose(next);
-            pane.take();
+            activePane.take();
         };
         if (!more) {
             go();
@@ -881,7 +881,7 @@ Window {
         if (chosen === "" || !rowKeys.includes(chosen))
             return;
         picked = [chosen];
-        pane.reveal(chosen);
+        activePane.reveal(chosen);
         info = chosen;
         card.toTags();
     }
@@ -944,50 +944,86 @@ Window {
                   });
     }
 
-    // ---- cut, copy and paste: reminders as their titles, a line each ----
+    // ---- cut, copy and paste: rich reminders with subtasks, notes, URL, priority, flag, tags, due ----
 
     function copyPicked() {
-        const titles = targets.map(key => rowOf(key)?.title ?? "").filter(title => title !== "");
-        if (titles.length > 0)
-            App.copyText(titles.join("\n"));
+        const pickedSet = new Set(targets);
+        const entries = [];
+        for (const key of targets) {
+            const at = find(key);
+            if (at === null)
+                continue;
+            // Skip a subtask if its parent is already being copied (avoid duplicating it).
+            if (at.reminder.parent && pickedSet.has(at.list.id + "/" + at.reminder.parent))
+                continue;
+            const kids = Logic.subtasks(at.list, at.reminder.uid);
+            entries.push({ reminder: at.reminder, subtasks: kids });
+        }
+        const text = Logic.formatCopiedReminders(entries);
+        if (text !== "")
+            App.copyText(text);
     }
     function cutPicked() {
         copyPicked();
         deleteChosen();
     }
-    // Each line on the clipboard a reminder, after the chosen one.
+    // Parse plain text or rich copied reminders, preserving notes, URL,
+    // priority, flag, due date, tags, and subtasks.
     function pasteRows() {
         commitEdit();
         if (!canAdd)
             return;
-        const lines = App.clipboardText().split(/\r\n|\n|\r/).map(line => line.replace(/^\s*(?:[-*•]\s+)?(?:\[[ xX]?\]\s+)?/, "").trim()).filter(line => line !== "").slice(0, 500);
+        const parsed = Logic.parsePastedReminders(App.clipboardText(), now);
         const beside = find(chosen);
         const list = currentList !== null ? currentList : beside !== null && view === "all" ? beside.list : listOf(Prefs.defaultList) ?? order[0] ?? null;
-        if (lines.length === 0 || list === null)
+        if (parsed.length === 0 || list === null)
             return;
         const stamp = Date.now();
         const made = [];
-        // (After a subtask: more under the same reminder.)
         const besideRow = rowOf(chosen);
         const parent = beside !== null && beside.list === list && besideRow !== null && besideRow.depth === 1 ? besideRow.parent : "";
+        const section = beside !== null && beside.list === list && beside.reminder.section ? beside.reminder.section : "";
         change([list.id], () => {
             let after = beside !== null && beside.list === list ? beside.reminder.uid : "";
-            for (const line of lines) {
-                const typed = Logic.takeTags(line);
-                const fresh = Logic.freshReminder(stamp, Logic.startFor(view, now));
-                const dated = fresh.due === null ? Logic.takeDate(typed.title, now) : { title: typed.title, due: null };
-                fresh.title = dated.title;
-                if (dated.due !== null)
-                    fresh.due = dated.due;
+            const baseStart = Logic.startFor(view, now);
+            for (const spec of parsed) {
+                const fresh = Logic.freshReminder(stamp, baseStart);
+                fresh.title = spec.title;
+                fresh.notes = spec.notes;
+                fresh.url = spec.url;
+                if (spec.due !== null)
+                    fresh.due = spec.due;
+                fresh.flagged = fresh.flagged || spec.flagged;
+                fresh.priority = spec.priority;
+                fresh.completed = spec.completed ? stamp : 0;
                 fresh.parent = parent;
-                fresh.tags = Logic.cleanTags(fresh.tags.concat(typed.tags));
+                fresh.section = section;
+                fresh.tags = Logic.cleanTags(fresh.tags.concat(spec.tags));
                 Logic.insert(list, fresh, after);
                 after = fresh.uid;
                 made.push(Logic.keyOf(list, fresh));
+                if (parent === "" && Array.isArray(spec.subtasks)) {
+                    for (const sub of spec.subtasks) {
+                        const kid = Logic.freshReminder(stamp, null);
+                        kid.title = sub.title;
+                        kid.notes = sub.notes;
+                        kid.url = sub.url;
+                        if (sub.due !== null)
+                            kid.due = sub.due;
+                        kid.flagged = sub.flagged;
+                        kid.priority = sub.priority;
+                        kid.completed = sub.completed ? stamp : 0;
+                        kid.parent = fresh.uid;
+                        kid.section = section;
+                        kid.tags = Logic.cleanTags(sub.tags);
+                        Logic.insert(list, kid, after);
+                        after = kid.uid;
+                    }
+                }
             }
         });
         rechoose(made, made[made.length - 1]);
-        pane.reveal(chosen);
+        activePane.reveal(chosen);
     }
     function listInfo(id) {
         commitEdit();
@@ -1003,7 +1039,7 @@ Window {
         if (chosen !== "") {
             commitEdit();
             if (rowKeys.includes(chosen)) {
-                pane.reveal(chosen);
+                activePane.reveal(chosen);
                 info = chosen;
             }
         } else if (currentList !== null) {
@@ -1126,9 +1162,12 @@ Window {
     function search() {
         toolbar.focusSearch();
     }
+    readonly property bool columnsMode: Prefs.columnsView
+    readonly property var activePane: columnsMode ? columnsPane : pane
+
     function takeKeys() {
         if (!alert.visible && !listSheet.visible)
-            pane.take();
+            activePane.take();
     }
     function toggleZoom() {
         maximized ? showNormal() : showMaximized();
@@ -1248,6 +1287,14 @@ Window {
 
             ListPane {
                 id: pane
+                visible: !win.columnsMode
+                anchors.fill: parent
+                window: win
+            }
+
+            ColumnsPane {
+                id: columnsPane
+                visible: win.columnsMode
                 anchors.fill: parent
                 window: win
             }
@@ -1338,7 +1385,7 @@ Window {
             id: card
             anchors.fill: parent
             window: win
-            rows: pane
+            rows: win.activePane
         }
         ListSheet {
             id: listSheet

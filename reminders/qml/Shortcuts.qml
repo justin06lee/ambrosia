@@ -46,5 +46,7 @@ Item {
     Key { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; name: "flag"; run: () => keys.window.flagPicked() }
     Key { sequences: ["Ctrl+F", "Meta+F"]; name: "search"; run: () => keys.window.search() }
     Key { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; name: "completed"; run: () => Prefs.showCompleted = !Prefs.showCompleted }
+    Key { sequences: ["Ctrl+Alt+1", "Meta+Alt+1"]; name: "view-list"; run: () => Prefs.columnsView = false }
+    Key { sequences: ["Ctrl+Alt+2", "Meta+Alt+2"]; name: "view-columns"; run: () => Prefs.columnsView = true }
     Key { sequences: ["Meta+Ctrl+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }
 }

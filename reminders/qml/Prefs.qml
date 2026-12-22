@@ -25,6 +25,7 @@ QtObject {
     property alias todayNotify: saved.todayNotify
     property alias todayAt: saved.todayAt
     property alias groupsJson: saved.groupsJson
+    property alias columnsView: saved.columnsView
 
     // The lists' names for the Settings window's pop-up, as the main
     // window has them: [{ text, value }].
@@ -59,5 +60,6 @@ QtObject {
         property bool todayNotify: true
         property string todayAt: "09:00"
         property string groupsJson: "[]"
+        property bool columnsView: false
     }
 }

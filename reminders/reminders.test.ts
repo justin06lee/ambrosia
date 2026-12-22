@@ -755,3 +755,68 @@ describe("list groups", () => {
         expect(R.removeGroup(renamed, gid)).toEqual([]);
     });
 });
+
+describe("rich copy/paste and repeating subtask reset", () => {
+    test("formatCopiedReminders & parsePastedReminders round-trip priority, flag, tags, due, url, notes, and subtasks", () => {
+        const parent = reminder("Launch beta", {
+            notes: "Verify checksums\nNotify testers",
+            url: "https://ambrosia.os/release",
+            due: { date: "2026-12-25", time: "14:30" },
+            flagged: true,
+            priority: 1,
+            tags: ["release", "urgent"],
+        });
+        const sub1 = reminder("Build packages", { priority: 5, completed: now - 1000, parent: parent.uid });
+        const sub2 = reminder("Upload ISO", { url: "https://ambrosia.os/dl", parent: parent.uid });
+
+        const text = R.formatCopiedReminders([{ reminder: parent, subtasks: [sub1, sub2] }]);
+        expect(text).toContain("!!! Launch beta #release #urgent [flagged] (due: 2026-12-25 14:30)");
+        expect(text).toContain("  url: https://ambrosia.os/release");
+        expect(text).toContain("  notes: Verify checksums\\nNotify testers");
+        expect(text).toContain("  - [x] !! Build packages");
+
+        const parsed = R.parsePastedReminders(text, now);
+        expect(parsed.length).toBe(1);
+        expect(parsed[0].title).toBe("Launch beta");
+        expect(parsed[0].priority).toBe(1);
+        expect(parsed[0].flagged).toBe(true);
+        expect(parsed[0].tags).toEqual(["release", "urgent"]);
+        expect(parsed[0].due).toEqual({ date: "2026-12-25", time: "14:30" });
+        expect(parsed[0].url).toBe("https://ambrosia.os/release");
+        expect(parsed[0].notes).toBe("Verify checksums\nNotify testers");
+        expect(parsed[0].subtasks.length).toBe(2);
+        expect(parsed[0].subtasks[0].title).toBe("Build packages");
+        expect(parsed[0].subtasks[0].priority).toBe(5);
+        expect(parsed[0].subtasks[0].completed).toBe(true);
+        expect(parsed[0].subtasks[1].url).toBe("https://ambrosia.os/dl");
+
+        // Plain bulleted list still parses cleanly
+        const plain = R.parsePastedReminders("- Buy coffee\n* [x] Walk dog #home", now);
+        expect(plain.map(p => [p.title, p.completed, p.tags])).toEqual([
+            ["Buy coffee", false, []],
+            ["Walk dog", true, ["home"]],
+        ]);
+    });
+
+    test("repeating parent resets completed subtasks for the next occurrence and archives them under the done copy", () => {
+        const weekly = list("chore", "Chores", [
+            reminder("Weekly review", { uid: "rev", due: { date: "2026-12-10", time: "09:00" }, repeat: "weekly" }),
+            reminder("Clear inbox", { uid: "k1", parent: "rev", completed: now - 5000 }),
+            reminder("Update roadmap", { uid: "k2", parent: "rev", completed: 0 }),
+        ]);
+        const doneCopy = R.complete(weekly, weekly.reminders[0], now);
+        expect(doneCopy).not.toBeNull();
+        expect(weekly.reminders[0].due.date).toBe("2026-12-17");
+        // Live subtasks under repeating parent are reset to incomplete
+        const liveKids = weekly.reminders.filter(r => r.parent === "rev");
+        expect(liveKids.map(k => [k.title, k.completed === 0])).toEqual([
+            ["Clear inbox", true],
+            ["Update roadmap", true],
+        ]);
+        // Completed subtask was archived under the completed copy
+        const archivedKids = weekly.reminders.filter(r => r.parent === doneCopy.uid);
+        expect(archivedKids.length).toBe(1);
+        expect(archivedKids[0].title).toBe("Clear inbox");
+        expect(archivedKids[0].completed).not.toBe(0);
+    });
+});
