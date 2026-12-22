@@ -2004,6 +2004,11 @@ qt_add_qml_module(ambrosia-settings
     qml/MusicGeneralPreferencesPane.qml
     qml/TvGeneralPreferencesPane.qml
     qml/FreeformImageHudWindow.qml
+    qml/MusicPlaybackPreferencesPane.qml
+    qml/TvPlaybackPreferencesPane.qml
+    qml/RemindersCustomTimeZoneSheet.qml
+    qml/ScreenTimeBlockingOverlayPane.qml
+    qml/AirPortExtendWiredNoticePane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
