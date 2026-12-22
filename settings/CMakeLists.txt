@@ -1884,6 +1884,11 @@ qt_add_qml_module(ambrosia-settings
     qml/SafariPrivacyReportPopover.qml
     qml/SafariExportDataSheet.qml
     qml/SceneKitArrayInspectorPane.qml
+    qml/SafariExtensionPrivacyBanner.qml
+    qml/SafariAppLinkBanner.qml
+    qml/SafariHttpAuthSheet.qml
+    qml/SafariImportConflictsSheet.qml
+    qml/SafariImportPasswordSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
