@@ -2089,6 +2089,11 @@ qt_add_qml_module(ambrosia-settings
     qml/InternetAccountGoogleAuthSheet.qml
     qml/AutomatorCopyFinderItemsActionPane.qml
     qml/AutomatorRunSelfTestActionPane.qml
+    qml/CertificateEvaluatePolicyPane.qml
+    qml/DeviceSetupWelcomePane.qml
+    qml/DisplayCalibratorIntroPane.qml
+    qml/DisplayCalibratorGammaPane.qml
+    qml/ChineseStrokeInputPrefsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
