@@ -74,7 +74,33 @@ const ANGLE = {
     rad: { factor: 180 / Math.PI, label: "rad" }, radian: { factor: 180 / Math.PI, label: "rad" }, radians: { factor: 180 / Math.PI, label: "rad" },
 };
 
-const GROUPS = [LENGTH, MASS, VOLUME, DATA, SPEED, AREA, TIME, ANGLE];
+const ENERGY = {
+    j: { factor: 1, label: "J" }, joule: { factor: 1, label: "J" }, joules: { factor: 1, label: "J" },
+    kj: { factor: 1000, label: "kJ" }, kilojoule: { factor: 1000, label: "kJ" }, kilojoules: { factor: 1000, label: "kJ" },
+    cal: { factor: 4.184, label: "cal" },
+    kcal: { factor: 4184, label: "kcal" }, calorie: { factor: 4184, label: "kcal" }, calories: { factor: 4184, label: "kcal" },
+    wh: { factor: 3600, label: "Wh" },
+    kwh: { factor: 3600000, label: "kWh" },
+    btu: { factor: 1055.05585, label: "BTU" },
+};
+
+const PRESSURE = {
+    pa: { factor: 1, label: "Pa" },
+    kpa: { factor: 1000, label: "kPa" },
+    bar: { factor: 100000, label: "bar" },
+    psi: { factor: 6894.757293, label: "psi" },
+    atm: { factor: 101325, label: "atm" },
+    mmhg: { factor: 133.322368, label: "mmHg" }, torr: { factor: 133.322368, label: "mmHg" },
+};
+
+const POWER = {
+    w: { factor: 1, label: "W" }, watt: { factor: 1, label: "W" }, watts: { factor: 1, label: "W" },
+    kw: { factor: 1000, label: "kW" }, kilowatt: { factor: 1000, label: "kW" }, kilowatts: { factor: 1000, label: "kW" },
+    mw: { factor: 1000000, label: "MW" },
+    hp: { factor: 745.699872, label: "hp" }, horsepower: { factor: 745.699872, label: "hp" },
+};
+
+const GROUPS = [LENGTH, MASS, VOLUME, DATA, SPEED, AREA, TIME, ANGLE, ENERGY, PRESSURE, POWER];
 
 const TEMP = {
     c: "c", "°c": "c", celsius: "c",
@@ -653,6 +679,80 @@ export function evaluateQuickInfo(raw, now = new Date()) {
                 category: "Calculator",
                 icon: "accessories-calculator",
             };
+        }
+    }
+
+    // IPv4 CIDR subnet calculator: "192.168.1.0/24", "10.0.0.1/16"
+    const cidrM = s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+    if (cidrM) {
+        const octs = [Number(cidrM[1]), Number(cidrM[2]), Number(cidrM[3]), Number(cidrM[4])];
+        const prefix = Number(cidrM[5]);
+        if (octs.every(o => o >= 0 && o <= 255) && prefix >= 0 && prefix <= 32) {
+            const ip = (((octs[0] << 24) | (octs[1] << 16) | (octs[2] << 8) | octs[3]) >>> 0);
+            const mask = prefix === 0 ? 0 : ((0xFFFFFFFF << (32 - prefix)) >>> 0);
+            const net = (ip & mask) >>> 0;
+            const bcast = (net | (~mask >>> 0)) >>> 0;
+            const toIp = (n) => `${(n >>> 24) & 255}.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}`;
+            const total = Math.pow(2, 32 - prefix);
+            const usable = prefix >= 31 ? total : Math.max(0, total - 2);
+            const first = prefix >= 31 ? toIp(net) : toIp((net + 1) >>> 0);
+            const last = prefix >= 31 ? toIp(bcast) : toIp((bcast - 1) >>> 0);
+            return {
+                answer: `${usable.toLocaleString("en-US")} ${usable === 1 ? "host" : "hosts"}`,
+                copyValue: `${toIp(net)}/${prefix} (${first} - ${last})`,
+                detail: `${first} – ${last} · mask ${toIp(mask)} · bcast ${toIp(bcast)}`,
+                category: "Network",
+                icon: "preferences-system-network",
+            };
+        }
+    }
+
+    // Pure-JS Base64 encode/decode (works identically in QML & Bun)
+    const b64M = s.match(/^(?:b64|base64)\s+(?:(encode|decode)\s+)?(.+)$/i);
+    if (b64M) {
+        const mode = (b64M[1] || "encode").toLowerCase();
+        const payload = b64M[2];
+        const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        if (mode === "encode") {
+            const bytes = [];
+            for (let i = 0; i < payload.length; i++) {
+                let c = payload.charCodeAt(i);
+                if (c < 0x80) bytes.push(c);
+                else if (c < 0x800) bytes.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F));
+                else bytes.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
+            }
+            let out = "";
+            for (let i = 0; i < bytes.length; i += 3) {
+                const a = bytes[i], b = bytes[i + 1], c = bytes[i + 2];
+                out += alpha[a >> 2];
+                out += alpha[((a & 3) << 4) | ((b ?? 0) >> 4)];
+                out += b !== undefined ? alpha[((b & 15) << 2) | ((c ?? 0) >> 6)] : "=";
+                out += c !== undefined ? alpha[c & 63] : "=";
+            }
+            return { answer: out, copyValue: out, detail: `Base64 encoded (${bytes.length} bytes)`, category: "Conversion", icon: "accessories-calculator" };
+        } else {
+            const clean = payload.trim().replace(/\s+/g, "");
+            if (clean.length > 0 && clean.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(clean)) {
+                const bytes = [];
+                for (let i = 0; i < clean.length; i += 4) {
+                    const v0 = alpha.indexOf(clean[i]);
+                    const v1 = alpha.indexOf(clean[i + 1]);
+                    const v2 = clean[i + 2] === "=" ? -1 : alpha.indexOf(clean[i + 2]);
+                    const v3 = clean[i + 3] === "=" ? -1 : alpha.indexOf(clean[i + 3]);
+                    bytes.push((v0 << 2) | (v1 >> 4));
+                    if (v2 >= 0) bytes.push(((v1 & 15) << 4) | (v2 >> 2));
+                    if (v3 >= 0) bytes.push(((v2 & 3) << 6) | v3);
+                }
+                let out = "";
+                for (let i = 0; i < bytes.length; ) {
+                    const b0 = bytes[i++];
+                    if (b0 < 0x80) out += String.fromCharCode(b0);
+                    else if ((b0 & 0xE0) === 0xC0 && i < bytes.length) out += String.fromCharCode(((b0 & 0x1F) << 6) | (bytes[i++] & 0x3F));
+                    else if ((b0 & 0xF0) === 0xE0 && i + 1 < bytes.length) out += String.fromCharCode(((b0 & 0x0F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F));
+                    else out += "?";
+                }
+                return { answer: out, copyValue: out, detail: `Base64 decoded (${bytes.length} bytes)`, category: "Conversion", icon: "accessories-calculator" };
+            }
         }
     }
 

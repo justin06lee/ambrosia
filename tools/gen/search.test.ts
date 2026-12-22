@@ -15,6 +15,12 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(convertUnits("500 ml to cups")?.answer).toBe("2.1134 cups");
         expect(convertUnits("3 hours to minutes")?.answer).toBe("180 min");
         expect(convertUnits("180 deg to rad")?.answer).toBe("3.1416 rad");
+        expect(convertUnits("500 kcal to kj")?.answer).toBe("2092 kJ");
+        expect(convertUnits("1 kwh to mj")).toBeNull();
+        expect(convertUnits("1 kwh to kj")?.answer).toBe("3600 kJ");
+        expect(convertUnits("1 atm to psi")?.answer).toBe("14.6959 psi");
+        expect(convertUnits("100 bar to kpa")?.answer).toBe("10000 kPa");
+        expect(convertUnits("100 hp to kw")?.answer).toBe("74.57 kW");
         expect(convertUnits("100 km to kg")).toBeNull();
     });
 
@@ -76,6 +82,11 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("MMXXVI to dec")?.answer).toBe("2026");
         expect(evaluateQuickInfo("18% tip on 85")?.answer).toBe("$100.30");
         expect(evaluateQuickInfo("split 120 by 4")?.answer).toBe("$30.00 each");
+        expect(evaluateQuickInfo("192.168.1.0/24")?.answer).toBe("254 hosts");
+        expect(evaluateQuickInfo("192.168.1.0/24")?.detail).toContain("192.168.1.1 – 192.168.1.254");
+        expect(evaluateQuickInfo("10.0.0.5/32")?.answer).toBe("1 host");
+        expect(evaluateQuickInfo("b64 hello world")?.answer).toBe("aGVsbG8gd29ybGQ=");
+        expect(evaluateQuickInfo("b64 decode aGVsbG8gd29ybGQ=")?.answer).toBe("hello world");
 
         const uuid = evaluateQuickInfo("uuid");
         expect(uuid?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
