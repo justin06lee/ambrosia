@@ -1628,6 +1628,11 @@ qt_add_qml_module(ambrosia-settings
         qml/TrustedDeviceTileCard.qml
         qml/AuthWebButtonBar.qml
         qml/TrustedDevicePasscodePane.qml
+        qml/AccountPrefPaneSecondFactorView.qml
+        qml/AccountPrefPaneSignInView.qml
+        qml/AccountLargeSignInSheet.qml
+        qml/CloudDevicePasscodeEnrollSheet.qml
+        qml/RecoveryKeyPrintSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
