@@ -81,16 +81,16 @@ public:
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE void copy(const QString &text);
     // A picture to the clipboard, turned as it shows; `part` of it (in
-    // its pixels as shown) when one is selected.
-    Q_INVOKABLE void copyPicture(const QUrl &file, int quarterTurns, const QRectF &part = QRectF(), bool inverted = false);
-    Q_INVOKABLE bool clearSelection(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted = false);
+    // its pixels as shown) when one is selected (rect, ellipse, or lasso).
+    Q_INVOKABLE void copyPicture(const QUrl &file, int quarterTurns, const QRectF &part = QRectF(), bool inverted = false, const QString &shape = QStringLiteral("rect"), const QVariantList &points = {});
+    Q_INVOKABLE bool clearSelection(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted = false, const QString &shape = QStringLiteral("rect"), const QVariantList &points = {});
     Q_INVOKABLE bool instantAlpha(const QUrl &file, int quarterTurns, int seedX, int seedY, int tolerance);
     // Tools' changes to a picture (edits.h keeps the changed picture until
     // it is saved). Each takes the quarter turns the view shows it by and
     // makes them part of the picture: the view then shows it unturned.
     // `part` and the sizes are in the picture's pixels as shown. False
     // when the picture can't be read.
-    Q_INVOKABLE bool crop(const QUrl &file, int quarterTurns, const QRectF &part);
+    Q_INVOKABLE bool crop(const QUrl &file, int quarterTurns, const QRectF &part, const QString &shape = QStringLiteral("rect"), const QVariantList &points = {});
     Q_INVOKABLE bool resize(const QUrl &file, int quarterTurns, int width, int height, double dpi = 0, bool resample = true);
     Q_INVOKABLE int imageDpi(const QUrl &file) const;
     Q_INVOKABLE bool flip(const QUrl &file, int quarterTurns, bool sideways);

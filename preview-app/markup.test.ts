@@ -126,4 +126,11 @@ describe("how a mark is drawn", () => {
         expect(Markup.outline(sig)).toContain("Q");
         expect(Markup.on(sig, 150, 100, 4)).toBe(true);
     });
+    test("lassoBounds clamps polygon bounds and lassoSvgPath formats open and closed paths", () => {
+        const pts = [10.4, 20.2, 60.8, 25.1, 35.0, 79.6];
+        expect(Markup.lassoBounds(pts, 100, 100)).toEqual({ x: 10, y: 20, w: 51, h: 60 });
+        expect(Markup.lassoBounds([-5, -2, 120, 90], 100, 80)).toEqual({ x: 0, y: 0, w: 100, h: 80 });
+        expect(Markup.lassoSvgPath([10, 20, 30, 40, 20, 50], 2, false)).toBe("M20.0 40.0L60.0 80.0L40.0 100.0");
+        expect(Markup.lassoSvgPath([10, 20, 30, 40, 20, 50], 0.5, true)).toBe("M5.0 10.0L15.0 20.0L10.0 25.0Z");
+    });
 });

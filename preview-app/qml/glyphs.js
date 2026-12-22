@@ -50,6 +50,8 @@ var glyphs = {
     // three lines each heavier than the last (how a line is drawn).
     markup: { stroke: circle(12, 12, 8.6) + "M12 6.6l2.9 5.6-1.5 4.6h-2.8l-1.5-4.6zM12 6.8v5.4", width: 1.5 },
     selectRect: { stroke: "M4.5 8V6.5a2 2 0 0 1 2-2H8M11 4.5h2M16 4.5h1.5a2 2 0 0 1 2 2V8M19.5 11v2M19.5 16v1.5a2 2 0 0 1-2 2H16M13 19.5h-2M8 19.5H6.5a2 2 0 0 1-2-2V16M4.5 13v-2", width: 1.6 },
+    selectOval: { stroke: "M6.2 6.8a8.2 6.2 0 0 1 4.3-1.7M13.5 5.1a8.2 6.2 0 0 1 4.3 1.7M19.6 9.6a6.2 6.2 0 0 1 0 4.8M17.8 17.2a8.2 6.2 0 0 1-4.3 1.7M10.5 18.9a8.2 6.2 0 0 1-4.3-1.7M4.4 14.4a6.2 6.2 0 0 1 0-4.8", width: 1.6 },
+    selectLasso: { stroke: "M12 5.2c4.4 0 7.8 2.4 7.8 5.4s-3.4 5.4-7.8 5.4-7.8-2.4-7.8-5.4 3.4-5.4 7.8-5.4zM8.5 15.6c0 1.9-1.2 3.4-2.8 4.0M10.4 16.0c.5 1.4 1.6 2.5 3.1 3.0", width: 1.55 },
     sketch: { stroke: "M3.8 16.2c1.6-6.4 4.3-9.6 6.2-8.4 2.1 1.4-2 7.6.6 8.6 2.2.8 3.4-4.2 5.6-5.2 1.6-.7 2.8.2 4 1.6", width: 1.7 },
     // Instant Alpha (starburst rays), Draw/Pen nib, Signature, Adjust Color (3 sliders),
     // Adjust Size (resize frame), Note (speech bubble with quotes), and Crop.

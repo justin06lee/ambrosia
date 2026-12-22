@@ -414,3 +414,40 @@ export function styled(mark, key, value) {
     more[key] = value;
     return copy(mark, more);
 }
+
+// Bounding rectangle { x, y, w, h } of a flat [x0, y0, ...] lasso polygon,
+// clamped to [0..maxW, 0..maxH] when provided.
+export function lassoBounds(points, maxW, maxH) {
+    if (!points || points.length < 4)
+        return { x: 0, y: 0, w: 0, h: 0 };
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    for (let i = 0; i + 1 < points.length; i += 2) {
+        const px = points[i], py = points[i + 1];
+        if (px < x1) x1 = px;
+        if (py < y1) y1 = py;
+        if (px > x2) x2 = px;
+        if (py > y2) y2 = py;
+    }
+    if (maxW !== undefined && maxW > 0) {
+        x1 = Math.max(0, Math.min(maxW, x1));
+        x2 = Math.max(0, Math.min(maxW, x2));
+    }
+    if (maxH !== undefined && maxH > 0) {
+        y1 = Math.max(0, Math.min(maxH, y1));
+        y2 = Math.max(0, Math.min(maxH, y2));
+    }
+    const left = Math.floor(x1), top = Math.floor(y1);
+    const right = Math.ceil(x2), bottom = Math.ceil(y2);
+    return { x: left, y: top, w: Math.max(0, right - left), h: Math.max(0, bottom - top) };
+}
+
+// SVG path string for a lasso polygon scaled by `zoom`.
+export function lassoSvgPath(points, zoom, closed) {
+    if (!points || points.length < 4)
+        return "";
+    const z = zoom || 1;
+    let d = `M${(points[0] * z).toFixed(1)} ${(points[1] * z).toFixed(1)}`;
+    for (let i = 2; i + 1 < points.length; i += 2)
+        d += `L${(points[i] * z).toFixed(1)} ${(points[i + 1] * z).toFixed(1)}`;
+    return closed ? d + "Z" : d;
+}

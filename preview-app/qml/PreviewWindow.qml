@@ -451,12 +451,24 @@ Window {
             win.exportSet = null;
             App.forgetExport();
         };
+        const quartzFilters = [
+            { text: "None", value: "none" },
+            { text: "Black & White", value: "bw" },
+            { text: "Gray Tone", value: "gray" },
+            { text: "Sepia Tone", value: "sepia" },
+            { text: "Lightness Increase", value: "lighter" },
+            { text: "Lightness Decrease", value: "darker" },
+            { text: "Reduce File Size", value: "reduce" },
+        ];
         Saving.show({
             name: name.replace(/\.[^.]+$/, ""),
             prompt: "Export As:",
             extension: (values) => onlyPdf ? ".pdf" : (endings[values.format] ?? ""),
-            rows: onlyPdf ? [] : [
+            rows: onlyPdf ? [
+                { key: "quartzFilter", label: "Quartz Filter:", items: quartzFilters, current: "none" },
+            ] : [
                 { key: "format", label: "Format:", items: kinds, current: kinds.some(kind => kind.value === now) ? now : "pdf" },
+                { key: "quartzFilter", label: "Quartz Filter:", items: quartzFilters, current: "none" },
                 { key: "quality", kind: "slider", label: "Quality:", least: "Least", most: "Best", current: 0.85, shown: (values) => values.format === "jpeg" },
                 { key: "alpha", kind: "check", text: "Alpha", current: true, shown: (values) => seeThrough && (values.format === "png" || values.format === "tiff") },
                 { key: "compression", label: "Compression:", items: [{ text: "None", value: "none" }, { text: "LZW", value: "lzw" }], current: "none", shown: (values) => values.format === "tiff" },
@@ -471,7 +483,7 @@ Window {
             },
             save: (path, values) => {
                 done();
-                App.exportAs(source, page, turns, Places.url(path), onlyPdf ? "pdf" : values.format, onlyPdf ? {} : values);
+                App.exportAs(source, page, turns, Places.url(path), onlyPdf ? "pdf" : values.format, values);
             },
             cancel: done,
         }, win);
