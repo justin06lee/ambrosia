@@ -63,6 +63,7 @@ Singleton {
     property alias notificationPreviews: adapter.notificationPreviews
     property alias notificationApps: adapter.notificationApps
     property alias notificationsOff: adapter.notificationsOff
+    property alias ncHiddenWidgets: adapter.ncHiddenWidgets
     // Search: the kinds of result turned off, of "apps", "settings",
     // "calculator", "files" and "folders", and kinds of file as
     // "files:images" (Search.qml's kinds).
@@ -110,7 +111,7 @@ Singleton {
         "dockBounce", "dockIndicators", "menuBarAutohide", "menuBarBackground",
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
-        "notificationPreviews", "notificationApps", "notificationsOff",
+        "notificationPreviews", "notificationApps", "notificationsOff", "ncHiddenWidgets",
         "searchOff", "desktopSort", "desktopStacks", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "increaseContrast", "uiSoundEffects",
@@ -232,6 +233,7 @@ Singleton {
             property bool notificationPreviews: true
             property list<string> notificationApps: []
             property list<string> notificationsOff: []
+            property list<string> ncHiddenWidgets: []
             property list<string> searchOff: []
             property string desktopSort: "name"
             property bool desktopStacks: false
