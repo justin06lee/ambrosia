@@ -74,7 +74,7 @@ Item {
             x: 19; y: 0; height: 14
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }
@@ -103,7 +103,7 @@ Item {
             x: 19; y: 0; height: 14
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }
@@ -117,7 +117,7 @@ Item {
         x: 17; y: 6; width: 60; height: 14
         text: "Startup"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -142,7 +142,7 @@ Item {
             anchors.rightMargin: 6
             text: root.commandText
             color: root.textPrimary
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -161,7 +161,7 @@ Item {
         x: 18; y: 90; width: 130; height: 14
         text: "When the shell exits:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -175,7 +175,7 @@ Item {
             x: 10; y: 0; width: parent.width - 24; height: parent.height
             text: root.exitAction
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -208,7 +208,7 @@ Item {
         x: 17; y: 146; width: 125; height: 14
         text: "Ask before closing:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -283,7 +283,7 @@ Item {
             anchors.centerIn: parent
             text: "?"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
         }

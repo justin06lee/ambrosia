@@ -96,7 +96,7 @@ Item {
         height: 19
         text: root.titleText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 15
         verticalAlignment: Text.AlignVCenter
     }
@@ -108,7 +108,7 @@ Item {
         height: 16
         text: root.descriptionText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -125,7 +125,7 @@ Item {
             anchors.centerIn: parent
             text: root.noText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -148,7 +148,7 @@ Item {
             anchors.centerIn: parent
             text: root.yesText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

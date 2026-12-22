@@ -82,7 +82,7 @@ Item {
             x: 19; y: 0; height: 14
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }
@@ -108,7 +108,7 @@ Item {
             x: 19; y: 0; height: 14
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
         }
@@ -129,7 +129,7 @@ Item {
             anchors.rightMargin: 6
             text: parent.value
             color: root.textPrimary
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -142,7 +142,7 @@ Item {
         x: 17; y: 6; width: 60; height: 14
         text: "Title"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -159,7 +159,7 @@ Item {
         x: 34; y: 101.5; width: 95; height: 11
         text: "Escape sequence…"
         color: root.textLink
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 9
         verticalAlignment: Text.AlignVCenter
         MouseArea { anchors.fill: parent; onClicked: root.escapeSequenceClicked() }
@@ -178,7 +178,7 @@ Item {
         x: 17; y: 174; width: 90; height: 14
         text: "Window Size"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -187,7 +187,7 @@ Item {
         x: 15; y: 200; width: 53.5; height: 14
         text: "Columns:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -201,7 +201,7 @@ Item {
         x: 175.5; y: 200; width: 35.5; height: 14
         text: "Rows:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -218,7 +218,7 @@ Item {
         x: 17; y: 254; width: 80; height: 14
         text: "Scrollback"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -236,7 +236,7 @@ Item {
         x: 17; y: 324; width: 65; height: 14
         text: "Resume"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -246,7 +246,7 @@ Item {
         x: 34; y: 372; width: 179; height: 14
         text: "Limit number of restored rows to:"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -262,7 +262,7 @@ Item {
         x: 17; y: 426; width: 130; height: 14
         text: "Minimized Windows"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -277,7 +277,7 @@ Item {
             anchors.centerIn: parent
             text: "?"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
         }

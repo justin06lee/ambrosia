@@ -34,7 +34,7 @@ Item {
         height: 16
         text: root.parameterName
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter

@@ -88,7 +88,7 @@ Item {
         height: 16
         text: root.headerPrefix
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -101,7 +101,7 @@ Item {
         height: 16
         text: root.deviceName
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
@@ -114,7 +114,7 @@ Item {
         height: 60
         text: root.bodyText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 12
         wrapMode: Text.WordWrap
         lineHeight: 15
@@ -161,7 +161,7 @@ Item {
             height: 16
             text: root.ignoreLabel
             color: root.checkText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -184,7 +184,7 @@ Item {
             anchors.centerIn: parent
             text: root.cancelText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -207,7 +207,7 @@ Item {
             anchors.centerIn: parent
             text: root.connectText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

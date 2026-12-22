@@ -36,7 +36,7 @@ Item {
         x: 20; y: 20; width: 627; height: 32
         text: "A window group is a configuration of one or more Terminal windows. Use the “Save Windows as Group…” item in the Window menu to save a new one."
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         wrapMode: Text.WordWrap
         lineHeight: 16
@@ -135,7 +135,7 @@ Item {
             anchors.centerIn: parent
             text: "?"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
         }

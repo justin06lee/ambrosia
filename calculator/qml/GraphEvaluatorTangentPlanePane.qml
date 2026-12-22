@@ -37,7 +37,7 @@ Item {
         x: 29; y: 10; width: 65; height: 16
         text: "Display"
         color: root.textPrimary
-        font.family: Theme.fontUi
+        font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
     }
@@ -79,7 +79,7 @@ Item {
             x: 22; y: 0; height: 16
             text: parent.label
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
         }
@@ -122,7 +122,7 @@ Item {
             anchors.centerIn: parent
             text: "Stroke"
             color: root.textControl
-            font.family: Theme.fontUi
+            font.family: Theme.uiFont
             font.pixelSize: 11
         }
         MouseArea { id: stMa; anchors.fill: parent; onClicked: root.strokeClicked() }

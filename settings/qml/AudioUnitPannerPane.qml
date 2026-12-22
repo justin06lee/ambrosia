@@ -37,7 +37,7 @@ Item {
         height: 14
         text: root.pannerUnitLabel
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -50,7 +50,7 @@ Item {
         height: 14
         text: root.manufacturerLabel
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
         horizontalAlignment: Text.AlignRight
@@ -65,7 +65,7 @@ Item {
         height: 14
         text: "Spherical Panner"
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -86,7 +86,7 @@ Item {
             height: 13
             text: "Azimuth:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 10
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -109,7 +109,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.azimuth
                 color: root.textPrimary
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 11
                 clip: true
                 onTextChanged: root.azimuth = text
@@ -123,7 +123,7 @@ Item {
             height: 13
             text: "\u00b0"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 10
             verticalAlignment: Text.AlignVCenter
         }
@@ -136,7 +136,7 @@ Item {
             height: 13
             text: "Distance:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 10
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -159,7 +159,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.distance
                 color: root.textPrimary
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 11
                 clip: true
                 onTextChanged: root.distance = text
@@ -173,7 +173,7 @@ Item {
             height: 13
             text: "m"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 10
             verticalAlignment: Text.AlignVCenter
         }
@@ -186,7 +186,7 @@ Item {
             height: 7
             text: "Elevation:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 10
             horizontalAlignment: Text.AlignRight
             clip: true
@@ -210,7 +210,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.elevation
                 color: root.textPrimary
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 11
                 clip: true
                 onTextChanged: root.elevation = text
@@ -224,7 +224,7 @@ Item {
             height: 13
             text: "\u00b0"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 10
             verticalAlignment: Text.AlignVCenter
         }
@@ -238,7 +238,7 @@ Item {
         height: 14
         text: "Attenuation"
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
     }
@@ -259,7 +259,7 @@ Item {
             height: 13
             text: "Gain:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 10
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -282,7 +282,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.gain
                 color: root.textPrimary
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 11
                 clip: true
                 onTextChanged: root.gain = text
@@ -296,7 +296,7 @@ Item {
             height: 13
             text: "Reference Distance:"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 10
             verticalAlignment: Text.AlignVCenter
         }
@@ -318,7 +318,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.referenceDistance
                 color: root.textPrimary
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 11
                 clip: true
                 onTextChanged: root.referenceDistance = text
@@ -332,7 +332,7 @@ Item {
             height: 13
             text: "m"
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 10
             verticalAlignment: Text.AlignVCenter
         }

@@ -164,4 +164,22 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("every Theme.<prop> access in QML resolves to a real Ambrosia.Theme property", () => {
+        const themeSrc = readFileSync(join(ROOT, "dist/qml/Ambrosia/Theme.qml"), "utf8");
+        const topProps = new Set(Array.from(themeSrc.matchAll(/^\s*(?:readonly\s+)?property\s+\S+\s+(\w+):/gm), m => m[1] ?? ""));
+        expect(topProps.has("uiFont")).toBe(true);
+        const bad: string[] = [];
+        for (const file of collectQml(ROOT)) {
+            const lines = readFileSync(file, "utf8").split("\n");
+            lines.forEach((line, idx) => {
+                for (const m of line.matchAll(/\bTheme\.(\w+)/g)) {
+                    const prop = m[1] ?? "";
+                    if (!topProps.has(prop))
+                        bad.push(`${relative(ROOT, file)}:${idx + 1}: Theme.${prop}`);
+                }
+            });
+        }
+        expect(bad).toEqual([]);
+    });
 });

@@ -124,7 +124,7 @@ Item {
         height: 16
         text: root.messageText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
         horizontalAlignment: Text.AlignHCenter
@@ -138,7 +138,7 @@ Item {
         height: 14
         text: root.informativeText
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 11
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -164,7 +164,7 @@ Item {
             echoMode: TextInput.Password
             text: root.password
             color: root.textPrimary
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
             clip: true
             onTextChanged: root.password = text
@@ -186,7 +186,7 @@ Item {
             anchors.centerIn: parent
             text: root.cancelText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 
@@ -211,7 +211,7 @@ Item {
             anchors.centerIn: parent
             text: root.unlockText
             color: root.buttonText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 13
         }
 

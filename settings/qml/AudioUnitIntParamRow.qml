@@ -36,7 +36,7 @@ Item {
         height: 16
         text: root.parameterName
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
@@ -57,7 +57,7 @@ Item {
             width: parent.width - 24
             text: root.options[root.selectedIndex] || ""
             color: root.popupText
-            font.family: Theme.font
+            font.family: Theme.uiFont
             font.pixelSize: 11
             elide: Text.ElideRight
         }

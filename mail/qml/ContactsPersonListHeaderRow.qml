@@ -28,7 +28,7 @@ Item {
         height: 16
         text: root.headerTitle
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
         elide: Text.ElideRight

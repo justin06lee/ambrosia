@@ -36,7 +36,7 @@ Item {
         height: 16
         text: root.intentionLabel
         color: root.textPrimary
-        font.family: Theme.font
+        font.family: Theme.uiFont
         font.pixelSize: 13
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -76,7 +76,7 @@ Item {
                 height: 16
                 text: modelData
                 color: root.radioText
-                font.family: Theme.font
+                font.family: Theme.uiFont
                 font.pixelSize: 13
                 verticalAlignment: Text.AlignVCenter
             }
