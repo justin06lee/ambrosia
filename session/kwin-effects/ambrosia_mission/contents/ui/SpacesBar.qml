@@ -25,6 +25,10 @@ Item {
     signal picked(int index)
     signal removed(int index)
     signal added()
+    signal reordered(int fromIndex, int toIndex)
+
+    property int dragFrom: -1
+    property int dragTarget: -1
 
     // 0 names only, 1 pictures: everything between follows it.
     property real reveal: open ? 1 : 0
@@ -106,6 +110,19 @@ Item {
 
                 width: name.implicitWidth + (bar.shotWidth - name.implicitWidth) * bar.reveal
                 height: bar.height
+                opacity: bar.dragFrom === space.index ? 0.55 : 1.0
+
+                // Drop-target indicator when dragging another Space onto this slot.
+                Rectangle {
+                    visible: bar.dragFrom >= 0 && bar.dragTarget === space.index && bar.dragFrom !== space.index
+                    x: bar.dragFrom < space.index ? parent.width + 6 : -9
+                    y: bar.pad
+                    width: 3
+                    height: bar.shotHeight
+                    radius: 1.5
+                    color: "#3b99fc"
+                    z: 20
+                }
 
                 // The desktop's picture, with rounded corners.
                 Item {
@@ -199,7 +216,48 @@ Item {
                 }
 
                 HoverHandler { id: over }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: bar.picked(space.index) }
+                MouseArea {
+                    id: spaceDrag
+                    anchors.fill: parent
+                    z: -1
+                    property real pressX: 0
+                    property bool dragging: false
+                    onPressed: (mouse) => {
+                        pressX = mouse.x;
+                        dragging = false;
+                    }
+                    onPositionChanged: (mouse) => {
+                        if (!pressed || bar.reveal < 0.9 || bar.spaces.length < 2)
+                            return;
+                        if (!dragging && Math.abs(mouse.x - pressX) > 10) {
+                            dragging = true;
+                            bar.dragFrom = space.index;
+                        }
+                        if (dragging) {
+                            const pt = mapToItem(bar, mouse.x, mouse.y);
+                            const hit = bar.indexAt(pt.x, pt.y);
+                            bar.dragTarget = hit >= 0 ? hit : bar.dragTarget;
+                        }
+                    }
+                    onReleased: {
+                        if (dragging) {
+                            const from = bar.dragFrom;
+                            const to = bar.dragTarget;
+                            bar.dragFrom = -1;
+                            bar.dragTarget = -1;
+                            dragging = false;
+                            if (from >= 0 && to >= 0 && from !== to)
+                                bar.reordered(from, to);
+                        } else {
+                            bar.picked(space.index);
+                        }
+                    }
+                    onCanceled: {
+                        bar.dragFrom = -1;
+                        bar.dragTarget = -1;
+                        dragging = false;
+                    }
+                }
             }
         }
     }
