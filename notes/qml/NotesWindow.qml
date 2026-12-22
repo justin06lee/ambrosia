@@ -892,6 +892,7 @@ Window {
         document: pane.edit.textDocument
         monoFamily: Theme.monoFont
         linkColor: Look.tint
+        dark: Look.dark
         attachments: Store.attachments
         cursorPosition: pane.edit.cursorPosition
         selectionStart: pane.edit.selectionStart

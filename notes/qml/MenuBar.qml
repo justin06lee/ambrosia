@@ -159,6 +159,18 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Italic"; shortcut: "Ctrl+I"; enabled: bar.can; onTriggered: bar.notes.act("italic", () => bar.notes.format("italic", false)) }
             Platform.MenuItem { text: "Underline"; shortcut: "Ctrl+U"; enabled: bar.can; onTriggered: bar.notes.act("underline", () => bar.notes.format("underline", false)) }
             Platform.MenuItem { text: "Strikethrough"; enabled: bar.can; onTriggered: bar.notes.format("strike", false) }
+            Platform.MenuSeparator {}
+            Menu {
+                title: "Highlight"
+                enabled: bar.can
+                Platform.MenuItem { text: "Purple"; shortcut: "Ctrl+Shift+E"; enabled: bar.can; onTriggered: bar.notes.format("highlight:purple", false) }
+                Platform.MenuItem { text: "Pink"; enabled: bar.can; onTriggered: bar.notes.format("highlight:pink", false) }
+                Platform.MenuItem { text: "Orange"; enabled: bar.can; onTriggered: bar.notes.format("highlight:orange", false) }
+                Platform.MenuItem { text: "Mint"; enabled: bar.can; onTriggered: bar.notes.format("highlight:mint", false) }
+                Platform.MenuItem { text: "Blue"; enabled: bar.can; onTriggered: bar.notes.format("highlight:blue", false) }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Remove Highlight"; enabled: bar.can; onTriggered: bar.notes.format("highlight:", false) }
+            }
         }
         Menu {
             title: "Indentation"

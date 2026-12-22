@@ -45,6 +45,8 @@ enum Property {
     UnderlineProperty,
     // A picture's character: its file's name among the attachments.
     PictureProperty,
+    // Highlight color name: "purple", "pink", "orange", "mint", "blue", or empty.
+    HighlightProperty,
 };
 // The kind of text object a picture is.
 const int PictureObject = QTextFormat::UserObject + 1;
@@ -118,13 +120,15 @@ QVariantMap runOf(const QString &text, const Marks &marks)
     };
     if (!marks.link.isEmpty())
         run.insert(QStringLiteral("link"), marks.link);
+    if (!marks.highlight.isEmpty())
+        run.insert(QStringLiteral("highlight"), marks.highlight);
     return run;
 }
 
 Marks marksOf(const QVariantMap &run)
 {
     return {run.value(QStringLiteral("bold")).toBool(), run.value(QStringLiteral("italic")).toBool(), run.value(QStringLiteral("underline")).toBool(),
-            run.value(QStringLiteral("strike")).toBool(), run.value(QStringLiteral("link")).toString()};
+            run.value(QStringLiteral("strike")).toBool(), run.value(QStringLiteral("link")).toString(), run.value(QStringLiteral("highlight")).toString()};
 }
 
 Marks marksIn(const QTextCharFormat &format)
@@ -136,7 +140,34 @@ Marks marksIn(const QTextCharFormat &format)
     marks.strike = format.fontStrikeOut();
     if (format.isAnchor())
         marks.link = format.anchorHref();
+    marks.highlight = format.stringProperty(HighlightProperty);
     return marks;
+}
+
+struct HighlightSwatch {
+    QColor bg;
+    QColor fg;
+};
+
+HighlightSwatch highlightSwatch(const QString &name, bool dark)
+{
+    const QString k = name.trimmed().toLower();
+    if (k == QLatin1String("purple"))
+        return dark ? HighlightSwatch{QColor(0x3d, 0x28, 0x59), QColor(0xd2, 0x8c, 0xff)}
+                    : HighlightSwatch{QColor(0xf0, 0xd8, 0xff), QColor(0x8f, 0x38, 0xd4)};
+    if (k == QLatin1String("pink"))
+        return dark ? HighlightSwatch{QColor(0x54, 0x24, 0x3c), QColor(0xff, 0x7e, 0xb6)}
+                    : HighlightSwatch{QColor(0xff, 0xd9, 0xea), QColor(0xd9, 0x26, 0x72)};
+    if (k == QLatin1String("orange"))
+        return dark ? HighlightSwatch{QColor(0x54, 0x32, 0x1c), QColor(0xff, 0x9f, 0x45)}
+                    : HighlightSwatch{QColor(0xff, 0xe4, 0xcc), QColor(0xcc, 0x5c, 0x00)};
+    if (k == QLatin1String("mint"))
+        return dark ? HighlightSwatch{QColor(0x1c, 0x4a, 0x3e), QColor(0x52, 0xe3, 0xb6)}
+                    : HighlightSwatch{QColor(0xd1, 0xf7, 0xec), QColor(0x00, 0x8a, 0x64)};
+    if (k == QLatin1String("blue"))
+        return dark ? HighlightSwatch{QColor(0x1c, 0x39, 0x59), QColor(0x5c, 0xb8, 0xff)}
+                    : HighlightSwatch{QColor(0xd6, 0xec, 0xff), QColor(0x00, 0x68, 0xcc)};
+    return {};
 }
 
 // A web address, whole: what is typed and then left becomes a link.
@@ -273,6 +304,45 @@ void Editor::setLinkColor(const QColor &color)
     kitRedrawTables(document);
 }
 
+void Editor::setDark(bool dark)
+{
+    if (m_dark == dark)
+        return;
+    m_dark = dark;
+    Q_EMIT darkChanged();
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    struct Piece {
+        int from, to;
+        QTextCharFormat format;
+    };
+    QList<Piece> pieces;
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            const Marks marks = marksIn(fragment.charFormat());
+            if (!marks.highlight.isEmpty() && !isPicture(fragment.charFormat()))
+                pieces.append({fragment.position(), fragment.position() + fragment.length(), dress(kindOf(block.blockFormat()), marks)});
+        }
+    }
+    if (pieces.isEmpty())
+        return;
+    m_loading = true;
+    const bool modified = document->isModified();
+    document->setUndoRedoEnabled(false);
+    QTextCursor cursor(document);
+    for (const Piece &piece : std::as_const(pieces)) {
+        cursor.setPosition(piece.from);
+        cursor.setPosition(piece.to, QTextCursor::KeepAnchor);
+        cursor.setCharFormat(piece.format);
+    }
+    document->setUndoRedoEnabled(true);
+    document->setModified(modified);
+    m_loading = false;
+    kitRedrawTables(document);
+}
+
 void Editor::setAttachments(const QString &directory)
 {
     if (m_attachments == directory)
@@ -334,6 +404,15 @@ QTextCharFormat Editor::dress(int kind, const Marks &marks) const
         format.setFontFamilies({m_mono});
         format.setFontFixedPitch(true);
     }
+    if (!marks.highlight.isEmpty()) {
+        const HighlightSwatch sw = highlightSwatch(marks.highlight, m_dark);
+        if (sw.bg.isValid()) {
+            format.setProperty(HighlightProperty, marks.highlight.toLower());
+            format.setBackground(sw.bg);
+            if (marks.link.isEmpty())
+                format.setForeground(sw.fg);
+        }
+    }
     if (!marks.link.isEmpty()) {
         format.setAnchor(true);
         format.setAnchorHref(marks.link);
@@ -386,6 +465,7 @@ bool Editor::bold() const { return charFormat().boolProperty(BoldProperty); }
 bool Editor::italic() const { return charFormat().fontItalic(); }
 bool Editor::underline() const { return marksIn(charFormat()).underline; }
 bool Editor::strike() const { return charFormat().fontStrikeOut(); }
+QString Editor::highlight() const { return charFormat().stringProperty(HighlightProperty); }
 QString Editor::kind() const { return nameOf(kindOf(block_().blockFormat())); }
 bool Editor::quote() const { return block_().blockFormat().boolProperty(QuoteProperty); }
 bool Editor::checked() const { return block_().blockFormat().boolProperty(CheckedProperty); }
@@ -761,6 +841,11 @@ void Editor::setBold(bool on) { changeChars([on](Marks &marks) { marks.bold = on
 void Editor::setItalic(bool on) { changeChars([on](Marks &marks) { marks.italic = on; }); }
 void Editor::setUnderline(bool on) { changeChars([on](Marks &marks) { marks.underline = on; }); }
 void Editor::setStrike(bool on) { changeChars([on](Marks &marks) { marks.strike = on; }); }
+void Editor::setHighlight(const QString &color)
+{
+    const QString k = color.trimmed().toLower();
+    changeChars([k](Marks &marks) { marks.highlight = (marks.highlight == k) ? QString() : k; });
+}
 
 // Every character of a paragraph in another kind's dress, its marks kept.
 void Editor::redress(const QTextBlock &block, int kind)
@@ -979,7 +1064,7 @@ QVariantList Editor::runsOf(const QTextBlock &block, int from, int to) const
             QVariantMap before = runs.last().toMap();
             const Marks last = marksOf(before);
             if (!before.contains(QStringLiteral("picture")) && last.bold == read.bold && last.italic == read.italic && last.underline == read.underline
-                && last.strike == read.strike && last.link == read.link) {
+                && last.strike == read.strike && last.link == read.link && last.highlight == read.highlight) {
                 before.insert(QStringLiteral("text"), before.value(QStringLiteral("text")).toString() + text);
                 runs.last() = before;
                 continue;
