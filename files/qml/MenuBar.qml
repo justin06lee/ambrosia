@@ -59,6 +59,7 @@ Platform.MenuBar {
         }
         Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+D"; enabled: bar.finder.hasSelection && bar.finder.local; onTriggered: bar.finder.act("duplicate", bar.finder.duplicate) }
         Platform.MenuItem { text: "Make Alias"; enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems; onTriggered: bar.finder.act("alias", bar.finder.makeAlias) }
+        Platform.MenuItem { text: "Show Original"; shortcut: "Ctrl+R"; enabled: bar.finder.selectedOriginal.toString() !== ""; onTriggered: bar.finder.act("showOriginal", bar.finder.showOriginal) }
         Platform.MenuItem {
             text: bar.finder.selectedCount === 1 ? "Compress “" + bar.finder.model.nameAt(bar.finder.shownRow) + "”" : bar.finder.selectedCount > 1 ? "Compress " + bar.finder.selectedCount + " Items" : "Compress"
             enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems
@@ -83,6 +84,12 @@ Platform.MenuBar {
             shortcut: "Ctrl+Backspace"
             enabled: bar.finder.hasSelection && !bar.finder.inApplications
             onTriggered: bar.finder.act("trash", bar.finder.trashSelection)
+        }
+        Platform.MenuItem {
+            text: "Delete Immediately…"
+            shortcut: "Ctrl+Alt+Backspace"
+            enabled: bar.finder.hasSelection && !bar.finder.inApplications
+            onTriggered: bar.finder.act("deleteImmediately", bar.finder.deleteImmediatelySelection)
         }
         Platform.MenuSeparator {}
         // Finder's row of tag colors, as a submenu of their names (the
