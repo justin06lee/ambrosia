@@ -221,6 +221,14 @@ Window {
         if (sidebar && chosenEntry >= 0)
             deleting = true;
     }
+    function askClearHistory() {
+        if (programmer || rpn || history.length === 0)
+            return;
+        if (!historyShown)
+            historyShown = true;
+        chooseAll();
+        deleting = true;
+    }
     function deleteEntry() {
         deleting = false;
         if (chosenEntry < 0)
@@ -435,6 +443,30 @@ Window {
         else
             App.copy(programmer ? (rpn ? Prog.rpnCopied(sum) : Prog.copied(sum)) : rpn ? Rpn.copied(sum) : Calc.copied(sum));
     }
+    function copyExpression() {
+        const fmt = (t) => grouped ? t : Calc.ungrouped(t);
+        if (sidebar && chosen.length > 0) {
+            const lines = chosen.map(at => {
+                const e = history[at];
+                if (!e) return "";
+                if (e.unit) {
+                    const left = fmt(Calc.format(e.value, places)) + " " + e.unit;
+                    const right = fmt(e.money ? Calc.money(e.other) : Calc.format(e.other, places)) + " " + e.otherUnit;
+                    return left + " = " + right;
+                }
+                return fmt(e.asked) + " = " + fmt(Calc.format(e.value, places));
+            }).filter(s => s !== "");
+            if (lines.length > 0) {
+                App.copy(lines.join("\n"));
+                return;
+            }
+        }
+        if (rpn || programmer) {
+            copy();
+            return;
+        }
+        App.copy(shown.top ? (shown.top + " = " + shown.main) : shown.main);
+    }
     function paste() {
         const next = programmer ? (rpn ? Prog.rpnPasted(sum, App.clipboard()) : Prog.pasted(sum, App.clipboard()))
             : rpn ? Rpn.pasted(sum, App.clipboard()) : Calc.pasted(sum, App.clipboard());
@@ -554,6 +586,7 @@ Window {
     onSidebarChanged: now = Date.now()
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
+    Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; onActivated: win.act("copyExpr", win.copyExpression); onActivatedAmbiguously: win.act("copyExpr", win.copyExpression) }
     Shortcut { sequences: ["Ctrl+V", "Meta+V"]; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: !win.programmer && !win.rpn; onActivated: win.act("find", win.openHistorySearch); onActivatedAmbiguously: win.act("find", win.openHistorySearch) }
     Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: win.sidebar && win.history.length > 0; onActivated: win.act("all", win.chooseAll); onActivatedAmbiguously: win.act("all", win.chooseAll) }
