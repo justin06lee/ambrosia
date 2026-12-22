@@ -31,7 +31,7 @@ Window {
     property color strip: dark ? "#312e2d" : "#ffffff"
     property color ground: dark ? "#272423" : "#ffffff"
     property color hairline: dark ? "#393837" : "#e8e8e8"
-    property color accent: "#007aff"
+    property color accent: Theme.accent.bg
     property bool tabPill: true
     readonly property color titleInk: looksActive ? (dark ? "#a6a4a2" : "#565656")
                                                   : (dark ? "#6d6b69" : "#b0b0b0")
@@ -298,5 +298,24 @@ Window {
         }
     }
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: prefs.close() }
+    function stepTab(delta) {
+        if (tabs.length < 2) return;
+        current = (current + delta + tabs.length) % tabs.length;
+    }
+    function selectTab(idx) {
+        if (idx >= 0 && idx < tabs.length) current = idx;
+    }
+
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: prefs.close() }
+    Shortcut { sequences: ["Ctrl+Shift+]", "Meta+Shift+]", "Ctrl+Tab"]; onActivated: prefs.stepTab(1) }
+    Shortcut { sequences: ["Ctrl+Shift+[", "Meta+Shift+[", "Ctrl+Shift+Tab", "Ctrl+Backtab"]; onActivated: prefs.stepTab(-1) }
+    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: prefs.selectTab(0) }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: prefs.selectTab(1) }
+    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: prefs.selectTab(2) }
+    Shortcut { sequences: ["Ctrl+4", "Meta+4"]; onActivated: prefs.selectTab(3) }
+    Shortcut { sequences: ["Ctrl+5", "Meta+5"]; onActivated: prefs.selectTab(4) }
+    Shortcut { sequences: ["Ctrl+6", "Meta+6"]; onActivated: prefs.selectTab(5) }
+    Shortcut { sequences: ["Ctrl+7", "Meta+7"]; onActivated: prefs.selectTab(6) }
+    Shortcut { sequences: ["Ctrl+8", "Meta+8"]; onActivated: prefs.selectTab(7) }
+    Shortcut { sequences: ["Ctrl+9", "Meta+9"]; onActivated: prefs.selectTab(8) }
 }

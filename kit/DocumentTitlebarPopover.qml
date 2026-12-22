@@ -28,6 +28,8 @@ Rectangle {
     border.color: Theme.dark ? "#6d6b6b" : "#f0f0f0"
 
     signal locationClicked()
+    signal committed()
+    signal cancelled()
 
     readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
     readonly property color labelInk: Theme.dark ? "#9e9d9d" : "#6c6c6c"
@@ -111,6 +113,16 @@ Rectangle {
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
             selectByMouse: true
+            clip: true
+            KeyNavigation.tab: tagsInput
+            onAccepted: root.committed()
+            Keys.onEscapePressed: root.cancelled()
+            Keys.onPressed: event => {
+                if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                    root.cancelled();
+                    event.accepted = true;
+                }
+            }
         }
     }
 
@@ -131,6 +143,7 @@ Rectangle {
         border.width: 1
         border.color: root.fieldBorder
         TextInput {
+            id: tagsInput
             x: 8; y: 0; width: parent.width - 16; height: parent.height
             text: root.tags
             onTextChanged: root.tags = text
@@ -142,6 +155,16 @@ Rectangle {
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
             selectByMouse: true
+            clip: true
+            KeyNavigation.backtab: nameInput
+            onAccepted: root.committed()
+            Keys.onEscapePressed: root.cancelled()
+            Keys.onPressed: event => {
+                if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                    root.cancelled();
+                    event.accepted = true;
+                }
+            }
         }
     }
 
