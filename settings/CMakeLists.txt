@@ -1874,6 +1874,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorReviewPhotosPanel.qml
     qml/ICloudForgotPasswordLinkRow.qml
     qml/GameCenterPlayerDetailsSheet.qml
+    qml/WebHttpAuthSheet.qml
+    qml/WebJavaScriptPromptSheet.qml
+    qml/PasswordAutoFillConfirmDialog.qml
+    qml/TotpSetupKeySheet.qml
+    qml/SafariWebAppPrefsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
