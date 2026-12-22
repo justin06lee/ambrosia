@@ -46,6 +46,7 @@ Window {
     property int tabAt: 0
     property int tabKeys: 0
     property bool tabBarAlways: false
+    property bool tabOverviewOpen: false
     readonly property bool tabBarShown: !isPanel && (tabs.length > 1 || tabBarAlways)
     // View ▸ Hide Sidebar, every window's (a panel keeps its): the lights
     // then stand in the toolbar's place and the toolbar starts after them.
@@ -200,11 +201,23 @@ Window {
             other.shut();
         }
     }
+    function toggleTabOverview() {
+        if (isPanel)
+            return;
+        if (tabOverviewOpen) {
+            tabOverview.closeOverview();
+        } else {
+            tabOverviewOpen = true;
+            tabOverview.showTabs(tabsNow(), tabAt);
+        }
+    }
     function tabMenu(at, x, y) {
         shortcuts.urls = [];
         shortcuts.colorOf = "";
         shortcuts.items = [
             { text: "New Tab", run: () => newTab() },
+            { text: "Show All Tabs", run: () => toggleTabOverview() },
+            { separator: true },
             { text: "Close Tab", run: () => closeTab(at) },
             { text: "Close Other Tabs", enabled: tabs.length > 1, run: () => closeOtherTabs(at) },
             { text: "Move Tab to New Window", enabled: tabs.length > 1, run: () => tabToWindow(at) },
@@ -1583,6 +1596,29 @@ Window {
             z: 2
             finder: win
         }
+        TabOverview {
+            id: tabOverview
+            anchors.fill: parent
+            z: 3
+            finder: win
+            onTabChosen: (idx) => {
+                win.tabOverviewOpen = false;
+                win.showTab(idx);
+            }
+            onTabClosed: (idx) => {
+                win.closeTab(idx);
+                if (win.tabOverviewOpen)
+                    tabOverview.showTabs(win.tabsNow(), win.tabAt);
+            }
+            onNewTabRequested: {
+                win.tabOverviewOpen = false;
+                win.newTab();
+            }
+            onDismissed: {
+                win.tabOverviewOpen = false;
+                win.focusResults();
+            }
+        }
         ViewOptionsCard {
             id: viewOptionsCard
             anchors.fill: parent
@@ -1798,6 +1834,11 @@ Window {
         case Qt.Key_T:
             if (ctrl && shift && !win.isPanel) win.act("tabBar", () => win.tabBarAlways = !win.tabBarAlways);
             else if (ctrl) win.act("newTab", () => win.newTab());
+            break;
+        case Qt.Key_Backslash:
+        case Qt.Key_Bar:
+            if (ctrl && shift && !win.isPanel) win.act("tabOverview", win.toggleTabOverview);
+            else return;
             break;
         // ⌃Tab and ⇧⌃Tab, and ⇧⌘] and ⇧⌘[ (which arrive as Ctrl+Page Down
         // and Up): the tab after, the tab before.

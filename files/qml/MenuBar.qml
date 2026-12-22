@@ -162,6 +162,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: Prefs.pathBar ? "Hide Path Bar" : "Show Path Bar"; shortcut: "Ctrl+Alt+P"; onTriggered: bar.finder.act("pathBar", () => Prefs.pathBar = !Prefs.pathBar) }
         Platform.MenuItem { text: Prefs.statusBar ? "Hide Status Bar" : "Show Status Bar"; shortcut: "Ctrl+/"; onTriggered: bar.finder.act("statusBar", () => Prefs.statusBar = !Prefs.statusBar) }
         Platform.MenuItem { text: bar.finder.tabBarShown ? "Hide Tab Bar" : "Show Tab Bar"; shortcut: "Ctrl+Shift+T"; enabled: bar.finder.tabs.length < 2; onTriggered: bar.finder.act("tabBar", () => bar.finder.tabBarAlways = !bar.finder.tabBarAlways) }
+        Platform.MenuItem { text: bar.finder.tabOverviewOpen ? "Exit Tab Overview" : "Show All Tabs"; shortcut: "Ctrl+Shift+\\"; enabled: !bar.finder.isPanel; onTriggered: bar.finder.act("tabOverview", bar.finder.toggleTabOverview) }
         Platform.MenuItem { text: bar.finder.model.showHidden ? "Hide Hidden Files" : "Show Hidden Files"; shortcut: "Ctrl+Shift+."; onTriggered: bar.finder.act("hidden", () => bar.finder.model.showHidden = !bar.finder.model.showHidden) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.finder.viewOptionsOpen ? "Hide View Options" : "Show View Options"; shortcut: "Ctrl+J"; onTriggered: bar.finder.act("viewOptions", bar.finder.toggleViewOptions) }

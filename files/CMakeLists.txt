@@ -100,6 +100,7 @@ qt_add_qml_module(ambrosia-files
         qml/PanelName.qml
         qml/PanelAlert.qml
         qml/ConvertCard.qml
+        qml/TabOverview.qml
         qml/GoToCard.qml
         qml/ConnectToCard.qml
         qml/BulkRenameCard.qml
