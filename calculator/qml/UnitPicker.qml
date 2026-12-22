@@ -25,7 +25,12 @@ Window {
     property string category: "Currency"
     property string query: ""
     readonly property string current: below ? window.unitBottom : window.unitTop
-    readonly property var listed: query.trim() !== "" ? Units.found(query) : Units.unitsOf(category)
+    readonly property var categoryTabs: (window.recentUnits && window.recentUnits.length > 0)
+        ? [{ name: "Recents" }].concat(Units.categories)
+        : Units.categories
+    readonly property var listed: query.trim() !== ""
+        ? Units.found(query)
+        : (category === "Recents" ? Units.recentUnits(window.recentUnits) : Units.unitsOf(category))
     readonly property bool money: query.trim() === "" && category === "Currency"
     // Now, for the foot's "Updated … ago".
     property double now: Date.now()
@@ -48,7 +53,7 @@ Window {
         search.forceActiveFocus();
         const index = listed.findIndex((one) => one.id === current);
         list.positionViewAtIndex(Math.max(0, index), ListView.Beginning);
-        kinds.positionViewAtIndex(Math.max(0, Units.categories.findIndex((one) => one.name === category)), ListView.Contain);
+        kinds.positionViewAtIndex(Math.max(0, categoryTabs.findIndex((one) => one.name === category)), ListView.Contain);
         if (category === "Currency")
             App.wantRates();
     }
@@ -187,7 +192,7 @@ Window {
             rightMargin: 10
             spacing: 0
             opacity: picker.query.trim() === "" ? 1 : 0.4
-            model: Units.categories
+            model: picker.categoryTabs
             delegate: Item {
                 id: kind
                 required property var modelData
@@ -224,7 +229,7 @@ Window {
                         search.text = "";
                         picker.query = "";
                         picker.category = kind.modelData.name;
-                        kinds.positionViewAtIndex(Units.categories.findIndex((one) => one.name === kind.modelData.name), ListView.Contain);
+                        kinds.positionViewAtIndex(Math.max(0, picker.categoryTabs.findIndex((one) => one.name === kind.modelData.name)), ListView.Contain);
                     }
                 }
             }

@@ -91,7 +91,8 @@ public:
     // `part` and the sizes are in the picture's pixels as shown. False
     // when the picture can't be read.
     Q_INVOKABLE bool crop(const QUrl &file, int quarterTurns, const QRectF &part);
-    Q_INVOKABLE bool resize(const QUrl &file, int quarterTurns, int width, int height);
+    Q_INVOKABLE bool resize(const QUrl &file, int quarterTurns, int width, int height, double dpi = 0, bool resample = true);
+    Q_INVOKABLE int imageDpi(const QUrl &file) const;
     Q_INVOKABLE bool flip(const QUrl &file, int quarterTurns, bool sideways);
     // Tools ▸ Adjust Color…: apply live color/levels/sharpness adjustments to the
     // picture (`commitStep == true` on the first change of a session pushes one Undo step).

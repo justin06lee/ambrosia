@@ -235,3 +235,36 @@ export function updated(at, now) {
     const days = Math.floor(hours / 24);
     return "Updated " + days + (days === 1 ? " day ago" : " days ago");
 }
+
+// Recent units list (most recently used first, deduplicated, capped at `limit`).
+export function pushRecentUnit(recents, id, limit) {
+    if (!id || !unitOf(id))
+        return Array.isArray(recents) ? recents.slice() : [];
+    const max = limit > 0 ? limit : 8;
+    const out = [id];
+    for (const prev of recents || []) {
+        if (prev !== id && unitOf(prev) && out.length < max)
+            out.push(prev);
+    }
+    return out;
+}
+
+export function recentUnits(recents) {
+    const out = [];
+    for (const id of recents || []) {
+        const u = unitOf(id);
+        if (u)
+            out.push(u);
+    }
+    return out;
+}
+
+// Count unclosed opening parentheses in a display expression (for pale closing hint).
+export function unclosedParens(expr) {
+    let depth = 0;
+    for (const ch of String(expr ?? "")) {
+        if (ch === "(") ++depth;
+        else if (ch === ")") depth = Math.max(0, depth - 1);
+    }
+    return depth;
+}

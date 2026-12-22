@@ -218,11 +218,11 @@ Item {
         burn(index);
         changed(App.flip(source, quarter, sideways), quarter);
     }
-    function resize(width, height) {
+    function resize(width, height, dpi, resample) {
         if (!editable)
             return;
         burn(index);
-        changed(App.resize(source, quarter, width, height), quarter);
+        changed(App.resize(source, quarter, width, height, dpi ?? 0, resample !== false), quarter);
     }
     function assignProfile(profileName) {
         if (!editable || !profileName)
