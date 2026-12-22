@@ -23,6 +23,19 @@ Window {
     property var sizes: ({ grid: 0.5, samples: 0.46, list: 0, page: 0.34 })
     property bool infoShown: false
     property bool sidebarShown: true
+    // Filter Bar (View ▸ Show Filter Bar, ⌥⌘F)
+    property bool filterShown: false
+    property string filterSource: "all"
+    property string filterFormat: "all"
+    property string filterStatus: "all"
+    property bool filterMono: false
+    readonly property bool hasActiveFilter: filterSource !== "all" || filterFormat !== "all" || filterStatus !== "all" || filterMono
+    function resetFilters() {
+        filterSource = "all";
+        filterFormat = "all";
+        filterStatus = "all";
+        filterMono = false;
+    }
     // The chosen typeface's name; the one whose page is open, with the
     // style shown there and how.
     property string selected: ""
@@ -39,7 +52,13 @@ Window {
     property string customSample: ""
 
     readonly property var families: Library.families
-    readonly property var listedFamilies: Book.listed(families, { section: section, search: toolbar.search.text, collections: collections, smartCollections: smartCollections })
+    readonly property var listedFamilies: Book.listed(families, {
+        section: section,
+        search: toolbar.search.text,
+        collections: collections,
+        smartCollections: smartCollections,
+        filter: hasActiveFilter ? { source: filterSource, format: filterFormat, status: filterStatus, mono: filterMono } : null
+    })
     readonly property var selectedFamily: selected === "" ? null : (families.find(family => family.family === selected) ?? null)
     readonly property var openedFamily: opened === "" ? null : (families.find(family => family.family === opened) ?? null)
     readonly property var infoFamily: opened !== "" ? openedFamily : selectedFamily
@@ -495,6 +514,7 @@ Window {
     Shortcut { sequences: ["Ctrl++", "Meta++", "Ctrl+=", "Meta+="]; onActivated: win.act("larger", () => win.setSize(win.size + 0.1)); onActivatedAmbiguously: win.act("larger", () => win.setSize(win.size + 0.1)) }
     Shortcut { sequences: ["Ctrl+-", "Meta+-"]; onActivated: win.act("smaller", () => win.setSize(win.size - 0.1)); onActivatedAmbiguously: win.act("smaller", () => win.setSize(win.size - 0.1)) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("info", () => win.infoShown = !win.infoShown); onActivatedAmbiguously: win.act("info", () => win.infoShown = !win.infoShown) }
+    Shortcut { sequences: ["Ctrl+Alt+F", "Meta+Alt+F"]; onActivated: win.act("filterBar", () => win.filterShown = !win.filterShown); onActivatedAmbiguously: win.act("filterBar", () => win.filterShown = !win.filterShown) }
 
     Item {
         id: frame
@@ -537,6 +557,130 @@ Window {
                 width: parent.width - (win.infoShown ? Look.infoWidth : 0)
                 height: parent.height
 
+                // Filter Bar strip (View ▸ Show Filter Bar, ⌥⌘F)
+                Rectangle {
+                    id: filterBar
+                    visible: win.filterShown && win.opened === ""
+                    width: parent.width
+                    height: visible ? 34 : 0
+                    color: Look.toolbarFill
+                    z: 2
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 0.5
+                        color: Look.hairline
+                    }
+
+                    Row {
+                        x: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+
+                        Repeater {
+                            model: [
+                                { group: "source", key: "all", label: "All" },
+                                { group: "source", key: "user", label: "User" },
+                                { group: "source", key: "system", label: "System" },
+                                { group: "sep", key: "s1", label: "" },
+                                { group: "format", key: "otf", label: "OpenType" },
+                                { group: "format", key: "ttf", label: "TrueType" },
+                                { group: "format", key: "variable", label: "Variable" },
+                                { group: "sep", key: "s2", label: "" },
+                                { group: "mono", key: "mono", label: "Fixed Width" },
+                                { group: "status", key: "disabled", label: "Deactivated" },
+                            ]
+                            Loader {
+                                required property var modelData
+                                anchors.verticalCenter: parent.verticalCenter
+                                sourceComponent: modelData.group === "sep" ? sepChip : filterChip
+                                property var chipData: modelData
+                            }
+                        }
+
+                        Component {
+                            id: sepChip
+                            Rectangle { width: 1; height: 14; color: Look.hairline }
+                        }
+                        Component {
+                            id: filterChip
+                            Rectangle {
+                                readonly property var d: parent.chipData
+                                readonly property bool active: d.group === "source" ? win.filterSource === d.key
+                                    : d.group === "format" ? win.filterFormat === d.key
+                                    : d.group === "status" ? win.filterStatus === d.key
+                                    : win.filterMono
+                                width: chipLbl.implicitWidth + 14
+                                height: 22
+                                radius: 11
+                                color: active ? Theme.accent.bg : (chipMouse.containsMouse ? Look.pressed : (Look.dark ? "#353433" : "#eaeae9"))
+                                Label {
+                                    id: chipLbl
+                                    anchors.centerIn: parent
+                                    text: parent.d.label
+                                    font.pixelSize: 11
+                                    font.weight: parent.active ? 600 : 500
+                                    color: parent.active ? Theme.accent.fg : Look.text
+                                }
+                                MouseArea {
+                                    id: chipMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (parent.d.group === "source")
+                                            win.filterSource = parent.d.key;
+                                        else if (parent.d.group === "format")
+                                            win.filterFormat = win.filterFormat === parent.d.key ? "all" : parent.d.key;
+                                        else if (parent.d.group === "status")
+                                            win.filterStatus = win.filterStatus === parent.d.key ? "all" : parent.d.key;
+                                        else if (parent.d.group === "mono")
+                                            win.filterMono = !win.filterMono;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Row {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Book.typefacesText(win.listedFamilies.length)
+                            font.pixelSize: 11
+                            color: Look.note
+                        }
+                        Rectangle {
+                            visible: win.hasActiveFilter
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: resetLbl.implicitWidth + 12
+                            height: 20
+                            radius: 5
+                            color: resetMouse.containsMouse ? Look.pressed : "transparent"
+                            Label {
+                                id: resetLbl
+                                anchors.centerIn: parent
+                                text: "Reset"
+                                font.pixelSize: 11
+                                font.weight: 600
+                                color: Theme.accent.bg
+                            }
+                            MouseArea {
+                                id: resetMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: win.resetFilters()
+                            }
+                        }
+                    }
+                }
+
                 // A view is made when first shown and kept, so each holds
                 // its place while another is looked at.
                 Loader {
@@ -545,7 +689,10 @@ Window {
                     readonly property bool current: win.view === "grid" && win.opened === ""
                     onCurrentChanged: if (current) used = true
                     Component.onCompleted: if (current) used = true
-                    anchors.fill: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: filterBar.bottom
+                    anchors.bottom: parent.bottom
                     active: used
                     visible: current
                     sourceComponent: GridPane { window: win }
@@ -556,7 +703,10 @@ Window {
                     readonly property bool current: win.view === "samples" && win.opened === ""
                     onCurrentChanged: if (current) used = true
                     Component.onCompleted: if (current) used = true
-                    anchors.fill: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: filterBar.bottom
+                    anchors.bottom: parent.bottom
                     active: used
                     visible: current
                     sourceComponent: SamplesPane { window: win }
@@ -567,7 +717,10 @@ Window {
                     readonly property bool current: win.view === "list" && win.opened === ""
                     onCurrentChanged: if (current) used = true
                     Component.onCompleted: if (current) used = true
-                    anchors.fill: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: filterBar.bottom
+                    anchors.bottom: parent.bottom
                     active: used
                     visible: current
                     sourceComponent: ListPane { window: win }

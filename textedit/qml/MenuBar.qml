@@ -194,6 +194,11 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Make Lower Case"; enabled: !bar.locked; onTriggered: bar.doc.transform("lower") }
             Platform.MenuItem { text: "Capitalize"; enabled: !bar.locked; onTriggered: bar.doc.transform("capitalize") }
         }
+        Menu {
+            title: "Speech"
+            Platform.MenuItem { text: "Start Speaking"; enabled: (bar.edit?.length ?? 0) > 0; onTriggered: bar.doc.startSpeaking() }
+            Platform.MenuItem { text: "Stop Speaking"; enabled: App.speaking; onTriggered: bar.doc.stopSpeaking() }
+        }
     }
     Menu {
         title: "Format"

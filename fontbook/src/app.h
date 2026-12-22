@@ -67,6 +67,7 @@ public:
     Q_INVOKABLE void activate(QQuickWindow *window);
     // Show a file in its folder, in Files (org.freedesktop.FileManager1).
     Q_INVOKABLE void reveal(const QString &path);
+    Q_INVOKABLE void copyText(const QString &text) const;
     // The Open panel, for font files to add: addRequested with those
     // chosen.
     Q_INVOKABLE void chooseFonts();

@@ -1006,6 +1006,15 @@ Window {
         if (edit && !readOnly)
             typing.transform(edit, edit.textDocument, how);
     }
+    function startSpeaking() {
+        if (!edit)
+            return;
+        const spoken = edit.selectedText !== "" ? edit.selectedText : edit.getText(0, edit.length);
+        App.speak(spoken);
+    }
+    function stopSpeaking() {
+        App.stopSpeaking();
+    }
     function pastePlain() {
         if (edit && !readOnly)
             typing.pastePlain(edit, edit.textDocument, smartCopyPaste);

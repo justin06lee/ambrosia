@@ -22,6 +22,21 @@ Item {
     readonly property color ink: window.looksActive ? Look.text : Look.textInactive
     property bool previewOpen: true
     property bool repertoireOpen: true
+    property string chosenGlyph: ""
+    property bool glyphCopied: false
+
+    Timer {
+        id: copiedTimer
+        interval: 1200
+        onTriggered: page.glyphCopied = false
+    }
+    function copyGlyph(ch) {
+        if (!ch)
+            return;
+        App.copyText(ch);
+        glyphCopied = true;
+        copiedTimer.restart();
+    }
 
     clip: true
 
@@ -134,22 +149,88 @@ Item {
         delegate: Item {
             id: cell
             required property string glyph
+            readonly property bool picked: page.chosenGlyph === glyph
             width: grid.cellWidth
             height: grid.cellHeight
             Rectangle {
                 width: page.box
                 height: page.box
                 radius: 7
-                color: Look.cardFill
-                border.width: 1
-                border.color: Look.glyphBoxRim
+                color: cell.picked ? Qt.alpha(Theme.accent.bg, Look.dark ? 0.28 : 0.14) : Look.cardFill
+                border.width: cell.picked ? 1.5 : 1
+                border.color: cell.picked ? Theme.accent.bg : Look.glyphBoxRim
                 Text {
                     anchors.centerIn: parent
                     text: cell.glyph
                     font.family: page.family?.family ?? ""
                     font.styleName: page.style?.name ?? ""
-                    font.pixelSize: page.box * 0.5
+                    font.pixelSize: Math.max(12, Math.round(page.box * 0.5))
                     color: page.ink
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: page.chosenGlyph = cell.glyph
+                    onDoubleClicked: {
+                        page.chosenGlyph = cell.glyph;
+                        page.copyGlyph(cell.glyph);
+                    }
+                }
+            }
+        }
+    }
+
+    // Floating Unicode scalar & Copy pill when a Repertoire glyph is clicked
+    Rectangle {
+        visible: page.window.pageMode === "specimen" && page.chosenGlyph !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 14
+        width: glyphBar.implicitWidth + 24
+        height: 32
+        radius: 16
+        color: Look.dark ? "#323130" : "#ffffff"
+        border.width: 0.5
+        border.color: Look.hairline
+        z: 3
+
+        Row {
+            id: glyphBar
+            anchors.centerIn: parent
+            spacing: 10
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: page.chosenGlyph
+                font.family: page.family?.family ?? ""
+                font.styleName: page.style?.name ?? ""
+                font.pixelSize: 16
+                color: page.ink
+            }
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Book.glyphCodepoint(page.chosenGlyph)
+                font.family: Theme.monoFont
+                font.pixelSize: 12
+                color: Look.note
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: copyBtnLbl.implicitWidth + 14
+                height: 20
+                radius: 10
+                color: page.glyphCopied ? "#30d158" : Theme.accent.bg
+                Label {
+                    id: copyBtnLbl
+                    anchors.centerIn: parent
+                    text: page.glyphCopied ? "Copied" : "Copy"
+                    font.pixelSize: 11
+                    font.weight: 600
+                    color: "#ffffff"
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: page.copyGlyph(page.chosenGlyph)
                 }
             }
         }

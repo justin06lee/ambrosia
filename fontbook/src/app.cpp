@@ -4,6 +4,7 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QClipboard>
 #include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -103,6 +104,12 @@ void App::reveal(const QString &path)
                                                        QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("ShowItems"));
     call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
     QDBusConnection::sessionBus().asyncCall(call);
+}
+
+void App::copyText(const QString &text) const
+{
+    if (!text.isEmpty())
+        QGuiApplication::clipboard()->setText(text);
 }
 
 void App::Open(const QStringList &files, const QString &token)

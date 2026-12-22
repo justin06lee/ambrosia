@@ -240,3 +240,20 @@ describe("activate and deactivate fonts", () => {
         ]);
     });
 });
+
+describe("filter bar facets and glyph codepoints", () => {
+    test("listed filters by source, format, mono, and status facets and formats Unicode scalars", () => {
+        const list = [
+            { family: "Inter", format: "OpenType TrueType", user: false, mono: false, disabled: false, variable: true, styles: [{ name: "Regular" }] },
+            { family: "Fira Code", format: "OpenType TrueType", user: true, mono: true, disabled: true, variable: false, styles: [{ name: "Regular" }] },
+            { family: "Source Serif", format: "OpenType PostScript", user: true, mono: false, disabled: false, variable: false, styles: [{ name: "Regular" }] },
+        ];
+        expect(Book.listed(list, { section: "all", filter: { source: "user" } }).map((f: any) => f.family)).toEqual(["Fira Code", "Source Serif"]);
+        expect(Book.listed(list, { section: "all", filter: { format: "variable" } }).map((f: any) => f.family)).toEqual(["Inter"]);
+        expect(Book.listed(list, { section: "all", filter: { mono: true } }).map((f: any) => f.family)).toEqual(["Fira Code"]);
+        expect(Book.listed(list, { section: "all", filter: { status: "disabled" } }).map((f: any) => f.family)).toEqual(["Fira Code"]);
+        expect(Book.glyphCodepoint("A")).toBe("U+0041");
+        expect(Book.glyphCodepoint("😀")).toBe("U+1F600");
+        expect(Book.glyphCodepoint("")).toBe("");
+    });
+});

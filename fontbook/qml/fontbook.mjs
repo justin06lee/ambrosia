@@ -248,7 +248,7 @@ export function sectionTitle(key, languages, smartCollections) {
 }
 
 // The typefaces a place holds, those whose names (or a style's) hold every
-// word searched for.
+// word searched for, and any active Filter Bar facet chips.
 export function listed(families, options) {
     const section = options.section || "all";
     const words = (options.search || "").toLowerCase().split(/\s+/).filter(word => word !== "");
@@ -257,6 +257,7 @@ export function listed(families, options) {
         ? ((options.smartCollections || []).find(sc => sc.id === section.slice(6)) || null)
         : null;
     const lang = section.startsWith("lang:") ? section.slice(5) : "";
+    const filter = options.filter || null;
     return families.filter(family => {
         if (section === "mine" && !family.user)
             return false;
@@ -268,11 +269,42 @@ export function listed(families, options) {
             return false;
         if (smartTarget !== null && !matchesSmartCollection(family, smartTarget))
             return false;
+        if (filter) {
+            if (filter.source === "user" && !family.user)
+                return false;
+            if (filter.source === "system" && family.user)
+                return false;
+            if (filter.status === "active" && family.disabled)
+                return false;
+            if (filter.status === "disabled" && !family.disabled)
+                return false;
+            if (filter.mono && !family.mono)
+                return false;
+            if (filter.format && filter.format !== "all") {
+                const fmt = String(family.format || "").toLowerCase();
+                if (filter.format === "otf" && !fmt.includes("opentype") && !fmt.includes("postscript"))
+                    return false;
+                if (filter.format === "ttf" && !fmt.includes("truetype"))
+                    return false;
+                if (filter.format === "variable" && !family.variable && !fmt.includes("variable"))
+                    return false;
+            }
+        }
         if (words.length === 0)
             return true;
         const text = (family.family + " " + family.styles.map(style => style.name + " " + (style.postscript || "")).join(" ")).toLowerCase();
         return words.every(word => text.includes(word));
     });
+}
+
+// Format a glyph character's Unicode scalar value, e.g. "U+0041" or "U+1F600".
+export function glyphCodepoint(glyph) {
+    if (!glyph || typeof glyph !== "string")
+        return "";
+    const cp = glyph.codePointAt(0);
+    if (cp === undefined)
+        return "";
+    return "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
 }
 
 // How many cards fit a row and how far apart they stand: at least
