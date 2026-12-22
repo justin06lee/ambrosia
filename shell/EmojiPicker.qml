@@ -253,13 +253,32 @@ Item {
     }
 
     function find(q) {
-        const parts = q.split(/\s+/).filter(part => part !== "");
+        const trimmed = q.trim();
+        const parts = trimmed.split(/\s+/).filter(part => part !== "");
         const found = [];
+        let exactCp = -1;
+        const cpMatch = trimmed.match(/^(?:u\+|0x)([0-9a-f]{2,6})$/i) || trimmed.match(/^([0-9a-f]{4,6})$/i);
+        if (cpMatch) {
+            const parsed = parseInt(cpMatch[1], 16);
+            if (parsed >= 0x21 && parsed <= 0x10FFFF && !(parsed >= 0xD800 && parsed <= 0xDFFF))
+                exactCp = parsed;
+        }
+        let cpMatchedCatalog = false;
         // Search active catalog first, then the other catalog so searching "command" or "arrow" works anywhere!
         const catalogs = symbolsMode ? [mappedSymbolGroups, groups] : [groups, mappedSymbolGroups];
         for (const cat of catalogs) {
             for (const group of cat) {
                 for (const item of group.items) {
+                    const itemCp = item.emoji ? item.emoji.codePointAt(0) : -1;
+                    if (exactCp >= 0 && itemCp === exactCp) {
+                        cpMatchedCatalog = true;
+                        found.push({ item: item, score: 100, at: found.length });
+                        continue;
+                    }
+                    if (trimmed !== "" && (item.emoji === trimmed || stripTone(item.emoji) === trimmed)) {
+                        found.push({ item: item, score: 90, at: found.length });
+                        continue;
+                    }
                     const names = item.key.split(/[\s:,-]+/);
                     const words = item.words.split(" ");
                     let total = 0;
@@ -280,6 +299,14 @@ Item {
                     if (total > 0) found.push({ item: item, score: total, at: found.length });
                 }
             }
+        }
+        if (exactCp >= 0 && !cpMatchedCatalog) {
+            const hex = "U+" + exactCp.toString(16).toUpperCase().padStart(4, "0");
+            found.unshift({
+                item: { emoji: String.fromCodePoint(exactCp), name: "unicode " + hex.toLowerCase(), key: hex.toLowerCase(), words: "unicode", isSymbol: true },
+                score: 100,
+                at: -1,
+            });
         }
         found.sort((a, b) => b.score - a.score || a.at - b.at);
         return found.slice(0, 20 * size.columns).map(entry => entry.item);
@@ -442,17 +469,34 @@ Item {
                     case Qt.Key_Down:
                         panel.move(0, 1);
                         break;
+                    case Qt.Key_PageUp:
+                        panel.move(0, -5);
+                        break;
+                    case Qt.Key_PageDown:
+                        panel.move(0, 5);
+                        break;
+                    case Qt.Key_Tab:
+                        panel.symbolsMode = !panel.symbolsMode;
+                        break;
                     case Qt.Key_Return:
                     case Qt.Key_Enter:
                         panel.accept();
                         break;
                     default:
+                        if (command && event.key === Qt.Key_A) {
+                            selectAll();
+                            break;
+                        }
                         if (command && event.key === Qt.Key_C && selectedText === "") {
                             panel.copyCurrent();
                             break;
                         }
                         if (command && event.key === Qt.Key_D && panel.currentCell) {
                             panel.toggleFavorite(panel.currentCell.emoji);
+                            break;
+                        }
+                        if (command && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+                            panel.jump(event.key - Qt.Key_1);
                             break;
                         }
                         if (event.matches(StandardKey.Paste)) {
