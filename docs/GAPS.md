@@ -506,8 +506,11 @@ it is a copy.
     and two recent apps at the bottom and at the left, magnification
     under the pointer past the line, a closed one staying, the fourth
     pushing the closed one out, the menu's row, both drags, the switch
-    both ways. Still missing: a fan, sorting and the stack's own menu,
-    dragging out of it, minimized windows in the Dock (KWin gives the
+    both ways. Since later rounds the Downloads stack also supports curved Fan
+    view (`StackFan.qml`, `Fan`/`Grid`/`Automatic`), Sort By (`Name`/`Date
+    Added`/`Kind`), Display as (`Folder`/`Stack`), its full right-click menu,
+    and dragging files straight out of the stack (`Drag.Automatic`). Still
+    missing: minimized windows in the Dock (KWin gives the
     shell no picture of a window: no capture protocol a Wayland client
     of its may use); no suggested apps (a Mac's come from Siri and
     Handoff); recent apps can't be put in an order of one's own;
@@ -683,8 +686,11 @@ it is a copy.
     one gray and mostly empty). Seen on tenet (2026-11-23) with a test
     item in color: there, hidden by its switch, back again. Not seen: an
     item without a menu, an Xembed-only tray icon (those need a proxy we
-    don't run). Still missing: reordering by ⌘-drag, and an input source
-    item.
+    don't run). Status items now also support ⌘-drag reordering (and dragging off
+    the bar to hide, persisted in `Settings.menuBarOrder`), an Input Sources menu
+    bar item (`InputSources`), and (since round 1696) Ambrosia menu `Recent Items`
+    listing both Applications (resolved display names) and freedesktop XBEL Documents
+    (`~/.local/share/recently-used.xbel`) with unified `Clear Menu`.
 
 ### System surfaces
 

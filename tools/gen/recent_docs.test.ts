@@ -1,0 +1,32 @@
+import { describe, expect, test } from "bun:test";
+// @ts-ignore — QML ES module without TypeScript declarations
+import { parseRecentXbel } from "../../shell/recent_docs.mjs";
+
+describe("Ambrosia menu Recent Items Documents XBEL parser", () => {
+    test("parses file:// bookmarks sorted newest-first with XML & URI decoding", () => {
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<xbel version="1.0">
+  <bookmark href="file:///home/justin/Documents/Old%20Notes.rtf" added="2026-12-01T10:00:00Z" modified="2026-12-02T10:00:00Z" visited="2026-12-02T12:00:00Z"/>
+  <bookmark href="https://example.com/ignored" visited="2026-12-22T10:00:00Z"/>
+  <bookmark href="file:///home/justin/Desktop/Budget%20%26%20Plan.pdf" added="2026-12-20T08:00:00Z" modified="2026-12-21T09:00:00Z" visited="2026-12-22T09:30:00Z"/>
+  <bookmark href="file:///home/justin/Documents/R%26D%20&amp;%20Specs.md" visited="2026-12-19T14:00:00Z"/>
+</xbel>`;
+        const docs = parseRecentXbel(xml, 10);
+        expect(docs.length).toBe(3);
+        expect(docs[0].name).toBe("Budget & Plan.pdf");
+        expect(docs[0].path).toBe("/home/justin/Desktop/Budget & Plan.pdf");
+        expect(docs[1].name).toBe("R&D & Specs.md");
+        expect(docs[2].name).toBe("Old Notes.rtf");
+    });
+
+    test("deduplicates paths and respects limit", () => {
+        const xml = `<xbel>
+  <bookmark href="file:///tmp/a.txt" visited="2026-12-22T01:00:00Z"/>
+  <bookmark href="file:///tmp/a.txt" visited="2026-12-22T02:00:00Z"/>
+  <bookmark href="file:///tmp/b.txt" visited="2026-12-22T03:00:00Z"/>
+  <bookmark href="file:///tmp/c.txt" visited="2026-12-22T04:00:00Z"/>
+</xbel>`;
+        const docs = parseRecentXbel(xml, 2);
+        expect(docs.map((d: { name: string }) => d.name)).toEqual(["c.txt", "b.txt"]);
+    });
+});
