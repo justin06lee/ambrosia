@@ -82,6 +82,44 @@ const TEMP = {
     k: "k", kelvin: "k",
 };
 
+const DEFAULT_RATES = {
+    EUR: 1, USD: 1.08, GBP: 0.85, JPY: 162, KRW: 1480, CAD: 1.48, AUD: 1.65,
+    CHF: 0.96, CNY: 7.82, HKD: 8.42, SGD: 1.45, TWD: 34.8, INR: 90.5,
+    MXN: 18.6, BRL: 5.55, SEK: 11.3, NOK: 11.6, DKK: 7.46, NZD: 1.79,
+};
+
+const CURRENCY_ALIASES = {
+    $: "USD", usd: "USD", dollar: "USD", dollars: "USD",
+    "€": "EUR", eur: "EUR", euro: "EUR", euros: "EUR",
+    "£": "GBP", gbp: "GBP",
+    "¥": "JPY", jpy: "JPY", yen: "JPY",
+    "₩": "KRW", krw: "KRW", won: "KRW",
+    cad: "CAD", aud: "AUD", chf: "CHF", cny: "CNY", rmb: "CNY", yuan: "CNY",
+    hkd: "HKD", sgd: "SGD", twd: "TWD", inr: "INR", rupee: "INR", rupees: "INR",
+    mxn: "MXN", peso: "MXN", pesos: "MXN", brl: "BRL", sek: "SEK", nok: "NOK",
+    dkk: "DKK", nzd: "NZD",
+};
+
+const ZERO_DECIMAL_CURRENCIES = { JPY: true, KRW: true };
+
+function resolveCurrency(token, rates) {
+    const t = String(token ?? "").trim();
+    if (!t) return null;
+    const low = t.toLowerCase();
+    if (CURRENCY_ALIASES[low]) return CURRENCY_ALIASES[low];
+    const up = t.toUpperCase();
+    if (/^[A-Z]{3}$/.test(up) && ((rates && rates[up] > 0) || DEFAULT_RATES[up] > 0))
+        return up;
+    return null;
+}
+
+function formatMoney(value, code) {
+    if (!Number.isFinite(value)) return "";
+    if (ZERO_DECIMAL_CURRENCIES[code])
+        return `${Math.round(value).toLocaleString("en-US")} ${code}`;
+    return `${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${code}`;
+}
+
 function formatNum(value) {
     if (!Number.isFinite(value)) return "";
     const abs = Math.abs(value);
@@ -101,9 +139,23 @@ function convertTemp(value, fromKey, toKey) {
     return { out: c + 273.15, label: "K" };
 }
 
-export function convertUnits(raw) {
+export function convertUnits(raw, rates = null) {
     const s = String(raw ?? "").trim();
     if (!s) return null;
+
+    // Prefix-symbol currency query: "$100 to eur", "€45 in £", "¥10000 to usd", "₩50000 in usd"
+    const symCur = s.match(/^([$€£¥₩])\s*([-+]?\d[\d,]*(?:\.\d+)?)\s+(?:to|in|as|->)\s+([$€£¥₩]|[a-zA-Z]{3,10})$/i);
+    if (symCur) {
+        const fromCode = resolveCurrency(symCur[1], rates);
+        const toCode = resolveCurrency(symCur[3], rates);
+        const val = parseFloat(symCur[2].replace(/,/g, ""));
+        const table = Object.assign({}, DEFAULT_RATES, rates || {});
+        if (fromCode && toCode && fromCode !== toCode && Number.isFinite(val) && table[fromCode] > 0 && table[toCode] > 0) {
+            const converted = (val / table[fromCode]) * table[toCode];
+            const ans = formatMoney(converted, toCode);
+            return { answer: ans, copyValue: ans, detail: `${formatMoney(val, fromCode)} =` };
+        }
+    }
 
     // Compound feet & inches: "5 ft 10 in to cm" or "5'10\" to cm"
     const comp = s.match(/^(\d+(?:\.\d+)?)\s*(?:ft|feet|foot|')\s*(\d+(?:\.\d+)?)\s*(?:in|inch|inches|")?\s+(?:to|in|as|->)\s+([a-zA-Z°/²2\s]+)$/i);
@@ -119,7 +171,7 @@ export function convertUnits(raw) {
         }
     }
 
-    const m = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*([a-zA-Z°/²2]+(?:\s+oz)?)\s+(?:to|in|as|->)\s+([a-zA-Z°/²2]+(?:\s+oz)?)$/i);
+    const m = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*([$€£¥₩]|[a-zA-Z°/²2]+(?:\s+oz)?)\s+(?:to|in|as|->)\s+([$€£¥₩]|[a-zA-Z°/²2]+(?:\s+oz)?)$/i);
     if (!m) return null;
     const value = parseFloat(m[1].replace(/,/g, ""));
     if (!Number.isFinite(value)) return null;
@@ -141,7 +193,47 @@ export function convertUnits(raw) {
             return { answer: `${num} ${b.label}`, copyValue: num, detail: `${formatNum(value)} ${a.label} =` };
         }
     }
+
+    const fromCode = resolveCurrency(m[2], rates);
+    const toCode = resolveCurrency(m[3], rates);
+    if (fromCode && toCode && fromCode !== toCode) {
+        const table = Object.assign({}, DEFAULT_RATES, rates || {});
+        if (table[fromCode] > 0 && table[toCode] > 0) {
+            const converted = (value / table[fromCode]) * table[toCode];
+            const ans = formatMoney(converted, toCode);
+            return { answer: ans, copyValue: ans, detail: `${formatMoney(value, fromCode)} =` };
+        }
+    }
     return null;
+}
+
+export function parseWebTarget(raw) {
+    const s = String(raw ?? "").trim();
+    if (!s || /\s/.test(s)) return null;
+    if (/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(s))
+        return { url: s, display: s.replace(/^https?:\/\//i, "") };
+    if (/^localhost(:\d+)?(\/\S*)?$/i.test(s))
+        return { url: "http://" + s, display: s };
+    if (/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:com|org|net|io|dev|edu|gov|ai|app|co|me|gg|uk|jp|kr|de|fr|ca|au)(?::\d+)?(?:\/\S*)?$/i.test(s))
+        return { url: "https://" + s, display: s };
+    return null;
+}
+
+export function parseLocalItems(text) {
+    const out = [];
+    for (const line of String(text ?? "").split(/\r?\n/)) {
+        if (!line) continue;
+        const parts = line.split("\t");
+        if (parts.length < 3) continue;
+        const kind = parts[0];
+        const title = (parts[1] ?? "").trim();
+        const detail = (parts[2] ?? "").trim();
+        const extra = (parts[3] ?? "").trim();
+        if (!title) continue;
+        if (kind === "note" || kind === "event" || kind === "reminder")
+            out.push({ kind, title, detail, extra });
+    }
+    return out;
 }
 
 const MATH_FUNCS = {

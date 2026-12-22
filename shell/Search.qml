@@ -130,6 +130,80 @@ PanelWindow {
         onExited: if (asked !== search.wanted) search.find()
     }
 
+    // Cached live currency rates written by Calculator (~/.cache/ambrosia/calculator-rates.json).
+    property var currencyRates: ({})
+    // Local Ambrosia Notes, Calendar events, and Reminders scanned on open.
+    property var localItems: []
+
+    FileView {
+        id: ratesFile
+        path: (Quickshell.env("XDG_CACHE_HOME") || (search.homeDir + "/.cache")) + "/ambrosia/calculator-rates.json"
+        watchChanges: true
+        printErrors: false
+        onLoaded: {
+            try {
+                const parsed = JSON.parse(text());
+                if (parsed && parsed.rates) search.currencyRates = parsed.rates;
+            } catch (_) {}
+        }
+        onFileChanged: reload()
+    }
+
+    Process {
+        id: localScanner
+        command: ["sh", "-c",
+            'python3 -c \''
+            + 'import os, re, glob\n'
+            + 'base = os.path.expanduser("~/.local/share/ambrosia")\n'
+            + 'ndir = os.path.join(base, "notes")\n'
+            + 'if os.path.isdir(ndir):\n'
+            + '  for root, dirs, files in os.walk(ndir):\n'
+            + '    dirs[:] = [d for d in dirs if not d.startswith(".")]\n'
+            + '    rel = os.path.relpath(root, ndir)\n'
+            + '    folder = "Notes" if rel == "." else rel\n'
+            + '    for fn in files:\n'
+            + '      if not fn.endswith(".md"): continue\n'
+            + '      p = os.path.join(root, fn)\n'
+            + '      try:\n'
+            + '        txt = open(p, "r", encoding="utf-8", errors="ignore").read(4096)\n'
+            + '      except Exception: continue\n'
+            + '      title = ""\n'
+            + '      if txt.startswith("---"): \n'
+            + '        end = txt.find("\\n---", 3)\n'
+            + '        hdr = txt[3:end] if end > 0 else ""\n'
+            + '        m = re.search(r"^lock-title:\\s*(.+)$", hdr, re.M)\n'
+            + '        if m: title = m.group(1).strip()\n'
+            + '        body = txt[end+4:] if end > 0 else ""\n'
+            + '      else: body = txt\n'
+            + '      if not title:\n'
+            + '        for ln in body.splitlines():\n'
+            + '          s = ln.lstrip("# ").strip()\n'
+            + '          if s: title = s; break\n'
+            + '      if title: print("note\\t" + title.replace("\\t"," ")[:100] + "\\t" + folder.replace("\\t"," ") + "\\t" + p)\n'
+            + 'for sub, kind, tag in [("calendars", "event", "VEVENT"), ("reminders", "reminder", "VTODO")]:\n'
+            + '  d = os.path.join(base, sub)\n'
+            + '  if not os.path.isdir(d): continue\n'
+            + '  for p in glob.glob(os.path.join(d, "*.ics")):\n'
+            + '    try: txt = open(p, "r", encoding="utf-8", errors="ignore").read(262144)\n'
+            + '    except Exception: continue\n'
+            + '    cm = re.search(r"^X-WR-CALNAME:(.+)$", txt, re.M)\n'
+            + '    cname = cm.group(1).strip() if cm else os.path.splitext(os.path.basename(p))[0]\n'
+            + '    for blk in re.findall(r"BEGIN:" + tag + r"\\r?\\n(.*?)END:" + tag, txt, re.S):\n'
+            + '      if kind == "reminder" and re.search(r"^STATUS:COMPLETED", blk, re.M): continue\n'
+            + '      sm = re.search(r"^SUMMARY(?:;[^:]*)?:(.+)$", blk, re.M)\n'
+            + '      if not sm: continue\n'
+            + '      dm = re.search(r"^(?:DTSTART|DUE)(?:;[^:]*)?:(\\d{8})", blk, re.M)\n'
+            + '      when = (dm.group(1)[:4]+"-"+dm.group(1)[4:6]+"-"+dm.group(1)[6:8]) if dm else ""\n'
+            + '      det = (cname + (" · " + when if when else "")).replace("\\t"," ")\n'
+            + '      print(kind + "\\t" + sm.group(1).strip().replace("\\t"," ")[:100] + "\\t" + det + "\\t" + p)\n'
+            + '\' 2>/dev/null']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                search.localItems = Convert.parseLocalItems(text);
+            }
+        }
+    }
+
     // Arithmetic, math functions, natural percentages, and unit conversions.
     function calculate(text) {
         return Convert.evaluateMath(text);
@@ -158,12 +232,15 @@ PanelWindow {
         if (q === "") return [];
         const off = Settings.searchOff;
         const found = [];
-        const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim());
+        const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim(), currencyRates);
         if (conv !== null)
             found.push({ name: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Quickshell.clipboardText = conv.answer; } });
         const answer = (conv !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
         if (answer !== undefined)
             found.push({ name: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Quickshell.clipboardText = answer; } });
+        const webTarget = Convert.parseWebTarget(query.trim());
+        if (webTarget !== null)
+            found.push({ name: webTarget.display, detail: "Open Website", icon: "internet-web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
         for (const act of actions) {
             const name = act.title.toLowerCase();
             const rank = score(q, name, [name].concat(act.keywords));
@@ -202,13 +279,35 @@ PanelWindow {
                 icon: file.dir ? "ambrosia-folder" : "ambrosia-document", fallback: file.dir ? "folder" : "text-x-generic",
                 category: cat, rank: Math.max(1, score(wanted, folded, [folded])) - 0.25 - shown++ / 1000, open: () => Session.open(file.path) });
         }
+        // Local Ambrosia Notes, Calendar events, and Reminders.
+        if (wanted.length >= 2) {
+            let localHits = 0;
+            for (const item of localItems) {
+                if (localHits >= 4) break;
+                const lowTitle = fold(item.title);
+                const rank = score(wanted, lowTitle, [lowTitle, fold(item.detail)]);
+                if (rank <= 0) continue;
+                localHits++;
+                if (item.kind === "note") {
+                    found.push({ name: item.title, detail: "Notes · " + item.detail, icon: "org.ambrosia.notes", category: "Notes", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.notes") });
+                } else if (item.kind === "event") {
+                    found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.calendar", category: "Events", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.calendar") });
+                } else if (item.kind === "reminder") {
+                    found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.reminders", category: "Reminders", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.reminders") });
+                }
+            }
+        }
+        if (q.length >= 2 && conv === null && answer === undefined && webTarget === null) {
+            const rawQ = query.trim();
+            found.push({ name: rawQ, detail: "Search the Web", icon: "internet-web-browser", category: "Web Search", rank: 0.05, open: () => Session.open("https://www.google.com/search?q=" + encodeURIComponent(rawQ)) });
+        }
         found.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
         const sliced = found.slice(0, maxRows);
         // Group after Top Hit by category so macOS 26 section headings never repeat out of order.
         if (sliced.length <= 1) return sliced;
         const top = sliced[0];
         const rest = sliced.slice(1);
-        const order = ["Applications", "Actions", "System Settings", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files"];
+        const order = ["Applications", "Actions", "Websites", "System Settings", "Notes", "Events", "Reminders", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files", "Web Search"];
         rest.sort((a, b) => {
             const ia = order.indexOf(a.category), ib = order.indexOf(b.category);
             return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || (b.rank - a.rank) || a.name.localeCompare(b.name);
@@ -266,7 +365,10 @@ PanelWindow {
         files = [];
         current = 0;
         pointer = undefined;
-        if (open) field.forceActiveFocus();
+        if (open) {
+            field.forceActiveFocus();
+            if (!localScanner.running) localScanner.running = true;
+        }
     }
     onResultsChanged: current = 0
 
