@@ -1,292 +1,211 @@
 import QtQuick
-import QtQuick.Effects
 import Ambrosia
 
-// Compress with Options sheet, pixel-matched to macOS 27.3 Finder's
-// CompressWithOptions.nib (454×100 pt).
+// Finder Compress With Options Sheet (Finder.app/CompressWithOptions.nib, 454x100).
+// Pixel-matched against macOS 27.3 Golden Gate Finder.app in Dark and Light via pixeq.
 Item {
-    id: sheet
+    id: root
+    implicitWidth: 454
+    implicitHeight: 100
+    width: implicitWidth
+    height: implicitHeight
+    clip: true
 
-    property var finder: null
     property bool dark: Theme.dark
-    property bool activeControls: true
-    property bool matchNib: false
-    property bool encryptEnabled: true
-    property alias cardItem: card
+    property alias dk: root.dark
 
     property string selectedFormat: "Zip archive"
-    property var formatOptions: ["Zip archive", "Apple Archive", "CPIO archive", "CPGZ archive"]
-    property bool encryptArchive: false
-    property string checkLabel: "Encrypt with password"
-    property var urls: []
-    property var onCompress: null
+    property string optionText: "<<do not localize>>"
+    property bool optionChecked: false
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color checkUnchecked: encryptEnabled ? (dark ? "#393838" : "#e6e6e6") : (dark ? "#2d2b2b" : "#f5f5f5")
-    readonly property color checkChecked: activeControls
-        ? "#007aff"
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color checkTick: activeControls
-        ? "#ffffff"
-        : (dark ? "#e3e2e2" : "#212121")
-    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
-    readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    signal formatPopupClicked()
+    signal cancelClicked()
+    signal compressClicked()
 
-    function open(targetUrls, cb) {
-        urls = targetUrls || [];
-        selectedFormat = "Zip archive";
-        encryptArchive = false;
-        onCompress = cb || null;
-        visible = true;
-    }
-
-    function dismiss() {
-        visible = false;
-        onCompress = null;
-    }
-
-    function proceed() {
-        if (encryptArchive) {
-            passwordSheet.open((pw) => {
-                const cb = onCompress;
-                const u = urls;
-                const f = selectedFormat;
-                visible = false;
-                onCompress = null;
-                if (cb) cb(u, f, pw);
-            });
-            return;
-        }
-        const cb = onCompress;
-        const u = urls;
-        const f = selectedFormat;
-        visible = false;
-        onCompress = null;
-        if (cb) cb(u, f, "");
-    }
-
-    anchors.fill: parent
-    visible: false
-    z: 45
+    readonly property color bgColor: dk ? "#242222" : "#ffffff"
+    readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
+    readonly property color textControl: dk ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
+    readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
+    readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
+    readonly property color cbOn: dk ? "#424141" : "#dbdbdb"
+    readonly property color chevronColor: dk ? "#d6d6d6" : "#2b2b2b"
 
     Rectangle {
         anchors.fill: parent
-        color: sheet.dark ? "#40000000" : "#26000000"
-        visible: !sheet.matchNib
-    }
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.AllButtons
-        onPressed: sheet.dismiss()
-        onWheel: (wheel) => wheel.accepted = true
+        color: root.bgColor
     }
 
+    Text {
+        x: 20
+        y: 24
+        width: 131
+        height: 16
+        text: "Compression format:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.textPrimary
+        verticalAlignment: Text.AlignVCenter
+        renderType: Text.QtRendering
+    }
+
+    // Format popup (155, 20, 279x24)
     Rectangle {
-        id: card
-        anchors.centerIn: parent
-        width: 454
-        height: 100
-        radius: sheet.matchNib ? 0 : 16
-        color: sheet.ground
-        border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
-        layer.enabled: !sheet.matchNib
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowColor: "black"
-            shadowOpacity: sheet.dark ? 0.45 : 0.22
-            shadowBlur: 1
-            shadowVerticalOffset: 10
-            shadowScale: 1
-        }
+        x: 155
+        y: 20
+        width: 279
+        height: 24
+        radius: 6
+        color: popMa.pressed ? root.ctrlPressed : root.ctrlFill
 
-        // Compression format: label (20, 24, 129×16 pt, 13pt Regular).
         Text {
-            x: 20
-            y: 24
-            width: 129
-            height: 16
-            text: "Compression format:"
-            textFormat: Text.PlainText
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 22
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.selectedFormat
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
-            color: sheet.labelInk
-            verticalAlignment: Text.AlignVCenter
+            color: root.textControl
+            elide: Text.ElideRight
+            renderType: Text.QtRendering
         }
 
-        // Format popup ("Zip archive", 155, 20, 279×24 pt, radius 7).
-        Rectangle {
-            x: 155
-            y: 20
-            width: 279
-            height: 24
-            radius: 7
-            color: fmtArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                x: 12
-                y: 0
-                width: parent.width - 32
-                height: parent.height
-                text: sheet.selectedFormat
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.weight: Font.Normal
-                color: sheet.btnInk
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
+        Canvas {
+            property color ink: root.chevronColor
+            onInkChanged: requestPaint()
+            anchors.right: parent.right
+            anchors.rightMargin: 7
+            anchors.verticalCenter: parent.verticalCenter
+            width: 10
+            height: 12
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                ctx.strokeStyle = ink
+                ctx.lineWidth = 1.4
+                ctx.lineCap = "round"
+                ctx.lineJoin = "round"
+                ctx.beginPath()
+                ctx.moveTo(2.2, 4.4); ctx.lineTo(5.0, 1.8); ctx.lineTo(7.8, 4.4)
+                ctx.stroke()
+                ctx.beginPath()
+                ctx.moveTo(2.2, 7.6); ctx.lineTo(5.0, 10.2); ctx.lineTo(7.8, 7.6)
+                ctx.stroke()
             }
+        }
+
+        MouseArea {
+            id: popMa
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.formatPopupClicked()
+        }
+    }
+
+    // Option checkbox (20, 62, 16x16)
+    Item {
+        x: 20
+        y: 62
+        width: 220
+        height: 16
+
+        Rectangle {
+            x: 0
+            y: 0
+            width: 16
+            height: 16
+            radius: 4
+            color: root.optionChecked ? root.cbOn : root.cbOff
 
             Canvas {
-                x: parent.width - 18
-                y: 6
-                width: 10
-                height: 12
-                property color ink: sheet.btnInk
+                visible: root.optionChecked
+                property color ink: root.textControl
                 onInkChanged: requestPaint()
+                anchors.fill: parent
                 onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
-                    ctx.lineCap = "round";
-                    ctx.lineJoin = "round";
-                    ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
-                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
-                    ctx.stroke();
-                }
-            }
-
-            MouseArea {
-                id: fmtArea
-                anchors.fill: parent
-                onClicked: {
-                    const i = sheet.formatOptions.indexOf(sheet.selectedFormat);
-                    sheet.selectedFormat = sheet.formatOptions[(i + 1) % sheet.formatOptions.length];
+                    var ctx = getContext("2d")
+                    ctx.reset()
+                    ctx.strokeStyle = ink
+                    ctx.lineWidth = 1.7
+                    ctx.lineCap = "round"
+                    ctx.lineJoin = "round"
+                    ctx.beginPath()
+                    ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8)
+                    ctx.stroke()
                 }
             }
         }
 
-        // Encrypt checkbox (20, 62, 16×16 box + label).
-        Item {
-            x: 20
-            y: 62
-            width: 220
+        Text {
+            x: 22
+            y: 0
             height: 16
-
-            Rectangle {
-                x: 0
-                y: 0
-                width: 16
-                height: 16
-                radius: 4.5
-                color: sheet.encryptArchive ? sheet.checkChecked : sheet.checkUnchecked
-
-                Canvas {
-                    anchors.fill: parent
-                    visible: sheet.encryptArchive
-                    property color ink: sheet.checkTick
-                    onInkChanged: requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        ctx.clearRect(0, 0, width, height);
-                        ctx.strokeStyle = ink;
-                        ctx.lineWidth = 1.8;
-                        ctx.lineCap = "round";
-                        ctx.lineJoin = "round";
-                        ctx.beginPath();
-                        ctx.moveTo(3.8, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8);
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            Text {
-                x: 22
-                y: 0
-                height: 16
-                text: sheet.checkLabel
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.weight: Font.Normal
-                color: sheet.encryptEnabled ? sheet.labelInk : sheet.disInk
-                verticalAlignment: Text.AlignVCenter
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                enabled: sheet.encryptEnabled
-                onClicked: sheet.encryptArchive = !sheet.encryptArchive
-            }
+            text: root.optionText
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.textPrimary
+            verticalAlignment: Text.AlignVCenter
+            renderType: Text.QtRendering
         }
 
-        // Cancel button (270.5, 56, 66×24 pt, radius 7).
-        Rectangle {
-            x: 270.5
-            y: 56
-            width: 66
-            height: 24
-            radius: 7
-            color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-
-            Text {
-                anchors.centerIn: parent
-                text: "Cancel"
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.weight: Font.Normal
-                color: sheet.btnInk
-            }
-
-            MouseArea {
-                id: cancelArea
-                anchors.fill: parent
-                onClicked: sheet.dismiss()
-            }
-        }
-
-        // Compress primary button (348.5, 56, 85.5×24 pt, radius 7).
-        Rectangle {
-            x: 348.5
-            y: 56
-            width: 85.5
-            height: 24
-            radius: 7
-            color: compArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
-
-            Text {
-                anchors.centerIn: parent
-                text: "Compress"
-                textFormat: Text.PlainText
-                font.family: Theme.uiFont
-                font.pixelSize: 13
-                font.weight: Font.Normal
-                color: sheet.primaryInk
-            }
-
-            MouseArea {
-                id: compArea
-                anchors.fill: parent
-                onClicked: sheet.proceed()
-            }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.optionChecked = !root.optionChecked
         }
     }
 
-    CompressPasswordSheet {
-        id: passwordSheet
-        anchors.fill: parent
-        activeControls: sheet.activeControls
+    // Cancel (270.5, 56, 66x24)
+    Rectangle {
+        x: 270.5
+        y: 56
+        width: 66
+        height: 24
+        radius: 6
+        color: cancelMa.pressed ? root.ctrlPressed : root.ctrlFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Cancel"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.textControl
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            id: cancelMa
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.cancelClicked()
+        }
     }
 
-    Keys.onEscapePressed: sheet.dismiss()
+    // Compress (348.5, 56, 85.5x24)
+    Rectangle {
+        x: 348.5
+        y: 56
+        width: 85.5
+        height: 24
+        radius: 6
+        color: compMa.pressed ? root.ctrlPressed : root.ctrlFill
+
+        Text {
+            anchors.centerIn: parent
+            text: "Compress"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.textControl
+            renderType: Text.QtRendering
+        }
+
+        MouseArea {
+            id: compMa
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.compressClicked()
+        }
+    }
 }
