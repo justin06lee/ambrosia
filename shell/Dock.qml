@@ -64,7 +64,7 @@ PanelWindow {
 
     // Hidden, the Dock is off the edge, and reaching the edge brings it back.
     readonly property bool awake: !hides || hover.hovered || Popups.menuOpen
-        || dropArea.containsDrag || dragWake.running
+        || dropArea.containsDrag || dlDrop.containsDrag || dragWake.running
     property bool asleep: false
     property real slide: asleep ? thickness + margin : 0
     Behavior on slide { NumberAnimation { duration: Theme.fade.base; easing.type: Easing.InOutQuad } }
@@ -299,7 +299,43 @@ PanelWindow {
                     dimmed: running && model.IsMinimized === true
                     attention: model.IsDemandingAttention === true
                     starting: model.IsStartup === true
-                    onClicked: Apps.activate(index)
+                    highlighted: appDrop.containsDrag
+                    onClicked: modifiers => {
+                        const cmd = (modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                        const alt = (modifiers & Qt.AltModifier) !== 0;
+                        const id = (entry?.id ?? model.AppId ?? "").replace(/\.desktop$/, "");
+                        if (cmd && alt) {
+                            Apps.activate(index);
+                            Apps.hideOthersFor(index);
+                        } else if (cmd && id !== "") {
+                            Session.reveal(Apps.desktopFilePath(id));
+                        } else {
+                            Apps.activate(index);
+                        }
+                    }
+
+                    // Dragging files onto any Dock app icon opens them in that app (macOS Dock).
+                    DropArea {
+                        id: appDrop
+                        anchors.fill: parent
+                        onEntered: drag => {
+                            if (!drag.hasUrls) {
+                                drag.accepted = false;
+                                return;
+                            }
+                            drag.accept(Qt.CopyAction);
+                            tip.over = appItem;
+                        }
+                        onExited: if (tip.over === appItem) tip.over = null
+                        onDropped: drop => {
+                            if (tip.over === appItem) tip.over = null;
+                            if (!drop.hasUrls) return;
+                            const id = (entry?.id ?? model.AppId ?? "").replace(/\.desktop$/, "");
+                            if (id === "") return;
+                            Session.openWith(id, Array.from(drop.urls, url => url.toString()));
+                            drop.accept(Qt.CopyAction);
+                        }
+                    }
                     onMenuRequested: (x, y, alt) => {
                         const row = index;
                         const id = (entry?.id ?? model.AppId ?? "").replace(/\.desktop$/, "");
@@ -449,7 +485,33 @@ PanelWindow {
                     ? dock.stackIconFor(downloadsFiles.get(2, "fileName"), downloadsFiles.get(2, "filePath"), downloadsFiles.get(2, "fileIsDir"))
                     : ""
                 art: dock.tileArt
-                onClicked: dock.openStack(downloads, folder)
+                highlighted: dlDrop.containsDrag
+                onClicked: modifiers => {
+                    if ((modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0)
+                        Session.open(downloads.folder);
+                    else
+                        dock.openStack(downloads, folder);
+                }
+                DropArea {
+                    id: dlDrop
+                    anchors.fill: parent
+                    onEntered: drag => {
+                        if (!drag.hasUrls) {
+                            drag.accepted = false;
+                            return;
+                        }
+                        drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);
+                        tip.over = downloads;
+                    }
+                    onExited: if (tip.over === downloads) tip.over = null
+                    onDropped: drop => {
+                        if (tip.over === downloads) tip.over = null;
+                        if (!drop.hasUrls) return;
+                        const copyOnly = !(drop.supportedActions & Qt.MoveAction);
+                        Session.dropIntoFolder(Array.from(drop.urls, url => url.toString()), downloads.folder, copyOnly);
+                        drop.accept(copyOnly ? Qt.CopyAction : Qt.MoveAction);
+                    }
+                }
                 onMenuRequested: {
                     const sort = (label, key) => ({ text: label, checked: Settings.stackSort === key, action: () => Settings.stackSort = key });
                     const display = (label, key) => ({ text: label, checked: Settings.stackDisplay === key, action: () => Settings.stackDisplay = key });
@@ -482,18 +544,24 @@ PanelWindow {
                 art: dock.tileArt
                 highlighted: dropArea.containsDrag
                 onClicked: Session.open("trash:/")
-                onMenuRequested: dock.openMenu(trash, [
+                onMenuRequested: (x, y, alt) => dock.openMenu(trash, [
                     { text: "Open", action: () => Session.open("trash:/") },
                     { separator: true },
-                    { text: "Empty Trash…", enabled: dock.trashFull, action: () => Popups.confirm(dock.screen, {
-                        title: "Are you sure you want to permanently erase the items in the Trash?",
-                        text: "You can't undo this action.", accept: "Empty Trash",
-                        // Paper crumpled, when there was anything to crumple.
-                        action: () => {
+                    alt
+                        ? { text: "Empty Trash", enabled: dock.trashFull, action: () => {
                             if (dock.trashFull)
                                 Session.sound("trash-empty");
                             Quickshell.execDetached(["ktrash6", "--empty"]);
-                        } }) },
+                        } }
+                        : { text: "Empty Trash…", enabled: dock.trashFull, action: () => Popups.confirm(dock.screen, {
+                            title: "Are you sure you want to permanently erase the items in the Trash?",
+                            text: "You can't undo this action.", accept: "Empty Trash",
+                            // Paper crumpled, when there was anything to crumple.
+                            action: () => {
+                                if (dock.trashFull)
+                                    Session.sound("trash-empty");
+                                Quickshell.execDetached(["ktrash6", "--empty"]);
+                            } }) },
                 ])
 
                 // Files dragged onto it go to the trash; it darkens and shows
@@ -748,7 +816,7 @@ PanelWindow {
         }
         property real zoom: zoomTarget
         Behavior on zoom { SmoothedAnimation { duration: 90; velocity: -1 } }
-        signal clicked
+        signal clicked(int modifiers)
         signal menuRequested(real x, real y, bool alt)
 
         width: dock.vertical ? dock.icon : dock.icon * zoom
@@ -913,7 +981,7 @@ PanelWindow {
                     return;
                 }
                 if (mouse.button === Qt.RightButton) item.menuRequested(mouse.x, mouse.y, (mouse.modifiers & Qt.AltModifier) !== 0);
-                else item.clicked();
+                else item.clicked(mouse.modifiers);
             }
             onPressAndHold: if (!moving) item.menuRequested(mouseX, mouseY, false)
 

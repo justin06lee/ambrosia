@@ -22,6 +22,23 @@ Singleton {
     function open(url) {
         Quickshell.execDetached(["kioclient", "exec", url]);
     }
+    // Opens dropped file URLs with a specific desktop application (Dock drag-drop).
+    function openWith(desktopId, urls) {
+        if (!desktopId || !urls || urls.length === 0) return;
+        const cleanId = desktopId.replace(/\.desktop$/, "");
+        Quickshell.execDetached(["sh", "-c",
+            'id="$1"; shift; if command -v gtk-launch >/dev/null 2>&1; then exec gtk-launch "$id" "$@"; else exec kstart --application "$id" -- "$@"; fi',
+            "sh", cleanId].concat(urls));
+    }
+    // Moves or copies dropped file URLs into a target folder (e.g. Dock Downloads stack).
+    function dropIntoFolder(urls, folder, copyOnly) {
+        if (!folder || !urls || urls.length === 0) return;
+        const dest = "file://" + folder.split("/").map(encodeURIComponent).join("/") + "/";
+        const op = copyOnly ? "copy" : "move";
+        Quickshell.execDetached(["sh", "-c",
+            'op="$1"; dest="$2"; shift 2; kioclient "$op" "$@" "$dest" && /usr/lib/ambrosia/sound complete',
+            "sh", op, dest].concat(urls));
+    }
     // Shows a file or folder in the folder it's in, selected: in Files,
     // asked by its own name (another file manager may hold FileManager1's),
     // or in whichever file manager answers when Files isn't running.
