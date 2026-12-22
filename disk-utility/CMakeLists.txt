@@ -87,6 +87,7 @@ qt_add_qml_module(ambrosia-disk-utility
         qml/Glyph.qml
         qml/Label.qml
         qml/OpticalDiscEraseView.qml
+        qml/EncryptedDiskImageMountSheet.qml
         qml/glyphs.js
         qml/disks.mjs
 )
