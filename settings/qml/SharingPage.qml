@@ -53,6 +53,33 @@ Page {
 
     SectionHeading {
         first: true
+        text: qsTr("AirDrop & Handoff")
+    }
+    Box {
+        FormRow {
+            icon: "airdrop"
+            iconTint: "blue"
+            label: qsTr("AirDrop")
+            PopUpButton {
+                items: [
+                    { text: qsTr("No One"), value: "off" },
+                    { text: qsTr("Contacts Only"), value: "contacts" },
+                    { text: qsTr("Everyone"), value: "everyone" },
+                ]
+                current: Preferences.all.airdrop ?? "contacts"
+                onChosen: (v) => Preferences.set("airdrop", v)
+            }
+        }
+        FormRow {
+            label: qsTr("Allow Handoff between this computer and your devices")
+            Switch {
+                checked: Preferences.all.handoffEnabled ?? true
+                onToggled: Preferences.set("handoffEnabled", !checked)
+            }
+        }
+    }
+
+    SectionHeading {
         text: qsTr("Content & Media")
     }
     Box {
