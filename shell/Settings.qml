@@ -80,6 +80,7 @@ Singleton {
     // Accessibility & sound settings shared with System Settings.
     property alias reduceTransparency: adapter.reduceTransparency
     property alias increaseContrast: adapter.increaseContrast
+    property alias showBorders: adapter.showBorders
     property alias uiSoundEffects: adapter.uiSoundEffects
     property alias startupSound: adapter.startupSound
     // How the Dock Downloads stack is sorted ("date", "name", "kind"),
@@ -118,7 +119,7 @@ Singleton {
         "notificationPreviews", "notificationApps", "notificationsOff", "ncHiddenWidgets",
         "searchOff", "searchHistory", "desktopSort", "desktopStacks", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
-        "reduceTransparency", "increaseContrast", "uiSoundEffects",
+        "reduceTransparency", "increaseContrast", "showBorders", "uiSoundEffects",
         "startupSound", "welcome", "migrated", "dockRecents", "stackSort",
         "stackDisplay", "stackView", "menuBarOrder", "batteryPercentage", "recentItemsLimit", "menuBarSize", "screenshotSaveTo",
         "screenshotTimer", "screenshotThumbnail", "screenshotPointer",
@@ -247,6 +248,7 @@ Singleton {
             property string clickWallpaperToShowDesktop: "always"
             property bool reduceTransparency: false
             property bool increaseContrast: false
+            property bool showBorders: false
             property bool uiSoundEffects: true
             property bool startupSound: true
             // True from an account's first login until its welcome is done.
