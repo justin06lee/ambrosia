@@ -4,6 +4,7 @@
 #include <QFileSystemWatcher>
 #include <QObject>
 #include <QQuickWindow>
+#include <QSizeF>
 #include <QStringList>
 #include <QTimer>
 #include <QUrl>
@@ -88,6 +89,16 @@ public:
     // `exportFailed` when they couldn't be. (Asked here, not from QML:
     // Qt's QML dialog loses a name given before it first opens.)
     Q_INVOKABLE void exportTo(QQuickWindow *window, const QString &name, const QString &text);
+    // Export every calendar into a macOS-compatible Calendar Archive (.icbu)
+    // bundle containing Info.plist, manifest.json, and Calendars/*.ics.
+    Q_INVOKABLE void exportArchive(QQuickWindow *window, const QString &name, const QVariantList &calendars);
+    Q_INVOKABLE bool writeArchive(const QString &path, const QVariantList &calendars) const;
+    // Read all .ics files inside a Calendar Archive (.icbu) bundle directory.
+    Q_INVOKABLE QVariantList readArchive(const QUrl &dir) const;
+    // Render the active Calendar view (month grid, week/day schedule, or
+    // 12-month year grid) to a vector PDF sized to `paper` (points) for
+    // kit/Printing.qml & CUPS.
+    Q_INVOKABLE bool makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const;
     // Minutes east of UTC a named zone stands at a moment; not a number
     // for a name that is no zone.
     Q_INVOKABLE double zoneOffset(const QString &name, double at) const;

@@ -632,3 +632,43 @@ describe("quick event parser", () => {
         });
     });
 });
+
+describe("archive and print builders", () => {
+    test("buildArchiveEntries exports every calendar as VCALENDAR text", () => {
+        const calA = C.freshCalendar("home", "Home", C.blue, 0);
+        const ev = C.freshEvent(now, "2026-12-10", "09:00", 60);
+        ev.title = "Standup";
+        C.insert(calA, ev);
+        const calB = C.freshCalendar("work", "Work", "#CC73E1", 1);
+        const entries = C.buildArchiveEntries([calB, calA]);
+        expect(entries.length).toBe(2);
+        expect(entries[0].id).toBe("home");
+        expect(entries[0].text).toContain("BEGIN:VCALENDAR");
+        expect(entries[0].text).toContain("SUMMARY:Standup");
+        expect(entries[1].id).toBe("work");
+    });
+    test("buildPrintModel produces month, week, and year payloads", () => {
+        const cal = C.freshCalendar("home", "Home", C.blue, 0);
+        const ev = C.freshEvent(now, "2026-12-10", "14:00", 45);
+        ev.title = "Design Review";
+        ev.location = "Room 2";
+        C.insert(cal, ev);
+
+        const monthM = C.buildPrintModel("month", "2026-12-10", "2026-12-10", [cal], [], [], false, false, 0, false, true);
+        expect(monthM.view).toBe("month");
+        expect(monthM.weeks.length).toBe(6);
+        expect(monthM.weekNums.length).toBe(6);
+        expect(monthM.byDay["2026-12-10"].length).toBe(1);
+        expect(monthM.byDay["2026-12-10"][0].title).toBe("Design Review");
+
+        const weekM = C.buildPrintModel("week", "2026-12-10", "2026-12-10", [cal], [], [], false, false, 0, false, false);
+        expect(weekM.sections.length).toBe(7);
+        const thu = weekM.sections.find((s: any) => s.day === "2026-12-10");
+        expect(thu.events[0].title).toBe("Design Review");
+        expect(thu.events[0].location).toBe("Room 2");
+
+        const yearM = C.buildPrintModel("year", "2026-12-10", "2026-12-10", [cal], [], [], false, false, 0, false, false);
+        expect(yearM.year).toBe(2026);
+        expect(yearM.busy["2026-12-10"]).toBe(true);
+    });
+});

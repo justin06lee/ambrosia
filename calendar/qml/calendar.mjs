@@ -1358,3 +1358,106 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
     const title = text.replace(/\s+/g, " ").replace(/^\s*(?:on|at)\s+/i, "").replace(/\s+(?:on|at)\s*$/i, "").trim() || "New Event";
     return { title, day, time, duration, allDay: time === "", location };
 }
+
+// Build the payload written into a macOS-compatible Calendar Archive (.icbu):
+// one entry per calendar with full VCALENDAR text.
+export function buildArchiveEntries(calendars) {
+    return sorted(calendars).map(cal => ({
+        id: cal.id,
+        name: cal.name,
+        color: cal.color,
+        text: exportText(cal),
+    }));
+}
+
+// Build a serializable print model for App.makePrintPdf(model, target, paper)
+// across Month, Week, Day, and Year views.
+export function buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, doneReminders, firstWeekday, hour24, weekNumbers) {
+    const hd = title(view, day);
+    const fullTitle = hd.tail ? (hd.head + " " + hd.tail) : hd.head;
+    const calMap = {};
+    for (const c of calendars)
+        calMap[c.id] = c.name;
+
+    const collect = (from, to) => {
+        const own = shown(calendars, from, to, hidden);
+        return remindersShown ? withReminders(own, reminderLists, from, to, doneReminders) : own;
+    };
+
+    if (view === "month") {
+        const wks = monthWeeks(day, firstWeekday);
+        const all = collect(wks[0][0], wks[5][6]);
+        const byDay = {};
+        for (const ev of all) {
+            const first = ev.start.date < wks[0][0] ? wks[0][0] : ev.start.date;
+            const last = lastDay(ev) > wks[5][6] ? wks[5][6] : lastDay(ev);
+            for (let cur = first; cur <= last; cur = addDays(cur, 1)) {
+                if (!byDay[cur]) byDay[cur] = [];
+                byDay[cur].push({
+                    title: ev.title || "New Event",
+                    color: ev.color || blue,
+                    allDay: !!ev.allDay,
+                    time: ev.allDay ? "" : shortTime(ev.start.time, hour24),
+                });
+            }
+        }
+        const wdBase = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const weekdays = [];
+        for (let i = 0; i < 7; ++i)
+            weekdays.push(wdBase[(firstWeekday + i) % 7]);
+        return {
+            view: "month",
+            title: fullTitle,
+            day,
+            today,
+            weekNumbers: !!weekNumbers,
+            weekdays,
+            weeks: wks,
+            weekNums: wks.map(w => weekNumber(w[0], firstWeekday)),
+            byDay,
+        };
+    }
+
+    if (view === "year") {
+        const yr = Number(day.slice(0, 4));
+        const from = String(yr).padStart(4, "0") + "-01-01";
+        const to = String(yr).padStart(4, "0") + "-12-31";
+        const busySet = busyDays(calendars, from, to, hidden);
+        const busy = {};
+        for (const d of Object.keys(busySet))
+            busy[d] = true;
+        return {
+            view: "year",
+            title: fullTitle,
+            day,
+            today,
+            year: yr,
+            firstWeekday,
+            busy,
+        };
+    }
+
+    // Day or Week schedule sections
+    const days = view === "week" ? weekOf(day, firstWeekday) : [day];
+    const all = collect(days[0], days[days.length - 1]);
+    const sections = days.map(d => {
+        const items = all
+            .filter(ev => ev.start.date <= d && lastDay(ev) >= d)
+            .sort((a, b) => (a.allDay === b.allDay ? (a.start.time || "").localeCompare(b.start.time || "") : (a.allDay ? -1 : 1)))
+            .map(ev => ({
+                title: ev.title || "New Event",
+                color: ev.color || blue,
+                timeRange: ev.allDay ? "All-day" : (shortTime(ev.start.time, hour24) + " – " + shortTime(ev.end.time, hour24)),
+                location: ev.location || "",
+                calendar: ev.reminder ? "Reminders" : (calMap[ev.calendar] || ""),
+            }));
+        return { heading: dayLabel(d), day: d, events: items };
+    });
+    return {
+        view,
+        title: fullTitle,
+        day,
+        today,
+        sections,
+    };
+}
