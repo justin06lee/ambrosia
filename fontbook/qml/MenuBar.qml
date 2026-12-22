@@ -48,6 +48,12 @@ Platform.MenuBar {
     }
     Menu {
         title: "Edit"
+        Platform.MenuItem {
+            text: bar.book.selectedDisabled ? "Activate" : "Deactivate"
+            shortcut: "Ctrl+Shift+D"
+            enabled: bar.book.canToggleActive
+            onTriggered: bar.book.act("toggleActive", bar.book.toggleSelectedActive)
+        }
         Platform.MenuItem { text: "Remove"; enabled: bar.book.canRemove; onTriggered: bar.book.removeSelected() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.book.act("search", bar.book.find) }

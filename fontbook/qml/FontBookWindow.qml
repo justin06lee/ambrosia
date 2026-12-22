@@ -44,6 +44,8 @@ Window {
     readonly property var openedFamily: opened === "" ? null : (families.find(family => family.family === opened) ?? null)
     readonly property var infoFamily: opened !== "" ? openedFamily : selectedFamily
     readonly property bool canRemove: infoFamily !== null && infoFamily.user && !toolbar.search.editing
+    readonly property bool canToggleActive: infoFamily !== null && !toolbar.search.editing
+    readonly property bool selectedDisabled: Boolean(infoFamily?.disabled)
     readonly property string sizeKey: opened !== "" ? "page" : view
     readonly property real size: sizes[sizeKey] ?? 0.5
     readonly property var pane: view === "grid" ? gridPane.item : view === "samples" ? samplesPane.item : listPane.item
@@ -208,6 +210,16 @@ Window {
     function removeSelected() {
         if (canRemove)
             removeFamily(infoFamily.family);
+    }
+    function setFamilyActive(family, active) {
+        if (!family)
+            return;
+        if (!Library.setFamilyEnabled(family, active))
+            say("Couldn’t " + (active ? "activate" : "deactivate") + " “" + family + "”.", "Check that your fontconfig directory is writable.");
+    }
+    function toggleSelectedActive() {
+        if (canToggleActive)
+            setFamilyActive(infoFamily.family, selectedDisabled);
     }
     function say(title, detail) {
         alert.ask(title, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
@@ -726,6 +738,10 @@ Window {
             onTriggered: win.collections = Book.withoutMember(win.collections, familyMenu.inCollection, familyMenu.family)
         }
         Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: (familyMenu.item?.disabled ? "Activate “" : "Deactivate “") + familyMenu.family + "”"
+            onTriggered: win.setFamilyActive(familyMenu.family, Boolean(familyMenu.item?.disabled))
+        }
         Platform.MenuItem {
             text: "Remove “" + familyMenu.family + "” Family…"
             enabled: familyMenu.item?.user ?? false

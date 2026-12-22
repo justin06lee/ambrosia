@@ -224,3 +224,19 @@ describe("duplicate font detection", () => {
         expect(res.removable).toEqual(["/home/u/.local/share/fonts/Inter-Regular.ttf"]);
     });
 });
+
+describe("activate and deactivate fonts", () => {
+    test("rows() propagates disabled flag to family and expanded style rows", () => {
+        const list = [
+            { family: "Fira Code", format: "OpenType TrueType", user: true, disabled: true, styles: [{ name: "Regular" }, { name: "Bold" }] },
+            { family: "Inter", format: "OpenType TrueType", user: false, disabled: false, styles: [{ name: "Regular" }] },
+        ];
+        const rows = Book.rows(list, ["Fira Code"]);
+        expect(rows.map((r: any) => [r.kind, r.family, r.disabled])).toEqual([
+            ["family", "Fira Code", true],
+            ["style", "Fira Code", true],
+            ["style", "Fira Code", true],
+            ["family", "Inter", false],
+        ]);
+    });
+});

@@ -295,10 +295,10 @@ export function rows(families, expanded) {
     const out = [];
     for (const family of families) {
         const open = expanded.includes(family.family);
-        out.push({ kind: "family", family: family.family, open: open, styles: family.styles.length, format: family.format, user: family.user, item: family });
+        out.push({ kind: "family", family: family.family, open: open, styles: family.styles.length, format: family.format, user: family.user, disabled: !!family.disabled, item: family });
         if (open) {
             for (const style of family.styles)
-                out.push({ kind: "style", family: family.family, style: style.name, item: family });
+                out.push({ kind: "style", family: family.family, style: style.name, disabled: !!family.disabled, item: family });
         }
     }
     return out;

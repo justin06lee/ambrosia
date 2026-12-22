@@ -58,6 +58,9 @@ public:
     Q_INVOKABLE int removeFiles(const QStringList &paths);
     // Runs FreeType structural/table/glyph/charmap validation on font files.
     Q_INVOKABLE QVariantMap validate(const QStringList &files) const;
+    // Activate or deactivate a font family system-wide via fontconfig <rejectfont>.
+    Q_INVOKABLE bool setFamilyEnabled(const QString &family, bool enabled);
+    Q_INVOKABLE bool isFamilyDisabled(const QString &family) const;
     Q_INVOKABLE void refresh();
 
 Q_SIGNALS:
@@ -66,8 +69,13 @@ Q_SIGNALS:
 private:
     QStringList userFolders() const;
     bool isUser(const QString &file) const;
+    QString disabledConfigPath() const;
+    QString disabledStorePath() const;
+    void loadDisabled();
+    bool saveDisabled() const;
 
     QVariantList m_families;
+    QHash<QString, QStringList> m_disabledFiles;
     QFileSystemWatcher *m_watcher = nullptr;
     QTimer *m_settle = nullptr;
 };

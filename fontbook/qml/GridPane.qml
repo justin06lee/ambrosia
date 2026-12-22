@@ -100,6 +100,23 @@ Item {
                     font.styleName: pane.window.plain(cell.modelData).name
                     font.pixelSize: pane.card * 0.47
                     color: pane.window.looksActive ? Look.text : Look.textInactive
+                    opacity: cell.modelData.disabled ? 0.38 : 1.0
+                }
+                Rectangle {
+                    visible: Boolean(cell.modelData.disabled)
+                    x: 7; y: 7
+                    width: offBadge.implicitWidth + 10
+                    height: 16
+                    radius: 8
+                    color: Look.dark ? "#3c3b3b" : "#e5e5ea"
+                    Label {
+                        id: offBadge
+                        anchors.centerIn: parent
+                        text: "Off"
+                        font.pixelSize: 10
+                        font.weight: 600
+                        color: Look.note
+                    }
                 }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -124,6 +141,7 @@ Item {
                 lineHeight: 14
                 lineHeightMode: Text.FixedHeight
                 color: pane.window.looksActive ? Look.text : Look.textInactive
+                opacity: cell.modelData.disabled ? 0.5 : 1.0
             }
             MouseArea {
                 width: pane.card
