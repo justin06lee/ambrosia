@@ -63,6 +63,9 @@ Item {
         password.text = "";
         password.forceActiveFocus();
     }
+    function focusPassword() {
+        password.forceActiveFocus();
+    }
 
     Connections {
         target: sddm
@@ -209,6 +212,13 @@ Item {
     Item {
         id: content
         anchors.fill: parent
+
+        // Clicking anywhere outside buttons keeps focus in the password pill.
+        MouseArea {
+            anchors.fill: parent
+            z: -1
+            onClicked: password.forceActiveFocus()
+        }
 
         // The date over the luminous frosted glass time.
         Column {
@@ -439,14 +449,27 @@ Item {
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     color: root.ink
-                    selectionColor: Theme.accent.highlight
+                    selectionColor: Theme.textHighlight
                     selectedTextColor: root.ink
+                    selectByMouse: true
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.text.body.size * root.u
                     onAccepted: root.login()
                     Keys.onEscapePressed: {
                         if (text !== "") text = "";
                         else if (sddm.canSuspend) sddm.suspend();
+                    }
+                    Keys.onPressed: event => {
+                        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                            text = "";
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_Tab && users.count > 1) {
+                            root.choose((root.userIndex + 1) % users.count);
+                            event.accepted = true;
+                        } else if (event.key === Qt.Key_Backtab && users.count > 1) {
+                            root.choose((root.userIndex - 1 + users.count) % users.count);
+                            event.accepted = true;
+                        }
                     }
                     Keys.onLeftPressed: event => {
                         if (text === "" && users.count > 1) root.choose(root.userIndex - 1);
