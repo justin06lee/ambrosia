@@ -30,7 +30,7 @@ Rectangle {
         radius: 7.5
         color: "transparent"
         border.width: 2.5
-        border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+        border.color: Finder.focusRing
     }
     TapHandler { onTapped: tagInput.forceActiveFocus() }
 

@@ -225,7 +225,7 @@ Item {
                 radius: parent.radius + 3
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#296c99" : "#97b7fb"
+                border.color: Theme.accentName === "blue" ? (Theme.dark ? "#296c99" : "#97b7fb") : Finder.focusRing
             }
 
             Glyph {

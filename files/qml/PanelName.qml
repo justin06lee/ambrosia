@@ -59,7 +59,7 @@ Item {
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
-            border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+            border.color: Finder.focusRing
         }
         TextInput {
             id: input
@@ -112,7 +112,7 @@ Item {
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
-            border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+            border.color: Finder.focusRing
         }
         TextInput {
             id: tagsInput

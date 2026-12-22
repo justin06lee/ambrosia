@@ -227,7 +227,8 @@ QtObject {
     readonly property color listHeaderDivider: dark ? "#555352" : "#e5e5e5"
     readonly property color listHeaderSortedInk: dark ? "#ffffff" : "#575757"
     readonly property color listHeaderInk: dark ? "#a6a4a3" : "#808080"
-    readonly property color listSelection: dark ? "#0059d1" : "#0064e1"
+    readonly property color listSelection: Theme.accentName === "blue" ? (dark ? "#0059d1" : "#0064e1") : Theme.accent.bg
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#2c6f9d" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color listPrimaryInk: dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color listSecondaryInk: dark ? "#a6a5a4" : "#8b8b8b"
     readonly property color stripe: dark ? "#32312f" : "#f4f5f5"
@@ -244,7 +245,7 @@ QtObject {
     readonly property color previewPaneFootFill: dark ? "#262423" : "#ffffff"
     readonly property color previewPaneBorder: dark ? "#4e4945" : "#dbdad9"
     readonly property color previewDetailsRule: dark ? "#514d4b" : "#dcdbd9"
-    readonly property color previewLink: dark ? "#429cff" : "#0068da" // Show More
+    readonly property color previewLink: Theme.accentName === "blue" ? (dark ? "#429cff" : "#0068da") : Theme.accent.bg // Show More
     readonly property color previewPaneRule: dark ? "#464443" : "#e8e8e8"
     // Quick Look panel colors: measured live at 2x Retina on active macOS 27.3 Golden Gate.
     readonly property color lookFill: dark ? "#3f3f3f" : "#f9fafb"

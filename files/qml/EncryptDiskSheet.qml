@@ -30,8 +30,8 @@ Item {
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
     readonly property color placeholderInk: "#9a9a9a"
-    readonly property color primaryFill: canSubmit ? (activeControls ? "#007aff" : ctrlFill) : disFill
-    readonly property color primaryInk: canSubmit ? (activeControls ? "#ffffff" : btnInk) : disInk
+    readonly property color primaryFill: canSubmit ? (activeControls ? Theme.accent.bg : ctrlFill) : disFill
+    readonly property color primaryInk: canSubmit ? (activeControls ? Theme.accent.fg : btnInk) : disInk
     readonly property color headingInk: dark ? "#fafafa" : "#060606"
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
@@ -173,7 +173,7 @@ Item {
             radius: 7
             color: sheet.fieldFill
             border.width: 1
-            border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
+            border.color: pwInput.activeFocus ? Theme.accent.bg : sheet.fieldRim
 
             TextInput {
                 id: pwInput
@@ -187,8 +187,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.labelInk
-                selectionColor: "#007aff"
-                selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
                 clip: true
                 Keys.onReturnPressed: verifyInput.forceActiveFocus()
                 Keys.onEscapePressed: sheet.dismiss()

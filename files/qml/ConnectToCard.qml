@@ -226,7 +226,7 @@ Item {
                     radius: comboBox.radius + 3
                     color: "transparent"
                     border.width: 3
-                    border.color: sheet.dark ? "#276c9b" : "#97b7fb"
+                    border.color: Theme.accentName === "blue" ? (sheet.dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
                 }
 
                 TextInput {
@@ -237,7 +237,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: sheet.ink
-                    selectionColor: sheet.dark ? "#3f638b" : "#b3d7ff"
+                    selectionColor: Theme.textHighlight
                     selectedTextColor: sheet.ink
                     clip: true
                     selectByMouse: true
@@ -497,7 +497,7 @@ Item {
                 width: 75.5
                 height: 24
                 radius: 7
-                color: !sheet.canConnect ? sheet.btnDisabled : (connMouse.pressed ? "#0064d6" : "#007aff")
+                color: !sheet.canConnect ? sheet.btnDisabled : (connMouse.pressed ? Theme.accent.pressed : Theme.accent.bg)
                 Label {
                     anchors.centerIn: parent
                     text: "Connect"
