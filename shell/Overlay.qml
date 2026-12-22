@@ -114,10 +114,12 @@ PopupWindow {
                 case Qt.Key_Escape:
                     if (depth > 1) Popups.closeSubmenus(depth - 2);
                     else if (notificationCenter.open && notificationCenter.handleEscape()) {}
+                    else if (stack.visible && stack.canGoBack) stack.goBack();
                     else Popups.close();
                     break;
                 case Qt.Key_Up:
                     if (menu) menu.move(-1);
+                    else if (stack.visible && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && stack.canGoBack) stack.goBack();
                     else if (stack.visible) stack.move(0, -1);
                     else if (tilePopover.visible) tilePopover.move(0, -1);
                     else if (statusPopover.visible) statusPopover.move(-1);
@@ -201,6 +203,7 @@ PopupWindow {
                 case Qt.Key_Backspace:
                 case Qt.Key_Delete:
                     if (stack.visible && (event.modifiers & Qt.ControlModifier)) stack.trashSelected();
+                    else if (stack.visible && stack.canGoBack) stack.goBack();
                     else if (notificationCenter.open) {
                         if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && (event.modifiers & Qt.ShiftModifier))
                             NotificationStore.clearAll();

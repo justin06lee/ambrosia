@@ -14,9 +14,10 @@ Item {
     property var items: []
     property bool loading: false
     property string edge: "bottom"
+    property string folderName: "Downloads"
     property int selectedIndex: -1
     signal hovered(int index)
-    signal opened(int index)
+    signal opened(int index, bool revealOnly)
     signal folderOpened
     signal itemMenuRequested(int index, real gx, real gy)
 
@@ -111,7 +112,7 @@ Item {
         Label {
             id: emptyLabel
             anchors.centerIn: parent
-            text: "No Items in Downloads"
+            text: "No Items in " + fan.folderName
             style: Theme.text.callout
             font.weight: Font.Medium
             color: Theme.color.label.secondary
@@ -259,7 +260,7 @@ Item {
                             fan.itemMenuRequested(row.index, pt.x, pt.y - Theme.size.menubar.height);
                             return;
                         }
-                        fan.opened(row.index);
+                        fan.opened(row.index, !!(mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)));
                     }
                 }
             }
@@ -321,7 +322,7 @@ Item {
                             fan.itemMenuRequested(row.index, pt.x, pt.y - Theme.size.menubar.height);
                             return;
                         }
-                        fan.opened(row.index);
+                        fan.opened(row.index, !!(mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)));
                     }
                 }
             }
