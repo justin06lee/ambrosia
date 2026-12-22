@@ -1789,6 +1789,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GameLeaderboardScoresPane.qml
         qml/GameLeaderboardTopRankRow.qml
         qml/GameLeaderboardRankRow.qml
+        qml/GraphNodeInspectorPane.qml
+        qml/GraphNodeManagerPane.qml
+        qml/ShaderSourceEditorPane.qml
+        qml/HidInputDevicePane.qml
+        qml/OpenClKernelEditorPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
