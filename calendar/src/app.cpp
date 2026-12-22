@@ -654,12 +654,15 @@ QVariantList App::reminderFiles() const
 
 bool App::writeReminders(const QString &id, const QString &text)
 {
-    // (A name that stays inside the directory, of a list that is there.)
-    if (m_reminders.isEmpty() || id.isEmpty() || id.contains(QLatin1Char('/')) || id.startsWith(QLatin1Char('.')) || text.isEmpty())
+    // Safe single-component list name inside the Reminders data directory.
+    if (m_reminders.isEmpty() || id.isEmpty() || id.contains(QLatin1Char('/')) || id.contains(QLatin1Char('\\')) || id.startsWith(QLatin1Char('.')) || text.isEmpty())
         return false;
+    QDir dir(m_reminders);
+    if (!dir.exists() && !dir.mkpath(QStringLiteral(".")))
+        return false;
+    if (!m_watcher.directories().contains(m_reminders))
+        m_watcher.addPath(m_reminders);
     const QString path = m_reminders + QLatin1Char('/') + id + QStringLiteral(".ics");
-    if (!QFile::exists(path))
-        return false;
     // Whole or not at all, as Reminders writes one.
     QSaveFile target(path);
     if (!target.open(QIODevice::WriteOnly))

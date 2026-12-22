@@ -282,8 +282,7 @@ Item {
                     month.window.takeKeys();
                 }
                 onPositionChanged: (mouse) => {
-                    // (A reminder stays on its day: its day is Reminders'.)
-                    if (piece.shown === null || !pressed || piece.reminder)
+                    if (piece.shown === null || !pressed)
                         return;
                     if (month.dragging === "" && Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) > 6)
                         month.dragging = piece.shown.key;
