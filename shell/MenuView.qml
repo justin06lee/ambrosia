@@ -246,6 +246,8 @@ Item {
             font.pixelSize: Theme.text.body.size
             color: Theme.dark ? "#ffffff" : "#1c1c1e"
             selectionColor: Theme.textHighlight
+            selectedTextColor: Theme.dark ? "#ffffff" : "#1c1c1e"
+            selectByMouse: true
             clip: true
             focus: menu.searching
             onTextChanged: if (menu.searching) Popups.query = text

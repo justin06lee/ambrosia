@@ -89,6 +89,10 @@ Rectangle {
                     root.selectedGuess = Math.min(root.guesses.length - 1, root.selectedGuess + 1);
             }
             color: root.ctrlInk
+            selectionColor: Theme.textHighlight
+            selectedTextColor: root.ctrlInk
+            selectByMouse: true
+            clip: true
             font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: TextInput.AlignVCenter

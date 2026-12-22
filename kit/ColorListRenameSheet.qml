@@ -47,6 +47,10 @@ Rectangle {
             text: root.listName
             onTextChanged: root.listName = text
             color: root.ctrlInk
+            selectionColor: Theme.textHighlight
+            selectedTextColor: root.ctrlInk
+            selectByMouse: true
+            clip: true
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering

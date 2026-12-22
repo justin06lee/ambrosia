@@ -77,6 +77,8 @@ Rectangle {
             onTextChanged: cb.value = text
             color: root.ctrlInk
             selectionColor: Theme.textHighlight
+            selectedTextColor: root.ctrlInk
+            selectByMouse: true
             clip: true
             font.family: Theme.uiFont
             font.pixelSize: 13

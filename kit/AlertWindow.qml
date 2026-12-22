@@ -204,6 +204,7 @@ Window {
                         color: alert.ink
                         selectionColor: Theme.textHighlight
                         selectedTextColor: alert.ink
+                        selectByMouse: true
                         renderType: Text.NativeRendering
                         Accessible.role: Accessible.EditableText
                         Accessible.name: "Password"
