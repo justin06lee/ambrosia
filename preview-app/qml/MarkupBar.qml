@@ -1,8 +1,10 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
+import QtQuick.Shapes
 import Ambrosia
 import Preview
+import "markup.mjs" as Markup
 
 // The Markup toolbar, under the window's own while View ▸ Show Markup
 // Toolbar is on: pixel-matched to live active macOS 27.3 Golden Gate Preview
@@ -222,7 +224,16 @@ Item {
             onClicked: shapes.openUnder(shapesTool)
         }
         Tool { x: 166.5; glyph: "textBox"; name: "Text"; onClicked: bar.view.addMark("text") }
-        Tool { x: 204; width: 35; glyph: "signature"; menu: true; name: "Sign"; onClicked: bar.view.tool = "sketch" }
+        Tool {
+            id: signTool
+            x: 204
+            width: 35
+            glyph: "signature"
+            menu: true
+            name: "Sign"
+            lit: signPopover.visible
+            onClicked: signPopover.openUnder(signTool)
+        }
         Tool { x: 244.5; glyph: "adjustColor"; name: "Adjust Color"; onClicked: bar.window.adjustColor() }
         Tool { x: 278.5; glyph: "adjustSize"; name: "Adjust Size"; onClicked: bar.window.adjustSize() }
 
@@ -326,10 +337,273 @@ Item {
 
     PopupMenu {
         id: shapes
-        items: [{ text: "Line", value: "line" }, { text: "Arrow", value: "arrow" }, { text: "Rectangle", value: "rect" },
-                { text: "Rounded Rectangle", value: "round" }, { text: "Oval", value: "oval" }]
+        items: [
+            { text: "Line", value: "line" },
+            { text: "Arrow", value: "arrow" },
+            { text: "Rectangle", value: "rect" },
+            { text: "Rounded Rectangle", value: "round" },
+            { text: "Oval", value: "oval" },
+            { text: "Star", value: "star" },
+            { text: "Polygon", value: "polygon" },
+            { text: "Speech Bubble", value: "bubble" },
+            { text: "Highlight Mask", value: "mask" },
+            { text: "Loupe (2× Magnifier)", value: "loupe" },
+        ]
         onChosen: (value) => bar.view.addMark(value)
         onClosed: bar.window.takeKeys()
+    }
+    Popover {
+        id: signPopover
+        property bool creating: false
+        property var draftStrokes: []
+        property var activeStroke: []
+        property var savedSignatures: {
+            try {
+                const arr = JSON.parse(Prefs.signaturesJson || "[]");
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) {
+                return [];
+            }
+        }
+        function persist(list) {
+            Prefs.signaturesJson = JSON.stringify(list);
+        }
+        onOpened: {
+            creating = savedSignatures.length === 0;
+            draftStrokes = [];
+            activeStroke = [];
+            padCanvas.requestPaint();
+        }
+        contentItem: Column {
+            width: 260
+            spacing: 8
+
+            // Saved signatures list
+            Column {
+                visible: !signPopover.creating
+                width: parent.width
+                spacing: 6
+
+                Repeater {
+                    model: signPopover.savedSignatures
+                    Rectangle {
+                        id: sigTile
+                        required property var modelData
+                        required property int index
+                        width: parent.width
+                        height: 52
+                        radius: 8
+                        color: sigHover.containsMouse ? Qt.alpha(Theme.accent.bg, 0.14) : (Theme.dark ? "#2a2929" : "#f3f3f5")
+                        border.width: 0.5
+                        border.color: Look.menuRim
+
+                        Shape {
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                strokeColor: Theme.dark ? "#f5f5f5" : "#111111"
+                                strokeWidth: 2
+                                fillColor: "transparent"
+                                capStyle: ShapePath.RoundCap
+                                joinStyle: ShapePath.RoundJoin
+                                PathSvg {
+                                    path: Markup.outline({
+                                        kind: "signature",
+                                        x: 0, y: 0,
+                                        w: sigTile.width - 36,
+                                        h: sigTile.height - 16,
+                                        strokes: sigTile.modelData,
+                                    })
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            id: sigHover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                bar.view.addSignature(sigTile.modelData);
+                                signPopover.close();
+                            }
+                        }
+
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.top: parent.top
+                            anchors.topMargin: 6
+                            width: 16; height: 16; radius: 8
+                            color: delSigArea.containsMouse ? "#e5484d" : "transparent"
+                            Text {
+                                anchors.centerIn: parent
+                                text: "×"
+                                font.pixelSize: 12
+                                color: delSigArea.containsMouse ? "#ffffff" : Theme.color.label.secondary
+                            }
+                            MouseArea {
+                                id: delSigArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: {
+                                    const next = signPopover.savedSignatures.slice();
+                                    next.splice(sigTile.index, 1);
+                                    signPopover.persist(next);
+                                    if (next.length === 0)
+                                        signPopover.creating = true;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 26
+                    radius: 6
+                    color: newSigArea.containsMouse ? Theme.accent.bg : (Theme.dark ? "#353434" : "#e8e8ea")
+                    Label {
+                        anchors.centerIn: parent
+                        text: "Create Signature"
+                        font.pixelSize: 12
+                        font.weight: 500
+                        color: newSigArea.containsMouse ? "#ffffff" : Theme.color.label.primary
+                    }
+                    MouseArea {
+                        id: newSigArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            signPopover.draftStrokes = [];
+                            signPopover.activeStroke = [];
+                            signPopover.creating = true;
+                            padCanvas.requestPaint();
+                        }
+                    }
+                }
+            }
+
+            // Freehand signature drawing pad
+            Column {
+                visible: signPopover.creating
+                width: parent.width
+                spacing: 8
+
+                Rectangle {
+                    width: parent.width
+                    height: 112
+                    radius: 8
+                    color: Theme.dark ? "#1b1a1a" : "#ffffff"
+                    border.width: 1
+                    border.color: Look.menuRim
+                    clip: true
+
+                    // Signature baseline guide
+                    Rectangle {
+                        x: 14; y: parent.height - 26
+                        width: parent.width - 28; height: 1
+                        color: Theme.dark ? "#353434" : "#dcdce0"
+                    }
+                    Label {
+                        visible: signPopover.draftStrokes.length === 0 && signPopover.activeStroke.length === 0
+                        anchors.centerIn: parent
+                        text: "Draw your signature here"
+                        font.pixelSize: 12
+                        color: Theme.color.label.tertiary
+                    }
+
+                    Canvas {
+                        id: padCanvas
+                        anchors.fill: parent
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.strokeStyle = Theme.dark ? "#f5f5f5" : "#111111";
+                            ctx.lineWidth = 2.2;
+                            ctx.lineCap = "round";
+                            ctx.lineJoin = "round";
+                            const all = signPopover.activeStroke.length >= 2
+                                ? signPopover.draftStrokes.concat([signPopover.activeStroke])
+                                : signPopover.draftStrokes;
+                            for (const s of all) {
+                                if (s.length < 2) continue;
+                                ctx.beginPath();
+                                ctx.moveTo(s[0], s[1]);
+                                for (let i = 2; i + 1 < s.length; i += 2)
+                                    ctx.lineTo(s[i], s[i + 1]);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.CrossCursor
+                        onPressed: (mouse) => {
+                            signPopover.activeStroke = [mouse.x, mouse.y];
+                            padCanvas.requestPaint();
+                        }
+                        onPositionChanged: (mouse) => {
+                            if (!pressed) return;
+                            signPopover.activeStroke = signPopover.activeStroke.concat([mouse.x, mouse.y]);
+                            padCanvas.requestPaint();
+                        }
+                        onReleased: {
+                            if (signPopover.activeStroke.length >= 2) {
+                                signPopover.draftStrokes = signPopover.draftStrokes.concat([Markup.thinned(signPopover.activeStroke, 2)]);
+                            }
+                            signPopover.activeStroke = [];
+                            padCanvas.requestPaint();
+                        }
+                    }
+                }
+
+                Row {
+                    anchors.right: parent.right
+                    spacing: 8
+                    Rectangle {
+                        width: 58; height: 24; radius: 6
+                        color: Theme.dark ? "#353434" : "#e8e8ea"
+                        Label { anchors.centerIn: parent; text: "Clear"; font.pixelSize: 12; color: Theme.color.label.primary }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                signPopover.draftStrokes = [];
+                                signPopover.activeStroke = [];
+                                padCanvas.requestPaint();
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: 58; height: 24; radius: 6
+                        color: signPopover.draftStrokes.length > 0 ? Theme.accent.bg : (Theme.dark ? "#2c2b2b" : "#dcdce0")
+                        Label {
+                            anchors.centerIn: parent
+                            text: "Done"
+                            font.pixelSize: 12
+                            font.weight: 600
+                            color: signPopover.draftStrokes.length > 0 ? "#ffffff" : Theme.color.label.tertiary
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: signPopover.draftStrokes.length > 0
+                            onClicked: {
+                                const norm = Markup.normalizeSignature(signPopover.draftStrokes);
+                                if (norm.length > 0) {
+                                    const next = signPopover.savedSignatures.concat([norm]).slice(-8);
+                                    signPopover.persist(next);
+                                    bar.view.addSignature(norm);
+                                }
+                                signPopover.close();
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
     Popover {
         id: widthsMenu

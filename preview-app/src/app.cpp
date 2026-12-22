@@ -496,7 +496,8 @@ bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, co
                 painter.setPen(Qt::NoPen);
                 painter.setBrush(color);
                 painter.drawPolygon(QPolygonF({tip, back + across * half, back - across * half}));
-            } else if (kind == QLatin1String("rect") || kind == QLatin1String("round") || kind == QLatin1String("oval")) {
+            } else if (kind == QLatin1String("rect") || kind == QLatin1String("round") || kind == QLatin1String("oval")
+                       || kind == QLatin1String("star") || kind == QLatin1String("polygon") || kind == QLatin1String("bubble")) {
                 const QRectF box(number("x"), number("y"), number("w"), number("h"));
                 const QString fill = mark.value(QStringLiteral("fill")).toString();
                 if (!fill.isEmpty())
@@ -506,8 +507,97 @@ bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, co
                 } else if (kind == QLatin1String("round")) {
                     const qreal radius = qMin(box.width(), box.height()) * 0.2;
                     painter.drawRoundedRect(box, radius, radius);
+                } else if (kind == QLatin1String("star")) {
+                    QPolygonF poly;
+                    constexpr double kPi = 3.14159265358979323846;
+                    const QPointF c = box.center();
+                    const qreal rx = box.width() * 0.5, ry = box.height() * 0.5;
+                    for (int i = 0; i < 10; ++i) {
+                        const qreal ang = -kPi / 2.0 + (i * kPi) / 5.0;
+                        const qreal s = (i % 2 == 0) ? 1.0 : 0.4;
+                        poly << QPointF(c.x() + std::cos(ang) * rx * s, c.y() + std::sin(ang) * ry * s);
+                    }
+                    painter.drawPolygon(poly);
+                } else if (kind == QLatin1String("polygon")) {
+                    QPolygonF poly;
+                    constexpr double kPi = 3.14159265358979323846;
+                    const QPointF c = box.center();
+                    const qreal rx = box.width() * 0.5, ry = box.height() * 0.5;
+                    for (int i = 0; i < 6; ++i) {
+                        const qreal ang = -kPi / 2.0 + (i * kPi) / 3.0;
+                        poly << QPointF(c.x() + std::cos(ang) * rx, c.y() + std::sin(ang) * ry);
+                    }
+                    painter.drawPolygon(poly);
+                } else if (kind == QLatin1String("bubble")) {
+                    const qreal bodyH = box.height() * 0.78;
+                    const qreal r = qMin(box.width(), bodyH) * 0.18;
+                    const qreal x0 = box.left(), y0 = box.top(), x1 = box.right(), y1 = box.top() + bodyH;
+                    QPainterPath path;
+                    path.moveTo(x0 + r, y0);
+                    path.lineTo(x1 - r, y0);
+                    path.quadTo(x1, y0, x1, y0 + r);
+                    path.lineTo(x1, y1 - r);
+                    path.quadTo(x1, y1, x1 - r, y1);
+                    path.lineTo(x0 + box.width() * 0.38, y1);
+                    path.lineTo(x0 + box.width() * 0.14, box.bottom());
+                    path.lineTo(x0 + box.width() * 0.22, y1);
+                    path.lineTo(x0 + r, y1);
+                    path.quadTo(x0, y1, x0, y1 - r);
+                    path.lineTo(x0, y0 + r);
+                    path.quadTo(x0, y0, x0 + r, y0);
+                    path.closeSubpath();
+                    painter.drawPath(path);
                 } else {
                     painter.drawRect(box);
+                }
+            } else if (kind == QLatin1String("mask")) {
+                const QRectF box(number("x"), number("y"), number("w"), number("h"));
+                QPainterPath outer;
+                outer.addRect(drawn.rect());
+                QPainterPath hole;
+                hole.addRect(box);
+                painter.setPen(Qt::NoPen);
+                painter.setBrush(QColor(0, 0, 0, 115));
+                painter.drawPath(outer.subtracted(hole));
+                painter.setPen(QPen(Qt::white, 1.5));
+                painter.setBrush(Qt::NoBrush);
+                painter.drawRect(box);
+            } else if (kind == QLatin1String("loupe")) {
+                const QRectF box(number("x"), number("y"), number("w"), number("h"));
+                const qreal factor = qBound(1.25, mark.value(QStringLiteral("zoom"), 2.0).toDouble(), 4.0);
+                const QRectF src(box.center().x() - box.width() / (2.0 * factor),
+                                 box.center().y() - box.height() / (2.0 * factor),
+                                 box.width() / factor,
+                                 box.height() / factor);
+                painter.save();
+                QPainterPath clip;
+                clip.addEllipse(box);
+                painter.setClipPath(clip);
+                painter.drawImage(box, picture, src);
+                painter.restore();
+                painter.setPen(QPen(color, width));
+                painter.setBrush(Qt::NoBrush);
+                painter.drawEllipse(box);
+            } else if (kind == QLatin1String("signature")) {
+                const QRectF box(number("x"), number("y"), number("w"), number("h"));
+                const QVariantList strokes = mark.value(QStringLiteral("strokes")).toList();
+                for (const QVariant &sv : strokes) {
+                    const QVariantList pts = sv.toList();
+                    const int count = pts.size() / 2;
+                    if (count < 1)
+                        continue;
+                    auto pt = [&](int idx) {
+                        return QPointF(box.left() + pts.value(2 * idx).toDouble() * box.width(),
+                                       box.top() + pts.value(2 * idx + 1).toDouble() * box.height());
+                    };
+                    QPainterPath path(pt(0));
+                    if (count == 1)
+                        path.lineTo(pt(0) + QPointF(0.01, 0));
+                    for (int n = 1; n + 1 < count; ++n)
+                        path.quadTo(pt(n), (pt(n) + pt(n + 1)) / 2.0);
+                    if (count > 1)
+                        path.lineTo(pt(count - 1));
+                    painter.drawPath(path);
                 }
             } else if (kind == QLatin1String("sketch")) {
                 // Through its points' midpoints, as markup.mjs outline().

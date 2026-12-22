@@ -127,6 +127,12 @@ Platform.MenuBar {
             title: "Annotate"
             Platform.MenuItem { text: "Rectangle"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("rect") }
             Platform.MenuItem { text: "Oval"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("oval") }
+            Platform.MenuItem { text: "Star"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("star") }
+            Platform.MenuItem { text: "Polygon"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("polygon") }
+            Platform.MenuItem { text: "Speech Bubble"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("bubble") }
+            Platform.MenuItem { text: "Highlight Mask"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("mask") }
+            Platform.MenuItem { text: "Loupe"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("loupe") }
+            Platform.MenuSeparator {}
             Platform.MenuItem { text: "Line"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("line") }
             Platform.MenuItem { text: "Arrow"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("arrow") }
             Platform.MenuItem { text: "Text"; enabled: bar.preview.canMarkup; onTriggered: bar.preview.annotate("text") }

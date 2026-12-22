@@ -11,13 +11,14 @@
 // for "sketch" `points`, x and y in turn; for "text" x, y, w, h, `text`
 // and `size`. All in the picture's pixels.
 
-export const kinds = ["line", "arrow", "rect", "round", "oval", "sketch", "text"];
+export const kinds = ["line", "arrow", "rect", "round", "oval", "star", "polygon", "bubble", "mask", "loupe", "signature", "sketch", "text"];
 
 export function isLine(mark) {
     return mark.kind === "line" || mark.kind === "arrow";
 }
 export function isBox(mark) {
-    return mark.kind === "rect" || mark.kind === "round" || mark.kind === "oval";
+    return mark.kind === "rect" || mark.kind === "round" || mark.kind === "oval"
+        || mark.kind === "star" || mark.kind === "polygon" || mark.kind === "bubble";
 }
 
 function copy(mark, more) {
@@ -67,6 +68,26 @@ export function made(kind, cx, cy, span, style) {
         mark.h = Math.round(style.size * 1.25);
         mark.text = "Text";
         mark.size = style.size;
+    } else if (kind === "loupe") {
+        const d = Math.round(span * 0.75);
+        mark.x = Math.round(cx - d / 2);
+        mark.y = Math.round(cy - d / 2);
+        mark.w = d;
+        mark.h = d;
+        mark.zoom = 2.0;
+    } else if (kind === "mask") {
+        const tall = span * 2 / 3;
+        mark.x = Math.round(cx - span / 2);
+        mark.y = Math.round(cy - tall / 2);
+        mark.w = Math.round(span);
+        mark.h = Math.round(tall);
+    } else if (kind === "star" || kind === "polygon") {
+        const d = Math.round(span * 0.8);
+        mark.x = Math.round(cx - d / 2);
+        mark.y = Math.round(cy - d / 2);
+        mark.w = d;
+        mark.h = d;
+        mark.fill = style.fill || "";
     } else {
         const tall = span * 2 / 3;
         mark.x = Math.round(cx - span / 2);
@@ -76,6 +97,51 @@ export function made(kind, cx, cy, span, style) {
         mark.fill = style.fill || "";
     }
     return mark;
+}
+
+// Create a scalable vector signature mark from normalized strokes ([[x0,y0,...], ...]).
+export function madeSignature(cx, cy, span, strokes, style) {
+    const w = Math.round(span);
+    const h = Math.round(span * 0.42);
+    return {
+        kind: "signature",
+        color: style.color || "#000000",
+        width: style.width || 2.5,
+        x: Math.round(cx - w / 2),
+        y: Math.round(cy - h / 2),
+        w: w,
+        h: h,
+        strokes: strokes || [],
+    };
+}
+
+// Normalize raw pixel strokes from a signature pad into [0..1]x[0..1] bounding box.
+export function normalizeSignature(rawStrokes) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const stroke of rawStrokes || []) {
+        for (let i = 0; i + 1 < stroke.length; i += 2) {
+            minX = Math.min(minX, stroke[i]);
+            minY = Math.min(minY, stroke[i + 1]);
+            maxX = Math.max(maxX, stroke[i]);
+            maxY = Math.max(maxY, stroke[i + 1]);
+        }
+    }
+    if (!isFinite(minX))
+        return [];
+    const w = Math.max(1, maxX - minX);
+    const h = Math.max(1, maxY - minY);
+    const out = [];
+    for (const stroke of rawStrokes || []) {
+        if (stroke.length < 2)
+            continue;
+        const norm = [];
+        for (let i = 0; i + 1 < stroke.length; i += 2) {
+            norm.push(Math.round(((stroke[i] - minX) / w) * 1000) / 1000);
+            norm.push(Math.round(((stroke[i + 1] - minY) / h) * 1000) / 1000);
+        }
+        out.push(norm);
+    }
+    return out;
 }
 
 // A rounded rectangle's corner.
@@ -121,10 +187,79 @@ export function outline(mark) {
             + "a" + r + " " + r + " 0 0 1 " + (-r) + " " + r + "h" + (-w) + "a" + r + " " + r + " 0 0 1 " + (-r) + " " + (-r)
             + "v" + (-h) + "a" + r + " " + r + " 0 0 1 " + r + " " + (-r) + "z";
     }
-    if (mark.kind === "oval") {
+    if (mark.kind === "oval" || mark.kind === "loupe") {
         const rx = n(mark.w / 2), ry = n(mark.h / 2);
         return "M" + n(mark.x) + " " + n(mark.y + mark.h / 2) + "a" + rx + " " + ry + " 0 1 0 " + n(mark.w) + " 0"
             + "a" + rx + " " + ry + " 0 1 0 " + n(-mark.w) + " 0z";
+    }
+    if (mark.kind === "mask")
+        return "M" + n(mark.x) + " " + n(mark.y) + "h" + n(mark.w) + "v" + n(mark.h) + "h" + n(-mark.w) + "z";
+    if (mark.kind === "star") {
+        const cx = mark.x + mark.w / 2, cy = mark.y + mark.h / 2;
+        const rx = mark.w / 2, ry = mark.h / 2;
+        const irx = rx * 0.4, iry = ry * 0.4;
+        let path = "";
+        for (let i = 0; i < 10; ++i) {
+            const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+            const px = cx + Math.cos(ang) * (i % 2 === 0 ? rx : irx);
+            const py = cy + Math.sin(ang) * (i % 2 === 0 ? ry : iry);
+            path += (i === 0 ? "M" : "L") + n(px) + " " + n(py);
+        }
+        return path + "z";
+    }
+    if (mark.kind === "polygon") {
+        const cx = mark.x + mark.w / 2, cy = mark.y + mark.h / 2;
+        const rx = mark.w / 2, ry = mark.h / 2;
+        let path = "";
+        for (let i = 0; i < 6; ++i) {
+            const ang = -Math.PI / 2 + (i * Math.PI) / 3;
+            const px = cx + Math.cos(ang) * rx;
+            const py = cy + Math.sin(ang) * ry;
+            path += (i === 0 ? "M" : "L") + n(px) + " " + n(py);
+        }
+        return path + "z";
+    }
+    if (mark.kind === "bubble") {
+        const bodyH = mark.h * 0.78;
+        const r = n(Math.min(mark.w, bodyH) * 0.18);
+        const x0 = mark.x, y0 = mark.y, x1 = mark.x + mark.w, y1 = mark.y + bodyH;
+        const tailBase1 = x0 + mark.w * 0.22;
+        const tailBase2 = x0 + mark.w * 0.38;
+        const tailTipX = x0 + mark.w * 0.14;
+        const tailTipY = mark.y + mark.h;
+        return "M" + n(x0 + r) + " " + n(y0)
+            + "L" + n(x1 - r) + " " + n(y0)
+            + "Q" + n(x1) + " " + n(y0) + " " + n(x1) + " " + n(y0 + r)
+            + "L" + n(x1) + " " + n(y1 - r)
+            + "Q" + n(x1) + " " + n(y1) + " " + n(x1 - r) + " " + n(y1)
+            + "L" + n(tailBase2) + " " + n(y1)
+            + "L" + n(tailTipX) + " " + n(tailTipY)
+            + "L" + n(tailBase1) + " " + n(y1)
+            + "L" + n(x0 + r) + " " + n(y1)
+            + "Q" + n(x0) + " " + n(y1) + " " + n(x0) + " " + n(y1 - r)
+            + "L" + n(x0) + " " + n(y0 + r)
+            + "Q" + n(x0) + " " + n(y0) + " " + n(x0 + r) + " " + n(y0) + "z";
+    }
+    if (mark.kind === "signature") {
+        let path = "";
+        for (const s of mark.strokes || []) {
+            if (s.length < 2)
+                continue;
+            const px = (i) => n(mark.x + s[i] * mark.w);
+            const py = (i) => n(mark.y + s[i + 1] * mark.h);
+            path += "M" + px(0) + " " + py(0);
+            if (s.length === 2) {
+                path += "l0.01 0";
+                continue;
+            }
+            for (let at = 2; at + 3 < s.length; at += 2) {
+                const mx = n(mark.x + ((s[at] + s[at + 2]) / 2) * mark.w);
+                const my = n(mark.y + ((s[at + 1] + s[at + 3]) / 2) * mark.h);
+                path += "Q" + px(at) + " " + py(at) + " " + mx + " " + my;
+            }
+            path += "L" + px(s.length - 2) + " " + py(s.length - 2);
+        }
+        return path;
     }
     if (mark.kind === "sketch") {
         const p = mark.points || [];
@@ -171,7 +306,7 @@ export function on(mark, x, y, slack) {
         return false;
     }
     const inside = x >= mark.x - reach && y >= mark.y - reach && x <= mark.x + mark.w + reach && y <= mark.y + mark.h + reach;
-    if (mark.kind === "text")
+    if (mark.kind === "text" || mark.kind === "signature" || mark.kind === "loupe" || mark.kind === "mask")
         return inside;
     if (mark.kind === "oval") {
         const a = mark.w / 2, b = mark.h / 2;

@@ -25,6 +25,7 @@ QtObject {
     property alias pdfViewMode: saved.pdfViewMode
     property alias logicalPages: saved.logicalPages
     property alias show3DBounds: saved.show3DBounds
+    property alias signaturesJson: saved.signaturesJson
 
     // Where PDFs were left, by file: kept as text, the latest 200.
     property var places: ({})
@@ -58,6 +59,7 @@ QtObject {
         property string pdfViewMode: "continuous"
         property bool logicalPages: true
         property bool show3DBounds: false
+        property string signaturesJson: "[]"
         property string places: "{}"
     }
     Component.onCompleted: {

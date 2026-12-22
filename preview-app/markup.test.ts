@@ -111,4 +111,19 @@ describe("how a mark is drawn", () => {
         expect(Markup.styled(line, "width", 5).width).toBe(5);
         expect(Markup.styled({ kind: "rect", fill: "" }, "fill", "blue").fill).toBe("blue");
     });
+    test("star, polygon, speech bubble, mask, loupe, and normalized signatures", () => {
+        const style = { color: "#e0312f", width: 3, fill: "#ff0", size: 18 };
+        for (const kind of ["star", "polygon", "bubble", "mask", "loupe"]) {
+            const m = Markup.made(kind, 100, 100, 80, style);
+            expect(m.kind).toBe(kind);
+            expect(Markup.outline(m).startsWith("M")).toBe(true);
+            expect(Markup.bounds(m).w).toBeGreaterThan(0);
+        }
+        const norm = Markup.normalizeSignature([[10, 20, 60, 40, 110, 20]]);
+        expect(norm).toEqual([[0, 0, 0.5, 1, 1, 0]]);
+        const sig = Markup.madeSignature(150, 100, 120, norm, style);
+        expect(sig.kind).toBe("signature");
+        expect(Markup.outline(sig)).toContain("Q");
+        expect(Markup.on(sig, 150, 100, 4)).toBe(true);
+    });
 });

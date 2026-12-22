@@ -38,17 +38,33 @@ Item {
             required property var modelData
             required property int index
             readonly property bool words: modelData.kind === "text"
+            readonly property bool isMask: modelData.kind === "mask"
+            readonly property bool isLoupe: modelData.kind === "loupe"
             width: sheet.width
             height: sheet.height
+
+            // Spotlight mask dims everything outside the highlighted rectangle.
+            Item {
+                visible: item.isMask
+                anchors.fill: parent
+                readonly property real mx: item.isMask ? item.modelData.x : 0
+                readonly property real my: item.isMask ? item.modelData.y : 0
+                readonly property real mw: item.isMask ? item.modelData.w : 0
+                readonly property real mh: item.isMask ? item.modelData.h : 0
+                Rectangle { x: 0; y: 0; width: parent.width; height: Math.max(0, parent.my); color: "#73000000" }
+                Rectangle { x: 0; y: parent.my + parent.mh; width: parent.width; height: Math.max(0, parent.height - parent.my - parent.mh); color: "#73000000" }
+                Rectangle { x: 0; y: parent.my; width: Math.max(0, parent.mx); height: Math.max(0, parent.mh); color: "#73000000" }
+                Rectangle { x: parent.mx + parent.mw; y: parent.my; width: Math.max(0, parent.width - parent.mx - parent.mw); height: Math.max(0, parent.mh); color: "#73000000" }
+            }
 
             Shape {
                 visible: !item.words
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    strokeColor: item.words ? "transparent" : item.modelData.color
-                    strokeWidth: item.modelData.width > 0 ? item.modelData.width : 1
-                    fillColor: Markup.isBox(item.modelData) && item.modelData.fill ? item.modelData.fill : "transparent"
+                    strokeColor: item.words ? "transparent" : (item.isMask ? "#ffffff" : item.modelData.color)
+                    strokeWidth: item.isMask ? 1.5 : (item.modelData.width > 0 ? item.modelData.width : 1)
+                    fillColor: item.isLoupe ? "#18ffffff" : (Markup.isBox(item.modelData) && item.modelData.fill ? item.modelData.fill : "transparent")
                     capStyle: ShapePath.RoundCap
                     joinStyle: item.modelData.kind === "rect" ? ShapePath.MiterJoin : ShapePath.RoundJoin
                     PathSvg { path: item.words ? "" : Markup.outline(item.modelData) }
