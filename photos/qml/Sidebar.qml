@@ -141,10 +141,13 @@ Rectangle {
                     DropArea {
                         id: drops
                         anchors.fill: parent
-                        enabled: sidebar.window.dragging && !row.head && row.modelData.album !== undefined
+                        enabled: sidebar.window.dragging && !row.head && (row.modelData.album !== undefined || row.modelData.folder !== undefined)
                         onEntered: (drag) => drag.accept(Qt.CopyAction)
                         onDropped: (drop) => {
-                            sidebar.window.dropOnAlbum(row.modelData.album);
+                            if (row.modelData.album !== undefined)
+                                sidebar.window.dropOnAlbum(row.modelData.album);
+                            else if (row.modelData.folder !== undefined)
+                                sidebar.window.dropOnFolder(row.modelData.folder);
                             drop.accept(Qt.CopyAction);
                         }
                     }

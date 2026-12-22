@@ -678,6 +678,11 @@ Window {
         if (dragPaths.length > 0)
             Library.addToAlbum(id, dragPaths);
     }
+    // Dropped on a sidebar folder row: copies unmodified files into that folder.
+    function dropOnFolder(folderPath) {
+        if (dragPaths.length > 0 && folderPath)
+            Library.sendOut(dragPaths, "file://" + folderPath, { unmodified: true });
+    }
 
     function menuAt(row) {
         if (row >= 0 && !isPicked(shelf.pathAt(row)))
@@ -913,6 +918,11 @@ Window {
                     if (command || !win.viewing)
                         return;
                     viewer.toggleActual();
+                    break;
+                case Qt.Key_M:
+                    if (command || !win.viewing || viewer.editedSource.toString() === "")
+                        return;
+                    viewer.comparing = !viewer.comparing;
                     break;
                 default: return;
                 }

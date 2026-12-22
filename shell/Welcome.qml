@@ -20,6 +20,10 @@ PanelWindow {
     readonly property bool open: Popups.welcomeOpen
     // 0 the welcome, 1 the look.
     property int page: 0
+    readonly property var greetings: [
+        "hello", "bonjour", "hola", "ciao", "こんにちは", "안녕하세요", "你好", "hallo", "olá", "salut"
+    ]
+    property int greetingIndex: 0
     readonly property var looks: [
         { key: "light", name: "Light" },
         { key: "dark", name: "Dark" },
@@ -61,7 +65,15 @@ PanelWindow {
     onOpenChanged: {
         if (!open) return;
         page = 0;
+        greetingIndex = 0;
+        Session.sound("service-login");
         keys.forceActiveFocus();
+    }
+    Timer {
+        running: welcome.open && welcome.page === 0
+        interval: 2200
+        repeat: true
+        onTriggered: welcome.greetingIndex = (welcome.greetingIndex + 1) % welcome.greetings.length
     }
 
     screen: home
@@ -193,7 +205,14 @@ PanelWindow {
                     size: welcome.size.mark
                     color: Theme.color.label.primary
                 }
-                Item { width: 1; height: Theme.space.s2 }
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: welcome.greetings[welcome.greetingIndex]
+                    font.pixelSize: 34
+                    font.weight: Font.Light
+                    color: Theme.accent.bg
+                    opacity: 0.92
+                }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "Welcome to Ambrosia"
