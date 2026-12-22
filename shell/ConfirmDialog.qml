@@ -46,6 +46,19 @@ Item {
     // Held, with its answer on the way.
     property bool waiting: false
 
+    function toggleCheck() {
+        if (!confirmation?.check) return;
+        confirmation.check.of[confirmation.check.property] = !checkOn;
+    }
+
+    function copyAlertText() {
+        const parts = [];
+        if (confirmation?.title) parts.push(confirmation.title);
+        const body = confirmation?.countdown ? confirmation.countdown.text(secondsLeft) : (confirmation?.text ?? "");
+        if (body) parts.push(body);
+        if (parts.length > 0) Session.copyText(parts.join("\n"));
+    }
+
     function accept() {
         if (waiting) return;
         const action = confirmation?.action;
@@ -297,6 +310,16 @@ Item {
                 clip: true
                 onAccepted: dialog.accept()
                 Keys.onEscapePressed: Popups.close()
+                Keys.onPressed: event => {
+                    const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                    if (cmd && event.key === Qt.Key_Period) {
+                        Popups.close();
+                        event.accepted = true;
+                    } else if (cmd && event.key === Qt.Key_C && selectedText === "") {
+                        dialog.copyAlertText();
+                        event.accepted = true;
+                    }
+                }
             }
 
             // Show/hide password toggle inside right edge of the field.
