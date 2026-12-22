@@ -20,6 +20,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Playlist"; shortcut: "Ctrl+N"; onTriggered: bar.win.createNewPlaylist() }
         Platform.MenuItem { text: "New Smart Playlist…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.win.openSmartPlaylist() }
         Platform.MenuItem { text: "Edit Playlist Description…"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: bar.win.openPlaylistDescription() }
+        Platform.MenuItem { text: "Delete Playlist"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: { Library.deletePlaylist(bar.win.selectedPlaylist); bar.win.go("playlists", ""); } }
         Platform.MenuItem { text: "Burn Playlist to Disc…"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: bar.win.openBurnSettings() }
         Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+O"; onTriggered: App.chooseFiles() }
         Platform.MenuItem { text: "Convert ID3 Tags…"; onTriggered: bar.win.openConvertID3() }
@@ -38,6 +39,15 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Increase Volume"; shortcut: "Ctrl+Up"; onTriggered: Library.volume = Math.min(1, Library.volume + 0.1) }
         Platform.MenuItem { text: "Decrease Volume"; shortcut: "Ctrl+Down"; onTriggered: Library.volume = Math.max(0, Library.volume - 0.1) }
+        Platform.MenuItem { text: Library.muted ? "Unmute" : "Mute"; shortcut: "Ctrl+Alt+Down"; onTriggered: Library.muted = !Library.muted }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: (Library.favorites, Library.isFavorite(Library.currentTrack.path || "")) ? "Undo Favorite" : "Favorite"
+            shortcut: "Ctrl+Shift+L"
+            enabled: !!(Library.currentTrack && Library.currentTrack.path)
+            onTriggered: Library.toggleFavorite(Library.currentTrack.path)
+        }
+        Platform.MenuItem { text: "Clear Playing Next"; enabled: Library.queue.length > 0; onTriggered: Library.clearQueue() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Shuffle"; checkable: true; checked: Library.shuffle; onTriggered: Library.shuffle = !Library.shuffle }
         Platform.MenuItem { text: "Repeat: " + Library.repeatMode; onTriggered: Library.cycleRepeat() }
@@ -49,6 +59,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Albums"; shortcut: "Ctrl+3"; onTriggered: bar.win.go("albums", "") }
         Platform.MenuItem { text: "Songs"; shortcut: "Ctrl+4"; onTriggered: bar.win.go("songs", "") }
         Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.win.go("search", "") }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.win.queueOpen ? "Hide Playing Next" : "Show Playing Next"; shortcut: "Ctrl+Alt+U"; onTriggered: bar.win.queueOpen = !bar.win.queueOpen }
     }
     Platform.Menu {
         title: "Window"

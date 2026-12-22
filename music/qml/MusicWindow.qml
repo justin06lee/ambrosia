@@ -112,6 +112,8 @@ Window {
                 else if (cmd && event.key === Qt.Key_Left) { Library.previous(); event.accepted = true; }
                 else if (cmd && event.key === Qt.Key_Up) { Library.volume = Math.min(1, Library.volume + 0.1); event.accepted = true; }
                 else if (cmd && event.key === Qt.Key_Down) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
+                else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_L && Library.currentTrack.path) { Library.toggleFavorite(Library.currentTrack.path); event.accepted = true; }
+                else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; event.accepted = true; }
             }
         }
 
@@ -582,6 +584,15 @@ Window {
                     color: Look.ink
                     renderType: Text.NativeRendering
                 }
+                Text {
+                    visible: Library.queue.length > 0
+                    anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 16 }
+                    text: "Clear"
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                    color: Look.accent
+                    renderType: Text.NativeRendering
+                    MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Library.clearQueue() }
+                }
                 ListView {
                     anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 42; bottom: parent.bottom; bottomMargin: 8 }
                     clip: true
@@ -593,17 +604,26 @@ Window {
                         width: parent ? parent.width : 300; height: 42
                         color: cur ? Look.accentSoft : "transparent"
                         Row {
-                            anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
+                            anchors { fill: parent; leftMargin: 14; rightMargin: 12 }
                             spacing: 8
                             Column {
-                                width: parent.width - 48
+                                width: parent.width - 68
                                 anchors.verticalCenter: parent.verticalCenter
                                 Text { text: modelData.title; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: cur ? Font.DemiBold : Font.Normal; color: cur ? Look.accent : Look.ink; renderType: Text.NativeRendering }
                                 Text { text: modelData.artist; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary; renderType: Text.NativeRendering }
                             }
-                            Text { text: App.formatTime(modelData.duration); anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.tertiary; renderType: Text.NativeRendering }
+                            Text { text: App.formatTime(modelData.duration); width: 34; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.tertiary; renderType: Text.NativeRendering }
+                            Text {
+                                text: "×"
+                                width: 16
+                                horizontalAlignment: Text.AlignHCenter
+                                anchors.verticalCenter: parent.verticalCenter
+                                font.family: Theme.uiFont; font.pixelSize: 14
+                                color: Look.tertiary
+                                MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Library.removeFromQueue(index) }
+                            }
                         }
-                        MouseArea { anchors.fill: parent; onClicked: Library.playQueueAt(index) }
+                        MouseArea { anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: parent.right; rightMargin: 28 } onClicked: Library.playQueueAt(index) }
                     }
                 }
             }
