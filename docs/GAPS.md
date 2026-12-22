@@ -1163,9 +1163,11 @@ it is a copy.
     the changes go, and a window closed or the app quit with changes
     asks first (Save, Revert Changes, Cancel), where a Mac's saves by
     itself and keeps versions. Short of a Mac's: a PDF is
-    never written (a page's turn isn't saved); a changed JPEG is written
-    again at quality 92 without its camera's notes; a kind Qt can't
-    write (HEIC, GIF) is saved only by Export; since round 94 ⌘Z takes
+    never written (a page's turn isn't saved); since round 1675 edited and
+    exported JPEGs preserve camera APP1 EXIF (with IFD0 Orientation normalized
+    to 1), XMP, APP13 IPTC, COM, and fallback APP2 ICC segments in memory before
+    atomic `QSaveFile` commit (without clobbering assigned ColorSync profiles);
+    a kind Qt can't write (HEIC, GIF) is saved only by Export; since round 94 ⌘Z takes
     back a turn or a change, and since round 1613 Preview supports up to
     20 steps of Undo (`⌘Z`) & Redo (`⇧⌘Z`, including Adjust Color Undo/Redo),
     `Edit ▸ Cut` (`⌘X`), `Edit ▸ Delete` (`⌫` clearing the selected area to
