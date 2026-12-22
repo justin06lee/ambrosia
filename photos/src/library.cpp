@@ -1787,6 +1787,45 @@ void Library::revertEdits(const QString &path)
     }
 }
 
+int Library::duplicate(const QStringList &paths)
+{
+    int made = 0;
+    QStringList editCopies;
+    for (const QString &path : paths) {
+        const QFileInfo fi(path);
+        if (!fi.exists() || !fi.isFile())
+            continue;
+        const QString dir = fi.absolutePath();
+        const QString stem = fi.completeBaseName();
+        const QString ext = fi.suffix().isEmpty() ? QString() : (QLatin1Char('.') + fi.suffix());
+        QString dest = dir + QLatin1Char('/') + stem + QStringLiteral(" copy") + ext;
+        for (int n = 2; QFileInfo::exists(dest); ++n)
+            dest = dir + QLatin1Char('/') + stem + QStringLiteral(" copy %1").arg(n) + ext;
+        if (!QFile::copy(path, dest))
+            continue;
+        ++made;
+        if (m_favorites.contains(path))
+            m_favorites.insert(dest);
+        if (m_titles.contains(path))
+            m_titles.insert(dest, m_titles.value(path));
+        if (m_captions.contains(path))
+            m_captions.insert(dest, m_captions.value(path));
+        if (m_keywords.contains(path))
+            m_keywords.insert(dest, m_keywords.value(path));
+        if (m_edits.contains(path)) {
+            m_edits.insert(dest, m_edits.value(path));
+            editCopies.append(dest);
+        }
+    }
+    if (made > 0) {
+        save();
+        for (const QString &dest : editCopies)
+            applyEdits(dest, m_edits.value(dest));
+        rescan();
+    }
+    return made;
+}
+
 void Library::copy(const QStringList &paths)
 {
     if (paths.isEmpty())

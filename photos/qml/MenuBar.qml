@@ -113,7 +113,15 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Auto Enhance"; shortcut: "Ctrl+E"; enabled: bar.some > 0; onTriggered: bar.photos.act("autoEnhance", bar.photos.autoEnhancePicked) }
         Platform.MenuItem { text: "Edit Photo"; shortcut: "Ctrl+Return"; enabled: bar.some > 0; onTriggered: bar.photos.act("editPhoto", bar.photos.toggleEditMode) }
+        Platform.MenuItem { text: "Copy Adjustments"; shortcut: "Ctrl+Shift+C"; enabled: bar.some > 0; onTriggered: bar.photos.act("copyAdj", bar.photos.copyAdjustments) }
+        Platform.MenuItem { text: "Paste Adjustments"; shortcut: "Ctrl+Shift+V"; enabled: bar.some > 0 && bar.photos.copiedAdjustments !== null; onTriggered: bar.photos.act("pasteAdj", bar.photos.pasteAdjustments) }
         Platform.MenuItem { text: "Revert to Original"; enabled: bar.some > 0; onTriggered: bar.photos.revertEditsPicked() }
+        Platform.MenuItem {
+            text: bar.some === 0 ? "Duplicate Photo" : bar.count("Duplicate 1 Photo", "Duplicate % Photos")
+            shortcut: "Ctrl+D"
+            enabled: bar.some > 0
+            onTriggered: bar.photos.act("duplicate", bar.photos.duplicatePicked)
+        }
         Platform.MenuItem { text: "Adjust Date and Time…"; enabled: bar.some > 0; onTriggered: bar.photos.act("adjustDateTime", bar.photos.openAdjustDateTime) }
         Platform.MenuItem {
             text: "Show Duplicates"

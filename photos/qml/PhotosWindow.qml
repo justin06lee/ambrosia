@@ -416,6 +416,26 @@ Window {
                 "Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos.");
         }
     }
+    property var copiedAdjustments: null
+    function copyAdjustments() {
+        const all = targets();
+        if (all.length === 0)
+            return;
+        copiedAdjustments = Library.editParams(all[0]);
+    }
+    function pasteAdjustments() {
+        if (!copiedAdjustments)
+            return;
+        const all = targets();
+        for (const p of all)
+            Library.applyEdits(p, copiedAdjustments);
+    }
+    function duplicatePicked() {
+        const all = targets();
+        if (all.length === 0)
+            return;
+        Library.duplicate(all);
+    }
     function autoEnhancePicked() {
         const all = targets();
         for (const p of all)
