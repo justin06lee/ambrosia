@@ -1919,6 +1919,11 @@ qt_add_qml_module(ambrosia-settings
     qml/RapportAuthCodeSheet.qml
     qml/ScreenTimeCommLimitsPane.qml
     qml/InternetAccountAppToggleRow.qml
+    qml/QuickLookMediaExportSheet.qml
+    qml/QuickLookReminderCard.qml
+    qml/TrackpadHandwritingHelpPane.qml
+    qml/CharacterPaletteUnicodePane.qml
+    qml/PanelEditorColorPickerRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
