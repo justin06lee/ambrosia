@@ -42,6 +42,9 @@ Item {
     readonly property bool film: (photo.duration ?? 0) > 0
     readonly property bool animated: !film && (photo.path ?? "").toLowerCase().endsWith(".gif")
     property bool editing: false
+    property bool comparing: false
+    onPhotoChanged: comparing = false
+    onEditingChanged: if (!editing) comparing = false
     readonly property url editedSource: {
         Library.revision;
         return !film && !animated && (photo.path ?? "") !== "" ? Library.editedUrl(photo.path) : "";
@@ -159,9 +162,9 @@ Item {
                 id: whole
                 anchors.fill: parent
                 // (A film's still is the kept one: it plays over it; animated GIFs use AnimatedImage below.)
-                source: viewer.editedSource.toString() !== "" ? viewer.editedSource
+                source: (!viewer.comparing && viewer.editedSource.toString() !== "") ? viewer.editedSource
                       : (viewer.photo.key !== undefined && !viewer.film && !viewer.animated ? "image://photo/0/" + viewer.photo.key : "")
-                cache: viewer.editedSource.toString() === ""
+                cache: viewer.comparing || viewer.editedSource.toString() === ""
                 // (No picture is drawn from more than this.)
                 sourceSize: Qt.size(8192, 8192)
                 asynchronous: true
@@ -623,6 +626,30 @@ Item {
         acceptedButtons: Qt.RightButton
         onTapped: viewer.window.menuAt(viewer.row)
     }
+    // Floating macOS Photos "ORIGINAL" pill while holding Compare / M.
+    Rectangle {
+        visible: viewer.comparing && viewer.editedSource.toString() !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: editPanel.visible ? -editPanel.width / 2 : 0
+        y: Look.toolbar + 14
+        z: 4
+        width: origLbl.implicitWidth + 24
+        height: 24
+        radius: 12
+        color: "#cc1e1e1e"
+        border.width: 0.5
+        border.color: "#44ffffff"
+        Label {
+            id: origLbl
+            anchors.centerIn: parent
+            text: "ORIGINAL"
+            font.pixelSize: 11
+            font.weight: 600
+            font.letterSpacing: 0.8
+            color: "#ffffff"
+        }
+    }
+
     EditPanel {
         id: editPanel
         visible: viewer.editing && !viewer.film && !viewer.animated && (viewer.photo.path ?? "") !== ""
@@ -630,6 +657,8 @@ Item {
         y: Look.toolbar
         height: parent.height - y
         photoPath: viewer.photo.path ?? ""
+        comparing: viewer.comparing
+        onCompareHeld: (held) => viewer.comparing = held
         onCloseRequested: viewer.editing = false
     }
 }

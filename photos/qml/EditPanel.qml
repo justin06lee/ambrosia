@@ -14,8 +14,10 @@ Rectangle {
         saturation: 1.0, warmth: 0.0, bw: false, filter: "Original", crop: "original"
     })
     property bool hasEdits: false
+    property bool comparing: false
 
     signal closeRequested()
+    signal compareHeld(bool held)
 
     function loadFor(path) {
         if (!path)
@@ -256,26 +258,51 @@ Rectangle {
         }
     }
 
-    // Bottom footer: Revert to Original + Done
-    Row {
+    // Bottom footer: Hold-to-Compare Original + Revert + Done
+    Column {
         x: 16
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 14
+        anchors.bottomMargin: 12
         width: parent.width - 32
-        spacing: 8
-        PushButton {
-            width: parent.width - 76
-            height: 26
-            text: "Revert to Original"
-            enabled: panel.hasEdits
-            onClicked: panel.revert()
+        spacing: 6
+        Rectangle {
+            width: parent.width
+            height: 24
+            radius: 6
+            visible: panel.hasEdits
+            color: panel.comparing ? Theme.accent.bg : (panel.dark ? "#333336" : "#e5e5e7")
+            Label {
+                anchors.centerIn: parent
+                text: panel.comparing ? "Showing Original" : "Hold to Compare Original (M)"
+                font.pixelSize: 11
+                font.weight: 500
+                color: panel.comparing ? "#ffffff" : (panel.dark ? "#e8e8e8" : "#1c1c1e")
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onPressed: panel.compareHeld(true)
+                onReleased: panel.compareHeld(false)
+                onCanceled: panel.compareHeld(false)
+            }
         }
-        PushButton {
-            width: 68
-            height: 26
-            text: "Done"
-            primary: true
-            onClicked: panel.closeRequested()
+        Row {
+            width: parent.width
+            spacing: 8
+            PushButton {
+                width: parent.width - 76
+                height: 26
+                text: "Revert to Original"
+                enabled: panel.hasEdits
+                onClicked: panel.revert()
+            }
+            PushButton {
+                width: 68
+                height: 26
+                text: "Done"
+                primary: true
+                onClicked: panel.closeRequested()
+            }
         }
     }
 }
