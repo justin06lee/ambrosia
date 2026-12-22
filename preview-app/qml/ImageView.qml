@@ -184,6 +184,21 @@ Item {
         burn(index);
         changed(App.resize(source, quarter, width, height), quarter);
     }
+    function applyColor(params, commitStep) {
+        if (!editable)
+            return false;
+        if (commitStep)
+            burn(index);
+        const ok = App.adjustColor(source, quarter, params, commitStep);
+        if (ok && commitStep) {
+            const list = (steps[index] ?? []).concat([{ kind: "edit", was: quarter }]);
+            const allSteps = Object.assign({}, steps);
+            allSteps[index] = list;
+            steps = allSteps;
+            setTurns(index, 0);
+        }
+        return ok;
+    }
 
     // Markup. Each picture's marks, by its place in the window; the one
     // chosen (-1: none), the words being typed (-1: none), and what a drag

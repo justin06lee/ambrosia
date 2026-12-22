@@ -30,6 +30,9 @@ Item {
     property real levelLow: 0.0
     property real levelMid: 0.5
     property real levelHigh: 1.0
+    property var histogramData: ({})
+    property bool sessionCommitted: false
+    property bool hydrating: false
 
     readonly property bool modified: Math.abs(exposure) > 0.001
         || Math.abs(contrast) > 0.001
@@ -61,11 +64,72 @@ Item {
     readonly property color bodyInk: "#f6f6f5"
     readonly property color disabledInk: "#cecdcc"
 
+    function currentParams() {
+        return {
+            exposure: exposure,
+            contrast: contrast,
+            highlights: highlights,
+            shadows: shadows,
+            saturation: saturation,
+            temperature: temperature,
+            tint: tint,
+            sepia: sepia,
+            sharpness: sharpness,
+            levelLow: levelLow,
+            levelMid: levelMid,
+            levelHigh: levelHigh
+        };
+    }
+
+    function scheduleApply() {
+        if (visible && !hydrating && window && window.view && window.view.applyColor)
+            applyTimer.restart();
+    }
+
+    function refreshHistogram() {
+        if (window && window.view && window.view.source !== undefined && typeof App !== "undefined" && App.colorHistogram)
+            histogramData = App.colorHistogram(window.view.source);
+    }
+
+    Timer {
+        id: applyTimer
+        interval: 35
+        onTriggered: {
+            if (!sheet.window || !sheet.window.view || !sheet.window.view.applyColor)
+                return;
+            const first = !sheet.sessionCommitted;
+            if (sheet.window.view.applyColor(sheet.currentParams(), first)) {
+                if (first)
+                    sheet.sessionCommitted = true;
+                sheet.refreshHistogram();
+            }
+        }
+    }
+
+    onExposureChanged: scheduleApply()
+    onContrastChanged: scheduleApply()
+    onHighlightsChanged: scheduleApply()
+    onShadowsChanged: scheduleApply()
+    onSaturationChanged: scheduleApply()
+    onTemperatureChanged: scheduleApply()
+    onTintChanged: scheduleApply()
+    onSepiaChanged: scheduleApply()
+    onSharpnessChanged: scheduleApply()
+    onLevelLowChanged: scheduleApply()
+    onLevelMidChanged: scheduleApply()
+    onLevelHighChanged: scheduleApply()
+
     function open() {
+        hydrating = true;
+        sessionCommitted = false;
+        resetAll();
+        hydrating = false;
+        refreshHistogram();
         visible = true;
     }
 
     function dismiss() {
+        applyTimer.stop();
         visible = false;
     }
 
@@ -352,14 +416,39 @@ Item {
                     color: "#ffffff"
 
                     Canvas {
+                        id: histCanvas
                         anchors.fill: parent
                         property real exp: sheet.exposure
                         property real con: sheet.contrast
+                        property var hist: sheet.histogramData
                         onExpChanged: requestPaint()
                         onConChanged: requestPaint()
+                        onHistChanged: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
                             ctx.clearRect(0, 0, width, height);
+                            if (hist && hist.r && hist.r.length > 0) {
+                                const sets = [
+                                    { color: "rgba(182, 54, 48, 0.82)", bins: hist.r },
+                                    { color: "rgba(56, 152, 62, 0.80)", bins: hist.g },
+                                    { color: "rgba(58, 72, 168, 0.85)", bins: hist.b }
+                                ];
+                                for (const s of sets) {
+                                    const n = s.bins.length;
+                                    ctx.fillStyle = s.color;
+                                    ctx.beginPath();
+                                    ctx.moveTo(0, height);
+                                    for (let i = 0; i < n; ++i) {
+                                        const x = (i / Math.max(1, n - 1)) * width;
+                                        const h = Math.max(0, Math.min(1, s.bins[i])) * (height * 0.9);
+                                        ctx.lineTo(x, height - h);
+                                    }
+                                    ctx.lineTo(width, height);
+                                    ctx.closePath();
+                                    ctx.fill();
+                                }
+                                return;
+                            }
                             const shift = exp * 22;
                             const spread = 1 + con * 0.35;
                             const channels = [

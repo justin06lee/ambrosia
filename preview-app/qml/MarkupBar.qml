@@ -223,7 +223,7 @@ Item {
         }
         Tool { x: 166.5; glyph: "textBox"; name: "Text"; onClicked: bar.view.addMark("text") }
         Tool { x: 204; width: 35; glyph: "signature"; menu: true; name: "Sign"; onClicked: bar.view.tool = "sketch" }
-        Tool { x: 244.5; glyph: "adjustColor"; name: "Adjust Color"; onClicked: bar.window.inspect() }
+        Tool { x: 244.5; glyph: "adjustColor"; name: "Adjust Color"; onClicked: bar.window.adjustColor() }
         Tool { x: 278.5; glyph: "adjustSize"; name: "Adjust Size"; onClicked: bar.window.adjustSize() }
 
         Divider { x: 319 }

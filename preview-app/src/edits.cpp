@@ -15,6 +15,8 @@ struct Store {
     // What each was before its last changes, newest last; a null one is
     // the file itself.
     QHash<QString, QList<QImage>> before;
+    // Unmodified base for the active Adjust Color session (so repeated drags don't compound).
+    QHash<QString, QImage> bases;
     QHash<QString, int> revisions;
 };
 Store &store()
@@ -54,13 +56,46 @@ void Edits::set(const QString &path, const QImage &picture)
     if (before.size() > 6)
         before.removeFirst();
     store().pictures.insert(path, picture);
+    store().bases.remove(path);
     store().revisions[path] += 1;
+}
+
+void Edits::previewReplace(const QString &path, const QImage &picture)
+{
+    QMutexLocker locker(&store().lock);
+    store().pictures.insert(path, picture);
+    store().revisions[path] += 1;
+}
+
+QImage Edits::readBase(const QString &path, bool resetBase)
+{
+    {
+        QMutexLocker locker(&store().lock);
+        if (!resetBase) {
+            const auto found = store().bases.constFind(path);
+            if (found != store().bases.constEnd())
+                return *found;
+        }
+    }
+    const QImage cur = read(path);
+    if (!cur.isNull()) {
+        QMutexLocker locker(&store().lock);
+        store().bases.insert(path, cur);
+    }
+    return cur;
+}
+
+void Edits::keepBase(const QString &path, const QImage &base)
+{
+    QMutexLocker locker(&store().lock);
+    store().bases.insert(path, base);
 }
 
 void Edits::drop(const QString &path)
 {
     QMutexLocker locker(&store().lock);
     store().before.remove(path);
+    store().bases.remove(path);
     if (store().pictures.remove(path) > 0)
         store().revisions[path] += 1;
 }
@@ -68,6 +103,7 @@ void Edits::drop(const QString &path)
 bool Edits::undo(const QString &path)
 {
     QMutexLocker locker(&store().lock);
+    store().bases.remove(path);
     const auto before = store().before.find(path);
     if (before == store().before.end() || before->isEmpty())
         return false;

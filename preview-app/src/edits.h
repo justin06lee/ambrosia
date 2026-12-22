@@ -16,6 +16,11 @@ namespace Edits
 QImage read(const QString &path, QString *why = nullptr);
 bool has(const QString &path);
 void set(const QString &path, const QImage &picture);
+// Replace the active image without pushing a new undo step (for live slider previews).
+void previewReplace(const QString &path, const QImage &picture);
+// Snapshot or restore the clean base image for a live adjustment session.
+QImage readBase(const QString &path, bool resetBase = false);
+void keepBase(const QString &path, const QImage &base);
 void drop(const QString &path);
 // Undo: the picture as it was before its last change (a few are kept).
 // False when there is none to go back to.

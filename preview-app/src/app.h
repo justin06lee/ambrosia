@@ -91,6 +91,11 @@ public:
     Q_INVOKABLE bool crop(const QUrl &file, int quarterTurns, const QRectF &part);
     Q_INVOKABLE bool resize(const QUrl &file, int quarterTurns, int width, int height);
     Q_INVOKABLE bool flip(const QUrl &file, int quarterTurns, bool sideways);
+    // Tools ▸ Adjust Color…: apply live color/levels/sharpness adjustments to the
+    // picture (`commitStep == true` on the first change of a session pushes one Undo step).
+    Q_INVOKABLE bool adjustColor(const QUrl &file, int quarterTurns, const QVariantMap &params, bool commitStep);
+    // Compute 64-bin normalized R/G/B histograms for the active picture.
+    Q_INVOKABLE QVariantMap colorHistogram(const QUrl &file) const;
     // Markup's marks drawn into the picture, in order (qml/markup.mjs
     // says what a mark is and how it is drawn; this draws the same). Words
     // are set in `family`.
