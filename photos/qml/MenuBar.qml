@@ -212,8 +212,18 @@ Platform.MenuBar {
             onTriggered: bar.photos.act("pip", bar.photos.togglePip)
         }
         Platform.MenuSeparator {}
+        Platform.Menu {
+            title: "Go to"
+            Platform.MenuItem { text: "Library"; shortcut: "Ctrl+1"; checkable: true; checked: bar.photos.source === "library"; onTriggered: bar.photos.act("go-library", () => bar.photos.go("library")) }
+            Platform.MenuItem { text: "Favorites"; shortcut: "Ctrl+2"; checkable: true; checked: bar.photos.source === "favorites"; onTriggered: bar.photos.act("go-favorites", () => bar.photos.go("favorites")) }
+            Platform.MenuItem { text: "Recently Saved"; shortcut: "Ctrl+3"; checkable: true; checked: bar.photos.source === "recents"; onTriggered: bar.photos.act("go-recents", () => bar.photos.go("recents")) }
+            Platform.MenuItem { text: "Videos"; shortcut: "Ctrl+4"; checkable: true; checked: bar.photos.source === "videos"; onTriggered: bar.photos.act("go-videos", () => bar.photos.go("videos")) }
+            Platform.MenuItem { text: "Screenshots"; shortcut: "Ctrl+5"; checkable: true; checked: bar.photos.source === "screenshots"; onTriggered: bar.photos.act("go-screenshots", () => bar.photos.go("screenshots")) }
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl++"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("in", bar.photos.zoomIn) }
         Platform.MenuItem { text: "Zoom Out"; shortcut: "Ctrl+-"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("out", bar.photos.zoomOut) }
+        Platform.MenuItem { text: bar.photos.viewing ? "Actual Size" : "Reset Zoom"; shortcut: "Ctrl+0"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("zoomReset", bar.photos.zoomReset) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: bar.photos.sidebarShown ? "Hide Sidebar" : "Show Sidebar"

@@ -389,6 +389,12 @@ Window {
         else
             zoom = Math.max(0, zoom - 1);
     }
+    function zoomReset() {
+        if (viewing)
+            viewer.toggleActual();
+        else
+            zoom = 2;
+    }
 
     // ---- deeds ----
 

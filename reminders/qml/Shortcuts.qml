@@ -47,7 +47,12 @@ Item {
     Key { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; name: "flag"; run: () => keys.window.flagPicked() }
     Key { sequences: ["Ctrl+F", "Meta+F"]; name: "search"; run: () => keys.window.search() }
     Key { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; name: "completed"; run: () => Prefs.showCompleted = !Prefs.showCompleted }
+    Key { sequences: ["Ctrl+1", "Meta+1"]; name: "go-today"; run: () => keys.window.show("today") }
+    Key { sequences: ["Ctrl+2", "Meta+2"]; name: "go-scheduled"; run: () => keys.window.show("scheduled") }
+    Key { sequences: ["Ctrl+3", "Meta+3"]; name: "go-all"; run: () => keys.window.show("all") }
+    Key { sequences: ["Ctrl+4", "Meta+4"]; name: "go-flagged"; run: () => keys.window.show("flagged") }
+    Key { sequences: ["Ctrl+5", "Meta+5"]; name: "go-completed"; run: () => keys.window.show("completed") }
     Key { sequences: ["Ctrl+Alt+1", "Meta+Alt+1"]; name: "view-list"; run: () => Prefs.columnsView = false }
     Key { sequences: ["Ctrl+Alt+2", "Meta+Alt+2"]; name: "view-columns"; run: () => Prefs.columnsView = true }
-    Key { sequences: ["Meta+Ctrl+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }
+    Key { sequences: ["Meta+Ctrl+S", "Ctrl+Alt+S", "Meta+Alt+S"]; name: "sidebar"; run: () => keys.window.toggleSidebar() }
 }
