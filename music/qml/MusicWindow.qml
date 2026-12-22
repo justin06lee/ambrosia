@@ -13,6 +13,28 @@ Window {
     property string selectedArtist: ""
     property string searchQuery: ""
     property bool queueOpen: false
+    property bool miniPlayer: false
+    property int savedFullWidth: Look.windowWidth
+    property int savedFullHeight: Look.windowHeight
+
+    function toggleMiniPlayer() {
+        if (!miniPlayer) {
+            savedFullWidth = Math.max(760, width);
+            savedFullHeight = Math.max(480, height);
+            queueOpen = false;
+            miniPlayer = true;
+            minimumWidth = 340;
+            minimumHeight = 104;
+            width = 340;
+            height = 104;
+        } else {
+            miniPlayer = false;
+            minimumWidth = 760;
+            minimumHeight = 480;
+            width = savedFullWidth;
+            height = savedFullHeight;
+        }
+    }
 
     readonly property bool looksActive: active || App.active
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
@@ -113,6 +135,7 @@ Window {
                 else if (cmd && event.key === Qt.Key_Up) { Library.volume = Math.min(1, Library.volume + 0.1); event.accepted = true; }
                 else if (cmd && event.key === Qt.Key_Down) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
                 else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_L && Library.currentTrack.path) { Library.toggleFavorite(Library.currentTrack.path); event.accepted = true; }
+                else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_M) { win.toggleMiniPlayer(); event.accepted = true; }
                 else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; event.accepted = true; }
             }
         }
@@ -120,6 +143,7 @@ Window {
         // Left flush edge-to-edge macOS 27.3 sidebar
         Sidebar {
             id: sidebar
+            visible: !win.miniPlayer
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             window: win
             current: win.section
@@ -131,6 +155,7 @@ Window {
         // Right pure-white / dark content pane
         Item {
             id: content
+            visible: !win.miniPlayer
             anchors { left: sidebar.right; right: parent.right; top: parent.top; bottom: parent.bottom }
 
             // Window drag region along top of content pane
@@ -636,6 +661,175 @@ Window {
                 z: 10
                 queueOpen: win.queueOpen
                 onToggleQueue: win.queueOpen = !win.queueOpen
+            }
+        }
+
+        // Compact macOS Music MiniPlayer (Window ▸ Switch to MiniPlayer, ⇧⌘M).
+        Item {
+            id: miniView
+            visible: win.miniPlayer
+            anchors.fill: parent
+
+            readonly property var track: Library.currentTrack
+            readonly property bool hasTrack: !!(track && track.path)
+            readonly property bool isFav: hasTrack && (Library.favorites, Library.isFavorite(track.path))
+            readonly property real progress: Library.durationMs > 0 ? Math.max(0, Math.min(1, Library.positionMs / Library.durationMs)) : 0
+
+            DragHandler {
+                target: null
+                onActiveChanged: if (active) win.startSystemMove()
+            }
+
+            // Album artwork tile (click to expand back to Full Player)
+            Rectangle {
+                id: miniArt
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                width: 76
+                height: 76
+                radius: 10
+                color: Look.dark ? "#2c2b2b" : "#ebebee"
+                clip: true
+
+                Image {
+                    anchors.fill: parent
+                    source: (miniView.track && miniView.track.artwork) ? miniView.track.artwork : ""
+                    fillMode: Image.PreserveAspectCrop
+                    visible: status === Image.Ready
+                }
+                Text {
+                    anchors.centerIn: parent
+                    visible: !miniView.track || !miniView.track.artwork
+                    text: "♫"
+                    font.pixelSize: 28
+                    color: Look.tertiary
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: win.toggleMiniPlayer()
+                }
+            }
+
+            // Title, artist, transport & progress scrubber
+            Column {
+                anchors {
+                    left: miniArt.right; leftMargin: 12
+                    right: parent.right; rightMargin: 14
+                    verticalCenter: parent.verticalCenter
+                }
+                spacing: 4
+
+                Row {
+                    width: parent.width
+                    spacing: 6
+                    Text {
+                        width: parent.width - 42
+                        text: miniView.hasTrack ? (miniView.track.title || "Untitled") : "Not Playing"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 13
+                        font.weight: 600
+                        elide: Text.ElideRight
+                        color: Look.ink
+                    }
+                    Text {
+                        text: "⤢"
+                        font.pixelSize: 13
+                        color: Look.secondary
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.toggleMiniPlayer()
+                        }
+                    }
+                    Text {
+                        text: "×"
+                        font.pixelSize: 15
+                        color: Look.secondary
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.close()
+                        }
+                    }
+                }
+
+                Text {
+                    width: parent.width
+                    text: miniView.hasTrack ? ((miniView.track.artist || "Unknown Artist") + (miniView.track.album ? " — " + miniView.track.album : "")) : "Ambrosia Music"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                    color: Look.secondary
+                }
+
+                // Scrubber
+                Item {
+                    width: parent.width
+                    height: 10
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
+                        height: 3
+                        radius: 1.5
+                        color: Look.dark ? "#3d3c3b" : "#d8d8dc"
+                        Rectangle {
+                            width: parent.width * miniView.progress
+                            height: parent.height
+                            radius: 1.5
+                            color: Look.accent
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: miniView.hasTrack && Library.durationMs > 0
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: mouse => Library.seek(Math.round(Math.max(0, Math.min(1, mouse.x / Math.max(1, width))) * Library.durationMs))
+                    }
+                }
+
+                // Compact transport row
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 16
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "⏮"
+                        font.pixelSize: 15
+                        color: Look.ink
+                        MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Library.previous() }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Library.playing ? "⏸" : "▶"
+                        font.pixelSize: 18
+                        color: Look.ink
+                        MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Library.togglePlay() }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "⏭"
+                        font.pixelSize: 15
+                        color: Look.ink
+                        MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Library.next() }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: miniView.isFav ? "★" : "☆"
+                        font.pixelSize: 14
+                        color: miniView.isFav ? Look.accent : Look.secondary
+                        opacity: miniView.hasTrack ? 1.0 : 0.4
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            enabled: miniView.hasTrack
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: Library.toggleFavorite(miniView.track.path)
+                        }
+                    }
+                }
             }
         }
 
