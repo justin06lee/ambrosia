@@ -45,18 +45,19 @@ Platform.MenuBar {
         Platform.MenuItem { text: "RAID Assistant…"; onTriggered: bar.disks.act("raid", bar.disks.askRaidAssistant) }
         Platform.MenuItem { text: "Delete RAID Set…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("deleteRaid", bar.disks.askDeleteRaid) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Run First Aid…"; enabled: bar.disks.may.firstAid; onTriggered: bar.disks.askFirstAid() }
+        Platform.MenuItem { text: "Run First Aid…"; shortcut: "Ctrl+Shift+F"; enabled: bar.disks.may.firstAid; onTriggered: bar.disks.act("firstAid", bar.disks.askFirstAid) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get Info"; shortcut: "Ctrl+I"; enabled: bar.disks.may.info; onTriggered: bar.disks.act("info", bar.disks.showInfo) }
         Platform.MenuItem { text: "Encrypt…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("encrypt", bar.disks.askEncrypt) }
         Platform.MenuItem { text: "Change Password…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("changePassword", bar.disks.askChangePassword) }
         Platform.MenuItem { text: "Rename"; enabled: bar.disks.may.rename; onTriggered: bar.disks.startRename() }
-        Platform.MenuItem { text: "Show in Files"; enabled: bar.disks.item?.mounted ?? false; onTriggered: bar.disks.reveal() }
+        Platform.MenuItem { text: "Show in Files"; shortcut: "Ctrl+R"; enabled: bar.disks.item?.mounted ?? false; onTriggered: bar.disks.act("reveal", bar.disks.reveal) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: bar.disks.item ? (bar.disks.may.mountLabel + " “" + bar.disks.item.name + "”") : "Unmount"
+            shortcut: "Ctrl+Shift+U"
             enabled: bar.disks.may.mount
-            onTriggered: bar.disks.toggleMount()
+            onTriggered: bar.disks.act("mount", bar.disks.toggleMount)
         }
         Platform.MenuItem {
             text: bar.disks.item ? ("Eject “" + bar.disks.item.name + "”") : "Eject"

@@ -70,6 +70,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Increase Font Size"; shortcut: "Ctrl++"; onTriggered: bar.book.act("larger", () => bar.book.setSize(bar.book.size + 0.1)) }
         Platform.MenuItem { text: "Decrease Font Size"; shortcut: "Ctrl+-"; onTriggered: bar.book.act("smaller", () => bar.book.setSize(bar.book.size - 0.1)) }
+        Platform.MenuItem { text: "Actual Size"; shortcut: "Ctrl+0"; onTriggered: bar.book.act("actualSize", () => bar.book.setSize(({ grid: 0.5, samples: 0.46, list: 0, page: 0.34 })[bar.book.sizeKey] ?? 0.5)) }
         Platform.MenuItem { text: "Reset Sample Text"; enabled: bar.book.customSample !== ""; onTriggered: bar.book.customSample = "" }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Next Typeface"; shortcut: "Ctrl+Alt+Right"; enabled: bar.book.opened !== ""; onTriggered: bar.book.act("nextFace", () => bar.book.step(1)) }

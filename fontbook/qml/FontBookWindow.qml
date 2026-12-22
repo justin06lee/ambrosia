@@ -549,11 +549,15 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown); onActivatedAmbiguously: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown) }
     Shortcut { sequences: ["Ctrl+Alt+Right", "Meta+Alt+Right"]; enabled: win.opened !== ""; onActivated: win.act("nextFace", () => win.step(1)); onActivatedAmbiguously: win.act("nextFace", () => win.step(1)) }
     Shortcut { sequences: ["Ctrl+Alt+Left", "Meta+Alt+Left"]; enabled: win.opened !== ""; onActivated: win.act("prevFace", () => win.step(-1)); onActivatedAmbiguously: win.act("prevFace", () => win.step(-1)) }
+    Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("FontBook", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("FontBook", "SettingsWindow")) }
+    Shortcut { sequences: ["Ctrl+Shift+D", "Meta+Shift+D"]; enabled: win.canToggleActive; onActivated: win.act("toggleActive", win.toggleSelectedActive); onActivatedAmbiguously: win.act("toggleActive", win.toggleSelectedActive) }
+    Shortcut { sequences: ["Ctrl+0", "Meta+0"]; onActivated: win.act("actualSize", () => win.setSize(({ grid: 0.5, samples: 0.46, list: 0, page: 0.34 })[win.sizeKey] ?? 0.5)); onActivatedAmbiguously: win.act("actualSize", () => win.setSize(({ grid: 0.5, samples: 0.46, list: 0, page: 0.34 })[win.sizeKey] ?? 0.5)) }
     Shortcut { sequences: ["Ctrl+Alt+F", "Meta+Alt+F"]; onActivated: win.act("filterBar", () => win.filterShown = !win.filterShown); onActivatedAmbiguously: win.act("filterBar", () => win.filterShown = !win.filterShown) }
 
     Item {
         id: frame
         anchors.fill: parent
+        TapHandler { acceptedButtons: Qt.BackButton; onTapped: if (win.opened !== "") win.back() }
 
         Item {
             id: keys
