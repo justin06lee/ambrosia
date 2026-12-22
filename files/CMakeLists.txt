@@ -177,6 +177,7 @@ qt_add_qml_module(ambrosia-files
         qml/DiscInsertActionSheet.qml
         qml/CloudRetrieveProgressSheet.qml
         qml/SavePanelBrowserToolbar.qml
+        qml/SpotlightPreviewCardPane.qml
     RESOURCES
         art/folder.svg
         art/document.svg

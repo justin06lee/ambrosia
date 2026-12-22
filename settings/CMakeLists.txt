@@ -1756,6 +1756,10 @@ qt_add_qml_module(ambrosia-settings
         qml/ScreenTimeWebsitePermittedSheet.qml
         qml/ScreenTimeWebsitesBlockedSheet.qml
         qml/ScreenTimeWebsiteBlockedSheet.qml
+        qml/PrivateRelaySettingsPane.qml
+        qml/DeviceMusicSyncSettingsPane.qml
+        qml/DevicePodcastsSyncSettingsPane.qml
+        qml/DeviceTvShowsSyncSettingsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
