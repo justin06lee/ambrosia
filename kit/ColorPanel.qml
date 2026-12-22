@@ -1042,17 +1042,31 @@ Window {
             }
 
             // The pencils: twelve across, four deep (grays; deep, full and
-            // pale colors round the wheel), each standing a little lower than
-            // the one behind. Ours: no names.
+            // pale colors round the wheel), each with its authentic macOS
+            // crayon name shown above the tray on hover or selection.
             Item {
                 id: pencils
                 visible: panel.mode === "pencils"
                 x: 20
-                y: 44
+                y: 36
                 width: 226
-                height: 183
+                height: 191
                 clip: true
                 readonly property real each: width / 12
+                property string activeName: ""
+                readonly property var names: [
+                    "Licorice", "Lead", "Tungsten", "Iron", "Steel", "Tin", "Nickel", "Aluminum", "Magnesium", "Silver", "Mercury", "Snow",
+                    "Cayenne", "Mocha", "Asparagus", "Fern", "Clover", "Moss", "Teal", "Ocean", "Midnight", "Eggplant", "Plum", "Maroon",
+                    "Maraschino", "Tangerine", "Lemon", "Lime", "Spring", "Sea Foam", "Turquoise", "Aqua", "Blueberry", "Grape", "Magenta", "Strawberry",
+                    "Salmon", "Cantaloupe", "Banana", "Honeydew", "Flora", "Spindrift", "Ice", "Sky", "Orchid", "Lavender", "Bubblegum", "Carnation"
+                ]
+                Words {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: 0
+                    text: pencils.activeName
+                    font.pixelSize: 11
+                    color: panel.faint
+                }
                 Repeater {
                     model: 48
                     Item {
@@ -1060,15 +1074,17 @@ Window {
                         required property int index
                         readonly property int row: Math.floor(index / 12)
                         readonly property int column: index % 12
+                        readonly property string colorName: pencils.names[index] ?? ("Pencil " + (index + 1))
                         readonly property color lead: row === 0 ? Qt.hsva(0, 0, column / 11, 1)
                                                     : Qt.hsva(column / 12, row === 3 ? 0.55 : 1, row === 1 ? 0.5 : 1, 1)
                         x: column * pencils.each
-                        y: row * 40
+                        y: 18 + row * 39 - (pencilMouse.containsMouse ? 5 : 0)
                         z: row
                         width: pencils.each
                         height: pencils.height - y
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Pencil " + (index + 1)
+                        Accessible.name: colorName
+                        Behavior on y { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
                         Shape {
                             anchors.fill: parent
                             preferredRendererType: Shape.CurveRenderer
@@ -1098,10 +1114,17 @@ Window {
                             }
                         }
                         MouseArea {
+                            id: pencilMouse
                             // (What shows of it: the row before stands over the rest.)
                             width: parent.width
-                            height: pencil.row === 3 ? parent.height : 40
-                            onClicked: panel.take(pencil.lead, true)
+                            height: pencil.row === 3 ? parent.height : 39
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onEntered: pencils.activeName = pencil.colorName
+                            onClicked: {
+                                pencils.activeName = pencil.colorName;
+                                panel.take(pencil.lead, true);
+                            }
                         }
                     }
                 }
@@ -1245,7 +1268,20 @@ Window {
             width: parent.width
             height: 57
 
+            property bool draggingWell: false
+            property int dropSwatchIndex: -1
+            property point dragWellPos: Qt.point(0, 0)
+
+            function swatchAt(px, py) {
+                const col = Math.floor((px - 57) / 19);
+                const row = Math.floor(py / 19);
+                if (col < 0 || col >= 10 || row < 0 || row >= 3)
+                    return -1;
+                return row * 10 + col;
+            }
+
             Rectangle {
+                id: wellRect
                 x: 20
                 y: 0
                 width: 32
@@ -1255,7 +1291,46 @@ Window {
                 border.width: 1
                 border.color: panel.dark ? "#40ffffff" : "#22000000"
                 Accessible.role: Accessible.Graphic
-                Accessible.name: "Current color"
+                Accessible.name: "Current color (drag to a swatch to save)"
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                    onPressed: (mouse) => {
+                        bottom.draggingWell = true;
+                        bottom.dragWellPos = mapToItem(bottom, mouse.x, mouse.y);
+                        bottom.dropSwatchIndex = -1;
+                    }
+                    onPositionChanged: (mouse) => {
+                        if (!bottom.draggingWell)
+                            return;
+                        const pt = mapToItem(bottom, mouse.x, mouse.y);
+                        bottom.dragWellPos = pt;
+                        bottom.dropSwatchIndex = bottom.swatchAt(pt.x, pt.y);
+                    }
+                    onReleased: {
+                        if (bottom.draggingWell && bottom.dropSwatchIndex >= 0)
+                            panel.keep(bottom.dropSwatchIndex, "#" + panel.hex(panel.value).toLowerCase());
+                        bottom.draggingWell = false;
+                        bottom.dropSwatchIndex = -1;
+                    }
+                    onCanceled: {
+                        bottom.draggingWell = false;
+                        bottom.dropSwatchIndex = -1;
+                    }
+                }
+            }
+            Rectangle {
+                visible: bottom.draggingWell
+                x: bottom.dragWellPos.x - 8
+                y: bottom.dragWellPos.y - 8
+                width: 16
+                height: 16
+                radius: 4
+                color: panel.value
+                border.width: 1
+                border.color: "#ffffff"
+                opacity: 0.92
+                z: 20
             }
             // The eyedropper: sits right below the color well, matching macOS 26 Colors panel.
             Item {
@@ -1298,8 +1373,8 @@ Window {
                     height: 17
                     radius: 3.5
                     color: modelData === "" ? "transparent" : modelData
-                    border.width: 1
-                    border.color: modelData === "" ? panel.cellRim : (panel.dark ? "#40ffffff" : "#22000000")
+                    border.width: bottom.dropSwatchIndex === index ? 2 : 1
+                    border.color: bottom.dropSwatchIndex === index ? Theme.accent.bg : (modelData === "" ? panel.cellRim : (panel.dark ? "#40ffffff" : "#22000000"))
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData === "" ? "Empty swatch" : "Swatch " + modelData
                     MouseArea {
