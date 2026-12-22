@@ -1706,9 +1706,13 @@ it is a copy.
     are judged by KDE's Sonnet over hunspell (`kit/spelling.h`; English
     comes with the packages, other languages' dictionaries are the
     system's to add) and only words in Latin letters are asked about.
-    Short of a Mac's: no grammar, no Correct Spelling Automatically, one language
+    Short of a Mac's: no grammar, one language
     at a time (the system's, else English), nothing for Hangul, kana or
-    Chinese. Since round 92 the Edit menu of both has more of a Mac's:
+    Chinese (since round 1655 `Edit ▸ Spelling and Grammar ▸ Correct Spelling
+    Automatically` runs live Damerau-Levenshtein auto-correction via
+    `Spelling::autoCorrect()` on whitespace/punctuation boundaries in both
+    TextEdit and Notes, preserving capitalization and skipping ALL-CAPS/monostyled
+    code). Since round 92 the Edit menu of both has more of a Mac's:
     Spelling and Grammar ▸ Check Document Now (⌘;) selects the next
     wrong word, going round to the top; Substitutions ▸ Smart Quotes
     and Smart Dashes curl " and ' as they are typed and make a long dash

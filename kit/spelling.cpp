@@ -20,6 +20,28 @@ bool apostrophe(QChar c)
     return c == u'\'' || c == u'’';
 }
 
+int damerauDistance(const QString &a, const QString &b)
+{
+    const int n = a.size(), m = b.size();
+    if (qAbs(n - m) > 2)
+        return 3;
+    QList<QList<int>> d(n + 1, QList<int>(m + 1, 0));
+    for (int i = 0; i <= n; ++i)
+        d[i][0] = i;
+    for (int j = 0; j <= m; ++j)
+        d[0][j] = j;
+    for (int i = 1; i <= n; ++i) {
+        for (int j = 1; j <= m; ++j) {
+            const int cost = a.at(i - 1) == b.at(j - 1) ? 0 : 1;
+            int v = qMin(qMin(d[i - 1][j] + 1, d[i][j - 1] + 1), d[i - 1][j - 1] + cost);
+            if (i > 1 && j > 1 && a.at(i - 1) == b.at(j - 2) && a.at(i - 2) == b.at(j - 1))
+                v = qMin(v, d[i - 2][j - 2] + 1);
+            d[i][j] = v;
+        }
+    }
+    return d[n][m];
+}
+
 // The words of a line that can be asked about, each as where it starts and
 // how long it is: letters of the Latin script, an apostrophe between two of
 // them part of the word. Nothing of a piece of text that reads as an
@@ -325,6 +347,48 @@ QVariantMap Spelling::next(int from)
     if (found.start < 0)
         return {};
     return {{u"start"_s, found.start}, {u"length"_s, found.length}};
+}
+
+QVariantMap Spelling::autoCorrect(int position)
+{
+    if (!m_active || !m_document || !m_speller->isValid() || position <= 0)
+        return {};
+    const QTextBlock block = m_document->findBlock(position);
+    if (!block.isValid())
+        return {};
+    const QString text = block.text();
+    const int within = position - block.position();
+    QVariantMap out;
+    words(text, [&](int start, int length) {
+        if (!out.isEmpty() || start + length != within || length < 3)
+            return;
+        const QString word = text.mid(start, length);
+        // Never silently rewrite ALL-CAPS acronyms or valid dictionary words.
+        if (word == word.toUpper() || !wrong(word))
+            return;
+        QString asked = word;
+        asked.replace(u'’', u'\'');
+        const QStringList guesses = m_speller->suggest(asked);
+        if (guesses.isEmpty())
+            return;
+        QString top = guesses.constFirst().trimmed();
+        if (top.isEmpty() || top.contains(u' ') || top.contains(u'-'))
+            return;
+        const int maxDist = asked.size() <= 4 ? 1 : 2;
+        if (damerauDistance(asked.toLower(), top.toLower()) > maxDist)
+            return;
+        if (word.at(0).isUpper() && top.at(0).isLower())
+            top[0] = top.at(0).toUpper();
+        if (top == word)
+            return;
+        out = {
+            {u"start"_s, block.position() + start},
+            {u"length"_s, length},
+            {u"word"_s, word},
+            {u"replacement"_s, top},
+        };
+    });
+    return out;
 }
 
 void Spelling::replace(int start, int length, const QString &with)

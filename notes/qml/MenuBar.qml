@@ -124,6 +124,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Check Document Now"; shortcut: "Ctrl+;"; enabled: bar.notes.open !== null; onTriggered: bar.notes.act("checkSpelling", bar.notes.checkSpelling) }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Check Spelling While Typing"; checkable: true; checked: Prefs.spelling; onTriggered: Prefs.spelling = !Prefs.spelling }
+            Platform.MenuItem { text: "Correct Spelling Automatically"; checkable: true; checked: Prefs.autoCorrect; onTriggered: Prefs.autoCorrect = !Prefs.autoCorrect }
         }
         Menu {
             title: "Substitutions"

@@ -14,6 +14,7 @@ QtObject {
     property alias firstLine: saved.firstLine
     // Red dots under a word no dictionary has, as it is typed.
     property alias spelling: saved.spelling
+    property alias autoCorrect: saved.autoCorrect
     // Curly quotes and a long dash for two hyphens as they are typed
     // (Edit ▸ Substitutions).
     property alias smartQuotes: saved.smartQuotes
@@ -38,6 +39,7 @@ QtObject {
         property bool grouped: true
         property string firstLine: "title"
         property bool spelling: true
+        property bool autoCorrect: true
         property bool smartQuotes: true
         property bool smartDashes: true
         property bool smartLinks: true

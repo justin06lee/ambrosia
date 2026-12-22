@@ -1025,6 +1025,15 @@ Window {
     function smartKey(event) {
         if (readOnly || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
             return false;
+        const isBoundary = event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab
+            || (event.text.length === 1 && ".,;:!?".includes(event.text));
+        if (Prefs.autoCorrect && Prefs.spelling && (!Prefs.spellRichOnly || rich) && edit.selectionStart === edit.selectionEnd && isBoundary) {
+            const fix = spelling.autoCorrect(edit.selectionStart);
+            if (fix.replacement !== undefined) {
+                spelling.replace(fix.start, fix.length, fix.replacement);
+                edit.cursorPosition = fix.start + fix.replacement.length;
+            }
+        }
         if (rich && smartLinks && edit.selectionStart === edit.selectionEnd
                 && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab)) {
             const hit = typing.detectLink(edit, edit.selectionStart);
