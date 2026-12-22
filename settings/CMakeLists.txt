@@ -1845,6 +1845,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioMidiSplitPanelPane.qml
         qml/RapportRemoveDeviceSheet.qml
         qml/DowntimeCommunicationPane.qml
+    qml/HoverTextOptionsSheet.qml
+    qml/NetworkServiceOrderSheet.qml
+    qml/RemoteManagementServicePane.qml
+    qml/InternetSharingServicePane.qml
+    qml/StartupSecurityPolicySheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
