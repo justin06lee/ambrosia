@@ -504,11 +504,11 @@ Item {
                     font.pixelSize: 12
                     color: row.modelData.completed ? Look.faint : Look.second
                 }
-                // Where and when, and its tags after.
+                // Where and when, its tags, and its URL chip after.
                 Item {
                     id: last
                     readonly property real room: row.end - x - 6
-                    visible: row.modelData.info !== "" || row.modelData.tags !== ""
+                    visible: row.modelData.info !== "" || row.modelData.tags !== "" || row.modelData.url !== ""
                     x: Look.rowTextX + row.inset
                     y: Look.rowLineY + (row.edited || row.modelData.note !== "" ? Look.rowLine : 0)
                     width: room
@@ -525,15 +525,44 @@ Item {
                         color: row.modelData.late ? Look.red : row.modelData.completed ? Look.faint : Look.second
                     }
                     Label {
+                        id: tagsLbl
                         visible: row.modelData.tags !== ""
                         x: due.visible ? due.width + 7 : 0
-                        width: Math.max(0, last.room - x)
+                        width: Math.min(implicitWidth, Math.max(0, last.room - x))
                         height: parent.height
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                         text: row.modelData.tags
                         font.pixelSize: 12
                         color: row.modelData.completed ? Look.faint : Look.tag
+                    }
+                    Rectangle {
+                        id: urlChip
+                        visible: row.modelData.url !== "" && x + 28 <= last.room
+                        x: tagsLbl.visible ? tagsLbl.x + tagsLbl.width + 7 : (due.visible ? due.width + 7 : 0)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(urlChipLbl.implicitWidth + 12, Math.max(0, last.room - x))
+                        height: 16
+                        radius: 4
+                        color: urlChipMa.containsMouse ? (Look.dark ? "#3d3c3b" : "#e5e5ea") : (Look.dark ? "#2e2d2c" : "#f2f2f7")
+                        Label {
+                            id: urlChipLbl
+                            x: 6
+                            width: parent.width - 12
+                            height: parent.height
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                            text: row.modelData.urlLabel || row.modelData.url
+                            font.pixelSize: 11
+                            color: row.modelData.completed ? Look.faint : Theme.accent.bg
+                        }
+                        MouseArea {
+                            id: urlChipMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: App.openUrl(row.modelData.url)
+                        }
                     }
                 }
                 Glyph {

@@ -393,6 +393,122 @@ export function takeTags(title) {
     return { title: rest.join(" "), tags: cleanTags(tags) };
 }
 
+// Extract a natural-language due date/time from typed reminder words (e.g.
+// "Pay rent tomorrow at 5pm", "Doctor Friday 3:30pm", "Taxes Apr 15",
+// "Follow up in 3 days"). Leaves the title untouched if no date/time is
+// recognized or if stripping would empty the title.
+export function takeDate(raw, now) {
+    const orig = String(raw ?? "").trim();
+    if (orig === "")
+        return { title: "", due: null };
+    const baseNow = now ?? Date.now();
+    const todayStr = dayOf(baseNow);
+    const curYear = Number(todayStr.slice(0, 4));
+    const two = (n) => String(n).padStart(2, "0");
+
+    let text = orig;
+    let date = "";
+    let time = "";
+
+    const parseClock = (hStr, mStr, apStr) => {
+        let h = Number(hStr);
+        const m = mStr ? Number(mStr) : 0;
+        const ap = (apStr ?? "").toLowerCase();
+        if (ap === "pm" && h < 12) h += 12;
+        else if (ap === "am" && h === 12) h = 0;
+        if (h < 0 || h > 23 || m < 0 || m > 59) return "";
+        return two(h) + ":" + two(m);
+    };
+
+    // 1. Time ("at 5pm", "at 12:30 pm", "14:00", "9am")
+    const timeRe = /\b(?:at\s+)?(?:(\d{1,2}):(\d{2})\s*(am|pm)?|(\d{1,2})\s*(am|pm))\b/i;
+    const tm = text.match(timeRe);
+    if (tm) {
+        const parsed = tm[1] ? parseClock(tm[1], tm[2], tm[3]) : parseClock(tm[4], "00", tm[5]);
+        if (parsed !== "") {
+            time = parsed;
+            text = text.replace(timeRe, " ");
+        }
+    }
+
+    // 2. Relative day ("today", "tomorrow", "tonight", "in N days")
+    const relRe = /\b(today|tomorrow|tonight)\b/i;
+    const relM = text.match(relRe);
+    if (relM) {
+        const w = relM[1].toLowerCase();
+        date = w === "tomorrow" ? addDays(todayStr, 1) : todayStr;
+        if (w === "tonight" && time === "")
+            time = "19:00";
+        text = text.replace(relRe, " ");
+    } else {
+        const inDaysRe = /\bin\s+(\d+)\s+days?\b/i;
+        const inM = text.match(inDaysRe);
+        if (inM) {
+            date = addDays(todayStr, Number(inM[1]));
+            text = text.replace(inDaysRe, " ");
+        } else {
+            const wdNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+            const wdShort = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+            const wdRe = /\b(?:(on|next|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|wed|thu|fri|sat)\b/i;
+            const wdM = text.match(wdRe);
+            if (wdM) {
+                const low = wdM[2].toLowerCase();
+                const target = wdNames.indexOf(low) >= 0 ? wdNames.indexOf(low) : wdShort.indexOf(low);
+                const cur = weekdayOf(todayStr);
+                let delta = (target - cur + 7) % 7;
+                if (delta === 0 || (wdM[1] && wdM[1].toLowerCase() === "next"))
+                    delta = delta === 0 ? 7 : delta;
+                date = addDays(todayStr, delta);
+                text = text.replace(wdRe, " ");
+            }
+        }
+    }
+
+    // 3. Explicit ISO or Month-Day ("2026-12-25", "Apr 15", "December 25, 2027")
+    if (date === "") {
+        const isoRe = /\b(\d{4})-(\d{2})-(\d{2})\b/;
+        const isoM = text.match(isoRe);
+        if (isoM) {
+            date = isoM[1] + "-" + isoM[2] + "-" + isoM[3];
+            text = text.replace(isoRe, " ");
+        } else {
+            const monthMap = {
+                jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
+                may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8,
+                sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+            };
+            const mdRe = /\b(?:on\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?\b/i;
+            const mdM = text.match(mdRe);
+            if (mdM) {
+                const mo = monthMap[mdM[1].toLowerCase()];
+                const d = Number(mdM[2]);
+                const y = mdM[3] ? Number(mdM[3]) : curYear;
+                if (mo && d >= 1 && d <= 31) {
+                    date = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                    text = text.replace(mdRe, " ");
+                }
+            }
+        }
+    }
+
+    if (date === "" && time === "")
+        return { title: orig, due: null };
+    if (date === "")
+        date = todayStr;
+
+    const cleaned = text.replace(/\s+/g, " ").replace(/^\s*(?:on|at)\s+/i, "").replace(/\s+(?:on|at)\s*$/i, "").trim();
+    if (cleaned === "")
+        return { title: orig, due: null };
+    return { title: cleaned, due: { date, time } };
+}
+
+export function urlHost(raw) {
+    const s = String(raw ?? "").trim();
+    if (s === "")
+        return "";
+    return s.replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/\/+$/, "");
+}
+
 // Every tag there is, by name.
 export function allTags(lists) {
     const found = [];
@@ -665,7 +781,7 @@ function compare(sort) {
 }
 
 function matches(reminder, words) {
-    const where = (reminder.title + "\n" + reminder.notes + "\n" + tagText(reminder.tags)).toLowerCase();
+    const where = (reminder.title + "\n" + reminder.notes + "\n" + tagText(reminder.tags) + "\n" + (reminder.url ?? "")).toLowerCase();
     return words.every(word => where.includes(word));
 }
 
@@ -751,6 +867,7 @@ export function sections(lists, view, now, options) {
         const when = reminder.due === null ? "" : dueText(reminder.due, now, !!opts.hour24, opts.shortDate) + round;
         return {
             key: keyOf(list, reminder), list: list.id, uid: reminder.uid, title: reminder.title, notes: reminder.notes, due: reminder.due,
+            url: reminder.url ?? "", urlLabel: urlHost(reminder.url),
             flagged: reminder.flagged, priority: reminder.priority, completed: reminder.completed !== 0, done: reminder.completed,
             created: reminder.created, late: late(reminder, now), color: list.color,
             note: first === undefined ? "" : first.trim(), info: where !== "" && when !== "" ? where + " – " + when : where + when, at: at++,

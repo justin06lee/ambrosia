@@ -1513,8 +1513,8 @@ it is a copy.
     are the Link sheet's (theirs weren't seen: AppKit's hosted
     controls don't draw off screen). Still
     not there: Outline (Qt Quick draws none),
-    Allow Hyphenation (Qt has none), Make Vertical Layout, Rename…,
-    Move To…, Show Spelling and Grammar's window, Substitutions'
+    Allow Hyphenation (Qt has none), Make Vertical Layout,
+    Show Spelling and Grammar's window, Substitutions'
     panel, Speech.
     Since round 141 a document has its paper, and the Font menu its
     Styles…. File ▸ Page Setup… (⇧⌘P) opens the system's Page Setup
@@ -1917,13 +1917,16 @@ it is a copy.
     multi-tag filtering (`Cmd`/`Shift`-click sidebar tags with an inline
     `Match: All | Any` segmented toggle in `ListPane.qml`) and
     `File ▸ Print…` (`⌘P`, vector PDF via `kit/Printing.qml` & CUPS).
-    Short of a Mac's: no early reminders,
-    places, sections, pictures or links; in the smart lists a subtask stands by
+    Since round 1578 Reminders extracts natural-language dates & times from
+    typed titles (`takeDate` in `reminders.mjs`: `"tomorrow at 5pm"`,
+    weekdays, `"in N days"`, explicit dates) and displays/edits clickable
+    URL links (`InfoCard.qml` URL field + `ListPane.qml` link chip +
+    `App::openUrl`). Short of a Mac's: no early reminders,
+    places, sections or pictures; in the smart lists a subtask stands by
     itself, and a parent that repeats leaves its subtasks as they are;
     rows don't drag out of the window,
     and a copied reminder is its title alone; no shared
-    lists, groups, templates, Urgent or columns; a date isn't
-    read out of the words typed; the lists are this computer's (a
+    lists, groups, templates, Urgent or columns; the lists are this computer's (a
     CalDAV account could hold the same files' VTODOs). Its sizes are a
     Mac's, read from its window; its colors are not measured (a sheet
     stood over that window and faded it): the grounds are near what
@@ -2245,6 +2248,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1578 (Reminders Natural-Language Date Parsing + Clickable URL Links, Gap #25):** Added `takeDate(raw, now)` (parses relative days `today|tomorrow|tonight`, `"in N days"`, weekdays, explicit ISO/Month-Day dates, and 12h/24h times out of typed reminder titles while keeping bare date words intact) and `urlHost(raw)` in `reminders/qml/reminders.mjs`, exposing `url`/`urlLabel` on rows and in search. Wired `takeDate` into `commitEdit()` and `pasteRows()` in `reminders/qml/RemindersWindow.qml`, added `URL` input + `↗` open button to `reminders/qml/InfoCard.qml`, added clickable link chips to `reminders/qml/ListPane.qml`, and added `App::openUrl` (`QDesktopServices::openUrl(QUrl::fromUserInput(...))`) in `reminders/src/app.h` & `app.cpp`. Added +2 unit tests (`56/56` Reminders tests, `491/491` total; also cleaned stale `Rename…, Move To…` note in TextEdit gap text since both TextEdit & Preview already wire `relocate()`).
 - **Round 1577 (Calendar Multiple Alerts + Inline `Custom…` Alert + Per-Event Time Zone Support, Gap #25):** Upgraded `calendar/qml/calendar.mjs` to parse, expose, edit, and round-trip ALL displayable `VALARM`s per event (`eventAlerts`, `setAlerts`, `addAlert`, `setAlertAt`, `removeAlertAt`, verbatim `alarmParts` preservation) and per-event IANA `TZID` (`commonZones`, `zoneChoices`, `zoneOf`, `setZone`, integrated into `written()` and DST `turned()`). Upgraded `calendar/qml/EventCard.qml` with `+`/`−` multi-alert rows, inline `Custom…` alert editor (count + `minutes|hours|days` + `before|after`), and per-event `time zone` row (shown when `Prefs.timeZoneSupport` is enabled or the event has a zone, with `"Other…"` opening `TimeZoneSheet`). Added +2 unit tests (`49/49` Calendar tests, `489/489` total).
 - **Round 1576 (Reminders Multi-Tag `Any`/`All` Filtering + `File ▸ Print…` `⌘P` via `kit/Printing.qml` & CUPS, Gap #25):** Added multi-tag filtering (`parseTagView`, `formatTagView`, `isTagView`, `tags-all:` / `tags-any:` views, multi-tag `startFor`) & `buildPrintModel` in `reminders/qml/reminders.mjs`. Upgraded `reminders/qml/Sidebar.qml` (multi-tag highlight + `Cmd`/`Shift`-click additive tag toggle), `reminders/qml/ListPane.qml` (inline macOS `Match: All | Any` segmented control when 2+ tags are active), and `reminders/qml/RemindersWindow.qml` (`toggleTagFilter`, `setTagMatchMode`, `printCurrent`, tag-rename & settle preservation). Wired `kit/PrintPanel.qml`, `kit/Printing.qml`, and `kit/printing.cpp` into `reminders/CMakeLists.txt` (`Qt6::Pdf` + `PkgConfig::CUPS`), `packaging/PKGBUILD` (`qt6-webengine` + `libcups`), `reminders/qml/MenuBar.qml` (`Print…` `⌘P`), and `reminders/qml/Shortcuts.qml`, plus implemented `App::makePrintPdf` in `reminders/src/app.h` & `app.cpp` (72pt 1:1 vector PDF with circular checkboxes, completed checkmarks, priority marks, flag badges, subtask indentation, overdue red metadata, and multi-page pagination). Verified visually (`out/ref/r1576/reminders-print.png`), C++20 zero-warning `-Wall -Wextra`, and +2 unit tests (`54/54` Reminders tests, `487/487` total).
 - **MILESTONE ROUND 1575 (Calendar `File ▸ Print…` `⌘P` via `kit/Printing.qml` + CUPS & `Calendar Archive` `.icbu` Export/Import, Gap #25):** Wired `kit/PrintPanel.qml`, `kit/Printing.qml`, and `kit/printing.cpp` into `calendar/CMakeLists.txt` (`Qt6::Pdf` + `PkgConfig::CUPS`) and `packaging/PKGBUILD` (`qt6-webengine` + `libcups`). Implemented `App::makePrintPdf` (72pt 1:1 vector `QPdfWriter` for Month grid with week numbers/today badge/event pills, paginated Week/Day agenda with colored vertical bars/locations/calendar names, and 12-month Year grid with busy highlights), `App::exportArchive` / `writeArchive` (macOS `.icbu` bundle with `Info.plist`, `manifest.json`, and `Calendars/*.ics`), and `App::readArchive` in `calendar/src/app.h` & `app.cpp`. Added `buildArchiveEntries` & `buildPrintModel` in `calendar/qml/calendar.mjs`, wired `MenuBar.qml` (`Print…` `⌘P`, `Export ▸ Calendar Archive…`, `Import Calendar Archive…`), `Shortcuts.qml`, and `CalendarWindow.qml`, plus +2 unit tests (`47/47` Calendar tests, `485/485` total). Verified all 3 rendered PDF layouts visually (`out/ref/r1575/{month,week,year}-print.png`) and C++20 zero-warning `-Wall -Wextra` build + `.icbu` round-trip.

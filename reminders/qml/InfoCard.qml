@@ -53,6 +53,7 @@ Item {
         titleField.text = there?.reminder.title ?? "";
         notesField.text = there?.reminder.notes ?? "";
         tagsField.text = Logic.tagText(there?.reminder.tags ?? []);
+        urlField.text = there?.reminder.url ?? "";
     }
     // The keys to the tags (Edit ▸ Tags ▸ Add Tag…).
     function toTags() {
@@ -66,14 +67,15 @@ Item {
         const there = filled === "" ? null : window.find(filled);
         if (there === null)
             return;
-        const title = titleField.text.trim(), notes = notesField.text.trim(), tags = Logic.readTags(tagsField.text);
+        const title = titleField.text.trim(), notes = notesField.text.trim(), tags = Logic.readTags(tagsField.text), url = urlField.text.trim();
         const had = there.reminder.tags;
         const sameTags = tags.length === had.length && tags.every((each, index) => each === had[index]);
-        if (title !== "" && (title !== there.reminder.title || notes !== there.reminder.notes || !sameTags)) {
+        if (title !== "" && (title !== there.reminder.title || notes !== there.reminder.notes || !sameTags || url !== (there.reminder.url ?? ""))) {
             window.alter(filled, (reminder) => {
                 reminder.title = title;
                 reminder.notes = notes;
                 reminder.tags = tags;
+                reminder.url = url;
             });
         }
     }
@@ -94,7 +96,7 @@ Item {
         // Changed from elsewhere (Undo, another program): shown as it is
         // now, unless being typed.
         function onRevisionChanged() {
-            if (card.visible && !titleField.activeFocus && !notesField.activeFocus && !tagsField.activeFocus)
+            if (card.visible && !titleField.activeFocus && !notesField.activeFocus && !tagsField.activeFocus && !urlField.activeFocus)
                 card.fill();
         }
     }
@@ -272,6 +274,64 @@ Item {
                     text: "Add Tags"
                     font.pixelSize: 12
                     color: Look.faint
+                }
+            }
+            Item {
+                width: parent.width
+                height: 18
+                TextInput {
+                    id: urlField
+                    width: parent.width - (text.trim() !== "" ? 22 : 0)
+                    height: parent.height
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: Theme.accent.bg
+                    selectionColor: Look.selection
+                    selectedTextColor: Look.text
+                    selectByMouse: true
+                    renderType: Text.NativeRendering
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "URL"
+                    function done() {
+                        focus = false;
+                        box.forceActiveFocus();
+                    }
+                    Keys.onReturnPressed: done()
+                    Keys.onEnterPressed: done()
+                    onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                    Label {
+                        visible: urlField.text === ""
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        text: "Add URL"
+                        font.pixelSize: 12
+                        color: Look.faint
+                    }
+                }
+                Rectangle {
+                    visible: urlField.text.trim() !== ""
+                    x: parent.width - 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 18
+                    height: 18
+                    radius: 4.5
+                    color: openLinkMa.containsMouse ? (Look.dark ? "#4a4948" : "#e5e5e5") : "transparent"
+                    Label {
+                        anchors.centerIn: parent
+                        text: "↗"
+                        font.pixelSize: 11
+                        font.weight: 600
+                        color: Theme.accent.bg
+                    }
+                    MouseArea {
+                        id: openLinkMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: App.openUrl(urlField.text)
+                    }
                 }
             }
             Rule {}

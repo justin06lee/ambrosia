@@ -7,6 +7,7 @@
 #include <QClipboard>
 #include <QDate>
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QFont>
 #include <QFontMetricsF>
 #include <QGuiApplication>
@@ -82,6 +83,16 @@ void App::copyText(const QString &text)
 QString App::clipboardText() const
 {
     return QGuiApplication::clipboard()->text();
+}
+
+void App::openUrl(const QString &url) const
+{
+    const QString trimmed = url.trimmed();
+    if (trimmed.isEmpty())
+        return;
+    const QUrl parsed = QUrl::fromUserInput(trimmed);
+    if (parsed.isValid())
+        QDesktopServices::openUrl(parsed);
 }
 
 bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const

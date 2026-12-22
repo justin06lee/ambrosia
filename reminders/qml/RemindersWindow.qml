@@ -95,7 +95,7 @@ Window {
                 y += Look.section;
             }
             for (const row of part.rows) {
-                const lines = (row.key === editing || row.note !== "" ? 1 : 0) + (row.info !== "" || row.tags !== "" ? 1 : 0);
+                const lines = (row.key === editing || row.note !== "" ? 1 : 0) + (row.info !== "" || row.tags !== "" || row.url !== "" ? 1 : 0);
                 const height = lines === 0 ? Look.row : Look.rowLineY + Look.rowLine * lines + 7;
                 out.push(Object.assign({ kind: "row", y: y, height: height }, row));
                 y += height;
@@ -444,20 +444,23 @@ Window {
         const at = find(key);
         let kept = "";
         if (at !== null) {
-            // (Words typed with a # before them are its tags.)
+            // (Words typed with a # before them are its tags; dates/times are extracted if not already due.)
             const typed = Logic.takeTags(draft);
-            const title = typed.title, notes = draftNotes.trim();
+            const dated = at.reminder.due === null ? Logic.takeDate(typed.title, now) : { title: typed.title, due: null };
+            const title = dated.title, notes = draftNotes.trim();
             const top = undone.length > 0 ? undone[undone.length - 1] : null;
             const fresh = top !== null && top.fresh === key;
             if (title === "") {
                 drop(key);
             } else {
                 kept = key;
-                if (title !== at.reminder.title || notes !== at.reminder.notes || typed.tags.length > 0) {
+                if (title !== at.reminder.title || notes !== at.reminder.notes || typed.tags.length > 0 || dated.due !== null) {
                     const deed = () => {
                         at.reminder.title = title;
                         at.reminder.notes = notes;
                         at.reminder.tags = Logic.cleanTags(at.reminder.tags.concat(typed.tags));
+                        if (dated.due !== null)
+                            at.reminder.due = dated.due;
                         Logic.touch(at.reminder, Date.now());
                     };
                     // (One just made: making it and naming it are one.)
@@ -864,7 +867,10 @@ Window {
             for (const line of lines) {
                 const typed = Logic.takeTags(line);
                 const fresh = Logic.freshReminder(stamp, Logic.startFor(view, now));
-                fresh.title = typed.title;
+                const dated = fresh.due === null ? Logic.takeDate(typed.title, now) : { title: typed.title, due: null };
+                fresh.title = dated.title;
+                if (dated.due !== null)
+                    fresh.due = dated.due;
                 fresh.parent = parent;
                 fresh.tags = Logic.cleanTags(fresh.tags.concat(typed.tags));
                 Logic.insert(list, fresh, after);
