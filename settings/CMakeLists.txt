@@ -1811,6 +1811,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SetupPairingCodePane.qml
         qml/SetupSourceCarouselPane.qml
         qml/AirPortGuestMacPopover.qml
+        qml/SetupMigrationProgressPane.qml
+        qml/SetupLocalSecretPane.qml
+        qml/SetupMultilingualKeyboardPane.qml
+        qml/VoiceOverInteractLessonPane.qml
+        qml/VoiceOverTablesLessonPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
