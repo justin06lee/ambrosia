@@ -7,8 +7,14 @@
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDBusReply>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QRegularExpression>
+#include <QSaveFile>
+#include <QStandardPaths>
 #include <cmath>
 
 using namespace Qt::StringLiterals;
@@ -171,4 +177,76 @@ QString Keyboard::inputSources() const
         return names.first();
     const QString last = names.takeLast();
     return tr("%1 and %2").arg(names.join(u", "_s), last);
+}
+
+namespace
+{
+QString replacementsFilePath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/text-replacements.json");
+}
+
+QJsonObject loadReplacementsObject()
+{
+    QFile f(replacementsFilePath());
+    if (f.open(QIODevice::ReadOnly)) {
+        const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+        if (!obj.isEmpty())
+            return obj;
+    }
+    return QJsonObject{{QStringLiteral("omw"), QStringLiteral("On my way!")}};
+}
+
+void saveReplacementsObject(const QJsonObject &obj)
+{
+    const QString path = replacementsFilePath();
+    QDir().mkpath(QFileInfo(path).path());
+    QSaveFile out(path);
+    if (out.open(QIODevice::WriteOnly)) {
+        out.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+        out.commit();
+    }
+}
+}
+
+QVariantList Keyboard::textReplacements() const
+{
+    const QJsonObject obj = loadReplacementsObject();
+    QStringList keys = obj.keys();
+    keys.sort(Qt::CaseInsensitive);
+    QVariantList out;
+    for (const QString &k : keys) {
+        const QString val = obj.value(k).toString();
+        if (!k.trimmed().isEmpty() && !val.isEmpty())
+            out.append(QVariantMap{{QStringLiteral("replace"), k}, {QStringLiteral("with"), val}});
+    }
+    return out;
+}
+
+void Keyboard::addTextReplacement(const QString &replace, const QString &with)
+{
+    const QString key = replace.trimmed();
+    const QString phrase = with.trimmed();
+    if (key.isEmpty() || phrase.isEmpty())
+        return;
+    if (!dryRun("add keyboard text replacement")) {
+        QJsonObject obj = loadReplacementsObject();
+        obj.insert(key, phrase);
+        saveReplacementsObject(obj);
+    }
+    Q_EMIT changed();
+}
+
+void Keyboard::removeTextReplacement(const QString &replace)
+{
+    const QString key = replace.trimmed();
+    if (key.isEmpty())
+        return;
+    if (!dryRun("remove keyboard text replacement")) {
+        QJsonObject obj = loadReplacementsObject();
+        obj.remove(key);
+        saveReplacementsObject(obj);
+    }
+    Q_EMIT changed();
 }

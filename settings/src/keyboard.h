@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 // Keyboard: how keys repeat (kcminputrc, which KWin watches), the keyboard's
@@ -18,6 +19,7 @@ class Keyboard : public QObject
     // 0..1.
     Q_PROPERTY(qreal brightness READ brightness WRITE setBrightness NOTIFY changed)
     Q_PROPERTY(QString inputSources READ inputSources NOTIFY changed)
+    Q_PROPERTY(QVariantList textReplacements READ textReplacements NOTIFY changed)
 
 public:
     explicit Keyboard(QObject *parent = nullptr);
@@ -30,6 +32,9 @@ public:
     qreal brightness() const;
     void setBrightness(qreal value);
     QString inputSources() const;
+    QVariantList textReplacements() const;
+    Q_INVOKABLE void addTextReplacement(const QString &replace, const QString &with);
+    Q_INVOKABLE void removeTextReplacement(const QString &replace);
 
 public Q_SLOTS:
     void read();

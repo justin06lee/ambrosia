@@ -131,7 +131,7 @@ public:
             {QStringLiteral("+-"), QStringLiteral(u"±")},
             {QStringLiteral("omw"), QStringLiteral("On my way!")},
         };
-        const QString userPath = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + QStringLiteral("/ambrosia/text-replacements.json");
+        const QString userPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/text-replacements.json");
         QFile f(userPath);
         if (f.open(QIODevice::ReadOnly)) {
             const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
