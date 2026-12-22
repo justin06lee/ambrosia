@@ -1899,6 +1899,11 @@ qt_add_qml_module(ambrosia-settings
     qml/SafariPrivateBrowsingCard.qml
     qml/SafariPrivateRelayCard.qml
     qml/SafariWebExtensionPermissionsSheet.qml
+    qml/SafariCredentialAutoFillRow.qml
+    qml/SafariCreditCardAutoFillRow.qml
+    qml/SafariHideMyEmailAutoFillRow.qml
+    qml/SafariOneTimeCodeAutoFillRow.qml
+    qml/SafariSuggestedPasswordRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
