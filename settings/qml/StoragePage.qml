@@ -151,7 +151,7 @@ Page {
                 x: parent.width - Look.boxPadding - width
                 y: 8
                 text: qsTr("Store in iCloud…")
-                onClicked: page.settings.choose("apple-account")
+                onClicked: page.settings.choose("appleaccount")
             }
         }
         Item {

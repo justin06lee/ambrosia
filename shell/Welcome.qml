@@ -158,10 +158,23 @@ PanelWindow {
                     welcome.next();
                     break;
                 case Qt.Key_Left:
+                case Qt.Key_Backtab:
                     if (welcome.page === 1) welcome.step(-1);
                     break;
                 case Qt.Key_Right:
+                case Qt.Key_Tab:
                     if (welcome.page === 1) welcome.step(1);
+                    break;
+                case Qt.Key_Home:
+                case Qt.Key_1:
+                    if (welcome.page === 1) welcome.choose("light");
+                    break;
+                case Qt.Key_2:
+                    if (welcome.page === 1) welcome.choose("dark");
+                    break;
+                case Qt.Key_End:
+                case Qt.Key_3:
+                    if (welcome.page === 1) welcome.choose("auto");
                     break;
                 case Qt.Key_Escape:
                     if (welcome.page === 1) welcome.page = 0;

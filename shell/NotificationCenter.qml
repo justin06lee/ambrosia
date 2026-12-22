@@ -102,7 +102,7 @@ Item {
         else if (widgetId === "batteries")
             items.push({ text: "Battery Settings…", action: () => { Popups.close(); Session.settings("battery"); } });
         else if (widgetId === "worldclock")
-            items.push({ text: "Date & Time Settings…", action: () => { Popups.close(); Session.settings("date-time"); } });
+            items.push({ text: "Date & Time Settings…", action: () => { Popups.close(); Session.settings("datetime"); } });
         else if (widgetId === "notes")
             items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
         items.push({ separator: true });
