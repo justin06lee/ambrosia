@@ -350,7 +350,7 @@ package_ambrosia-fontbook() {
   # ambrosia-theme: the Ambrosia QML Theme module and the
   # org.ambrosia.fontbook icon. fontconfig lists the fonts; freetype2 reads
   # a font file's own names and characters. The QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem fontconfig freetype2 inter-font)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem fontconfig freetype2 libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-fontbook"
 }
 

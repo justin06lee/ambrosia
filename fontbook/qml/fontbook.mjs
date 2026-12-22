@@ -310,3 +310,40 @@ export function withoutMember(collections, name, family) {
         out[name] = out[name].filter(member => member !== family);
     return out;
 }
+
+// Custom sample text override: returns user text when non-empty, else the typeface's native sample.
+export function customLine(family, custom) {
+    const t = String(custom ?? "").trim();
+    return t !== "" ? t : line(family);
+}
+
+export function customSpecimen(family, custom) {
+    const t = String(custom ?? "").trim();
+    return t !== "" ? t : specimen(family);
+}
+
+// Build a serializable print payload for App.makePrintPdf(model, target, paper):
+// single-typeface Waterfall+Alphabet when `focus` is given, else a multi-family Catalog.
+export function buildPrintModel(focus, focusStyle, listed, custom, title) {
+    if (focus) {
+        const styleName = focusStyle || (focus.styles?.[0]?.name ?? "");
+        return {
+            mode: "waterfall",
+            title: focus.family,
+            family: focus.family,
+            style: styleName,
+            specimen: customSpecimen(focus, custom),
+            sample: customLine(focus, custom),
+        };
+    }
+    return {
+        mode: "catalog",
+        title: title || "Font Book",
+        items: (listed ?? []).map(f => ({
+            family: f.family,
+            style: f.styles?.[0]?.name ?? "",
+            meta: stylesText(f.styles?.length ?? 0),
+            sample: customLine(f, custom),
+        })),
+    };
+}

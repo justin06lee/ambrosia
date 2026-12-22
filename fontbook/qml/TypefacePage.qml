@@ -101,18 +101,25 @@ Item {
                 onToggled: page.previewOpen = !page.previewOpen
             }
             Item { width: 1; height: 18; visible: page.previewOpen }
-            Text {
+            TextEdit {
                 visible: page.previewOpen
                 x: 50
                 width: page.width - 50 - 67
-                wrapMode: Text.Wrap
-                text: page.family ? Book.specimen(page.family) : ""
+                wrapMode: TextEdit.Wrap
+                text: page.family ? Book.customSpecimen(page.family, page.window.customSample) : ""
                 font.family: page.family?.family ?? ""
                 font.styleName: page.style?.name ?? ""
                 font.pixelSize: page.size
-                lineHeightMode: Text.FixedHeight
-                lineHeight: Math.round(page.size * 1.4)
                 color: page.ink
+                selectionColor: Theme.accent.bg
+                selectedTextColor: "#ffffff"
+                selectByMouse: true
+                onTextChanged: {
+                    if (activeFocus && page.family) {
+                        const nativeText = Book.specimen(page.family);
+                        page.window.customSample = text === nativeText ? "" : text;
+                    }
+                }
             }
             Item { width: 1; height: page.previewOpen ? 43 : 8 }
             Heading {
@@ -172,7 +179,7 @@ Item {
                 window: page.window
                 styleCard: true
                 footer: styleCell.modelData.name
-                sample: page.family ? Book.line(page.family) : ""
+                sample: page.family ? Book.customLine(page.family, page.window.customSample) : ""
                 family: page.family?.family ?? ""
                 styleName: styleCell.modelData.name
                 size: Book.sampleSize(page.window.sizes.page + 0.12)
