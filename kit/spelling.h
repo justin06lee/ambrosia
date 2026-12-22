@@ -77,6 +77,11 @@ public:
     // place, going round to the top: { start, length }, or nothing.
     // Whether or not words are marked as typed.
     Q_INVOKABLE QVariantMap next(int from);
+    // Correct Spelling Automatically: if the word ending at `position` is a
+    // high-confidence misspelling (Damerau-Levenshtein distance <= 1 for short
+    // words, <= 2 for longer words, skipping ALL-CAPS), returns { start,
+    // length, word, replacement }; empty map otherwise.
+    Q_INVOKABLE QVariantMap autoCorrect(int position);
     // Puts another word in its place (one step for Undo).
     Q_INVOKABLE void replace(int start, int length, const QString &with);
     // Ignore Spelling (until the app quits) and Learn Spelling (kept).
