@@ -27,6 +27,14 @@ Window {
     readonly property color ground: dark ? "#292626" : "#ffffff"
     readonly property color ink: dark ? "#e1e1e1" : "#2c2c2c"
 
+    TextEdit { id: aboutClip; visible: false }
+    function copyVersion() {
+        const text = (name ? name + " " : "") + "Version " + version;
+        aboutClip.text = text.trim();
+        aboutClip.selectAll();
+        aboutClip.copy();
+    }
+
     title: name ? "About " + name : "About"
     flags: Qt.Window | Qt.FramelessWindowHint
     width: 284
@@ -137,10 +145,14 @@ Window {
             source: about.icon ? "file:///usr/share/icons/Ambrosia/apps/scalable/" + about.icon + ".svg" : ""
         }
         Line { line: 126.0; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
-        Line { line: 148.5; text: "Version " + about.version; font.pixelSize: 11 }
+        Line {
+            line: 148.5; text: "Version " + about.version; font.pixelSize: 11
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
+        }
         Line { line: 169.5; text: "Part of Ambrosia."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
         Line { line: 182.5; text: "Released under the MIT License."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
     }
 
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }
     Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: about.close() }
 }
