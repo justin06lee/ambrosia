@@ -281,7 +281,7 @@ Item {
             readOnly: !pane.window.editable
             cursorDelegate: caret
             Accessible.name: "Note"
-            onLinkActivated: (link) => Qt.openUrlExternally(link)
+            onLinkActivated: (link) => pane.window.openLink(link)
             // (Asked for, so that hoveredLink is kept: the pointer is a
             // hand over a link.)
             onLinkHovered: (link) => {}
@@ -709,7 +709,11 @@ Item {
         Platform.MenuItem { text: "Ignore Spelling"; visible: context.word !== ""; onTriggered: spelling.ignore(context.word) }
         Platform.MenuItem { text: "Learn Spelling"; visible: context.word !== ""; onTriggered: spelling.learn(context.word) }
         Platform.MenuSeparator { visible: context.word !== "" }
-        Platform.MenuItem { text: "Open Link"; visible: context.linked; onTriggered: Qt.openUrlExternally(context.link.link) }
+        Platform.MenuItem {
+            text: Logic.isNoteLink(context.link.link) ? "Open Note" : "Open Link"
+            visible: context.linked
+            onTriggered: pane.window.openLink(context.link.link)
+        }
         Platform.MenuItem { text: "Copy Link"; visible: context.linked; onTriggered: pane.hands.copyText(context.link.link) }
         Platform.MenuItem {
             text: "Edit Link…"

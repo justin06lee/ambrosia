@@ -118,6 +118,80 @@ export function addressOf(typed) {
     return /^[^\s.]+\.[^\s]+$/.test(text) || text.startsWith("localhost") ? "https://" + text : "";
 }
 
+// Internal note-to-note links: ambrosia-note://<folder>/<id> (explicit)
+// or ambrosia-note-title://<title> (from [[Wiki Link]] shorthand).
+export const noteScheme = "ambrosia-note://";
+export const noteTitleScheme = "ambrosia-note-title://";
+
+export function isNoteLink(link) {
+    const s = String(link ?? "");
+    return s.startsWith(noteScheme) || s.startsWith(noteTitleScheme);
+}
+
+export function noteLinkOf(row) {
+    if (!row || !row.id)
+        return "";
+    const folder = encodeURIComponent(row.folder || home);
+    const id = encodeURIComponent(row.id);
+    return noteScheme + folder + "/" + id;
+}
+
+export function noteTitleLink(title) {
+    const t = String(title ?? "").trim();
+    return t === "" ? "" : noteTitleScheme + encodeURIComponent(t);
+}
+
+export function resolveNoteLink(rows, link) {
+    const s = String(link ?? "").trim();
+    const list = rows || [];
+    if (s.startsWith(noteScheme)) {
+        const rest = s.slice(noteScheme.length);
+        const cut = rest.lastIndexOf("/");
+        if (cut > 0) {
+            let folder = "", id = "";
+            try {
+                folder = decodeURIComponent(rest.slice(0, cut));
+                id = decodeURIComponent(rest.slice(cut + 1));
+            } catch (_) {
+                return null;
+            }
+            const exact = list.find(r => r.folder === folder && r.id === id);
+            if (exact)
+                return exact;
+            return list.find(r => r.id === id && r.folder !== deleted) || null;
+        }
+    }
+    if (s.startsWith(noteTitleScheme)) {
+        let wanted = "";
+        try {
+            wanted = decodeURIComponent(s.slice(noteTitleScheme.length)).trim().toLowerCase();
+        } catch (_) {
+            return null;
+        }
+        if (wanted === "")
+            return null;
+        return list.find(r => r.folder !== deleted && (r.title || "").trim().toLowerCase() === wanted) || null;
+    }
+    return null;
+}
+
+export function matchingNotes(rows, query, excludeKey) {
+    const q = String(query ?? "").trim().toLowerCase();
+    if (q === "" || isNoteLink(q) || /^https?:\/\//i.test(q) || /^mailto:/i.test(q))
+        return [];
+    const alive = (rows || []).filter(r => r.folder !== deleted && r.key !== excludeKey && (r.title || "").trim() !== "");
+    const hits = alive.filter(r => r.title.toLowerCase().includes(q) || (r.folder || "").toLowerCase().includes(q));
+    hits.sort((a, b) => {
+        const al = a.title.toLowerCase(), bl = b.title.toLowerCase();
+        const aPre = al.startsWith(q) ? 0 : 1;
+        const bPre = bl.startsWith(q) ? 0 : 1;
+        if (aPre !== bPre)
+            return aPre - bPre;
+        return (b.modified || 0) - (a.modified || 0);
+    });
+    return hits.slice(0, 6);
+}
+
 // Runs cut into pieces of text and of space, a stretch of space keeping
 // only the marks of both its neighbors: a mark then opens before a letter
 // and closes after one, as Markdown wants.
@@ -295,6 +369,15 @@ function inlineIn(source) {
             if (picture) {
                 special(pictureChar, { picture: picture[1] });
                 at += picture[0].length;
+                continue;
+            }
+        }
+        if (c === "[" && source[at + 1] === "[") {
+            const wiki = /^\[\[([^\]\n]+?)\]\]/.exec(source.slice(at));
+            if (wiki && wiki[1].trim() !== "") {
+                const label = wiki[1].trim();
+                special(label, { link: noteTitleLink(label) });
+                at += wiki[0].length;
                 continue;
             }
         }

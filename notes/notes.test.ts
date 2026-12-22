@@ -431,3 +431,29 @@ describe("highlight colors", () => {
         expect(reparsed.paragraphs[0].runs).toEqual(runs);
     });
 });
+
+describe("note-to-note internal links", () => {
+    test("builds, resolves, suggests note links and parses [[Note Title]] wiki links", () => {
+        const rows = [
+            { key: "Notes/a", folder: "Notes", id: "a", title: "Project Roadmap", modified: 200 },
+            { key: "Work/b", folder: "Work", id: "b", title: "Architecture Notes", modified: 300 },
+            { key: Notes.deleted + "/c", folder: Notes.deleted, id: "c", title: "Architecture Draft", modified: 400 },
+        ];
+        const link = Notes.noteLinkOf(rows[1]);
+        expect(Notes.isNoteLink(link)).toBe(true);
+        expect(Notes.addressOf(link)).toBe(link);
+        expect(Notes.resolveNoteLink(rows, link)?.key).toBe("Work/b");
+
+        // [[Wiki Link]] parsing and title resolution
+        const parsed = Notes.parse("See [[Project Roadmap]] for dates.", 1000);
+        const linkRun = parsed.paragraphs[0].runs.find((r: any) => r.link);
+        expect(linkRun?.text).toBe("Project Roadmap");
+        expect(Notes.isNoteLink(linkRun?.link)).toBe(true);
+        expect(Notes.resolveNoteLink(rows, linkRun?.link)?.key).toBe("Notes/a");
+
+        // Suggestions exclude current note & Recently Deleted
+        const hits = Notes.matchingNotes(rows, "arch", "Notes/a");
+        expect(hits.map((r: any) => r.key)).toEqual(["Work/b"]);
+        expect(Notes.matchingNotes(rows, "https://example.com", "Notes/a")).toEqual([]);
+    });
+});

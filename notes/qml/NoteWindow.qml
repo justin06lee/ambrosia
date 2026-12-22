@@ -178,6 +178,13 @@ Window {
     function addLink() { deeds.addLink(); }
     function table(what) { deeds.table(what); }
     function removeLink(found) { deeds.removeLink(found); }
+    function openLink(link) {
+        if (Logic.isNoteLink(link)) {
+            main.openLink(link);
+            return;
+        }
+        Qt.openUrlExternally(link);
+    }
     function attach() { deeds.attach(); }
     function addPictures(files) { deeds.addPictures(files); }
     function format(what, stay) { deeds.format(what, stay); }
