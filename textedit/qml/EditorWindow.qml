@@ -1020,6 +1020,7 @@ Window {
     property bool smartQuotes: Prefs.smartQuotes && (rich || !Prefs.smartRichOnly)
     property bool smartDashes: Prefs.smartDashes && (rich || !Prefs.smartRichOnly)
     property bool smartLinks: Prefs.smartLinks && (rich || !Prefs.smartRichOnly)
+    property bool dataDetectors: Prefs.dataDetectors
     property bool textReplacement: Prefs.textReplacement
     property bool smartCopyPaste: Prefs.smartCopyPaste
     function smartKey(event) {
@@ -1791,15 +1792,21 @@ Window {
                             // On a word the dictionaries don't have: what it
                             // may have been.
                             context.word = "";
-                            if (Prefs.spelling && win.edit && !win.readOnly) {
+                            context.detected = ({});
+                            if (win.edit) {
                                 const at = mapToItem(win.edit, mouse.x, mouse.y);
-                                const found = spelling.wordAt(win.edit.positionAt(at.x, at.y));
-                                if (found.wrong) {
-                                    context.at = found.start;
-                                    context.length = found.length;
-                                    context.guesses = found.guesses;
-                                    context.word = found.word;
+                                const pos = win.edit.positionAt(at.x, at.y);
+                                if (Prefs.spelling && !win.readOnly) {
+                                    const found = spelling.wordAt(pos);
+                                    if (found.wrong) {
+                                        context.at = found.start;
+                                        context.length = found.length;
+                                        context.guesses = found.guesses;
+                                        context.word = found.word;
+                                    }
                                 }
+                                if (win.dataDetectors && context.link === "")
+                                    context.detected = typing.detectDataAt(win.edit.textDocument, pos);
                             }
                             const where = pointer.mapToItem(flick.contentItem, mouse.x, mouse.y);
                             context.openAt(flick.contentItem, where.x, where.y);
@@ -1853,8 +1860,16 @@ Window {
                 // The link it was opened on ("" for none), and a place in it.
                 property string link: ""
                 property int linkAt: 0
+                // Data Detector hit ({ kind, text, value }) when enabled and not on an explicit link.
+                property var detected: ({})
                 items: (link === "" ? [] : [{ text: "Open Link", value: "openLink" }, { text: "Copy Link", value: "copyLink" }]
                             .concat(win.readOnly ? [] : [{ text: "Edit Link…", value: "editLink" }, { text: "Remove Link", value: "removeLink" }], [{}]))
+                    .concat((link !== "" || !detected.kind) ? [] : (
+                        detected.kind === "url" ? [{ text: "Open “" + detected.text + "”", value: "detOpen" }, { text: "Copy Link", value: "detCopy" }, {}]
+                        : detected.kind === "email" ? [{ text: "New Email to “" + detected.text + "”", value: "detOpen" }, { text: "Copy Email Address", value: "detCopy" }, {}]
+                        : detected.kind === "phone" ? [{ text: "Call “" + detected.text + "”", value: "detOpen" }, { text: "Copy Phone Number", value: "detCopy" }, {}]
+                        : [{ text: "Copy Date “" + detected.text + "”", value: "detCopy" }, {}]
+                    ))
                     .concat(word === "" ? [] : (guesses.length > 0 ? guesses.map(guess => ({ text: guess, value: "guess:" + guess }))
                                                                : [{ text: "No Guesses Found", value: "none", enabled: false }])
                         .concat([{}, { text: "Ignore Spelling", value: "ignore" }, { text: "Learn Spelling", value: "learn" }, {}]))
@@ -1874,6 +1889,10 @@ Window {
                         App.openLink(context.link);
                     else if (what === "copyLink")
                         App.copyText(context.link);
+                    else if (what === "detOpen")
+                        App.openLink(context.detected.value);
+                    else if (what === "detCopy")
+                        App.copyText(context.detected.kind === "url" ? context.detected.value : context.detected.text);
                     else if (what === "removeLink")
                         win.removeLink(context.linkAt);
                     else if (what === "editLink") {

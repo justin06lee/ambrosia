@@ -20,6 +20,7 @@ QtObject {
     property alias smartQuotes: saved.smartQuotes
     property alias smartDashes: saved.smartDashes
     property alias smartLinks: saved.smartLinks
+    property alias dataDetectors: saved.dataDetectors
     property alias textReplacement: saved.textReplacement
     // Additional macOS 26 Notes Settings preferences.
     property alias defaultAccount: saved.defaultAccount
@@ -43,6 +44,7 @@ QtObject {
         property bool smartQuotes: true
         property bool smartDashes: true
         property bool smartLinks: true
+        property bool dataDetectors: true
         property bool textReplacement: true
         property string defaultAccount: "icloud"
         property bool resumeQuickNote: true

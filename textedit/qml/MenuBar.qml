@@ -208,6 +208,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: bar.doc.smartQuotes; onTriggered: bar.doc.smartQuotes = !bar.doc.smartQuotes }
             Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: bar.doc.smartDashes; onTriggered: bar.doc.smartDashes = !bar.doc.smartDashes }
             Platform.MenuItem { text: "Smart Links"; checkable: true; enabled: bar.rich; checked: bar.doc.smartLinks; onTriggered: bar.doc.smartLinks = !bar.doc.smartLinks }
+            Platform.MenuItem { text: "Data Detectors"; checkable: true; checked: bar.doc.dataDetectors; onTriggered: bar.doc.dataDetectors = !bar.doc.dataDetectors }
             Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: bar.doc.textReplacement; onTriggered: bar.doc.textReplacement = !bar.doc.textReplacement }
         }
         Menu {
