@@ -1750,9 +1750,12 @@ it is a copy.
     since round 1606 both TextEdit and Notes also wire `Edit ▸ Spelling and
     Grammar ▸ Show Spelling and Grammar` (`⌘:`) and `Edit ▸ Substitutions ▸
     Show Substitutions` (`kit/SpellingWindow.qml` & `kit/SubstitutionsWindow.qml`,
-    plus batch `Replace All` / `Replace in Selection` via `kit/typing.h`).
+    plus batch `Replace All` / `Replace in Selection` via `kit/typing.h`), and
+    since round 1663 both support `Edit ▸ Substitutions ▸ Data Detectors`
+    (`Typing::detectDataAt()` surfacing context-menu actions for URLs, email
+    addresses, phone numbers, and dates).
     Short of a Mac's
-    there: no Data Detectors, no Speech, no Insert,
+    there: no Speech, no Insert,
     three hyphens are a long dash and a hyphen, Undo after a
     transformation leaves nothing selected, and Settings' second column
     is placed by eye. Since round 82 Format has Wrap to Page (⇧⌘W,

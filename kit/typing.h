@@ -288,6 +288,70 @@ public:
         return detectLinkInText(textOf(edit, origin, endPos), origin);
     }
 
+    // macOS Data Detectors: inspects the paragraph around `position` for an
+    // actionable URL, email address, phone number, or date spanning `position`.
+    Q_INVOKABLE QVariantMap detectDataAt(QQuickTextDocument *document, int position) const
+    {
+        QTextDocument *doc = document ? document->textDocument() : nullptr;
+        if (!doc || position < 0)
+            return {};
+        const QTextBlock block = doc->findBlock(position);
+        if (!block.isValid())
+            return {};
+        const QString text = block.text();
+        const int col = position - block.position();
+        if (col < 0 || col > text.size())
+            return {};
+
+        auto scan = [&](const QRegularExpression &re, const QString &kind, auto makeValue) -> QVariantMap {
+            auto it = re.globalMatch(text);
+            while (it.hasNext()) {
+                const QRegularExpressionMatch m = it.next();
+                if (col >= m.capturedStart() && col <= m.capturedEnd()) {
+                    const QString raw = m.captured(0);
+                    return {
+                        {QStringLiteral("kind"), kind},
+                        {QStringLiteral("text"), raw},
+                        {QStringLiteral("value"), makeValue(raw)},
+                        {QStringLiteral("start"), block.position() + int(m.capturedStart())},
+                        {QStringLiteral("end"), block.position() + int(m.capturedEnd())},
+                    };
+                }
+            }
+            return {};
+        };
+
+        static const QRegularExpression urlRe(QStringLiteral("(?:https?://[^\\s<>\"'\\)\\]]+|\\bwww\\.[A-Za-z0-9-]+\\.[A-Za-z]{2,}(?:/[^\\s<>\"'\\)\\]]*)?)"), QRegularExpression::CaseInsensitiveOption);
+        if (auto hit = scan(urlRe, QStringLiteral("url"), [](const QString &s) {
+                QString clean = s;
+                while (!clean.isEmpty() && QStringView(u".,;:!?").contains(clean.back()))
+                    clean.chop(1);
+                return clean.startsWith(QLatin1String("http"), Qt::CaseInsensitive) ? clean : (QStringLiteral("https://") + clean);
+            }); !hit.isEmpty())
+            return hit;
+
+        static const QRegularExpression mailRe(QStringLiteral("\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b"));
+        if (auto hit = scan(mailRe, QStringLiteral("email"), [](const QString &s) { return QStringLiteral("mailto:") + s; }); !hit.isEmpty())
+            return hit;
+
+        static const QRegularExpression phoneRe(QStringLiteral("(?:\\+?\\d{1,3}[\\s.-]?)?(?:\\(\\d{3}\\)|\\d{3})[\\s.-]\\d{3}[\\s.-]\\d{4}\\b"));
+        if (auto hit = scan(phoneRe, QStringLiteral("phone"), [](const QString &s) {
+                QString digits;
+                for (const QChar c : s) {
+                    if (c.isDigit() || (c == u'+' && digits.isEmpty()))
+                        digits.append(c);
+                }
+                return QStringLiteral("tel:") + digits;
+            }); !hit.isEmpty())
+            return hit;
+
+        static const QRegularExpression dateRe(QStringLiteral("\\b(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{2,4}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s+\\d{1,2}(?:,\\s*\\d{4})?)\\b"), QRegularExpression::CaseInsensitiveOption);
+        if (auto hit = scan(dateRe, QStringLiteral("date"), [](const QString &s) { return s; }); !hit.isEmpty())
+            return hit;
+
+        return {};
+    }
+
     // Batch substitutions for SubstitutionsPanel ("Replace All" / "Replace in Selection").
     static QString substituteString(const QString &input, bool quotes, bool dashes, bool textReplace)
     {

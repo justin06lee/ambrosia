@@ -558,6 +558,7 @@ Item {
                 // In a table: the cell under the pointer takes the cursor,
                 // unless it is one of the cells selected.
                 const place = edit.positionAt(mouse.x, mouse.y);
+                context.detected = (Prefs.dataDetectors && !context.linked) ? typing.detectDataAt(edit.textDocument, place) : ({});
                 if (pane.window.editable && pane.hands.tables.some(table => place >= table.start && place <= table.end)
                         && (place < edit.selectionStart || place > edit.selectionEnd))
                     edit.cursorPosition = place;
@@ -713,8 +714,10 @@ Item {
         // The link it was opened on ({ start, end, link, text }, or
         // nothing), and the picture's file ("" for none).
         property var link: ({})
+        property var detected: ({})
         property string picture: ""
         readonly property bool linked: link.link !== undefined
+        readonly property bool hasDetected: !linked && (detected.kind ?? "") !== ""
         // It was opened in a table (of a note that can be changed).
         property bool tabled: false
         component Guess: Platform.MenuItem {
@@ -749,6 +752,22 @@ Item {
         }
         Platform.MenuItem { text: "Remove Link"; visible: context.linked && pane.window.editable; onTriggered: pane.window.removeLink(context.link) }
         Platform.MenuSeparator { visible: context.linked }
+        Platform.MenuItem {
+            visible: context.hasDetected && context.detected.kind !== "date"
+            text: context.detected.kind === "email" ? ("New Email to “" + context.detected.text + "”")
+                : context.detected.kind === "phone" ? ("Call “" + context.detected.text + "”")
+                : ("Open “" + (context.detected.text ?? "") + "”")
+            onTriggered: Qt.openUrlExternally(context.detected.value)
+        }
+        Platform.MenuItem {
+            visible: context.hasDetected
+            text: context.detected.kind === "email" ? "Copy Email Address"
+                : context.detected.kind === "phone" ? "Copy Phone Number"
+                : context.detected.kind === "date" ? ("Copy Date “" + (context.detected.text ?? "") + "”")
+                : "Copy Link"
+            onTriggered: pane.hands.copyText(context.detected.kind === "url" ? context.detected.value : context.detected.text)
+        }
+        Platform.MenuSeparator { visible: context.hasDetected }
         Platform.MenuItem { text: "Open Attachment"; visible: context.picture !== ""; onTriggered: pane.openPicture(context.picture) }
         Platform.MenuItem { text: "Save Attachment…"; visible: context.picture !== ""; onTriggered: pane.savePicture(context.picture) }
         Platform.MenuSeparator { visible: context.picture !== "" }
