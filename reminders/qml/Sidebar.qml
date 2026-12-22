@@ -27,6 +27,21 @@ Item {
             return "";
         return window.order[index].id;
     }
+    // A smart tile accepting drops ("today", "flagged", "completed") at (x, y); none: "".
+    function smartAt(x, y) {
+        if (x < Look.tileInset || x > width - Look.tileInset || y < flick.y)
+            return "";
+        const localY = y - flick.y + flick.contentY - tiles.y;
+        if (localY < 0 || localY >= tiles.height)
+            return "";
+        const col = (x - Look.tileInset) < (tiles.wide + Look.tileGap / 2) ? 0 : 1;
+        const row = Math.floor(localY / (Look.tileHeight + Look.tileGap));
+        const idx = row * 2 + col;
+        if (idx < 0 || idx >= window.smartShown.length)
+            return "";
+        const key = window.smartShown[idx].key;
+        return (key === "today" || key === "flagged" || key === "completed") ? key : "";
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -90,8 +105,8 @@ Item {
                     height: Look.tileHeight
                     radius: Look.tileRadius
                     color: Look.tile(modelData.key, modelData.color, chosen)
-                    border.width: chosen ? 0 : 0.5
-                    border.color: Look.tileRim
+                    border.width: sidebar.window.dropSmart === modelData.key ? 2 : (chosen ? 0 : 0.5)
+                    border.color: sidebar.window.dropSmart === modelData.key ? Theme.accent.bg : Look.tileRim
                     opacity: sidebar.front ? 1 : 0.85
                     Accessible.role: Accessible.Button
                     Accessible.name: modelData.name
@@ -349,7 +364,8 @@ Item {
                             id: pill
                             required property var modelData
                             readonly property bool chosen: !sidebar.window.searching && sidebar.window.view.toLowerCase() === modelData.view.toLowerCase()
-                            width: Math.min(pills.width, name.implicitWidth + 20)
+                            readonly property bool renamingTag: modelData.tag !== "" && sidebar.window.renamingTag.toLowerCase() === modelData.tag.toLowerCase()
+                            width: renamingTag ? Math.min(pills.width, Math.max(92, name.implicitWidth + 32)) : Math.min(pills.width, name.implicitWidth + 20)
                             height: 26
                             radius: 7
                             color: !chosen ? Look.pill : sidebar.front ? Theme.accent.bg : Look.sidebarChosen
@@ -358,6 +374,7 @@ Item {
                             Accessible.name: modelData.text
                             Label {
                                 id: name
+                                visible: !pill.renamingTag
                                 x: 10
                                 width: parent.width - 20
                                 height: parent.height
@@ -369,6 +386,7 @@ Item {
                                 color: pill.chosen && sidebar.front ? "white" : Look.pillInk
                             }
                             MouseArea {
+                                visible: !pill.renamingTag
                                 anchors.fill: parent
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 onClicked: (mouse) => {
@@ -377,6 +395,46 @@ Item {
                                     if (mouse.button === Qt.RightButton && pill.modelData.tag !== "") {
                                         tagMenu.about = pill.modelData.tag;
                                         tagMenu.open();
+                                    }
+                                }
+                                onDoubleClicked: {
+                                    if (pill.modelData.tag !== "")
+                                        sidebar.window.renamingTag = pill.modelData.tag;
+                                }
+                            }
+                            Loader {
+                                active: pill.renamingTag
+                                anchors.fill: parent
+                                anchors.margins: 2
+                                sourceComponent: Rectangle {
+                                    radius: 5
+                                    color: Look.field
+                                    border.width: 1.5
+                                    border.color: Look.focusRing
+                                    TextInput {
+                                        x: 6
+                                        width: parent.width - 12
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        clip: true
+                                        text: pill.modelData.tag
+                                        font.family: Theme.uiFont
+                                        font.pixelSize: 12
+                                        color: Look.text
+                                        selectionColor: Look.selection
+                                        selectedTextColor: Look.text
+                                        selectByMouse: true
+                                        property bool done: false
+                                        function finish(keep) {
+                                            if (done) return;
+                                            done = true;
+                                            sidebar.window.renameTag(pill.modelData.tag, keep ? text : "");
+                                            sidebar.window.takeKeys();
+                                        }
+                                        Component.onCompleted: { forceActiveFocus(); selectAll(); }
+                                        Keys.onReturnPressed: finish(true)
+                                        Keys.onEnterPressed: finish(true)
+                                        Keys.onEscapePressed: finish(false)
+                                        onActiveFocusChanged: if (!activeFocus && !done && sidebar.window.active) finish(true)
                                     }
                                 }
                             }
@@ -390,6 +448,7 @@ Item {
     Platform.Menu {
         id: tagMenu
         property string about: ""
+        Platform.MenuItem { text: "Rename Tag…"; onTriggered: sidebar.window.renamingTag = tagMenu.about }
         Platform.MenuItem { text: "Delete Tag"; onTriggered: sidebar.window.deleteTag(tagMenu.about) }
     }
     Platform.Menu {

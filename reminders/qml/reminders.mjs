@@ -140,19 +140,49 @@ export function postponed(due, to, now) {
 // names the ways, and the RRULE each is in a file.
 export const repeats = [
     { text: "Never", value: "none" }, {},
-    { text: "Daily", value: "daily" }, { text: "Weekdays", value: "weekdays" }, { text: "Weekends", value: "weekends" },
+    { text: "Hourly", value: "hourly" }, { text: "Daily", value: "daily" }, { text: "Weekdays", value: "weekdays" }, { text: "Weekends", value: "weekends" },
     { text: "Weekly", value: "weekly" }, { text: "Biweekly", value: "biweekly" }, { text: "Monthly", value: "monthly" },
     { text: "Every 3 Months", value: "quarterly" }, { text: "Every 6 Months", value: "halfyearly" }, { text: "Yearly", value: "yearly" },
 ];
 const rules = {
-    daily: "FREQ=DAILY", weekdays: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", weekends: "FREQ=WEEKLY;BYDAY=SA,SU", weekly: "FREQ=WEEKLY",
+    hourly: "FREQ=HOURLY", daily: "FREQ=DAILY", weekdays: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", weekends: "FREQ=WEEKLY;BYDAY=SA,SU", weekly: "FREQ=WEEKLY",
     biweekly: "FREQ=WEEKLY;INTERVAL=2", monthly: "FREQ=MONTHLY", quarterly: "FREQ=MONTHLY;INTERVAL=3", halfyearly: "FREQ=MONTHLY;INTERVAL=6",
     yearly: "FREQ=YEARLY",
 };
 const dayCodes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 
-export function repeatName(value) {
-    return value === "custom" ? "Custom" : repeats.find(item => item.value === value)?.text ?? "";
+function parseIntervalRule(rule) {
+    if (!rule)
+        return null;
+    const said = {};
+    for (const piece of String(rule).split(";")) {
+        const cut = piece.indexOf("=");
+        if (cut > 0)
+            said[piece.slice(0, cut).trim().toUpperCase()] = piece.slice(cut + 1).trim().toUpperCase();
+    }
+    const freq = said.FREQ ?? "";
+    if (!["HOURLY", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"].includes(freq))
+        return null;
+    for (const k of Object.keys(said)) {
+        if (k !== "FREQ" && k !== "INTERVAL" && k !== "WKST")
+            return null;
+    }
+    const interval = said.INTERVAL !== undefined ? Number(said.INTERVAL) : 1;
+    if (!Number.isInteger(interval) || interval < 1 || interval > 999)
+        return null;
+    return { freq, interval };
+}
+
+export function repeatName(value, rule = "") {
+    if (value === "custom") {
+        const parsed = parseIntervalRule(rule);
+        if (parsed !== null && parsed.interval > 1) {
+            const units = { HOURLY: "Hours", DAILY: "Days", WEEKLY: "Weeks", MONTHLY: "Months", YEARLY: "Years" };
+            return "Every " + parsed.interval + " " + units[parsed.freq];
+        }
+        return "Custom";
+    }
+    return repeats.find(item => item.value === value)?.text ?? "";
 }
 
 // An RRULE in one plain form: what says nothing more than the due date
@@ -202,6 +232,26 @@ export function setRepeat(reminder, value) {
     reminder.rule = "";
 }
 
+function addMonths(day, by) {
+    const [year, month, date] = parts(day);
+    const index = year * 12 + month - 1 + by;
+    const toYear = Math.floor(index / 12), toMonth = index - toYear * 12 + 1;
+    // (A month without the date: its last day.)
+    const last = new Date(toYear, toMonth, 0).getDate();
+    return String(toYear).padStart(4, "0") + "-" + two(toMonth) + "-" + two(Math.min(date, last));
+}
+
+function addHoursDue(due, hours) {
+    const [h, m] = due.time !== "" ? due.time.split(":").map(Number) : [0, 0];
+    const total = h + hours;
+    const dayShift = Math.floor(total / 24);
+    const nextH = ((total % 24) + 24) % 24;
+    return {
+        date: dayShift !== 0 ? addDays(due.date, dayShift) : due.date,
+        time: two(nextH) + ":" + two(m),
+    };
+}
+
 // The day a reminder comes round after one day.
 function dayAfter(day, repeat) {
     if (repeat === "daily")
@@ -216,23 +266,47 @@ function dayAfter(day, repeat) {
     if (repeat === "weekly" || repeat === "biweekly")
         return addDays(day, repeat === "weekly" ? 7 : 14);
     const by = { monthly: 1, quarterly: 3, halfyearly: 6, yearly: 12 }[repeat];
-    const [year, month, date] = parts(day);
-    const index = year * 12 + month - 1 + by;
-    const toYear = Math.floor(index / 12), toMonth = index - toYear * 12 + 1;
-    // (A month without the date: its last day.)
-    const last = new Date(toYear, toMonth, 0).getDate();
-    return String(toYear).padStart(4, "0") + "-" + two(toMonth) + "-" + two(Math.min(date, last));
+    return addMonths(day, by);
+}
+
+function stepDue(due, repeat, rule) {
+    if (repeat === "hourly")
+        return addHoursDue(due, 1);
+    if (repeat === "custom") {
+        const parsed = parseIntervalRule(rule);
+        if (parsed === null)
+            return null;
+        if (parsed.freq === "HOURLY")
+            return addHoursDue(due, parsed.interval);
+        if (parsed.freq === "DAILY")
+            return { date: addDays(due.date, parsed.interval), time: due.time };
+        if (parsed.freq === "WEEKLY")
+            return { date: addDays(due.date, parsed.interval * 7), time: due.time };
+        if (parsed.freq === "MONTHLY")
+            return { date: addMonths(due.date, parsed.interval), time: due.time };
+        if (parsed.freq === "YEARLY")
+            return { date: addMonths(due.date, parsed.interval * 12), time: due.time };
+        return null;
+    }
+    if (rules[repeat] === undefined)
+        return null;
+    return { date: dayAfter(due.date, repeat), time: due.time };
 }
 
 // When a repeating reminder done now is next due: the first time round
 // after the one it had that hasn't passed yet. Null where it doesn't
 // repeat in a way followed here.
-export function dueAgain(due, repeat, now) {
-    if (due === null || rules[repeat] === undefined)
+export function dueAgain(due, repeat, now, rule = "") {
+    if (due === null)
         return null;
-    let next = { date: dayAfter(due.date, repeat), time: due.time };
-    for (let tries = 0; tries < 4000 && (next.time === "" ? next.date < dayOf(now) : dueMoment(next) <= now); ++tries)
-        next = { date: dayAfter(next.date, repeat), time: due.time };
+    let next = stepDue(due, repeat, rule);
+    if (next === null)
+        return null;
+    for (let tries = 0; tries < 4000 && (next.time === "" ? next.date < dayOf(now) : dueMoment(next) <= now); ++tries) {
+        next = stepDue(next, repeat, rule);
+        if (next === null)
+            return null;
+    }
     return next;
 }
 
@@ -639,7 +713,7 @@ export function sections(lists, view, now, options) {
         const first = reminder.notes.split("\n").find(line => line.trim() !== "");
         // Elsewhere than in its own list a reminder says which it is in.
         const where = inList === "" && smartView !== "all" && !tagged ? list.name : "";
-        const round = reminder.due === null || reminder.repeat === "none" ? "" : ", ↻ " + repeatName(reminder.repeat);
+        const round = reminder.due === null || reminder.repeat === "none" ? "" : ", ↻ " + repeatName(reminder.repeat, reminder.rule);
         const when = reminder.due === null ? "" : dueText(reminder.due, now, !!opts.hour24, opts.shortDate) + round;
         return {
             key: keyOf(list, reminder), list: list.id, uid: reminder.uid, title: reminder.title, notes: reminder.notes, due: reminder.due,
@@ -794,7 +868,7 @@ export function setCompleted(reminder, done, now) {
 // repeats stays, due the next time round, and leaves a done copy of
 // itself behind (given back); its subtasks stay as they are.
 export function complete(list, reminder, now) {
-    const next = reminder.completed === 0 ? dueAgain(reminder.due, reminder.repeat, now) : null;
+    const next = reminder.completed === 0 ? dueAgain(reminder.due, reminder.repeat, now, reminder.rule) : null;
     if (next === null) {
         setCompleted(reminder, true, now);
         for (const each of subtasks(list, reminder.uid)) {
@@ -972,6 +1046,29 @@ export function dropTag(lists, name, now) {
             if (!hasTag(reminder, name))
                 continue;
             reminder.tags = reminder.tags.filter(each => each.toLowerCase() !== name.toLowerCase());
+            touch(reminder, now);
+            if (!changed.includes(list.id))
+                changed.push(list.id);
+        }
+    }
+    return changed;
+}
+
+// Renames a tag across every list, merging case-insensitively with any existing
+// tag of the new name. Says the lists changed.
+export function renameTag(lists, oldName, newName, now) {
+    const cleaned = cleanTags([String(newName ?? "").replace(/^#+/, "")]);
+    if (cleaned.length === 0)
+        return [];
+    const target = cleaned[0];
+    const changed = [];
+    for (const list of lists) {
+        for (const reminder of list.reminders) {
+            if (!hasTag(reminder, oldName))
+                continue;
+            reminder.tags = cleanTags(reminder.tags.map(each =>
+                each.toLowerCase() === oldName.toLowerCase() ? target : each
+            ));
             touch(reminder, now);
             if (!changed.includes(list.id))
                 changed.push(list.id);

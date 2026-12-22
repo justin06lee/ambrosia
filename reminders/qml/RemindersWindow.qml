@@ -38,6 +38,8 @@ Window {
     // The sidebar's list they are over.
     property bool dragging: false
     property string dropList: ""
+    property string dropSmart: ""
+    property string renamingTag: ""
     property string editing: ""
     property string draft: ""
     property string draftNotes: ""
@@ -641,6 +643,42 @@ Window {
     function listUnder(x, y) {
         return sidebarShown && x < sidebarWidth ? sidebar.listAt(x, y) : "";
     }
+    // The sidebar's smart tile at a place in the window; none: "".
+    function smartUnder(x, y) {
+        return sidebarShown && x < sidebarWidth ? sidebar.smartAt(x, y) : "";
+    }
+    // Rows dropped onto a smart tile: Today sets today's due date, Flagged flags,
+    // Completed marks each done (honoring repeating reminders).
+    function dropOnSmart(keys, smart) {
+        const found = keys.map(key => find(key)).filter(at => at !== null);
+        if (found.length === 0)
+            return;
+        const stamp = Date.now();
+        if (smart === "today") {
+            const today = Logic.dayOf(stamp);
+            change(unique(found.map(at => at.list.id)), () => {
+                for (const at of found) {
+                    const prevTime = at.reminder.due ? at.reminder.due.time : "";
+                    at.reminder.due = { date: today, time: prevTime };
+                    at.reminder.modified = stamp;
+                }
+            });
+        } else if (smart === "flagged") {
+            change(unique(found.map(at => at.list.id)), () => {
+                for (const at of found) {
+                    at.reminder.flagged = true;
+                    at.reminder.modified = stamp;
+                }
+            });
+        } else if (smart === "completed") {
+            change(unique(found.map(at => at.list.id)), () => {
+                for (const at of found) {
+                    if (at.reminder.completed === 0)
+                        Logic.complete(at.list, at.reminder, stamp);
+                }
+            });
+        }
+    }
     // What a reminder would go under, indented: the one above it in its
     // list (not one going too), or that one's own parent. None: "".
     function indentUnder(key) {
@@ -718,6 +756,19 @@ Window {
         pane.reveal(chosen);
         info = chosen;
         card.toTags();
+    }
+    function renameTag(oldName, nextName) {
+        renamingTag = "";
+        const cleaned = Logic.cleanTags([String(nextName ?? "").replace(/^#+/, "")]);
+        if (cleaned.length === 0 || cleaned[0] === oldName)
+            return;
+        const target = cleaned[0];
+        const holding = lists.filter(list => list.reminders.some(each => Logic.hasTag(each, oldName)));
+        if (holding.length === 0)
+            return;
+        change(holding.map(list => list.id), () => Logic.renameTag(lists, oldName, target, Date.now()));
+        if (view.toLowerCase() === ("tag:" + oldName).toLowerCase())
+            view = "tag:" + target;
     }
     function deleteTag(name) {
         const holding = lists.filter(list => list.reminders.some(each => Logic.hasTag(each, name)));
