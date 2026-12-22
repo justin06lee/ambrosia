@@ -327,12 +327,16 @@ Window {
     // Rich text keeps it in its file, as a Mac's TextEdit does
     // (\readonlydoc), and such a document opens without its ruler.
     property bool readOnly: false
+    property var readOnlyUndo: []
+    property var readOnlyRedo: []
     readonly property bool styled: rich && !readOnly
-    function toggleReadOnly() {
+    readonly property bool canUndoAction: readOnlyUndo.length > 0 || (!readOnly && (edit?.canUndo ?? false))
+    readonly property bool canRedoAction: readOnlyRedo.length > 0 || (!readOnly && (edit?.canRedo ?? false))
+    function applyReadOnly(next) {
         // (Qt's TextEdit puts its cursor at the end when this changes:
         // the selection and the place scrolled to are put back.)
         const from = edit?.selectionStart ?? 0, to = edit?.selectionEnd ?? 0, at = edit?.cursorPosition ?? 0, y = flick.contentY;
-        readOnly = !readOnly;
+        readOnly = next;
         if (edit) {
             edit.cursorPosition = at;
             if (from !== to)
@@ -342,6 +346,33 @@ Window {
         if (rich && format === "" && !lossy)
             hands.modified = true;
         takeKeys();
+    }
+    function toggleReadOnly() {
+        readOnlyUndo = readOnlyUndo.concat([readOnly]);
+        readOnlyRedo = [];
+        applyReadOnly(!readOnly);
+    }
+    function undoAction() {
+        if (readOnlyUndo.length > 0) {
+            const prev = readOnlyUndo[readOnlyUndo.length - 1];
+            readOnlyRedo = readOnlyRedo.concat([readOnly]);
+            readOnlyUndo = readOnlyUndo.slice(0, -1);
+            applyReadOnly(prev);
+            return;
+        }
+        if (!readOnly && edit && edit.canUndo)
+            edit.undo();
+    }
+    function redoAction() {
+        if (readOnlyRedo.length > 0) {
+            const next = readOnlyRedo[readOnlyRedo.length - 1];
+            readOnlyUndo = readOnlyUndo.concat([readOnly]);
+            readOnlyRedo = readOnlyRedo.slice(0, -1);
+            applyReadOnly(next);
+            return;
+        }
+        if (!readOnly && edit && edit.canRedo)
+            edit.redo();
     }
     // View ▸ Actual Size, Zoom In and Zoom Out, as a Mac's TextEdit steps:
     // twice as large or half, between a quarter and sixteen times, and
@@ -405,10 +436,13 @@ Window {
             return;
         stylesSheet.ask();
     }
-    function highlight() {
+    function highlight(scheme) {
         if (!styled || !edit || asking)
             return;
-        hands.setMark(hands.mark === "" ? "default" : "");
+        if (scheme === undefined)
+            hands.setMark(hands.mark === "" ? "default" : "");
+        else
+            hands.setMark(scheme === "" ? "" : (hands.mark === scheme ? "" : scheme));
     }
     function showTable() {
         if (!styled || !edit)
@@ -1213,6 +1247,8 @@ Window {
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printOut); onActivatedAmbiguously: win.act("print", win.printOut) }
     Shortcut { sequences: ["Ctrl+Shift+P", "Meta+Shift+P"]; onActivated: win.act("pageSetup", win.pageSetup); onActivatedAmbiguously: win.act("pageSetup", win.pageSetup) }
     Shortcut { sequences: ["Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: win.act("properties", win.showProperties); onActivatedAmbiguously: win.act("properties", win.showProperties) }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: win.readOnlyUndo.length > 0; onActivated: win.act("undoReadOnly", win.undoAction); onActivatedAmbiguously: win.act("undoReadOnly", win.undoAction) }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: win.readOnlyRedo.length > 0; onActivated: win.act("redoReadOnly", win.redoAction); onActivatedAmbiguously: win.act("redoReadOnly", win.redoAction) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.app.quit); onActivatedAmbiguously: win.act("quit", win.app.quit) }
     Shortcut { sequences: ["Ctrl+T", "Meta+T"]; enabled: win.rich; onActivated: win.act("fonts", win.showFonts); onActivatedAmbiguously: win.act("fonts", win.showFonts) }
@@ -1387,6 +1423,20 @@ Window {
                 contentHeight: win.paged ? hands.pages * win.pageStep * win.zoom : holder.item ? holder.item.height * win.zoom : height
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
+
+                // Two-finger trackpad pinch-to-zoom (continuous 0.25x–16x, as on macOS).
+                PinchHandler {
+                    target: null
+                    property real startZoom: 1
+                    onActiveChanged: {
+                        if (active)
+                            startZoom = win.zoom;
+                    }
+                    onActiveScaleChanged: {
+                        if (active)
+                            win.setZoom(startZoom * activeScale, true);
+                    }
+                }
                 // (On light paper in a dark window the thumb is dark.)
                 Controls.ScrollBar.vertical: ScrollThumb { ink: Look.paperDark === Look.dark ? Theme.color.label.tertiary : "#59000000" }
 

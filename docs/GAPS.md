@@ -1522,9 +1522,14 @@ it is a copy.
     Read-only and the zoom are kept in RTF as Cocoa keeps them
     (\readonlydoc1, \viewscale; Cocoa reads ours as ReadOnly 1,
     ViewZoom 200), and a read-only document opens without its ruler,
-    as a Mac's. Short of a Mac: Prevent Editing isn't undone by Undo;
-    no pinch to zoom; Revert To has no earlier versions (a Mac keeps
-    them); a white page's colors in Dark are ours, unmeasured.
+    as a Mac's. Since round 1638 TextEdit also supports continuous two-finger
+    trackpad pinch-to-zoom (`PinchHandler` in `EditorWindow.qml`, `0.25×`–`16×`),
+    undoable/redoable `Prevent Editing` / `Allow Editing` (`Undo Prevent
+    Editing` / `Redo Allow Editing`), and a `Format ▸ Font ▸ Highlight Color`
+    submenu (`Accent`, `Purple`, `Pink`, `Orange`, `Mint`, `Blue`, `Remove
+    Highlight`) wired to `Editor::setMark()`. Short of a Mac: Revert To has
+    no earlier versions (a Mac keeps them); a white page's colors in Dark
+    are ours, unmeasured.
     Since round 140 the Format menu has a Mac's Highlight, Spacing…
     and List…. Format ▸ Font ▸ Highlight puts a highlighter on the
     selection (or on what is typed next) and takes it off again, as
