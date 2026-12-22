@@ -147,4 +147,14 @@ QtObject {
     function listed(text) {
         return groups.map(group => group.filter(pane => available(pane) && matches(pane, text))).filter(group => group.length > 0);
     }
+    // Every available top-level pane, sorted alphabetically (macOS System Settings View menu).
+    readonly property var alphabetical: {
+        const flat = [];
+        for (const group of groups)
+            for (const pane of group)
+                if (available(pane))
+                    flat.push(pane);
+        flat.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+        return flat;
+    }
 }
