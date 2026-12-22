@@ -17,20 +17,28 @@ Scope {
     property string file: ""
     property bool up: false
 
-    // Floating ⇧⌘5 Screenshot Bar state & preferences.
+    // Floating ⇧⌘5 Screenshot Bar state & persisted preferences.
     property bool barOpen: false
-    property string mode: "screen"
-    property string saveTo: "desktop"
-    property int timerSeconds: 0
-    property bool showThumbnail: true
-    property bool showPointer: false
+    property string mode: Settings.screenshotRemember ? Settings.screenshotMode : "screen"
+    property alias saveTo: Settings.screenshotSaveTo
+    property alias timerSeconds: Settings.screenshotTimer
+    property alias showThumbnail: Settings.screenshotThumbnail
+    property alias showPointer: Settings.screenshotPointer
+    property alias rememberLastSelection: Settings.screenshotRemember
     property int countdown: 0
     property string pendingMode: ""
+
+    onModeChanged: {
+        if (rememberLastSelection && Settings.screenshotMode !== mode)
+            Settings.screenshotMode = mode;
+    }
 
     function take(kind) {
         if (kind === "bar") {
             countdownTimer.stop();
             countdown = 0;
+            if (!barOpen && !rememberLastSelection)
+                mode = "screen";
             barOpen = !barOpen;
             return;
         }
@@ -38,7 +46,12 @@ Scope {
         barOpen = false;
         // The thumbnail of the last one stays out of the next.
         up = false;
-        runCapture(kind || "screen");
+        const req = kind || "screen";
+        if (req.endsWith("-clipboard")) {
+            runCapture(req.slice(0, -10), "clipboard");
+            return;
+        }
+        runCapture(req, saveTo);
     }
 
     function startBarCapture(chosenMode) {
@@ -50,14 +63,14 @@ Scope {
         } else {
             barOpen = false;
             up = false;
-            runCapture(chosenMode);
+            runCapture(chosenMode, saveTo);
         }
     }
 
-    function runCapture(kind) {
+    function runCapture(kind, destOverride) {
         if (shoot.running) return;
         shoot.kind = kind;
-        shoot.dest = saveTo;
+        shoot.dest = destOverride !== undefined ? destOverride : saveTo;
         shoot.pointer = showPointer;
         shoot.running = true;
     }
@@ -92,6 +105,7 @@ Scope {
             { separator: true },
             { text: "Options", heading: true },
             { text: "Show Floating Thumbnail", checked: showThumbnail, action: () => screenshot.showThumbnail = !screenshot.showThumbnail },
+            { text: "Remember Last Selection", checked: rememberLastSelection, action: () => screenshot.rememberLastSelection = !screenshot.rememberLastSelection },
             { text: "Show Mouse Pointer", checked: showPointer, action: () => screenshot.showPointer = !screenshot.showPointer },
         ];
     }
@@ -119,7 +133,7 @@ Scope {
                 stop();
                 screenshot.barOpen = false;
                 screenshot.up = false;
-                screenshot.runCapture(screenshot.pendingMode);
+                screenshot.runCapture(screenshot.pendingMode, screenshot.saveTo);
             }
         }
     }
@@ -207,6 +221,16 @@ Scope {
                         event.accepted = true;
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         screenshot.startBarCapture(screenshot.mode);
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Space) {
+                        if (screenshot.mode === "region") screenshot.mode = "window";
+                        else if (screenshot.mode === "window") screenshot.mode = "region";
+                        else if (screenshot.mode === "record-region") screenshot.mode = "record-window";
+                        else if (screenshot.mode === "record-window") screenshot.mode = "record-region";
+                        event.accepted = true;
+                    } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_6) {
+                        const modes = ["screen", "window", "region", "record-screen", "record-window", "record-region"];
+                        screenshot.mode = modes[event.key - Qt.Key_1];
                         event.accepted = true;
                     }
                 }

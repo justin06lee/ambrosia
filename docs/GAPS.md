@@ -592,7 +592,12 @@ it is a copy.
     capture (plus ⇧⌘5 opens the floating Liquid Glass `ScreenshotBar.qml`).
     Short of a Mac's: the crosshair for a part is Spectacle's own
     (its dimmed screen and handles, Return to take it),
-    ⇧⌘4 then Space (one window) isn't there, and the picture is taken a
+    since round 1673 `⇧⌘5` Screenshot options (`Save to`, `Timer`, `Show Floating
+    Thumbnail`, `Remember Last Selection`, `Show Mouse Pointer`, and last capture
+    mode) persist in `settings.json`, `Space` toggles Region ↔ Window inside the
+    bar (`1`–`6` select capture/record modes), and `*-clipboard` IPC targets copy
+    straight to the clipboard without changing `Save to`;
+    ⇧⌘4 then Space outside the bar isn't there, and the picture is taken a
     second or two after the key, the time Spectacle takes to start (KWin's
     own ScreenShot2 interface, asked by the shell, would be at once).
 14. **The desktop itself: its icons and its menu, seen on KWin.** Since
