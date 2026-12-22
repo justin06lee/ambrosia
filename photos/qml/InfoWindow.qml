@@ -274,6 +274,145 @@ Window {
                 }
             }
             Item { width: 1; height: 8 }
+            // Caption (persisted in library.json and searchable)
+            Rectangle {
+                width: parent.width
+                height: Math.max(28, captionField.contentHeight + 10)
+                radius: 7
+                color: Look.well
+                border.width: 1
+                border.color: captionField.activeFocus ? Theme.accent.bg : Look.wellLine
+                TextEdit {
+                    id: captionField
+                    x: 8
+                    y: 5
+                    width: parent.width - 16
+                    wrapMode: TextEdit.Wrap
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: Look.text
+                    selectionColor: Look.selection
+                    selectedTextColor: Look.text
+                    selectByMouse: true
+                    renderType: Text.NativeRendering
+                    property string was: ""
+                    property string whose: ""
+                    function fill() {
+                        whose = panel.about.path ?? "";
+                        was = panel.about.caption ?? "";
+                        text = was;
+                    }
+                    function keep() {
+                        if (whose !== "" && text.trim() !== was) {
+                            was = text.trim();
+                            Library.setCaption(whose, text);
+                        }
+                    }
+                    Connections {
+                        target: panel
+                        function onAboutChanged() {
+                            if (captionField.whose !== (panel.about.path ?? ""))
+                                captionField.keep();
+                            if (!captionField.activeFocus || captionField.whose !== (panel.about.path ?? ""))
+                                captionField.fill();
+                        }
+                    }
+                    Component.onCompleted: fill()
+                    onActiveFocusChanged: if (!activeFocus) keep()
+                    Keys.onEscapePressed: { text = was; focus = false; }
+                    Text {
+                        visible: captionField.text === "" && !captionField.activeFocus
+                        text: "Add a Caption"
+                        font: captionField.font
+                        color: Look.faint
+                        renderType: Text.NativeRendering
+                    }
+                }
+            }
+            Item { width: 1; height: 6 }
+            // Keywords (comma-separated, rendered as chips & searchable)
+            Rectangle {
+                width: parent.width
+                height: 26
+                radius: 7
+                color: Look.well
+                border.width: 1
+                border.color: kwInput.activeFocus ? Theme.accent.bg : Look.wellLine
+                TextInput {
+                    id: kwInput
+                    x: 8
+                    width: parent.width - 16
+                    height: parent.height
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    color: Look.text
+                    selectionColor: Look.selection
+                    selectedTextColor: Look.text
+                    selectByMouse: true
+                    renderType: Text.NativeRendering
+                    property string was: ""
+                    property string whose: ""
+                    function fill() {
+                        whose = panel.about.path ?? "";
+                        was = Logic.formatKeywords(panel.about.keywords ?? []);
+                        text = was;
+                    }
+                    function keep() {
+                        const parsed = Logic.parseKeywords(text);
+                        const norm = Logic.formatKeywords(parsed);
+                        if (whose !== "" && norm !== was) {
+                            was = norm;
+                            Library.setKeywords(whose, parsed);
+                        }
+                    }
+                    Connections {
+                        target: panel
+                        function onAboutChanged() {
+                            if (kwInput.whose !== (panel.about.path ?? ""))
+                                kwInput.keep();
+                            if (!kwInput.activeFocus || kwInput.whose !== (panel.about.path ?? ""))
+                                kwInput.fill();
+                        }
+                    }
+                    Component.onCompleted: fill()
+                    onEditingFinished: keep()
+                    Keys.onEscapePressed: { text = was; focus = false; }
+                    Text {
+                        visible: kwInput.text === "" && !kwInput.activeFocus
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Add Keywords (comma-separated)"
+                        font: kwInput.font
+                        color: Look.faint
+                        renderType: Text.NativeRendering
+                    }
+                }
+            }
+            Flow {
+                visible: (panel.about.keywords ?? []).length > 0
+                width: parent.width
+                spacing: 4
+                topPadding: 4
+                Repeater {
+                    model: panel.about.keywords ?? []
+                    Rectangle {
+                        required property string modelData
+                        width: kwChipLbl.implicitWidth + 12
+                        height: 18
+                        radius: 4.5
+                        color: Look.wellLine
+                        Words {
+                            id: kwChipLbl
+                            anchors.centerIn: parent
+                            text: parent.modelData
+                            font.pixelSize: 10
+                            color: Look.text
+                        }
+                    }
+                }
+            }
+            Item { width: 1; height: 8 }
             // Where its file lies: a click shows it in Files.
             Words {
                 width: parent.width

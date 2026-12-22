@@ -51,5 +51,6 @@ var glyphs = {
     hidden: { stroke: "M3.2 12s3.2-5.6 8.8-5.6S20.8 12 20.8 12s-3.2 5.6-8.8 5.6S3.2 12 3.2 12z" + circle(12, 12, 2.5) + "M5 19L19 5", width: 1.6 },
     // Two leaves, one behind the other.
     album: { stroke: rect(3.4, 8, 17.2, 12, 2.6) + "M6.4 5h11.2", width: 1.6 },
+    smartAlbum: { stroke: circle(12, 12, 3.2) + "M12 4.5v2.2M12 17.3v2.2M4.5 12h2.2M17.3 12h2.2M6.7 6.7l1.6 1.6M15.7 15.7l1.6 1.6M17.3 6.7l-1.6 1.6M8.3 15.7l-1.6 1.6", width: 1.6 },
     folder: { stroke: "M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z", width: 1.6 },
 };

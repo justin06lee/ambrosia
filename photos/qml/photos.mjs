@@ -192,3 +192,22 @@ export function zoomAt(place, most) {
 export function placeOf(zoom, most) {
     return most <= 1 ? 0 : Math.max(0, Math.min(1, Math.log(Math.max(1, zoom)) / Math.log(most)));
 }
+
+// Parse comma/semicolon-separated keywords, deduplicating case-insensitively.
+export function parseKeywords(raw) {
+    const out = [];
+    const seen = new Set();
+    for (const part of String(raw ?? "").split(/[,;]+/)) {
+        const clean = part.trim();
+        const low = clean.toLowerCase();
+        if (clean !== "" && !seen.has(low)) {
+            seen.add(low);
+            out.push(clean);
+        }
+    }
+    return out;
+}
+
+export function formatKeywords(list) {
+    return (list ?? []).join(", ");
+}

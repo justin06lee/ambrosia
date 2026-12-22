@@ -61,6 +61,8 @@ Window {
         }
         if (source.startsWith("album:"))
             return Library.albumName(source.slice(6));
+        if (source.startsWith("smart:"))
+            return Library.smartAlbumName(source.slice(6));
         return source.slice(source.lastIndexOf("/") + 1);
     }
     // Over the pictures' top: the days in view (the library's), a row's
@@ -486,6 +488,11 @@ Window {
     }
     function newSmartAlbum() {
         smartAlbumSheet.open();
+    }
+    function deleteSmartAlbum(id) {
+        if (source === "smart:" + id)
+            go("library");
+        Library.deleteSmartAlbum(id);
     }
     function openLibraryChooser() {
         libraryChooserSheet.open();
@@ -1005,8 +1012,11 @@ Window {
             anchors.fill: parent
             window: win
             onCreated: (name, matchMode, rules) => {
-                const id = Library.addAlbum(name, "");
-                if (id) win.go("album:" + id);
+                const id = Library.newSmartAlbum(name, matchMode, rules);
+                if (id) {
+                    win.sidebarShown = true;
+                    win.go("smart:" + id);
+                }
             }
         }
         LibraryChooserSheet {
