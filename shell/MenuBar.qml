@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Bluetooth
 import Quickshell.Networking
@@ -9,6 +10,7 @@ import Quickshell.Services.UPower
 import QtQuick
 import Ambrosia
 import org.ambrosia.glass
+import "recent_docs.mjs" as RecentDocs
 
 // The menu bar: the Ambrosia menu, the focused app's name and its own menus
 // on the left; apps' own status items, then status, search, the control
@@ -128,6 +130,17 @@ PanelWindow {
     // stays lit under the Apple menu or Control Center.
     QsMenuOpener { menu: Popups.kind !== "" && Popups.screen === bar.screen ? bar.lifted.own ?? null : null }
 
+    property var recentDocs: []
+    FileView {
+        id: recentDocsFile
+        path: (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/recently-used.xbel"
+        watchChanges: true
+        printErrors: false
+        onLoaded: bar.recentDocs = RecentDocs.parseRecentXbel(text(), 10)
+        onFileChanged: reload()
+        onLoadFailed: bar.recentDocs = []
+    }
+
     // The shortcuts beside our own rows are the Mac-first keyboard's
     // (docs/keyboard.md): only chords that do the row's thing are named.
     function ambrosiaMenu() {
@@ -147,13 +160,33 @@ PanelWindow {
                     } else {
                         for (let i = 0; i < Math.min(10, list.length); i++) {
                             const id = list[i];
-                            const label = id.replace(/\.desktop$/, "").split(".").pop();
-                            const nice = label.length > 0 ? label[0].toUpperCase() + label.slice(1) : id;
+                            const entry = Apps.entryFor(id, "");
+                            const fallback = id.replace(/\.desktop$/, "").split(".").pop();
+                            const nice = entry?.name || (fallback.length > 0 ? fallback[0].toUpperCase() + fallback.slice(1) : id);
                             out.push({ text: nice, action: () => Session.launch(id) });
                         }
                     }
                     out.push({ separator: true });
-                    out.push({ text: "Clear Menu", enabled: list.length > 0, action: () => { if (Apps.clearRecents) Apps.clearRecents(); } });
+                    out.push({ text: "Documents", heading: true, enabled: false });
+                    const docs = bar.recentDocs ?? [];
+                    if (docs.length === 0) {
+                        out.push({ text: "None", enabled: false });
+                    } else {
+                        for (let i = 0; i < Math.min(10, docs.length); i++) {
+                            const doc = docs[i];
+                            out.push({ text: doc.name, action: () => Session.open(doc.path) });
+                        }
+                    }
+                    out.push({ separator: true });
+                    out.push({
+                        text: "Clear Menu",
+                        enabled: list.length > 0 || docs.length > 0,
+                        action: () => {
+                            if (Apps.clearRecents) Apps.clearRecents();
+                            bar.recentDocs = [];
+                            recentDocsFile.setText('<?xml version="1.0" encoding="UTF-8"?>\n<xbel version="1.0"/>\n');
+                        }
+                    });
                     return out;
                 }
             },
@@ -363,10 +396,14 @@ PanelWindow {
     function goMenu() {
         const home = Quickshell.env("HOME");
         return [
-            { text: "Home", action: () => Session.open(home) },
-            { text: "Desktop", action: () => Session.open(home + "/Desktop") },
-            { text: "Documents", action: () => Session.open(home + "/Documents") },
-            { text: "Downloads", action: () => Session.open(home + "/Downloads") },
+            { text: "Home", shortcut: "⇧⌘H", action: () => Session.open(home) },
+            { text: "Desktop", shortcut: "⇧⌘D", action: () => Session.open(home + "/Desktop") },
+            { text: "Documents", shortcut: "⇧⌘O", action: () => Session.open(home + "/Documents") },
+            { text: "Downloads", shortcut: "⌥⌘L", action: () => Session.open(home + "/Downloads") },
+            { text: "Pictures", action: () => Session.open(home + "/Pictures") },
+            { text: "Music", action: () => Session.open(home + "/Music") },
+            { separator: true },
+            { text: "Applications", shortcut: "⇧⌘A", action: () => Session.open("/usr/share/applications") },
             { separator: true },
             { text: "Trash", action: () => Session.open("trash:/") },
         ];
