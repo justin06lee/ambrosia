@@ -816,6 +816,23 @@ Window {
     function addLink() { deeds.addLink(); }
     function table(what) { deeds.table(what); }
     function removeLink(found) { deeds.removeLink(found); }
+    function openLink(link) {
+        if (Logic.isNoteLink(link)) {
+            const target = Logic.resolveNoteLink(rows, link);
+            if (target !== null) {
+                flush();
+                if (!listed.some(r => r.key === target.key)) {
+                    selectedTags = [];
+                    search = "";
+                    folder = target.folder;
+                }
+                choose(target.key);
+                App.activate(win);
+                return;
+            }
+        }
+        Qt.openUrlExternally(link);
+    }
     function attach() { deeds.attach(); }
     function addPictures(files) { deeds.addPictures(files); }
     function format(what, stay) { deeds.format(what, stay); }

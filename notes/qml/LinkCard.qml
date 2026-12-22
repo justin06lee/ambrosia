@@ -15,6 +15,8 @@ Rectangle {
     property bool editing: false
     property var then: null
     readonly property string address: Logic.addressOf(where.text)
+    readonly property var noteRows: window && window.rows ? window.rows : (window && window.main ? window.main.rows : [])
+    readonly property var suggestions: Logic.matchingNotes(noteRows, where.text, window ? window.chosen : "")
 
     // `then` is told { link, name }, or { remove: true }.
     function ask(link, name, then) {
@@ -131,7 +133,53 @@ Rectangle {
             Row {
                 spacing: 8
                 Label { width: 58; height: 22; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: "Link To:" }
-                Field { id: where; width: column.width - 66; hint: "Enter a URL"; name: "Link To"; KeyNavigation.tab: named; KeyNavigation.backtab: named }
+                Field { id: where; width: column.width - 66; hint: "Enter a URL or search notes…"; name: "Link To"; KeyNavigation.tab: named; KeyNavigation.backtab: named }
+            }
+            // Matching note suggestions for internal note-to-note links.
+            Rectangle {
+                visible: sheet.suggestions.length > 0
+                x: 66
+                width: column.width - 66
+                height: suggCol.implicitHeight + 6
+                radius: 7
+                color: Look.field
+                border.width: 1
+                border.color: Look.fieldRim
+                Column {
+                    id: suggCol
+                    x: 3; y: 3
+                    width: parent.width - 6
+                    Repeater {
+                        model: sheet.suggestions
+                        delegate: Rectangle {
+                            required property var modelData
+                            width: parent.width
+                            height: 24
+                            radius: 5
+                            color: suggMa.containsMouse ? Theme.accent.bg : "transparent"
+                            Label {
+                                x: 7
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 14
+                                elide: Text.ElideRight
+                                text: modelData.title + (modelData.folder && modelData.folder !== Logic.home ? "  —  " + modelData.folder : "")
+                                font.pixelSize: 12
+                                color: suggMa.containsMouse ? "#ffffff" : Theme.color.label.primary
+                            }
+                            MouseArea {
+                                id: suggMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    where.text = Logic.noteLinkOf(modelData);
+                                    if (named.text.trim() === "")
+                                        named.text = modelData.title;
+                                }
+                            }
+                        }
+                    }
+                }
             }
             Row {
                 spacing: 8
