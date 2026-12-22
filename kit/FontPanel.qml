@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Window
 import QtQuick.Shapes
@@ -48,17 +49,62 @@ Window {
 
     property string wanted: ""
     property bool searching: false
+    property string collection: "all" // "all" | "favorites" | "recent" | "mono"
+    property var favoriteFamilies: []
+    property var recentFamilies: []
+    Settings {
+        id: fontKept
+        location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/fonts.conf"
+        category: "panel"
+        property string favoritesJson: "[]"
+        property string recentsJson: "[]"
+    }
+    Component.onCompleted: {
+        try {
+            const f = JSON.parse(fontKept.favoritesJson || "[]");
+            favoriteFamilies = Array.isArray(f) ? f.filter(x => typeof x === "string") : [];
+        } catch (_) { favoriteFamilies = []; }
+        try {
+            const r = JSON.parse(fontKept.recentsJson || "[]");
+            recentFamilies = Array.isArray(r) ? r.filter(x => typeof x === "string") : [];
+        } catch (_) { recentFamilies = []; }
+    }
+    function toggleFavoriteFamily(name) {
+        if (!name) return;
+        const next = favoriteFamilies.includes(name)
+            ? favoriteFamilies.filter(x => x !== name)
+            : favoriteFamilies.concat([name]);
+        favoriteFamilies = next;
+        fontKept.favoritesJson = JSON.stringify(next);
+    }
+    function noteRecentFamily(name) {
+        if (!name) return;
+        const next = [name].concat(recentFamilies.filter(x => x !== name)).slice(0, 12);
+        recentFamilies = next;
+        fontKept.recentsJson = JSON.stringify(next);
+    }
+    readonly property string collectionTitle: collection === "favorites" ? "Favorites"
+        : collection === "recent" ? "Recently Used"
+        : collection === "mono" ? "Fixed Width"
+        : "All Fonts"
     readonly property var families: source ? Array.from(source.families) : []
     // The families under their letters: { letter } or { family }.
     readonly property var listed: {
         const asked = wanted.trim().toLowerCase(), made = [];
+        let pool = families;
+        if (collection === "favorites")
+            pool = families.filter(n => favoriteFamilies.includes(n));
+        else if (collection === "recent")
+            pool = recentFamilies.filter(n => families.includes(n));
+        else if (collection === "mono")
+            pool = families.filter(n => /mono|code|console|courier|menlo|consolas|fixed|term/i.test(n));
         let last = "";
-        for (const name of families) {
+        for (const name of pool) {
             if (asked !== "" && !name.toLowerCase().includes(asked))
                 continue;
             const first = name.charAt(0).toUpperCase();
             const letter = /[A-Z]/.test(first) ? first : "#";
-            if (letter !== last && asked === "") {
+            if (letter !== last && asked === "" && collection !== "recent") {
                 made.push({ letter: letter, family: "" });
                 last = letter;
             }
@@ -118,6 +164,7 @@ Window {
         if (name === family)
             return;
         family = name;
+        noteRecentFamily(name);
         // The typeface of the same weight and slant if the family has it,
         // else its plain one.
         if (face === "") {
@@ -273,7 +320,7 @@ Window {
                             id: allLabel
                             x: 11
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "All Fonts"
+                            text: panel.collectionTitle
                             font.pixelSize: 12
                             font.weight: 500
                             color: panel.dark ? "#b5b4b3" : "#555555"
@@ -291,6 +338,24 @@ Window {
                                 capStyle: ShapePath.RoundCap
                                 joinStyle: ShapePath.RoundJoin
                                 PathSvg { path: "M2.2 3.8L5 6.6L7.8 3.8" }
+                            }
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: collectionMenu.open()
+                        }
+                        Platform.Menu {
+                            id: collectionMenu
+                            Platform.MenuItem { text: "All Fonts"; checkable: true; checked: panel.collection === "all"; onTriggered: panel.collection = "all" }
+                            Platform.MenuItem { text: "Favorites"; checkable: true; checked: panel.collection === "favorites"; onTriggered: panel.collection = "favorites" }
+                            Platform.MenuItem { text: "Recently Used"; checkable: true; checked: panel.collection === "recent"; onTriggered: panel.collection = "recent" }
+                            Platform.MenuItem { text: "Fixed Width"; checkable: true; checked: panel.collection === "mono"; onTriggered: panel.collection = "mono" }
+                            Platform.MenuSeparator { visible: panel.family !== "" }
+                            Platform.MenuItem {
+                                visible: panel.family !== ""
+                                text: panel.favoriteFamilies.includes(panel.family) ? "Remove “" + panel.family + "” from Favorites" : "Add “" + panel.family + "” to Favorites"
+                                onTriggered: panel.toggleFavoriteFamily(panel.family)
                             }
                         }
                     }
