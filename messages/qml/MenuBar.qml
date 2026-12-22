@@ -77,6 +77,18 @@ Platform.MenuBar {
             checked: bar.win.unreadOnly
             onTriggered: bar.win.unreadOnly = true
         }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: bar.win.sidebarShown ? "Hide Sidebar" : "Show Sidebar"
+            shortcut: "Ctrl+Alt+S"
+            onTriggered: bar.win.sidebarShown = !bar.win.sidebarShown
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: bar.win.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"
+            shortcut: "Meta+Ctrl+F"
+            onTriggered: bar.win.visibility === Window.FullScreen ? bar.win.showNormal() : bar.win.showFullScreen()
+        }
     }
 
     Platform.Menu {
