@@ -40,6 +40,7 @@ class Document : public QObject
     // What is being looked for; the matches come in page by page.
     Q_PROPERTY(QString find READ find WRITE setFind NOTIFY findChanged)
     Q_PROPERTY(int matchCount READ matchCount NOTIFY matchesChanged)
+    Q_PROPERTY(QVariantList matchSummaries READ matchSummaries NOTIFY matchesChanged)
     Q_PROPERTY(bool searching READ searching NOTIFY matchesChanged)
     // Goes up whenever the matches change, for what draws them to ask again.
     Q_PROPERTY(int matchRevision READ matchRevision NOTIFY matchesChanged)
@@ -59,6 +60,7 @@ public:
     QString find() const { return m_find; }
     void setFind(const QString &text);
     int matchCount() const { return int(m_matches.size()); }
+    QVariantList matchSummaries() const;
     bool searching() const { return m_searchTimer.isActive(); }
     int matchRevision() const { return m_matchRevision; }
 
@@ -100,6 +102,8 @@ private:
     struct Match {
         int page;
         QList<QRectF> rects;
+        QString before;
+        QString after;
     };
     void load();
     // A point moved onto the nearest line of the page's text.
