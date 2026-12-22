@@ -201,6 +201,18 @@ Singleton {
         }
     }
 
+    // Brings `row` forward and hides every other running app (Option+Right-Click > Hide Others).
+    function hideOthersFor(row) {
+        activate(row);
+        for (let r = 0; r < tasksModel.rowCount(); r++) {
+            if (r === row) continue;
+            for (const w of windowsOf(r)) {
+                if (!get(w, TaskManager.AbstractTasksModel.IsMinimized))
+                    tasksModel.requestToggleMinimized(w);
+            }
+        }
+    }
+
     // Individual open windows for the top of a Dock app's context menu.
     function dockWindowEntries(row, appName) {
         const windows = windowsOf(row);
