@@ -28,7 +28,7 @@ Rectangle {
     readonly property color cardRim: Theme.dark ? "#474645" : "#dcdcdc"
     readonly property color cardPreviewBg: Theme.dark ? "#242222" : "#ffffff"
     readonly property color cardSideBg: Theme.dark ? "#2c2927" : "#f1f0ef"
-    readonly property color accentRing: Theme.dark ? "#0a84ff" : "#007aff"
+    readonly property color accentRing: Theme.accentName === "blue" ? (Theme.dark ? "#0a84ff" : "#007aff") : Theme.accent.bg
     readonly property color inkPrimary: Theme.dark ? "#fbfbfb" : "#050505"
     readonly property color inkSecondary: Theme.dark ? "#a5a4a4" : "#6e6e6e"
     readonly property color btnBg: Theme.dark ? "#353333" : "#ebebeb"

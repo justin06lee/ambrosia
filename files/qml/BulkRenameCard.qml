@@ -36,7 +36,7 @@ Item {
     readonly property color headInk: "#868686"
     readonly property color ink: dark ? "#fafafa" : "#060606"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color focusRing: dark ? "#286d9b" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#286d9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
 
     readonly property int bodyHeight: mode === "replace" ? 67 : (mode === "add" ? 38 : 96)
     readonly property int cardHeight: 25 + bodyHeight + 40
@@ -426,7 +426,7 @@ Item {
                 radius: 6
                 color: sheet.matchNib
                     ? sheet.btnFace
-                    : (!sheet.canRename ? (sheet.dark ? "#2b2a2a" : "#f4f4f4") : (renMa.pressed ? "#0064d6" : "#017aff"))
+                    : (!sheet.canRename ? (sheet.dark ? "#2b2a2a" : "#f4f4f4") : (renMa.pressed ? Theme.accent.pressed : Theme.accent.bg))
                 Label {
                     anchors.centerIn: parent
                     text: "Rename"

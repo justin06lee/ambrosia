@@ -274,7 +274,7 @@ Item {
             width: parent.width - 20
             height: 22
             radius: 7
-            color: sheet.selectedRow === 0 ? (Theme.dark ? "#0059d1" : "#0064e1") : "transparent"
+            color: sheet.selectedRow === 0 ? Finder.listSelection : "transparent"
             clip: true
 
             Row {
@@ -331,7 +331,7 @@ Item {
                     width: parent.width
                     height: 22
                     radius: 7
-                    color: sel ? (Theme.dark ? "#0059d1" : "#0064e1") : (recMa.containsMouse ? (Theme.dark ? "#1affffff" : "#10000000") : "transparent")
+                    color: sel ? Finder.listSelection : (recMa.containsMouse ? (Theme.dark ? "#1affffff" : "#10000000") : "transparent")
 
                     Label {
                         x: 9

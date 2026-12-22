@@ -58,9 +58,9 @@ Item {
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
     readonly property color cbDisabled: dark ? "#323131" : "#f4f4f4"
-    readonly property color cbOnBg: activeControls ? "#007aff" : (dark ? "#434141" : "#dbdbdb")
-    readonly property color cbOnInk: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color trackFill: activeControls ? "#007aff" : (dark ? "#585656" : "#cbcbcb")
+    readonly property color cbOnBg: activeControls ? Theme.accent.bg : (dark ? "#434141" : "#dbdbdb")
+    readonly property color cbOnInk: activeControls ? Theme.accent.fg : (dark ? "#e3e2e2" : "#212121")
+    readonly property color trackFill: activeControls ? Theme.accent.bg : (dark ? "#585656" : "#cbcbcb")
     readonly property color trackBg: dark ? "#393838" : "#e6e6e6"
     readonly property color tickColor: dark ? "#5c5c5c" : "#d0d0d0"
     readonly property color iconGlyph: dark ? "#a7a7a7" : "#808080"
