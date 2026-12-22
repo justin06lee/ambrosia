@@ -77,6 +77,10 @@ class FileOps : public QObject
     Q_PROPERTY(QString redoText READ redoText NOTIFY undoChanged)
     // How many items Paste would bring (0: the clipboard holds no files).
     Q_PROPERTY(int clipboardCount READ clipboardCount NOTIFY clipboardChanged)
+    // Live Finder Edit ▸ Show Clipboard summary, text/file listing, and image preview.
+    Q_PROPERTY(QString clipboardPreview READ clipboardPreview NOTIFY clipboardChanged)
+    Q_PROPERTY(QString clipboardStatus READ clipboardStatus NOTIFY clipboardChanged)
+    Q_PROPERTY(QString clipboardImageData READ clipboardImageData NOTIFY clipboardChanged)
     // Whether the Trash has nothing in it (KIO's own note of it, trashrc).
     Q_PROPERTY(bool trashEmpty READ trashEmpty NOTIFY trashChanged)
     // The copies and moves under way, for the progress window.
@@ -90,6 +94,9 @@ public:
     bool canRedo() const;
     QString redoText() const;
     int clipboardCount() const;
+    QString clipboardPreview() const;
+    QString clipboardStatus() const;
+    QString clipboardImageData() const;
     bool trashEmpty() const { return m_trashEmpty; }
     FileJobs *jobs() const { return m_jobs; }
 

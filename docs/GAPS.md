@@ -2391,7 +2391,10 @@ it is a copy.
     and since round 1631 Quick Actions supports `Customize…` (persisted in
     `Prefs.quickActionsDisabled` and toggled live in Files Settings ▸ Advanced,
     updating both the preview pane `QuickActions.qml` strip and the `Quick Actions`
-    submenu). Since round 72 a zip being made (Compress) is in
+    submenu), and since round 1671 Files includes Finder's live `Edit ▸ Show Clipboard`
+    floating window (`ClipboardWindow.qml` + `ClipboardWindowPane.qml` +
+    `FileOps.clipboardPreview/clipboardStatus/clipboardImageData`, live-updating on
+    system clipboard changes for files, text, rich text, images, and empty state). Since round 72 a zip being made (Compress) is in
     the progress window as an expansion is, "Compressing “Big”" with how
     much is done and how long is left, and can be stopped, which leaves
     nothing behind; and the View menu has Finder's Hide Sidebar (⌃⌘S: the

@@ -126,6 +126,7 @@ qt_add_qml_module(ambrosia-files
         qml/SearchForSlice.qml
         qml/PreviewOptionsRow.qml
         qml/AirDropLegacyPopover.qml
+        qml/ClipboardWindow.qml
         qml/ClipboardWindowPane.qml
         qml/ChooseAppAccessory.qml
         qml/SaveSearchAccessory.qml

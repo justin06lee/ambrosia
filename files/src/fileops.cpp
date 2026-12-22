@@ -20,6 +20,7 @@
 #include <KJobUiDelegate>
 #include <KZip>
 
+#include <QBuffer>
 #include <QClipboard>
 #include <QColorSpace>
 #include <QDateTime>
@@ -395,6 +396,71 @@ int FileOps::clipboardCount() const
 {
     const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
     return mime && mime->hasUrls() ? int(mime->urls().size()) : 0;
+}
+
+QString FileOps::clipboardPreview() const
+{
+    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
+    if (!mime)
+        return {};
+    if (mime->hasUrls() && !mime->urls().isEmpty()) {
+        QStringList names;
+        for (const QUrl &u : mime->urls()) {
+            const QString local = u.isLocalFile() ? u.toLocalFile() : u.toString();
+            const QString base = QFileInfo(local).fileName();
+            names << (base.isEmpty() ? local : base);
+        }
+        return names.join(QLatin1Char('\n'));
+    }
+    if (mime->hasImage())
+        return {};
+    if (mime->hasText()) {
+        const QString text = mime->text();
+        constexpr int maxChars = 65536;
+        return text.size() > maxChars ? text.left(maxChars) + QStringLiteral("…") : text;
+    }
+    return {};
+}
+
+QString FileOps::clipboardStatus() const
+{
+    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
+    if (!mime || mime->formats().isEmpty())
+        return QStringLiteral("Clipboard is empty");
+    if (mime->hasUrls() && !mime->urls().isEmpty()) {
+        const int n = int(mime->urls().size());
+        return n == 1 ? QStringLiteral("Clipboard contents: 1 file")
+                      : QStringLiteral("Clipboard contents: %1 files").arg(n);
+    }
+    if (mime->hasImage()) {
+        const QImage img = qvariant_cast<QImage>(mime->imageData());
+        if (!img.isNull())
+            return QStringLiteral("Clipboard contents: image (%1 × %2)").arg(img.width()).arg(img.height());
+        return QStringLiteral("Clipboard contents: image");
+    }
+    if (mime->hasHtml())
+        return QStringLiteral("Clipboard contents: rich text");
+    if (mime->hasText() && !mime->text().isEmpty())
+        return QStringLiteral("Clipboard contents: text");
+    return QStringLiteral("Clipboard contents: unknown");
+}
+
+QString FileOps::clipboardImageData() const
+{
+    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
+    if (!mime || !mime->hasImage())
+        return {};
+    QImage img = qvariant_cast<QImage>(mime->imageData());
+    if (img.isNull())
+        return {};
+    if (img.width() > 460 || img.height() > 280)
+        img = img.scaled(460, 280, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QByteArray bytes;
+    QBuffer buf(&bytes);
+    buf.open(QIODevice::WriteOnly);
+    if (!img.save(&buf, "PNG"))
+        return {};
+    return QStringLiteral("data:image/png;base64,") + QString::fromLatin1(bytes.toBase64());
 }
 
 int FileOps::start(KJob *job, const QList<QUrl> &results, const QString &label)

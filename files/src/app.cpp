@@ -160,6 +160,28 @@ void App::openSettings(const QString &tab)
     }
 }
 
+void App::openClipboard()
+{
+    if (m_clipboard) {
+        m_clipboard->show();
+        m_clipboard->raise();
+        m_clipboard->requestActivate();
+        return;
+    }
+    QQmlComponent component(m_engine, QStringLiteral("Files"), QStringLiteral("ClipboardWindow"));
+    QObject *object = component.create();
+    if (!object) {
+        qWarning().noquote() << component.errorString();
+        return;
+    }
+    auto *window = qobject_cast<QQuickWindow *>(object);
+    if (!window)
+        return;
+    connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
+    m_clipboard = window;
+    window->show();
+}
+
 QQuickWindow *App::makeWindow(const QUrl &url, const QString &select, const QVariantMap &more)
 {
     // The session lives on: what it closed a while ago is gone for good.
