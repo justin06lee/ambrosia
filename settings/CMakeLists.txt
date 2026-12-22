@@ -1730,6 +1730,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SyncMajorStatusSheet.qml
         qml/SyncMultipleClientsResetSheet.qml
         qml/SyncDatabaseRepairedSheet.qml
+        qml/SyncSingleClientResetSheet.qml
+        qml/SyncAnchorMismatchSheet.qml
+        qml/SyncStatusTableSheet.qml
+        qml/PartitionMapWarningSheet.qml
+        qml/PrintVendorOptionRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
