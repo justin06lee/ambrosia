@@ -583,6 +583,19 @@ int FileOps::makeAlias(const QList<QUrl> &urls)
     return -1;
 }
 
+QUrl FileOps::aliasTarget(const QUrl &url) const
+{
+    if (!url.isLocalFile())
+        return {};
+    const QFileInfo info(url.adjusted(QUrl::StripTrailingSlash).toLocalFile());
+    if (!info.isSymLink())
+        return {};
+    const QString target = info.symLinkTarget();
+    if (target.isEmpty() || !QFileInfo::exists(target))
+        return {};
+    return QUrl::fromLocalFile(target);
+}
+
 int FileOps::compress(const QList<QUrl> &urls)
 {
     QStringList paths;
@@ -1361,6 +1374,36 @@ int FileOps::trash(const QList<QUrl> &urls)
     });
     // Finder calls it a move, since that is what it is.
     return start(job, {}, QStringLiteral("Move of ") + itemsText(urls));
+}
+
+void FileOps::deleteImmediately(const QList<QUrl> &urls)
+{
+    if (urls.isEmpty())
+        return;
+    const QString heading = urls.size() == 1
+        ? QStringLiteral("Are you sure you want to delete “%1”?").arg(itemsText(urls))
+        : QStringLiteral("Are you sure you want to delete %1 items?").arg(urls.size());
+    const QString detail = urls.size() == 1
+        ? QStringLiteral("This item will be deleted immediately. You can’t undo this action.")
+        : QStringLiteral("These items will be deleted immediately. You can’t undo this action.");
+    const QVariantList buttons = {
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Delete")}, {QStringLiteral("role"), QStringLiteral("delete")}, {QStringLiteral("primary"), true}},
+    };
+    App::tell({{QStringLiteral("heading"), heading},
+               {QStringLiteral("detail"), detail},
+               {QStringLiteral("buttons"), buttons}},
+              [this, urls](const QString &role, const QString &) {
+                  if (role != QLatin1String("delete"))
+                      return;
+                  KIO::DeleteJob *job = KIO::del(urls, KIO::HideProgressInfo);
+                  m_jobs->add(job, QStringLiteral("Delete"), QStringLiteral("Deleting %1").arg(itemsWords(urls)));
+                  connect(job, &KJob::result, this, [](KJob *done) {
+                      if (!done->error())
+                          QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("trash-empty")});
+                  });
+                  start(job, {}, QString());
+              });
 }
 
 int FileOps::putBack(const QList<QUrl> &urls)

@@ -956,10 +956,38 @@ Window {
         rows.push({ text: "Other…", icon: "", run: () => App.openWith(urls, "") });
         return rows;
     }
+    readonly property url selectedOriginal: selectedCount === 1 ? FileOps.aliasTarget(folder.urlAt(shownRow)) : ""
+    function showOriginal() {
+        const target = selectedOriginal;
+        const s = target.toString().replace(/\/+$/, "");
+        if (!s)
+            return;
+        const cut = s.lastIndexOf("/");
+        if (cut < 0)
+            return;
+        const parent = parentOf(target);
+        const name = decodeURIComponent(s.slice(cut + 1));
+        if (parent.toString() === url.toString()) {
+            for (let i = 0; i < model.count; ++i) {
+                if (model.nameAt(i) === name) {
+                    select(i, false, false);
+                    return;
+                }
+            }
+            return;
+        }
+        reselect = name;
+        go(parent);
+    }
     function trashSelection() {
         if (!hasSelection || inApplications)
             return;
         run(inTrash ? FileOps.putBack(selectedUrls()) : FileOps.trash(selectedUrls()));
+    }
+    function deleteImmediatelySelection() {
+        if (!hasSelection || inApplications)
+            return;
+        FileOps.deleteImmediately(selectedUrls());
     }
     function copySelection() {
         if (hasSelection)
@@ -1239,12 +1267,18 @@ Window {
         ] : [], [
             { separator: true },
             { text: inTrash ? "Put Back" : "Move to Trash", enabled: !inApplications, run: () => trashSelection() },
+        ], inTrash ? [
+            { text: "Delete Immediately…", enabled: !inApplications, run: () => deleteImmediatelySelection() },
+        ] : [], [
             { separator: true },
             { text: "Get Info", run: () => getInfo() },
             { text: selectedCount > 1 ? "Rename " + selectedCount + " Items…" : "Rename", enabled: hasSelection && localItems, run: () => renameSelection() },
             { text: one !== "" ? "Compress “" + one + "”" : "Compress " + selectedCount + " Items", enabled: local && localItems && !inTrash, run: () => compress() },
             { text: "Duplicate", enabled: local, run: () => duplicate() },
             { text: "Make Alias", enabled: local && localItems && !inTrash, run: () => makeAlias() },
+        ], selectedOriginal.toString() !== "" ? [
+            { text: "Show Original", run: () => showOriginal() },
+        ] : [], [
             { text: one !== "" ? "Quick Look “" + one + "”" : "Quick Look " + selectedCount + " Items", run: () => { if (!lookOpen) toggleLook(); } },
             { separator: true },
             { text: one !== "" ? "Copy “" + one + "”" : "Copy " + selectedCount + " Items", run: () => copySelection() },
@@ -1894,8 +1928,14 @@ Window {
             if (ctrl && !win.isPanel) win.act("settings", () => Preferences.show("Files", "SettingsWindow"));
             else return;
             break;
+        case Qt.Key_R:
+            if (ctrl && !shift && !alt && win.selectedOriginal.toString() !== "")
+                win.act("showOriginal", win.showOriginal);
+            else return;
+            break;
         case Qt.Key_Backspace:
             if (ctrl && shift) win.act("emptyTrash", FileOps.emptyTrash);
+            else if (ctrl && alt) win.act("deleteImmediately", win.deleteImmediatelySelection);
             else if (ctrl) win.act("trash", win.trashSelection);
             else return;
             break;
