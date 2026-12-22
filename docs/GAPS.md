@@ -385,8 +385,10 @@ it is a copy.
    slide). Seen on tenet (2026-11-23), light and dark; the keys through
    keyd. Since round 78 a full-screen window has a Space of its own in
    the strip (gap 12). Short of a Mac's:
-   no desktop per display (KWin's desktops span the screens); the strip's
-   pictures can't be dragged into another order; a window can't be
+   no desktop per display (KWin's desktops span the screens); since round 1681
+   Spaces thumbnails in the Mission Control bar can be dragged into a new order
+   (remapping window desktop assignments and the active desktop in place, plus
+   `1`–`9` keyboard Space jumping); a window can't be
    dragged onto another window for Split View (since round 1656 dragging a
    window onto the strip's `+` highlights it and creates a new desktop with
    that window moved onto it); the Dock and the menu bar are pictures while it is up (a
@@ -562,8 +564,8 @@ it is a copy.
     Mission Control's strip reach it like any desktop, and a window of
     another app opened from there goes to the desktop the Space was
     made from. Short of a Mac's there: the window grows to full screen
-    before the slide, not during it; a Space can't be dragged into
-    another place in the strip; with two screens both change desktop
+    before the slide, not during it (Space drag-reordering in the Mission
+    Control strip was added in round 1681); with two screens both change desktop
     (gap 8); the bar comes down over
     the window's top instead of pushing its title bar down, and a framed
     window (Terminal, Firefox) shows no lights while full; a GTK app's

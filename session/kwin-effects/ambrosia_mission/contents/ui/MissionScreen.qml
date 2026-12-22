@@ -73,6 +73,13 @@ Item {
         else if (event.key === Qt.Key_Down) step(0, 1);
         else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
                  && chosen >= 0 && cells.itemAt(chosen)?.wanted) pick(cells.itemAt(chosen).window);
+        else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && view.all) {
+            const idx = event.key - Qt.Key_1;
+            if (idx < KWin.Workspace.desktops.length) {
+                KWin.Workspace.currentDesktop = KWin.Workspace.desktops[idx];
+                leave();
+            }
+        }
         else event.accepted = false;
     }
 
@@ -356,6 +363,32 @@ Item {
         }
         onRemoved: index => KWin.Workspace.removeDesktop(KWin.Workspace.desktops[index])
         onAdded: KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "")
+        onReordered: (fromIndex, toIndex) => {
+            const desks = KWin.Workspace.desktops;
+            if (fromIndex < 0 || toIndex < 0 || fromIndex >= desks.length || toIndex >= desks.length || fromIndex === toIndex)
+                return;
+            // Build oldIndex -> newIndex map so moving Space `fromIndex` to `toIndex`
+            // shifts every window's desktop assignment and keeps the active Space in place.
+            const order = [];
+            for (let i = 0; i < desks.length; i++) order.push(i);
+            const moved = order.splice(fromIndex, 1)[0];
+            order.splice(toIndex, 0, moved);
+            const destForOld = new Map();
+            for (let newIdx = 0; newIdx < order.length; newIdx++)
+                destForOld.set(desks[order[newIdx]], desks[newIdx]);
+
+            const wins = KWin.Workspace.windowList();
+            for (let i = 0; i < wins.length; i++) {
+                const w = wins[i];
+                if (!w || w.onAllDesktops || !w.desktops || w.desktops.length === 0)
+                    continue;
+                const mapped = w.desktops.map(d => destForOld.get(d) ?? d);
+                w.desktops = mapped;
+            }
+            const nextCur = destForOld.get(KWin.Workspace.currentDesktop);
+            if (nextCur)
+                KWin.Workspace.currentDesktop = nextCur;
+        }
 
         // The wallpaper again, blurred, where the bar is.
         backdrop: Item {
