@@ -155,6 +155,11 @@ qt_add_qml_module(ambrosia-files
         qml/AppInstallProgressBar.qml
         qml/InfoWindowBurningSection.qml
         qml/FinderSharedBannerBar.qml
+        qml/InfoWindowGeneralSection.qml
+        qml/InfoWindowMoreInfoSection.qml
+        qml/InfoWindowSimpleHeader.qml
+        qml/AirDropDeviceTile.qml
+        qml/FinderSidebarPrefRow.qml
     RESOURCES
         art/folder.svg
         art/document.svg
