@@ -790,4 +790,36 @@ Item {
         Platform.MenuItem { text: "Copy"; enabled: edit.selectedText !== ""; onTriggered: pane.hands.copy() }
         Platform.MenuItem { text: "Paste"; enabled: pane.window.editable; onTriggered: pane.window.paste() }
     }
+
+    // Live floating word & character count pill (View ▸ Show Word Count).
+    Rectangle {
+        visible: Prefs.showWordCount && pane.window.open !== null && !pane.window.isLockedCover
+        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 14; bottomMargin: 10 }
+        width: wcLabel.implicitWidth + 18
+        height: 22
+        radius: 11
+        color: Look.dark ? "#e02c2b2a" : "#e8f2f2f2"
+        border.width: 0.5
+        border.color: Look.dark ? "#464544" : "#d8d8d8"
+        z: 15
+
+        Label {
+            id: wcLabel
+            anchors.centerIn: parent
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            text: {
+                const raw = (edit.selectionStart !== edit.selectionEnd)
+                    ? edit.getText(edit.selectionStart, edit.selectionEnd)
+                    : edit.getText(0, edit.length);
+                const clean = String(raw || "").replace(/\ufffc/g, " ");
+                const trimmed = clean.trim();
+                const words = trimmed === "" ? 0 : trimmed.split(/\s+/).length;
+                const chars = clean.length;
+                const prefix = (edit.selectionStart !== edit.selectionEnd) ? "Selection: " : "";
+                return prefix + words + (words === 1 ? " word" : " words")
+                    + " · " + chars + (chars === 1 ? " char" : " chars");
+            }
+        }
+    }
 }

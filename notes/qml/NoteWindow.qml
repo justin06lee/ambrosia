@@ -150,6 +150,10 @@ Window {
     function togglePin(which) {
         main.togglePin(which);
     }
+    function duplicateNote(which) {
+        main.showMain();
+        main.duplicateNote(which);
+    }
     function lockNote(which) {
         main.showMain();
         main.lockNote(which);
