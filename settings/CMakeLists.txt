@@ -1842,6 +1842,9 @@ qt_add_qml_module(ambrosia-settings
         qml/DictationGenericAlertSheet.qml
         qml/AirPortAssistantIntroPane.qml
         qml/MeshLoaderOptionsPane.qml
+        qml/AudioMidiSplitPanelPane.qml
+        qml/RapportRemoveDeviceSheet.qml
+        qml/DowntimeCommunicationPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

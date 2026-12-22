@@ -141,6 +141,7 @@ qt_add_qml_module(ambrosia-notes
         qml/NotePasswordChangeSheet.qml
         qml/NotePasswordEntrySheet.qml
         qml/NoteProgressSheet.qml
+        qml/NoteObjectSelectionSheet.qml
 )
 
 target_include_directories(ambrosia-notes PRIVATE src ../kit)
