@@ -235,7 +235,10 @@ PanelWindow {
         const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim(), currencyRates);
         if (conv !== null)
             found.push({ name: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Quickshell.clipboardText = conv.answer; } });
-        const answer = (conv !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
+        const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim());
+        if (quickInfo !== null)
+            found.push({ name: quickInfo.answer, detail: quickInfo.detail, icon: quickInfo.icon, category: quickInfo.category, calc: true, expr: query.trim(), rank: 9.3, open: () => { Quickshell.clipboardText = quickInfo.copyValue; } });
+        const answer = (conv !== null || quickInfo !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
         if (answer !== undefined)
             found.push({ name: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Quickshell.clipboardText = answer; } });
         const webTarget = off.includes("web") ? null : Convert.parseWebTarget(query.trim());
@@ -300,7 +303,7 @@ PanelWindow {
                 }
             }
         }
-        if (q.length >= 2 && !off.includes("web") && conv === null && answer === undefined && webTarget === null) {
+        if (q.length >= 2 && !off.includes("web") && conv === null && quickInfo === null && answer === undefined && webTarget === null) {
             const rawQ = query.trim();
             found.push({ name: rawQ, detail: "Search the Web", icon: "internet-web-browser", category: "Web Search", rank: 0.05, open: () => Session.open("https://www.google.com/search?q=" + encodeURIComponent(rawQ)) });
         }
