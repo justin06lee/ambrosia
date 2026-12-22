@@ -60,6 +60,7 @@ Window {
     signal sampleRequested(int pid)
     signal cpuUsageRequested()
     signal cpuHistoryRequested()
+    signal gpuHistoryRequested()
 
     // A window keeps its active look while one of its menus is open, as on
     // a Mac; --active draws it active for grabs.
@@ -87,6 +88,8 @@ Window {
         property var cpuHistory: []
         property var coreUsage: []
         property var coreHistory: []
+        property var gpuHistory: []
+        property var gpuNames: []
         property var memoryHistory: []
         property var energyHistory: []
         property var ioHistory: []
@@ -105,14 +108,18 @@ Window {
                 const per = (name) => Monitor.rate(before[name], system[name], seconds);
                 rates = { reads: per("reads"), writes: per("writes"), readBytes: per("readBytes"), writtenBytes: per("writtenBytes"),
                           packetsIn: per("packetsIn"), packetsOut: per("packetsOut"), bytesIn: per("bytesIn"), bytesOut: per("bytesOut") };
-                let energy = 0;
+                let energy = 0, gpuSum = 0;
                 for (const process of processes) {
                     if (process.energy > 0)
                         energy += process.energy;
+                    if (process.gpu > 0)
+                        gpuSum += process.gpu;
                 }
                 const limit = Look.history;
                 cpuHistory = Monitor.pushed(cpuHistory, { up: cpu.user, down: cpu.system }, limit);
                 coreHistory = Monitor.pushCoreHistory(coreHistory, coreUsage, limit);
+                gpuNames = (system.gpus && system.gpus.length > 0) ? system.gpus.map(g => g.name) : ["GPU 1"];
+                gpuHistory = Monitor.pushGpuHistory(gpuHistory, system.gpus, gpuSum, limit);
                 energyHistory = Monitor.pushed(energyHistory, energy, limit);
                 ioHistory = Monitor.pushed(ioHistory, { up: rates.reads, down: rates.writes }, limit);
                 diskDataHistory = Monitor.pushed(diskDataHistory, { up: rates.readBytes, down: rates.writtenBytes }, limit);
@@ -309,6 +316,7 @@ Window {
     Binding { target: Sampler; property: "disk"; value: win.tabKey === "disk" }
     Binding { target: Sampler; property: "network"; value: win.tabKey === "network" }
     Binding { target: Sampler; property: "sleep"; value: win.tabKey === "energy" }
+    Binding { target: Sampler; property: "gpu"; value: win.tabKey === "cpu" || win.category === "gpu" }
     Connections {
         target: Sampler
         function onSampled() {
@@ -363,6 +371,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+Q", "Meta+Alt+Q"]; onActivated: win.act("quitProcess", win.quitSelected); onActivatedAmbiguously: win.act("quitProcess", win.quitSelected) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("cpuUsage", () => win.cpuUsageRequested()); onActivatedAmbiguously: win.act("cpuUsage", () => win.cpuUsageRequested()) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("cpuHistory", () => win.cpuHistoryRequested()); onActivatedAmbiguously: win.act("cpuHistory", () => win.cpuHistoryRequested()) }
+    Shortcut { sequences: ["Ctrl+4", "Meta+4"]; onActivated: win.act("gpuHistory", () => win.gpuHistoryRequested()); onActivatedAmbiguously: win.act("gpuHistory", () => win.gpuHistoryRequested()) }
 
     Item {
         id: frame

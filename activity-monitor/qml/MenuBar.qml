@@ -73,6 +73,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Active Processes"; checkable: true; checked: bar.monitor.category === "active"; onTriggered: bar.monitor.view("active") }
         Platform.MenuItem { text: "Inactive Processes"; checkable: true; checked: bar.monitor.category === "inactive"; onTriggered: bar.monitor.view("inactive") }
         Platform.MenuItem { text: "Windowed Processes"; checkable: true; checked: bar.monitor.category === "windowed"; onTriggered: bar.monitor.view("windowed") }
+        Platform.MenuItem { text: "GPU Processes"; checkable: true; checked: bar.monitor.category === "gpu"; onTriggered: bar.monitor.view("gpu") }
         Platform.MenuItem { text: "Selected Processes"; checkable: true; checked: bar.monitor.category === "selected"; enabled: bar.monitor.selected >= 0 || bar.monitor.category === "selected"; onTriggered: bar.monitor.view("selected") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Filter Processes"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.monitor.act("filter", bar.monitor.filter) }
@@ -108,5 +109,6 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Activity Monitor"; shortcut: "Ctrl+1"; onTriggered: App.activate(bar.monitor) }
         Platform.MenuItem { text: "CPU Usage"; shortcut: "Ctrl+2"; onTriggered: bar.monitor.act("cpuUsage", () => bar.monitor.cpuUsageRequested()) }
         Platform.MenuItem { text: "CPU History"; shortcut: "Ctrl+3"; onTriggered: bar.monitor.act("cpuHistory", () => bar.monitor.cpuHistoryRequested()) }
+        Platform.MenuItem { text: "GPU History"; shortcut: "Ctrl+4"; onTriggered: bar.monitor.act("gpuHistory", () => bar.monitor.gpuHistoryRequested()) }
     }
 }
