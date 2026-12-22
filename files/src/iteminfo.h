@@ -27,6 +27,7 @@ class ItemInfo : public QObject
     // What it goes by: its name, or for an application's desktop entry the
     // application's.
     Q_PROPERTY(QString title READ title NOTIFY changed)
+    Q_PROPERTY(QString displayName READ displayName NOTIFY changed)
     Q_PROPERTY(bool isDir READ isDir NOTIFY changed)
     Q_PROPERTY(QString kind READ kind NOTIFY changed)
     Q_PROPERTY(QString badge READ badge NOTIFY changed)
@@ -63,6 +64,7 @@ class ItemInfo : public QObject
     // is stored on local files as user.ambrosia.stationery.
     Q_PROPERTY(bool locked READ locked WRITE setLocked NOTIFY changed)
     Q_PROPERTY(bool stationery READ stationery WRITE setStationery NOTIFY changed)
+    Q_PROPERTY(bool hideExtension READ hideExtension WRITE setHideExtension NOTIFY changed)
     // Its tags' names, in the order they were given.
     Q_PROPERTY(QStringList tags READ tags NOTIFY changed)
     // A folder's first colored tag's color, which its icon takes.
@@ -83,6 +85,7 @@ public:
     bool exists() const { return m_exists; }
     QString name() const { return m_name; }
     QString title() const { return m_entryName.isEmpty() ? m_name : m_entryName; }
+    QString displayName() const;
     bool isDir() const { return m_isDir; }
     QString kind() const { return m_kind; }
     QString badge() const { return m_badge; }
@@ -110,6 +113,8 @@ public:
     void setLocked(bool locked);
     bool stationery() const { return m_stationery; }
     void setStationery(bool stationery);
+    bool hideExtension() const { return m_hideExtension; }
+    void setHideExtension(bool hide);
     QString access() const { return m_access; }
     QVariantList permissions() const { return m_permissions; }
 
@@ -141,6 +146,7 @@ private:
     bool m_isDir = false;
     bool m_locked = false;
     bool m_stationery = false;
+    bool m_hideExtension = false;
     // A folder that is one document (Format::isPackage): shown as a file,
     // counted as a folder.
     bool m_package = false;

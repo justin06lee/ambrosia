@@ -32,5 +32,11 @@ QString shortKind(const QString &kind);
 QString icon(const QString &name, bool dir);
 // The badge a document icon carries: the extension, upper-cased ("PDF").
 QString badge(const QString &name, bool dir);
+// How Finder displays a filename when "Show all filename extensions" is off
+// and the file has "Hide extension" set (or is a .desktop launcher): strips
+// the trailing extension while keeping dotfiles and ordinary folders intact.
+QString displayName(const QString &name, bool dir, bool hideExtension, bool showAllExtensions);
+// Whether a local file carries the user.ambrosia.hide_extension attribute.
+bool hasHiddenExtensionAttr(const QString &localPath);
 
 }

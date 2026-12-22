@@ -85,7 +85,7 @@ Item {
             y: Finder.previewPaneNameBase - baselineOffset
             width: preview.width - x - 12
             style: nameStyle
-            text: preview.one ? preview.info.name ?? "" : preview.finder.selectedCount + " items"
+            text: preview.one ? (preview.info.displayName || preview.info.name || "") : preview.finder.selectedCount + " items"
             elide: Text.ElideMiddle
         }
         Loader {

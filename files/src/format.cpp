@@ -2,10 +2,13 @@
 
 #include <strings.h>
 #include <QDateTime>
+#include <QFile>
 #include <QHash>
 #include <QLocale>
 #include <QMimeDatabase>
 #include <QRegularExpression>
+
+#include <sys/xattr.h>
 
 QString Format::size(qint64 bytes)
 {
@@ -211,4 +214,31 @@ QString Format::badge(const QString &name, bool dir)
     if (dot <= 0 || name.size() - dot > 6)
         return {};
     return name.mid(dot + 1).toUpper();
+}
+
+QString Format::displayName(const QString &name, bool dir, bool hideExtension, bool showAllExtensions)
+{
+    if (showAllExtensions || (dir && !isPackage(name)))
+        return name;
+    const bool hideDesktop = name.endsWith(QLatin1String(".desktop"), Qt::CaseInsensitive);
+    if (!hideExtension && !hideDesktop)
+        return name;
+    const int dot = name.lastIndexOf(QLatin1Char('.'));
+    if (dot <= 0 || dot + 1 >= name.size())
+        return name;
+    return name.left(dot);
+}
+
+bool Format::hasHiddenExtensionAttr(const QString &localPath)
+{
+    if (localPath.isEmpty())
+        return false;
+    const QByteArray native = QFile::encodeName(localPath);
+    char val[8] = {};
+#ifdef __APPLE__
+    const ssize_t got = getxattr(native.constData(), "user.ambrosia.hide_extension", val, sizeof val, 0, 0);
+#else
+    const ssize_t got = getxattr(native.constData(), "user.ambrosia.hide_extension", val, sizeof val);
+#endif
+    return got > 0 && val[0] == '1';
 }
