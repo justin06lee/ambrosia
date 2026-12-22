@@ -812,6 +812,74 @@ export function evaluateQuickInfo(raw, now = new Date()) {
         }
     }
 
+    // Common TCP/UDP port quick lookup (e.g. "port 22", "port 443", "port 5432")
+    const portM = s.match(/^port\s+(\d{1,5})$/i);
+    if (portM) {
+        const WELL_KNOWN_PORTS = {
+            "20": ["FTP Data", "TCP"], "21": ["FTP Control", "TCP"], "22": ["SSH / SFTP", "TCP"],
+            "23": ["Telnet", "TCP"], "25": ["SMTP", "TCP"], "53": ["DNS", "TCP/UDP"],
+            "67": ["DHCP Server", "UDP"], "68": ["DHCP Client", "UDP"], "80": ["HTTP", "TCP"],
+            "110": ["POP3", "TCP"], "123": ["NTP", "UDP"], "143": ["IMAP", "TCP"],
+            "161": ["SNMP", "UDP"], "389": ["LDAP", "TCP/UDP"], "443": ["HTTPS / QUIC", "TCP/UDP"],
+            "445": ["SMB", "TCP"], "465": ["SMTPS", "TCP"], "587": ["SMTP Submission", "TCP"],
+            "631": ["IPP / CUPS", "TCP/UDP"], "636": ["LDAPS", "TCP"], "993": ["IMAPS", "TCP"],
+            "995": ["POP3S", "TCP"], "1433": ["SQL Server", "TCP"], "1883": ["MQTT", "TCP"],
+            "2049": ["NFS", "TCP/UDP"], "3000": ["Dev HTTP Server", "TCP"], "3306": ["MySQL / MariaDB", "TCP"],
+            "3389": ["RDP", "TCP/UDP"], "5000": ["Dev HTTP / UPnP", "TCP"], "5173": ["Vite Dev Server", "TCP"],
+            "5353": ["mDNS / Bonjour", "UDP"], "5432": ["PostgreSQL", "TCP"], "5900": ["VNC / Screen Sharing", "TCP"],
+            "6379": ["Redis / Valkey", "TCP"], "8000": ["HTTP Alt / Dev", "TCP"], "8080": ["HTTP Proxy / Alt", "TCP"],
+            "8443": ["HTTPS Alt", "TCP"], "9090": ["Prometheus", "TCP"], "27017": ["MongoDB", "TCP"],
+        };
+        const pInfo = WELL_KNOWN_PORTS[portM[1]];
+        if (pInfo) {
+            return { answer: `${portM[1]} · ${pInfo[0]}`, copyValue: `${portM[1]} ${pInfo[0]}`, detail: `${pInfo[1]} port ${portM[1]}`, category: "Network", icon: "preferences-system-network" };
+        }
+    }
+
+    // Aspect ratio simplifier (e.g. "ratio 1920x1080", "aspect 2560x1600")
+    const ratioM = low.match(/^(?:ratio|aspect)\s+(\d+)\s*[x×:/]\s*(\d+)$/);
+    if (ratioM) {
+        const w = parseInt(ratioM[1], 10), h = parseInt(ratioM[2], 10);
+        if (w > 0 && h > 0) {
+            let a = w, b = h;
+            while (b !== 0) { const t = a % b; a = b; b = t; }
+            const rw = w / a, rh = h / a;
+            const dec = (w / h).toFixed(3).replace(/\.?0+$/, "");
+            const alias = (rw === 8 && rh === 5) ? " · 16:10" : "";
+            return { answer: `${rw}:${rh}`, copyValue: `${rw}:${rh}`, detail: `${w} × ${h} · ${dec}:1${alias} (GCD ${a})`, category: "Conversion", icon: "accessories-calculator" };
+        }
+    }
+
+    // File transfer time estimator (e.g. "5 GB at 100 Mbps", "2 GiB at 50 MB/s")
+    const xferM = s.match(/^(\d+(?:\.\d+)?)\s*(B|KB|MB|GB|TB|KiB|MiB|GiB|TiB)\s+(?:at|@|over)\s+(\d+(?:\.\d+)?)\s*(bps|kbps|Mbps|Gbps|B\/s|KB\/s|MB\/s|GB\/s)$/i);
+    if (xferM) {
+        const sizeVal = parseFloat(xferM[1]);
+        const sizeUnit = xferM[2];
+        const rateVal = parseFloat(xferM[3]);
+        const rateUnit = xferM[4];
+        const sizeMap = { b: 1, kb: 1e3, mb: 1e6, gb: 1e9, tb: 1e12, kib: 1024, mib: 1024 ** 2, gib: 1024 ** 3, tib: 1024 ** 4 };
+        const rateBytesPerSecMap = {
+            bps: 1 / 8, kbps: 1e3 / 8, mbps: 1e6 / 8, gbps: 1e9 / 8,
+            "b/s": 1, "kb/s": 1e3, "mb/s": 1e6, "gb/s": 1e9,
+        };
+        const totalBytes = sizeVal * sizeMap[sizeUnit.toLowerCase()];
+        const bps = rateVal * rateBytesPerSecMap[rateUnit.toLowerCase()];
+        if (totalBytes > 0 && bps > 0) {
+            const secs = totalBytes / bps;
+            let ans;
+            if (secs < 60) {
+                ans = `${secs < 10 ? secs.toFixed(1) : Math.round(secs)}s`;
+            } else if (secs < 3600) {
+                const m = Math.floor(secs / 60), rem = Math.round(secs % 60);
+                ans = rem > 0 ? `${m}m ${rem}s` : `${m}m`;
+            } else {
+                const hr = Math.floor(secs / 3600), m = Math.round((secs % 3600) / 60);
+                ans = m > 0 ? `${hr}h ${m}m` : `${hr}h`;
+            }
+            return { answer: ans, copyValue: ans, detail: `${xferM[1]} ${sizeUnit} at ${xferM[3]} ${rateUnit}`, category: "Network", icon: "preferences-system-network" };
+        }
+    }
+
     // Quick UUID v4 generator
     if (low === "uuid" || low === "guid") {
         const hex = "0123456789abcdef";

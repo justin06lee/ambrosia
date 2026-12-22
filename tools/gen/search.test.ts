@@ -94,6 +94,13 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("chmod rwxr-x---")?.answer).toBe("0750");
         expect(evaluateQuickInfo("http 418")?.answer).toBe("418 I'm a Teapot");
         expect(evaluateQuickInfo("http 429")?.detail).toBe("HTTP Client Error");
+        expect(evaluateQuickInfo("port 22")?.answer).toBe("22 · SSH / SFTP");
+        expect(evaluateQuickInfo("port 5432")?.answer).toBe("5432 · PostgreSQL");
+        expect(evaluateQuickInfo("ratio 1920x1080")?.answer).toBe("16:9");
+        expect(evaluateQuickInfo("aspect 2560x1600")?.answer).toBe("8:5");
+        expect(evaluateQuickInfo("aspect 2560x1600")?.detail).toContain("16:10");
+        expect(evaluateQuickInfo("5 GB at 100 Mbps")?.answer).toBe("6m 40s");
+        expect(evaluateQuickInfo("500 MB at 1 Gbps")?.answer).toBe("4.0s");
 
         const uuid = evaluateQuickInfo("uuid");
         expect(uuid?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
