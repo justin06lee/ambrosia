@@ -1979,6 +1979,11 @@ qt_add_qml_module(ambrosia-settings
     qml/SetupAssistantSummaryPane.qml
     qml/AccountContactsFooterPane.qml
     qml/FreeformShapeLabeledTile.qml
+    qml/AirPortSetupModePane.qml
+    qml/TimeMachineBackupControlsBar.qml
+    qml/ConsoleTabViewPane.qml
+    qml/DeviceFinderTabBarPane.qml
+    qml/ContactsCleanGroupHeaderRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
