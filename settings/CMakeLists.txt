@@ -1816,6 +1816,8 @@ qt_add_qml_module(ambrosia-settings
         qml/SetupMultilingualKeyboardPane.qml
         qml/VoiceOverInteractLessonPane.qml
         qml/VoiceOverTablesLessonPane.qml
+        qml/TouchBarFunctionRow.qml
+        qml/SuggestionsPagingPopover.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
