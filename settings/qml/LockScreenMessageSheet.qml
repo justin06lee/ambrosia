@@ -1,0 +1,116 @@
+// LockScreenMessageSheet.qml — macOS 27.3 Lock Screen / Login Window Message editor sheet
+// Nib: Computer Name.appex/EditMessagePanel.nib (405x122)
+import QtQuick
+import Ambrosia 1.0
+
+Rectangle {
+    id: root
+    implicitWidth: 405
+    implicitHeight: 122
+    width: implicitWidth
+    height: implicitHeight
+
+    property bool dark: Theme.dark
+    property bool matchNib: false
+
+    property string messageText: ""
+    property string placeholderText: matchNib ? "This is a placeholder to test things" : "Enter a lock screen message\u2026"
+
+    signal cancelled()
+    signal accepted(string message)
+
+    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color controlTextColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color placeholderColor: "#b7b7b7"
+    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#4c4b4b" : "#dedede"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+
+    color: bgColor
+
+    Text {
+        x: 18; y: 24; width: 63
+        horizontalAlignment: Text.AlignRight
+        text: "Message:"
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        color: root.labelColor
+    }
+
+    // Outer-1pt multi-line field (x=86..386, y=19..59)
+    Canvas {
+        id: msgBox
+        x: 86; y: 19; width: 300; height: 40
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            ctx.fillStyle = root.fieldFill
+            ctx.strokeStyle = root.fieldBorder
+            ctx.lineWidth = 1.0
+            ctx.beginPath()
+            ctx.roundedRect(0.5, 0.5, 299.0, 39.0, 6.5, 6.5)
+            ctx.fill()
+            ctx.stroke()
+        }
+        Connections {
+            target: root
+            function onDarkChanged() { msgBox.requestPaint() }
+        }
+
+        Text {
+            visible: root.messageText.length === 0
+            x: 5; y: 5; width: 290
+            text: root.placeholderText
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.placeholderColor
+        }
+
+        TextEdit {
+            x: 5; y: 5; width: 290; height: 30
+            text: root.messageText
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.labelColor
+            wrapMode: TextEdit.Wrap
+            clip: true
+            onTextChanged: root.messageText = text
+        }
+    }
+
+    Rectangle {
+        x: 229; y: 78; width: 72; height: 24; radius: 6
+        color: cancelMa.pressed ? root.btnPressed : root.btnFill
+        Text {
+            anchors.centerIn: parent
+            text: "Cancel"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.controlTextColor
+        }
+        MouseArea {
+            id: cancelMa
+            anchors.fill: parent
+            onClicked: root.cancelled()
+        }
+    }
+
+    Rectangle {
+        x: 313; y: 78; width: 72; height: 24; radius: 6
+        color: okMa.pressed ? root.btnPressed : root.btnFill
+        Text {
+            anchors.centerIn: parent
+            text: "OK"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: root.controlTextColor
+        }
+        MouseArea {
+            id: okMa
+            anchors.fill: parent
+            onClicked: root.accepted(root.messageText)
+        }
+    }
+}

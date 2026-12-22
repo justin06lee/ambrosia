@@ -1850,6 +1850,11 @@ qt_add_qml_module(ambrosia-settings
     qml/RemoteManagementServicePane.qml
     qml/InternetSharingServicePane.qml
     qml/StartupSecurityPolicySheet.qml
+    qml/VocabularyExportSheet.qml
+    qml/VocabularyImportSheet.qml
+    qml/LockScreenMessageSheet.qml
+    qml/StartupDiskCardPane.qml
+    qml/OpticalDiscSharingPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
