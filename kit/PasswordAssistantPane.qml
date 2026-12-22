@@ -34,7 +34,7 @@ Rectangle {
     readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
     readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
     readonly property color trackActive: activeControls
-        ? "#007aff"
+        ? Theme.accent.bg
         : (dark ? "#565454" : "#c5c5c5")
     readonly property color tickColor: dark ? "#626161" : "#c8c8c8"
     readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"

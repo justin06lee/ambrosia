@@ -572,7 +572,7 @@ Window {
         height: 24
         radius: 6
         readonly property bool lit: primary && enabled && panel.looksActive
-        color: lit ? "#007aff" : enabled ? panel.push : panel.pushOff
+        color: lit ? Theme.accent.bg : enabled ? panel.push : panel.pushOff
         border.width: 0
         activeFocusOnTab: true
         Accessible.role: Accessible.Button

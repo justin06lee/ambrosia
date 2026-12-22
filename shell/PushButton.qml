@@ -19,7 +19,7 @@ Item {
         color: !button.enabled
             ? (Theme.dark ? "#343332" : "#e9e9e9")
             : button.primary
-                ? (area.pressed ? "#0064d6" : "#007aff")
+                ? (area.pressed ? Theme.accent.pressed : Theme.accent.bg)
                 : (area.pressed ? (Theme.dark ? "#646261" : "#d0d0d0") : (Theme.dark ? "#565656" : "#e2e2e2"))
         border.width: 0
     }

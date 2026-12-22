@@ -264,7 +264,7 @@ Window {
                             width: alert.shown.length === 1 ? 228 : 110
                             height: 28
                             radius: 14
-                            color: lit ? "#007aff" : alert.push
+                            color: lit ? Theme.accent.bg : alert.push
                             border.width: 0
                             border.color: alert.fieldRim
                             Accessible.role: Accessible.Button
@@ -306,7 +306,7 @@ Window {
                             width: 228
                             height: 28
                             radius: 14
-                            color: lit ? "#007aff" : alert.push
+                            color: lit ? Theme.accent.bg : alert.push
                             border.width: 0
                             border.color: alert.fieldRim
                             Accessible.role: Accessible.Button

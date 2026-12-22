@@ -293,7 +293,7 @@ Window {
         height: 24
         radius: 7
         readonly property bool lit: primary && enabled && panel.looksActive
-        color: lit ? "#007aff" : panel.push
+        color: lit ? Theme.accent.bg : panel.push
         Accessible.role: Accessible.Button
         Accessible.name: text
         Rectangle {

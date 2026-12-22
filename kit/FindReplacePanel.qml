@@ -50,7 +50,7 @@ Rectangle {
     readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: activeControls
-        ? "#007aff"
+        ? Theme.accent.bg
         : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkOnTick: activeControls
         ? "#ffffff"

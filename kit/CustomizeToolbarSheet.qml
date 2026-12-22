@@ -153,7 +153,7 @@ Rectangle {
     Rectangle {
         x: root.width - 100; y: root.height - 44; width: 72; height: 24; radius: 6
         color: root.activeControls
-            ? (doneMa.pressed ? "#0064d2" : "#007aff")
+            ? (doneMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             : (doneMa.pressed ? root.ctrlPressed : root.ctrlFill)
         Text {
             anchors.centerIn: parent
