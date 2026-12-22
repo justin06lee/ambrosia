@@ -25,6 +25,7 @@ Item {
     property QsMenuHandle handle: null
     property var compose: null
     property bool search: false
+    property real maxHeight: 0
     property Item keysTo: null
     // Rows of an app's menu that are not drawn here: the menu bar has them
     // in its app menu ({ about, settings, quit }, MenuBar.lifted).
@@ -33,7 +34,13 @@ Item {
     property int current: -1
     // Incremental type-to-select buffer for non-search menus (macOS NSMenu parity).
     property string typed: ""
-    onVisibleChanged: if (!visible) typed = ""
+    onVisibleChanged: {
+        if (!visible) {
+            typed = "";
+            scroller.contentY = 0;
+        }
+    }
+    onHandleChanged: scroller.contentY = 0
     Timer {
         id: clearTyped
         interval: 800
@@ -43,7 +50,17 @@ Item {
     property string spotlightText: ""
     property real spotlightY: -1
     onSpotlightTextChanged: rows.measure()
+    function ensureVisible(index) {
+        if (!overflow || index < 0) return;
+        const r = repeater.itemAt(index);
+        if (!r || r.lifted || r.collapsed) return;
+        const top = r.y;
+        const bottom = r.y + r.height;
+        if (top < scroller.contentY) scroller.contentY = top;
+        else if (bottom > scroller.contentY + scroller.height) scroller.contentY = Math.max(0, bottom - scroller.height);
+    }
     onCurrentChanged: {
+        ensureVisible(current);
         if (!search) return;
         const row = current >= 0 ? repeater.itemAt(current) : null;
         const data = row?.modelData;
@@ -66,9 +83,11 @@ Item {
     // The field: exact macOS 27.3 Help search capsule (10pt inset, 28pt tall, full pill).
     readonly property int fieldHeight: 28
     readonly property real fieldRoom: !search ? 0 : (5 + fieldHeight + (rows.implicitHeight > 0 ? 4 : 5))
+    readonly property real naturalHeight: rows.implicitHeight + 2 * padding + fieldRoom
+    readonly property bool overflow: maxHeight > 0 && naturalHeight > maxHeight
 
     implicitWidth: Math.max(search ? 360 : minWidth, rows.widest + 2 * padding)
-    implicitHeight: rows.implicitHeight + 2 * padding + fieldRoom
+    implicitHeight: overflow ? maxHeight : naturalHeight
     width: implicitWidth
     height: implicitHeight
 
@@ -113,7 +132,7 @@ Item {
         for (let i = 1; i <= count; i++) {
             const next = (current + step * i + count * 2) % count;
             const row = repeater.itemAt(next);
-            if (row && !row.separator && !row.lifted && row.enabled) {
+            if (row && !row.separator && !row.heading && !row.lifted && row.enabled) {
                 current = next;
                 return;
             }
@@ -124,7 +143,7 @@ Item {
         for (let i = 0; i < count; i++) {
             const idx = first ? i : (count - 1 - i);
             const row = repeater.itemAt(idx);
-            if (row && !row.separator && !row.lifted && row.enabled) {
+            if (row && !row.separator && !row.heading && !row.lifted && row.enabled) {
                 current = idx;
                 return;
             }
@@ -138,7 +157,7 @@ Item {
         const findPrefix = (prefix) => {
             for (let i = 0; i < repeater.count; i++) {
                 const row = repeater.itemAt(i);
-                if (!row || row.separator || row.lifted || !row.enabled) continue;
+                if (!row || row.separator || row.heading || row.lifted || !row.enabled) continue;
                 const label = String(row.modelData?.text ?? "").trim().toLowerCase();
                 if (label.startsWith(prefix)) return i;
             }
@@ -278,13 +297,23 @@ Item {
         }
     }
 
+    Flickable {
+        id: scroller
+        x: menu.padding
+        y: menu.padding + menu.fieldRoom
+        width: menu.width - 2 * menu.padding
+        height: menu.overflow ? Math.max(menu.rowHeight, menu.implicitHeight - 2 * menu.padding - menu.fieldRoom) : rows.implicitHeight
+        contentWidth: width
+        contentHeight: rows.implicitHeight
+        clip: menu.overflow
+        interactive: menu.overflow
+        boundsBehavior: Flickable.StopAtBounds
+
     Column {
         id: rows
         property real widest: 0
         property bool anyCheck: false
-        x: menu.padding
-        y: menu.padding + menu.fieldRoom
-        width: menu.width - 2 * menu.padding
+        width: scroller.width
 
         Repeater {
             id: repeater
@@ -332,10 +361,51 @@ Item {
                 if (!r || r.lifted || r.collapsed) continue;
                 if (spotY < 0 && menu.spotlightText !== "" && !r.separator
                         && String(r.modelData.text ?? "").trim() === menu.spotlightText)
-                    spotY = rows.y + cy + r.height / 2;
+                    spotY = scroller.y + cy + r.height / 2 - scroller.contentY;
                 cy += r.height;
             }
             menu.spotlightY = spotY;
+        }
+    }
+    }
+
+    // Subtle macOS overflow scroll indicators for tall menus (e.g. Settings -> View).
+    Rectangle {
+        visible: menu.overflow && scroller.contentY > 2
+        x: menu.padding
+        y: scroller.y
+        width: scroller.width
+        height: 16
+        radius: 6
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.88) : Qt.rgba(0.96, 0.96, 0.97, 0.90) }
+            GradientStop { position: 1.0; color: "transparent" }
+        }
+        Icon {
+            anchors.centerIn: parent
+            name: "right"
+            rotation: -90
+            size: 11
+            color: Theme.color.label.secondary
+        }
+    }
+    Rectangle {
+        visible: menu.overflow && scroller.contentY < scroller.contentHeight - scroller.height - 2
+        x: menu.padding
+        y: scroller.y + scroller.height - height
+        width: scroller.width
+        height: 16
+        radius: 6
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 1.0; color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.88) : Qt.rgba(0.96, 0.96, 0.97, 0.90) }
+        }
+        Icon {
+            anchors.centerIn: parent
+            name: "right"
+            rotation: 90
+            size: 11
+            color: Theme.color.label.secondary
         }
     }
 
@@ -353,7 +423,7 @@ Item {
         readonly property bool hasMenuGlyph: !checked && !separator && modelData.menuResult === true
         readonly property bool spotlighted: menu.spotlightText !== "" && !separator
             && String(modelData.text ?? "").trim() === menu.spotlightText
-        readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator
+        readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator && !heading
         readonly property bool heading: modelData.heading === true
         readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? 34 : 12)
         property bool collapsed: false
@@ -373,7 +443,7 @@ Item {
         onImplicitWidthChanged: Qt.callLater(rows.measure)
 
         function activate() {
-            if (separator || !enabled) return;
+            if (separator || heading || !enabled) return;
             if (hasSubmenu) {
                 openSubmenu(true);
                 return;
@@ -392,7 +462,7 @@ Item {
         // From the keyboard, the submenu starts with its first row selected.
         function openSubmenu(fromKeyboard) {
             Popups.openSubmenu(menu.depth, typeof modelData.submenu === "function" ? modelData.submenu : modelData,
-                menu.x + menu.width - menu.padding, menu.y + y, fromKeyboard === true);
+                menu.x + menu.width - menu.padding, menu.y + scroller.y + y - scroller.contentY, fromKeyboard === true);
         }
 
         Rectangle {
@@ -505,9 +575,13 @@ Item {
             hoverEnabled: true
             enabled: true
             onEntered: {
-                menu.current = row.separator || !row.enabled ? -1 : row.index;
+                menu.current = row.separator || row.heading || !row.enabled ? -1 : row.index;
                 if (row.hasSubmenu && row.enabled) row.openSubmenu();
                 else Popups.closeSubmenus(menu.depth);
+            }
+            onExited: {
+                if (menu.current === row.index && !row.hasSubmenu)
+                    menu.current = -1;
             }
             onClicked: row.activate()
         }
