@@ -90,3 +90,46 @@ bool Store::remove(const QString &id)
     const QString path = file(id);
     return !path.isEmpty() && (!QFile::exists(path) || QFile::remove(path));
 }
+
+QString Store::templateFile(const QString &id) const
+{
+    return plain(id) ? m_root + QStringLiteral("/templates/") + id + suffix : QString();
+}
+
+QVariantList Store::readTemplates() const
+{
+    QVariantList lists;
+    const QString dir = m_root + QStringLiteral("/templates");
+    const QFileInfoList files = QDir(dir).entryInfoList({QLatin1Char('*') + suffix}, QDir::Files | QDir::Readable, QDir::Name);
+    for (const QFileInfo &info : files) {
+        if (info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
+            continue;
+        QFile source(info.absoluteFilePath());
+        if (!source.open(QIODevice::ReadOnly))
+            continue;
+        lists.append(QVariantMap{
+            {QStringLiteral("id"), info.completeBaseName()},
+            {QStringLiteral("text"), QString::fromUtf8(source.readAll())},
+            {QStringLiteral("stamp"), info.lastModified().toMSecsSinceEpoch()},
+        });
+    }
+    return lists;
+}
+
+bool Store::writeTemplate(const QString &id, const QString &text)
+{
+    const QString path = templateFile(id);
+    if (path.isEmpty() || !QDir().mkpath(m_root + QStringLiteral("/templates")))
+        return false;
+    QSaveFile target(path);
+    if (!target.open(QIODevice::WriteOnly))
+        return false;
+    target.write(text.toUtf8());
+    return target.commit();
+}
+
+bool Store::removeTemplate(const QString &id)
+{
+    const QString path = templateFile(id);
+    return !path.isEmpty() && (!QFile::exists(path) || QFile::remove(path));
+}

@@ -674,3 +674,34 @@ describe("list sections", () => {
         ]);
     });
 });
+
+describe("list templates", () => {
+    test("saves open reminders, sections & subtask hierarchy into a template and instantiates fresh UIDs", () => {
+        const src = list("trip", "Packing List", [
+            reminder("Passport", { flagged: true, priority: 1, tags: ["travel"] }),
+            reminder("Check expiry", { parent: "" }),
+            reminder("Already done", { completed: now - 1000 }),
+        ]);
+        const docs = R.addSection(src, "Documents", now);
+        src.reminders[0].section = docs.id;
+        src.reminders[1].parent = src.reminders[0].uid;
+        src.reminders[1].section = docs.id;
+
+        const tmpl = R.makeTemplate(src, "Travel Template", "travel-template", now + 10);
+        expect(tmpl.name).toBe("Travel Template");
+        expect(tmpl.sections.length).toBe(1);
+        expect(tmpl.reminders.length).toBe(2); // completed item dropped
+        expect(tmpl.reminders[0].uid).not.toBe(src.reminders[0].uid);
+        expect(tmpl.reminders[1].parent).toBe(tmpl.reminders[0].uid); // subtask parent remapped!
+
+        const reparsed = R.parseList(R.writeList(tmpl), "travel-template", now + 20);
+        const created = R.instantiateTemplate(reparsed, "trip-2", "Tokyo Trip", 5, now + 30);
+        expect(created.id).toBe("trip-2");
+        expect(created.name).toBe("Tokyo Trip");
+        expect(created.order).toBe(5);
+        expect(created.reminders[0].uid).not.toBe(tmpl.reminders[0].uid);
+        expect(created.reminders[1].parent).toBe(created.reminders[0].uid);
+        expect(created.reminders[0].flagged).toBe(true);
+        expect(created.reminders[0].tags).toEqual(["travel"]);
+    });
+});

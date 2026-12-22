@@ -34,12 +34,18 @@ public:
     Q_INVOKABLE QVariantList read() const;
     Q_INVOKABLE bool write(const QString &id, const QString &text);
     Q_INVOKABLE bool remove(const QString &id);
+    // Saved list templates live in <root>/templates/<id>.ics so they never
+    // trigger live due notifications or appear among active lists.
+    Q_INVOKABLE QVariantList readTemplates() const;
+    Q_INVOKABLE bool writeTemplate(const QString &id, const QString &text);
+    Q_INVOKABLE bool removeTemplate(const QString &id);
 
 Q_SIGNALS:
     void changed();
 
 private:
     QString file(const QString &id) const;
+    QString templateFile(const QString &id) const;
 
     static Store *s_instance;
     QString m_root;

@@ -1,0 +1,292 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+import Reminders
+
+// File ▸ Save as Template… & File ▸ View Templates… sheet.
+Item {
+    id: sheet
+
+    required property var window
+    property bool dark: Look.dark
+    // "save" or "manage"
+    property string mode: "manage"
+    property string templateName: ""
+    property string sourceColor: "#007aff"
+    property int sourceCount: 0
+    property var templates: []
+
+    signal saveRequested(string name)
+    signal createFromTemplate(string id)
+    signal deleteTemplate(string id)
+
+    function openSave(list) {
+        if (!list)
+            return;
+        mode = "save";
+        templateName = list.name;
+        sourceColor = list.color || "#007aff";
+        sourceCount = (list.reminders || []).filter(r => r.completed === 0).length;
+        visible = true;
+        nameInput.forceActiveFocus();
+        nameInput.selectAll();
+    }
+    function openManage(list) {
+        mode = "manage";
+        templates = list || [];
+        visible = true;
+    }
+    function dismiss() {
+        visible = false;
+    }
+
+    anchors.fill: parent
+    visible: false
+    z: 65
+
+    Rectangle {
+        anchors.fill: parent
+        color: sheet.dark ? "#4a000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: sheet.mode === "save" ? 390 : 450
+        height: body.implicitHeight + 36
+        radius: 14
+        color: sheet.dark ? "#282726" : "#f6f6f6"
+        border.width: 0.5
+        border.color: sheet.dark ? "#464544" : "#d4d4d4"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: sheet.dark ? 0.5 : 0.24
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 44
+        }
+
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+
+        Column {
+            id: body
+            x: 20
+            y: 18
+            width: parent.width - 40
+            spacing: 12
+
+            Label {
+                text: sheet.mode === "save" ? "Save as Template" : "Templates"
+                font.pixelSize: 14
+                font.weight: 700
+                color: sheet.dark ? "#fbfbfb" : "#050505"
+            }
+
+            // Save mode
+            Column {
+                visible: sheet.mode === "save"
+                width: parent.width
+                spacing: 10
+
+                Row {
+                    spacing: 8
+                    Rectangle {
+                        width: 10; height: 10; radius: 5
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: Look.shown(sheet.sourceColor)
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: sheet.sourceCount === 1 ? "1 open reminder will be saved in this template."
+                                                      : sheet.sourceCount + " open reminders will be saved in this template."
+                        font.pixelSize: 12
+                        color: sheet.dark ? "#b8b7b6" : "#666666"
+                    }
+                }
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    Label {
+                        width: 52
+                        anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignRight
+                        text: "Name:"
+                        font.pixelSize: 12
+                        color: sheet.dark ? "#e5e5e5" : "#262626"
+                    }
+                    Rectangle {
+                        width: parent.width - 60
+                        height: 24
+                        radius: 6
+                        color: sheet.dark ? "#171717" : "#ffffff"
+                        border.width: 1
+                        border.color: nameInput.activeFocus ? Theme.accent.bg : (sheet.dark ? "#3f3e3e" : "#dcdcdc")
+                        TextInput {
+                            id: nameInput
+                            anchors.fill: parent
+                            anchors.leftMargin: 7
+                            anchors.rightMargin: 7
+                            verticalAlignment: TextInput.AlignVCenter
+                            clip: true
+                            text: sheet.templateName
+                            font.family: Theme.uiFont
+                            font.pixelSize: 12
+                            color: sheet.dark ? "#fbfbfb" : "#111111"
+                            selectByMouse: true
+                            renderType: Text.NativeRendering
+                            onTextEdited: sheet.templateName = text
+                            Keys.onReturnPressed: {
+                                if (sheet.templateName.trim() !== "") {
+                                    const chosen = sheet.templateName.trim();
+                                    sheet.dismiss();
+                                    sheet.saveRequested(chosen);
+                                }
+                            }
+                            Keys.onEscapePressed: sheet.dismiss()
+                        }
+                    }
+                }
+                Item {
+                    width: parent.width
+                    height: 26
+                    Row {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+                        PushButton { width: 72; height: 24; text: "Cancel"; onClicked: sheet.dismiss() }
+                        PushButton {
+                            width: 68; height: 24
+                            text: "Save"
+                            primary: true
+                            enabled: sheet.templateName.trim() !== ""
+                            onClicked: {
+                                const chosen = sheet.templateName.trim();
+                                sheet.dismiss();
+                                sheet.saveRequested(chosen);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Manage mode
+            Column {
+                visible: sheet.mode === "manage"
+                width: parent.width
+                spacing: 10
+
+                Rectangle {
+                    width: parent.width
+                    height: Math.max(96, Math.min(240, tmplCol.implicitHeight + 8))
+                    radius: 8
+                    color: sheet.dark ? "#1e1e1e" : "#ffffff"
+                    border.width: 1
+                    border.color: sheet.dark ? "#3e3e3e" : "#e5e5e5"
+
+                    Label {
+                        visible: sheet.templates.length === 0
+                        anchors.centerIn: parent
+                        width: parent.width - 32
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: "No Templates Yet\nChoose File ▸ Save as Template… to turn any list into a reusable template."
+                        font.pixelSize: 12
+                        color: sheet.dark ? "#909090" : "#888888"
+                    }
+
+                    Flickable {
+                        visible: sheet.templates.length > 0
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        contentHeight: tmplCol.implicitHeight
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
+
+                        Column {
+                            id: tmplCol
+                            width: parent.width
+                            spacing: 2
+                            Repeater {
+                                model: sheet.templates
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    width: parent.width
+                                    height: 36
+                                    radius: 6
+                                    color: rowHover.hovered ? (sheet.dark ? "#2c2b2a" : "#f2f2f2") : "transparent"
+                                    HoverHandler { id: rowHover }
+                                    Rectangle {
+                                        x: 8
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 10; height: 10; radius: 5
+                                        color: Look.shown(modelData.color || "#007aff")
+                                    }
+                                    Column {
+                                        x: 24
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width - 178
+                                        Label {
+                                            width: parent.width
+                                            elide: Text.ElideRight
+                                            text: modelData.name
+                                            font.pixelSize: 12
+                                            font.weight: 600
+                                            color: sheet.dark ? "#fbfbfb" : "#111111"
+                                        }
+                                        Label {
+                                            text: (modelData.reminders?.length ?? 0) === 1
+                                                ? "1 reminder" : (modelData.reminders?.length ?? 0) + " reminders"
+                                            font.pixelSize: 10
+                                            color: sheet.dark ? "#9a9a9a" : "#777777"
+                                        }
+                                    }
+                                    Row {
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 6
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 6
+                                        PushButton {
+                                            width: 82; height: 22
+                                            text: "Create List"
+                                            primary: true
+                                            onClicked: {
+                                                const id = modelData.id;
+                                                sheet.dismiss();
+                                                sheet.createFromTemplate(id);
+                                            }
+                                        }
+                                        PushButton {
+                                            width: 54; height: 22
+                                            text: "Delete"
+                                            onClicked: sheet.deleteTemplate(modelData.id)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Item {
+                    width: parent.width
+                    height: 26
+                    PushButton {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 68; height: 24
+                        text: "Done"
+                        onClicked: sheet.dismiss()
+                    }
+                }
+            }
+        }
+    }
+}
