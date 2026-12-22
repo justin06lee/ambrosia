@@ -238,7 +238,7 @@ Item {
             id: titleBar
             width: parent.width
             height: 32
-            readonly property bool lightsHovered: closeHit.containsMouse || zoomHit.containsMouse
+            readonly property bool lightsHovered: closeHit.containsMouse || zoomHit.containsMouse || Theme.differentiateWithoutColor
 
             MouseArea {
                 anchors.fill: parent

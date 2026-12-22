@@ -70,6 +70,7 @@ Singleton {
     // "files:images" (Search.qml's kinds).
     property alias searchOff: adapter.searchOff
     property alias searchHistory: adapter.searchHistory
+    property alias searchRelatedContent: adapter.searchRelatedContent
     // How the desktop's icons are ordered: "name", "kind" or "date", whether
     // files are grouped into macOS Desktop Stacks by kind, whether icons are
     // shown on the Desktop / in Stage Manager, and wallpaper click-to-reveal.
@@ -82,6 +83,7 @@ Singleton {
     property alias reduceTransparency: adapter.reduceTransparency
     property alias increaseContrast: adapter.increaseContrast
     property alias showBorders: adapter.showBorders
+    property alias differentiateWithoutColor: adapter.differentiateWithoutColor
     property alias uiSoundEffects: adapter.uiSoundEffects
     property alias startupSound: adapter.startupSound
     // How the Dock Downloads stack is sorted ("date", "name", "kind"),
@@ -118,9 +120,9 @@ Singleton {
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
         "notificationPreviews", "notificationApps", "notificationsOff", "ncHiddenWidgets",
-        "searchOff", "searchHistory", "desktopSort", "desktopStacks", "desktopShowItems",
+        "searchOff", "searchHistory", "searchRelatedContent", "desktopSort", "desktopStacks", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
-        "reduceTransparency", "increaseContrast", "showBorders", "uiSoundEffects",
+        "reduceTransparency", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
         "startupSound", "welcome", "migrated", "dockRecents", "stackSort",
         "stackDisplay", "stackView", "menuBarOrder", "batteryPercentage", "recentItemsLimit", "menuBarSize", "screenshotSaveTo",
         "screenshotTimer", "screenshotThumbnail", "screenshotPointer",
@@ -243,6 +245,7 @@ Singleton {
             property list<string> ncHiddenWidgets: []
             property list<string> searchOff: []
             property list<string> searchHistory: []
+            property bool searchRelatedContent: true
             property string desktopSort: "name"
             property bool desktopStacks: false
             property bool desktopShowItems: true
@@ -251,6 +254,7 @@ Singleton {
             property bool reduceTransparency: false
             property bool increaseContrast: false
             property bool showBorders: false
+            property bool differentiateWithoutColor: false
             property bool uiSoundEffects: true
             property bool startupSound: true
             // True from an account's first login until its welcome is done.

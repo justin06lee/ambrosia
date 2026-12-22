@@ -702,6 +702,27 @@ Item {
             radius: height / 2
             color: sw.checked ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.16))
             Behavior on color { ColorAnimation { duration: 130 } }
+
+            Rectangle {
+                visible: Theme.differentiateWithoutColor && sw.checked
+                x: 6.5
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1.5
+                height: 6
+                radius: 0.75
+                color: Qt.rgba(1, 1, 1, 0.92)
+            }
+            Rectangle {
+                visible: Theme.differentiateWithoutColor && !sw.checked
+                x: parent.width - 10
+                anchors.verticalCenter: parent.verticalCenter
+                width: 5.5
+                height: 5.5
+                radius: 2.75
+                color: "transparent"
+                border.width: 1.2
+                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.45)
+            }
         }
         Rectangle {
             width: 20

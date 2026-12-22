@@ -35,4 +35,28 @@ QtObject {
         restoreMode: Binding.RestoreNone
         value: Preferences.all.highlightColor ?? "auto"
     }
+    property Binding reduceTransparency: Binding {
+        target: Theme
+        property: "reduceTransparency"
+        restoreMode: Binding.RestoreNone
+        value: Preferences.all.reduceTransparency ?? false
+    }
+    property Binding increaseContrast: Binding {
+        target: Theme
+        property: "increaseContrast"
+        restoreMode: Binding.RestoreNone
+        value: Preferences.all.increaseContrast ?? false
+    }
+    property Binding showBorders: Binding {
+        target: Theme
+        property: "showBorders"
+        restoreMode: Binding.RestoreNone
+        value: Preferences.all.showBorders ?? false
+    }
+    property Binding differentiateWithoutColor: Binding {
+        target: Theme
+        property: "differentiateWithoutColor"
+        restoreMode: Binding.RestoreNone
+        value: Preferences.all.differentiateWithoutColor ?? false
+    }
 }
