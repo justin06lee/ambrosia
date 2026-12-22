@@ -2064,6 +2064,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorCvsUpdateActionPane.qml
     qml/AutomatorDownloadPicturesActionPane.qml
     qml/AutomatorTakeVideoSnapshotActionPane.qml
+    qml/AutomatorBannerImageActionPane.qml
+    qml/AutomatorConvertQuartzMovieActionPane.qml
+    qml/AutomatorSaveWebImagesActionPane.qml
+    qml/AutomatorSpotlightCommentsActionPane.qml
+    qml/AutomatorRunSelfTestActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
