@@ -575,6 +575,87 @@ export function evaluateQuickInfo(raw, now = new Date()) {
         }
     }
 
+    // Unix epoch timestamps: "epoch", "unix time", "epoch 1700000000"
+    if (low === "epoch" || low === "unix" || low === "unix time" || low === "timestamp") {
+        const d = now instanceof Date ? now : new Date(now);
+        const secs = Math.floor(d.getTime() / 1000);
+        return { answer: String(secs), copyValue: String(secs), detail: d.toISOString(), category: "Date", icon: "preferences-system-time" };
+    }
+    const epochM = low.match(/^(?:epoch|unix|timestamp)\s+(-?\d{1,13})$/);
+    if (epochM) {
+        const rawNum = Number(epochM[1]);
+        const ms = Math.abs(rawNum) >= 1e11 ? rawNum : rawNum * 1000;
+        const d = new Date(ms);
+        if (!isNaN(d.getTime())) {
+            const iso = d.toISOString();
+            const fmt = new Intl.DateTimeFormat("en-US", {
+                timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric",
+                hour: "numeric", minute: "2-digit", second: "2-digit", hour12: false,
+            }).format(d) + " UTC";
+            return { answer: fmt, copyValue: iso, detail: iso, category: "Date", icon: "preferences-system-time" };
+        }
+    }
+
+    // Roman numerals: "roman 2026" or "from roman MMXXVI" / "MMXXVI to dec"
+    const toRomanM = low.match(/^roman\s+(\d{1,4})$/);
+    if (toRomanM) {
+        let n = Number(toRomanM[1]);
+        if (n >= 1 && n <= 3999) {
+            const tbl = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+            let out = "";
+            for (const [v, sym] of tbl) {
+                while (n >= v) { out += sym; n -= v; }
+            }
+            return { answer: out, copyValue: out, detail: `${toRomanM[1]} in Roman numerals`, category: "Conversion", icon: "accessories-calculator" };
+        }
+    }
+    const fromRomanM = low.match(/^(?:from\s+roman\s+([ivxlcdm]+)|([ivxlcdm]+)\s+(?:to|in)\s+(?:dec|decimal|number))$/);
+    if (fromRomanM) {
+        const r = (fromRomanM[1] || fromRomanM[2]).toUpperCase();
+        const vals = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+        let sum = 0, valid = true;
+        for (let i = 0; i < r.length; i++) {
+            const cur = vals[r[i]], nxt = vals[r[i + 1]] ?? 0;
+            if (!cur) { valid = false; break; }
+            sum += cur < nxt ? -cur : cur;
+        }
+        if (valid && sum > 0)
+            return { answer: String(sum), copyValue: String(sum), detail: `Roman numeral ${r}`, category: "Conversion", icon: "accessories-calculator" };
+    }
+
+    // Tip & bill split calculator: "18% tip on 85", "tip 20% on 120", "split 120 by 4"
+    const tipM = low.match(/^(?:(\d+(?:\.\d+)?)%\s+tip\s+(?:on|of)\s+\$?(\d+(?:\.\d+)?)|tip\s+(\d+(?:\.\d+)?)%\s+(?:on|of)\s+\$?(\d+(?:\.\d+)?))$/);
+    if (tipM) {
+        const pct = parseFloat(tipM[1] ?? tipM[3]);
+        const bill = parseFloat(tipM[2] ?? tipM[4]);
+        if (Number.isFinite(pct) && Number.isFinite(bill) && bill >= 0) {
+            const tip = bill * (pct / 100);
+            const total = bill + tip;
+            return {
+                answer: `$${total.toFixed(2)}`,
+                copyValue: total.toFixed(2),
+                detail: `${pct}% tip on $${bill.toFixed(2)} = $${tip.toFixed(2)} tip`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+    const splitM = low.match(/^split\s+\$?(\d+(?:\.\d+)?)\s+(?:by|between|among|\/)\s+(\d+)$/);
+    if (splitM) {
+        const total = parseFloat(splitM[1]);
+        const people = parseInt(splitM[2], 10);
+        if (Number.isFinite(total) && people > 0) {
+            const each = total / people;
+            return {
+                answer: `$${each.toFixed(2)} each`,
+                copyValue: each.toFixed(2),
+                detail: `$${total.toFixed(2)} split ${people} ways`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+
     // Quick UUID v4 generator
     if (low === "uuid" || low === "guid") {
         const hex = "0123456789abcdef";

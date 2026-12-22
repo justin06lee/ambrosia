@@ -70,6 +70,12 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("u+2318")?.answer).toBe("⌘");
         expect(evaluateQuickInfo("ascii A")?.answer).toBe("65");
         expect(evaluateQuickInfo("char 65")?.answer).toBe("A");
+        expect(evaluateQuickInfo("epoch", refNow)?.answer).toBe(String(Math.floor(refNow.getTime() / 1000)));
+        expect(evaluateQuickInfo("epoch 1700000000")?.copyValue).toBe("2023-11-14T22:13:20.000Z");
+        expect(evaluateQuickInfo("roman 2026")?.answer).toBe("MMXXVI");
+        expect(evaluateQuickInfo("MMXXVI to dec")?.answer).toBe("2026");
+        expect(evaluateQuickInfo("18% tip on 85")?.answer).toBe("$100.30");
+        expect(evaluateQuickInfo("split 120 by 4")?.answer).toBe("$30.00 each");
 
         const uuid = evaluateQuickInfo("uuid");
         expect(uuid?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
