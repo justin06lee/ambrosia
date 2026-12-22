@@ -1744,6 +1744,11 @@ qt_add_qml_module(ambrosia-settings
         qml/SpeechDownloadAlertSheet.qml
         qml/DirectoryNodeAuthSheet.qml
         qml/SyncConflictResolverWindow.qml
+        qml/DiskImageLicenseSheet.qml
+        qml/FirmwareWarningSheet.qml
+        qml/SpeechActionsPopover.qml
+        qml/SpeechLicensePanel.qml
+        qml/CloudFollowUpSuggestionSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
