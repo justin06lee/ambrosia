@@ -245,6 +245,12 @@ Item {
                     Keys.onReturnPressed: sheet.connectNow()
                     Keys.onEnterPressed: sheet.connectNow()
                     Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onPressed: (event) => {
+                        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                            sheet.dismiss();
+                            event.accepted = true;
+                        }
+                    }
                 }
                 Label {
                     visible: addressInput.text.length === 0

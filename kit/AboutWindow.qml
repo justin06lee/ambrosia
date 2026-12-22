@@ -154,5 +154,5 @@ Window {
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: about.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: about.close() }
 }
