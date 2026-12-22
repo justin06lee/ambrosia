@@ -1989,6 +1989,11 @@ qt_add_qml_module(ambrosia-settings
     qml/DeviceSyncCloudCalendarsNotice.qml
     qml/DeviceSyncCloudEmptyBanner.qml
     qml/GameCenterLeaderboardSectionHeader.qml
+    qml/AccountDetailsTabBoxPane.qml
+    qml/WirelessDiagnosticsDocumentPane.qml
+    qml/AccountContactSelectorTile.qml
+    qml/TracklistArtworkLockupTile.qml
+    qml/CameraImportFileTile.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
