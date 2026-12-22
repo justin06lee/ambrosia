@@ -22,9 +22,10 @@ void previewReplace(const QString &path, const QImage &picture);
 QImage readBase(const QString &path, bool resetBase = false);
 void keepBase(const QString &path, const QImage &base);
 void drop(const QString &path);
-// Undo: the picture as it was before its last change (a few are kept).
-// False when there is none to go back to.
+// Undo & Redo: the picture as it was before/after its last change (up to 20 kept).
+// False when there is none to go back or forward to.
 bool undo(const QString &path);
+bool redo(const QString &path);
 // The file itself was written anew (Save).
 void touch(const QString &path);
 // How many times the picture has changed here: 0 until it first does.

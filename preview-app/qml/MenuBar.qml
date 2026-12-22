@@ -67,9 +67,13 @@ Platform.MenuBar {
     Menu {
         title: "Edit"
         Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.view?.canUndo ?? false; onTriggered: bar.preview.act("undo", () => bar.view.undo()) }
+        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.view?.canRedo ?? false; onTriggered: bar.preview.act("redo", () => bar.view.redo()) }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.preview.editable && (bar.view?.selected ?? false); onTriggered: bar.preview.act("cut", () => bar.view.cut()) }
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.view?.hasSelection ?? false; onTriggered: bar.preview.act("copy", bar.preview.copy) }
+        Platform.MenuItem { text: "Delete"; enabled: bar.preview.editable && ((bar.view?.selected ?? false) || (bar.view?.chosen ?? -1) >= 0); onTriggered: bar.preview.act("delete", () => bar.view.deleteSelection()) }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.view?.canSelectAll ?? false; onTriggered: bar.preview.act("selectAll", bar.preview.selectAll) }
+        Platform.MenuItem { text: "Invert Selection"; shortcut: "Ctrl+Shift+I"; enabled: bar.preview.editable && (bar.view?.selected ?? false); onTriggered: bar.preview.act("invertSelection", () => bar.view.invertSelection()) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Find…"; shortcut: "Ctrl+F"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("find", bar.preview.find) }
         Platform.MenuItem { text: "Find Next"; shortcut: "Ctrl+G"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("findNext", () => bar.preview.findNext(1)) }
