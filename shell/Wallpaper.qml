@@ -88,7 +88,8 @@ PanelWindow {
             { separator: true },
             { text: "Change Wallpaper…", action: () => Session.settings("wallpaper") },
             { separator: true },
-            { text: "Clean Up", enabled: Settings.desktopSort === "none", action: () => icons.item?.cleanUp() },
+            { text: "Use Stacks", checked: Settings.desktopStacks, action: () => Settings.desktopStacks = !Settings.desktopStacks },
+            { text: "Clean Up", enabled: Settings.desktopSort === "none" && !Settings.desktopStacks, action: () => icons.item?.cleanUp() },
             { text: "Sort By", submenu: () => [
                 sort("None", "none"),
                 { separator: true },

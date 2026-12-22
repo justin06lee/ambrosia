@@ -613,9 +613,12 @@ it is a copy.
     `Wallpaper.qml`'s desktop menu, copying `file://` URIs via `kioclient`
     with `complete-copy` sound), alongside free placement (`Sort By: None` +
     `Clean Up`), inline `Return` rename, `Space` Quick Look, `⌘I` Get Info,
-    `⌘D` Duplicate, `⌘⌫` Move to Trash, and middle-ellided 2-line names.
-    Short of a Mac's: no stacks or widgets, sizes by eye, and drives don't
-    show.
+    `⌘D` Duplicate, `⌘⌫` Move to Trash, and middle-ellided 2-line names. Since
+    round 1657 the Desktop also supports **Use Stacks** (`shell/desktop_stacks.mjs`,
+    grouping files by Kind into fanned clickable stacks with item-count badges
+    while keeping folders & drives flat) and **mounted external drives** (polled
+    via `lsblk` at the top of the right column with Open & `Eject` via `udisksctl`).
+    Short of a Mac's: no desktop widgets, sizes by eye.
 15. **Trackpad gestures: a Mac's four, seen in the test VM by a made-up
     trackpad.** Since round 34: three or four fingers sideways go to the
     next desktop (KWin's own, following the fingers); three or four up
