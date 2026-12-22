@@ -182,4 +182,60 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("every Settings/Popups/Session access in shell/ and Look access in native apps resolves to a declared member", () => {
+        const membersOf = (src: string): Set<string> => {
+            const set = new Set<string>(["objectName", "children", "resources"]);
+            for (const m of src.matchAll(/^\s*(?:readonly\s+)?property\s+\S+\s+(\w+)\s*[:=]/gm)) set.add(m[1] ?? "");
+            for (const m of src.matchAll(/^\s*function\s+(\w+)\s*\(/gm)) set.add(m[1] ?? "");
+            for (const m of src.matchAll(/^\s*signal\s+(\w+)/gm)) set.add(m[1] ?? "");
+            return set;
+        };
+        const stripComment = (line: string): string => line.replace(/\/\/.*$/, "");
+        const bad: string[] = [];
+
+        const shellSingletons: Array<[string, Set<string>]> = [
+            ["Settings", membersOf(readFileSync(join(ROOT, "shell/Settings.qml"), "utf8"))],
+            ["Popups", membersOf(readFileSync(join(ROOT, "shell/Popups.qml"), "utf8"))],
+            ["Session", membersOf(readFileSync(join(ROOT, "shell/Session.qml"), "utf8"))],
+        ];
+        for (const file of collectQml(join(ROOT, "shell"))) {
+            const lines = readFileSync(file, "utf8").split("\n");
+            lines.forEach((raw, idx) => {
+                const line = stripComment(raw);
+                for (const [name, members] of shellSingletons) {
+                    for (const m of line.matchAll(new RegExp(`\\b${name}\\.(\\w+)`, "g"))) {
+                        const prop = m[1] ?? "";
+                        if (!members.has(prop) && !prop.endsWith("Changed"))
+                            bad.push(`${relative(ROOT, file)}:${idx + 1}: ${name}.${prop}`);
+                    }
+                }
+            });
+        }
+
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files",
+            "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        for (const app of apps) {
+            const lookPath = join(ROOT, app, "qml", "Look.qml");
+            let lookSrc: string;
+            try { lookSrc = readFileSync(lookPath, "utf8"); } catch { continue; }
+            const lookMembers = membersOf(lookSrc);
+            for (const file of collectQml(join(ROOT, app, "qml"))) {
+                if (file === lookPath) continue;
+                const lines = readFileSync(file, "utf8").split("\n");
+                lines.forEach((raw, idx) => {
+                    const line = stripComment(raw);
+                    for (const m of line.matchAll(/\bLook\.(\w+)/g)) {
+                        const prop = m[1] ?? "";
+                        if (!lookMembers.has(prop) && !prop.endsWith("Changed"))
+                            bad.push(`${relative(ROOT, file)}:${idx + 1}: Look.${prop}`);
+                    }
+                });
+            }
+        }
+        expect(bad).toEqual([]);
+    });
 });

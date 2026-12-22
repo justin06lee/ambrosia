@@ -65,7 +65,7 @@ Item {
         y: mini.lettersHeight + mini.daysGap + 2
         width: 0.5
         height: 6 * mini.cellHeight - 4
-        color: Look.hairline
+        color: Look.line
     }
 
     Repeater {

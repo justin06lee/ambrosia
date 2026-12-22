@@ -243,7 +243,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: "Match:"
             font.pixelSize: 12
-            color: Look.muted
+            color: Look.second
         }
         Rectangle {
             width: 92
@@ -268,7 +268,7 @@ Item {
                             text: parent.modelData.label
                             font.pixelSize: 11
                             font.weight: parent.active ? 600 : 500
-                            color: parent.active ? Look.text : Look.muted
+                            color: parent.active ? Look.text : Look.second
                         }
                         MouseArea {
                             anchors.fill: parent

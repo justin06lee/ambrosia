@@ -106,7 +106,7 @@ Item {
         else if (widgetId === "notes")
             items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
         items.push({ separator: true });
-        items.push({ text: "Edit Widgets…", action: () => { Popups.ncEditWidgets = true; Popups.openNotificationCenter(Popups.screen ?? Quickshell.screens[0]); } });
+        items.push({ text: "Edit Widgets…", action: () => Popups.openEditWidgets(Popups.screen ?? Quickshell.screens[0]) });
         items.push({ text: "Remove “" + name + "”", action: () => nc.toggleWidget(widgetId) });
         const screen = Popups.screen ?? Quickshell.screens[0];
         Popups.openMenu(screen, "nc-widget-" + widgetId, items, Math.max(8, screen.width - 240), Math.max(8, globalY));
