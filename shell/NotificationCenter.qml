@@ -50,6 +50,16 @@ Item {
     property var batteries: []
     property var recentNotes: []
     property bool editingWidgets: false
+    readonly property string widgetStyle: Settings.iconStyle || "default"
+    function widgetStyleTint(lightAlpha) {
+        if (widgetStyle === "dark")
+            return Qt.rgba(0.08, 0.08, 0.09, 0.56);
+        if (widgetStyle === "clear")
+            return Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.34);
+        if (widgetStyle === "tinted")
+            return Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, Theme.dark ? 0.20 : 0.24);
+        return Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, lightAlpha);
+    }
 
     readonly property var widgetCatalog: [
         { id: "calendar",   name: "Calendar",    detail: "Today & Month",     accent: "#ff3b30" },
@@ -502,11 +512,17 @@ Item {
         readonly property int lead: (first.getDay() - weekStart + 7) % 7
         width: nc.width
         height: 164
+        layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
+        layer.effect: MultiEffect {
+            saturation: nc.widgetStyle === "clear" ? -1.0 : 0.0
+            colorization: nc.widgetStyle === "tinted" ? 0.42 : 0.0
+            colorizationColor: Theme.accent.bg
+        }
 
         Glass {
             anchors.fill: parent
             material: "clear"
-            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
+            tint: nc.widgetStyleTint(0.50)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
             edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
             radius: 22
@@ -650,11 +666,17 @@ Item {
         id: rw
         width: nc.width
         height: 44 + Math.min(3, nc.dueReminders.length) * 26 + (nc.dueReminders.length > 3 ? 18 : 0)
+        layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
+        layer.effect: MultiEffect {
+            saturation: nc.widgetStyle === "clear" ? -1.0 : 0.0
+            colorization: nc.widgetStyle === "tinted" ? 0.42 : 0.0
+            colorizationColor: Theme.accent.bg
+        }
 
         Glass {
             anchors.fill: parent
             material: "clear"
-            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
+            tint: nc.widgetStyleTint(0.50)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
             edgeColor: Qt.rgba(1, 1, 1, 0.16)
             radius: 22
@@ -729,11 +751,17 @@ Item {
         height: 112
         onYChanged: nc.moved()
         onHeightChanged: nc.moved()
+        layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
+        layer.effect: MultiEffect {
+            saturation: nc.widgetStyle === "clear" ? -1.0 : 0.0
+            colorization: nc.widgetStyle === "tinted" ? 0.42 : 0.0
+            colorizationColor: Theme.accent.bg
+        }
 
         Glass {
             anchors.fill: parent
             material: "clear"
-            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.56)
+            tint: nc.widgetStyleTint(0.56)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
             edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
             radius: 22
@@ -742,7 +770,7 @@ Item {
         }
         MouseArea {
             anchors.fill: parent
-            onClicked: { Popups.notificationCenterOpen = false; Session.settings("battery"); }
+            onClicked: { Popups.close(); Session.settings("battery"); }
         }
         Row {
             anchors.centerIn: parent
@@ -812,11 +840,17 @@ Item {
         height: 114
         onYChanged: nc.moved()
         onHeightChanged: nc.moved()
+        layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
+        layer.effect: MultiEffect {
+            saturation: nc.widgetStyle === "clear" ? -1.0 : 0.0
+            colorization: nc.widgetStyle === "tinted" ? 0.42 : 0.0
+            colorizationColor: Theme.accent.bg
+        }
 
         Glass {
             anchors.fill: parent
             material: "clear"
-            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.56)
+            tint: nc.widgetStyleTint(0.56)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
             edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
             radius: 22
@@ -825,7 +859,7 @@ Item {
         }
         MouseArea {
             anchors.fill: parent
-            onClicked: { Popups.notificationCenterOpen = false; Session.settings("datetime"); }
+            onClicked: { Popups.close(); Session.settings("datetime"); }
         }
         Row {
             anchors.centerIn: parent
@@ -934,11 +968,17 @@ Item {
         height: 40 + nwCol.implicitHeight + 10
         onYChanged: nc.moved()
         onHeightChanged: nc.moved()
+        layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
+        layer.effect: MultiEffect {
+            saturation: nc.widgetStyle === "clear" ? -1.0 : 0.0
+            colorization: nc.widgetStyle === "tinted" ? 0.42 : 0.0
+            colorizationColor: Theme.accent.bg
+        }
 
         Glass {
             anchors.fill: parent
             material: "clear"
-            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.56)
+            tint: nc.widgetStyleTint(0.56)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
             edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
             radius: 22
@@ -1029,7 +1069,7 @@ Item {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: { Popups.notificationCenterOpen = false; Session.launch("org.ambrosia.notes"); }
+            onClicked: { Popups.close(); Session.launch("org.ambrosia.notes"); }
         }
     }
 
