@@ -1638,6 +1638,11 @@ qt_add_qml_module(ambrosia-settings
         qml/WifiErrorDiagnosticsSheet.qml
         qml/WifiInfoNoticeSheet.qml
         qml/WifiWpsPinSheet.qml
+        qml/WifiLimitedNetworkSheet.qml
+        qml/WifiLockdownModeSheet.qml
+        qml/WifiSecurityMismatchSheet.qml
+        qml/LoginPasswordHelpPopover.qml
+        qml/LoginPasswordHintPopover.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
