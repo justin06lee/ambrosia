@@ -35,11 +35,13 @@ Platform.MenuBar {
         onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
         title: "Edit"
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; onTriggered: bar.calculator.act("copy", bar.calculator.copy) }
+        Platform.MenuItem { text: "Copy Expression"; shortcut: "Ctrl+Shift+C"; onTriggered: bar.calculator.act("copyExpr", bar.calculator.copyExpression) }
         Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; onTriggered: bar.calculator.act("paste", bar.calculator.paste) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Clear"; onTriggered: bar.calculator.press("ac") }
         // The sum chosen in the history (asked first).
         Platform.MenuItem { text: "Delete"; enabled: bar.calculator.sidebar && bar.calculator.chosenEntry >= 0; onTriggered: bar.calculator.askDelete() }
+        Platform.MenuItem { text: "Clear History…"; enabled: !bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0; onTriggered: bar.calculator.askClearHistory() }
         // Every sum of the history.
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.calculator.sidebar && bar.calculator.history.length > 0; onTriggered: bar.calculator.act("all", bar.calculator.chooseAll) }
         Platform.MenuSeparator {}

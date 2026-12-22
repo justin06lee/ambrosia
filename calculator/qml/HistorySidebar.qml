@@ -255,9 +255,11 @@ Rectangle {
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem { text: "Copy"; onTriggered: sidebar.window.copy() }
+        Platform.MenuItem { text: "Copy Expression"; onTriggered: sidebar.window.copyExpression() }
         Platform.MenuItem { text: "Delete"; onTriggered: sidebar.window.askDelete() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Search History…"; onTriggered: sidebar.window.openHistorySearch() }
+        Platform.MenuItem { text: "Clear All History…"; enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.askClearHistory() }
     }
 
     // Nothing worked out yet, or search matched nothing.
