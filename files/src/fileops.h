@@ -116,11 +116,14 @@ public:
     Q_INVOKABLE bool pictures(const QList<QUrl> &urls) const;
     Q_INVOKABLE int rotateLeft(const QList<QUrl> &urls);
     Q_INVOKABLE int createPdf(const QList<QUrl> &urls);
-    // Convert Image: a copy of each beside it in another format ("jpeg"
-    // or "png"), no longer on its longer side than `longest` (0: as it
-    // is), named for it ("Photo.jpeg", then "Photo 2.jpeg"). What a
-    // camera wrote in the picture is not carried over.
-    Q_INVOKABLE int convertImages(const QList<QUrl> &urls, const QString &format, int longest);
+    // Convert Image: a copy of each beside it in another format ("jpeg",
+    // "png", or "heif"), no longer on its longer side than `longest` (0: as
+    // it is), named for it ("Photo.jpeg", "Photo.png", "Photo.heic", then
+    // "Photo 2.jpeg"). When `preserveMetadata` is true (Finder's default),
+    // ICC color profiles, image text tags, and JPEG EXIF/XMP/IPTC/COM
+    // segments are carried over (with EXIF Orientation normalized to 1
+    // after auto-transform).
+    Q_INVOKABLE int convertImages(const QList<QUrl> &urls, const QString &format, int longest, bool preserveMetadata = true);
     // Expands archives beside themselves, as a Mac's Archive Utility does
     // (expand.h): each in the progress window if it takes long, where it
     // can be stopped. Local ones only; not one of Undo's. The id is the
