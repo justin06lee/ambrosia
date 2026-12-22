@@ -535,9 +535,12 @@ it is a copy.
     test copy of the frame (a running KWin keeps the frame it loaded:
     the installed one shows at the next login), closed with Escape, not
     back until the pointer left and returned, and Right chosen from it.
-    Short of a Mac's: the menu is words, where a Mac's is a row of small
-    pictures; a window filling the screen (the top edge, Zoom) has no
-    margin; no Arrange or Return to Previous Size. Since round 73
+    Since round 1647 the green-light `TilePopover.qml` visual mini-screen
+    grid, `Window ▸ Fill`, and `Window ▸ Move & Resize` are backed by live
+    `ambrosia_tiles` KWin actions for **Fill with 8 pt margin** (`Ambrosia
+    Tile Fill`), multi-window **Arrange** (`Left & Right`, `Left & Quarters`,
+    `Quarters`), and **Return to Previous Size** (restoring saved pre-tile
+    geometry). Since round 73
     a click on the green light makes the window full screen, as a Mac's
     (KWin's frame and our own apps' lights alike; with ⌥ held it zooms,
     which a double click on the title bar still does), and over a

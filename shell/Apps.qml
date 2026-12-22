@@ -203,11 +203,10 @@ Singleton {
         const index = indexOf(window);
         if (index) tasksModel.requestToggleMaximized(index);
     }
-    // A Mac's Fill: the window takes the whole desktop, and stays so
-    // when asked again (Zoom goes back and forth).
+    // A Mac's Fill: the window takes the whole desktop with 8 pt macOS margin
+    // (handled by ambrosia_tiles so Return to Previous Size can restore it).
     function fillWindow(window) {
-        const index = indexOf(window);
-        if (index && !tasksModel.data(index, TaskManager.AbstractTasksModel.IsMaximized)) tasksModel.requestToggleMaximized(index);
+        placeWindow(window, "Ambrosia Tile Fill");
     }
     // Whether the window in front is full screen on this screen.
     function fullScreenOn(screen) {
@@ -246,6 +245,13 @@ Singleton {
             to("Top Right", "Window Quick Tile Top Right"),
             to("Bottom Left", "Window Quick Tile Bottom Left"),
             to("Bottom Right", "Window Quick Tile Bottom Right"),
+            { separator: true },
+            { text: "Arrange", heading: true, enabled: false },
+            to("Left & Right", "Ambrosia Arrange Left Right"),
+            to("Left & Quarters", "Ambrosia Arrange Left Quarters"),
+            to("Quarters", "Ambrosia Arrange Quarters"),
+            { separator: true },
+            to("Return to Previous Size", "Ambrosia Return Previous Size"),
         ];
     }
 
