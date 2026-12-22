@@ -25,7 +25,9 @@ App::App(const Options &options, QObject *parent)
 
 QColor App::accent() const
 {
-    return QGuiApplication::palette().color(QPalette::Highlight);
+    if (!m_options.appearance.isEmpty())
+        return {};
+    return QGuiApplication::palette().color(QPalette::Active, QPalette::Highlight);
 }
 
 QString App::version() const
