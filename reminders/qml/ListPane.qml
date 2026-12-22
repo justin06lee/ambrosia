@@ -68,9 +68,29 @@ Item {
         dragging = true;
         window.dragging = true;
     }
+    // Native Wayland/X11 drag carrier when dragging rows outside the Reminders window.
+    Item {
+        id: externalDrag
+        width: 1; height: 1
+        Drag.dragType: Drag.Automatic
+        Drag.supportedActions: Qt.CopyAction
+        Drag.mimeData: ({ "text/plain": "" })
+        Drag.onDragFinished: Drag.active = false
+    }
+
     function dragTo(x, y) {
         dragX = x;
         dragY = y;
+        const wx = x + window.paneX;
+        if (dragging && dragKeys.length > 0 && (wx < -8 || wx > window.width + 8 || y < -8 || y > window.height + 8)) {
+            const payload = window.textForKeys(dragKeys);
+            endDrag(false);
+            if (payload !== "") {
+                externalDrag.Drag.mimeData = { "text/plain": payload };
+                externalDrag.Drag.active = true;
+            }
+            return;
+        }
         drop = dropAt(x, y);
         window.dropList = drop !== null && drop.kind === "list" ? drop.list : "";
         window.dropSmart = drop !== null && drop.kind === "smart" ? drop.smart : "";

@@ -946,10 +946,12 @@ Window {
 
     // ---- cut, copy and paste: rich reminders with subtasks, notes, URL, priority, flag, tags, due ----
 
-    function copyPicked() {
-        const pickedSet = new Set(targets);
+    function textForKeys(keys) {
+        if (!keys || keys.length === 0)
+            return "";
+        const pickedSet = new Set(keys);
         const entries = [];
-        for (const key of targets) {
+        for (const key of keys) {
             const at = find(key);
             if (at === null)
                 continue;
@@ -959,7 +961,10 @@ Window {
             const kids = Logic.subtasks(at.list, at.reminder.uid);
             entries.push({ reminder: at.reminder, subtasks: kids });
         }
-        const text = Logic.formatCopiedReminders(entries);
+        return Logic.formatCopiedReminders(entries);
+    }
+    function copyPicked() {
+        const text = textForKeys(targets);
         if (text !== "")
             App.copyText(text);
     }
