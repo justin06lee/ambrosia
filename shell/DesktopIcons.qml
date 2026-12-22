@@ -242,7 +242,38 @@ Item {
     function copyPathnames(paths) {
         const list = (paths || []).filter(p => p && !p.startsWith("stack://"));
         if (list.length === 0) return;
-        Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | wl-copy', "sh", list.join("\n")]);
+        Session.copyText(list.join("\n"));
+    }
+    function deleteImmediately(paths) {
+        const list = localDesktopPaths(paths);
+        if (list.length === 0) return;
+        const oneName = list.length === 1 ? list[0].slice(list[0].lastIndexOf("/") + 1) : "";
+        const title = list.length === 1
+            ? `Are you sure you want to delete “${oneName}”?`
+            : `Are you sure you want to delete ${list.length} items?`;
+        const text = list.length === 1
+            ? "This item will be deleted immediately. You can’t undo this action."
+            : "These items will be deleted immediately. You can’t undo this action.";
+        Popups.confirm(desk.screen ?? Quickshell.screens[0], {
+            title: title,
+            text: text,
+            accept: "Delete",
+            action: () => {
+                Quickshell.execDetached(["rm", "-rf", "--"].concat(list));
+                Session.sound("trash-empty");
+                desk.chosen = [];
+                reread.restart();
+            },
+        });
+    }
+    function makeAlias(paths) {
+        const list = localDesktopPaths(paths);
+        if (list.length === 0) return;
+        aliasProc.items = list;
+        aliasProc.running = true;
+    }
+    function createNewFolder() {
+        newFolderProc.running = true;
     }
     function compress(paths) {
         const list = localDesktopPaths(paths);
@@ -304,6 +335,42 @@ Item {
                 if (!text) return;
                 desk.awaited = text;
                 Session.sound("complete");
+                reread.restart();
+            }
+        }
+    }
+    Process {
+        id: aliasProc
+        property var items: []
+        command: ["sh", "-c",
+            'desk="$1"; shift; last="";'
+            + ' for src in "$@"; do'
+            + '   base=$(basename -- "$src");'
+            + '   dst="$desk/${base} alias"; n=2;'
+            + '   while [ -e "$dst" ] || [ -L "$dst" ]; do dst="$desk/${base} alias $n"; n=$((n + 1)); done;'
+            + '   ln -s -- "$src" "$dst" && last="$dst";'
+            + ' done; printf %s "$last"',
+            "sh", desk.folder].concat(items)
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!text) return;
+                desk.awaited = text;
+                reread.restart();
+            }
+        }
+    }
+    Process {
+        id: newFolderProc
+        command: ["sh", "-c",
+            'dir="$1"; name="untitled folder"; n=2;'
+            + ' while [ -e "$dir/$name" ]; do name="untitled folder $n"; n=$((n + 1)); done;'
+            + ' mkdir -p -- "$dir/$name" && printf %s "$dir/$name"',
+            "sh", desk.folder]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!text) return;
+                desk.awaited = text;
+                desk.renaming = text;
                 reread.restart();
             }
         }
@@ -391,8 +458,12 @@ Item {
             break;
         case Qt.Key_Backspace:
             if (cmd) {
-                Session.trash(urls());
-                chosen = [];
+                if (event.modifiers & Qt.AltModifier) {
+                    deleteImmediately(chosen);
+                } else {
+                    Session.trash(urls());
+                    chosen = [];
+                }
                 event.accepted = true;
             }
             break;
@@ -425,6 +496,9 @@ Item {
             if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.MetaModifier)) {
                 newFolderWithSelection(chosen);
                 event.accepted = true;
+            } else if (cmd && (event.modifiers & Qt.ShiftModifier)) {
+                createNewFolder();
+                event.accepted = true;
             }
             break;
         default:
@@ -451,15 +525,19 @@ Item {
         }
         const oneName = one !== "" ? one.slice(one.lastIndexOf("/") + 1) : "";
         const localSel = localDesktopPaths(desk.chosen);
+        const alt = Popups.optionHeld;
         return [
             { text: "Open", action: () => desk.open() },
             { separator: true },
-            { text: "Move to Trash", action: () => Session.trash(desk.urls()) },
+            alt
+                ? { text: "Delete Immediately…", enabled: localSel.length > 0, action: () => desk.deleteImmediately(localSel) }
+                : { text: "Move to Trash", action: () => Session.trash(desk.urls()) },
             { separator: true },
             { text: "Get Info", action: () => Session.info(desk.chosen) },
             { text: "Rename", enabled: one !== "", action: () => desk.beginRename(one) },
             { text: oneName !== "" ? ("Compress “" + oneName + "”") : ("Compress " + localSel.length + " Items"), enabled: localSel.length > 0, action: () => desk.compress(localSel) },
             { text: "Duplicate", enabled: localSel.length > 0, action: () => desk.duplicate(localSel) },
+            { text: "Make Alias", enabled: localSel.length > 0, action: () => desk.makeAlias(localSel) },
             { text: "New Folder with Selection (" + localSel.length + (localSel.length === 1 ? " Item)" : " Items)"), enabled: localSel.length > 0, action: () => desk.newFolderWithSelection(localSel) },
             { text: oneName !== "" ? ("Copy “" + oneName + "”") : ("Copy " + desk.chosen.length + " Items"), action: () => Session.copyFiles(desk.chosen) },
             { text: oneName !== "" ? ("Copy “" + oneName + "” as Pathname") : ("Copy " + desk.chosen.length + " Items as Pathnames"), action: () => desk.copyPathnames(desk.chosen) },
@@ -865,7 +943,7 @@ Item {
                         if (!thing.picked)
                             desk.choose(thing.modelData.path, false);
                         const at = thing.mapToItem(desk, mouse.x, mouse.y);
-                        Popups.openMenu(desk.screen ?? Quickshell.screens[0], "desktop", desk.thingMenu(),
+                        Popups.openMenu(desk.screen ?? Quickshell.screens[0], "desktop", () => desk.thingMenu(),
                             at.x, at.y - Theme.size.menubar.height);
                         return;
                     }
