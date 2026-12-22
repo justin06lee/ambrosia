@@ -163,8 +163,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.ink
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.ink
+                selectByMouse: true
                 clip: true
                 KeyNavigation.tab: passInput
                 Keys.onReturnPressed: sheet.submit()
@@ -202,8 +203,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.ink
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.ink
+                selectByMouse: true
                 clip: true
                 KeyNavigation.backtab: loginInput
                 Keys.onReturnPressed: sheet.submit()

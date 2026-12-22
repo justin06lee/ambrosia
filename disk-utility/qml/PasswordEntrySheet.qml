@@ -136,7 +136,8 @@ Item {
                 echoMode: TextInput.Password
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: sheet.labelInk
-                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 clip: true
                 onTextChanged: sheet.errorText = ""
                 Keys.onEscapePressed: sheet.dismiss()
@@ -168,7 +169,8 @@ Item {
                 echoMode: TextInput.Password
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: sheet.labelInk
-                selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 clip: true
                 onTextChanged: sheet.errorText = ""
                 Keys.onEscapePressed: sheet.dismiss()
@@ -261,7 +263,8 @@ Item {
                     wrapMode: TextEdit.Wrap
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: sheet.labelInk
-                    selectionColor: "#017aff"; selectedTextColor: "#ffffff"
+                    selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
+                    selectByMouse: true
                     Keys.onEscapePressed: sheet.dismiss()
                 }
             }

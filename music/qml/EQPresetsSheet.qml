@@ -163,8 +163,9 @@ Item {
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         color: row.sel ? "#ffffff" : sheet.ink
-                        selectionColor: "#4da3ff"
-                        selectedTextColor: "#ffffff"
+                        selectionColor: Theme.textHighlight
+                        selectedTextColor: row.sel ? "#ffffff" : sheet.ink
+                        selectByMouse: true
                         onVisibleChanged: {
                             if (visible) {
                                 text = row.modelData;
