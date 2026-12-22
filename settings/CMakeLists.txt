@@ -1633,6 +1633,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AccountLargeSignInSheet.qml
         qml/CloudDevicePasscodeEnrollSheet.qml
         qml/RecoveryKeyPrintSheet.qml
+        qml/WifiAssistantSheet.qml
+        qml/WifiBrowseJoinSheet.qml
+        qml/WifiErrorDiagnosticsSheet.qml
+        qml/WifiInfoNoticeSheet.qml
+        qml/WifiWpsPinSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
