@@ -44,6 +44,9 @@ Item {
     readonly property int rowCount: 7
     // Lit on-states; off while closing and until a beat after opening.
     property bool lit: false
+    // Keyboard focus index (-1 at rest so zero visual change until keyboard navigation).
+    property int focusIndex: -1
+    readonly property int moduleCount: 12
 
     width: 4 * unit + 3 * gap + 2 * pad
     height: rowCount * unit + (rowCount - 1) * gap + 2 * pad
@@ -56,8 +59,117 @@ Item {
         return cells * unit + (cells - 1) * gap;
     }
 
+    function moveFocus(delta) {
+        if (focusIndex < 0) {
+            focusIndex = delta >= 0 ? 0 : moduleCount - 1;
+            return;
+        }
+        focusIndex = (focusIndex + delta + moduleCount) % moduleCount;
+    }
+
+    function stepHorizontal(delta) {
+        if (focusIndex < 0) {
+            focusIndex = 0;
+            return;
+        }
+        switch (focusIndex) {
+        case 0:
+            if (delta > 0) wifiMod.opened();
+            break;
+        case 1:
+            if (delta > 0) btMod.opened();
+            break;
+        case 2:
+            if (delta > 0) {
+                const pt = nowPlaying.mapToItem(null, nowPlaying.width / 2, 0);
+                Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "nowplaying", pt.x);
+            }
+            break;
+        case 3:
+            if (delta > 0) airdropMod.opened();
+            break;
+        case 8:
+            if (delta > 0) focusMod.opened();
+            break;
+        case 9:
+            if (Brightness.available)
+                Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + (delta > 0 ? 0.05 : -0.05))));
+            break;
+        case 10:
+            if (sound.sink?.audio) {
+                sound.sink.audio.muted = false;
+                sound.sink.audio.volume = Math.max(0, Math.min(1, sound.sink.audio.volume + (delta > 0 ? 0.05 : -0.05)));
+                Session.sound("audio-volume-change");
+            }
+            break;
+        case 11: {
+            const accents = ["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"];
+            const idx = Math.max(0, accents.indexOf(Settings.accent));
+            const next = accents[(idx + (delta > 0 ? 1 : -1) + accents.length) % accents.length];
+            Appearance.setAccent(next);
+            break;
+        }
+        default:
+            moveFocus(delta > 0 ? 1 : -1);
+            break;
+        }
+    }
+
+    function activateFocused(isReturn) {
+        if (focusIndex < 0) {
+            focusIndex = 0;
+            return;
+        }
+        switch (focusIndex) {
+        case 0:
+            if (isReturn) wifiMod.opened(); else wifiMod.toggled();
+            break;
+        case 1:
+            if (isReturn) btMod.opened(); else if (btMod.enabled) btMod.toggled();
+            break;
+        case 2:
+            if (nowPlaying.player && !isReturn && nowPlaying.player.canTogglePlaying) {
+                nowPlaying.player.togglePlaying();
+            } else {
+                const pt = nowPlaying.mapToItem(null, nowPlaying.width / 2, 0);
+                Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "nowplaying", pt.x);
+            }
+            break;
+        case 3:
+            if (isReturn) airdropMod.opened(); else airdropMod.toggled();
+            break;
+        case 4:
+            stageMod.toggled();
+            break;
+        case 5:
+            mirrorMod.toggled();
+            break;
+        case 6:
+            darkMod.toggled();
+            break;
+        case 7:
+            nightMod.toggled();
+            break;
+        case 8:
+            if (isReturn) focusMod.opened(); else focusMod.toggled();
+            break;
+        case 9:
+            if (Brightness.available)
+                Brightness.set(Brightness.value < 0.5 ? 0.8 : 0.3);
+            break;
+        case 10:
+            if (isReturn) sound.endClicked();
+            else sound.lowIconClicked();
+            break;
+        case 11:
+            stepHorizontal(1);
+            break;
+        }
+    }
+
     onOpenChanged: {
         lit = false;
+        focusIndex = -1;
         if (open) {
             Brightness.refresh();
             lightUp.restart();
@@ -91,6 +203,7 @@ Item {
         // Wi-Fi
         Pill {
             id: wifiMod
+            focused: cc.focusIndex === 0
             position: cc.cell(0, 0)
             icon: "wifi"
             title: "Wi-Fi"
@@ -105,6 +218,7 @@ Item {
         // Bluetooth
         Pill {
             id: btMod
+            focused: cc.focusIndex === 1
             position: cc.cell(0, 1)
             icon: "bluetooth"
             title: "Bluetooth"
@@ -120,6 +234,7 @@ Item {
         // Now Playing
         Module {
             id: nowPlaying
+            focused: cc.focusIndex === 2
             readonly property point position: cc.cell(2, 0)
             readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
             x: position.x
@@ -239,6 +354,7 @@ Item {
         // AirDrop / local sharing
         Pill {
             id: airdropMod
+            focused: cc.focusIndex === 3
             position: cc.cell(0, 2)
             icon: "airdrop"
             glyph: 26
@@ -252,6 +368,7 @@ Item {
         // Stage Manager
         Circle {
             id: stageMod
+            focused: cc.focusIndex === 4
             position: cc.cell(2, 2)
             icon: "stageManager"
             iconSize: 38
@@ -263,6 +380,7 @@ Item {
         // Screen Mirroring
         Circle {
             id: mirrorMod
+            focused: cc.focusIndex === 5
             position: cc.cell(3, 2)
             icon: "screenMirroring"
             iconSize: 36
@@ -276,6 +394,7 @@ Item {
         // Appearance (Dark / Light)
         Circle {
             id: darkMod
+            focused: cc.focusIndex === 6
             position: cc.cell(0, 3)
             icon: "contrast"
             iconSize: 28
@@ -287,6 +406,7 @@ Item {
         // Night Shift
         Circle {
             id: nightMod
+            focused: cc.focusIndex === 7
             position: cc.cell(1, 3)
             icon: "nightlight"
             on: Appearance.nightLight
@@ -296,6 +416,7 @@ Item {
         // Focus: Do Not Disturb holds notification banners back.
         Pill {
             id: focusMod
+            focused: cc.focusIndex === 8
             position: cc.cell(2, 3)
             icon: "moonSolid"
             glyph: 21
@@ -316,6 +437,7 @@ Item {
         // button so the track runs full width between sunMin and sunMax.
         Bar {
             id: displayMod
+            focused: cc.focusIndex === 9
             position: cc.cell(0, 4)
             title: "Display"
             sliderEnabled: Brightness.available
@@ -331,6 +453,7 @@ Item {
         // Sound, and its output at the end.
         Bar {
             id: sound
+            focused: cc.focusIndex === 10
             readonly property var sink: Pipewire.defaultAudioSink
             position: cc.cell(0, 5)
             title: "Sound"
@@ -363,6 +486,7 @@ Item {
         // Accent
         Module {
             id: accentMod
+            focused: cc.focusIndex === 11
             readonly property point position: cc.cell(0, 6)
             x: position.x
             y: position.y
@@ -440,6 +564,7 @@ Item {
     component Module: Item {
         id: mod
         property real radius: Theme.radius.module
+        property bool focused: false
         readonly property Region blurArea: Region { item: mod; radius: mod.radius }
 
         Glass {
@@ -459,6 +584,15 @@ Item {
             visible: !Theme.dark
             radius: mod.radius
             color: Qt.rgba(0.05, 0.06, 0.09, 0.17)
+        }
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -2
+            visible: mod.focused
+            radius: mod.radius + 2
+            color: "transparent"
+            border.width: 2
+            border.color: Qt.rgba(1, 1, 1, 0.85)
         }
     }
 
@@ -557,6 +691,7 @@ Item {
         property real iconSize: 22
         property bool on
         property bool monochromeOn: false
+        property bool focused: false
         signal toggled
 
         readonly property bool showOn: on && cc.lit
@@ -567,6 +702,16 @@ Item {
         height: cc.unit
         scale: circArea.pressed ? 0.92 : 1
         Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -2
+            visible: circ.focused
+            radius: (circ.width + 4) / 2
+            color: "transparent"
+            border.width: 2
+            border.color: Qt.rgba(1, 1, 1, 0.85)
+        }
 
         Glass {
             anchors.fill: parent
