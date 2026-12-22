@@ -73,7 +73,8 @@ public:
 
     // select: the name of an item to select once the folder is read.
     Q_INVOKABLE void openWindow(const QUrl &url, const QString &select = QString());
-    void openSettings(const QString &tab);
+    Q_INVOKABLE void openWindowWithTab(const QString &tabJson);
+    Q_INVOKABLE void openSettings(const QString &tab);
     // The windows open, with their tabs, are kept for next time, as
     // Finder's are: whatever changes one calls this, and a moment later
     // they are written to files-windows.json in the state folder. A

@@ -782,7 +782,7 @@ PreferencesWindow {
         id: advanced
 
         Item {
-            implicitHeight: 458
+            implicitHeight: 590
 
             PrefCheck {
                 x: 28; y: 19.5; box: 16
@@ -892,6 +892,40 @@ PreferencesWindow {
                 text: "Reveal expanded items in Files"
                 checked: Prefs.archiveRevealExpanded
                 onToggled: Prefs.archiveRevealExpanded = !checked
+            }
+
+            Rectangle {
+                x: 28; y: 456; width: 320; height: 1
+                color: settings.hairline
+            }
+            Line { x: 28; mid: 477; text: "Quick Actions:" }
+            Grid {
+                x: 42
+                y: 492
+                columns: 2
+                columnSpacing: 16
+                rowSpacing: 6
+                Repeater {
+                    model: [
+                        { id: "rotateLeft", label: "Rotate Left" },
+                        { id: "markup", label: "Markup" },
+                        { id: "removeBackground", label: "Remove Background" },
+                        { id: "createPdf", label: "Create PDF" },
+                        { id: "convertImage", label: "Convert Image" },
+                        { id: "compress", label: "Compress" },
+                        { id: "duplicate", label: "Duplicate" },
+                    ]
+                    PrefCheck {
+                        required property var modelData
+                        width: 148
+                        box: 16
+                        dark: settings.dark
+                        front: settings.looksActive
+                        text: modelData.label
+                        checked: !Prefs.quickActionsDisabled.includes(modelData.id)
+                        onToggled: Prefs.setQuickActionEnabled(modelData.id, !checked)
+                    }
+                }
             }
         }
     }

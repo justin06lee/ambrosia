@@ -161,16 +161,26 @@ Window {
     function tabToWindow(at) {
         if (tabs.length < 2)
             return;
-        App.openWindow(tabUrl(at));
+        App.openWindowWithTab(tabAsText(at));
         closeTab(at);
     }
     // A tab as text, for another window to take (a tab dragged off the
-    // bar onto another window's, Merge All Windows): what is kept of one
-    // for next time, its folder and how it is shown.
+    // bar onto another window's, Move Tab to New Window, Merge All Windows):
+    // preserves folder, view, columnRoot, and full Back/Forward history.
     function tabAsText(at) {
         const tab = tabsNow()[at];
         const to = keptUrl(tab);
-        return JSON.stringify({ url: to.toString(), view: tab.view, columnRoot: (to.toString() === tab.url.toString() ? tab.columnRoot : to).toString() });
+        const hist = Array.isArray(tab.history) && tab.history.length > 0
+            ? tab.history.map(u => u.toString())
+            : [to.toString()];
+        const hIdx = Math.max(0, Math.min(hist.length - 1, tab.historyIndex ?? (hist.length - 1)));
+        return JSON.stringify({
+            url: to.toString(),
+            view: tab.view,
+            columnRoot: (to.toString() === tab.url.toString() ? tab.columnRoot : to).toString(),
+            history: hist,
+            historyIndex: hIdx,
+        });
     }
     // Takes such a tab in at a place (the end when none is given), and
     // shows it unless told not to.
@@ -180,9 +190,13 @@ Window {
         if (!tab || !tab.url)
             return false;
         const to = Qt.url(tab.url);
+        const hist = Array.isArray(tab.history) && tab.history.length > 0
+            ? tab.history.map(u => Qt.url(u))
+            : [to];
+        const hIdx = Math.max(0, Math.min(hist.length - 1, tab.historyIndex ?? (hist.length - 1)));
         const all = tabsNow();
         const where = at === undefined || at < 0 ? all.length : Math.min(at, all.length);
-        all.splice(where, 0, { key: ++tabKeys, url: to, view: tab.view || view, history: [to], historyIndex: 0,
+        all.splice(where, 0, { key: ++tabKeys, url: to, view: tab.view || view, history: hist, historyIndex: hIdx,
                                columnRoot: Qt.url(tab.columnRoot || tab.url), name: nameFor(to), picked: [] });
         tabs = all;
         if (where <= tabAt)
@@ -278,13 +292,19 @@ Window {
         const state = JSON.parse(json);
         const all = state.tabs.map(tab => {
             const to = Qt.url(tab.url);
-            return { key: ++tabKeys, url: to, view: tab.view, history: [to], historyIndex: 0,
+            const hist = Array.isArray(tab.history) && tab.history.length > 0
+                ? tab.history.map(u => Qt.url(u))
+                : [to];
+            const hIdx = Math.max(0, Math.min(hist.length - 1, tab.historyIndex ?? (hist.length - 1)));
+            return { key: ++tabKeys, url: to, view: tab.view, history: hist, historyIndex: hIdx,
                      columnRoot: Qt.url(tab.columnRoot || tab.url), name: nameFor(to), picked: [] };
         });
         if (all.length === 0)
             return;
         tabAt = Math.max(0, Math.min(state.tabAt, all.length - 1));
         tabs = all;
+        history = all[tabAt].history.slice();
+        historyIndex = all[tabAt].historyIndex;
         if (view === "column")
             columnRoot = all[tabAt].columnRoot;
     }
@@ -869,29 +889,33 @@ Window {
             return [];
         const isPics = FileOps.pictures(urls);
         const onePdf = urls.length === 1 && urls[0].toString().toLowerCase().endsWith(".pdf");
+        const rows = [];
         if (isPics) {
-            const rows = [
-                { text: "Rotate Left", run: () => rotateLeft(urls) },
-            ];
-            if (urls.length === 1)
+            if (Prefs.quickActionEnabled("rotateLeft"))
+                rows.push({ text: "Rotate Left", run: () => rotateLeft(urls) });
+            if (urls.length === 1 && Prefs.quickActionEnabled("markup"))
                 rows.push({ text: "Markup", run: () => App.markup(urls[0]) });
-            rows.push(
-                { text: "Remove Background", run: () => removeBackground(urls) },
-                { text: "Create PDF", run: () => createPdf(urls) },
-                { text: "Convert Image", run: () => convertImage(urls) }
-            );
-            return rows;
+            if (Prefs.quickActionEnabled("removeBackground"))
+                rows.push({ text: "Remove Background", run: () => removeBackground(urls) });
+            if (Prefs.quickActionEnabled("createPdf"))
+                rows.push({ text: "Create PDF", run: () => createPdf(urls) });
+            if (Prefs.quickActionEnabled("convertImage"))
+                rows.push({ text: "Convert Image", run: () => convertImage(urls) });
+        } else if (onePdf) {
+            if (Prefs.quickActionEnabled("markup"))
+                rows.push({ text: "Markup", run: () => App.markup(urls[0]) });
+            if (Prefs.quickActionEnabled("compress"))
+                rows.push({ text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) });
+        } else {
+            if (Prefs.quickActionEnabled("compress"))
+                rows.push({ text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) });
+            if (Prefs.quickActionEnabled("duplicate"))
+                rows.push({ text: "Duplicate", run: () => run(FileOps.duplicate(urls), { select: true }) });
         }
-        if (onePdf) {
-            return [
-                { text: "Markup", run: () => App.markup(urls[0]) },
-                { text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) },
-            ];
-        }
-        return [
-            { text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) },
-            { text: "Duplicate", run: () => run(FileOps.duplicate(urls), { select: true }) },
-        ];
+        if (rows.length > 0)
+            rows.push({ separator: true });
+        rows.push({ text: "Customize…", run: () => App.openSettings("advanced") });
+        return rows;
     }
     function quickActionsMenu(item, x, y) {
         shortcuts.urls = [];
