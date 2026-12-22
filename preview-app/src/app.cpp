@@ -12,6 +12,7 @@
 
 #include <QBuffer>
 #include <QClipboard>
+#include <QColorSpace>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -170,6 +171,7 @@ QImage applyColorAdjustments(const QImage &source, const QVariantMap &params)
     QImage img = source.convertToFormat(QImage::Format_ARGB32);
     img.setDotsPerMeterX(source.dotsPerMeterX());
     img.setDotsPerMeterY(source.dotsPerMeterY());
+    img.setColorSpace(source.colorSpace());
 
     const auto num = [&](const char *k, double def) {
         const auto it = params.constFind(QLatin1String(k));
@@ -350,6 +352,74 @@ QVariantMap App::colorHistogram(const QUrl &file) const
     return {{QStringLiteral("r"), rv}, {QStringLiteral("g"), gv}, {QStringLiteral("b"), bv}};
 }
 
+namespace {
+QColorSpace colorSpaceForProfile(const QString &name, bool *wantGray = nullptr)
+{
+    if (wantGray)
+        *wantGray = false;
+    const QString key = name.trimmed();
+    QColorSpace cs;
+    if (key.isEmpty() || key == QLatin1String("Existing Profile in Image"))
+        return {};
+    if (key.startsWith(QLatin1String("sRGB"))) {
+        cs = QColorSpace(QColorSpace::SRgb);
+    } else if (key.startsWith(QLatin1String("Display P3"))) {
+        cs = QColorSpace(QColorSpace::DisplayP3);
+    } else if (key.startsWith(QLatin1String("Adobe RGB"))) {
+        cs = QColorSpace(QColorSpace::AdobeRgb);
+    } else if (key.startsWith(QLatin1String("ACES CG"))) {
+        // ACEScg AP1 wide-gamut primaries (spectral-locus clamped for Qt QColorSpace validation) + D60, linear
+        cs = QColorSpace(QPointF(0.32168, 0.33767),
+                         QPointF(0.708, 0.292),
+                         QPointF(0.165, 0.830),
+                         QPointF(0.128, 0.044),
+                         QColorSpace::TransferFunction::Linear);
+    } else if (key.startsWith(QLatin1String("Generic RGB"))) {
+        cs = QColorSpace(QColorSpace::Primaries::SRgb, QColorSpace::TransferFunction::Gamma, 1.8f);
+    } else if (key.startsWith(QLatin1String("Generic Gray"))) {
+        if (wantGray)
+            *wantGray = true;
+        cs = QColorSpace(QPointF(0.3127, 0.3290), QColorSpace::TransferFunction::Gamma, 2.2f);
+    } else if (key.startsWith(QLatin1String("ITU-R BT.2020"))) {
+        cs = QColorSpace(QColorSpace::Bt2020);
+    } else if (key.startsWith(QLatin1String("Generic CMYK"))) {
+        // Tag RGB representation with wide AdobeRGB gamut while keeping the requested profile description.
+        cs = QColorSpace(QColorSpace::AdobeRgb);
+    } else {
+        cs = QColorSpace(QColorSpace::SRgb);
+    }
+    if (cs.isValid())
+        cs.setDescription(key);
+    return cs;
+}
+} // namespace
+
+bool App::assignProfile(const QUrl &file, int quarterTurns, const QString &profileName)
+{
+    bool wantGray = false;
+    const QColorSpace target = colorSpaceForProfile(profileName, &wantGray);
+    if (!target.isValid())
+        return false;
+    return change(file, quarterTurns, [&](const QImage &picture) {
+        QImage out = wantGray ? picture.convertToFormat(QImage::Format_Grayscale8) : picture.copy();
+        out.setDotsPerMeterX(picture.dotsPerMeterX());
+        out.setDotsPerMeterY(picture.dotsPerMeterY());
+        // Assigning a profile re-tags the pixel interpretation (like macOS Preview Tools ▸ Assign Profile…)
+        // and embeds the ICC profile on Save/Export.
+        out.setColorSpace(target);
+        return out;
+    });
+}
+
+QString App::colorProfile(const QUrl &file) const
+{
+    const QImage picture = Edits::read(file.toLocalFile());
+    if (picture.isNull() || !picture.colorSpace().isValid())
+        return QStringLiteral("Existing Profile in Image");
+    const QString desc = picture.colorSpace().description().trimmed();
+    return desc.isEmpty() ? QStringLiteral("Existing Profile in Image") : desc;
+}
+
 bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, const QString &family)
 {
     if (marks.isEmpty())
@@ -360,6 +430,7 @@ bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, co
         QImage drawn = picture.convertToFormat(picture.hasAlphaChannel() ? QImage::Format_ARGB32_Premultiplied : QImage::Format_RGB32);
         drawn.setDotsPerMeterX(picture.dotsPerMeterX());
         drawn.setDotsPerMeterY(picture.dotsPerMeterY());
+        drawn.setColorSpace(picture.colorSpace());
         QPainter painter(&drawn);
         painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing | QPainter::SmoothPixmapTransform);
         for (const QVariant &each : marks) {
@@ -619,6 +690,7 @@ bool writePicture(QIODevice *to, QImage picture, const QString &format, const QV
         painter.end();
         ground.setDotsPerMeterX(picture.dotsPerMeterX());
         ground.setDotsPerMeterY(picture.dotsPerMeterY());
+        ground.setColorSpace(picture.colorSpace());
         picture = ground;
     }
     QImageWriter writer(to, format.toLatin1());

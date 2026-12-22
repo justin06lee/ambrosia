@@ -184,6 +184,12 @@ Item {
         burn(index);
         changed(App.resize(source, quarter, width, height), quarter);
     }
+    function assignProfile(profileName) {
+        if (!editable || !profileName)
+            return;
+        burn(index);
+        changed(App.assignProfile(source, quarter, profileName), quarter);
+    }
     function applyColor(params, commitStep) {
         if (!editable)
             return false;
