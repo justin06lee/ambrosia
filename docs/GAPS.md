@@ -1828,9 +1828,11 @@ it is a copy.
     (`⌘2`) and `Window ▸ CPU History` (`⌘3`) open live floating windows backed
     by per-core `/proc/stat` (`cpu0..cpuN`) counters (`CpuUsageWindow.qml` &
     `CpuHistoryWindow.qml`); no graph in the Dock;
-    the inspector leaves out Sample,
-    hangs, ports, Mach messages and system calls, and grows from its
-    middle on its files tab, not downward; the password prompt names
+    since round 1662 the process inspector includes `Sample` (opening
+    `SampleWindow`), live **Ports** (`/proc/<pid>/fd` count), live **System
+    Calls** (`syscr + syscw` from `/proc/<pid>/io`), and **Disk I/O** totals
+    in the Statistics tab (leaving out only macOS-only Mach messages and kernel
+    hangs); the password prompt names
     the command (`kill`), not Activity Monitor; closing the window ends
     the app (a Mac's stays in the Dock); the light colors and the
     front window's look aren't measured. Terminal is Konsole dressed as
