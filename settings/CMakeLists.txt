@@ -1614,6 +1614,11 @@ qt_add_qml_module(ambrosia-settings
         qml/CloudSignOutKeepDataSheet.qml
         qml/CloudMailSettingsSheet.qml
         qml/RecoveryContactCodeSheet.qml
+        qml/CloudKeychainBackupSheet.qml
+        qml/CloudVerifyEmailSheet.qml
+        qml/CloudMobileDocumentRow.qml
+        qml/CloudOfflineActionPane.qml
+        qml/AccountRecoveryKeyRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
