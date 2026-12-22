@@ -367,7 +367,7 @@ PanelWindow {
                             });
                             optRows.push({
                                 text: "Show in Files",
-                                action: () => Session.reveal(Apps.desktopFilePath(id)),
+                                action: () => Session.revealDesktop(id),
                             });
                         }
                         if (optRows.length > 0) {

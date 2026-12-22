@@ -282,9 +282,21 @@ Singleton {
         const index = indexOf(window);
         if (index && !get(index, TaskManager.AbstractTasksModel.IsMinimized)) tasksModel.requestToggleMinimized(index);
     }
+    function minimizeAll(row) {
+        if (row < 0) return;
+        for (const w of windowsOf(row)) {
+            if (!get(w, TaskManager.AbstractTasksModel.IsMinimized))
+                tasksModel.requestToggleMinimized(w);
+        }
+    }
     function zoomWindow(window) {
         const index = indexOf(window);
         if (index) tasksModel.requestToggleMaximized(index);
+    }
+    function zoomAll(row) {
+        if (row < 0) return;
+        for (const w of windowsOf(row))
+            tasksModel.requestToggleMaximized(w);
     }
     // A Mac's Fill: the window takes the whole desktop with 8 pt macOS margin
     // (handled by ambrosia_tiles so Return to Previous Size can restore it).
@@ -302,6 +314,11 @@ Singleton {
     function closeWindow(window) {
         const index = indexOf(window);
         if (index) tasksModel.requestClose(index);
+    }
+    function closeAll(row) {
+        if (row < 0) return;
+        for (const w of windowsOf(row))
+            tasksModel.requestClose(w);
     }
     // Sends the window to a half or a quarter of the screen, or its middle:
     // KWin's own action, by the name its shortcut goes by, on the window in

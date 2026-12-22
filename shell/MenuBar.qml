@@ -256,16 +256,24 @@ PanelWindow {
     function windowMenu() {
         const window = Apps.focusedWindow();
         const any = window.row >= 0;
+        const alt = Popups.optionHeld;
         return [
-            { text: "Minimize", shortcut: "⌘M", enabled: any, action: () => Apps.minimizeWindow(window) },
-            { text: "Zoom", enabled: any, action: () => Apps.zoomWindow(window) },
+            alt
+                ? { text: "Minimize All", shortcut: "⌥⌘M", enabled: any, action: () => Apps.minimizeAll(window.row) }
+                : { text: "Minimize", shortcut: "⌘M", enabled: any, action: () => Apps.minimizeWindow(window) },
+            alt
+                ? { text: "Zoom All", enabled: any, action: () => Apps.zoomAll(window.row) }
+                : { text: "Zoom", enabled: any, action: () => Apps.zoomWindow(window) },
             { text: "Fill", enabled: any, action: () => Apps.fillWindow(window) },
             { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
             { separator: true },
             { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
             { text: Apps.activeFullScreen ? "Exit Full Screen" : "Enter Full Screen", shortcut: "⌃⌘F", enabled: any, action: () => Apps.fullScreenWindow(window) },
             { separator: true },
-            { text: "Close Window", enabled: any, action: () => Apps.closeWindow(window) },
+            { text: "Bring All to Front", enabled: any, action: () => Apps.activate(window.row) },
+            alt
+                ? { text: "Close All", shortcut: "⌥⌘W", enabled: any, action: () => Apps.closeAll(window.row) }
+                : { text: "Close Window", enabled: any, action: () => Apps.closeWindow(window) },
         ].concat(bar.windowsEnd());
     }
     // The end of any Window menu: a rule, then Apps.windowEntries.

@@ -48,6 +48,20 @@ Singleton {
             + ' /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "$1" "" >/dev/null 2>&1 && break; set -- "$1" yes; done',
             "sh", "file://" + path.split("/").map(encodeURIComponent).join("/"), "no"]);
     }
+    // Resolves an app's .desktop file across user, system, and Flatpak dirs and reveals it in Files.
+    function revealDesktop(appId) {
+        const clean = String(appId || "").replace(/\.desktop$/, "");
+        if (!clean) return;
+        Quickshell.execDetached(["sh", "-c",
+            'for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications /var/lib/flatpak/exports/share/applications; do'
+            + ' if [ -f "$d/$1.desktop" ]; then'
+            + '   u="file://$d/$1.desktop";'
+            + '   for name in org.ambrosia.files org.freedesktop.FileManager1; do'
+            + '     busctl --user --auto-start=yes call "$name" /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "$u" "" >/dev/null 2>&1 && exit 0;'
+            + '   done; exit 0;'
+            + ' fi; done',
+            "sh", clean]);
+    }
     // Opens Get Info (InfoWindow) in Files via FileManager1.ShowItemProperties.
     function info(paths) {
         if (!paths || paths.length === 0) return;
@@ -63,9 +77,10 @@ Singleton {
         if (!path) return;
         run(["ambrosia-preview", path]);
     }
-    // Copies plain text (such as a file pathname) to the Wayland clipboard.
+    // Copies plain text (such as a file pathname) to the Qt & Wayland clipboards.
     function copyText(text) {
         if (!text) return;
+        Quickshell.clipboardText = String(text);
         Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | wl-copy', "sh", String(text)]);
     }
     // Copies file URLs to the Wayland clipboard as text/uri-list (⌘C on Desktop).
