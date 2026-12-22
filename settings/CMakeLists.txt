@@ -2024,6 +2024,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorCsvToSqlActionPane.qml
     qml/AutomatorSpecifiedUrlsActionPane.qml
     qml/AutomatorGroupMailerActionPane.qml
+    qml/AutomatorPrintImagesActionPane.qml
+    qml/AutomatorRenderPdfImagesActionPane.qml
+    qml/AutomatorPdfMetadataActionPane.qml
+    qml/AutomatorWatermarkPdfActionPane.qml
+    qml/AutomatorQuartzFilterActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
