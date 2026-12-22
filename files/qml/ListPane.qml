@@ -364,6 +364,7 @@ FocusScope {
                 opacity: pane.finder.dimmed(name, isDir) ? 0.4 : 1
                 required property int index
                 required property string name
+                required property string displayName
                 required property string dateText
                 required property string openedText
                 required property string sizeText
@@ -433,7 +434,7 @@ FocusScope {
                     x: Finder.nameText + rowItem.indent
                     width: pane.nameEnd - x - 8 - (dots.width > 0 ? dots.width + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
-                    text: rowItem.name
+                    text: rowItem.displayName
                     elide: Text.ElideMiddle
                     color: rowItem.ink
                 }

@@ -112,12 +112,15 @@ public:
 
     // Days a trashed item is kept while trashExpires.
     static constexpr int trashDays = 30;
+    void notifyHideExtension(const QUrl &url);
 
 Q_SIGNALS:
     void changed();
     void sidebarChanged();
     void foldersFirstChanged();
     void trashExpiresChanged();
+    void showAllExtensionsChanged();
+    void hideExtensionChanged(const QUrl &url);
 
 private:
     explicit Prefs(QObject *parent = nullptr);

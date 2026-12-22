@@ -679,6 +679,15 @@ FolderModel::FolderModel(QObject *parent)
         if (columnOf(m_sortColumn) == Column::Name)
             resort();
     });
+    connect(Prefs::instance(), &Prefs::showAllExtensionsChanged, this, [this] {
+        if (rowCount() > 0)
+            Q_EMIT dataChanged(index(0), index(rowCount() - 1), {DisplayNameRole});
+    });
+    connect(Prefs::instance(), &Prefs::hideExtensionChanged, this, [this](const QUrl &url) {
+        for (const int row : rowsOf({url}))
+            if (row >= 0)
+                Q_EMIT dataChanged(index(row), index(row), {DisplayNameRole});
+    });
     // Tags live in an attribute no folder watch sees change: Files says so
     // itself when it tags something.
     connect(Tags::instance(), &Tags::changed, this, [this](const QList<QUrl> &urls) {
@@ -1263,6 +1272,7 @@ QHash<int, QByteArray> FolderModel::roleNames() const
         {ThumbRole, "thumb"},
         {OpenedRole, "opened"},
         {OpenedTextRole, "openedText"},
+        {DisplayNameRole, "displayName"},
     };
 }
 
@@ -1278,6 +1288,17 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const
     case NameRole:
     case Qt::DisplayRole:
         return displayOf(r);
+    case DisplayNameRole: {
+        const QString shown = displayOf(r);
+        if (app || dir)
+            return shown;
+        const bool showAll = Prefs::instance()->showAllExtensions();
+        if (showAll)
+            return shown;
+        const QUrl url = urlAt(index.row());
+        const bool hidden = url.isLocalFile() && Format::hasHiddenExtensionAttr(url.toLocalFile());
+        return Format::displayName(shown, false, hidden, false);
+    }
     case UrlRole:
         return urlAt(index.row());
     case IsDirRole:

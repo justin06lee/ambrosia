@@ -198,6 +198,7 @@ FocusScope {
                 opacity: pane.finder.dimmed(pane.finder.model.nameAt(index), isDir) ? 0.4 : 1
                 required property int index
                 required property string name
+                required property string displayName
                 required property bool isDir
                 required property string badge
                 required property url url
@@ -276,7 +277,7 @@ FocusScope {
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     maximumLineCount: 2
                     elide: Text.ElideRight
-                    text: pane.middleLabel(cell.name, width - leftPadding)
+                    text: pane.middleLabel(cell.displayName, width - leftPadding)
                     style: Theme.text.callout
                     color: cell.selected && pane.finder.looksActive ? Theme.accent.fg : Theme.color.label.primary
                 }

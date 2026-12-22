@@ -2227,9 +2227,12 @@ it is a copy.
     to delete the chosen one (asked first), the well of favorite tags
     (the dots a shortcut menu offers: a tag is dragged in from the list,
     and out to take it away; seven fit), and "Tint folders based on
-    tags". Short of Finder's: no
-    desktop items, no "show all filename extensions" (Files always shows
-    them); the 30 days are counted when Files starts and every six
+    tags". Since round 1596 Files also honors "Show all filename
+    extensions" (Settings ▸ Advanced) and per-file "Hide extension"
+    (Get Info ▸ Name & Extension, stored in `user.ambrosia.hide_extension`)
+    live across Icon, List, Column, and Preview panes while preserving
+    full filenames when renaming. Short of Finder's: no
+    desktop items; the 30 days are counted when Files starts and every six
     hours; a tag's checkbox has two states where Finder's has a third
     (a dash, whose meaning wasn't looked into); the new tag's name
     ("Untitled Tag") is a guess at Finder's.
@@ -2281,6 +2284,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1596 (Files `Show all filename extensions` & Get Info `Hide extension`, Gap #26):** Added `Format::displayName()` & `Format::hasHiddenExtensionAttr()` (`user.ambrosia.hide_extension` xattr) in `files/src/format.h/.cpp`, live `showAllExtensionsChanged` / `hideExtensionChanged` signals in `files/src/prefs.h/.cpp`, `ItemInfo::hideExtension` & `displayName` in `files/src/iteminfo.h/.cpp`, and `DisplayNameRole` (`"displayName"`) in `files/src/foldermodel.h/.cpp`. Wired the `"Hide extension"` checkbox into Get Info's `Name & Extension:` section (`files/qml/InfoWindow.qml`, dimmed when global `Show all filename extensions` overrides it) and updated `IconPane.qml`, `ListPane.qml`, `ColumnPane.qml`, and `PreviewPane.qml` to display `displayName` while keeping `RenameField` bound to full `name`. Verified `files/src/format.cpp` and `files/src/prefs.cpp` `-std=c++20 -Wall -Wextra -Werror` + standalone Qt6 xattr runtime test (`FORMAT_DISPLAY_NAME_TEST_PASS`; `505/505` bun tests + `bun run build` green).
 - **Round 1595 (Preview Real `Tools ▸ Assign Profile…` ICC `QColorSpace` Assignment & Preservation, Gap #25):** Wired `preview-app/qml/ProfileCard.qml`'s `onAssigned` signal through `PreviewWindow.qml` & `ImageView.qml` (`assignProfile`) to a real C++20 `QColorSpace` backend in `preview-app/src/app.h` & `app.cpp` (`App::assignProfile`, `App::colorProfile`). Maps all 8 ColorSync profiles (`sRGB IEC61966-2.1`, `Display P3`, `Adobe RGB (1998)`, `ACES CG Linear`, `Generic RGB Profile`, `Generic CMYK Profile`, `Generic Gray Gamma 2.2 Profile`, `ITU-R BT.2020`) to valid `QColorSpace` profiles with real embedded ICC data, updates Inspector's `ColorSync profile:` live via `App.revision`, participates in Undo/Save/Revert, and preserves `QColorSpace` across `applyColorAdjustments`, `App::draw`, and `writePicture` alpha flattening. Verified with a standalone `-std=c++20 -Wall -Wextra -Werror` Qt6 PNG ICC round-trip test across all 8 profiles (`ASSIGN_PROFILE_TEST_PASS`; `505/505` bun tests + `bun run build` green).
 - **Round 1594 (Photos Album Folders — `File ▸ New Folder` `⇧⌘N` & Indented Album Tree, Gap #25):** Added `AlbumFolder` (`m_albumFolders`, `Album::folderId`) persistence in `library.json` and `albumFolders`, `newAlbumFolder()`, `renameAlbumFolder()`, `deleteAlbumFolder()`, `albumFolderName()`, `moveAlbumToFolder()`, and `Library::holds("albumFolder:<id>", photo)` (aggregating all photos across albums in the folder) in `photos/src/library.h` & `library.cpp`. Upgraded `photos/qml/Sidebar.qml` (nested indented album rows under Album Folders, inline rename for folders, `Move to Folder` submenu, `New Folder` context item), `PhotosWindow.qml` (creating a new album while inside an album folder nests it automatically), and `MenuBar.qml` (`File ▸ New Folder` `⇧⌘N`). Verified `photos/src/library.cpp` `-std=c++20 -Wall -Wextra` zero-warning and `505/505` bun tests + `bun run build` green.
 - **Round 1593 (Files Quick Action `Remove Background`, Gap #26):** Added `FileOps::removeBackground(urls)` in `files/src/fileops.h` & `fileops.cpp` (`QtConcurrent::run` + perimeter-sampled perceptual color-distance flood-fill with 1-pixel soft alpha boundary feathering, preserving DPI and ICC color space, writing atomic `<stem> Background Removed.png` beside the original and selecting it in Files). Wired `"Remove Background"` into Finder's `Quick Actions` submenu in `files/qml/FinderWindow.qml`. Verified with a standalone `-std=c++20 -Wall -Wextra` Qt6 pixel test extracting `removeImageBackground()` directly from `fileops.cpp` (confirming clean transparent background cutout + solid foreground preservation; `505/505` bun tests + `bun run build` green).

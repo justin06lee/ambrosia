@@ -107,7 +107,18 @@ bool Prefs::suggestFileNames() const { return m_settings.value(u"suggestFileName
 void Prefs::setSuggestFileNames(bool on) { set(u"suggestFileNames"_s, on); }
 
 bool Prefs::showAllExtensions() const { return m_settings.value(u"showAllExtensions"_s, false).toBool(); }
-void Prefs::setShowAllExtensions(bool on) { set(u"showAllExtensions"_s, on); }
+void Prefs::setShowAllExtensions(bool on)
+{
+    if (on == showAllExtensions())
+        return;
+    set(u"showAllExtensions"_s, on);
+    Q_EMIT showAllExtensionsChanged();
+}
+
+void Prefs::notifyHideExtension(const QUrl &url)
+{
+    Q_EMIT hideExtensionChanged(url);
+}
 
 bool Prefs::warnExtension() const
 {

@@ -1,6 +1,7 @@
 #include "iteminfo.h"
 #include "metadata.h"
 #include "format.h"
+#include "prefs.h"
 #include "tags.h"
 #include "thumbnailer.h"
 
@@ -36,6 +37,7 @@ namespace {
 
 const char commentKey[] = "user.xdg.comment";
 const char stationeryKey[] = "user.ambrosia.stationery";
+const char hideExtensionKey[] = "user.ambrosia.hide_extension";
 
 // Where a URL's item is on this computer: its own path, or for the home
 // Trash (trash:/0-name/...), the file KIO keeps it in.
@@ -103,6 +105,13 @@ ItemInfo::ItemInfo(QObject *parent)
             Q_EMIT changed();
         }
     });
+    connect(Prefs::instance(), &Prefs::showAllExtensionsChanged, this, &ItemInfo::changed);
+    connect(Prefs::instance(), &Prefs::hideExtensionChanged, this, [this](const QUrl &url) {
+        if (url == m_url) {
+            m_hideExtension = Format::hasHiddenExtensionAttr(localPath(m_url));
+            Q_EMIT changed();
+        }
+    });
     m_progress.setInterval(150);
     connect(&m_progress, &QTimer::timeout, this, [this] {
         if (!m_count)
@@ -154,6 +163,7 @@ void ItemInfo::read(bool recount)
     m_comment.clear();
     m_locked = false;
     m_stationery = false;
+    m_hideExtension = false;
     m_tags.clear();
     m_access.clear();
     m_permissions.clear();
@@ -267,6 +277,7 @@ void ItemInfo::read(bool recount)
     char statVal[8];
     const ssize_t statGot = getxattr(native.constData(), stationeryKey, statVal, sizeof statVal);
     m_stationery = statGot > 0 && statVal[0] == '1';
+    m_hideExtension = Format::hasHiddenExtensionAttr(path);
     m_tags = Tags::read(path);
 
     const passwd *owner = getpwuid(sx.stx_uid);
@@ -466,6 +477,27 @@ void ItemInfo::setStationery(bool stationery)
         return;
     }
     m_stationery = stationery;
+    Q_EMIT changed();
+}
+
+QString ItemInfo::displayName() const
+{
+    return Format::displayName(title(), m_isDir && !m_package, m_hideExtension, Prefs::instance()->showAllExtensions());
+}
+
+void ItemInfo::setHideExtension(bool hide)
+{
+    if (hide == m_hideExtension || !m_exists)
+        return;
+    const QByteArray native = QFile::encodeName(localPath(m_url));
+    const int result = hide ? setxattr(native.constData(), hideExtensionKey, "1", 1, 0)
+                            : removexattr(native.constData(), hideExtensionKey);
+    if (result != 0 && !(!hide && errno == ENODATA)) {
+        qWarning("Files: couldn't keep hide_extension flag on %s: %s", native.constData(), strerror(errno));
+        return;
+    }
+    m_hideExtension = hide;
+    Prefs::instance()->notifyHideExtension(m_url);
     Q_EMIT changed();
 }
 

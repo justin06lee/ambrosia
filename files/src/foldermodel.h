@@ -89,6 +89,7 @@ public:
         ThumbRole, // its thumbnail's image source, or ""
         OpenedRole, // when it was last opened (its access time)
         OpenedTextRole,
+        DisplayNameRole, // filename with extension hidden when Hide extension is set and Show all extensions is off
     };
     Q_ENUM(Role)
 

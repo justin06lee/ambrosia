@@ -364,6 +364,16 @@ Window {
                             }
                         }
                     }
+                    Item { width: 1; height: 6; visible: !info.isDir && info.url.toString().startsWith("file:") }
+                    CheckRow {
+                        visible: !info.isDir && info.url.toString().startsWith("file:")
+                        enabled: !Prefs.showAllExtensions
+                        opacity: enabled ? 1.0 : 0.45
+                        height: 16
+                        text: "Hide extension"
+                        checked: info.hideExtension
+                        onToggled: if (enabled) info.hideExtension = !info.hideExtension
+                    }
                 }
 
                 InfoSection {

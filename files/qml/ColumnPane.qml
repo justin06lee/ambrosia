@@ -436,6 +436,7 @@ FocusScope {
                 opacity: owner.finder.dimmed(name, isDir) ? 0.4 : 1
                 required property int index
                 required property string name
+                required property string displayName
                 required property bool isDir
                 required property string badge
                 required property url url
@@ -485,7 +486,7 @@ FocusScope {
                     x: Finder.columnText
                     width: parent.width - x - Finder.columnChevron - 16 - (dots.width > 0 ? dots.width + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
-                    text: rowItem.name
+                    text: rowItem.displayName
                     font.weight: rowItem.lit ? Font.DemiBold : Font.Normal
                     elide: Text.ElideMiddle
                     color: rowItem.ink
@@ -691,7 +692,7 @@ FocusScope {
                 y: preview.nameBase - baselineOffset
                 width: preview.slotWidth
                 style: nameStyle
-                text: preview.info.name ?? ""
+                text: preview.info.displayName || preview.info.name || ""
                 elide: Text.ElideMiddle
             }
             Label {
