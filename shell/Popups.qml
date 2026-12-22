@@ -19,6 +19,9 @@ Singleton {
     // open as what it reads changes (the Wi-Fi networks); `handle` an app's
     // own menu (QsMenuHandle).
     property var levels: []
+    // True while Option (Alt) is held with a menu or popover open, flipping
+    // macOS alternate menu rows (e.g. Restart… -> Restart, Quit -> Force Quit).
+    property bool optionHeld: false
     // The menu bar title or Dock app whose menu is open.
     property string owner: ""
     // What is typed into the open menu's field, where it has one (Help's:
@@ -236,6 +239,7 @@ Singleton {
         kind = "";
         owner = "";
         levels = [];
+        optionHeld = false;
         helpPreview = null;
         confirmation = null;
         stack = null;

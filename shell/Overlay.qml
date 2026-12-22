@@ -88,16 +88,18 @@ PopupWindow {
             focus: overlay.active && Popups.kind !== "emoji" && !fielded
 
             Keys.onReleased: event => {
-                if (tilePopover.visible && event.key === Qt.Key_Alt) {
-                    tilePopover.optionHeld = false;
+                if (event.key === Qt.Key_Alt) {
+                    Popups.optionHeld = false;
+                    if (tilePopover.visible) tilePopover.optionHeld = false;
                     event.accepted = true;
                 }
             }
             Keys.onPressed: event => {
                 const depth = Popups.menuOpen ? Popups.levels.length : 0;
                 const menu = depth > 0 ? menus.itemAt(depth - 1) : null;
-                if (tilePopover.visible && event.key === Qt.Key_Alt) {
-                    tilePopover.optionHeld = true;
+                if (event.key === Qt.Key_Alt) {
+                    Popups.optionHeld = true;
+                    if (tilePopover.visible) tilePopover.optionHeld = true;
                     event.accepted = true;
                     return;
                 }
