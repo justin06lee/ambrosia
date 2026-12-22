@@ -18,6 +18,9 @@ Item {
     // The apps with a window, as { row, name, icon, appId }, read when this opens.
     property var running: []
     property int current: 0
+    property int anchor: 0
+    property var selectedIndices: []
+    property bool zoomed: false
     property string typed: ""
     onCurrentChanged: ensureVisible()
     Timer {
@@ -25,10 +28,26 @@ Item {
         interval: 900
         onTriggered: panel.typed = ""
     }
-    readonly property bool isFiles: {
-        const app = running[current];
+    function isSelected(idx) {
+        return selectedIndices.indexOf(idx) >= 0;
+    }
+    function selectedApps() {
+        const list = [];
+        for (let i = 0; i < selectedIndices.length; i++) {
+            const idx = selectedIndices[i];
+            if (idx >= 0 && idx < running.length) list.push(running[idx]);
+        }
+        if (list.length === 0 && current >= 0 && current < running.length)
+            list.push(running[current]);
+        return list;
+    }
+    function isFilesApp(app) {
         if (!app) return false;
         return app.appId === "org.ambrosia.files" || app.name === "Files" || app.name === "Finder";
+    }
+    readonly property bool isFiles: {
+        const sel = selectedApps();
+        return sel.length === 1 && isFilesApp(sel[0]);
     }
     readonly property color ground: Theme.dark ? "#222121" : "#ffffff"
     readonly property color ink: Theme.dark ? "#e1e1e1" : "#2c2c2c"
@@ -37,6 +56,7 @@ Item {
     readonly property color selFill: Theme.dark ? "#0059d1" : "#0064e1"
 
     function refresh(keepSelection) {
+        const prevSelectedIds = keepSelection ? selectedApps().map(a => a.appId) : [];
         const prevId = keepSelection && running[current] ? running[current].appId : "";
         const list = [];
         for (let row = 0; row < Apps.tasks.rowCount(); row++) {
@@ -50,21 +70,69 @@ Item {
         }
         // As a Mac's: by name, the file manager always last, the app in
         // front chosen.
-        const files = (app) => app.appId === "org.ambrosia.files" || app.name === "Files" || app.name === "Finder";
+        const files = (app) => isFilesApp(app);
         list.sort((a, b) => (files(a) - files(b)) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
         running = list;
         if (keepSelection && prevId !== "") {
             const idx = list.findIndex(app => app.appId === prevId);
             current = idx >= 0 ? idx : Math.max(0, Math.min(current, list.length - 1));
+            const nextSel = [];
+            for (let i = 0; i < list.length; i++) {
+                if (prevSelectedIds.indexOf(list[i].appId) >= 0) nextSel.push(i);
+            }
+            selectedIndices = nextSel.length > 0 ? nextSel : (list.length > 0 ? [current] : []);
+            anchor = Math.max(0, Math.min(anchor, Math.max(0, list.length - 1)));
         } else {
             current = Math.max(0, list.findIndex(app => app.active));
+            anchor = current;
+            selectedIndices = list.length > 0 ? [current] : [];
         }
     }
-    function move(step) {
-        if (running.length > 0) current = Math.max(0, Math.min(running.length - 1, current + step));
+    function selectSingle(idx) {
+        if (running.length === 0) return;
+        const clamped = Math.max(0, Math.min(running.length - 1, idx));
+        current = clamped;
+        anchor = clamped;
+        selectedIndices = [clamped];
     }
-    function jump(index) {
-        if (running.length > 0) current = Math.max(0, Math.min(running.length - 1, index));
+    function selectRange(idx) {
+        if (running.length === 0) return;
+        const clamped = Math.max(0, Math.min(running.length - 1, idx));
+        current = clamped;
+        const lo = Math.min(anchor, clamped);
+        const hi = Math.max(anchor, clamped);
+        const out = [];
+        for (let i = lo; i <= hi; i++) out.push(i);
+        selectedIndices = out;
+    }
+    function toggleSelect(idx) {
+        if (running.length === 0) return;
+        const clamped = Math.max(0, Math.min(running.length - 1, idx));
+        current = clamped;
+        anchor = clamped;
+        const next = selectedIndices.slice();
+        const pos = next.indexOf(clamped);
+        if (pos >= 0 && next.length > 1) next.splice(pos, 1);
+        else if (pos < 0) next.push(clamped);
+        next.sort((a, b) => a - b);
+        selectedIndices = next;
+    }
+    function selectAll() {
+        const out = [];
+        for (let i = 0; i < running.length; i++) out.push(i);
+        selectedIndices = out;
+    }
+    function move(step, extend) {
+        if (running.length === 0) return;
+        const next = Math.max(0, Math.min(running.length - 1, current + step));
+        if (extend) selectRange(next);
+        else selectSingle(next);
+    }
+    function jump(index, extend) {
+        if (running.length === 0) return;
+        const next = Math.max(0, Math.min(running.length - 1, index));
+        if (extend) selectRange(next);
+        else selectSingle(next);
     }
     function typeAhead(ch) {
         const c = String(ch ?? "").trim().toLowerCase();
@@ -76,7 +144,7 @@ Item {
             typed = c;
             idx = running.findIndex(app => app.name.toLowerCase().startsWith(typed));
         }
-        if (idx >= 0) current = idx;
+        if (idx >= 0) selectSingle(idx);
     }
     function ensureVisible() {
         if (current < 0 || list.height <= 0) return;
@@ -87,24 +155,46 @@ Item {
         else if (rowY + rowH > list.contentY + list.height)
             list.contentY = Math.max(0, rowY + rowH - list.height);
     }
-    function accept() {
-        const app = running[current];
-        if (!app) return;
-        if (isFiles) {
+    function performForceQuit(targets) {
+        let relaunchFiles = false;
+        for (let i = 0; i < targets.length; i++) {
+            const app = targets[i];
+            if (isFilesApp(app)) relaunchFiles = true;
             Apps.forceQuit(app.row);
+        }
+        if (relaunchFiles) {
             Quickshell.execDetached(["ambrosia-files"]);
-            Popups.forceQuitOpen = false;
+            if (targets.length === 1) Popups.forceQuitOpen = false;
+        }
+    }
+    function accept(immediate) {
+        const targets = selectedApps();
+        if (targets.length === 0) return;
+        if (targets.length === 1 && isFilesApp(targets[0])) {
+            performForceQuit(targets);
             return;
         }
+        if (immediate) {
+            performForceQuit(targets);
+            return;
+        }
+        const title = targets.length === 1
+            ? `Do you want to force “${targets[0].name}” to quit?`
+            : `Do you want to force ${targets.length} apps to quit?`;
         Popups.confirm(Popups.forceQuitScreen ?? Popups.screen ?? Quickshell.screens[0], {
-            title: `Do you want to force “${app.name}” to quit?`,
+            title: title,
             text: "You will lose any unsaved changes.",
             accept: "Force Quit",
-            action: () => Apps.forceQuit(app.row),
+            action: () => panel.performForceQuit(targets),
         });
     }
 
-    onVisibleChanged: if (visible) refresh(false)
+    onVisibleChanged: {
+        if (visible) {
+            zoomed = false;
+            refresh(false);
+        }
+    }
 
     Timer {
         interval: 1500
@@ -114,7 +204,7 @@ Item {
     }
 
     width: 370
-    height: 310
+    height: zoomed ? Math.max(310, Math.min(540, 152 + Math.max(7, running.length) * 22 + 8)) : 310
 
     // Soft macOS 26 floating utility window shadow.
     Rectangle {
@@ -241,6 +331,20 @@ Item {
                         GradientStop { position: 1.0; color: Theme.dark ? "#52c33c" : "#9fdf85" }
                     }
                 }
+                MouseArea {
+                    id: zoomHit
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: panel.zoomed = !panel.zoomed
+                }
+                Text {
+                    visible: zoomHit.containsMouse
+                    anchors.centerIn: parent
+                    text: "+"
+                    font.pixelSize: 10
+                    font.weight: Font.Bold
+                    color: "#004d00"
+                }
             }
 
             Text {
@@ -273,13 +377,13 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Sharp 1pt bordered scroll well (x=20, y=92, 330x158, radius 0).
+        // Sharp 1pt bordered scroll well (x=20, y=92, 330x158 at rest, radius 0).
         Rectangle {
             id: well
             x: 20
             y: 92
             width: 330
-            height: 158
+            height: panel.height - 152
             radius: 0
             color: panel.ground
             border.width: 1
@@ -314,7 +418,7 @@ Item {
                             id: row
                             required property var modelData
                             required property int index
-                            readonly property bool chosen: index === panel.current
+                            readonly property bool chosen: panel.selectedIndices.indexOf(index) >= 0
                             width: rows.width
                             height: 22
                             radius: 0
@@ -351,8 +455,15 @@ Item {
                             }
                             MouseArea {
                                 anchors.fill: parent
-                                onPressed: panel.current = row.index
-                                onDoubleClicked: panel.accept()
+                                onPressed: mouse => {
+                                    if (mouse.modifiers & Qt.ShiftModifier)
+                                        panel.selectRange(row.index);
+                                    else if (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+                                        panel.toggleSelect(row.index);
+                                    else
+                                        panel.selectSingle(row.index);
+                                }
+                                onDoubleClicked: Apps.activate(row.modelData.row)
                             }
                         }
                     }
@@ -363,7 +474,7 @@ Item {
         // Bottom-left shortcut hint.
         Text {
             x: 20
-            y: 266.5
+            y: panel.height - 43.5
             lineHeightMode: Text.FixedHeight
             lineHeight: 13
             text: "You can open this window by pressing\nCommand-Option-Escape."
@@ -379,7 +490,7 @@ Item {
             id: quit
             anchors.right: parent.right
             anchors.rightMargin: 16
-            y: 266
+            y: panel.height - 44
             width: Math.max(84, quitLabel.implicitWidth + 20)
             height: 28
             radius: 14
@@ -400,7 +511,7 @@ Item {
                 id: quitHit
                 anchors.fill: parent
                 enabled: panel.running.length > 0
-                onClicked: panel.accept()
+                onClicked: mouse => panel.accept((mouse.modifiers & Qt.AltModifier) !== 0)
             }
         }
     }

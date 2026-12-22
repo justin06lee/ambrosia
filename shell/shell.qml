@@ -125,12 +125,16 @@ ShellRoot {
                 anchors.fill: parent
                 focus: fqWin.shown
                 Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Escape) { Popups.forceQuitOpen = false; event.accepted = true; }
-                    else if (event.key === Qt.Key_Up) { fqPanel.move(-1); event.accepted = true; }
-                    else if (event.key === Qt.Key_Down) { fqPanel.move(1); event.accepted = true; }
-                    else if (event.key === Qt.Key_Home) { fqPanel.jump(0); event.accepted = true; }
-                    else if (event.key === Qt.Key_End) { fqPanel.jump(fqPanel.running.length - 1); event.accepted = true; }
-                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { fqPanel.accept(); event.accepted = true; }
+                    const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+                    const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                    const alt = (event.modifiers & Qt.AltModifier) !== 0;
+                    if (event.key === Qt.Key_Escape || (cmd && event.key === Qt.Key_W)) { Popups.forceQuitOpen = false; event.accepted = true; }
+                    else if (cmd && event.key === Qt.Key_A) { fqPanel.selectAll(); event.accepted = true; }
+                    else if (event.key === Qt.Key_Up) { fqPanel.move(-1, shift); event.accepted = true; }
+                    else if (event.key === Qt.Key_Down) { fqPanel.move(1, shift); event.accepted = true; }
+                    else if (event.key === Qt.Key_Home) { fqPanel.jump(0, shift); event.accepted = true; }
+                    else if (event.key === Qt.Key_End) { fqPanel.jump(fqPanel.running.length - 1, shift); event.accepted = true; }
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { fqPanel.accept(alt); event.accepted = true; }
                     else if (event.text.length === 1 && event.text.charCodeAt(0) >= 32 && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) {
                         fqPanel.typeAhead(event.text);
                         event.accepted = true;
