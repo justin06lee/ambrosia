@@ -1397,3 +1397,13 @@ void App::Open(const QStringList &files, const QString &token)
     else
         Q_EMIT openRequested(files);
 }
+
+void App::OpenMarkup(const QStringList &files, const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    if (files.isEmpty())
+        chooseFiles();
+    else
+        Q_EMIT openMarkupRequested(files);
+}

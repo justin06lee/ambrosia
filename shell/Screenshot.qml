@@ -99,6 +99,7 @@ Scope {
     function thumbMenu() {
         const p = screenshot.file;
         return [
+            { text: "Open in Preview Markup", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--markup", p]); } },
             { text: "Open in Preview", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", p]); } },
             { text: "Show in Files", action: () => { screenshot.up = false; Session.reveal(p); } },
             { separator: true },
@@ -287,6 +288,24 @@ Scope {
                     NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                 }
 
+                Item {
+                    id: dragCarrier
+                    width: thumb.width
+                    height: thumb.height
+                    Drag.dragType: Drag.Automatic
+                    Drag.supportedActions: Qt.CopyAction | Qt.MoveAction
+                    Drag.mimeData: ({ "text/uri-list": thumb.source.toString() })
+                    Drag.hotSpot.x: thumb.width / 2
+                    Drag.hotSpot.y: thumb.height / 2
+                    Drag.onDragFinished: dropAction => {
+                        Drag.active = false;
+                        if (dropAction !== Qt.IgnoreAction)
+                            screenshot.up = false;
+                        else if (screenshot.up && !thumbArea.containsMouse)
+                            linger.restart();
+                    }
+                }
+
                 MouseArea {
                     id: thumbArea
                     anchors.fill: parent
@@ -294,6 +313,7 @@ Scope {
                     cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     property real pressX: 0
+                    property real pressY: 0
                     property bool moved: false
                     // It waits while the pointer is on it.
                     onContainsMouseChanged: containsMouse ? linger.stop() : screenshot.up && linger.restart()
@@ -302,20 +322,29 @@ Scope {
                             linger.stop();
                             const sx = surface.modelData.width - surface.implicitWidth + thumb.x + mouse.x;
                             const sy = surface.modelData.height - surface.implicitHeight + thumb.y + mouse.y - Theme.size.menubar.height;
-                            Popups.openMenu(surface.modelData, "screenshot-thumb", screenshot.thumbMenu(), sx - 160, Math.max(8, sy - 140));
+                            Popups.openMenu(surface.modelData, "screenshot-thumb", screenshot.thumbMenu(), sx - 160, Math.max(8, sy - 160));
                             return;
                         }
                         pressX = mouse.x;
+                        pressY = mouse.y;
                         moved = false;
                         linger.stop();
+                        thumb.grabToImage(res => dragCarrier.Drag.imageSource = res.url);
                     }
                     onPositionChanged: mouse => {
                         if (!(mouse.buttons & Qt.LeftButton)) return;
                         const dx = mouse.x - pressX;
+                        const dy = mouse.y - pressY;
+                        // Dragging left or up pulls the screenshot out into an app window.
+                        if (!thumb.dragging && (dx < -12 || dy < -12)) {
+                            moved = true;
+                            dragCarrier.Drag.active = true;
+                            return;
+                        }
                         if (!moved && Math.abs(dx) > 5) moved = true;
-                        if (moved) {
+                        if (moved && dx > 0) {
                             thumb.dragging = true;
-                            thumb.dragX = Math.max(0, dx);
+                            thumb.dragX = dx;
                         }
                     }
                     onReleased: mouse => {
@@ -333,7 +362,7 @@ Scope {
                         }
                         if (!moved) {
                             screenshot.up = false;
-                            Session.open(screenshot.file);
+                            Session.run(["ambrosia-preview", "--markup", screenshot.file]);
                         }
                     }
                 }

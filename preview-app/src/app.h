@@ -182,10 +182,13 @@ public:
 public Q_SLOTS:
     // A second launch hands its files (and its activation token) over.
     Q_SCRIPTABLE void Open(const QStringList &files, const QString &token);
+    // Same as Open, with the Markup toolbar shown immediately (e.g., clicking a screenshot thumbnail).
+    Q_SCRIPTABLE void OpenMarkup(const QStringList &files, const QString &token);
 
 Q_SIGNALS:
     void appearanceChanged();
     void openRequested(const QStringList &files);
+    void openMarkupRequested(const QStringList &files);
     void chooseCancelled();
     void recentsChanged();
     void exportMeasured(int asked, qint64 bytes);
