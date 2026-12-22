@@ -79,7 +79,14 @@ test("a unit of another kind brings its partner; the other line's own unit chang
 });
 
 test("a search looks through every kind", () => {
-  expect(Units.found("pound").map((u: any) => u.name)).toEqual(["Pound", "Pound-Force", "Poundal", "Pound per Square Inch", "British Pound", "Foot Pound"]);
+  const pounds = Units.found("pound").map((u: any) => u.name);
+  expect(pounds.slice(0, 4)).toEqual(["Pound", "Pound-Force", "Poundal", "Pound per Square Inch"]);
+  expect(pounds).toContain("British Pound");
+  expect(pounds).toContain("Foot Pound");
+  expect(pounds).toContain("Egyptian Pound");
+  expect(Units.unitsOf("Currency").length).toBeGreaterThanOrEqual(150);
+  expect(Units.found("VND").map((u: any) => u.id)).toEqual(["VND"]);
+  expect(Units.found("AED").map((u: any) => u.id)).toEqual(["AED"]);
   expect(Units.found("kilogram").map((u: any) => u.name)).toEqual(["Kilogram", "Kilogram-Force"]);
   expect(Units.found("kg").map((u: any) => u.id)).toEqual(["kilogram"]);
   expect(Units.found("  ")).toEqual([]);
