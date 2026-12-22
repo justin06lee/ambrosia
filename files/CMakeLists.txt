@@ -175,6 +175,7 @@ qt_add_qml_module(ambrosia-files
         qml/UnmountDiskAlertSheet.qml
         qml/EjectFailedSheet.qml
         qml/DiscInsertActionSheet.qml
+        qml/CloudRetrieveProgressSheet.qml
     RESOURCES
         art/folder.svg
         art/document.svg
