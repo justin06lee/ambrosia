@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/highlight.h"
 #include "format.h"
 #include "../../kit/alert.h"
 #include "../../kit/resume.h"
@@ -116,6 +117,13 @@ QColor App::accent() const
     if (!m_options.appearance.isEmpty())
         return {};
     return QGuiApplication::palette().color(QPalette::Active, QPalette::Highlight);
+}
+
+QString App::highlightColor() const
+{
+    if (!m_options.appearance.isEmpty())
+        return QStringLiteral("auto");
+    return kitHighlightColor();
 }
 
 void App::openWindow(const QUrl &url, const QString &select)
