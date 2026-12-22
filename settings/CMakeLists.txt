@@ -1577,6 +1577,11 @@ qt_add_qml_module(ambrosia-settings
         qml/BrokenLoginKeychainSheet.qml
         qml/LoginKeychainUnlockSheet.qml
         qml/GatekeeperVerifyProgressSheet.qml
+        qml/BluetoothInsecureDeviceSheet.qml
+        qml/BluetoothJustWorksSheet.qml
+        qml/BluetoothNumericCompareSheet.qml
+        qml/BluetoothPasscodePromptSheet.qml
+        qml/BluetoothObjectPushSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
