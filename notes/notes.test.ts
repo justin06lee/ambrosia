@@ -409,3 +409,25 @@ describe("nested folders and smart folders", () => {
         expect(Notes.subfolderFault("2027", "Projects", ["Projects", "Projects/2026"])).toBe("");
     });
 });
+
+describe("highlight colors", () => {
+    test("round-trips all five macOS Notes highlight colors and ==text== shorthand in Markdown", () => {
+        const src = 'Plain <mark class="purple">**alpha**</mark> and <mark class="mint">beta</mark> plus ==gamma==';
+        const parsed = Notes.parse(src, 1000);
+        const runs = parsed.paragraphs[0].runs;
+        expect(runs.map((r: any) => [r.text, r.highlight || "", !!r.bold])).toEqual([
+            ["Plain ", "", false],
+            ["alpha", "purple", true],
+            [" and ", "", false],
+            ["beta", "mint", false],
+            [" plus ", "", false],
+            ["gamma", "purple", false],
+        ]);
+        const serialized = Notes.serialize(parsed);
+        expect(serialized).toContain('<mark class="purple">**alpha**</mark>');
+        expect(serialized).toContain('<mark class="mint">beta</mark>');
+        expect(serialized).toContain('<mark class="purple">gamma</mark>');
+        const reparsed = Notes.parse(serialized, 1000);
+        expect(reparsed.paragraphs[0].runs).toEqual(runs);
+    });
+});

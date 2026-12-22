@@ -25,7 +25,15 @@ Item {
         { kind: "dash", text: "– Dashed List", size: 14, weight: 400 },
         { kind: "number", text: "1. Numbered List", size: 14, weight: 400 },
     ]
-    readonly property real quoteY: Look.formatFirst + kinds.length * Look.formatPitch + 12.5
+    readonly property var highlightSwatches: [
+        { key: "purple", label: "Purple", dot: Look.dark ? "#c77dff" : "#af52de" },
+        { key: "pink", label: "Pink", dot: Look.dark ? "#ff6ca8" : "#ff2d55" },
+        { key: "orange", label: "Orange", dot: Look.dark ? "#ff9f45" : "#ff9500" },
+        { key: "mint", label: "Mint", dot: Look.dark ? "#4ee0b0" : "#00c7be" },
+        { key: "blue", label: "Blue", dot: Look.dark ? "#5cb8ff" : "#007aff" },
+    ]
+    readonly property real hlBarH: 30
+    readonly property real quoteY: Look.formatFirst + hlBarH + kinds.length * Look.formatPitch + 12.5
 
     visible: window.formatShown
     onVisibleChanged: if (visible) card.forceActiveFocus()
@@ -111,6 +119,53 @@ Item {
             color: Look.dark ? "#3affffff" : "#26000000"
         }
 
+        // Highlight color dots (Purple, Pink, Orange, Mint, Blue) under B I U S.
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Look.formatRule + 7
+            spacing: 11
+            Repeater {
+                model: menu.highlightSwatches
+                Item {
+                    id: swatch
+                    required property var modelData
+                    readonly property bool active: menu.hands.highlight === modelData.key
+                    width: 20
+                    height: 20
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Highlight " + modelData.label
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 18
+                        height: 18
+                        radius: 9
+                        color: "transparent"
+                        border.width: swatch.active ? 2 : (swHover.hovered ? 1.5 : 0)
+                        border.color: swatch.active ? swatch.modelData.dot : Look.subtitle
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: swatch.active ? 11 : 13
+                        height: width
+                        radius: width / 2
+                        color: swatch.modelData.dot
+                    }
+                    HoverHandler { id: swHover; cursorShape: Qt.PointingHandCursor }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: menu.window.format("highlight:" + swatch.modelData.key, true)
+                    }
+                }
+            }
+        }
+        Rectangle {
+            x: 13
+            y: Look.formatRule + menu.hlBarH
+            width: parent.width - 26
+            height: 0.5
+            color: Look.dark ? "#3affffff" : "#26000000"
+        }
+
         Repeater {
             model: menu.kinds
             Item {
@@ -119,7 +174,7 @@ Item {
                 required property int index
                 readonly property bool current: menu.hands.kind === modelData.kind
                 x: 5
-                y: Look.formatFirst + index * Look.formatPitch - height / 2
+                y: Look.formatFirst + menu.hlBarH + index * Look.formatPitch - height / 2
                 width: card.width - 10
                 height: 28
                 Accessible.role: Accessible.MenuItem
@@ -160,7 +215,7 @@ Item {
         }
         Rectangle {
             x: 13
-            y: Look.formatFirst + (menu.kinds.length - 1) * Look.formatPitch + 21
+            y: Look.formatFirst + menu.hlBarH + (menu.kinds.length - 1) * Look.formatPitch + 21
             width: parent.width - 26
             height: 0.5
             color: Look.dark ? "#3affffff" : "#26000000"

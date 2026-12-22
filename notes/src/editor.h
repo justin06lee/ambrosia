@@ -29,6 +29,7 @@ class QTextTableFormat;
 struct Marks {
     bool bold = false, italic = false, underline = false, strike = false;
     QString link;
+    QString highlight;
 };
 
 // The window's hands on a note's text: the QML TextEdit shows and edits
@@ -73,6 +74,8 @@ class Editor : public QObject, public QTextObjectInterface
     Q_PROPERTY(QString monoFamily READ monoFamily WRITE setMonoFamily NOTIFY monoFamilyChanged)
     // A link's color.
     Q_PROPERTY(QColor linkColor READ linkColor WRITE setLinkColor NOTIFY linkColorChanged)
+    // Dark appearance (selects Dark vs Light tinted highlight colors).
+    Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY darkChanged)
     // The directory pictures are kept in.
     Q_PROPERTY(QString attachments READ attachments WRITE setAttachments NOTIFY attachmentsChanged)
     // At the cursor, or where the selection begins: the characters' marks,
@@ -82,6 +85,7 @@ class Editor : public QObject, public QTextObjectInterface
     Q_PROPERTY(bool italic READ italic NOTIFY formatChanged)
     Q_PROPERTY(bool underline READ underline NOTIFY formatChanged)
     Q_PROPERTY(bool strike READ strike NOTIFY formatChanged)
+    Q_PROPERTY(QString highlight READ highlight NOTIFY formatChanged)
     Q_PROPERTY(QString kind READ kind NOTIFY formatChanged)
     Q_PROPERTY(bool quote READ quote NOTIFY formatChanged)
     Q_PROPERTY(bool checked READ checked NOTIFY formatChanged)
@@ -115,6 +119,8 @@ public:
     void setMonoFamily(const QString &family);
     QColor linkColor() const { return m_linkColor; }
     void setLinkColor(const QColor &color);
+    bool dark() const { return m_dark; }
+    void setDark(bool dark);
     QString attachments() const { return m_attachments; }
     void setAttachments(const QString &directory);
 
@@ -126,6 +132,7 @@ public:
     bool italic() const;
     bool underline() const;
     bool strike() const;
+    QString highlight() const;
     QString kind() const;
     bool quote() const;
     bool checked() const;
@@ -144,6 +151,7 @@ public:
     Q_INVOKABLE void setItalic(bool on);
     Q_INVOKABLE void setUnderline(bool on);
     Q_INVOKABLE void setStrike(bool on);
+    Q_INVOKABLE void setHighlight(const QString &color);
     // The selection's paragraphs take a kind; a list's kind chosen where
     // every one has it already turns them back to body text.
     Q_INVOKABLE void setKind(const QString &kind);
@@ -227,6 +235,7 @@ Q_SIGNALS:
     void selectionChanged();
     void monoFamilyChanged();
     void linkColorChanged();
+    void darkChanged();
     void attachmentsChanged();
     void formatChanged();
     void markersChanged();
@@ -282,6 +291,7 @@ private:
     QPointer<QTextDocument> m_connected;
     QString m_mono = QStringLiteral("monospace");
     QColor m_linkColor = QColor(0xff, 0xd6, 0x0a);
+    bool m_dark = true;
     QString m_attachments;
     // A picture as large as it is ever shown; how large its file says it
     // is; the one last drawn, at the size it was drawn.

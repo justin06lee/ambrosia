@@ -31,7 +31,11 @@ QtObject {
         case "checked": hands.setChecked(!hands.checked); break;
         case "in": hands.indent(1); break;
         case "out": hands.indent(-1); break;
-        default: hands.setKind(what);
+        default:
+            if (String(what).startsWith("highlight:"))
+                hands.setHighlight(String(what).slice(10));
+            else
+                hands.setKind(what);
         }
         if (!stay)
             window.focusNote();

@@ -53,6 +53,7 @@ export function textOf(para) {
 
 const flags = ["bold", "italic", "underline", "strike"];
 const marks = { bold: ["**", "**"], italic: ["*", "*"], underline: ["<u>", "</u>"], strike: ["~~", "~~"] };
+export const highlightColors = ["purple", "pink", "orange", "mint", "blue"];
 
 function isSpace(c) {
     return c === " " || c === "\t" || c === "\u2028" || c === "\u00a0";
@@ -71,7 +72,7 @@ function escaped(text, inLink) {
             out += "\\" + c;
         else if (c === "~" && (before === "~" || after === "~"))
             out += "\\~";
-        else if (c === "<" && (text.startsWith("u>", at + 1) || text.startsWith("/u>", at + 1)))
+        else if (c === "<" && (text.startsWith("u>", at + 1) || text.startsWith("/u>", at + 1) || text.startsWith("mark", at + 1) || text.startsWith("/mark>", at + 1)))
             out += "\\<";
         else if (c === "_" && !isWord(before) && after !== undefined && !isSpace(after))
             out += "\\_";
@@ -134,7 +135,7 @@ function pieces(runs) {
             if (picture)
                 to = from + 1;
             cut.push({ text: text.slice(from, to), space: space, bold: !!run.bold, italic: !!run.italic, underline: !!run.underline, strike: !!run.strike,
-                       link: picture ? "" : run.link || "", picture: picture });
+                       link: picture ? "" : run.link || "", highlight: picture ? "" : (run.highlight || ""), picture: picture });
             from = to;
         }
     }
@@ -151,6 +152,7 @@ function pieces(runs) {
         for (const flag of flags)
             cut[at][flag] = within && cut[before][flag] && cut[after][flag];
         cut[at].link = within ? cut[before].link : "";
+        cut[at].highlight = (within && cut[before].highlight === cut[after].highlight) ? cut[before].highlight : "";
     }
     return cut;
 }
@@ -177,12 +179,18 @@ function linkForm(cut, at) {
 }
 
 function inlineOut(runs) {
-    let out = "", open = [], link = "", form = "";
+    let out = "", open = [], link = "", form = "", hl = "";
     const cut = pieces(runs);
     const shut = (keep) => {
         for (let at = open.length - 1; at >= keep; --at)
             out += marks[open[at]][1];
         open = open.slice(0, keep);
+    };
+    const endHighlight = () => {
+        if (hl !== "") {
+            out += "</mark>";
+            hl = "";
+        }
     };
     const endLink = () => {
         if (link !== "")
@@ -195,12 +203,20 @@ function inlineOut(runs) {
             // A mark never runs across a link's end: Markdown reads the
             // words of a link by themselves.
             shut(0);
+            endHighlight();
             endLink();
             link = piece.link;
             if (link !== "") {
                 form = linkForm(cut, k);
                 out += form === "full" ? "[" : form === "angle" ? "<" : "";
             }
+        }
+        if (piece.highlight !== hl) {
+            shut(0);
+            endHighlight();
+            hl = piece.highlight;
+            if (hl !== "")
+                out += '<mark class="' + hl + '">';
         }
         let keep = open.length;
         for (let at = 0; at < open.length; ++at) {
@@ -222,23 +238,28 @@ function inlineOut(runs) {
             out += link !== "" && form !== "full" ? piece.text : escaped(piece.text, link !== "");
     }
     shut(0);
+    endHighlight();
     endLink();
     return out;
 }
 
 function inlineIn(source) {
     const runs = [];
-    let state = { bold: false, italic: false, underline: false, strike: false };
+    let state = { bold: false, italic: false, underline: false, strike: false, highlight: "" };
     let under = false; // italic opened by an underscore
     let buffer = "";
     const flush = () => {
         if (buffer === "")
             return;
         const last = runs[runs.length - 1];
-        if (last && !last.link && !last.picture && flags.every(flag => last[flag] === state[flag]))
+        if (last && !last.link && !last.picture && (last.highlight || "") === state.highlight && flags.every(flag => last[flag] === state[flag]))
             last.text += buffer;
-        else
-            runs.push({ text: buffer, bold: state.bold, italic: state.italic, underline: state.underline, strike: state.strike });
+        else {
+            const r = { text: buffer, bold: state.bold, italic: state.italic, underline: state.underline, strike: state.strike };
+            if (state.highlight)
+                r.highlight = state.highlight;
+            runs.push(r);
+        }
         buffer = "";
     };
     // A mark opens only before something and closes only after something.
@@ -248,12 +269,15 @@ function inlineIn(source) {
     const special = (text, more) => {
         flush();
         const run = { text: text, bold: state.bold || !!more.bold, italic: state.italic || !!more.italic, underline: state.underline || !!more.underline, strike: state.strike || !!more.strike };
+        const h = more.highlight || state.highlight || "";
+        if (h)
+            run.highlight = h;
         if (more.link)
             run.link = more.link;
         if (more.picture)
             run.picture = more.picture;
         const last = runs[runs.length - 1];
-        if (last && run.link && last.link === run.link && flags.every(flag => last[flag] === run[flag]))
+        if (last && run.link && last.link === run.link && (last.highlight || "") === (run.highlight || "") && flags.every(flag => last[flag] === run[flag]))
             last.text += text;
         else
             runs.push(run);
@@ -279,7 +303,7 @@ function inlineIn(source) {
             const where = link ? (link[2] !== undefined ? link[2] : link[3]) : "";
             if (link && where !== "" && link[1] !== "") {
                 for (const run of inlineIn(link[1]))
-                    special(run.text, { bold: run.bold, italic: run.italic, underline: run.underline, strike: run.strike, link: where });
+                    special(run.text, { bold: run.bold, italic: run.italic, underline: run.underline, strike: run.strike, highlight: run.highlight, link: where });
                 at += link[0].length;
                 continue;
             }
@@ -341,6 +365,32 @@ function inlineIn(source) {
             flush();
             state.underline = false;
             at += 4;
+            continue;
+        }
+        if (c === "<" && source.startsWith("mark", at + 1)) {
+            const m = /^<mark(?:\s+class="([a-z]+)")?>/i.exec(source.slice(at));
+            if (m) {
+                flush();
+                const col = (m[1] || "purple").toLowerCase();
+                state.highlight = highlightColors.includes(col) ? col : "purple";
+                at += m[0].length;
+                continue;
+            }
+        }
+        if (c === "<" && source.startsWith("/mark>", at + 1)) {
+            flush();
+            state.highlight = "";
+            at += 7;
+            continue;
+        }
+        if (c === "=" && source[at + 1] === "=") {
+            if (fits(state.highlight === "", state.highlight !== "", source[at - 1], source[at + 2])) {
+                flush();
+                state.highlight = state.highlight === "" ? "purple" : "";
+            } else {
+                buffer += "==";
+            }
+            at += 2;
             continue;
         }
         if (c === "_") {
