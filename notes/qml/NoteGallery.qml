@@ -125,9 +125,28 @@ Item {
                                         asynchronous: true
                                     }
 
-                                    // Text preview when no image
+                                    // Locked note cover in gallery card
                                     Column {
-                                        visible: cardItem.pic === ""
+                                        visible: !!cardItem.modelData.locked
+                                        anchors.centerIn: parent
+                                        spacing: 6
+                                        Glyph {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            name: !!gallery.window.unlockedPasswords[cardItem.modelData.key] ? "unlock" : "lock"
+                                            size: 26
+                                            color: Look.tint
+                                        }
+                                        Label {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: "Locked"
+                                            font.pixelSize: 11
+                                            color: Look.note
+                                        }
+                                    }
+
+                                    // Text preview when no image and not locked
+                                    Column {
+                                        visible: cardItem.pic === "" && !cardItem.modelData.locked
                                         anchors.fill: parent
                                         anchors.margins: 12
                                         spacing: 4

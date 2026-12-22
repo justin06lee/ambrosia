@@ -1,0 +1,327 @@
+import QtQuick
+import QtQuick.Effects
+import Ambrosia
+
+// File ▸ Lock Note / Remove Lock modal sheet, styled to macOS 27.3 true sRGB
+// tokens (matching FolderSheet.qml): "set" mode asks for Password, Verify, and
+// optional Hint; "remove" mode asks for the current password to permanently
+// decrypt the note back to plaintext Markdown.
+Item {
+    id: sheet
+
+    property var window: null
+    property bool dark: Theme.dark
+    property string mode: "set" // "set" | "remove"
+    property string noteTitle: ""
+    property string errorText: ""
+    property var onAccepted: null
+
+    readonly property bool isSet: mode === "set"
+    readonly property bool canSubmit: isSet
+        ? (pwInput.text.length > 0 && verifyInput.text.length > 0 && pwInput.text === verifyInput.text)
+        : pwInput.text.length > 0
+    readonly property bool mismatch: isSet && verifyInput.text.length > 0 && pwInput.text !== verifyInput.text
+
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#444242" : "#dadada"
+    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color mutedInk: dark ? "#a09e9d" : "#6c6c6c"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#bcbcbc"
+    readonly property color errInk: dark ? "#ff6961" : "#d70015"
+
+    function askSet(title, then) {
+        mode = "set";
+        noteTitle = title || "Note";
+        errorText = "";
+        pwInput.text = "";
+        verifyInput.text = "";
+        hintInput.text = "";
+        onAccepted = then;
+        visible = true;
+        pwInput.forceActiveFocus();
+    }
+
+    function askRemove(title, then) {
+        mode = "remove";
+        noteTitle = title || "Note";
+        errorText = "";
+        pwInput.text = "";
+        verifyInput.text = "";
+        hintInput.text = "";
+        onAccepted = then;
+        visible = true;
+        pwInput.forceActiveFocus();
+    }
+
+    function dismiss() {
+        visible = false;
+        pwInput.text = "";
+        verifyInput.text = "";
+        hintInput.text = "";
+        errorText = "";
+    }
+
+    function submit() {
+        if (!canSubmit) {
+            if (mismatch)
+                errorText = "Passwords do not match.";
+            return;
+        }
+        const cb = onAccepted;
+        if (!cb) {
+            dismiss();
+            return;
+        }
+        const result = cb(pwInput.text, hintInput.text.trim());
+        if (result === false) {
+            errorText = "Incorrect password. Try again.";
+            pwInput.selectAll();
+            pwInput.forceActiveFocus();
+            return;
+        }
+        dismiss();
+    }
+
+    anchors.fill: parent
+    visible: false
+
+    Rectangle {
+        anchors.fill: parent
+        color: sheet.dark ? "#40000000" : "#26000000"
+    }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: sheet.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 400
+        height: sheet.isSet ? 256 : 184
+        radius: 16
+        color: sheet.ground
+        border.width: 1
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+
+        // Heading
+        Text {
+            x: 20; y: 20; width: 360
+            text: sheet.isSet ? "Lock Note" : "Remove Lock"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.weight: 700
+            color: sheet.ink
+            renderType: Text.NativeRendering
+        }
+
+        // Subtitle
+        Text {
+            x: 20; y: 40; width: 360
+            elide: Text.ElideRight
+            text: sheet.isSet
+                ? ("Set a password to encrypt “" + sheet.noteTitle + "” on disk.")
+                : ("Enter the password to remove encryption from “" + sheet.noteTitle + "”.")
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            color: sheet.mutedInk
+            renderType: Text.NativeRendering
+        }
+
+        // Password row
+        Text {
+            x: 20; y: 74; width: 78
+            horizontalAlignment: Text.AlignRight
+            text: "Password:"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.bodyInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            x: 106; y: 69; width: 274; height: 26; radius: 6
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
+            TextInput {
+                id: pwInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: Text.AlignVCenter
+                echoMode: TextInput.Password
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                selectionColor: sheet.dark ? "#4a4a4a" : "#d4d4d4"
+                selectedTextColor: sheet.ink
+                clip: true
+                onTextEdited: sheet.errorText = ""
+                Keys.onReturnPressed: sheet.isSet ? verifyInput.forceActiveFocus() : sheet.submit()
+                Keys.onEnterPressed: sheet.isSet ? verifyInput.forceActiveFocus() : sheet.submit()
+                Keys.onTabPressed: if (sheet.isSet) verifyInput.forceActiveFocus()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Verify row (set mode)
+        Text {
+            visible: sheet.isSet
+            x: 20; y: 110; width: 78
+            horizontalAlignment: Text.AlignRight
+            text: "Verify:"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.bodyInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            visible: sheet.isSet
+            x: 106; y: 105; width: 274; height: 26; radius: 6
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: verifyInput.activeFocus ? "#017aff" : sheet.fieldRim
+            TextInput {
+                id: verifyInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: Text.AlignVCenter
+                echoMode: TextInput.Password
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                selectionColor: sheet.dark ? "#4a4a4a" : "#d4d4d4"
+                selectedTextColor: sheet.ink
+                clip: true
+                onTextEdited: sheet.errorText = ""
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onTabPressed: hintInput.forceActiveFocus()
+                Keys.onEscapePressed: sheet.dismiss()
+            }
+        }
+
+        // Hint row (set mode)
+        Text {
+            visible: sheet.isSet
+            x: 20; y: 146; width: 78
+            horizontalAlignment: Text.AlignRight
+            text: "Hint:"
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: sheet.bodyInk
+            renderType: Text.NativeRendering
+        }
+        Rectangle {
+            visible: sheet.isSet
+            x: 106; y: 141; width: 274; height: 26; radius: 6
+            color: sheet.fieldFill
+            border.width: 1
+            border.color: hintInput.activeFocus ? "#017aff" : sheet.fieldRim
+            TextInput {
+                id: hintInput
+                anchors.fill: parent
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.ink
+                selectionColor: sheet.dark ? "#4a4a4a" : "#d4d4d4"
+                selectedTextColor: sheet.ink
+                clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                Text {
+                    visible: hintInput.text === ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Optional"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: sheet.mutedInk
+                    renderType: Text.NativeRendering
+                }
+            }
+        }
+
+        // Validation / error line
+        Text {
+            x: 106
+            y: sheet.isSet ? 176 : 104
+            width: 274
+            visible: text !== ""
+            text: sheet.errorText !== "" ? sheet.errorText : (sheet.mismatch ? "Passwords do not match." : "")
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            color: sheet.errInk
+            renderType: Text.NativeRendering
+        }
+
+        // Cancel button
+        Rectangle {
+            x: 184
+            y: card.height - 44
+            width: 84
+            height: 24
+            radius: 6
+            color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            Text {
+                anchors.centerIn: parent
+                text: "Cancel"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: sheet.bodyInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+        }
+
+        // Primary action button
+        Rectangle {
+            x: 276
+            y: card.height - 44
+            width: 104
+            height: 24
+            radius: 6
+            color: !sheet.canSubmit ? sheet.btnDisabled : okMa.pressed ? "#0066d6" : "#017aff"
+            Text {
+                anchors.centerIn: parent
+                text: sheet.isSet ? "Lock Note" : "Remove Lock"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: sheet.canSubmit ? 500 : 400
+                color: sheet.canSubmit ? "#ffffff" : sheet.disabledInk
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: okMa
+                anchors.fill: parent
+                enabled: sheet.canSubmit
+                onClicked: sheet.submit()
+            }
+        }
+    }
+}

@@ -1,0 +1,170 @@
+import QtQuick
+import Ambrosia
+import Notes
+
+// Cover pane shown in place of the editor when a locked note is selected and
+// has not yet been unlocked in this session, matching macOS Notes' centered
+// lock emblem, title, optional password hint, password field, and Unlock CTA.
+Item {
+    id: view
+
+    property bool dark: Look.dark
+    property string noteTitle: "Locked Note"
+    property string hint: ""
+    property string errorText: ""
+    signal unlockRequested(string password)
+
+    readonly property color ink: dark ? "#fbfbfb" : "#1d1d1f"
+    readonly property color mutedInk: dark ? "#9c9a99" : "#6e6e73"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#d4d4d4"
+    readonly property color errInk: dark ? "#ff6961" : "#d70015"
+
+    function reset(titleText, hintText) {
+        noteTitle = titleText || "Locked Note";
+        hint = hintText || "";
+        errorText = "";
+        pw.text = "";
+        pw.forceActiveFocus();
+    }
+
+    function fail(msg) {
+        errorText = msg || "Incorrect password. Try again.";
+        pw.selectAll();
+        pw.forceActiveFocus();
+    }
+
+    function tryUnlock() {
+        if (pw.text.length === 0)
+            return;
+        view.unlockRequested(pw.text);
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: view.dark ? "#1e1e1e" : Look.noteFill
+    }
+
+    Column {
+        anchors.centerIn: parent
+        width: 300
+        spacing: 12
+
+        Item {
+            width: 56
+            height: 56
+            anchors.horizontalCenter: parent.horizontalCenter
+            Rectangle {
+                anchors.fill: parent
+                radius: 28
+                color: view.dark ? "#2f2d2c" : "#f2f1ef"
+            }
+            Glyph {
+                anchors.centerIn: parent
+                name: "lock"
+                size: 28
+                color: Look.tint
+            }
+        }
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: "This note is locked."
+            font.family: Theme.uiFont
+            font.pixelSize: 18
+            font.weight: 700
+            color: view.ink
+            renderType: Text.NativeRendering
+        }
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            text: view.hint !== ""
+                ? ("Enter the password for “" + view.noteTitle + "” (Hint: " + view.hint + ")")
+                : ("Enter the password to view “" + view.noteTitle + "”.")
+            wrapMode: Text.Wrap
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            color: view.mutedInk
+            renderType: Text.NativeRendering
+        }
+
+        Rectangle {
+            width: 240
+            height: 28
+            radius: 7
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: view.fieldFill
+            border.width: 1
+            border.color: pw.activeFocus ? Look.tint : view.fieldRim
+
+            TextInput {
+                id: pw
+                anchors.fill: parent
+                anchors.leftMargin: 9
+                anchors.rightMargin: 9
+                verticalAlignment: Text.AlignVCenter
+                echoMode: TextInput.Password
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                color: view.ink
+                selectionColor: view.dark ? "#4a4a4a" : "#d4d4d4"
+                selectedTextColor: view.ink
+                clip: true
+                onTextEdited: view.errorText = ""
+                Keys.onReturnPressed: view.tryUnlock()
+                Keys.onEnterPressed: view.tryUnlock()
+
+                Text {
+                    visible: pw.text === ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Enter Password"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: view.mutedInk
+                    renderType: Text.NativeRendering
+                }
+            }
+        }
+
+        Text {
+            visible: view.errorText !== ""
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: view.errorText
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            color: view.errInk
+            renderType: Text.NativeRendering
+        }
+
+        Rectangle {
+            width: 108
+            height: 28
+            radius: 14
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: pw.text.length === 0
+                ? (view.dark ? "#302f2e" : "#ecebea")
+                : unlockMa.pressed ? "#0066d6" : "#017aff"
+            Text {
+                anchors.centerIn: parent
+                text: "Unlock"
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 500
+                color: pw.text.length === 0 ? view.mutedInk : "#ffffff"
+                renderType: Text.NativeRendering
+            }
+            MouseArea {
+                id: unlockMa
+                anchors.fill: parent
+                enabled: pw.text.length > 0
+                onClicked: view.tryUnlock()
+            }
+        }
+    }
+}

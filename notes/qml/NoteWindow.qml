@@ -29,6 +29,8 @@ Window {
     // What the menu bar, the keys and the pane ask a Notes window.
     readonly property string chosen: key
     readonly property bool inDeleted: key.startsWith(Logic.deleted + "/")
+    readonly property bool isChosenLocked: main.rowOf(key)?.locked ?? false
+    readonly property bool hasUnlockedLockedNotes: main.hasUnlockedLockedNotes
     readonly property bool editable: open !== null && !inDeleted
     readonly property var edit: pane.edit
     readonly property string currentKind: open !== null ? hands.kind : ""
@@ -147,6 +149,17 @@ Window {
     }
     function togglePin(which) {
         main.togglePin(which);
+    }
+    function lockNote(which) {
+        main.showMain();
+        main.lockNote(which);
+    }
+    function removeLock(which) {
+        main.showMain();
+        main.removeLock(which);
+    }
+    function closeAllLockedNotes() {
+        main.closeAllLockedNotes();
     }
     function recover(which) {
         main.recover(which);

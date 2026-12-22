@@ -475,3 +475,35 @@ describe("generic file and PDF attachments", () => {
         expect(Notes.picturesOf(again)).toEqual(pics);
     });
 });
+
+describe("locked notes", () => {
+    test("round-trips locked frontmatter, hides body/tags/search plaintext, and preserves title", () => {
+        const plain = Notes.parse("Tax Vault\nSecret PIN 4829 #finance\n", 1000);
+        const payload = "v1:AAAAAAAAAAAAAAAAAAAAAA==:AAAAAAAAAAAAAAAA:Y2lwaGVydGV4dA==:AAAAAAAAAAAAAAAAAAAAAA==";
+        const locked = Notes.lockedNote(plain, payload, "bank PIN");
+        const serialized = Notes.serialize(locked);
+        expect(serialized).toContain("locked: true");
+        expect(serialized).toContain("lock-title: Tax Vault");
+        expect(serialized).toContain("lock-hint: bank PIN");
+        expect(serialized).toContain(payload);
+        expect(serialized).not.toContain("4829");
+
+        const reparsed = Notes.parse(serialized, 2000);
+        expect(reparsed.locked).toBe(true);
+        expect(reparsed.lockTitle).toBe("Tax Vault");
+        expect(reparsed.lockHint).toBe("bank PIN");
+        expect(reparsed.lockPayload).toBe(payload);
+        expect(Notes.titleOf(reparsed)).toBe("Tax Vault");
+        expect(Notes.snippetOf(reparsed)).toBe("Locked");
+        expect(Notes.plainOf(reparsed)).toBe("Tax Vault");
+        expect(Notes.plainOf(reparsed)).not.toContain("4829");
+        expect(Notes.tagsOf(reparsed)).toEqual([]);
+        expect(Notes.isEmpty(reparsed)).toBe(false);
+
+        const row = Notes.entry("Notes", "n1", reparsed);
+        expect(row.locked).toBe(true);
+        expect(row.lockHint).toBe("bank PIN");
+        expect(Notes.found([row], "4829")).toEqual([]);
+        expect(Notes.found([row], "Tax").map((r: any) => r.id)).toEqual(["n1"]);
+    });
+});

@@ -68,6 +68,17 @@ Platform.MenuBar {
             enabled: bar.notes.open !== null && !bar.notes.inDeleted
             onTriggered: bar.notes.togglePin(bar.notes.chosen)
         }
+        Platform.MenuItem {
+            text: bar.notes.isChosenLocked ? "Remove Lock…" : "Lock Note…"
+            enabled: bar.notes.open !== null && !bar.notes.inDeleted
+            onTriggered: bar.notes.isChosenLocked ? bar.notes.removeLock(bar.notes.chosen) : bar.notes.lockNote(bar.notes.chosen)
+        }
+        Platform.MenuItem {
+            text: "Close All Locked Notes"
+            shortcut: "Ctrl+Alt+L"
+            enabled: bar.notes.hasUnlockedLockedNotes
+            onTriggered: bar.notes.act("closeLocked", bar.notes.closeAllLockedNotes)
+        }
         Platform.MenuItem { text: "Recover Note"; enabled: bar.notes.open !== null && bar.notes.inDeleted; onTriggered: bar.notes.recover(bar.notes.chosen) }
         Platform.MenuItem {
             text: bar.notes.inDeleted ? "Delete Note Permanently…" : "Delete Note"
