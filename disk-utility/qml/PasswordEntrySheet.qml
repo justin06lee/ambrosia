@@ -23,7 +23,7 @@ Item {
     readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
+    readonly property color primaryFill: activeControls ? Theme.accent.bg : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
@@ -248,7 +248,7 @@ Item {
             x: 120; y: 108; width: 265; height: 63
             color: sheet.boxFill
             border.width: 1
-            border.color: hintInput.activeFocus ? "#007aff" : sheet.boxBorder
+            border.color: hintInput.activeFocus ? Theme.accent.bg : sheet.boxBorder
             Flickable {
                 anchors.fill: parent
                 anchors.margins: 4

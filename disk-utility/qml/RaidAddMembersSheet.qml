@@ -28,7 +28,7 @@ Rectangle {
     readonly property color cancelFill: dark ? "#353333" : "#ebebeb"
     readonly property color cancelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color chooseFill: chooseEnabled
-        ? (activeControls ? "#007aff" : cancelFill)
+        ? (activeControls ? Theme.accent.bg : cancelFill)
         : (dark ? "#2d2b2b" : "#f5f5f5")
 
     Text {

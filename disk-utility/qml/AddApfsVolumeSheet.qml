@@ -36,7 +36,7 @@ Item {
     readonly property color focusInnerRim: dark ? "#2f72a1" : "#8daef2"
     readonly property color selectionFill: dark ? "#3f638b" : "#b3d7ff"
     readonly property color selectionInk: dark ? "#ffffff" : "#000000"
-    readonly property color primaryFill: (activeControls && !matchNib) ? "#007aff" : ctrlFill
+    readonly property color primaryFill: (activeControls && !matchNib) ? Theme.accent.bg : ctrlFill
     readonly property color primaryInk: (activeControls && !matchNib) ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fafafa" : "#060606"
     readonly property color labelInk: dark ? "#fafafa" : "#060606"

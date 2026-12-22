@@ -24,11 +24,11 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#007aff" : ctrlFill
+    readonly property color primaryFill: activeControls ? Theme.accent.bg : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
     readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
-    readonly property color barFill: activeControls ? "#007aff" : "#aaaaaa"
+    readonly property color barFill: activeControls ? Theme.accent.bg : "#aaaaaa"
     readonly property color headingInk: dark ? "#fafafa" : "#060606"
     readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
