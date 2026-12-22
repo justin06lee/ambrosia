@@ -436,6 +436,10 @@ Singleton {
     function forget(id) {
         keepRecents(recentApps.filter(recent => recent !== id));
     }
+    // Clears Recent Items applications (Ambrosia ▸ Recent Items ▸ Clear Menu).
+    function clearRecents() {
+        keepRecents([]);
+    }
     function keepRecents(list) {
         if (JSON.stringify(list) === JSON.stringify(recentApps))
             return;
