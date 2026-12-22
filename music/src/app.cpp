@@ -58,6 +58,12 @@ App::App(const Options &options, QObject *parent)
 
     updateDark();
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::updateDark);
+    connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::accentChanged);
+}
+
+QColor App::accent() const
+{
+    return QGuiApplication::palette().color(QPalette::Highlight);
 }
 
 QString App::version() const

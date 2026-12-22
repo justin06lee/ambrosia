@@ -24,6 +24,29 @@ Window {
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
 
+    Binding {
+        target: Theme
+        property: "dark"
+        value: App.dark
+        restoreMode: Binding.RestoreNone
+    }
+    Binding {
+        target: Theme
+        property: "accentName"
+        when: App.accent.valid
+        restoreMode: Binding.RestoreNone
+        value: {
+            const want = App.accent;
+            let best = "blue", distance = 1e9;
+            for (const name of ["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"]) {
+                const c = Theme.lightColors.accents[name].bg;
+                const d = (c.r - want.r) ** 2 + (c.g - want.g) ** 2 + (c.b - want.b) ** 2;
+                if (d < distance) { distance = d; best = name; }
+            }
+            return best;
+        }
+    }
+
     readonly property var visibleChats: {
         const list = MessagesClient.filteredChats(win.searchQuery) || [];
         return win.unreadOnly ? list.filter(c => c.unread === true) : list;
