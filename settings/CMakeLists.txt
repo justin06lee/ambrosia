@@ -2014,6 +2014,11 @@ qt_add_qml_module(ambrosia-settings
     qml/DeviceSyncErrorBanner.qml
     qml/SuggestedEventPopoverPane.qml
     qml/GameCenterCardContainerPane.qml
+    qml/DisplayCalibratorBuildingPane.qml
+    qml/DisplayCalibratorNameAsciiPane.qml
+    qml/DisplayCalibratorNativeGammaExpertPane.qml
+    qml/AudioUnitPitchPresetPane.qml
+    qml/AudioUnitVarispeedPresetPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
