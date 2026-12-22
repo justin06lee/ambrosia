@@ -1379,7 +1379,7 @@ Window {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true
-                    shadowColor: Look.shadowColor
+                    shadowColor: Qt.rgba(0, 0, 0, Look.dark ? 0.55 : 0.25)
                     shadowBlur: 0.7
                     shadowVerticalOffset: 8
                 }
@@ -1394,7 +1394,7 @@ Window {
                     }
                     Rectangle {
                         width: parent.width; height: 26; radius: 6
-                        color: Look.fieldFill; border.width: 1; border.color: Look.fieldBorder
+                        color: Look.field; border.width: 1; border.color: Look.fieldRim
                         TextInput {
                             id: remTitleInput
                             anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
@@ -1416,7 +1416,7 @@ Window {
                         width: parent.width; spacing: 8
                         Rectangle {
                             width: (parent.width - 8) * 0.56; height: 26; radius: 6
-                            color: Look.fieldFill; border.width: 1; border.color: Look.fieldBorder
+                            color: Look.field; border.width: 1; border.color: Look.fieldRim
                             TextInput {
                                 anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                                 verticalAlignment: TextInput.AlignVCenter
@@ -1429,7 +1429,7 @@ Window {
                         }
                         Rectangle {
                             width: (parent.width - 8) * 0.44; height: 26; radius: 6
-                            color: Look.fieldFill; border.width: 1; border.color: Look.fieldBorder
+                            color: Look.field; border.width: 1; border.color: Look.fieldRim
                             TextInput {
                                 id: remTimeInput
                                 anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
@@ -1450,13 +1450,14 @@ Window {
                     }
                     Rectangle {
                         width: parent.width; height: 54; radius: 6
-                        color: Look.fieldFill; border.width: 1; border.color: Look.fieldBorder
+                        color: Look.field; border.width: 1; border.color: Look.fieldRim
                         clip: true
                         TextEdit {
                             id: remNotesEdit
                             anchors { fill: parent; margins: 6 }
                             wrapMode: TextEdit.Wrap
                             font.family: Theme.uiFont; font.pixelSize: 12; color: Look.text
+                            selectionColor: Theme.textHighlight; selectedTextColor: Look.text; selectByMouse: true
                             text: reminderSheet.remNotes
                             onTextChanged: if (activeFocus) reminderSheet.remNotes = text
                             Keys.onEscapePressed: reminderSheet.finish(false)
