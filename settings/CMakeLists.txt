@@ -1974,6 +1974,11 @@ qt_add_qml_module(ambrosia-settings
     qml/PhotosSmartAlbumFlashConditionRow.qml
     qml/AirPlayScrubberButtonTile.qml
     qml/SpotlightSubItemPreviewPane.qml
+    qml/ControlStripSliderPopoverBar.qml
+    qml/VoiceOverAudioGraphPane.qml
+    qml/SetupAssistantSummaryPane.qml
+    qml/AccountContactsFooterPane.qml
+    qml/FreeformShapeLabeledTile.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
