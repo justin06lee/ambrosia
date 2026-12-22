@@ -76,6 +76,12 @@ Window {
         restoreMode: Binding.RestoreNone
         value: App.highlightColor
     }
+    Binding {
+        target: Theme
+        property: "differentiateWithoutColor"
+        restoreMode: Binding.RestoreNone
+        value: App.differentiateWithoutColor
+    }
 
     property var navBackStack: []
     property var navForwardStack: []

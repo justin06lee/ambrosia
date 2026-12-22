@@ -15,6 +15,7 @@ class App : public QObject {
     Q_PROPERTY(bool dark READ dark NOTIFY darkChanged)
     Q_PROPERTY(QColor accent READ accent NOTIFY accentChanged)
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY accentChanged)
+    Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY accentChanged)
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
 
@@ -35,6 +36,7 @@ public:
     bool dark() const { return m_dark; }
     QColor accent() const;
     QString highlightColor() const;
+    bool differentiateWithoutColor() const;
     bool active() const { return m_options.active; }
     QString grab() const { return m_options.grab; }
 

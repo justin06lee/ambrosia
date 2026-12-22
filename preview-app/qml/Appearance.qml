@@ -35,4 +35,10 @@ QtObject {
         restoreMode: Binding.RestoreNone
         value: App.highlightColor
     }
+    property Binding differentiateWithoutColor: Binding {
+        target: Theme
+        property: "differentiateWithoutColor"
+        restoreMode: Binding.RestoreNone
+        value: App.differentiateWithoutColor
+    }
 }
