@@ -300,6 +300,22 @@ Item {
         if (kind === "text")
             editMark(chosen);
     }
+    function addSignature(strokes) {
+        if (!editable || !strokes || strokes.length === 0)
+            return;
+        window.markupShown = true;
+        endEdit();
+        tool = "";
+        const left = Math.max(0, (flick.contentX - slot.x) / zoom), top = Math.max(0, (flick.contentY - slot.y) / zoom);
+        const right = Math.min(shown.width, (flick.contentX + flick.width - slot.x) / zoom);
+        const bottom = Math.min(shown.height, (flick.contentY + flick.height - slot.y) / zoom);
+        const span = Math.max(40, Math.min(right - left, bottom - top) / 3);
+        const mark = Markup.madeSignature((left + right) / 2, (top + bottom) / 2, span, strokes,
+                                          { color: style.color, width: Math.max(2, style.width * unit) });
+        changeMarks(marks.concat([mark]));
+        chosen = marks.length - 1;
+        clearSelection();
+    }
     // A look chosen in the Markup bar: new marks take it, and the chosen
     // one does now.
     function setStyle(key, value) {
