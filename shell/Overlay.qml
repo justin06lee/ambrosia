@@ -87,9 +87,20 @@ PopupWindow {
             readonly property bool fielded: Popups.menuOpen && Popups.levels[0]?.search === true
             focus: overlay.active && Popups.kind !== "emoji" && !fielded
 
+            Keys.onReleased: event => {
+                if (tilePopover.visible && event.key === Qt.Key_Alt) {
+                    tilePopover.optionHeld = false;
+                    event.accepted = true;
+                }
+            }
             Keys.onPressed: event => {
                 const depth = Popups.menuOpen ? Popups.levels.length : 0;
                 const menu = depth > 0 ? menus.itemAt(depth - 1) : null;
+                if (tilePopover.visible && event.key === Qt.Key_Alt) {
+                    tilePopover.optionHeld = true;
+                    event.accepted = true;
+                    return;
+                }
                 // In a menu's field a space is typed, and the arrows move
                 // in what is typed; with nothing typed they go to the
                 // menus beside it.
@@ -105,10 +116,12 @@ PopupWindow {
                 case Qt.Key_Up:
                     if (menu) menu.move(-1);
                     else if (stack.visible) stack.move(0, -1);
+                    else if (tilePopover.visible) tilePopover.move(0, -1);
                     break;
                 case Qt.Key_Down:
                     if (menu) menu.move(1);
                     else if (stack.visible) stack.move(0, 1);
+                    else if (tilePopover.visible) tilePopover.move(0, 1);
                     break;
                 case Qt.Key_Home:
                     if (fielded && depth === 1) return;
@@ -125,23 +138,28 @@ PopupWindow {
                         if (!menu.openCurrent()) Popups.step(1);
                     } else if (stack.visible) {
                         stack.move(1, 0);
+                    } else if (tilePopover.visible) {
+                        tilePopover.move(1, 0);
                     }
                     break;
                 case Qt.Key_Left:
                     if (depth > 1) Popups.closeSubmenus(depth - 2);
                     else if (depth === 1) Popups.step(-1);
                     else if (stack.visible) stack.move(-1, 0);
+                    else if (tilePopover.visible) tilePopover.move(-1, 0);
                     break;
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
                     if (menu) menu.activateCurrent();
                     else if (confirm.visible) confirm.accept();
                     else if (stack.visible) stack.openSelected();
+                    else if (tilePopover.visible) tilePopover.activateSelected();
                     break;
                 case Qt.Key_Space:
                     if (menu) menu.activateCurrent();
                     else if (confirm.visible) confirm.accept();
                     else if (stack.visible) stack.quickLookSelected();
+                    else if (tilePopover.visible) tilePopover.activateSelected();
                     break;
                 case Qt.Key_Backspace:
                 case Qt.Key_Delete:

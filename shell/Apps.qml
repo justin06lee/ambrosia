@@ -331,9 +331,12 @@ Singleton {
             { separator: true },
             { text: "Arrange", heading: true, enabled: false },
             to("Left & Right", "Ambrosia Arrange Left Right"),
+            to("Right & Left", "Ambrosia Arrange Right Left"),
             to("Left & Quarters", "Ambrosia Arrange Left Quarters"),
+            to("Right & Quarters", "Ambrosia Arrange Right Quarters"),
             to("Quarters", "Ambrosia Arrange Quarters"),
             { separator: true },
+            to("Center", "Ambrosia Tile Center"),
             to("Return to Previous Size", "Ambrosia Return Previous Size"),
         ];
     }
