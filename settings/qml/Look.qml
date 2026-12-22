@@ -146,8 +146,8 @@ QtObject {
     // A push button's corners, not a capsule's.
     readonly property int pushRadius: 6
     readonly property color track: dark ? "#464443" : "#e3e3e3"
-    readonly property color accentBlue: dark ? "#127eff" : "#0078fa"
-    readonly property color sidebarSelected: dark ? "#007aff" : "#0170f5"
+    readonly property color accentBlue: Theme.accentName === "blue" ? (dark ? "#127eff" : "#0078fa") : Theme.accent.bg
+    readonly property color sidebarSelected: Theme.accentName === "blue" ? (dark ? "#007aff" : "#0170f5") : Theme.accent.bg
     readonly property color switchOff: dark ? "#454342" : "#e1e1e1"
     // On, under a sheet (the window drawn inactive): gray, not the accent;
     // dark measured through the sheet's dim, light a guess.
@@ -175,7 +175,9 @@ QtObject {
     readonly property color sheetOutline: dark ? "#080808" : "#18000000"
     readonly property color sheetRim: dark ? "#3c3a39" : "#ffffff"
     readonly property color sheetRule: dark ? "#34312f" : "#f5f5f5"
-    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue"
+        ? (dark ? "#296c99" : "#97b7fb")
+        : Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, dark ? 0.50 : 0.42)
     readonly property color tileWindow: dark ? "#201f1f" : "#ffffff"
     readonly property color helpFace: dark ? "#383737" : "#efefef"
     readonly property color menu: dark ? "#312d29" : "#f5f5f5"

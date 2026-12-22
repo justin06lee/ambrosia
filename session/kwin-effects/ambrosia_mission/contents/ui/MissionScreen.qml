@@ -87,7 +87,7 @@ Item {
     focus: true
     Keys.onPressed: event => {
         event.accepted = true;
-        if (event.key === Qt.Key_Escape) leave();
+        if (event.key === Qt.Key_Escape || ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period)) leave();
         else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Left) stepDesktop(-1);
         else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Right) stepDesktop(1);
         else if (event.key === Qt.Key_BracketLeft) stepDesktop(-1);
@@ -115,9 +115,23 @@ Item {
         else event.accepted = false;
     }
 
-    // KWin's colors are the color scheme's: dark when its window color is.
+    // KWin's colors are the color scheme's: dark when its window color is, accent from highlight.
     SystemPalette { id: system }
     Binding { target: Theme; property: "dark"; value: system.window.hslLightness < 0.5 }
+    Binding {
+        target: Theme
+        property: "accentName"
+        value: {
+            const want = system.highlight;
+            let best = "blue", distance = 1e9;
+            for (const name of ["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"]) {
+                const c = Theme.lightColors.accents[name].bg;
+                const d = (c.r - want.r) ** 2 + (c.g - want.g) ** 2 + (c.b - want.b) ** 2;
+                if (d < distance) { distance = d; best = name; }
+            }
+            return best;
+        }
+    }
 
     KWin.WindowModel { id: everyWindow }
 
