@@ -172,11 +172,15 @@ qt_add_qml_module(ambrosia-textedit
         qml/TableOptionsPanel.qml
         qml/FontSizeEditorSheet.qml
         qml/RulerMarkerInputSheet.qml
-        qml/AddStyleSheet.qml
         qml/DocumentStylesSheet.qml
         qml/SelectByStyleSheet.qml
         qml/ListOptionsSheet.qml
         qml/LinkDestinationSheet.qml
+        qml/TextStrokeColorsSheet.qml
+        qml/TypographyStylesInspector.qml
+        qml/SaveRulerNameSheet.qml
+        qml/ParagraphSpacingSheet.qml
+        qml/DocumentStorageAlertPopover.qml
 )
 
 target_include_directories(ambrosia-textedit PRIVATE src ../kit)
