@@ -85,6 +85,10 @@ Item {
             spread = ({});
             editingWidgets = false;
         } else {
+            if (Popups.ncEditWidgets) {
+                editingWidgets = true;
+                Popups.ncEditWidgets = false;
+            }
             if (!calReader.running) calReader.running = true;
             if (!remReader.running) remReader.running = true;
             if (!batReader.running) batReader.running = true;
