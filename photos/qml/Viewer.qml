@@ -100,7 +100,7 @@ Item {
         id: flick
         y: Look.toolbar
         width: parent.width
-        height: parent.height - y
+        height: parent.height - y - (filmstrip.shown && viewer.shelf.count > 1 ? filmstrip.reservedHeight : 0)
         contentWidth: Math.max(width, viewer.fitWidth * viewer.zoom)
         contentHeight: Math.max(height, viewer.fitHeight * viewer.zoom)
         boundsBehavior: Flickable.StopAtBounds
@@ -301,6 +301,22 @@ Item {
             glyph: viewer.muted ? "speakerOff" : "speaker"
             name: viewer.muted ? "Unmute" : "Mute"
             onPressed: viewer.muted = !viewer.muted
+        }
+    }
+
+    ViewerFilmstrip {
+        id: filmstrip
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 8
+        z: 2
+        model: viewer.shelf
+        currentRow: viewer.row
+        shown: Prefs.showThumbnails && !viewer.film && viewer.zoom <= 1.01
+        onSelected: (nextRow) => {
+            if (nextRow >= 0 && nextRow < viewer.shelf.count)
+                viewer.window.showing = nextRow;
         }
     }
 
