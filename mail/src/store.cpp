@@ -301,6 +301,30 @@ void MailStore::markRead(const QString &id, bool read)
     }
 }
 
+void MailStore::markAllRead(const QString &mailbox)
+{
+    bool any = false;
+    for (int i = 0; i < m_messages.size(); ++i) {
+        QVariantMap m = m_messages[i].toMap();
+        if (m.value(QStringLiteral("read")).toBool())
+            continue;
+        const QString mb = m.value(QStringLiteral("mailbox")).toString();
+        const bool match = mailbox.isEmpty() || mailbox == QLatin1String("unread")
+            || (mailbox == QLatin1String("flagged") && m.value(QStringLiteral("flagged")).toBool())
+            || (mailbox.startsWith(QLatin1String("account:")) && m.value(QStringLiteral("account")).toString() == mailbox.mid(8))
+            || mb == mailbox;
+        if (match) {
+            m[QStringLiteral("read")] = true;
+            m_messages[i] = m;
+            any = true;
+        }
+    }
+    if (any) {
+        save();
+        Q_EMIT changed();
+    }
+}
+
 void MailStore::toggleFlag(const QString &id)
 {
     for (int i = 0; i < m_messages.size(); ++i) {
@@ -334,16 +358,33 @@ void MailStore::deleteMessage(const QString &id)
     for (int i = 0; i < m_messages.size(); ++i) {
         QVariantMap m = m_messages[i].toMap();
         if (m.value(QStringLiteral("id")).toString() == id) {
-            if (m.value(QStringLiteral("mailbox")).toString() == QLatin1String("trash"))
+            if (m.value(QStringLiteral("mailbox")).toString() == QLatin1String("trash")) {
                 m_messages.removeAt(i);
-            else {
+            } else {
                 m[QStringLiteral("mailbox")] = QStringLiteral("trash");
                 m_messages[i] = m;
+                QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("trash-fill")});
             }
             save();
             Q_EMIT changed();
             return;
         }
+    }
+}
+
+void MailStore::emptyTrash()
+{
+    bool any = false;
+    for (int i = m_messages.size() - 1; i >= 0; --i) {
+        if (m_messages[i].toMap().value(QStringLiteral("mailbox")).toString() == QLatin1String("trash")) {
+            m_messages.removeAt(i);
+            any = true;
+        }
+    }
+    if (any) {
+        save();
+        Q_EMIT changed();
+        QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("trash-empty")});
     }
 }
 
@@ -404,9 +445,13 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                                 QStringLiteral("--ssl-reqd"), QStringLiteral("--url"),
                                 smtp.startsWith(QLatin1String("smtp")) ? smtp : (QStringLiteral("smtps://") + smtp),
                                 QStringLiteral("--user"), email + QLatin1Char(':') + pass,
-                                QStringLiteral("--mail-from"), email,
-                                QStringLiteral("--mail-rcpt"), to.trimmed(),
-                                QStringLiteral("--upload-file"), QStringLiteral("-")};
+                                QStringLiteral("--mail-from"), email};
+            for (const QString &rcpt : (to + QLatin1Char(',') + cc).split(QRegularExpression(QStringLiteral("[,;]+")), Qt::SkipEmptyParts)) {
+                const QString clean = rcpt.trimmed();
+                if (!clean.isEmpty())
+                    args << QStringLiteral("--mail-rcpt") << clean;
+            }
+            args << QStringLiteral("--upload-file") << QStringLiteral("-");
             proc.start(QStringLiteral("curl"), args);
             proc.write(raw.toUtf8());
             proc.closeWriteChannel();
@@ -416,6 +461,7 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
     }
 
     moveMessage(id, QStringLiteral("sent"));
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("message-sent-email")});
     return {};
 }
 
