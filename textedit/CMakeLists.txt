@@ -45,7 +45,9 @@ set_source_files_properties(../kit/SavePanel.qml PROPERTIES QT_RESOURCE_ALIAS Sa
 set_source_files_properties(../kit/Saving.qml PROPERTIES QT_RESOURCE_ALIAS Saving.qml QT_QML_SINGLETON_TYPE TRUE)
 # Shared AppKit utility panels (../kit).
 set_source_files_properties(../kit/SpellingPanel.qml PROPERTIES QT_RESOURCE_ALIAS SpellingPanel.qml)
+set_source_files_properties(../kit/SpellingWindow.qml PROPERTIES QT_RESOURCE_ALIAS SpellingWindow.qml)
 set_source_files_properties(../kit/SubstitutionsPanel.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsPanel.qml)
+set_source_files_properties(../kit/SubstitutionsWindow.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsWindow.qml)
 set_source_files_properties(../kit/DocumentTitlebarPopover.qml PROPERTIES QT_RESOURCE_ALIAS DocumentTitlebarPopover.qml)
 set_source_files_properties(../kit/CustomizeToolbarSheet.qml PROPERTIES QT_RESOURCE_ALIAS CustomizeToolbarSheet.qml)
 set_source_files_properties(../kit/DocumentConflictSheet.qml PROPERTIES QT_RESOURCE_ALIAS DocumentConflictSheet.qml)
@@ -96,7 +98,9 @@ qt_add_qml_module(ambrosia-textedit
         ../kit/SavePanel.qml
         ../kit/Saving.qml
         ../kit/SpellingPanel.qml
+        ../kit/SpellingWindow.qml
         ../kit/SubstitutionsPanel.qml
+        ../kit/SubstitutionsWindow.qml
         ../kit/DocumentTitlebarPopover.qml
         ../kit/CustomizeToolbarSheet.qml
         ../kit/DocumentConflictSheet.qml

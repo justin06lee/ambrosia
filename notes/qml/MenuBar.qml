@@ -106,12 +106,15 @@ Platform.MenuBar {
         }
         Menu {
             title: "Spelling and Grammar"
+            Platform.MenuItem { text: "Show Spelling and Grammar"; shortcut: "Ctrl+Shift+;"; enabled: bar.notes.open !== null; onTriggered: bar.notes.act("showSpelling", bar.notes.showSpelling) }
             Platform.MenuItem { text: "Check Document Now"; shortcut: "Ctrl+;"; enabled: bar.notes.open !== null; onTriggered: bar.notes.act("checkSpelling", bar.notes.checkSpelling) }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Check Spelling While Typing"; checkable: true; checked: Prefs.spelling; onTriggered: Prefs.spelling = !Prefs.spelling }
         }
         Menu {
             title: "Substitutions"
+            Platform.MenuItem { text: "Show Substitutions"; enabled: bar.notes.open !== null; onTriggered: bar.notes.showSubstitutions() }
+            Platform.MenuSeparator {}
             Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
             Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
             Platform.MenuItem { text: "Smart Links"; checkable: true; checked: Prefs.smartLinks; onTriggered: Prefs.smartLinks = !Prefs.smartLinks }

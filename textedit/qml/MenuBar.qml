@@ -172,6 +172,7 @@ Platform.MenuBar {
         }
         Menu {
             title: "Spelling and Grammar"
+            Platform.MenuItem { text: "Show Spelling and Grammar"; shortcut: "Ctrl+Shift+;"; onTriggered: bar.doc.act("showSpelling", bar.doc.showSpelling) }
             Platform.MenuItem { text: "Check Document Now"; shortcut: "Ctrl+;"; onTriggered: bar.doc.act("checkSpelling", bar.doc.checkSpelling) }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Check Spelling While Typing"; checkable: true; checked: Prefs.spelling; onTriggered: Prefs.spelling = !Prefs.spelling }
@@ -179,6 +180,8 @@ Platform.MenuBar {
         // For this window; what a new one starts with is in Settings.
         Menu {
             title: "Substitutions"
+            Platform.MenuItem { text: "Show Substitutions"; onTriggered: bar.doc.showSubstitutions() }
+            Platform.MenuSeparator {}
             Platform.MenuItem { text: "Smart Copy/Paste"; checkable: true; checked: bar.doc.smartCopyPaste; onTriggered: bar.doc.smartCopyPaste = !bar.doc.smartCopyPaste }
             Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: bar.doc.smartQuotes; onTriggered: bar.doc.smartQuotes = !bar.doc.smartQuotes }
             Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: bar.doc.smartDashes; onTriggered: bar.doc.smartDashes = !bar.doc.smartDashes }

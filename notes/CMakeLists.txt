@@ -35,6 +35,10 @@ set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS P
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/SavePanel.qml PROPERTIES QT_RESOURCE_ALIAS SavePanel.qml)
 set_source_files_properties(../kit/Saving.qml PROPERTIES QT_RESOURCE_ALIAS Saving.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/SpellingPanel.qml PROPERTIES QT_RESOURCE_ALIAS SpellingPanel.qml)
+set_source_files_properties(../kit/SpellingWindow.qml PROPERTIES QT_RESOURCE_ALIAS SpellingWindow.qml)
+set_source_files_properties(../kit/SubstitutionsPanel.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsPanel.qml)
+set_source_files_properties(../kit/SubstitutionsWindow.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsWindow.qml)
 set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-notes
     URI Notes
@@ -60,6 +64,10 @@ qt_add_qml_module(ambrosia-notes
         ../kit/Printing.qml
         ../kit/SavePanel.qml
         ../kit/Saving.qml
+        ../kit/SpellingPanel.qml
+        ../kit/SpellingWindow.qml
+        ../kit/SubstitutionsPanel.qml
+        ../kit/SubstitutionsWindow.qml
         qml/Prefs.qml
         qml/SettingsWindow.qml
         qml/Main.qml

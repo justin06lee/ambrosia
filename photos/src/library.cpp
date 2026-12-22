@@ -1358,10 +1358,12 @@ QVariantMap computeAutoEnhance(const QImage &source)
         acc += hist[i];
         if (acc >= n * 0.02) { p98 = i; break; }
     }
-    const double span = qMax(1.0, double(p98 - p02)) / 255.0;
-    const double exposure = qBound(-0.45, (0.48 - meanLuma) * 0.75, 0.55);
-    const double contrast = qBound(0.0, (0.88 - span) * 0.65, 0.35);
-    const double shadows = p02 < 24 ? 0.22 : 0.08;
+    const double span = double(p98 - p02) / 255.0;
+    const double exposure = qBound(-0.45, (0.48 - meanLuma) * 0.85, 0.65);
+    double contrast = (span > 0.05 && span < 0.82) ? qBound(0.0, (0.85 - span) * 0.55, 0.30) : 0.0;
+    if (meanLuma < 0.35)
+        contrast = qMin(contrast, 0.06);
+    const double shadows = p02 < 50 ? 0.30 : 0.10;
     const double highlights = p98 > 240 ? -0.18 : 0.0;
     const double saturation = meanSat < 0.35 ? 1.18 : 1.06;
     return {

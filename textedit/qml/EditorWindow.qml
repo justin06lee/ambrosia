@@ -265,6 +265,26 @@ Window {
         linePanel.item.raise();
         linePanel.item.requestActivate();
     }
+    // Edit ▸ Spelling and Grammar ▸ Show Spelling and Grammar (⌘:).
+    function showSpelling() {
+        spellingWindow.active = true;
+        spellingWindow.item.show();
+        spellingWindow.item.raise();
+        spellingWindow.item.requestActivate();
+        spellingWindow.item.findNext();
+    }
+    // Edit ▸ Substitutions ▸ Show Substitutions.
+    function showSubstitutions() {
+        substitutionsWindow.active = true;
+        substitutionsWindow.item.show();
+        substitutionsWindow.item.raise();
+        substitutionsWindow.item.requestActivate();
+    }
+    function applySubstitutions(selectionOnly) {
+        if (!edit || readOnly)
+            return;
+        typing.applySubstitutions(edit, edit.textDocument, selectionOnly, smartQuotes, smartDashes, textReplacement);
+    }
     function selectLine(said) {
         if (!edit)
             return false;
@@ -1105,6 +1125,37 @@ Window {
         }
     }
     Loader {
+        id: spellingWindow
+        active: false
+        sourceComponent: SpellingWindow {
+            owner: win
+            edit: win.edit
+            spelling: spelling
+            readOnly: win.readOnly
+            revealFn: () => win.reveal()
+            transientParent: win
+        }
+    }
+    Loader {
+        id: substitutionsWindow
+        active: false
+        sourceComponent: SubstitutionsWindow {
+            owner: win
+            smartDashes: win.smartDashes
+            smartLinks: win.smartLinks
+            textReplacement: win.textReplacement
+            smartQuotes: win.smartQuotes
+            transientParent: win
+            onSmartDashesToggled: (v) => win.smartDashes = v
+            onSmartLinksToggled: (v) => { if (win.rich) win.smartLinks = v; }
+            onTextReplacementToggled: (v) => win.textReplacement = v
+            onSmartQuotesToggled: (v) => win.smartQuotes = v
+            onReplaceAllRequested: win.applySubstitutions(false)
+            onReplaceInSelectionRequested: win.applySubstitutions(true)
+            onTextSettingsRequested: Preferences.show("TextEditor", "SettingsWindow")
+        }
+    }
+    Loader {
         id: tablePanel
         active: false
         sourceComponent: TablePanel {
@@ -1162,6 +1213,7 @@ Window {
     Shortcut { sequences: ["Ctrl+E", "Meta+E"]; onActivated: win.act("useSelection", win.useSelection); onActivatedAmbiguously: win.act("useSelection", win.useSelection) }
     Shortcut { sequences: ["Ctrl+J", "Meta+J"]; onActivated: win.act("jump", win.reveal); onActivatedAmbiguously: win.act("jump", win.reveal) }
     Shortcut { sequences: ["Ctrl+;", "Meta+;"]; onActivated: win.act("checkSpelling", win.checkSpelling); onActivatedAmbiguously: win.act("checkSpelling", win.checkSpelling) }
+    Shortcut { sequences: ["Ctrl+Shift+;", "Ctrl+:", "Meta+Shift+;", "Meta+:"]; onActivated: win.act("showSpelling", win.showSpelling); onActivatedAmbiguously: win.act("showSpelling", win.showSpelling) }
     Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.styled; onActivated: win.act("attach", win.attach); onActivatedAmbiguously: win.act("attach", win.attach) }
     Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; onActivated: win.act("duplicate", () => win.app.duplicate(win)); onActivatedAmbiguously: win.act("duplicate", () => win.app.duplicate(win)) }
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.styled; onActivated: win.act("link", win.link); onActivatedAmbiguously: win.act("link", win.link) }

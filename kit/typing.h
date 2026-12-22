@@ -288,6 +288,73 @@ public:
         return detectLinkInText(textOf(edit, origin, endPos), origin);
     }
 
+    // Batch substitutions for SubstitutionsPanel ("Replace All" / "Replace in Selection").
+    static QString substituteString(const QString &input, bool quotes, bool dashes, bool textReplace)
+    {
+        QString out = input;
+        if (textReplace) {
+            out.replace(QLatin1String("..."), QStringLiteral(u"…"));
+            out.replace(QLatin1String("(c)"), QStringLiteral(u"©"), Qt::CaseInsensitive);
+            out.replace(QLatin1String("(r)"), QStringLiteral(u"®"), Qt::CaseInsensitive);
+            out.replace(QLatin1String("(tm)"), QStringLiteral(u"™"), Qt::CaseInsensitive);
+            out.replace(QLatin1String("->"), QStringLiteral(u"→"));
+            out.replace(QLatin1String("<-"), QStringLiteral(u"←"));
+            out.replace(QLatin1String("!="), QStringLiteral(u"≠"));
+            out.replace(QLatin1String("<="), QStringLiteral(u"≤"));
+            out.replace(QLatin1String(">="), QStringLiteral(u"≥"));
+            out.replace(QLatin1String("+-"), QStringLiteral(u"±"));
+        }
+        if (dashes)
+            out.replace(QLatin1String("--"), QStringLiteral(u"—"));
+        if (quotes) {
+            QString curled;
+            curled.reserve(out.size());
+            for (int i = 0; i < out.size(); ++i) {
+                const QChar c = out.at(i);
+                if (c == u'"' || c == u'\'') {
+                    const bool opens = i == 0 || out.at(i - 1).isSpace() || QStringView(u"([{<“‘—–-/").contains(out.at(i - 1));
+                    curled.append(c == u'"' ? (opens ? u'“' : u'”') : (opens ? u'‘' : u'’'));
+                } else {
+                    curled.append(c);
+                }
+            }
+            out = curled;
+        }
+        return out;
+    }
+
+    Q_INVOKABLE int applySubstitutions(QQuickItem *edit, QQuickTextDocument *document, bool selectionOnly, bool quotes, bool dashes, bool textReplace)
+    {
+        QTextDocument *text = document ? document->textDocument() : nullptr;
+        if (!edit || !text || !(quotes || dashes || textReplace))
+            return 0;
+        const int docEnd = qMax(0, text->characterCount() - 1);
+        const int from = selectionOnly ? edit->property("selectionStart").toInt() : 0;
+        const int to = selectionOnly ? edit->property("selectionEnd").toInt() : docEnd;
+        if (from >= to)
+            return 0;
+        int replaced = 0;
+        QTextCursor cursor(text);
+        cursor.beginEditBlock();
+        for (QTextBlock block = text->findBlock(from); block.isValid() && block.position() < to; block = block.next()) {
+            const int bStart = qMax(block.position(), from);
+            const int bEnd = qMin(block.position() + block.length() - 1, to);
+            if (bStart >= bEnd)
+                continue;
+            QTextCursor c(text);
+            c.setPosition(bStart);
+            c.setPosition(bEnd, QTextCursor::KeepAnchor);
+            const QString was = c.selectedText();
+            const QString now = substituteString(was, quotes, dashes, textReplace);
+            if (now != was) {
+                c.insertText(now);
+                ++replaced;
+            }
+        }
+        cursor.endEditBlock();
+        return replaced;
+    }
+
     // Paste and Match Style: the clipboard's words alone, looking as the
     // text they land in. When `smartCopyPaste` is on, ensures word boundaries
     // don't glue adjacent words together.
