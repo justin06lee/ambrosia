@@ -583,7 +583,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: panel.ink
-                    selectionColor: Theme.accent.highlight
+                    selectionColor: Theme.textHighlight
                     selectedTextColor: panel.ink
                     renderType: Text.NativeRendering
                     selectByMouse: true
@@ -803,7 +803,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: panel.ink
-                    selectionColor: Theme.accent.highlight
+                    selectionColor: Theme.textHighlight
                     selectedTextColor: panel.ink
                     renderType: Text.NativeRendering
                     selectByMouse: true

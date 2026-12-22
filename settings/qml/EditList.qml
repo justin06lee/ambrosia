@@ -85,7 +85,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.text.body.size
                     color: Theme.color.label.primary
-                    selectionColor: Theme.accent.highlight
+                    selectionColor: Theme.textHighlight
                     renderType: Text.NativeRendering
                     clip: true
                     onEditingFinished: {
