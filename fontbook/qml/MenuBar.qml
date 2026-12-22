@@ -74,6 +74,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Previous Typeface"; enabled: bar.book.opened !== ""; onTriggered: bar.book.step(-1) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.book.infoShown ? "Hide Info Pane" : "Show Info Pane"; shortcut: "Ctrl+I"; onTriggered: bar.book.act("info", () => bar.book.infoShown = !bar.book.infoShown) }
+        Platform.MenuItem { text: bar.book.filterShown ? "Hide Filter Bar" : "Show Filter Bar"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.book.act("filterBar", () => bar.book.filterShown = !bar.book.filterShown) }
         Platform.MenuItem { text: bar.book.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; onTriggered: bar.book.sidebarShown = !bar.book.sidebarShown }
         Platform.MenuSeparator {}
         // Full screen and back, as the green light and ⌃⌘F (the session's key):

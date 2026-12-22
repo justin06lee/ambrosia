@@ -3,6 +3,7 @@
 #include <QVariantList>
 #include <QColor>
 #include <QObject>
+#include <QProcess>
 #include <QQuickImageProvider>
 #include <QQuickWindow>
 #include <QStringList>
@@ -41,6 +42,8 @@ class App : public QObject
     // first, each { url, name } (../kit/recents.h); two of one name say
     // their folders too, as a Mac's menu does.
     Q_PROPERTY(QVariantList recents READ recents NOTIFY recentsChanged)
+    // Edit ▸ Speech: whether TextEdit is currently speaking text aloud.
+    Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
 
 public:
     struct Options {
@@ -54,6 +57,7 @@ public:
     };
 
     explicit App(const Options &options);
+    ~App() override;
     static App *create(QQmlEngine *, QJSEngine *);
 
     bool dark() const;
@@ -65,6 +69,9 @@ public:
     QString settings() const { return m_options.settings; }
     QStringList families() const;
     QVariantList recents() const;
+    bool speaking() const { return m_speaking; }
+    Q_INVOKABLE bool speak(const QString &text);
+    Q_INVOKABLE void stopSpeaking();
     Q_INVOKABLE void noteRecent(const QUrl &file);
     Q_INVOKABLE void clearRecents();
     // A web page's pictures, fetched for a document to hold: each address
@@ -148,12 +155,15 @@ Q_SIGNALS:
     // A second launch with nothing to open: come to the front.
     void raiseRequested();
     void recentsChanged();
+    void speakingChanged();
 
 private:
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
     bool m_choosing = false;
+    bool m_speaking = false;
+    QProcess *m_speech = nullptr;
     mutable QStringList m_families;
 };
 
