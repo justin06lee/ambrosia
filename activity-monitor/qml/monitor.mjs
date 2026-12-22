@@ -64,6 +64,7 @@ export const categories = [
     { key: "active", title: "Active Processes" },
     { key: "inactive", title: "Inactive Processes" },
     { key: "windowed", title: "Windowed Processes" },
+    { key: "gpu", title: "GPU Processes" },
     { key: "selected", title: "Selected Processes" },
 ];
 
@@ -193,6 +194,7 @@ export function kept(processes, category, me, chosen) {
     case "active": return processes.filter(p => p.active);
     case "inactive": return processes.filter(p => !p.active);
     case "windowed": return processes.filter(p => !!p.windowed || (p.icon && p.icon !== ""));
+    case "gpu": return processes.filter(p => !!p.usesGpu || (p.gpu && p.gpu > 0) || (p.gpuTime && p.gpuTime > 0));
     case "selected": return processes.filter(p => (chosen || []).indexOf(p.pid) >= 0);
     default: return processes.slice();
     }
@@ -367,6 +369,20 @@ export function pushCoreHistory(histories, shares, limit) {
     for (let i = 0; i < shares.length; ++i) {
         const prev = histories && i < histories.length ? histories[i] : [];
         out.push(pushed(prev, { user: shares[i].user, sys: shares[i].system }, limit));
+    }
+    return out;
+}
+
+// Append one per-GPU utilization tick (0..1) from sysfs `gpu_busy_percent` or process GPU sum.
+export function pushGpuHistory(histories, gpus, processGpuSum, limit) {
+    const list = (gpus && gpus.length > 0) ? gpus : [{ name: "GPU 1", busy: -1 }];
+    const fallback = Math.max(0, Math.min(1, (processGpuSum || 0) / 100));
+    const out = [];
+    for (let i = 0; i < list.length; ++i) {
+        const prev = histories && i < histories.length ? histories[i] : [];
+        const b = list[i].busy;
+        const val = (b !== undefined && b >= 0) ? Math.max(0, Math.min(1, b / 100)) : fallback;
+        out.push(pushed(prev, { user: val, sys: 0 }, limit));
     }
     return out;
 }

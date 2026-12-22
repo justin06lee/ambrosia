@@ -359,9 +359,9 @@ void Sampler::sample()
     struct Row {
         int pid = 0, ppid = 0, pgid = 0, threads = 0, ports = -1;
         uint uid = 0;
-        double cpu = -1, cpuTime = 0, wakeups = -1;
+        double cpu = -1, cpuTime = 0, wakeups = -1, gpu = 0, gpuTime = 0;
         qint64 memory = 0, read = -1, written = -1;
-        bool active = false, mine = false;
+        bool active = false, mine = false, usesGpu = false;
     };
     QList<Row> rows;
     Row kernel;
@@ -459,32 +459,78 @@ void Sampler::sample()
             row.read = after(io, "\nread_bytes:");
             row.written = after(io, "\nwrite_bytes:");
         }
-        if ((m_wantNetwork || m_wantPorts) && row.mine) {
-            // Count open file descriptors (shown as Ports on Memory) and map
-            // sockets to processes when the Network tab is active.
+        if ((m_wantNetwork || m_wantPorts || m_wantGpu) && row.mine) {
+            // Count open file descriptors (shown as Ports on Memory), map
+            // sockets to processes on Network, and read DRM fdinfo GPU engine
+            // nanoseconds (AMD/Intel/VirtIO/NVIDIA) when GPU metrics are wanted.
             snprintf(path, sizeof path, "/proc/%d/fd", pid);
             if (DIR *files = opendir(path)) {
                 int fds = 0;
+                QSet<QByteArray> drmClients;
+                quint64 totalGpuNs = 0;
+                bool sawDrm = false;
                 while (const dirent *file = readdir(files)) {
                     if (file->d_name[0] == '.')
                         continue;
                     ++fds;
-                    if (!m_wantNetwork)
+                    if (!m_wantNetwork && !m_wantGpu)
                         continue;
                     snprintf(path, sizeof path, "/proc/%d/fd/%s", pid, file->d_name);
                     const ssize_t length = readlink(path, link, sizeof link - 1);
                     if (length <= 0)
                         continue;
                     link[length] = 0;
-                    const quint64 inode = socketInode(link);
-                    if (inode == 0)
-                        continue;
-                    const auto socket = m_sockets.find(inode);
-                    if (socket != m_sockets.end() && socket->pid < 0)
-                        socket->pid = pid;
+                    if (m_wantNetwork) {
+                        const quint64 inode = socketInode(link);
+                        if (inode != 0) {
+                            const auto socket = m_sockets.find(inode);
+                            if (socket != m_sockets.end() && socket->pid < 0)
+                                socket->pid = pid;
+                        }
+                    }
+                    if (m_wantGpu && strncmp(link, "/dev/dri/", 9) == 0) {
+                        sawDrm = true;
+                        snprintf(path, sizeof path, "/proc/%d/fdinfo/%s", pid, file->d_name);
+                        const QByteArray fdinfo = slurp(path);
+                        QByteArray clientId;
+                        quint64 clientNs = 0;
+                        const QList<QByteArray> infoLines = fdinfo.split('\n');
+                        for (const QByteArray &ln : infoLines) {
+                            if (ln.startsWith("drm-client-id:")) {
+                                clientId = ln.mid(14).trimmed();
+                            } else if (ln.startsWith("drm-engine-")) {
+                                const int colon = ln.indexOf(':');
+                                if (colon < 0)
+                                    continue;
+                                const QList<QByteArray> parts = ln.mid(colon + 1).simplified().split(' ');
+                                if (parts.isEmpty())
+                                    continue;
+                                quint64 v = parts[0].toULongLong();
+                                if (parts.size() >= 2) {
+                                    if (parts[1] == "us") v *= 1000ULL;
+                                    else if (parts[1] == "ms") v *= 1000000ULL;
+                                }
+                                clientNs += v;
+                            }
+                        }
+                        if (clientId.isEmpty() || !drmClients.contains(clientId)) {
+                            if (!clientId.isEmpty())
+                                drmClients.insert(clientId);
+                            totalGpuNs += clientNs;
+                        }
+                    }
                 }
                 closedir(files);
-                row.ports = fds;
+                if (m_wantPorts)
+                    row.ports = fds;
+                if (sawDrm) {
+                    row.usesGpu = true;
+                    row.gpuTime = double(totalGpuNs) / 1e9;
+                    if (known.hasGpu && seconds > 0 && totalGpuNs >= known.gpuNs)
+                        row.gpu = 100.0 * double(totalGpuNs - known.gpuNs) / 1e9 / seconds;
+                    known.gpuNs = totalGpuNs;
+                    known.hasGpu = true;
+                }
             }
         }
         rows.append(row);
@@ -540,6 +586,7 @@ void Sampler::sample()
         row.insert(QStringLiteral("kind"), archKind);
         row.insert(QStringLiteral("gpu"), 0.0);
         row.insert(QStringLiteral("gpuTime"), 0.0);
+        row.insert(QStringLiteral("usesGpu"), false);
         row.insert(QStringLiteral("active"), kernel.cpu > 0);
         row.insert(QStringLiteral("memory"), m_kernelMemory);
         row.insert(QStringLiteral("wakeups"), -1);
@@ -572,8 +619,9 @@ void Sampler::sample()
         row.insert(QStringLiteral("cpu"), one.cpu);
         row.insert(QStringLiteral("cpuTime"), one.cpuTime);
         row.insert(QStringLiteral("kind"), archKind);
-        row.insert(QStringLiteral("gpu"), 0.0);
-        row.insert(QStringLiteral("gpuTime"), 0.0);
+        row.insert(QStringLiteral("gpu"), one.gpu);
+        row.insert(QStringLiteral("gpuTime"), one.gpuTime);
+        row.insert(QStringLiteral("usesGpu"), one.usesGpu);
         row.insert(QStringLiteral("active"), one.active);
         row.insert(QStringLiteral("memory"), one.memory);
         row.insert(QStringLiteral("wakeups"), one.wakeups);
@@ -626,6 +674,36 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
     }
     all.insert(QStringLiteral("cpu"), cpu);
     all.insert(QStringLiteral("cores"), cores);
+
+    // DRM GPU busy percentages (AMD/Intel sysfs), when exposed by the kernel driver.
+    QVariantList gpus;
+    if (DIR *drm = opendir("/sys/class/drm")) {
+        char gpath[160];
+        while (const dirent *ent = readdir(drm)) {
+            if (strncmp(ent->d_name, "card", 4) != 0 || strchr(ent->d_name, '-') != nullptr)
+                continue;
+            snprintf(gpath, sizeof gpath, "/sys/class/drm/%s/device/uevent", ent->d_name);
+            const QByteArray uevent = slurp(gpath);
+            if (uevent.isEmpty())
+                continue;
+            QString driver = QString::fromLatin1(ent->d_name);
+            for (const QByteArray &ln : uevent.split('\n')) {
+                if (ln.startsWith("DRIVER=")) {
+                    driver = QString::fromLatin1(ln.mid(7).trimmed());
+                    break;
+                }
+            }
+            snprintf(gpath, sizeof gpath, "/sys/class/drm/%s/device/gpu_busy_percent", ent->d_name);
+            const QByteArray busyRaw = slurp(gpath).trimmed();
+            double busy = busyRaw.isEmpty() ? -1.0 : busyRaw.toDouble();
+            gpus.append(QVariantMap{
+                {QStringLiteral("name"), QStringLiteral("GPU %1 (%2)").arg(gpus.size() + 1).arg(driver)},
+                {QStringLiteral("busy"), busy},
+            });
+        }
+        closedir(drm);
+    }
+    all.insert(QStringLiteral("gpus"), gpus);
 
     QVariantMap memory;
     const QList<QByteArray> lines = slurp("/proc/meminfo").split('\n');

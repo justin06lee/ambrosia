@@ -1683,9 +1683,9 @@ it is a copy.
     window on the process: the file it runs (shown in Files by the
     arrow), its parent (a link to the parent's inspector), group and
     user, its memory, its counts and its open files. Short of a Mac's:
-    no Kind, % GPU or GPU Time, Ports, 12 hr Power or App Nap columns
-    (nothing here counts them; a GPU's per-process time could be read
-    from DRM's fdinfo and isn't yet); since round 90 View ▸ Columns
+    no 12 hr Power or App Nap columns
+    (nothing here counts them; Kind, Ports, % GPU and GPU Time are wired
+    directly from Linux arch/fd/DRM fdinfo since round 1589); since round 90 View ▸ Columns
     shows or hides each of the tab's columns, kept for next time, and
     since round 95 a right click on the headings has the same list; the
     network columns count TCP only (UDP, so most of
@@ -1704,11 +1704,13 @@ it is a copy.
     `pkexec` escalation); since round 1588 `View ▸ Windowed Processes` filters
     GUI desktop apps and the table supports multi-row `Cmd`/`Shift`-click &
     `⌘A` Select All with batch Copy, Selected Processes, Quit, and Send Signal;
-    no GPU Processes or Applications in Last 12
+    since round 1589 `View ▸ GPU Processes` & `Window ▸ GPU History` (`⌘4`,
+    `GpuHistoryWindow.qml`) report live per-process Linux DRM `fdinfo` (`% GPU`,
+    `GPU Time`) and sysfs `gpu_busy_percent` utilization; no Applications in Last 12
     Hours; no spindump or diagnostics; since round 1583 `Window ▸ CPU Usage`
     (`⌘2`) and `Window ▸ CPU History` (`⌘3`) open live floating windows backed
     by per-core `/proc/stat` (`cpu0..cpuN`) counters (`CpuUsageWindow.qml` &
-    `CpuHistoryWindow.qml`); no GPU History window, no graph in the Dock;
+    `CpuHistoryWindow.qml`); no graph in the Dock;
     the inspector leaves out Sample,
     hangs, ports, Mach messages and system calls, and grows from its
     middle on its files tab, not downward; the password prompt names
@@ -2272,6 +2274,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1589 (Activity Monitor Real Linux DRM GPU Telemetry — `% GPU`, `GPU Time`, `View ▸ GPU Processes` & Floating `GPU History` `⌘4`, Gap #25):** Upgraded `activity-monitor/src/sampler.h` & `sampler.cpp` to parse per-process `/proc/<pid>/fdinfo/*` DRM client `drm-engine-*` nanoseconds (deduplicated per `drm-client-id`) for real `% GPU`, `GPU Time`, and `usesGpu`, plus `/sys/class/drm/card*/device/gpu_busy_percent` & `DRIVER=` into `system.gpus`. Added `View ▸ GPU Processes` and `pushGpuHistory()` in `activity-monitor/qml/monitor.mjs`, built floating `activity-monitor/qml/GpuHistoryWindow.qml` (`Window ▸ GPU History` `⌘4`), and wired it through `MonitorWindow.qml`, `MenuBar.qml`, `Main.qml`, and `activity-monitor/CMakeLists.txt`. Added unit test (`11/11` Activity Monitor tests, `504/504` total).
 - **Round 1588 (Activity Monitor Multi-Row Selection + `View ▸ Windowed Processes`, Gap #25):** Added `windowed` flag in `activity-monitor/src/sampler.cpp` and `View ▸ Windowed Processes` category in `activity-monitor/qml/monitor.mjs` & `MenuBar.qml` (also wired into Toolbar's Views popup). Added `selectRows()` pure multi-row selection engine (`Cmd`-click toggle, `Shift`-click range, `Cmd+Shift` range add) in `monitor.mjs`, wired `selectedPids`, `anchorPid`, `selectedProcesses`, `selectRow()`, `selectAll()` (`⌘A` / `Edit ▸ Select All`), multi-row Copy, multi-row `Selected Processes`, and batch `quitMany()` / `confirmSignalMany()` across `MonitorWindow.qml`, `Table.qml`, `Alert.qml`, and `MenuBar.qml`. Added unit test verifying `Windowed Processes` and `Cmd`/`Shift` selection (`10/10` Activity Monitor tests, `503/503` total).
 - **Round 1587 (Photos Slideshow Transition Styles + Custom Album Drag Reordering, Gap #25):** Upgraded `photos/qml/Slideshow.qml` with 4 GPU-accelerated transition styles (`Dissolve`, `Slide`, `Push`, `Fade` through black), adjustable duration (`3s`/`4.5s`/`7s`), `Ken Burns` drift toggle, slide counter (`N / M`), floating HUD selector pills, and `T`/`K` keyboard shortcuts (`slideshowTransitions`, `slideshowSpeeds`, `nextChoice` in `photos/qml/photos.mjs`). Added `Library::reorderAlbum(id, movedPaths, targetIndex)` & `Library::albumPhotos(id)` in `photos/src/library.h` & `library.cpp` (preserving user custom album order in `Shelf::refill()` and persisting it in `library.json`), and added in-grid drag-to-reorder with live accent-blue insertion indicator in `photos/qml/PhotoGrid.qml` (handing off cleanly to external/sidebar drag when leaving the grid). Verified `photos/src/library.cpp` `-std=c++20 -Wall -Wextra` zero-warning and added unit test (`16/16` Photos tests, `502/502` total).
 - **Round 1586 (Notes 5-Color Text Highlighting — Purple, Pink, Orange, Mint, Blue, Gap #25):** Added `highlight` to `Marks`, `HighlightProperty`, `Editor::highlight`, `Editor::setHighlight(color)`, and `Editor::dark`/`setDark()` (live Dark/Light re-dressing of macOS 27.3 Notes' 5 highlight palettes) in `notes/src/editor.h` & `editor.cpp`, preserving highlights across `runsOf()` merges and PDF/clipboard round-trips. Upgraded `notes/qml/notes.mjs` (`highlightColors`, full `<mark class="purple|pink|orange|mint|blue">...</mark>` and `==...==` inline Markdown parsing & serialization). Added the 5-color interactive dot row to `notes/qml/FormatMenu.qml`, `Format ▸ Font ▸ Highlight` submenu (`Ctrl+Shift+E` + all 5 colors + `Remove Highlight`) to `notes/qml/MenuBar.qml`, wired `"highlight:<color>"` in `Editing.qml`, bound `dark: Look.dark` on `Editor` in `NotesWindow.qml` & `NoteWindow.qml`, and added Markdown round-trip unit test in `notes/notes.test.ts` (`41/41` Notes tests, `501/501` total; `editor.cpp` verified `-std=c++20 -Wall -Wextra` zero-warning).

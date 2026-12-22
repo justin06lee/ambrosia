@@ -206,3 +206,16 @@ test("multi-row Cmd/Shift selection and Windowed Processes category filter", () 
     const s4 = Monitor.selectRows(procs, s3.selected, s3.anchor, 40, true, false);
     expect(s4.selected).toEqual([10, 30, 40]);
 });
+
+test("GPU Processes filter and rolling per-GPU history", () => {
+    const procs = [
+        { pid: 10, name: "Firefox", usesGpu: true, gpu: 18.5, gpuTime: 12.3 },
+        { pid: 20, name: "bash", usesGpu: false, gpu: 0, gpuTime: 0 },
+        { pid: 30, name: "kwin_wayland", usesGpu: true, gpu: 9.0, gpuTime: 45.1 },
+    ];
+    expect(Monitor.kept(procs, "gpu", 1000, []).map((p: any) => p.pid)).toEqual([10, 30]);
+    const h1 = Monitor.pushGpuHistory([], [{ name: "GPU 1 (amdgpu)", busy: 42 }], 27.5, 5);
+    expect(h1[0][0].user).toBeCloseTo(0.42, 5);
+    const h2 = Monitor.pushGpuHistory(h1, [{ name: "GPU 1 (virtio)", busy: -1 }], 27.5, 5);
+    expect(h2[0][1].user).toBeCloseTo(0.275, 5);
+});

@@ -38,6 +38,7 @@ class Sampler : public QObject
     Q_PROPERTY(bool disk MEMBER m_wantDisk NOTIFY wantsChanged)
     Q_PROPERTY(bool network MEMBER m_wantNetwork NOTIFY wantsChanged)
     Q_PROPERTY(bool sleep MEMBER m_wantSleep NOTIFY wantsChanged)
+    Q_PROPERTY(bool gpu MEMBER m_wantGpu NOTIFY wantsChanged)
     // The user's own id.
     Q_PROPERTY(int me READ me CONSTANT)
 
@@ -87,9 +88,11 @@ private:
         QString icon;
         QString name;            // what it is called without those
         qint64 sent = 0, received = 0, sentPackets = 0, receivedPackets = 0;
+        quint64 gpuNs = 0;
         int ppid = 0;
         bool seen = false;
         bool measured = false;
+        bool hasGpu = false;
     };
     // A TCP connection: its counters at the last reading, what it has
     // carried that no process has been credited with yet, and whose it is.
@@ -127,6 +130,7 @@ private:
     bool m_wantDisk = false;
     bool m_wantNetwork = false;
     bool m_wantSleep = false;
+    bool m_wantGpu = true;
     long m_tick = 100;
     long m_page = 4096;
 };

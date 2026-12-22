@@ -12,16 +12,19 @@ QtObject {
         onSampleRequested: (pid) => main.sample(pid)
         onCpuUsageRequested: main.showCpuUsage()
         onCpuHistoryRequested: main.showCpuHistory()
+        onGpuHistoryRequested: main.showGpuHistory()
         onClosing: Qt.quit()
     }
     property var inspectors: []
     property var samplers: []
     property var cpuUsageWin: null
     property var cpuHistoryWin: null
+    property var gpuHistoryWin: null
     property Component maker: Component { InspectorWindow {} }
     property Component sampleMaker: Component { SampleWindow {} }
     property Component cpuUsageMaker: Component { CpuUsageWindow {} }
     property Component cpuHistoryMaker: Component { CpuHistoryWindow {} }
+    property Component gpuHistoryMaker: Component { GpuHistoryWindow {} }
 
     function inspect(pid) {
         if (pid < 0)
@@ -95,6 +98,23 @@ QtObject {
         made.closing.connect(() => {
             if (main.cpuHistoryWin === made)
                 main.cpuHistoryWin = null;
+            made.destroy(200);
+        });
+    }
+    function showGpuHistory() {
+        if (gpuHistoryWin) {
+            App.activate(gpuHistoryWin);
+            return;
+        }
+        const made = gpuHistoryMaker.createObject(null, { monitor: main.window });
+        if (!made) {
+            console.warn("Activity Monitor: no GPU History window:", gpuHistoryMaker.errorString());
+            return;
+        }
+        gpuHistoryWin = made;
+        made.closing.connect(() => {
+            if (main.gpuHistoryWin === made)
+                main.gpuHistoryWin = null;
             made.destroy(200);
         });
     }
