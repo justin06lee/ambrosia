@@ -2094,6 +2094,11 @@ qt_add_qml_module(ambrosia-settings
     qml/DisplayCalibratorIntroPane.qml
     qml/DisplayCalibratorGammaPane.qml
     qml/ChineseStrokeInputPrefsPane.qml
+    qml/DictationEnableAlertSheet.qml
+    qml/ScreenTimePinEntrySheet.qml
+    qml/PictureTakerImporterBar.qml
+    qml/DateAndTimePrefContainerPane.qml
+    qml/AutomatorFilterMailActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
