@@ -16,6 +16,7 @@ class Library : public QObject {
     Q_PROPERTY(QVariantList albums READ albums NOTIFY libraryChanged)
     Q_PROPERTY(QVariantList artists READ artists NOTIFY libraryChanged)
     Q_PROPERTY(QVariantList playlists READ playlists NOTIFY playlistsChanged)
+    Q_PROPERTY(QStringList favorites READ favorites NOTIFY favoritesChanged)
 
     Q_PROPERTY(QVariantMap currentTrack READ currentTrack NOTIFY playbackChanged)
     Q_PROPERTY(QVariantList queue READ queue NOTIFY playbackChanged)
@@ -39,6 +40,7 @@ public:
     QVariantList albums() const { return m_albums; }
     QVariantList artists() const { return m_artists; }
     QVariantList playlists() const { return m_playlists; }
+    QStringList favorites() const { return m_favorites; }
 
     QVariantMap currentTrack() const;
     QVariantList queue() const { return m_queue; }
@@ -60,6 +62,10 @@ public:
     Q_INVOKABLE void importFiles(const QStringList &paths);
     Q_INVOKABLE void playFromList(const QVariantList &list, int startIndex);
     Q_INVOKABLE void playTrackPath(const QString &path);
+    Q_INVOKABLE void playNext(const QString &path);
+    Q_INVOKABLE void addToQueue(const QString &path);
+    Q_INVOKABLE void removeFromQueue(int index);
+    Q_INVOKABLE void clearQueue();
     Q_INVOKABLE void playQueueAt(int index);
     Q_INVOKABLE void togglePlay();
     Q_INVOKABLE void next();
@@ -73,13 +79,18 @@ public:
     Q_INVOKABLE QVariantList searchTracks(const QString &query) const;
 
     Q_INVOKABLE QString createPlaylist(const QString &name);
+    Q_INVOKABLE void renamePlaylist(const QString &id, const QString &name);
     Q_INVOKABLE void deletePlaylist(const QString &id);
     Q_INVOKABLE void addToPlaylist(const QString &id, const QString &trackPath);
     Q_INVOKABLE void removeFromPlaylist(const QString &id, const QString &trackPath);
+    Q_INVOKABLE bool isFavorite(const QString &trackPath) const;
+    Q_INVOKABLE void toggleFavorite(const QString &trackPath);
+    Q_INVOKABLE QVariantList favoriteTracks() const;
 
 Q_SIGNALS:
     void libraryChanged();
     void playlistsChanged();
+    void favoritesChanged();
     void playbackChanged();
     void positionChanged();
     void volumeChanged();
@@ -90,16 +101,21 @@ private:
     void rebuildAggregates();
     void loadPlaylists();
     void savePlaylists() const;
+    void loadFavorites();
+    void saveFavorites() const;
+    QVariantMap trackByPath(const QString &path) const;
     void loadCurrent();
 
     static Library *s_instance;
     QString m_root;
     QString m_cacheDir;
     QString m_playlistFile;
+    QString m_favoritesFile;
     QVariantList m_tracks;
     QVariantList m_albums;
     QVariantList m_artists;
     QVariantList m_playlists;
+    QStringList m_favorites;
     QVariantList m_queue;
     int m_queueIndex = -1;
     bool m_shuffle = false;

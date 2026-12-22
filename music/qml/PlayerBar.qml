@@ -160,9 +160,11 @@ Item {
                 Item {
                     anchors { left: cover.right; leftMargin: 10; right: parent.right; top: parent.top; bottom: parent.bottom }
 
+                    readonly property bool fav: (Library.favorites, Library.isFavorite(Library.currentTrack.path || ""))
+
                     Text {
                         x: 0; y: 6
-                        width: parent.width
+                        width: parent.width - 24
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: Library.currentTrack.title || ""
@@ -171,6 +173,22 @@ Item {
                         font.weight: Font.DemiBold
                         color: Look.ink
                         renderType: Text.NativeRendering
+                    }
+                    Text {
+                        anchors { right: parent.right; top: parent.top; topMargin: 4 }
+                        width: 20
+                        horizontalAlignment: Text.AlignHCenter
+                        text: parent.fav ? "★" : "☆"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 14
+                        color: parent.fav ? Look.accent : Look.tertiary
+                        renderType: Text.NativeRendering
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: if (Library.currentTrack.path) Library.toggleFavorite(Library.currentTrack.path)
+                        }
                     }
                     Text {
                         x: 0; y: 22

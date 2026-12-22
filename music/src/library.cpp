@@ -45,6 +45,7 @@ Library::Library(const QString &root, QObject *parent)
     const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(dataDir);
     m_playlistFile = dataDir + QStringLiteral("/playlists.json");
+    m_favoritesFile = dataDir + QStringLiteral("/favorites.json");
 
     m_audio = new QAudioOutput(this);
     m_audio->setVolume(0.8f);
@@ -66,6 +67,7 @@ Library::Library(const QString &root, QObject *parent)
     });
 
     loadPlaylists();
+    loadFavorites();
     rescan();
 }
 
@@ -545,6 +547,23 @@ QString Library::createPlaylist(const QString &name)
     return id;
 }
 
+void Library::renamePlaylist(const QString &id, const QString &name)
+{
+    const QString clean = name.trimmed();
+    if (clean.isEmpty())
+        return;
+    for (int i = 0; i < m_playlists.size(); ++i) {
+        QVariantMap pm = m_playlists.at(i).toMap();
+        if (pm.value(QStringLiteral("id")).toString() == id) {
+            pm[QStringLiteral("name")] = clean;
+            m_playlists[i] = pm;
+            savePlaylists();
+            Q_EMIT playlistsChanged();
+            return;
+        }
+    }
+}
+
 void Library::deletePlaylist(const QString &id)
 {
     for (int i = 0; i < m_playlists.size(); ++i) {
@@ -589,4 +608,132 @@ void Library::removeFromPlaylist(const QString &id, const QString &trackPath)
             return;
         }
     }
+}
+
+QVariantMap Library::trackByPath(const QString &path) const
+{
+    for (const QVariant &v : m_tracks) {
+        const QVariantMap t = v.toMap();
+        if (t.value(QStringLiteral("path")).toString() == path)
+            return t;
+    }
+    return {};
+}
+
+void Library::playNext(const QString &path)
+{
+    const QVariantMap t = trackByPath(path);
+    if (t.isEmpty())
+        return;
+    if (m_queue.isEmpty() || m_queueIndex < 0) {
+        m_queue = {t};
+        m_queueIndex = 0;
+        loadCurrent();
+        return;
+    }
+    m_queue.insert(m_queueIndex + 1, t);
+    Q_EMIT playbackChanged();
+}
+
+void Library::addToQueue(const QString &path)
+{
+    const QVariantMap t = trackByPath(path);
+    if (t.isEmpty())
+        return;
+    if (m_queue.isEmpty() || m_queueIndex < 0) {
+        m_queue = {t};
+        m_queueIndex = 0;
+        loadCurrent();
+        return;
+    }
+    m_queue.append(t);
+    Q_EMIT playbackChanged();
+}
+
+void Library::removeFromQueue(int index)
+{
+    if (index < 0 || index >= m_queue.size())
+        return;
+    m_queue.removeAt(index);
+    if (m_queue.isEmpty()) {
+        m_player->stop();
+        m_queueIndex = -1;
+    } else if (index < m_queueIndex) {
+        --m_queueIndex;
+    } else if (index == m_queueIndex) {
+        if (m_queueIndex >= m_queue.size())
+            m_queueIndex = m_queue.size() - 1;
+        loadCurrent();
+        return;
+    }
+    Q_EMIT playbackChanged();
+}
+
+void Library::clearQueue()
+{
+    if (m_queue.isEmpty())
+        return;
+    if (m_queueIndex >= 0 && m_queueIndex < m_queue.size() && playing()) {
+        const QVariant cur = m_queue.at(m_queueIndex);
+        m_queue = {cur};
+        m_queueIndex = 0;
+    } else {
+        m_player->stop();
+        m_queue.clear();
+        m_queueIndex = -1;
+    }
+    Q_EMIT playbackChanged();
+}
+
+void Library::loadFavorites()
+{
+    QFile f(m_favoritesFile);
+    if (!f.open(QIODevice::ReadOnly))
+        return;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isArray())
+        return;
+    m_favorites.clear();
+    for (const QJsonValue &v : doc.array()) {
+        const QString s = v.toString();
+        if (!s.isEmpty() && !m_favorites.contains(s))
+            m_favorites.append(s);
+    }
+}
+
+void Library::saveFavorites() const
+{
+    QJsonArray arr;
+    for (const QString &s : m_favorites)
+        arr.append(s);
+    QFile f(m_favoritesFile);
+    if (f.open(QIODevice::WriteOnly))
+        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+}
+
+bool Library::isFavorite(const QString &trackPath) const
+{
+    return !trackPath.isEmpty() && m_favorites.contains(trackPath);
+}
+
+void Library::toggleFavorite(const QString &trackPath)
+{
+    if (trackPath.isEmpty())
+        return;
+    if (m_favorites.contains(trackPath))
+        m_favorites.removeAll(trackPath);
+    else
+        m_favorites.append(trackPath);
+    saveFavorites();
+    Q_EMIT favoritesChanged();
+}
+
+QVariantList Library::favoriteTracks() const
+{
+    QVariantList out;
+    for (const QVariant &v : m_tracks) {
+        if (m_favorites.contains(v.toMap().value(QStringLiteral("path")).toString()))
+            out.append(v);
+    }
+    return out;
 }
