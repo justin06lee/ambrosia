@@ -163,6 +163,9 @@ qt_add_qml_module(ambrosia-textedit
         qml/html.mjs
         qml/xml.mjs
         qml/ScriptSaveAccessoryPane.qml
+        qml/DocumentTitlebarPopover.qml
+        qml/DocumentMoveSheet.qml
+        qml/AppKitFindReplacePanel.qml
 )
 
 target_include_directories(ambrosia-textedit PRIVATE src ../kit)
