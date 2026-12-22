@@ -82,6 +82,7 @@ qt_add_qml_module(ambrosia-reminders
         qml/ReminderListRowCell.qml
         qml/ReminderQuickBarSuggestionRow.qml
         qml/ReminderShareExtensionSheet.qml
+    qml/RemindersAccountsSidebarPane.qml
 )
 
 # What an iCalendar file says and how days are counted are the kit's,
