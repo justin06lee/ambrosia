@@ -46,6 +46,11 @@ Singleton {
         if (!path) return;
         run(["ambrosia-preview", path]);
     }
+    // Copies plain text (such as a file pathname) to the Wayland clipboard.
+    function copyText(text) {
+        if (!text) return;
+        Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | wl-copy', "sh", String(text)]);
+    }
     // Copies file URLs to the Wayland clipboard as text/uri-list (⌘C on Desktop).
     function copyFiles(paths) {
         if (!paths || paths.length === 0) return;

@@ -10,9 +10,16 @@ Item {
     // Rows of { name, path, url, icon, spare }.
     property var items: []
     property bool loading: false
+    property int selectedIndex: -1
+    signal hovered(int index)
     signal opened(int index)
     signal folderOpened
     signal itemMenuRequested(int index, real gx, real gy)
+
+    function ensureVisible(index) {
+        if (index >= 0 && index < items.length)
+            view.positionViewAtIndex(index, GridView.Contain);
+    }
 
     readonly property int columns: Theme.size.stack.columns
     readonly property int cell: Theme.size.stack.cell
@@ -105,12 +112,16 @@ Item {
             width: grid.cell
             height: grid.cellHeight
 
+            readonly property bool selected: grid.selectedIndex === thing.index
+
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 2
                 radius: 10
                 color: area.pressed ? Theme.color.fill.primary : Theme.color.fill.secondary
-                visible: area.containsMouse
+                border.width: thing.selected ? 1.5 : 0
+                border.color: Theme.accent.bg
+                visible: area.containsMouse || thing.selected
             }
 
             Image {
@@ -160,6 +171,7 @@ Item {
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 drag.target: (pressedButtons & Qt.LeftButton) ? dragCarrier : null
+                onEntered: grid.hovered(thing.index)
                 onPressed: mouse => {
                     if (mouse.button === Qt.LeftButton)
                         thing.grabToImage(res => dragCarrier.Drag.imageSource = res.url);
