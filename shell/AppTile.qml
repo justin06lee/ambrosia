@@ -18,7 +18,7 @@ Item {
     property bool tiled: true
     // macOS 27.3 Appearance -> Icon & widget style: "default" | "dark" | "clear" | "tinted"
     property string iconStyle: "default"
-    property color accentColor: "#007aff"
+    property color accentColor: Theme.accent.bg
     // Non-squircle Dock items (Downloads folder, Trash basket) skip the squircle glass rim.
     property bool squircleRim: true
     default property alias icon: holder.data

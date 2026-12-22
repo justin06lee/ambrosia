@@ -204,7 +204,9 @@ Item {
                 width: 16
                 height: 16
                 radius: 4.5
-                color: dialog.checkOn ? (Theme.dark ? "#127eff" : "#0078fa") : (Theme.dark ? "#4e4c4b" : "#d9d9d9")
+                color: dialog.checkOn
+                    ? (Theme.accentName === "blue" ? (Theme.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)
+                    : (Theme.dark ? "#4e4c4b" : "#d9d9d9")
 
                 Shape {
                     anchors.centerIn: parent
@@ -285,7 +287,9 @@ Item {
                 radius: parent.radius + 3
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+                border.color: Theme.accentName === "blue"
+                    ? (Theme.dark ? "#2c6f9d" : "#97b7fb")
+                    : Qt.alpha(Theme.accent.bg, Theme.dark ? 0.55 : 0.42)
             }
 
             Label {
@@ -307,6 +311,8 @@ Item {
                 font.pixelSize: Theme.text.body.size
                 color: Theme.color.label.primary
                 selectionColor: Theme.textHighlight
+                selectedTextColor: Theme.color.label.primary
+                selectByMouse: true
                 clip: true
                 onAccepted: dialog.accept()
                 Keys.onEscapePressed: Popups.close()
