@@ -61,6 +61,9 @@ public:
     // Persisted Smart Folder definitions (.smart-folders.json).
     Q_INVOKABLE QVariantList smartFolders() const;
     Q_INVOKABLE bool saveSmartFolders(const QVariantList &list);
+    // Locked note authenticated encryption (PBKDF2-HMAC-SHA256 + ChaCha20-Poly1305).
+    Q_INVOKABLE QString encryptNote(const QString &plaintext, const QString &password) const;
+    Q_INVOKABLE QVariantMap decryptNote(const QString &payload, const QString &password) const;
 
 Q_SIGNALS:
     void changed();

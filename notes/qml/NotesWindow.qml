@@ -32,6 +32,12 @@ Window {
     property string chosen: ""
     property var open: null
     property bool dirty: false
+    // Session-unlocked passwords keyed by note key (folder/id); cleared on Close All Locked Notes.
+    property var unlockedPasswords: ({})
+    readonly property bool isChosenLocked: rowOf(chosen)?.locked ?? false
+    readonly property bool isChosenUnlocked: isChosenLocked && !!unlockedPasswords[chosen]
+    readonly property bool isLockedCover: isChosenLocked && !isChosenUnlocked
+    readonly property bool hasUnlockedLockedNotes: Object.keys(unlockedPasswords).length > 0
     property string query: ""
     property bool searching: false
     property bool sidebarShown: true
@@ -80,8 +86,8 @@ Window {
     readonly property string folderTitle: side.find(entry => entry.key === folder)?.name ?? Logic.home
     readonly property string countTitle: found ? (listed.length === 0 ? "No Results" : listed.length === 1 ? "1 Found" : listed.length + " Found") : Logic.countText(listed.length)
     readonly property bool inDeleted: chosen.startsWith(Logic.deleted + "/")
-    // The note can be changed: one is open, and not a deleted one.
-    readonly property bool editable: open !== null && !inDeleted
+    // The note can be changed: one is open, not deleted, and not behind a lock cover.
+    readonly property bool editable: open !== null && !inDeleted && !isLockedCover
     readonly property var edit: pane.edit
     readonly property string currentKind: open !== null ? hands.kind : ""
     readonly property bool currentQuote: open !== null && hands.quote
@@ -253,6 +259,10 @@ Window {
         const row = rowOf(key);
         if (!row)
             return;
+        if (row.locked && !unlockedPasswords[key]) {
+            choose(key);
+            return;
+        }
         const has = windowOf(key);
         if (has) {
             App.activate(has);
@@ -332,7 +342,27 @@ Window {
     }
     function read(row) {
         const file = Store.one(row.folder, row.id);
-        return file.text !== undefined ? Logic.parse(file.text, file.stamp) : null;
+        if (file.text === undefined)
+            return null;
+        const parsed = Logic.parse(file.text, file.stamp);
+        if (parsed.locked && parsed.lockPayload) {
+            const pw = unlockedPasswords[keyOf(row.folder, row.id)];
+            if (pw) {
+                const res = Store.decryptNote(parsed.lockPayload, pw);
+                if (res && res.ok) {
+                    const plain = Logic.parse(res.text, file.stamp);
+                    plain.created = parsed.created;
+                    plain.modified = parsed.modified;
+                    plain.pinned = parsed.pinned;
+                    plain.deleted = parsed.deleted;
+                    plain.from = parsed.from;
+                    plain.lockHint = parsed.lockHint;
+                    plain.locked = false;
+                    return plain;
+                }
+            }
+        }
+        return parsed;
     }
 
     // The note in the editor, written if it was changed.
@@ -344,7 +374,7 @@ Window {
     function save() {
         const row = rowOf(chosen);
         dirty = false;
-        if (!row || !open)
+        if (!row || !open || isLockedCover)
             return;
         open.paragraphs = Array.from(hands.paragraphs());
         open.modified = Date.now();
@@ -352,16 +382,129 @@ Window {
         openChanged();
         echo(row.key);
     }
-    // A note put on disk and in the list.
+    // A note put on disk and in the list. If the note is unlocked in memory
+    // (has an entry in unlockedPasswords), re-encrypt before writing so plaintext
+    // never touches disk while locked.
     function keep(row, note, unsaved) {
-        if (!unsaved && !Store.write(row.folder, row.id, Logic.serialize(note)))
+        const key = keyOf(row.folder, row.id);
+        let toStore = note;
+        const pw = unlockedPasswords[key];
+        if (!unsaved && pw && note && !note.locked) {
+            const payload = Store.encryptNote(Logic.serialize(note), pw);
+            if (payload !== "")
+                toStore = Logic.lockedNote(note, payload, note.lockHint || row.lockHint || "");
+        }
+        if (!unsaved && !Store.write(row.folder, row.id, Logic.serialize(toStore)))
             console.warn("Notes: couldn’t write", row.key);
-        const made = makeRow(row.folder, row.id, note);
+        const made = makeRow(row.folder, row.id, toStore);
         made.unsaved = unsaved;
         // When its file was written, as the disk has it: sync() tells by
         // this what another program changed.
         made.stamp = unsaved ? 0 : Store.stampOf(row.folder, row.id);
         rows = rows.some(entry => entry.key === made.key) ? rows.map(entry => entry.key === made.key ? made : entry) : [made].concat(rows);
+    }
+    function lockNote(key) {
+        const targetKey = key || chosen;
+        const row = rowOf(targetKey);
+        if (!row || row.folder === Logic.deleted || row.locked)
+            return;
+        const mine = targetKey === chosen;
+        windowOf(targetKey)?.flush();
+        if (mine)
+            flush();
+        const note = mine ? open : read(row);
+        if (!note)
+            return;
+        lockSheet.askSet(row.title, (pw, hint) => {
+            const payload = Store.encryptNote(Logic.serialize(note), pw);
+            if (payload === "")
+                return false;
+            const locked = Logic.lockedNote(note, payload, hint);
+            const own = windowOf(targetKey);
+            if (own)
+                own.gone();
+            keep(row, locked, false);
+            if (mine)
+                show(targetKey, locked);
+            return true;
+        });
+    }
+    function unlockChosen(password) {
+        if (!isLockedCover || !open || !open.lockPayload)
+            return;
+        const res = Store.decryptNote(open.lockPayload, password);
+        if (!res || !res.ok) {
+            lockedView.fail("Incorrect password. Try again.");
+            return;
+        }
+        const next = Object.assign({}, unlockedPasswords);
+        next[chosen] = password;
+        unlockedPasswords = next;
+        const row = rowOf(chosen);
+        const plain = row ? read(row) : null;
+        if (plain) {
+            show(chosen, plain);
+            focusNote();
+        }
+    }
+    function removeLock(key) {
+        const targetKey = key || chosen;
+        const row = rowOf(targetKey);
+        if (!row || !row.locked)
+            return;
+        const mine = targetKey === chosen;
+        windowOf(targetKey)?.flush();
+        if (mine)
+            flush();
+        lockSheet.askRemove(row.title, (pw) => {
+            const file = Store.one(row.folder, row.id);
+            if (file.text === undefined)
+                return false;
+            const raw = Logic.parse(file.text, file.stamp);
+            if (!raw.locked || !raw.lockPayload)
+                return false;
+            const res = Store.decryptNote(raw.lockPayload, pw);
+            if (!res || !res.ok)
+                return false;
+            const plain = Logic.parse(res.text, file.stamp);
+            plain.created = raw.created;
+            plain.modified = Date.now();
+            plain.pinned = raw.pinned;
+            plain.deleted = raw.deleted;
+            plain.from = raw.from;
+            plain.locked = false;
+            plain.lockTitle = "";
+            plain.lockHint = "";
+            plain.lockPayload = "";
+            const next = Object.assign({}, unlockedPasswords);
+            delete next[targetKey];
+            unlockedPasswords = next;
+            keep(row, plain, false);
+            if (mine) {
+                show(targetKey, plain);
+                focusNote();
+            }
+            echo(targetKey);
+            return true;
+        });
+    }
+    function closeAllLockedNotes() {
+        flush();
+        const keys = Object.keys(unlockedPasswords);
+        for (const k of keys) {
+            const own = windowOf(k);
+            if (own) {
+                own.flush();
+                own.gone();
+            }
+        }
+        unlockedPasswords = ({});
+        if (chosen !== "" && isChosenLocked) {
+            const row = rowOf(chosen);
+            const locked = row ? read(row) : null;
+            if (locked)
+                show(chosen, locked);
+        }
     }
     // Leaving the chosen note: written, or forgotten if nothing is in it.
     function leave() {
@@ -378,8 +521,10 @@ Window {
         chosen = key;
         open = note;
         dirty = false;
-        hands.setParagraphs(note ? note.paragraphs : []);
+        hands.setParagraphs(note && !note.locked ? note.paragraphs : []);
         pane.toTop();
+        if (note && note.locked)
+            lockedView.reset(Logic.titleOf(note), note.lockHint || "");
         if (finding)
             pane.recount();
     }
@@ -508,6 +653,11 @@ Window {
             open = null;
         }
         Store.remove(row.folder, row.id);
+        if (unlockedPasswords[key]) {
+            const nextPw = Object.assign({}, unlockedPasswords);
+            delete nextPw[key];
+            unlockedPasswords = nextPw;
+        }
         let left = rows.filter(entry => entry.key !== key);
         if (!forGood && note && !Logic.isEmpty(note)) {
             note.deleted = Date.now();
@@ -582,13 +732,20 @@ Window {
             note.from = "";
         }
         const moved = { folder: target, id: freeId(target, row.id) };
+        const movedKey = keyOf(moved.folder, moved.id);
+        if (unlockedPasswords[key]) {
+            const next = Object.assign({}, unlockedPasswords);
+            next[movedKey] = next[key];
+            delete next[key];
+            unlockedPasswords = next;
+        }
         Store.remove(row.folder, row.id);
         rows = rows.filter(entry => entry.key !== key);
         keep(moved, note, false);
-        rekey(key, keyOf(moved.folder, moved.id));
+        rekey(key, movedKey);
         if (mine) {
             // It stays open if it is still listed; else the next is.
-            chosen = keyOf(moved.folder, moved.id);
+            chosen = movedKey;
             Qt.callLater(win.settle);
         }
     }
@@ -1089,12 +1246,20 @@ Window {
             }
             NotePane {
                 id: pane
-                visible: win.viewMode !== "gallery"
+                visible: win.viewMode !== "gallery" && !win.isLockedCover
                 x: Look.listWidth + 1
                 width: parent.width - x
                 height: parent.height
                 window: win
                 hands: hands
+            }
+            LockedNoteView {
+                id: lockedView
+                visible: win.viewMode !== "gallery" && win.isLockedCover
+                x: Look.listWidth + 1
+                width: parent.width - x
+                height: parent.height
+                onUnlockRequested: (pw) => win.unlockChosen(pw)
             }
             NoteGallery {
                 id: gallery
@@ -1185,6 +1350,12 @@ Window {
             id: linkCard
             anchors.fill: parent
             window: win
+        }
+        LockSheet {
+            id: lockSheet
+            anchors.fill: parent
+            window: win
+            dark: Look.dark
         }
         FolderSheet {
             id: folderSheet

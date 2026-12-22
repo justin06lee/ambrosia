@@ -46,6 +46,7 @@ qt_add_qml_module(ambrosia-notes
     SOURCES
         src/app.h src/app.cpp
         src/store.h src/store.cpp
+        src/crypto.h
         src/editor.h src/editor.cpp
         ../kit/printing.h ../kit/printing.cpp
         ../kit/spelling.h ../kit/spelling.cpp
@@ -89,6 +90,8 @@ qt_add_qml_module(ambrosia-notes
         qml/FormatMenu.qml
         qml/FindBar.qml
         qml/LinkCard.qml
+        qml/LockSheet.qml
+        qml/LockedNoteView.qml
         qml/FolderSheet.qml
         qml/RenameSheet.qml
         qml/AttachmentRenameSheet.qml

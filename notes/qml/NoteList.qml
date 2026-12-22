@@ -233,8 +233,18 @@ Item {
                         maskSource: thumbShape
                     }
                 }
-                Label {
+                Glyph {
+                    id: lockGlyph
+                    readonly property bool locked: !cell.modelData.heading && !!cell.modelData.row.locked
+                    visible: locked
                     x: Look.listTextX
+                    y: Look.listNameBase - 11
+                    name: locked && !!list.window.unlockedPasswords[cell.modelData.key] ? "unlock" : "lock"
+                    size: 12
+                    color: cell.chosen && list.front ? Look.text : Look.tint
+                }
+                Label {
+                    x: Look.listTextX + (lockGlyph.visible ? 16 : 0)
                     y: Look.listNameBase - baselineOffset
                     width: parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0)
                     elide: Text.ElideRight
@@ -373,6 +383,11 @@ Item {
         Platform.MenuItem { text: "Open Note in New Window"; onTriggered: list.window.openWindow(noteMenu.about) }
         Platform.MenuSeparator {}
         Platform.MenuItem { visible: !noteMenu.gone; text: noteMenu.row?.pinned ? "Unpin Note" : "Pin Note"; onTriggered: list.window.togglePin(noteMenu.about) }
+        Platform.MenuItem {
+            visible: !noteMenu.gone
+            text: noteMenu.row?.locked ? "Remove Lock…" : "Lock Note…"
+            onTriggered: noteMenu.row?.locked ? list.window.removeLock(noteMenu.about) : list.window.lockNote(noteMenu.about)
+        }
         Platform.MenuItem { visible: noteMenu.gone; text: "Recover"; onTriggered: list.window.recover(noteMenu.about) }
         Platform.Menu {
             id: moveMenu

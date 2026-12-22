@@ -589,9 +589,22 @@ export function serialize(note) {
         lines.push("deleted: " + iso(note.deleted));
     if (note.from)
         lines.push("folder: " + note.from);
+    if (note.locked && note.lockPayload) {
+        lines.push("locked: true");
+        const safeTitle = String(note.lockTitle || titleOf(note) || "Locked Note").replace(/[\r\n]+/g, " ").trim();
+        lines.push("lock-title: " + safeTitle);
+        if (note.lockHint)
+            lines.push("lock-hint: " + String(note.lockHint).replace(/[\r\n]+/g, " ").trim());
+    }
     for (const line of note.extra || [])
         lines.push(line);
     lines.push("---");
+
+    if (note.locked && note.lockPayload) {
+        lines.push("<!-- ambrosia-locked-v1 -->");
+        lines.push(String(note.lockPayload).trim());
+        return lines.join("\n") + "\n";
+    }
 
     const paragraphs = note.paragraphs || [];
     let numbers = [];
@@ -718,6 +731,7 @@ function parseLine(line) {
 // in for dates the file doesn't give.
 export function parse(text, stamp) {
     const note = { created: stamp || 0, modified: stamp || 0, pinned: false, deleted: 0, from: "", extra: [], paragraphs: [] };
+    let isLocked = false, lockTitle = "", lockHint = "";
     const lines = String(text === undefined || text === null ? "" : text).replace(/\r\n?/g, "\n").split("\n");
     if (lines.length > 0 && lines[lines.length - 1] === "")
         lines.pop();
@@ -728,7 +742,7 @@ export function parse(text, stamp) {
             ++end;
         if (end < lines.length) {
             for (let k = 1; k < end; ++k) {
-                const pair = /^([A-Za-z]+):\s*(.*)$/.exec(lines[k]);
+                const pair = /^([A-Za-z][A-Za-z0-9-]*):\s*(.*)$/.exec(lines[k]);
                 const key = pair ? pair[1] : "", value = pair ? pair[2].trim() : "";
                 if (key === "created" || key === "modified" || key === "deleted") {
                     const when = Date.parse(value);
@@ -738,12 +752,32 @@ export function parse(text, stamp) {
                     note.pinned = value === "true";
                 } else if (key === "folder") {
                     note.from = value;
+                } else if (key === "locked") {
+                    isLocked = value === "true";
+                } else if (key === "lock-title") {
+                    lockTitle = value;
+                } else if (key === "lock-hint") {
+                    lockHint = value;
                 } else {
                     note.extra.push(lines[k]);
                 }
             }
             at = end + 1;
         }
+    }
+    if (isLocked) {
+        note.locked = true;
+        note.lockTitle = lockTitle;
+        note.lockHint = lockHint;
+        note.lockPayload = "";
+        for (; at < lines.length; ++at) {
+            const candidate = lines[at].trim();
+            if (candidate.startsWith("v1:")) {
+                note.lockPayload = candidate;
+                break;
+            }
+        }
+        return note;
     }
     let tables = 0;
     for (; at < lines.length; ++at) {
@@ -818,16 +852,22 @@ function saidLines(note) {
 }
 
 export function titleOf(note) {
+    if (note && note.locked)
+        return note.lockTitle || "Locked Note";
     const said = saidLines(note);
     return said.length > 0 ? said[0] : "New Note";
 }
 
 export function snippetOf(note) {
+    if (note && note.locked)
+        return "Locked";
     const said = saidLines(note);
     return said.length > 1 ? said[1] : "No additional text";
 }
 
 export function plainOf(note) {
+    if (note && note.locked)
+        return note.lockTitle || "";
     return (note.paragraphs || []).map(textOf).join("\n").replace(/\ufffc/g, "");
 }
 
@@ -862,12 +902,33 @@ export function attachmentDisplayName(name) {
 }
 
 export function isEmpty(note) {
+    if (note && note.locked)
+        return false;
     return (note.paragraphs || []).every(para => textOf(para).trim() === "");
+}
+
+// Wrap a note's metadata with an encrypted payload so its body is never stored in clear.
+export function lockedNote(note, payload, hint) {
+    return {
+        created: note.created,
+        modified: note.modified,
+        pinned: !!note.pinned,
+        deleted: note.deleted || 0,
+        from: note.from || "",
+        locked: true,
+        lockTitle: note.locked ? (note.lockTitle || "Locked Note") : titleOf(note),
+        lockHint: hint !== undefined ? String(hint || "").trim() : (note.lockHint || ""),
+        lockPayload: String(payload || "").trim(),
+        extra: (note.extra || []).slice(),
+        paragraphs: [],
+    };
 }
 
 // The unique #tags in a note's text (first-seen casing, deduplicated).
 // Ignores Markdown headings (# Title), pure numbers (#42), and URL anchors.
 export function tagsOf(note) {
+    if (note && note.locked)
+        return [];
     const out = [];
     const seen = new Set();
     const re = /(?:^|[\s(])#([A-Za-z][A-Za-z0-9_-]*)/g;
@@ -892,6 +953,7 @@ export function entry(folder, id, note) {
     const paras = note.paragraphs || [];
     return {
         folder: folder, id: id, created: note.created, modified: note.modified, pinned: !!note.pinned, deleted: note.deleted || 0, from: note.from || "",
+        locked: !!note.locked, lockHint: note.lockHint || "", lockPayload: note.lockPayload || "",
         title: titleOf(note), snippet: snippetOf(note), plain: plainOf(note).toLowerCase(), pictures: picturesOf(note), tags: tagsOf(note),
         hasChecklist: paras.some(p => p.kind === "check"),
         hasUnchecked: paras.some(p => p.kind === "check" && !p.checked),

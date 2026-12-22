@@ -352,6 +352,16 @@ Item {
             text: toolbar.window.open?.pinned ? "Unpin Note" : "Pin Note"
             onTriggered: toolbar.window.togglePin(toolbar.window.chosen)
         }
+        Platform.MenuItem {
+            visible: !toolbar.window.inDeleted
+            text: toolbar.window.isChosenLocked ? "Remove Lock…" : "Lock Note…"
+            onTriggered: toolbar.window.isChosenLocked ? toolbar.window.removeLock(toolbar.window.chosen) : toolbar.window.lockNote(toolbar.window.chosen)
+        }
+        Platform.MenuItem {
+            visible: toolbar.window.hasUnlockedLockedNotes
+            text: "Close All Locked Notes"
+            onTriggered: toolbar.window.closeAllLockedNotes()
+        }
         Platform.MenuItem { visible: toolbar.window.inDeleted; text: "Recover"; onTriggered: toolbar.window.recover(toolbar.window.chosen) }
         Platform.MenuItem { text: "Export as PDF…"; onTriggered: toolbar.window.exportPdf() }
         Platform.MenuSeparator {}

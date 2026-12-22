@@ -23,6 +23,7 @@ Item {
     Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => keys.window.quit() }
     Key { sequences: ["Ctrl+,", "Meta+,"]; name: "settings"; run: () => keys.window.showSettings() }
     Key { sequences: ["Ctrl+Alt+F", "Meta+Alt+F"]; name: "search"; run: () => keys.window.search() }
+    Key { sequences: ["Ctrl+Alt+L", "Meta+Alt+L"]; name: "closeLocked"; run: () => keys.window.closeAllLockedNotes() }
     Key { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; name: "folders"; run: () => keys.window.toggleFolders() }
     Key { sequences: ["Ctrl+1", "Meta+1"]; name: "viewList"; run: () => keys.window.setViewMode("list") }
     Key { sequences: ["Ctrl+2", "Meta+2"]; name: "viewGallery"; run: () => keys.window.setViewMode("gallery") }

@@ -1,4 +1,5 @@
 #include "store.h"
+#include "crypto.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -277,4 +278,17 @@ bool Store::saveSmartFolders(const QVariantList &list)
         return false;
     target.write(QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Indented));
     return target.commit();
+}
+
+QString Store::encryptNote(const QString &plaintext, const QString &password) const
+{
+    return NoteCrypto::encryptNote(plaintext, password);
+}
+
+QVariantMap Store::decryptNote(const QString &payload, const QString &password) const
+{
+    QString text;
+    if (!NoteCrypto::decryptNote(payload, password, &text))
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("text"), QString()}};
+    return {{QStringLiteral("ok"), true}, {QStringLiteral("text"), text}};
 }
