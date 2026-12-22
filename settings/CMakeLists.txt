@@ -1909,6 +1909,11 @@ qt_add_qml_module(ambrosia-settings
     qml/SafariSitePreferenceRow.qml
     qml/SafariStartPageSectionHeader.qml
     qml/SetupCarouselPickerBar.qml
+    qml/SafariRecentContactAutoFillRow.qml
+    qml/SafariSingleCardFieldRow.qml
+    qml/GameCenterChallengeHeaderRow.qml
+    qml/GameCenterDashboardHeaderRow.qml
+    qml/InternetAccountChooserRadioRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
