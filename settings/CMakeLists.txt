@@ -1860,6 +1860,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AudioNBandEqPane.qml
     qml/StartupDiskVolumeTile.qml
     qml/StartupDiskOwnerPickerRow.qml
+    qml/AirPortAnalyticsConsentPane.qml
+    qml/AutomatorWaitActionSheet.qml
+    qml/VoiceOverPortablePrefsSheet.qml
+    qml/AccountContactActionRow.qml
+    qml/ContactCollectionFieldRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
