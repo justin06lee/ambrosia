@@ -1837,6 +1837,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioMultibandCompressorPane.qml
         qml/AudioSamplerGroupSheet.qml
         qml/DictationLanguageAlertSheet.qml
+        qml/AudioDynamicsProcessorPane.qml
+        qml/AudioDistortionEffectPane.qml
+        qml/DictationGenericAlertSheet.qml
+        qml/AirPortAssistantIntroPane.qml
+        qml/MeshLoaderOptionsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
