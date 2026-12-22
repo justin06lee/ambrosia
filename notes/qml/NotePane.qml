@@ -23,6 +23,7 @@ Item {
     required property var hands
     readonly property alias edit: edit
     readonly property alias findBar: findBar
+    readonly property alias spelling: spelling
     // How far down the note is scrolled.
     property alias scrolled: flick.contentY
     readonly property bool front: window.looksActive
@@ -634,6 +635,10 @@ Item {
     function changeCase(how) {
         if (pane.window.editable)
             typing.transform(edit, edit.textDocument, how);
+    }
+    function applySubstitutions(selectionOnly) {
+        if (pane.window.editable)
+            typing.applySubstitutions(edit, edit.textDocument, selectionOnly, Prefs.smartQuotes, Prefs.smartDashes, Prefs.textReplacement);
     }
     // Check Document Now: the next word no dictionary has, selected.
     function checkSpelling() {

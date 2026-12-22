@@ -172,6 +172,23 @@ Window {
     function findSelection() { deeds.findSelection(); }
     function jump() { deeds.jump(); }
     function checkSpelling() { deeds.checkSpelling(); }
+    function showSpelling() {
+        if (open === null)
+            return;
+        spellingWindow.active = true;
+        spellingWindow.item.show();
+        spellingWindow.item.raise();
+        spellingWindow.item.requestActivate();
+        spellingWindow.item.findNext();
+    }
+    function showSubstitutions() {
+        if (open === null)
+            return;
+        substitutionsWindow.active = true;
+        substitutionsWindow.item.show();
+        substitutionsWindow.item.raise();
+        substitutionsWindow.item.requestActivate();
+    }
     function changeCase(how) { deeds.changeCase(how); }
     function exportPdf() { deeds.exportPdf(); }
     function printOut() { deeds.printOut(); }
@@ -245,6 +262,37 @@ Window {
         hands: hands
         alert: alert
         linkCard: linkCard
+    }
+    Loader {
+        id: spellingWindow
+        active: false
+        sourceComponent: SpellingWindow {
+            owner: win
+            edit: pane.edit
+            spelling: pane.spelling
+            readOnly: !win.editable
+            revealFn: () => pane.reveal(true)
+            transientParent: win
+        }
+    }
+    Loader {
+        id: substitutionsWindow
+        active: false
+        sourceComponent: SubstitutionsWindow {
+            owner: win
+            smartDashes: Prefs.smartDashes
+            smartLinks: Prefs.smartLinks
+            textReplacement: Prefs.textReplacement
+            smartQuotes: Prefs.smartQuotes
+            transientParent: win
+            onSmartDashesToggled: (v) => Prefs.smartDashes = v
+            onSmartLinksToggled: (v) => Prefs.smartLinks = v
+            onTextReplacementToggled: (v) => Prefs.textReplacement = v
+            onSmartQuotesToggled: (v) => Prefs.smartQuotes = v
+            onReplaceAllRequested: pane.applySubstitutions(false)
+            onReplaceInSelectionRequested: pane.applySubstitutions(true)
+            onTextSettingsRequested: win.showSettings()
+        }
     }
     // A note is written a moment after the typing stops.
     Timer {

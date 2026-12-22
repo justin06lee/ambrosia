@@ -1511,11 +1511,9 @@ it is a copy.
     numbers: a file's are kept, ▫ and ◆ drawn as ▪, ⁃ and ✓ as •);
     what is round a bullet is kept and not drawn; the sheets' colors
     are the Link sheet's (theirs weren't seen: AppKit's hosted
-    controls don't draw off screen). Still
-    not there: Outline (Qt Quick draws none),
+    controls don't draw off screen). Still not there: Outline (Qt Quick draws none),
     Allow Hyphenation (Qt has none), Make Vertical Layout,
-    Show Spelling and Grammar's window, Substitutions'
-    panel, Speech.
+    Speech.
     Since round 141 a document has its paper, and the Font menu its
     Styles…. File ▸ Page Setup… (⇧⌘P) opens the system's Page Setup
     panel, laid out by the frames of macOS 27's own (663 by 261: the
@@ -1628,8 +1626,7 @@ it is a copy.
     are judged by KDE's Sonnet over hunspell (`kit/spelling.h`; English
     comes with the packages, other languages' dictionaries are the
     system's to add) and only words in Latin letters are asked about.
-    Short of a Mac's: no grammar, no Correct Spelling Automatically, no
-    Show Spelling and Grammar window, one language
+    Short of a Mac's: no grammar, no Correct Spelling Automatically, one language
     at a time (the system's, else English), nothing for Hangul, kana or
     Chinese. Since round 92 the Edit menu of both has more of a Mac's:
     Spelling and Grammar ▸ Check Document Now (⌘;) selects the next
@@ -1650,9 +1647,13 @@ it is a copy.
     in TextEdit; since round 1601 `kit/typing.h` also powers `Substitutions ▸
     Smart Links` (auto-linking `https://`, `http://`, `www.`, and email
     addresses on whitespace/Return/Tab with balanced-paren punctuation
-    stripping) across both TextEdit (honoring `Prefs.smartLinks`) and Notes.
+    stripping) across both TextEdit (honoring `Prefs.smartLinks`) and Notes;
+    since round 1606 both TextEdit and Notes also wire `Edit ▸ Spelling and
+    Grammar ▸ Show Spelling and Grammar` (`⌘:`) and `Edit ▸ Substitutions ▸
+    Show Substitutions` (`kit/SpellingWindow.qml` & `kit/SubstitutionsWindow.qml`,
+    plus batch `Replace All` / `Replace in Selection` via `kit/typing.h`).
     Short of a Mac's
-    there: no Data Detectors, no Show Substitutions window, no Speech, no Insert,
+    there: no Data Detectors, no Speech, no Insert,
     three hyphens are a long dash and a hyphen, Undo after a
     transformation leaves nothing selected, and Settings' second column
     is placed by eye. Since round 82 Format has Wrap to Page (⇧⌘W,
@@ -2318,6 +2319,7 @@ it is a copy.
 ## Closed
 
 - **Round 1605 (Photos Real Non-Destructive Image Editing — Auto Enhance `⌘E`, Adjust, 6 Photographic Filters, Aspect Crop & Revert to Original, Gap #25):** Added non-destructive editing in `photos/src/library.h` & `library.cpp` (`m_edits` persisted in `library.json`, cached high-quality renders in `<cache>/edits/`, `editParams()`, `hasEdits()`, `editedUrl()`, `applyEdits()`, `autoEnhance()`, `revertEdits()`, plus pure `renderPhotoEdits()` and histogram-based `computeAutoEnhance()`). Updated `Library::sendOut()` so `Export…` applies edits at full resolution while `Export Unmodified Original…` still exports the untouched original. Built `photos/qml/EditPanel.qml` (registered in `photos/CMakeLists.txt`) with Adjust/Filters/Crop segmented tabs, Exposure/Contrast/Highlights/Shadows/Saturation/Warmth sliders, B&W toggle, 6 macOS photographic filters (`Vivid`, `Vivid Warm`, `Dramatic`, `Silvertone`, `Noir`, `Mono`), 1:1/16:9/4:3/3:2 aspect crop presets, `Auto Enhance`, and `Revert to Original`; wired into `Viewer.qml`, `PhotosWindow.qml`, `MenuBar.qml`, and `Shortcuts.qml`. Verified `photos/src/library.cpp` `-std=c++20 -Wall -Wextra -Werror` zero-warning, standalone Qt6 pixel test (`PHOTOS_EDIT_TEST_PASS`), and visually inspected `EditPanel.qml` in Dark & Light via `qmlshot` (`out/ref/r1605/edit-panel-{dark,light}.png`, zero QML warnings; `512/512` bun tests + `bun run build` green).
+- **Round 1606 (Shared `Show Spelling and Grammar` `⌘:` & `Show Substitutions` Utility Windows in TextEdit & Notes + Batch Substitutions & Photos Auto Enhance Dark-Image Fix, Gap #25):** Built shared floating macOS utility panel windows `kit/SpellingWindow.qml` (wrapping pixel-matched `kit/SpellingPanel.qml` wired to `Spelling::next/wordAt/replace/ignore/learn`) and `kit/SubstitutionsWindow.qml` (wrapping pixel-matched `kit/SubstitutionsPanel.qml` with live two-way toggle sync and `Replace All` / `Replace in Selection` / `Text Settings…`). Added pure `Typing::substituteString()` and `Q_INVOKABLE int applySubstitutions()` in `kit/typing.h`. Registered & wired both windows into TextEdit (`textedit/CMakeLists.txt`, `EditorWindow.qml`, `MenuBar.qml`) and Notes (`notes/CMakeLists.txt`, `NotePane.qml`, `NotesWindow.qml`, `NoteWindow.qml`, `MenuBar.qml`, `Shortcuts.qml`). Also fixed `computeAutoEnhance()` in `photos/src/library.cpp` so uniformly dark photos brighten cleanly (`40 -> 66`) instead of losing luminance under high contrast. Verified with `-std=c++20 -Wall -Wextra -Werror` Qt6 runtime tests (`SUBSTITUTIONS_BATCH_TEST_PASS` & `PHOTOS_EDIT_TEST_PASS`), `qmlshot` visual inspection in Dark & Light (`out/ref/r1606/panels-{dark,light}.png`, zero QML warnings), and `512/512` bun tests + `bun run build` green.
 - **Round 1604 (Font Book FreeType Font Validation & Duplicate Font Resolution, Gap #25):** Added `Library::validate(files)` (real FreeType structural, SFNT `head`/`hhea`/`name` table, glyph count, units-per-EM, and Unicode `cmap` validation returning `passed`/`warnings`/`errors` & per-file issues) and `Library::removeFiles(paths)` (safe user-only Trash removal) in `fontbook/src/library.h` & `library.cpp`. Added `findDuplicates()` in `fontbook/qml/fontbook.mjs` detecting duplicate styles by PostScript name / family+style while preferring system copies to keep. Built `fontbook/qml/ValidationSheet.qml` (Font Validation & Resolve Duplicates modes, registered in `fontbook/CMakeLists.txt`) and wired `File ▸ Validate Selection` & `File ▸ Resolve Duplicates…` through `MenuBar.qml` & `FontBookWindow.qml`. Verified `fontbook/src/library.cpp` `-std=c++20 -Wall -Wextra -Werror` zero-warning, visually inspected `ValidationSheet` in Dark & Light via `qmlshot` (`out/ref/r1604/validation-{dark,light}.png`, zero QML warnings), and added unit test in `fontbook/fontbook.test.ts` (`35/35` Font Book tests, `512/512` total).
 - **Round 1603 (Calendar Event Travel Time `X-APPLE-TRAVEL-DURATION` + Live Refreshable Calendar Subscriptions `⌘R`, Gap #25):** Added `travelMinutes` (`X-APPLE-TRAVEL-DURATION;VALUE=DURATION:PT…`), `travelTimes`, `formatTravelDuration()`, `travelLabel()`, travel-adjusted alert timing in `eachAlert()`, and `subscriptionUrl` (`X-AMBROSIA-SUBSCRIPTION-URL`) persistence in `calendar/qml/calendar.mjs`. Added `"travel time"` selector in `EventCard.qml` and shaded travel-time strips directly above timed event blocks in `WeekView.qml`. Fixed `SubscribeSheet.qml` passing raw string instead of `{ name, text, subscriptionUrl }` to `takeIn()` and wired `View ▸ Refresh Calendars` (`⌘R`) in `CalendarWindow.qml`, `MenuBar.qml`, and `Shortcuts.qml` to re-fetch every subscribed feed live. Added unit test in `calendar/calendar.test.ts` (`511/511` bun tests + `bun run build` green).
 - **Round 1602 (Reminders List Templates — `File ▸ Save as Template…` & `File ▸ View Templates…`, Gap #25):** Added `Store::readTemplates()`, `writeTemplate()`, and `removeTemplate()` (`<root>/templates/<id>.ics`, atomic `QSaveFile`, isolated from live reminder notifications) in `reminders/src/store.h` & `store.cpp`. Added `makeTemplate()` & `instantiateTemplate()` in `reminders/qml/reminders.mjs` (preserving open reminders, sections, flags, priorities, tags, URLs, and remapped parent-child subtask hierarchies with fresh UIDs while excluding completed items). Built `reminders/qml/TemplatesSheet.qml` (Save & Manage modes, registered in `reminders/CMakeLists.txt`), wired `File ▸ Save as Template…` & `File ▸ View Templates…` through `MenuBar.qml` & `RemindersWindow.qml` (with Undo/Redo on list creation). Verified `reminders/src/store.cpp` `-std=c++20 -Wall -Wextra -Werror` zero-warning, visually inspected `TemplatesSheet` in Dark & Light via `qmlshot` (`out/ref/r1602/templates-{dark,light}.png`, zero QML warnings), and added unit test in `reminders/reminders.test.ts` (`59/59` Reminders tests, `510/510` total).

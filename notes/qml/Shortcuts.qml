@@ -33,6 +33,7 @@ Item {
     Key { sequences: ["Ctrl+E", "Meta+E"]; name: "findSelection"; run: () => keys.window.findSelection() }
     Key { sequences: ["Ctrl+J", "Meta+J"]; name: "jump"; run: () => keys.window.jump() }
     Key { sequences: ["Ctrl+;", "Meta+;"]; name: "checkSpelling"; run: () => keys.window.checkSpelling() }
+    Key { sequences: ["Ctrl+Shift+;", "Ctrl+:", "Meta+Shift+;", "Meta+:"]; name: "showSpelling"; run: () => keys.window.showSpelling() }
     Key { sequences: ["Ctrl+K", "Meta+K"]; name: "link"; run: () => keys.window.addLink() }
     Key { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; name: "attach"; run: () => keys.window.attach() }
     Key { sequences: ["Ctrl+Shift+T", "Meta+Shift+T"]; name: "title"; run: () => keys.window.format("title", false) }
