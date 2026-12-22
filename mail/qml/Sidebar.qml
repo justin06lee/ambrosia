@@ -73,11 +73,23 @@ Item {
                 anchors { left: parent.left; leftMargin: 10; right: countLbl.visible ? countLbl.left : parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 spacing: 8
                 Glyph {
+                    visible: br.key !== "vip"
                     name: br.iconName
                     width: 16
                     height: 16
                     color: br.key === "flagged" ? (Look.dark ? "#ff9f0a" : "#ff9500") : Look.accent
                     anchors.verticalCenter: parent.verticalCenter
+                }
+                Text {
+                    visible: br.key === "vip"
+                    width: 16
+                    horizontalAlignment: Text.AlignHCenter
+                    text: "★"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 14
+                    color: Look.dark ? "#ffd60a" : "#f5a623"
+                    anchors.verticalCenter: parent.verticalCenter
+                    renderType: Text.NativeRendering
                 }
                 Text {
                     text: br.label
@@ -136,6 +148,7 @@ Item {
 
                 SectionHead { text: "Favorites"; topPadding: 2 }
                 BoxRow { key: "inbox";   iconName: "inbox";   label: "Inbox";      badgeCount: (sidebar.rev, MailStore.countFor("inbox", true)) }
+                BoxRow { key: "vip";     iconName: "flag";    label: "VIPs";       badgeCount: (sidebar.rev, MailStore.countFor("vip", true)) }
                 BoxRow { key: "drafts";  iconName: "drafts";  label: "All Drafts"; badgeCount: (sidebar.rev, MailStore.countFor("drafts", false)) }
                 BoxRow { key: "sent";    iconName: "sent";    label: "Sent";       badgeCount: 0 }
                 BoxRow { key: "flagged"; iconName: "flag";    label: "Flagged";    badgeCount: (sidebar.rev, MailStore.countFor("flagged", false)) }

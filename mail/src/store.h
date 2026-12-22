@@ -13,6 +13,7 @@ class MailStore : public QObject {
 
     Q_PROPERTY(QVariantList messages READ messages NOTIFY changed)
     Q_PROPERTY(QVariantList accounts READ accounts NOTIFY accountsChanged)
+    Q_PROPERTY(QStringList vips READ vips NOTIFY changed)
     Q_PROPERTY(bool syncing READ syncing NOTIFY syncingChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY syncingChanged)
 
@@ -25,6 +26,7 @@ public:
 
     QVariantList messages() const { return m_messages; }
     QVariantList accounts() const { return m_accounts; }
+    QStringList vips() const { return m_vips; }
     bool syncing() const { return m_syncing; }
     QString statusText() const { return m_statusText; }
 
@@ -35,6 +37,8 @@ public:
     Q_INVOKABLE void markRead(const QString &id, bool read);
     Q_INVOKABLE void markAllRead(const QString &mailbox);
     Q_INVOKABLE void toggleFlag(const QString &id);
+    Q_INVOKABLE bool isVip(const QString &sender) const;
+    Q_INVOKABLE void toggleVip(const QString &sender);
     Q_INVOKABLE void moveMessage(const QString &id, const QString &mailbox);
     Q_INVOKABLE void deleteMessage(const QString &id);
     Q_INVOKABLE void emptyTrash();
@@ -57,6 +61,9 @@ private:
     void loadAccounts();
     void saveAccounts() const;
     void loadContacts();
+    void loadVips();
+    void saveVips() const;
+    static QString normalizeVipKey(const QString &sender);
     void seedWelcomeIfEmpty();
     QString classifyCategory(const QString &from, const QString &subject) const;
 
@@ -65,10 +72,12 @@ private:
     QString m_msgFile;
     QString m_accFile;
     QString m_contactsFile;
+    QString m_vipsFile;
     QFileSystemWatcher m_watcher;
     QVariantList m_messages;
     QVariantList m_accounts;
     QVariantList m_contacts;
+    QStringList m_vips;
     bool m_syncing = false;
     QString m_statusText;
 };
