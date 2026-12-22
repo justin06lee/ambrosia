@@ -144,6 +144,9 @@ public:
     Q_INVOKABLE bool applyEdits(const QString &path, const QVariantMap &params);
     Q_INVOKABLE QVariantMap autoEnhance(const QString &path);
     Q_INVOKABLE void revertEdits(const QString &path);
+    // Duplicates each photo/video beside the original ("<stem> copy.<ext>"),
+    // carrying over title, caption, keywords, favorite, and non-destructive edits.
+    Q_INVOKABLE int duplicate(const QStringList &paths);
     // The files themselves on the clipboard (and one alone as a picture).
     Q_INVOKABLE void copy(const QStringList &paths);
     // The files' addresses (file://…): what a drag out of the window

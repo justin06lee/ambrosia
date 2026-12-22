@@ -29,6 +29,9 @@ Item {
     Key { sequences: ["Ctrl+Alt+R", "Meta+Alt+R"]; name: "right"; run: () => keys.window.rotate(false) }
     Key { sequences: ["Ctrl+E", "Meta+E"]; name: "autoEnhance"; run: () => keys.window.autoEnhancePicked() }
     Key { sequences: ["Ctrl+Return", "Meta+Return"]; name: "editPhoto"; run: () => keys.window.toggleEditMode() }
+    Key { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; name: "copyAdj"; run: () => keys.window.copyAdjustments() }
+    Key { sequences: ["Ctrl+Shift+V", "Meta+Shift+V"]; name: "pasteAdj"; run: () => keys.window.pasteAdjustments() }
+    Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicatePicked() }
     Key { sequences: ["Ctrl+L", "Meta+L"]; name: "hide"; run: () => keys.window.setHidden(keys.window.source !== "hidden") }
     Key { sequences: ["Alt+T"]; name: "whole"; run: () => Prefs.whole = !Prefs.whole }
     Key { sequences: ["Alt+Space"]; name: "play"; run: () => keys.window.togglePlay() }
