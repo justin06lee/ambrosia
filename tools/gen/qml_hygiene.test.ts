@@ -109,6 +109,19 @@ describe("QML runtime hygiene", () => {
         expect(missing).toEqual([]);
     });
 
+    test("no QML file uses legacy Theme.accent.highlight (use Theme.textHighlight)", () => {
+        const offenders: string[] = [];
+        for (const file of collectQml(ROOT)) {
+            const lines = readFileSync(file, "utf8").split("\n");
+            lines.forEach((line, idx) => {
+                if (/\bTheme\.accent\.highlight\b/.test(line)) {
+                    offenders.push(`${relative(ROOT, file)}:${idx + 1}: ${line.trim()}`);
+                }
+            });
+        }
+        expect(offenders).toEqual([]);
+    });
+
     test("session/xdg/mimeapps.list registers native Mail, Music, and Calendar MIME defaults", () => {
         const mimeapps = readFileSync(join(ROOT, "session/xdg/mimeapps.list"), "utf8");
         const expected = [

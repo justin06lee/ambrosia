@@ -168,6 +168,7 @@ Item {
     }
 
     Login {
+        id: loginView
         anchors.fill: parent
         focus: true
         lockScreen: true
@@ -291,7 +292,7 @@ Item {
                     }
                     MouseArea {
                         id: prevMa; anchors.fill: parent; hoverEnabled: true; enabled: model.canGoPrevious
-                        onClicked: model.container.Previous()
+                        onClicked: { model.container.Previous(); loginView.focusPassword(); }
                     }
                 }
                 Rectangle {
@@ -309,7 +310,7 @@ Item {
                     }
                     MouseArea {
                         id: ppMa; anchors.fill: parent; hoverEnabled: true
-                        onClicked: model.container.PlayPause()
+                        onClicked: { model.container.PlayPause(); loginView.focusPassword(); }
                     }
                 }
                 Rectangle {
@@ -328,7 +329,7 @@ Item {
                     }
                     MouseArea {
                         id: nextMa; anchors.fill: parent; hoverEnabled: true; enabled: model.canGoNext
-                        onClicked: model.container.Next()
+                        onClicked: { model.container.Next(); loginView.focusPassword(); }
                     }
                 }
             }
