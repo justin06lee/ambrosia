@@ -17,6 +17,9 @@ Window {
     property string searchQuery: ""
     property bool searchOpen: false
     property string selectedId: ""
+    property bool showAllHeaders: false
+    property bool showRawSource: false
+    property int bodyFontSize: 14
     property int rev: 0
 
     readonly property bool looksActive: active || App.active
@@ -79,6 +82,32 @@ Window {
     function openConnectionDoctor() { connectionDoctorSheet.open(); }
     function openPreviousRecipients() { previousRecipientsSheet.open(); }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
+    function focusSearch() {
+        searchOpen = true;
+        Qt.callLater(() => { searchInput.forceActiveFocus(); searchInput.selectAll(); });
+    }
+    function zoomBody(delta) {
+        if (delta === 0) bodyFontSize = 14;
+        else bodyFontSize = Math.max(10, Math.min(28, bodyFontSize + delta));
+    }
+    function rawSourceFor(m) {
+        if (!m || !m.id) return "";
+        const lines = [
+            "From: " + (m.from || m.sender || ""),
+            "To: " + (m.to || ""),
+        ];
+        if (m.cc) lines.push("Cc: " + m.cc);
+        lines.push("Subject: " + (m.subject || ""));
+        lines.push("Date: " + (m.dateLabel || ""));
+        lines.push("Message-ID: <" + m.id + "@ambrosia.local>");
+        lines.push("X-Ambrosia-Mailbox: " + (m.mailbox || "inbox"));
+        if (m.category) lines.push("X-Ambrosia-Category: " + m.category);
+        lines.push("MIME-Version: 1.0");
+        lines.push("Content-Type: text/plain; charset=UTF-8");
+        lines.push("");
+        lines.push(m.body || "");
+        return lines.join("\n");
+    }
     function selectMessage(id) {
         selectedId = id;
         if (id !== "")
@@ -189,9 +218,16 @@ Window {
             Keys.onPressed: event => {
                 const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
                 const shift = event.modifiers & Qt.ShiftModifier;
+                const alt = event.modifiers & Qt.AltModifier;
                 if (event.key === Qt.Key_Down) { win.stepSelection(1); event.accepted = true; }
                 else if (event.key === Qt.Key_Up) { win.stepSelection(-1); event.accepted = true; }
                 else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) { win.deleteSelected(); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_F) { win.focusSearch(); event.accepted = true; }
+                else if (cmd && shift && !alt && event.key === Qt.Key_H) { win.showAllHeaders = !win.showAllHeaders; event.accepted = true; }
+                else if (cmd && alt && !shift && event.key === Qt.Key_U) { win.showRawSource = !win.showRawSource; event.accepted = true; }
+                else if (cmd && (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal)) { win.zoomBody(2); event.accepted = true; }
+                else if (cmd && event.key === Qt.Key_Minus) { win.zoomBody(-2); event.accepted = true; }
+                else if (cmd && event.key === Qt.Key_0) { win.zoomBody(0); event.accepted = true; }
                 else if (cmd && !shift && event.key === Qt.Key_N) { win.openCompose("", "", "", "", ""); event.accepted = true; }
                 else if (cmd && !shift && event.key === Qt.Key_R) { win.replySelected(false); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_R) { win.replySelected(true); event.accepted = true; }
@@ -657,15 +693,76 @@ Window {
                                 text: "To: " + (win.currentMsg.to || "")
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary
+                                wrapMode: Text.Wrap
+                                width: parent.width
                                 renderType: Text.NativeRendering
+                            }
+                            Text {
+                                visible: Boolean(win.currentMsg.cc)
+                                text: "Cc: " + (win.currentMsg.cc || "")
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: Look.secondary
+                                wrapMode: Text.Wrap
+                                width: parent.width
+                                renderType: Text.NativeRendering
+                            }
+                            Column {
+                                visible: win.showAllHeaders
+                                width: parent.width
+                                spacing: 2
+                                topPadding: 4
+                                Text {
+                                    text: "From: " + (win.currentMsg.from || win.currentMsg.sender || "")
+                                    font.family: Theme.uiFont; font.pixelSize: 11
+                                    color: Look.tertiary
+                                    renderType: Text.NativeRendering
+                                }
+                                Text {
+                                    text: "Message-ID: <" + (win.currentMsg.id || "") + "@ambrosia.local>"
+                                    font.family: Theme.uiFont; font.pixelSize: 11
+                                    color: Look.tertiary
+                                    renderType: Text.NativeRendering
+                                }
+                                Text {
+                                    text: "Mailbox: " + (win.currentMsg.mailbox || "inbox")
+                                        + (win.currentMsg.category ? ("  ·  Category: " + win.currentMsg.category) : "")
+                                    font.family: Theme.uiFont; font.pixelSize: 11
+                                    color: Look.tertiary
+                                    renderType: Text.NativeRendering
+                                }
                             }
                         }
 
-                        Text {
-                            text: win.currentMsg.dateLabel || ""
-                            font.family: Theme.uiFont; font.pixelSize: 12
-                            color: Look.secondary
-                            renderType: Text.NativeRendering
+                        Column {
+                            spacing: 4
+                            Text {
+                                anchors.right: parent.right
+                                text: win.currentMsg.dateLabel || ""
+                                font.family: Theme.uiFont; font.pixelSize: 12
+                                color: Look.secondary
+                                renderType: Text.NativeRendering
+                            }
+                            Rectangle {
+                                visible: win.showRawSource
+                                anchors.right: parent.right
+                                width: rawBadgeLabel.implicitWidth + 14
+                                height: 20
+                                radius: 10
+                                color: Look.accentSoft
+                                Text {
+                                    id: rawBadgeLabel
+                                    anchors.centerIn: parent
+                                    text: "Raw Source"
+                                    font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.DemiBold
+                                    color: Look.accent
+                                    renderType: Text.NativeRendering
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: win.showRawSource = false
+                                }
+                            }
                         }
                     }
 
@@ -676,8 +773,9 @@ Window {
                         readOnly: true
                         selectByMouse: true
                         wrapMode: TextEdit.Wrap
-                        text: win.currentMsg.body || ""
-                        font.family: Theme.uiFont; font.pixelSize: 14
+                        text: win.showRawSource ? win.rawSourceFor(win.currentMsg) : (win.currentMsg.body || "")
+                        font.family: win.showRawSource ? Theme.monoFont : Theme.uiFont
+                        font.pixelSize: win.showRawSource ? Math.max(11, win.bodyFontSize - 2) : win.bodyFontSize
                         color: Look.ink
                         selectionColor: Look.accentSoft
                     }
