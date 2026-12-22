@@ -50,8 +50,10 @@ Singleton {
         target: Settings
         // What GTK 3 reads may be from before this session, or another's.
         function onLoadedChanged() {
-            if (Settings.loaded)
+            if (Settings.loaded) {
                 appearance.tellGtk();
+                appearance.applyHighlight();
+            }
         }
         // A scheme brings its own accent, so the chosen one goes on after it.
         function onDarkChanged() {

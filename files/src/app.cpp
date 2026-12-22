@@ -77,6 +77,7 @@ App::App(QQmlEngine *engine, const Options &options)
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
     connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::appearanceChanged);
+    kitWatchHighlight(this, [this] { emit appearanceChanged(); });
     // Files' Settings: Remove items from the Trash after 30 days. A while
     // after starting, every few hours since (Files stays running), and as
     // the setting is turned on.
