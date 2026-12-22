@@ -1587,6 +1587,10 @@ qt_add_qml_module(ambrosia-settings
         qml/BluetoothSmpPasskeySheet.qml
         qml/SessionAlreadyInProgressSheet.qml
         qml/UserNotificationTextInputRow.qml
+        qml/AppleScriptDisplayDialogSheet.qml
+        qml/AudioUnitFloatParamRow.qml
+        qml/AudioUnitBoolParamRow.qml
+        qml/AudioUnitIntParamRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
