@@ -500,6 +500,21 @@ int FileOps::newFolder(const QUrl &dir)
     return start(job, {url}, QStringLiteral("New Folder"));
 }
 
+int FileOps::newFolderWithSelection(const QUrl &dir, const QList<QUrl> &urls)
+{
+    if (!dir.isLocalFile() || urls.isEmpty())
+        return -1;
+    QString name = QStringLiteral("New Folder With Items");
+    for (int n = 2; exists(childUrl(dir, name)); ++n)
+        name = QStringLiteral("New Folder With Items %1").arg(n);
+    const QUrl dest = childUrl(dir, name);
+    if (!QDir().mkpath(dest.toLocalFile()))
+        return -1;
+    KIO::CopyJob *job = KIO::move(urls, dest, KIO::HideProgressInfo);
+    FileUndoManager::self()->recordJob(FileUndoManager::Move, urls, dest, job);
+    return start(job, {dest}, QStringLiteral("New Folder with Selection"));
+}
+
 int FileOps::rename(const QUrl &url, const QString &name)
 {
     if (name.trimmed().isEmpty() || name == url.fileName())
@@ -1367,6 +1382,16 @@ void FileOps::copyToClipboard(const QList<QUrl> &urls)
         names << (url.isLocalFile() ? url.toLocalFile() : url.toDisplayString());
     mime->setText(names.join(QLatin1Char('\n')));
     QGuiApplication::clipboard()->setMimeData(mime);
+}
+
+void FileOps::copyPathnames(const QList<QUrl> &urls)
+{
+    if (urls.isEmpty())
+        return;
+    QStringList paths;
+    for (const QUrl &url : urls)
+        paths << (url.isLocalFile() ? url.toLocalFile() : url.toDisplayString());
+    QGuiApplication::clipboard()->setText(paths.join(QLatin1Char('\n')));
 }
 
 int FileOps::paste(const QUrl &dir, bool moving)
