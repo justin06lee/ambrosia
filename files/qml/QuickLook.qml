@@ -253,10 +253,10 @@ Window {
                 shown.source = Qt.binding(() => look.picture ? info.fileUrl : "");
             }
         }
-        // A picture's Rotate and Markup, left of Share as a Mac's: their
-        // centers 38.75 and 80.25 points left of Share's.
+        // A picture's Rotate and Markup (or a PDF's Markup), left of Share as a
+        // Mac's: their centers 38.75 and 80.25 points left of Share's.
         Repeater {
-            model: look.picture && !look.full ? [
+            model: !look.full && look.picture ? [
                 { glyph: "rotateLeft", from: 38.75, dy: -1.25, act: () => {
                     look.finder.rotateLeft([info.url]);
                     turned.restart();
@@ -265,7 +265,12 @@ Window {
                     App.markup(info.url);
                     look.finder.closeLook();
                 } }
-            ] : []
+            ] : (!look.full && info.url.toString().toLowerCase().endsWith(".pdf") ? [
+                { glyph: "markup", from: 38.75, dy: -0.25, act: () => {
+                    App.markup(info.url);
+                    look.finder.closeLook();
+                } }
+            ] : [])
             Item {
                 id: tool
                 required property var modelData

@@ -861,14 +861,38 @@ Window {
     function convertImage(urls) {
         convertCard.ask(urls ?? selectedUrls());
     }
+    function quickActionsItems(urls) {
+        if (!urls || urls.length === 0)
+            return [];
+        const isPics = FileOps.pictures(urls);
+        const onePdf = urls.length === 1 && urls[0].toString().toLowerCase().endsWith(".pdf");
+        if (isPics) {
+            const rows = [
+                { text: "Rotate Left", run: () => rotateLeft(urls) },
+            ];
+            if (urls.length === 1)
+                rows.push({ text: "Markup", run: () => App.markup(urls[0]) });
+            rows.push(
+                { text: "Create PDF", run: () => createPdf(urls) },
+                { text: "Convert Image", run: () => convertImage(urls) }
+            );
+            return rows;
+        }
+        if (onePdf) {
+            return [
+                { text: "Markup", run: () => App.markup(urls[0]) },
+                { text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) },
+            ];
+        }
+        return [
+            { text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) },
+            { text: "Duplicate", run: () => run(FileOps.duplicate(urls), { select: true }) },
+        ];
+    }
     function quickActionsMenu(item, x, y) {
         shortcuts.urls = [];
         shortcuts.colorOf = "";
-        shortcuts.items = [
-            { text: "Rotate Left", run: () => rotateLeft([item]) },
-            { text: "Create PDF", run: () => createPdf([item]) },
-            { text: "Convert Image", run: () => convertImage([item]) },
-        ];
+        shortcuts.items = quickActionsItems([item]);
         shortcuts.openAt(x, y);
     }
     // Finder's Sort By: names and kinds from A, dates and sizes from the
@@ -1178,13 +1202,9 @@ Window {
             { separator: true },
             { tags: true },
             { text: "Tags…", run: () => { tagEditor.urls = selectedUrls(); tagEditor.openAt(x, y); } },
-        ] : [], localItems && !inTrash && FileOps.pictures(selectedUrls()) ? [
+        ] : [], localItems && !inTrash ? [
             { separator: true },
-            { text: "Quick Actions", submenu: () => [
-                { text: "Rotate Left", run: () => rotateLeft() },
-                { text: "Create PDF", run: () => createPdf() },
-                { text: "Convert Image", run: () => convertImage() },
-            ] },
+            { text: "Quick Actions", submenu: () => quickActionsItems(selectedUrls()) },
         ] : []));
         shortcuts.urls = row >= 0 ? selectedUrls() : [];
         shortcuts.colorOf = "";

@@ -2,10 +2,10 @@ import QtQuick
 import Ambrosia
 
 // Finder's quick actions under a preview, in its last 70 points: Rotate
-// Left, Markup and More… for a picture, Markup and More… for a PDF, More…
-// for anything else. Rotate Left turns a picture Files can write back, and
-// More… then offers what the shortcut menu's Quick Actions does; Markup,
-// and More… for anything else, have nothing behind them and show disabled.
+// Left, Markup and More… for a picture; Markup and More… for a PDF; More…
+// for any other local item. Rotate Left turns a picture Files can write back,
+// Markup opens Preview in Markup mode for both pictures and PDFs, and More…
+// opens the kind-aware Quick Actions menu.
 Item {
     id: actions
 
@@ -14,11 +14,14 @@ Item {
     // The item and its window, for the actions that do something.
     property url item
     property var finder: null
-    readonly property bool acts: finder !== null && picture && item.toString() !== "" && FileOps.pictures([item])
+
+    readonly property bool isPdf: name.toLowerCase().endsWith(".pdf")
+    readonly property bool hasLocalItem: finder !== null && item.toString().startsWith("file:")
+    readonly property bool canPictureAct: hasLocalItem && picture && !isPdf && FileOps.pictures([item])
+    readonly property bool canMarkup: hasLocalItem && (canPictureAct || isPdf)
 
     readonly property var buttons: {
-        const pdf = name.toLowerCase().endsWith(".pdf");
-        return (picture && !pdf ? [["rotateLeft", "Rotate Left"], ["markup", "Markup"]] : pdf ? [["markup", "Markup"]] : [])
+        return (picture && !isPdf ? [["rotateLeft", "Rotate Left"], ["markup", "Markup"]] : isPdf ? [["markup", "Markup"]] : [])
             .concat([["moreCircle", "More…"]]);
     }
 
@@ -36,8 +39,11 @@ Item {
             id: button
             required property int index
             required property var modelData
+            readonly property string kind: modelData[0]
             readonly property real middle: actions.width / 2 + (index - (actions.buttons.length - 1) / 2) * actions.pitch
-            readonly property bool works: actions.acts
+            readonly property bool works: kind === "rotateLeft" ? actions.canPictureAct
+                                        : kind === "markup"     ? actions.canMarkup
+                                        : actions.hasLocalItem
             readonly property color ink: !works ? Theme.color.label.tertiary : press.pressed ? Theme.color.label.primary : Finder.listSecondaryInk
             enabled: works
 
@@ -45,7 +51,7 @@ Item {
                 x: button.middle - width / 2
                 y: actions.glyphMiddle - height / 2
                 size: 20
-                name: button.modelData[0]
+                name: button.kind
                 color: button.ink
             }
             Label {
@@ -62,12 +68,13 @@ Item {
                 y: actions.glyphMiddle - 16
                 width: actions.pitch
                 height: actions.labelBase + 8 - y
+                cursorShape: button.works ? Qt.PointingHandCursor : Qt.ArrowCursor
                 Accessible.role: Accessible.Button
                 Accessible.name: button.modelData[1]
                 onClicked: {
-                    if (button.modelData[0] === "rotateLeft") {
+                    if (button.kind === "rotateLeft") {
                         actions.finder.rotateLeft([actions.item]);
-                    } else if (button.modelData[0] === "markup") {
+                    } else if (button.kind === "markup") {
                         App.markup(actions.item);
                     } else {
                         const at = press.mapToItem(null, width / 2, 0);
