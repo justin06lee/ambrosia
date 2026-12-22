@@ -10,6 +10,7 @@ QtObject {
     property alias library: saved.library
     property alias whole: saved.whole
     property alias showThumbnails: saved.showThumbnails
+    property alias loopVideo: saved.loopVideo
     property alias requirePassword: saved.requirePassword
     property alias autoplay: saved.autoplay
     property alias showRatings: saved.showRatings
@@ -33,6 +34,7 @@ QtObject {
         property string library: ""
         property bool whole: false
         property bool showThumbnails: true
+        property bool loopVideo: false
         property bool requirePassword: true
         property bool autoplay: false
         property bool showRatings: false
