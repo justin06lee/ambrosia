@@ -30,6 +30,7 @@ Item {
 
     readonly property bool reducedTransparency: Theme.reduceTransparency
     readonly property bool highContrast: Theme.increaseContrast
+    readonly property bool showBorders: Theme.showBorders
     readonly property real glassTintFactor: Math.max(0, Math.min(1, Theme.glassTint))
     readonly property bool nativeGlass: !reducedTransparency && (pane.whole || compositorWhole) && Theme.material[glass.material].whole
 
@@ -171,14 +172,18 @@ Item {
     }
 
     // The edge: hairline separation for non-compositor fallback, or a crisp
-    // high-contrast border whenever Accessibility ▸ Increase Contrast is enabled.
+    // border whenever Accessibility ▸ Increase Contrast or Show Borders is enabled.
     Rectangle {
         anchors.fill: parent
-        anchors.margins: glass.highContrast ? -1 : -0.5
-        radius: glass.corner + (glass.highContrast ? 1 : 0.5)
+        anchors.margins: (glass.highContrast || glass.showBorders) ? -1 : -0.5
+        radius: glass.corner + ((glass.highContrast || glass.showBorders) ? 1 : 0.5)
         color: "transparent"
-        border.width: glass.highContrast ? 1 : 0.5
-        border.color: glass.highContrast ? (Theme.dark ? "#8e8d8b" : "#5c5b5a") : glass.edgeColor
-        visible: !glass.nativeGlass || glass.highContrast
+        border.width: (glass.highContrast || glass.showBorders) ? 1 : 0.5
+        border.color: glass.highContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : glass.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : glass.edgeColor
+        visible: !glass.nativeGlass || glass.highContrast || glass.showBorders
     }
 }

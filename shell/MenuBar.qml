@@ -625,12 +625,26 @@ PanelWindow {
             material: Theme.dark && whole ? "thin_dark" : "thin"
         }
 
-        // Subtle bottom separator when menuBarBackground is enabled, or crisp 1px edge in Increase Contrast.
+        // Subtle bottom separator when menuBarBackground is enabled, or crisp 1px edge in Increase Contrast / Show Borders.
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: Theme.increaseContrast ? 1 : 0.5
-            color: Theme.increaseContrast ? (Theme.dark ? "#8e8d8b" : "#5c5b5a") : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06))
+            height: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+            color: Theme.increaseContrast
+                ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                : Theme.showBorders
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.22))
+                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06))
         }
+    }
+
+    // Crisp bottom hairline when Increase Contrast or Show Borders is active without menuBarBackground.
+    Rectangle {
+        visible: !glass.visible && (Theme.increaseContrast || Theme.showBorders)
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: 1
+        color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.22))
     }
 
     // A click on the empty bar closes an open menu.

@@ -24,6 +24,10 @@ Item {
     property bool showUser: true
     property string lockMessage: ""
     property bool showPowerButtons: true
+    property bool showLargeClock: true
+    property int clock24Mode: -1
+    property bool reduceTransparency: false
+    property bool increaseContrast: false
 
     // Night from six to six, unless theme.conf says which.
     property date now: new Date()
@@ -45,8 +49,13 @@ Item {
     readonly property real u: Math.max(1, height / 900)
     readonly property color ink: Qt.rgba(1, 1, 1, 0.96)
     readonly property color faint: Qt.rgba(1, 1, 1, 0.80)
-    readonly property color glass: Qt.rgba(1, 1, 1, root.night ? 0.22 : 0.28)
-    readonly property color rim: Qt.rgba(1, 1, 1, root.night ? 0.44 : 0.62)
+    readonly property color glass: root.reduceTransparency
+        ? Qt.rgba(0.16, 0.16, 0.17, 0.92)
+        : Qt.rgba(1, 1, 1, root.night ? 0.22 : 0.28)
+    readonly property color rim: root.increaseContrast
+        ? Qt.rgba(1, 1, 1, 0.86)
+        : Qt.rgba(1, 1, 1, root.night ? 0.44 : 0.62)
+    readonly property real rimWidth: root.increaseContrast ? 1.25 : 0.75
 
     // Who is logging in, and into what: the last of each to start with.
     property int userIndex: Math.max(0, userModel.lastIndex)
@@ -119,10 +128,11 @@ Item {
             height: width
             radius: width / 2
             color: root.glass
-            border.width: 0.75
+            border.width: root.rimWidth
             border.color: root.rim
             // Liquid Glass top/bottom specular meniscus sheen.
             Rectangle {
+                visible: !root.reduceTransparency
                 anchors.fill: parent
                 anchors.margins: 0.75
                 radius: width / 2
@@ -225,6 +235,7 @@ Item {
 
         // The date over the luminous frosted glass time.
         Column {
+            visible: root.showLargeClock
             anchors.horizontalCenter: parent.horizontalCenter
             y: root.height * 0.082
             spacing: -2 * root.u
@@ -249,8 +260,12 @@ Item {
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                // macOS 26 Lock Screen time: 12h/24h without AM/PM or leading zero on 12h.
+                // macOS 26/27 Lock Screen time: respects clock24 preference when set, else locale 12h/24h without AM/PM.
                 text: {
+                    if (root.clock24Mode === 1)
+                        return Qt.formatTime(root.now, "HH:mm");
+                    if (root.clock24Mode === 0)
+                        return Qt.formatTime(root.now, "h:mm");
                     const locale = Qt.locale();
                     let s = root.now.toLocaleTimeString(locale, Locale.ShortFormat)
                         .replace(locale.amText, "").replace(locale.pmText, "").trim();
@@ -312,12 +327,13 @@ Item {
                             height: person.side
                             radius: width / 2
                             color: root.glass
-                            border.width: 0.75
+                            border.width: root.rimWidth
                             border.color: root.rim
                             Behavior on width { NumberAnimation { duration: Theme.fade.base; easing.type: Easing.OutCubic } }
 
                             // Liquid Glass top/bottom specular meniscus sheen.
                             Rectangle {
+                                visible: !root.reduceTransparency
                                 anchors.fill: parent
                                 anchors.margins: 0.75
                                 radius: width / 2
@@ -405,12 +421,13 @@ Item {
                 height: 28 * root.u
                 radius: height / 2
                 color: root.glass
-                border.width: 0.75
+                border.width: root.rimWidth
                 border.color: root.rim
                 opacity: root.busy ? 0.6 : 1
 
                 // Liquid Glass pill specular meniscus sheen.
                 Rectangle {
+                    visible: !root.reduceTransparency
                     anchors.fill: parent
                     anchors.margins: 0.75
                     radius: height / 2

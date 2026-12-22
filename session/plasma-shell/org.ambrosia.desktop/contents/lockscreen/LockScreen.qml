@@ -38,12 +38,16 @@ Item {
     // or the arrow leaves.
     property bool open: false
 
-    // User preferences from System Settings -> Lock Screen (~/.config/ambrosia/settings.json).
+    // User preferences from System Settings -> Lock Screen, Wallpaper & Accessibility (~/.config/ambrosia/settings.json).
     property bool prefShowUser: true
     property bool prefShowMessage: false
     property string prefLockMessage: ""
     property bool prefShowLiveActivities: true
     property bool prefShowPowerButtons: true
+    property bool prefShowLargeClock: true
+    property int prefClock24Mode: -1
+    property bool prefReduceTransparency: false
+    property bool prefIncreaseContrast: false
 
     Component.onCompleted: {
         try {
@@ -60,6 +64,10 @@ Item {
                     if (typeof data.lockMessage === "string") lock.prefLockMessage = data.lockMessage;
                     if (typeof data.lockShowLiveActivities === "boolean") lock.prefShowLiveActivities = data.lockShowLiveActivities;
                     if (typeof data.lockShowPowerButtons === "boolean") lock.prefShowPowerButtons = data.lockShowPowerButtons;
+                    if (typeof data.largeClock === "string") lock.prefShowLargeClock = data.largeClock !== "never";
+                    if (typeof data.clock24 === "boolean") lock.prefClock24Mode = data.clock24 ? 1 : 0;
+                    if (typeof data.reduceTransparency === "boolean") lock.prefReduceTransparency = data.reduceTransparency;
+                    if (typeof data.increaseContrast === "boolean") lock.prefIncreaseContrast = data.increaseContrast;
                 } catch (e) {}
             };
             xhr.send();
@@ -204,6 +212,10 @@ Item {
         showUser: lock.prefShowUser
         lockMessage: lock.prefShowMessage ? lock.prefLockMessage : ""
         showPowerButtons: lock.prefShowPowerButtons
+        showLargeClock: lock.prefShowLargeClock
+        clock24Mode: lock.prefClock24Mode
+        reduceTransparency: lock.prefReduceTransparency
+        increaseContrast: lock.prefIncreaseContrast
     }
 
     // macOS 26/27 Lock Screen Liquid Glass Now Playing media capsule (MPRIS).
@@ -217,16 +229,21 @@ Item {
             readonly property bool activeMedia: model.playbackStatus > Mpris.PlaybackStatus.Stopped
             visible: lock.prefShowLiveActivities && index === 0 && activeMedia && model.canControl
             anchors.horizontalCenter: parent.horizontalCenter
-            y: lock.height * 0.36
+            y: lock.height * (lock.prefShowLargeClock ? 0.36 : 0.24)
             width: 320 * u
             height: 66 * u
             radius: 20 * u
-            color: Qt.rgba(1, 1, 1, lock.night ? 0.20 : 0.26)
-            border.width: 0.75
-            border.color: Qt.rgba(1, 1, 1, lock.night ? 0.42 : 0.58)
+            color: lock.prefReduceTransparency
+                ? Qt.rgba(0.16, 0.16, 0.17, 0.92)
+                : Qt.rgba(1, 1, 1, lock.night ? 0.20 : 0.26)
+            border.width: lock.prefIncreaseContrast ? 1.25 : 0.75
+            border.color: lock.prefIncreaseContrast
+                ? Qt.rgba(1, 1, 1, 0.86)
+                : Qt.rgba(1, 1, 1, lock.night ? 0.42 : 0.58)
             z: 5
 
             Rectangle {
+                visible: !lock.prefReduceTransparency
                 anchors.fill: parent
                 anchors.margins: 0.75
                 radius: parent.radius - 0.75

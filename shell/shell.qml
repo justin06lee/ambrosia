@@ -27,6 +27,7 @@ ShellRoot {
     Binding { target: Theme; property: "highlightName"; value: Settings.highlightColor }
     Binding { target: Theme; property: "reduceTransparency"; value: Settings.reduceTransparency }
     Binding { target: Theme; property: "increaseContrast"; value: Settings.increaseContrast }
+    Binding { target: Theme; property: "showBorders"; value: Settings.showBorders }
     Binding { target: Theme; property: "glassTint"; value: Settings.glassTint }
     // Up from the start: it applies them and follows the night.
     readonly property bool nightLight: Appearance.nightLight
