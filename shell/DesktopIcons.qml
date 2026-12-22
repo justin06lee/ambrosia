@@ -35,6 +35,13 @@ Item {
     property string awaited: ""
     // Path of the item currently being renamed inline ("" when not renaming).
     property string renaming: ""
+    // Incremental type-to-select buffer on the Desktop.
+    property string typed: ""
+    Timer {
+        id: clearTyped
+        interval: 900
+        onTriggered: desk.typed = ""
+    }
     // Persisted free-placement positions { "<name>": { x, y } } when Sort By is "none".
     property var customPositions: ({})
     // The right button on the picture itself, at a place in this item.
@@ -229,6 +236,97 @@ Item {
             + ' cp -a -- "$src" "$dst"; done', "sh"].concat(paths));
         reread.restart();
     }
+    function localDesktopPaths(paths) {
+        return (paths || []).filter(p => p && !p.startsWith("stack://") && p.startsWith(desk.folder + "/"));
+    }
+    function copyPathnames(paths) {
+        const list = (paths || []).filter(p => p && !p.startsWith("stack://"));
+        if (list.length === 0) return;
+        Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | wl-copy', "sh", list.join("\n")]);
+    }
+    function compress(paths) {
+        const list = localDesktopPaths(paths);
+        if (list.length === 0) return;
+        compressProc.items = list;
+        compressProc.running = true;
+    }
+    function newFolderWithSelection(paths) {
+        const list = localDesktopPaths(paths);
+        if (list.length === 0) return;
+        folderWithProc.items = list;
+        folderWithProc.running = true;
+    }
+    function typeAhead(ch) {
+        const c = String(ch ?? "").trim().toLowerCase();
+        if (!c || shown.length === 0) return;
+        typed += c;
+        clearTyped.restart();
+        let idx = shown.findIndex(item => item.name.toLowerCase().startsWith(typed));
+        if (idx < 0 && typed.length > 1) {
+            typed = c;
+            idx = shown.findIndex(item => item.name.toLowerCase().startsWith(typed));
+        }
+        if (idx >= 0) choose(shown[idx].path, false);
+    }
+    Process {
+        id: compressProc
+        property var items: []
+        command: ["python3", "-c",
+            'import os, sys, zipfile\n'
+            + 'desk, items = sys.argv[1], sys.argv[2:]\n'
+            + 'if len(items) == 1:\n'
+            + '    b = os.path.basename(items[0].rstrip("/"))\n'
+            + '    stem = os.path.splitext(b)[0] if os.path.isfile(items[0]) else b\n'
+            + '    base = stem or "Archive"\n'
+            + 'else:\n'
+            + '    base = "Archive"\n'
+            + 'out = os.path.join(desk, base + ".zip")\n'
+            + 'n = 2\n'
+            + 'while os.path.exists(out):\n'
+            + '    out = os.path.join(desk, f"{base} {n}.zip"); n += 1\n'
+            + 'with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:\n'
+            + '    for p in items:\n'
+            + '        root = os.path.basename(p.rstrip("/"))\n'
+            + '        if os.path.isdir(p):\n'
+            + '            for dp, _, fns in os.walk(p):\n'
+            + '                rel = os.path.relpath(dp, os.path.dirname(p))\n'
+            + '                if not fns:\n'
+            + '                    zf.writestr(rel + "/", "")\n'
+            + '                for fn in fns:\n'
+            + '                    fp = os.path.join(dp, fn)\n'
+            + '                    zf.write(fp, os.path.join(rel, fn))\n'
+            + '        elif os.path.exists(p):\n'
+            + '            zf.write(p, root)\n'
+            + 'print(out, end="")\n',
+            desk.folder].concat(items)
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!text) return;
+                desk.awaited = text;
+                Session.sound("complete");
+                reread.restart();
+            }
+        }
+    }
+    Process {
+        id: folderWithProc
+        property var items: []
+        command: ["sh", "-c",
+            'desk="$1"; shift; name="New Folder With Items"; n=2;'
+            + ' while [ -e "$desk/$name" ]; do name="New Folder With Items $n"; n=$((n + 1)); done;'
+            + ' dst="$desk/$name"; mkdir -p -- "$dst" || exit 1;'
+            + ' for p in "$@"; do mv -- "$p" "$dst/"; done;'
+            + ' printf %s "$dst"',
+            "sh", desk.folder].concat(items)
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (!text) return;
+                desk.awaited = text;
+                desk.renaming = text;
+                reread.restart();
+            }
+        }
+    }
     function moveSelection(dx, dy) {
         if (shown.length === 0) return;
         const cur = chosen.length > 0 ? shown.findIndex(t => t.path === chosen[chosen.length - 1]) : -1;
@@ -311,13 +409,29 @@ Item {
             if (cmd) { open(); event.accepted = true; }
             break;
         case Qt.Key_C:
-            if (cmd) { Session.copyFiles(chosen); event.accepted = true; }
+            if (cmd) {
+                if (event.modifiers & Qt.AltModifier) copyPathnames(chosen);
+                else Session.copyFiles(chosen);
+                event.accepted = true;
+            }
             break;
         case Qt.Key_D:
             if (cmd) { duplicate(chosen); event.accepted = true; }
             break;
         case Qt.Key_I:
             if (cmd) { Session.info(chosen); event.accepted = true; }
+            break;
+        case Qt.Key_N:
+            if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.MetaModifier)) {
+                newFolderWithSelection(chosen);
+                event.accepted = true;
+            }
+            break;
+        default:
+            if (!cmd && !(event.modifiers & Qt.AltModifier) && event.text.length === 1 && event.text.charCodeAt(0) >= 32) {
+                typeAhead(event.text);
+                event.accepted = true;
+            }
             break;
         }
     }
@@ -331,10 +445,12 @@ Item {
                 { text: "Eject “" + item.name + "”", action: () => desk.ejectDrive(item.device, item.path) },
                 { separator: true },
                 { text: "Get Info", action: () => Session.info([item.path]) },
+                { text: "Copy “" + item.name + "” as Pathname", action: () => desk.copyPathnames([item.path]) },
                 { text: "Show in Files", action: () => Session.reveal(item.path) },
             ];
         }
         const oneName = one !== "" ? one.slice(one.lastIndexOf("/") + 1) : "";
+        const localSel = localDesktopPaths(desk.chosen);
         return [
             { text: "Open", action: () => desk.open() },
             { separator: true },
@@ -342,8 +458,11 @@ Item {
             { separator: true },
             { text: "Get Info", action: () => Session.info(desk.chosen) },
             { text: "Rename", enabled: one !== "", action: () => desk.beginRename(one) },
-            { text: "Duplicate", action: () => desk.duplicate(desk.chosen) },
+            { text: oneName !== "" ? ("Compress “" + oneName + "”") : ("Compress " + localSel.length + " Items"), enabled: localSel.length > 0, action: () => desk.compress(localSel) },
+            { text: "Duplicate", enabled: localSel.length > 0, action: () => desk.duplicate(localSel) },
+            { text: "New Folder with Selection (" + localSel.length + (localSel.length === 1 ? " Item)" : " Items)"), enabled: localSel.length > 0, action: () => desk.newFolderWithSelection(localSel) },
             { text: oneName !== "" ? ("Copy “" + oneName + "”") : ("Copy " + desk.chosen.length + " Items"), action: () => Session.copyFiles(desk.chosen) },
+            { text: oneName !== "" ? ("Copy “" + oneName + "” as Pathname") : ("Copy " + desk.chosen.length + " Items as Pathnames"), action: () => desk.copyPathnames(desk.chosen) },
             { text: oneName !== "" ? ("Quick Look “" + oneName + "”") : "Quick Look", enabled: one !== "", action: () => Session.quickLook(one) },
             { separator: true },
             { text: "Show in Files", enabled: one !== "", action: () => Session.reveal(one) },
