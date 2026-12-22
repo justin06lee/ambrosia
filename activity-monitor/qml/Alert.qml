@@ -60,6 +60,40 @@ Rectangle {
                     Sampler.sendSignalAsAdministrator(process.pid, sigNum);
             });
     }
+    function quitMany(list) {
+        if (!list || list.length === 0)
+            return;
+        if (list.length === 1)
+            return quit(list[0]);
+        ask("Are you sure you want to quit " + list.length + " processes?",
+            "Do you really want to quit the " + list.length + " selected processes?",
+            [{ text: "Quit", role: "quit", primary: true }, { text: "Force Quit", role: "force" }, { text: "Cancel", role: "cancel", cancel: true }],
+            (role) => {
+                if (role === "cancel")
+                    return;
+                for (const process of list) {
+                    if (Sampler.quit(process.pid, role === "force") === 1)
+                        Sampler.quitAsAdministrator(process.pid, role === "force");
+                }
+            });
+    }
+    function confirmSignalMany(list, sigNum, sigName) {
+        if (!list || list.length === 0)
+            return;
+        if (list.length === 1)
+            return confirmSignal(list[0], sigNum, sigName);
+        ask("Send " + sigName + " to " + list.length + " processes?",
+            "Do you want to send " + sigName + " to the " + list.length + " selected processes?",
+            [{ text: "Send", role: "send", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+            (role) => {
+                if (role !== "send")
+                    return;
+                for (const process of list) {
+                    if (Sampler.sendSignal(process.pid, sigNum) === 1)
+                        Sampler.sendSignalAsAdministrator(process.pid, sigNum);
+                }
+            });
+    }
 
     visible: false
     radius: window.corner

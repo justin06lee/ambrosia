@@ -188,3 +188,21 @@ test("per-core CPU shares and rolling per-core history track user and system rat
     expect(hist[0][1]).toEqual({ user: 0.25, sys: 0.1 });
     expect(hist[1][1]).toEqual({ user: 0.5, sys: 0.2 });
 });
+
+test("multi-row Cmd/Shift selection and Windowed Processes category filter", () => {
+    const procs = [
+        { pid: 10, name: "Firefox", icon: "firefox", windowed: true, cpu: 12 },
+        { pid: 20, name: "systemd", icon: "", windowed: false, cpu: 1 },
+        { pid: 30, name: "Notes", icon: "ambrosia-notes", windowed: true, cpu: 5 },
+        { pid: 40, name: "kworker", icon: "", windowed: false, cpu: 0 },
+    ];
+    expect(Monitor.kept(procs, "windowed", 1000, []).map((p: any) => p.pid)).toEqual([10, 30]);
+    const s1 = Monitor.selectRows(procs, [], -1, 10, false, false);
+    expect(s1).toEqual({ selected: [10], primary: 10, anchor: 10 });
+    const s2 = Monitor.selectRows(procs, s1.selected, s1.anchor, 30, false, true);
+    expect(s2.selected).toEqual([10, 20, 30]);
+    const s3 = Monitor.selectRows(procs, s2.selected, s2.anchor, 20, true, false);
+    expect(s3.selected).toEqual([10, 30]);
+    const s4 = Monitor.selectRows(procs, s3.selected, s3.anchor, 40, true, false);
+    expect(s4.selected).toEqual([10, 30, 40]);
+});
