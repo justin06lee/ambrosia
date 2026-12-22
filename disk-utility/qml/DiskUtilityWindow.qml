@@ -258,15 +258,22 @@ Window {
         if (!item || !may.erase)
             return;
         const thing = item;
-        const sizeGB = thing.block && thing.block.size ? thing.block.size / 1e9 : 500;
-        const sizeStr = Logic.bytes(thing.block ? thing.block.size : 500e9);
+        const totalBytes = thing.block && thing.block.size ? thing.block.size : 500e9;
+        const sizeGB = totalBytes / 1e9;
+        const sizeStr = Logic.bytes(totalBytes);
         const parts = (thing.parts && thing.parts.length > 0)
             ? thing.parts.map(p => ({ name: p.name || "Untitled", format: p.fs && p.fs.type ? p.fs.type : "ext4", sizeGB: (p.block ? p.block.size : 100e9) / 1e9, usedGB: 0 }))
-            : [{ name: thing.name || "Untitled", format: "APFS", sizeGB: sizeGB, usedGB: 0 }];
+            : [{ name: thing.name || "Untitled", format: "ext4", sizeGB: sizeGB, usedGB: 0 }];
         partitionSheet.open(iconOf, thing.name, thing.name, "GUID Partition Map", sizeStr, sizeGB, parts, (next) => {
+            const scheme = thing.block && thing.block.table === "dos" ? "dos" : "gpt";
+            const specs = Logic.partitionSpecs(next, totalBytes, scheme);
+            if (!thing.block || !thing.block.path || specs.length === 0) {
+                sheets.ask(iconOf, "Couldn’t partition “" + thing.name + "”.", "No valid partition table target or layout.",
+                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                return;
+            }
             sheets.progress(iconOf, "Partitioning “" + thing.name + "”", "Partition process is complete.", "Click Done to continue.");
-            sheets.say("Updated " + next.length + " partition(s) on “" + thing.name + "”.");
-            sheets.finish(true, "Partition process is complete.", "Click Done to continue.");
+            Disks.partition(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), scheme, specs);
         });
     }
     function addVolume() {
@@ -287,16 +294,33 @@ Window {
         convertToApfsSheet.start(item.name);
     }
     function askRestore() {
-        if (!item || !may.erase)
+        if (!item || !may.erase || !item.block)
             return;
         const thing = item;
-        const sources = all.filter(entry => entry.kind === "volume" && entry.id !== thing.id)
-            .map(entry => ({ text: entry.name, value: entry.block ? entry.block.path : entry.id }));
+        const sources = all.filter(entry => entry.kind === "volume" && entry.id !== thing.id && entry.block && entry.block.path)
+            .map(entry => ({ text: entry.name, value: entry.block.path }));
+        restoreSheet.onPickImage = () => {
+            pendingImageOp = "restoreSource";
+            App.chooseImage();
+        };
         restoreSheet.open(iconOf, thing.name, sources, (from, toNew) => {
+            const srcPath = typeof from === "object" && from !== null ? (from.value || from.text || "") : String(from || "");
+            if (srcPath === "" || srcPath === "No volumes available") {
+                sheets.ask(iconOf, "No restore source selected.", "Choose a volume or click Image… to pick a disk image.",
+                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                return;
+            }
             sheets.progress(iconOf, "Restoring “" + thing.name + "”", "Restore process is complete.", "Click Done to continue.");
-            sheets.say("Restoring from " + from + " to “" + thing.name + "”" + (toNew ? " (new volume)" : "") + ".");
-            sheets.finish(true, "Restore process is complete.", "Click Done to continue.");
+            sheets.say("Restoring from " + srcPath + " to “" + thing.name + "”" + (toNew ? " (new volume)" : "") + ".");
+            Disks.restore(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), srcPath);
         });
+    }
+    function askImageFromDevice() {
+        if (!item || !item.block || !item.block.path)
+            return;
+        pendingFolderOp = "imageFromDevice";
+        const places = App.places();
+        App.chooseFolder(places.length > 0 ? places[0].path : "");
     }
     function askRaidAssistant() {
         raidAssistantSheet.open(item ? Logic.bytes(item.size) : "0 bytes", (cfg) => {
@@ -350,21 +374,30 @@ Window {
             return;
         const thing = item;
         const whole = thing.kind === "disk";
-        const fmts = Logic.eraseFormats(Disks.formats);
+        const fmts = Logic.eraseFormatsWithEncrypted(Disks.formats);
         eraseSheet.open(thing.name, whole, fmts, whole ? "" : thing.fs.type, (name, fmtName, schemeName, secLevel) => {
-            const matched = fmts.find(e => e.name === fmtName || e.type === fmtName);
-            const format = matched ? matched.type : (fmtName || "ext4");
+            const norm = Logic.normalizeEraseFormat(fmtName, Disks.formats);
+            const format = norm.format;
             const scheme = whole ? (schemeName === "Master Boot Record" ? "dos" : "gpt") : "";
-            sheets.progress(iconOf, "Erasing “" + thing.name + "” and creating “" + (name !== "" ? name : "Untitled") + "”", "", "");
-            sheets.say("Erasing “" + thing.name + "” (" + deviceOf(thing) + ") and creating “" + (name !== "" ? name : "Untitled") + "”");
-            if (secLevel > 0)
-                sheets.say("Security level: pass " + secLevel + ".");
-            if (Logic.mountedOn(all, thing).length > 0)
-                sheets.say("Unmounting disk.");
-            if (scheme !== "")
-                sheets.say("Creating the partition map.");
-            sheets.say("Formatting as " + (matched?.name ?? format) + ".");
-            Disks.erase(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), format, name, scheme);
+            const runErase = (passphrase) => {
+                sheets.progress(iconOf, "Erasing “" + thing.name + "” and creating “" + (name !== "" ? name : "Untitled") + "”", "", "");
+                sheets.say("Erasing “" + thing.name + "” (" + deviceOf(thing) + ") and creating “" + (name !== "" ? name : "Untitled") + "”");
+                if (secLevel > 0)
+                    sheets.say("Security level: zero-overwrite (pass " + secLevel + ").");
+                if (passphrase !== "")
+                    sheets.say("Encryption: LUKS2.");
+                if (Logic.mountedOn(all, thing).length > 0)
+                    sheets.say("Unmounting disk.");
+                if (scheme !== "")
+                    sheets.say("Creating the partition map.");
+                sheets.say("Formatting as " + (fmtName || format) + ".");
+                Disks.erase(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), format, name, scheme, secLevel, passphrase);
+            };
+            if (norm.encrypted) {
+                passwordEntrySheet.open(name !== "" ? name : thing.name, (pw) => runErase(pw));
+            } else {
+                runErase("");
+            }
         });
     }
 
@@ -459,6 +492,16 @@ Window {
                     win.runConvertSheet(p);
                 return;
             }
+            if (win.pendingImageOp === "restoreSource") {
+                win.pendingImageOp = "";
+                const p = String(file).replace(/^file:\/\//, "");
+                if (p !== "") {
+                    const entry = { text: App.folderName(p) || p, value: p };
+                    restoreSheet.sourceOptions = [entry].concat(restoreSheet.sourceOptions.filter(x => x !== "No volumes available"));
+                    restoreSheet.selectedSource = entry;
+                }
+                return;
+            }
             Disks.attach(file);
         }
         function onFolderChosen(path) {
@@ -466,6 +509,17 @@ Window {
                 win.pendingFolderOp = "";
                 if (path !== "")
                     win.runImageFromFolderSheet(path);
+                return;
+            }
+            if (win.pendingFolderOp === "imageFromDevice") {
+                win.pendingFolderOp = "";
+                if (path !== "" && win.item && win.item.block && win.item.block.path) {
+                    const target = Logic.deviceImagePath(path, win.item.name);
+                    sheets.progress(win.iconOf, "Creating Disk Image from “" + win.item.name + "”", "Disk image created.", "Click Done to continue.");
+                    sheets.say("Source: " + win.item.block.path);
+                    sheets.say("Destination: " + target);
+                    Disks.imageFromDevice(win.item.block.path, target);
+                }
                 return;
             }
             sheets.folderChosen(path);

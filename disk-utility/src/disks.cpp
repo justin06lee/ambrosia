@@ -17,8 +17,14 @@
 #include <QStandardPaths>
 #include <QStorageInfo>
 #include <QSysInfo>
+#include <QThread>
 
+#include <cerrno>
+#include <cstring>
+#include <fcntl.h>
 #include <memory>
+#include <unistd.h>
+#include <vector>
 
 namespace {
 
@@ -519,24 +525,30 @@ void Disks::firstAid(const QString &filesystem, bool mounted)
     });
 }
 
-void Disks::erase(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme)
+void Disks::erase(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme, int securityLevel, const QString &passphrase)
 {
     make(block, filesystems, lock, format, name, scheme, [this](bool ok, const QString &code, const QString &detail) {
         Q_EMIT eraseDone(ok, code, detail);
         m_later.start();
-    });
+    }, securityLevel, passphrase);
 }
 
 // What Erase does, and what a new disk image is given: a file system of
 // `format` named `name` on the block, or a partition map with one such
 // volume over the whole of it.
-void Disks::make(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme, Made done)
+void Disks::make(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme, Made done, int securityLevel, const QString &passphrase)
 {
     QVariantMap made;
     if (!name.isEmpty())
         made[QStringLiteral("label")] = name;
     if (Owned.contains(format))
         made[QStringLiteral("take-ownership")] = true;
+    if (securityLevel > 0)
+        made[QStringLiteral("erase")] = QStringLiteral("zero");
+    if (!passphrase.isEmpty()) {
+        made[QStringLiteral("encrypt.passphrase")] = passphrase;
+        made[QStringLiteral("encrypt.type")] = QStringLiteral("luks2");
+    }
 
     // The new volume is mounted, as a Mac leaves one; that failing is no
     // failure of the erase.
@@ -941,6 +953,254 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
     else
         QFile::setPermissions(targetPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
     Q_EMIT imageOpDone(true, {});
+}
+
+void Disks::partition(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &scheme, const QVariantList &specs)
+{
+    if (block.isEmpty() || specs.isEmpty()) {
+        Q_EMIT imageOpDone(false, QStringLiteral("No partitions specified."));
+        return;
+    }
+    const QString tblScheme = (scheme == QLatin1String("dos")) ? QStringLiteral("dos") : QStringLiteral("gpt");
+    Q_EMIT imageOpLine(QStringLiteral("Unmounting existing volumes and creating %1 partition map…").arg(tblScheme.toUpper()));
+
+    QList<Step> steps = letGo(filesystems, lock);
+    steps << Step{block, BlockI, QStringLiteral("Format"), {tblScheme, none()}};
+    run(steps, [this, block, tblScheme, specs](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {
+        if (!ok) {
+            Q_EMIT imageOpDone(false, code == QLatin1String("dismissed") ? QStringLiteral("Authentication cancelled.") : detail);
+            m_later.start();
+            return;
+        }
+        auto idx = std::make_shared<int>(0);
+        auto tries = std::make_shared<int>(0);
+        auto nextPart = std::make_shared<std::function<void()>>();
+        *nextPart = [this, block, tblScheme, specs, idx, tries, nextPart] {
+            if (*idx >= specs.size()) {
+                *nextPart = nullptr;
+                m_later.start();
+                Q_EMIT imageOpDone(true, {});
+                return;
+            }
+            const QVariantMap spec = specs[*idx].toMap();
+            const QString name = spec.value(QStringLiteral("name")).toString();
+            const QString format = spec.value(QStringLiteral("format"), QStringLiteral("ext4")).toString();
+            const qulonglong offset = qulonglong(spec.value(QStringLiteral("offset")).toDouble());
+            const qulonglong size = qulonglong(spec.value(QStringLiteral("size")).toDouble());
+            QVariantMap fmtOpts;
+            if (!name.isEmpty())
+                fmtOpts[QStringLiteral("label")] = name;
+            if (Owned.contains(format))
+                fmtOpts[QStringLiteral("take-ownership")] = true;
+            if (*tries == 0) {
+                Q_EMIT imageOpLine(QStringLiteral("Creating partition %1 of %2: “%3” (%4)…")
+                                       .arg(*idx + 1).arg(specs.size()).arg(name.isEmpty() ? QStringLiteral("Untitled") : name, format));
+            }
+            const QVariantList args = {
+                QVariant::fromValue<qulonglong>(offset),
+                QVariant::fromValue<qulonglong>(size),
+                QString(),
+                tblScheme == QLatin1String("gpt") ? name : QString(),
+                none(),
+                format,
+                fmtOpts,
+            };
+            call({block, TableI, QStringLiteral("CreatePartitionAndFormat"), args},
+                 [this, idx, tries, nextPart](const QDBusMessage &reply) {
+                     if (reply.type() == QDBusMessage::ErrorMessage) {
+                         const bool early = reply.errorName().startsWith(QLatin1String("org.freedesktop.DBus.Error.Unknown"));
+                         if (early && ++*tries < 8) {
+                             QTimer::singleShot(400, this, [nextPart] { (*nextPart)(); });
+                             return;
+                         }
+                         *nextPart = nullptr;
+                         m_later.start();
+                         Q_EMIT imageOpDone(false, detailOf(reply));
+                         return;
+                     }
+                     const QString volume = reply.arguments().isEmpty() ? QString() : reply.arguments().constFirst().value<QDBusObjectPath>().path();
+                     *tries = 0;
+                     ++(*idx);
+                     if (!volume.isEmpty()) {
+                         call({volume, FilesystemI, QStringLiteral("Mount"), {none()}}, [nextPart](const QDBusMessage &) {
+                             (*nextPart)();
+                         });
+                     } else {
+                         (*nextPart)();
+                     }
+                 });
+        };
+        (*nextPart)();
+    });
+}
+
+void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cleanupPathOnFail)
+{
+    const int srcDup = ::dup(srcFd);
+    const int dstDup = ::dup(dstFd);
+    if (srcDup < 0 || dstDup < 0) {
+        if (srcDup >= 0) ::close(srcDup);
+        if (dstDup >= 0) ::close(dstDup);
+        if (!cleanupPathOnFail.isEmpty())
+            QFile::remove(cleanupPathOnFail);
+        Q_EMIT imageOpDone(false, QStringLiteral("Failed to duplicate file descriptors for block copy."));
+        return;
+    }
+
+    auto *thread = QThread::create([this, srcDup, dstDup, totalBytes, cleanupPathOnFail] {
+        constexpr size_t kChunk = 1024 * 1024;
+        std::vector<char> buf(kChunk);
+        qint64 copied = 0;
+        qint64 lastReported = 0;
+        bool ok = true;
+        QString errMsg;
+
+        while (true) {
+            ssize_t r = 0;
+            do {
+                r = ::read(srcDup, buf.data(), buf.size());
+            } while (r < 0 && errno == EINTR);
+            if (r == 0)
+                break;
+            if (r < 0) {
+                ok = false;
+                errMsg = QStringLiteral("Read error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
+                break;
+            }
+            ssize_t written = 0;
+            while (written < r) {
+                ssize_t w = 0;
+                do {
+                    w = ::write(dstDup, buf.data() + written, size_t(r - written));
+                } while (w < 0 && errno == EINTR);
+                if (w <= 0) {
+                    ok = false;
+                    errMsg = QStringLiteral("Write error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
+                    break;
+                }
+                written += w;
+            }
+            if (!ok)
+                break;
+            copied += written;
+            if (copied - lastReported >= 16LL * 1024 * 1024) {
+                lastReported = copied;
+                const QString msg = totalBytes > 0
+                    ? QStringLiteral("Copied %1 MB of %2 MB…").arg(copied / (1024 * 1024)).arg(qMax<qint64>(1, totalBytes / (1024 * 1024)))
+                    : QStringLiteral("Copied %1 MB…").arg(copied / (1024 * 1024));
+                QMetaObject::invokeMethod(this, [this, msg] { Q_EMIT imageOpLine(msg); }, Qt::QueuedConnection);
+            }
+        }
+        if (ok) {
+            ::fsync(dstDup);
+        } else if (!cleanupPathOnFail.isEmpty()) {
+            QFile::remove(cleanupPathOnFail);
+        }
+        ::close(srcDup);
+        ::close(dstDup);
+
+        QMetaObject::invokeMethod(this, [this, ok, copied, errMsg] {
+            if (ok)
+                Q_EMIT imageOpLine(QStringLiteral("Completed transfer of %1 bytes.").arg(copied));
+            m_later.start();
+            Q_EMIT imageOpDone(ok, ok ? QString() : errMsg);
+        }, Qt::QueuedConnection);
+    });
+    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
+    thread->start();
+}
+
+void Disks::restore(const QString &targetBlock, const QStringList &filesystems, const QStringList &lock, const QString &sourcePath)
+{
+    if (targetBlock.isEmpty() || sourcePath.isEmpty()) {
+        Q_EMIT imageOpDone(false, QStringLiteral("Both source and target must be specified."));
+        return;
+    }
+    Q_EMIT imageOpLine(QStringLiteral("Preparing target volume for restore…"));
+    QList<Step> steps = letGo(filesystems, lock);
+    run(steps, [this, targetBlock, sourcePath](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {
+        if (!ok) {
+            Q_EMIT imageOpDone(false, code == QLatin1String("dismissed") ? QStringLiteral("Authentication cancelled.") : detail);
+            return;
+        }
+        call({targetBlock, BlockI, QStringLiteral("OpenForRestore"), {none()}}, [this, sourcePath](const QDBusMessage &dstReply) {
+            if (dstReply.type() == QDBusMessage::ErrorMessage || dstReply.arguments().isEmpty()) {
+                Q_EMIT imageOpDone(false, detailOf(dstReply));
+                return;
+            }
+            const auto dstFd = dstReply.arguments().constFirst().value<QDBusUnixFileDescriptor>();
+            if (!dstFd.isValid()) {
+                Q_EMIT imageOpDone(false, QStringLiteral("UDisks2 did not return a writable target descriptor."));
+                return;
+            }
+            if (sourcePath.startsWith(QLatin1String("/org/freedesktop/UDisks2/"))) {
+                qint64 srcSize = 0;
+                for (const QVariant &entry : std::as_const(m_blocks)) {
+                    const QVariantMap b = entry.toMap();
+                    if (b.value(QStringLiteral("path")).toString() == sourcePath) {
+                        srcSize = qint64(b.value(QStringLiteral("size")).toDouble());
+                        break;
+                    }
+                }
+                call({sourcePath, BlockI, QStringLiteral("OpenForBackup"), {none()}}, [this, dstFd, srcSize](const QDBusMessage &srcReply) {
+                    if (srcReply.type() == QDBusMessage::ErrorMessage || srcReply.arguments().isEmpty()) {
+                        Q_EMIT imageOpDone(false, detailOf(srcReply));
+                        return;
+                    }
+                    const auto srcFd = srcReply.arguments().constFirst().value<QDBusUnixFileDescriptor>();
+                    if (!srcFd.isValid()) {
+                        Q_EMIT imageOpDone(false, QStringLiteral("UDisks2 did not return a readable source descriptor."));
+                        return;
+                    }
+                    Q_EMIT imageOpLine(QStringLiteral("Streaming block data from source volume…"));
+                    streamFds(srcFd.fileDescriptor(), dstFd.fileDescriptor(), srcSize, {});
+                });
+                return;
+            }
+            QFile srcFile(sourcePath);
+            if (!srcFile.open(QIODevice::ReadOnly)) {
+                Q_EMIT imageOpDone(false, srcFile.errorString());
+                return;
+            }
+            Q_EMIT imageOpLine(QStringLiteral("Restoring image %1 (%2 bytes)…").arg(sourcePath).arg(srcFile.size()));
+            streamFds(srcFile.handle(), dstFd.fileDescriptor(), srcFile.size(), {});
+        });
+    });
+}
+
+void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPath)
+{
+    if (sourceBlock.isEmpty() || targetPath.isEmpty()) {
+        Q_EMIT imageOpDone(false, QStringLiteral("Source device and destination path must be specified."));
+        return;
+    }
+    qint64 srcSize = 0;
+    for (const QVariant &entry : std::as_const(m_blocks)) {
+        const QVariantMap b = entry.toMap();
+        if (b.value(QStringLiteral("path")).toString() == sourceBlock) {
+            srcSize = qint64(b.value(QStringLiteral("size")).toDouble());
+            break;
+        }
+    }
+    Q_EMIT imageOpLine(QStringLiteral("Opening %1 for backup…").arg(sourceBlock));
+    call({sourceBlock, BlockI, QStringLiteral("OpenForBackup"), {none()}}, [this, targetPath, srcSize](const QDBusMessage &reply) {
+        if (reply.type() == QDBusMessage::ErrorMessage || reply.arguments().isEmpty()) {
+            Q_EMIT imageOpDone(false, detailOf(reply));
+            return;
+        }
+        const auto srcFd = reply.arguments().constFirst().value<QDBusUnixFileDescriptor>();
+        if (!srcFd.isValid()) {
+            Q_EMIT imageOpDone(false, QStringLiteral("UDisks2 did not return a readable source descriptor."));
+            return;
+        }
+        QFile dstFile(targetPath);
+        if (!dstFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            Q_EMIT imageOpDone(false, dstFile.errorString());
+            return;
+        }
+        Q_EMIT imageOpLine(QStringLiteral("Writing device image to %1…").arg(targetPath));
+        streamFds(srcFd.fileDescriptor(), dstFile.handle(), srcSize, targetPath);
+    });
 }
 
 // The volumes of what was just opened (a disk image, an encrypted

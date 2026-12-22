@@ -341,4 +341,24 @@ describe("image from folder, resize, and convert helpers", () => {
         expect(Disks.backingPathOf(all, Disks.find(all, B + "loop0#whole"))).toBe("/home/mina/Downloads/arch.iso");
         expect(Disks.backingPathOf(all, Disks.find(all, B + "sdb1"))).toBe("");
     });
+    test("computes encrypted erase formats, 1 MiB-aligned partition specs, and device image paths", () => {
+        const fmts = Disks.eraseFormatsWithEncrypted(["ext4", "vfat", "btrfs"]);
+        expect(fmts.map((f: any) => f.name)).toEqual(["ext4", "ext4 (Encrypted)", "MS-DOS (FAT)", "Btrfs", "Btrfs (Encrypted)"]);
+        expect(Disks.normalizeEraseFormat("ext4 (Encrypted)", ["ext4", "vfat"])).toEqual({ format: "ext4", encrypted: true });
+        expect(Disks.normalizeEraseFormat("MS-DOS (FAT32)", ["ext4", "vfat"])).toEqual({ format: "vfat", encrypted: false });
+
+        const specs = Disks.partitionSpecs([
+            { name: "Linux Root", format: "ext4", sizeGB: 20 },
+            { name: "Shared FAT", format: "MS-DOS (FAT32)", sizeGB: 12 },
+        ], 32e9, "gpt");
+        expect(specs.length).toBe(2);
+        expect(specs[0].offset).toBe(1048576);
+        expect(specs[0].size % 1048576).toBe(0);
+        expect(specs[0].format).toBe("ext4");
+        expect(specs[1].offset).toBe(specs[0].offset + specs[0].size);
+        expect(specs[1].size).toBe(0);
+        expect(specs[1].format).toBe("vfat");
+        expect(specs[1].name).toBe("SHARED FAT");
+        expect(Disks.deviceImagePath("/home/mina/Backups/", "Backup / 2026")).toBe("/home/mina/Backups/Backup - 2026.img");
+    });
 });
