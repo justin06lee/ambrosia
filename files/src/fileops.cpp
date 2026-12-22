@@ -1174,6 +1174,10 @@ int FileOps::copy(const QList<QUrl> &urls, const QUrl &dir)
         made << childUrl(dir, url.fileName());
     KIO::CopyJob *job = KIO::copy(urls, dir, KIO::HideProgressInfo);
     FileUndoManager::self()->recordCopyJob(job);
+    connect(job, &KJob::result, this, [](KJob *done) {
+        if (!done->error())
+            QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+    });
     m_jobs->add(job, QStringLiteral("Copy"), QStringLiteral("Copying %1 to %2").arg(itemsWords(urls), folderWords(dir)));
     return start(job, made, QStringLiteral("Copy of ") + itemsText(urls));
 }
