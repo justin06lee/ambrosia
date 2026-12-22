@@ -831,11 +831,13 @@ it is a copy.
     Firefox on tenet, two screens.
     Short of a Mac's: it opens in the middle of the screen, not at the
     insertion point (KWin doesn't tell an input method where that is unless
-    it draws its own panel there); no skin tones (a long press on a Mac),
-    no name under the pointer, no window of every character (a Mac's
-    Character Viewer: arrows, letters, the rest of Unicode); the words it
-    finds by are English only; an app's own Edit menu has no Emoji &
-    Symbols row; the emoji are Noto's, where a Mac's are Apple's (not ours
+    it draws its own panel there); skin tones (long-press / right-click
+    Fitzpatrick modifiers persisted in `emoji.json`), Unicode Character
+    Viewer Symbols mode (Technical, Arrows, Math, Punctuation & Currency,
+    Bullets & Stars, Greek), every app's `Edit ▸ Emoji & Symbols` row, and
+    (since round 1648) hovered character name + `U+XXXX` codepoint readout
+    are all live; the words it
+    finds by are English only; the emoji are Noto's, where a Mac's are Apple's (not ours
     to match); an Xwayland app gets the copy, not the typing; KDE's own
     picker still answers Super+. without keyd.
     Since round 69 Settings' Wallpaper pane asks for a custom color in
@@ -855,8 +857,10 @@ it is a copy.
     1633 Colors supports Opacity, authentic macOS pencil names on hover/click
     with animated lift, and dragging the current color well directly onto any
     of the 30 swatches; Fonts supports live Collections filtering — All Fonts,
-    Favorites, Recently Used, Fixed Width — persisted in `fonts.conf`); Fonts has
-    no text effects or preview; both sit in the session's
+    Favorites, Recently Used, Fixed Width — persisted in `fonts.conf`) and
+    since round 1648 toggles a live `"Aa"` **Font Preview** specimen card
+    (showing the selected family, weight, italic, and point size in real
+    time, persisted via `showPreview`); both sit in the session's
     frame (a Mac's panels have smaller lights; its Fonts panel has no bar
     of its own); the look in front and in Light is ours, not measured
     (the Mac's were measured behind other windows, in Dark).
