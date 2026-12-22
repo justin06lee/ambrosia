@@ -142,6 +142,21 @@ Window {
     function cssRgb(color) {
         return `rgb(${Math.round(color.r * 255)}, ${Math.round(color.g * 255)}, ${Math.round(color.b * 255)})`;
     }
+    function cssHsl(color) {
+        const r = color.r, g = color.g, b = color.b;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const l = (max + min) / 2;
+        let h = 0, s = 0;
+        if (max !== min) {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+            else if (max === g) h = (b - r) / d + 2;
+            else h = (r - g) / d + 4;
+            h *= 60;
+        }
+        return `hsl(${Math.round(h)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
+    }
     function parseColorText(raw) {
         const s = String(raw ?? "").trim();
         let hexStr = s.replace(/^#/, "");
@@ -149,12 +164,36 @@ Window {
             hexStr = hexStr[0] + hexStr[0] + hexStr[1] + hexStr[1] + hexStr[2] + hexStr[2];
         if (/^[0-9a-fA-F]{6}$/.test(hexStr))
             return "#" + hexStr;
-        const rgb = s.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+        if (/^[0-9a-fA-F]{8}$/.test(hexStr)) {
+            const r = parseInt(hexStr.slice(0, 2), 16) / 255;
+            const g = parseInt(hexStr.slice(2, 4), 16) / 255;
+            const b = parseInt(hexStr.slice(4, 6), 16) / 255;
+            const a = parseInt(hexStr.slice(6, 8), 16) / 255;
+            return Qt.rgba(r, g, b, a);
+        }
+        const rgb = s.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9.]+%?))?\s*\)$/i);
         if (rgb) {
             const r = Math.max(0, Math.min(255, parseInt(rgb[1], 10)));
             const g = Math.max(0, Math.min(255, parseInt(rgb[2], 10)));
             const b = Math.max(0, Math.min(255, parseInt(rgb[3], 10)));
-            return Qt.rgba(r / 255, g / 255, b / 255, 1);
+            let a = 1;
+            if (rgb[4] !== undefined) {
+                a = rgb[4].endsWith("%") ? parseFloat(rgb[4]) / 100 : parseFloat(rgb[4]);
+                a = Math.max(0, Math.min(1, isNaN(a) ? 1 : a));
+            }
+            return Qt.rgba(r / 255, g / 255, b / 255, a);
+        }
+        const hsl = s.match(/^hsla?\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)%\s*,\s*(\d+(?:\.\d+)?)%(?:\s*,\s*([0-9.]+%?))?\s*\)$/i);
+        if (hsl) {
+            const h = (((parseFloat(hsl[1]) % 360) + 360) % 360) / 360;
+            const sat = Math.max(0, Math.min(100, parseFloat(hsl[2]))) / 100;
+            const lig = Math.max(0, Math.min(100, parseFloat(hsl[3]))) / 100;
+            let a = 1;
+            if (hsl[4] !== undefined) {
+                a = hsl[4].endsWith("%") ? parseFloat(hsl[4]) / 100 : parseFloat(hsl[4]);
+                a = Math.max(0, Math.min(1, isNaN(a) ? 1 : a));
+            }
+            return Qt.hsla(h, sat, lig, a);
         }
         return null;
     }
@@ -192,7 +231,9 @@ Window {
     // document closed. Whatever has the keys here claims it before
     // shortcuts are looked at.
     function claims(event) {
-        return (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && event.key === Qt.Key_W;
+        return (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+            && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier))
+            && (event.key === Qt.Key_W || event.key === Qt.Key_Period);
     }
 
     component Words: Text {
@@ -427,7 +468,8 @@ Window {
         Keys.onShortcutOverride: (event) => {
             if (panel.claims(event)) {
                 event.accepted = true;
-            } else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && (event.key === Qt.Key_C || event.key === Qt.Key_V)) {
+            } else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier))
+                    && (event.key === Qt.Key_C || event.key === Qt.Key_V || (event.key >= Qt.Key_1 && event.key <= Qt.Key_5))) {
                 event.accepted = true;
             }
         }
@@ -441,6 +483,10 @@ Window {
                     event.accepted = true;
                 } else if (event.key === Qt.Key_V) {
                     panel.pasteColor();
+                    event.accepted = true;
+                } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_5) {
+                    const modes = ["wheel", "sliders", "palettes", "spectrum", "pencils"];
+                    panel.mode = modes[event.key - Qt.Key_1];
                     event.accepted = true;
                 }
             }
