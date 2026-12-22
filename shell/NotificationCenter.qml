@@ -2,8 +2,10 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import Ambrosia
 import "nc_calendar.mjs" as NcCal
+import "nc_batteries.mjs" as NcBat
 
 // Notification Center, which the clock opens as on macOS 26: a column down
 // the right of the screen, on the glass of its cards alone. At the top, the
@@ -43,6 +45,7 @@ Item {
     property real maxHeight: 600
     property var todayEvents: []
     property var dueReminders: []
+    property var batteries: []
 
     width: 344
     height: flick.y + flick.height
@@ -61,6 +64,17 @@ Item {
         } else {
             if (!calReader.running) calReader.running = true;
             if (!remReader.running) remReader.running = true;
+            if (!batReader.running) batReader.running = true;
+        }
+    }
+
+    Process {
+        id: batReader
+        command: ["sh", "-c", "command -v upower >/dev/null 2>&1 && upower -d 2>/dev/null || true"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                nc.batteries = NcBat.parseUpowerDump(text);
+            }
         }
     }
 
@@ -93,6 +107,7 @@ Item {
         }
         list.push(calendar.blurArea);
         if (remindersWidget.visible) list.push(remindersWidget.blurArea);
+        if (batteriesWidget.visible) list.push(batteriesWidget.blurArea);
         return list;
     }
     function moved() {
@@ -209,6 +224,13 @@ Item {
                     id: remindersWidget
                     visible: nc.dueReminders.length > 0
                     readonly property Region blurArea: Region { item: remindersWidget; radius: 22 }
+                }
+
+                // Live macOS-style Batteries widget (laptop + Bluetooth peripherals via UPower).
+                BatteriesWidget {
+                    id: batteriesWidget
+                    visible: nc.batteries.length > 0
+                    readonly property Region blurArea: Region { item: batteriesWidget; radius: 22 }
                 }
             }
         }
@@ -441,6 +463,88 @@ Item {
                 text: "+" + (nc.dueReminders.length - 3) + " more reminders"
                 font.pixelSize: 10
                 color: Theme.color.label.secondary
+            }
+        }
+    }
+
+    // macOS 27.3 Batteries widget with circular progress rings for laptop & peripherals.
+    component BatteriesWidget: Item {
+        id: bw
+        width: nc.width
+        height: 112
+        onYChanged: nc.moved()
+        onHeightChanged: nc.moved()
+
+        Glass {
+            anchors.fill: parent
+            material: "clear"
+            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.56)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            radius: 22
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: { Popups.notificationCenterOpen = false; Session.settings("battery"); }
+        }
+        Row {
+            anchors.centerIn: parent
+            spacing: Math.max(12, Math.floor((bw.width - 36 - nc.batteries.length * 64) / Math.max(1, nc.batteries.length - 1)))
+
+            Repeater {
+                model: nc.batteries
+                Column {
+                    id: ringCol
+                    required property var modelData
+                    width: 64
+                    spacing: 5
+
+                    Item {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 48
+                        height: 48
+
+                        Shape {
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                strokeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
+                                strokeWidth: 4.5
+                                fillColor: "transparent"
+                                PathAngleArc { centerX: 24; centerY: 24; radiusX: 20; radiusY: 20; startAngle: -90; sweepAngle: 360 }
+                            }
+                            ShapePath {
+                                strokeColor: ringCol.modelData.low ? "#ff3b30" : (ringCol.modelData.charging ? "#34c759" : "#30d158")
+                                strokeWidth: 4.5
+                                capStyle: ShapePath.RoundCap
+                                fillColor: "transparent"
+                                PathAngleArc {
+                                    centerX: 24; centerY: 24; radiusX: 20; radiusY: 20
+                                    startAngle: -90
+                                    sweepAngle: Math.max(6, (ringCol.modelData.percent / 100) * 360)
+                                }
+                            }
+                        }
+                        Label {
+                            anchors.centerIn: parent
+                            text: ringCol.modelData.charging ? "⚡" : (ringCol.modelData.percent + "%")
+                            font.pixelSize: ringCol.modelData.charging ? 15 : 11
+                            font.weight: Font.DemiBold
+                            font.features: ({ "tnum": 1 })
+                        }
+                    }
+                    Label {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                        text: ringCol.modelData.charging ? (ringCol.modelData.percent + "%") : ringCol.modelData.name
+                        font.pixelSize: 10
+                        font.weight: Font.Medium
+                        color: Theme.color.label.secondary
+                    }
+                }
             }
         }
     }
