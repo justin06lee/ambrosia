@@ -229,6 +229,7 @@ PanelWindow {
         { title: Settings.reduceTransparency ? "Turn Off Reduce Transparency" : "Turn On Reduce Transparency", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["transparency", "accessibility", "glass", "opaque", "contrast"], run: () => { Settings.reduceTransparency = !Settings.reduceTransparency; } },
         { title: Settings.increaseContrast ? "Turn Off Increase Contrast" : "Turn On Increase Contrast", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["contrast", "accessibility", "borders", "high contrast"], run: () => { Settings.increaseContrast = !Settings.increaseContrast; } },
         { title: Settings.showBorders ? "Turn Off Show Borders" : "Turn On Show Borders", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["borders", "accessibility", "outline", "show borders"], run: () => { Settings.showBorders = !Settings.showBorders; } },
+        { title: Settings.differentiateWithoutColor ? "Turn Off Differentiate Without Color" : "Turn On Differentiate Without Color", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["color", "accessibility", "differentiate", "colorblind", "labels"], run: () => { Settings.differentiateWithoutColor = !Settings.differentiateWithoutColor; } },
         { title: Settings.menuBarSize === "large" ? "Use Default Menu Bar Size" : "Use Large Menu Bar Size", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["menu bar", "large", "size", "accessibility", "font"], run: () => { Settings.menuBarSize = Settings.menuBarSize === "large" ? "default" : "large"; } },
         { title: "Emoji & Symbols", detail: "Character Viewer", icon: "accessories-character-map", keywords: ["emoji", "symbols", "characters", "unicode", "smiley"], run: () => Popups.toggleEmoji(search.home) },
         { title: "Open Control Center", detail: "System Action", icon: "org.ambrosia.settings", keywords: ["control center", "wifi", "bluetooth", "brightness", "sound"], run: () => Popups.toggleControlCenter(search.home) },
@@ -261,7 +262,7 @@ PanelWindow {
         const answer = (conv !== null || quickInfo !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
         if (answer !== undefined)
             found.push({ name: answer, copyValue: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Session.copyText(answer); } });
-        const webTarget = off.includes("web") ? null : Convert.parseWebTarget(query.trim());
+        const webTarget = (off.includes("web") || !Settings.searchRelatedContent) ? null : Convert.parseWebTarget(query.trim());
         if (webTarget !== null)
             found.push({ name: webTarget.display, copyValue: webTarget.url, detail: "Open Website", icon: "internet-web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
         for (const act of actions) {

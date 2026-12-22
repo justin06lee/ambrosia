@@ -119,6 +119,7 @@ QtObject {
     property bool reduceTransparency: false
     property bool increaseContrast: false
     property bool showBorders: false
+    property bool differentiateWithoutColor: false
     property real glassTint: 0.5
 
     readonly property string uiFont: ${JSON.stringify(t.font.uiAlias)}

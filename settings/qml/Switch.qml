@@ -31,6 +31,28 @@ Item {
         // Under a sheet (disabled there), gray; a sheet's own keeps the accent.
         color: !control.checked ? Look.switchOff : !control.enabled && control.Window.window?.underSheet ? Look.switchInactive : Look.accentBlue
         Behavior on color { enabled: control.animated; ColorAnimation { duration: Theme.fade.fast } }
+
+        // macOS Accessibility ▸ Differentiate without color: subtle | (on) and ○ (off) track glyphs.
+        Rectangle {
+            visible: Theme.differentiateWithoutColor && control.checked
+            x: Math.round((control.width - (control.large ? Look.switchLargeKnob : Look.switchKnob) - 1.5) / 2)
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1.5
+            height: control.large ? 8 : 6
+            radius: 0.75
+            color: Qt.rgba(1, 1, 1, 0.92)
+        }
+        Rectangle {
+            visible: Theme.differentiateWithoutColor && !control.checked
+            x: control.width - Math.round((control.width - (control.large ? Look.switchLargeKnob : Look.switchKnob) - 1.5) / 2) - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            width: control.large ? 7 : 5.5
+            height: width
+            radius: width / 2
+            color: "transparent"
+            border.width: 1.2
+            border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.45)
+        }
     }
     Rectangle {
         y: 1.5
