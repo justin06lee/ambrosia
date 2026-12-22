@@ -48,6 +48,7 @@ App::App(const Options &options)
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
     connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::appearanceChanged);
+    kitWatchHighlight(this, [this] { emit appearanceChanged(); });
 }
 
 App *App::create(QQmlEngine *, QJSEngine *)
