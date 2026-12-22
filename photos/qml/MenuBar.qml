@@ -174,6 +174,13 @@ Platform.MenuBar {
             enabled: bar.photos.viewing
             onTriggered: bar.photos.act("thumbnails", () => Prefs.showThumbnails = !Prefs.showThumbnails)
         }
+        Platform.MenuItem {
+            text: "Loop Video"
+            checkable: true
+            checked: Prefs.loopVideo
+            enabled: bar.photos.viewing
+            onTriggered: bar.photos.act("loopVideo", () => Prefs.loopVideo = !Prefs.loopVideo)
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Zoom In"; shortcut: "Ctrl++"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("in", bar.photos.zoomIn) }
         Platform.MenuItem { text: "Zoom Out"; shortcut: "Ctrl+-"; enabled: !bar.photos.cards; onTriggered: bar.photos.act("out", bar.photos.zoomOut) }

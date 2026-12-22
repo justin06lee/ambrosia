@@ -2060,8 +2060,8 @@ it is a copy.
     (favorites, hidden, titles, albums) is one file,
     `~/.local/share/ambrosia/photos/library.json`; thumbnails are
     made once and kept. Short of a Mac: no Live Photos, a film can't
-    be trimmed, turned, slowed or looped and has no volume slider or
-    picture-in-picture, a slideshow shows a film's still, no
+    be trimmed, turned or slowed and has no picture-in-picture (looping and
+    an inline volume slider were added in round 1571), a slideshow shows a film's still, no
     editing (crop, adjust, filters, auto enhance: Preview has crop
     and resize), no faces, places or map, no Memories, no duplicates,
     no shared albums or iCloud, no Recently Deleted (the Trash is the
@@ -2072,7 +2072,7 @@ it is a copy.
     or phone only once it shows as a folder; since round 1570 `File ▸ Export…` (`ExportSheet.qml` → `Library::sendOut`) converts format (JPEG/PNG/TIFF/HEIC), quality, size (Small/Medium/Large/Full/Custom), color profile (sRGB/Display P3/AdobeRGB/Original), metadata (EXIF/XMP/ICC/IPTC), naming (File Name/Title/Sequential/Album), and Moment Name subfolders, alongside `File ▸ Export Unmodified Original…`; what is kept
     about a picture goes by its path, so one moved or renamed outside
     Photos is no longer a favorite or in its albums; a picture with no
-    camera's date is placed by its file's; a GIF doesn't move. The window's
+    camera's date is placed by its file's; animated GIFs play natively in the viewer via `AnimatedImage` (round 1571). The window's
     look is ours in a Mac's manner (a Mac's Photos shows its owner's
     pictures: its window was not looked at; its menus and Settings
     were read from its files).
@@ -2233,6 +2233,7 @@ it is a copy.
 ## Closed
 
 - **MILESTONE ROUND 1570 (Photos real end-to-end `File ▸ Export…` + `Export Unmodified Original…` pipeline, Gap #25):** Wired `photos/qml/ExportSheet.qml` (`activeControls: true`) through `photos/qml/PhotosWindow.qml` & `photos/qml/MenuBar.qml` (`Export N Photos…` + `Export Unmodified Original…`) into a full C++20 export pipeline in `photos/src/library.h` & `photos/src/library.cpp` (`Library::sendOut(paths, folder, options)`): format conversion (`JPEG`/`PNG`/`TIFF`/`HEIC` via Qt plugin or `heif-enc`), JPEG quality (`Low 55` / `Medium 75` / `High 88` / `Maximum 98`), size scaling (`Small 640` / `Medium 1280` / `Large 2048` / `Full Size` / `Custom Width|Height|Dimension`, never upscaling), color space conversion (`Most Compatible`/`sRGB`/`Display P3`/`AdobeRGB`/`Original`), metadata preservation/stripping (JPEG APP1 EXIF with Orientation→1, XMP, APP2 ICC, APP13 IPTC, COM + Qt `textKeys`), file naming (`Use File Name`, `Use Title`, `Sequential` + prefix, `Album Name With Number`), and `Moment Name` (`yyyy-MM-dd`) subfolders (verified in Dark & Light via `qmlshot` in `out/ref/r1570/`).
+- **Round 1571 (Photos Viewer animated GIF playback + Video Loop toggle + inline Volume slider, Gap #25):** Upgraded `photos/qml/Viewer.qml`, `photos/qml/glyphs.js` (hand-drawn `repeat` loop glyph), `photos/qml/Prefs.qml` (`loopVideo`), and `photos/qml/MenuBar.qml` (`View ▸ Loop Video`). Animated GIFs now play smoothly via `AnimatedImage`, videos support continuous looping (`MediaPlayer.Infinite` via transport pill button & View menu), and the `540×44` floating video transport bar includes a live inline volume slider wired to `AudioOutput.volume` (verified via `qmlshot` in `out/ref/r1571/transport-bar.png`).
 - **Round 1569 (Photos Viewer Bottom Thumbnails Filmstrip Scrubber `⌥⌘T`, Gap #25):** Built & wired `photos/qml/ViewerFilmstrip.qml` into `photos/qml/Viewer.qml`, `photos/qml/Prefs.qml` (`showThumbnails`, default `true`), `photos/qml/MenuBar.qml` (`View ▸ Show/Hide Thumbnails`, `Ctrl+Alt+T`), and `photos/CMakeLists.txt`. Floating macOS 27.3 capsule (`h=54`, `r=14`) beneath the open photo with smoothly expanding active tile (`26→50pt`, `7pt` breathing gaps, `#ffffff`/`#007aff` `2pt` active frame), favorite heart pips, video play badges, click-to-jump, auto-hiding while zoomed or playing video (verified in Dark & Light via `qmlshot` in `out/ref/r1569/`).
 - **Round 1568 (Files Quick Actions for PDFs & all files + Quick Look PDF Markup, Gap #26):** Fixed `files/qml/QuickActions.qml`, `files/qml/FinderWindow.qml` (`quickActionsItems` + `quickActionsMenu` + right-click `Quick Actions` submenu), and `files/qml/QuickLook.qml` so: (1) `Markup` is enabled for both pictures and PDFs in Preview Pane, Quick Look toolbar, and right-click Quick Actions (launching `ambrosia-preview --markup`), and (2) `More…` & right-click `Quick Actions` work across all local file types (Pictures: Rotate Left/Markup/Create PDF/Convert Image; PDFs: Markup/Compress; other items: Compress/Duplicate; verified in Dark & Light via `qmlshot` in `out/ref/r1568/`).
 - **Round 1567 (Files `View ▸ Show All Tabs` `⇧⌘\` Tab Overview, Gap #26):** Built & wired `files/qml/TabOverview.qml` into `files/qml/FinderWindow.qml`, `files/qml/MenuBar.qml` (`View ▸ Show All Tabs` / `Exit Tab Overview`, `Ctrl+Shift+\`, plus tab context menu), and `files/CMakeLists.txt`. Displays every open tab as a `224×156` `r=12` macOS 27.3 Finder preview card reflecting its live view mode (Icons, List, Columns, Gallery), path, active `#0a84ff`/`#007aff` selection ring, per-tab `×` close button, keyboard navigation (`←`/`→`/`Return`/`Backspace`/`Esc`/`⇧⌘\`), and a dashed `+ New Tab` card (verified in Dark & Light via `qmlshot` in `out/ref/r1567/`).

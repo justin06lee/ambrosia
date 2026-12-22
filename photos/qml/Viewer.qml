@@ -40,9 +40,12 @@ Item {
     readonly property real place: Logic.placeOf(zoom, most)
     // A film: its player while it is open (null otherwise).
     readonly property bool film: (photo.duration ?? 0) > 0
+    readonly property bool animated: !film && (photo.path ?? "").toLowerCase().endsWith(".gif")
     readonly property var player: screen.item !== null ? screen.item.player : null
     readonly property bool playing: player !== null && player.playbackState === MediaPlayer.PlayingState
     property bool muted: false
+    property real volume: 1.0
+    property bool looping: Prefs.loopVideo
     function togglePlay() {
         if (player === null)
             return;
@@ -124,14 +127,28 @@ Item {
             Image {
                 id: whole
                 anchors.fill: parent
-                // (A film's still is the kept one: it plays over it.)
-                source: viewer.photo.key !== undefined && !viewer.film ? "image://photo/0/" + viewer.photo.key : ""
+                // (A film's still is the kept one: it plays over it; animated GIFs use AnimatedImage below.)
+                source: viewer.photo.key !== undefined && !viewer.film && !viewer.animated ? "image://photo/0/" + viewer.photo.key : ""
                 // (No picture is drawn from more than this.)
                 sourceSize: Qt.size(8192, 8192)
                 asynchronous: true
                 fillMode: Image.PreserveAspectFit
                 mipmap: true
                 opacity: status === Image.Ready ? 1 : 0
+            }
+            // Animated GIF playback over the initial thumbnail.
+            Loader {
+                id: gifLoader
+                anchors.fill: parent
+                active: viewer.animated && viewer.visible && (viewer.photo.path ?? "") !== ""
+                sourceComponent: AnimatedImage {
+                    anchors.fill: parent
+                    source: viewer.photo.path !== undefined ? Library.addresses([viewer.photo.path])[0] : ""
+                    playing: viewer.visible
+                    fillMode: Image.PreserveAspectFit
+                    mipmap: true
+                    asynchronous: true
+                }
             }
             // A film, over its still once it has a frame of its own.
             Loader {
@@ -143,8 +160,12 @@ Item {
                     MediaPlayer {
                         id: player
                         source: viewer.photo.path !== undefined ? Library.addresses([viewer.photo.path])[0] : ""
+                        loops: viewer.looping ? MediaPlayer.Infinite : 1
                         videoOutput: output
-                        audioOutput: AudioOutput { muted: viewer.muted }
+                        audioOutput: AudioOutput {
+                            muted: viewer.muted
+                            volume: viewer.volume
+                        }
                     }
                     VideoOutput {
                         id: output
@@ -188,13 +209,13 @@ Item {
         visible: viewer.film && opacity > 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height - height - 22
-        width: Math.min(parent.width - 48, 440)
+        width: Math.min(parent.width - 48, 540)
         height: 44
         radius: 22
         color: "#b8242424"
         border.width: 1
         border.color: "#24ffffff"
-        opacity: !viewer.playing || viewer.stirred || over.hovered || scrub.pressed ? 1 : 0
+        opacity: !viewer.playing || viewer.stirred || over.hovered || scrub.pressed || volScrub.pressed ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200 } }
         HoverHandler { id: over }
 
@@ -202,17 +223,18 @@ Item {
             id: press
             property string glyph
             property string name
+            property bool lit: false
             signal pressed()
-            width: 40
+            width: 38
             height: 44
             Accessible.role: Accessible.Button
             Accessible.name: name
             Rectangle {
                 anchors.centerIn: parent
-                width: 32
-                height: 32
-                radius: 16
-                color: area.pressed ? "#33ffffff" : area.containsMouse ? "#1affffff" : "transparent"
+                width: 30
+                height: 30
+                radius: 15
+                color: press.lit ? "#cc0a84ff" : (area.pressed ? "#33ffffff" : area.containsMouse ? "#1affffff" : "transparent")
             }
             Glyph {
                 anchors.centerIn: parent
@@ -292,15 +314,73 @@ Item {
         }
         Time {
             id: remaining
-            x: sound.x - width
+            x: loopBtn.x - width - 2
             text: "−" + Logic.clock(Math.max(0, bar.length - bar.at))
         }
         Press {
+            id: loopBtn
+            x: sound.x - width
+            glyph: "repeat"
+            name: viewer.looping ? "Disable Loop" : "Loop Video"
+            lit: viewer.looping
+            onPressed: {
+                Prefs.loopVideo = !Prefs.loopVideo;
+                viewer.stir();
+            }
+        }
+        Press {
             id: sound
-            x: parent.width - width - 4
-            glyph: viewer.muted ? "speakerOff" : "speaker"
+            x: volTrack.x - width - 2
+            glyph: viewer.muted || viewer.volume <= 0.001 ? "speakerOff" : "speaker"
             name: viewer.muted ? "Unmute" : "Mute"
-            onPressed: viewer.muted = !viewer.muted
+            onPressed: {
+                viewer.muted = !viewer.muted;
+                viewer.stir();
+            }
+        }
+        // Inline macOS 27.3 volume slider inside the video transport pill.
+        Item {
+            id: volTrack
+            x: parent.width - width - 16
+            width: 56
+            height: parent.height
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Volume"
+            readonly property real shownVol: viewer.muted ? 0 : viewer.volume
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: 4
+                radius: 2
+                color: "#52ffffff"
+                Rectangle {
+                    width: Math.round(parent.width * volTrack.shownVol)
+                    height: parent.height
+                    radius: 2
+                    color: "white"
+                }
+            }
+            Rectangle {
+                x: (parent.width - width) * volTrack.shownVol
+                anchors.verticalCenter: parent.verticalCenter
+                width: 10
+                height: 10
+                radius: 5
+                color: "white"
+            }
+            MouseArea {
+                id: volScrub
+                anchors.fill: parent
+                anchors.margins: -4
+                function setVol(mx) {
+                    const v = Math.max(0, Math.min(1, (mx - 4) / volTrack.width));
+                    viewer.volume = v;
+                    viewer.muted = (v <= 0.001);
+                    viewer.stir();
+                }
+                onPressed: (mouse) => setVol(mouse.x)
+                onPositionChanged: (mouse) => { if (pressed) setVol(mouse.x); }
+            }
         }
     }
 
