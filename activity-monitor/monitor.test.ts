@@ -164,3 +164,27 @@ test("hierarchical process tree nests children under parents and respects collap
         [200, 1, false],
     ]);
 });
+
+test("per-core CPU shares and rolling per-core history track user and system ratios", () => {
+    const before = [
+        [100, 0, 50, 850, 0, 0, 0, 0],
+        [200, 0, 100, 700, 0, 0, 0, 0],
+    ];
+    const now = [
+        [160, 0, 70, 870, 0, 0, 0, 0], // delta: user=60, sys=20, idle=20 -> 0.6, 0.2, total 0.8
+        [210, 0, 140, 750, 0, 0, 0, 0], // delta: user=10, sys=40, idle=50 -> 0.1, 0.4, total 0.5
+    ];
+    const shares = Monitor.coreShares(before, now);
+    expect(shares.length).toBe(2);
+    expect(shares[0].user).toBeCloseTo(0.6, 5);
+    expect(shares[0].system).toBeCloseTo(0.2, 5);
+    expect(shares[0].total).toBeCloseTo(0.8, 5);
+    expect(shares[1].user).toBeCloseTo(0.1, 5);
+    expect(shares[1].system).toBeCloseTo(0.4, 5);
+    let hist = Monitor.pushCoreHistory([], shares, 2);
+    hist = Monitor.pushCoreHistory(hist, shares, 2);
+    hist = Monitor.pushCoreHistory(hist, [{ user: 0.25, system: 0.1, total: 0.35 }, { user: 0.5, system: 0.2, total: 0.7 }], 2);
+    expect(hist[0].length).toBe(2);
+    expect(hist[0][1]).toEqual({ user: 0.25, sys: 0.1 });
+    expect(hist[1][1]).toEqual({ user: 0.5, sys: 0.2 });
+});

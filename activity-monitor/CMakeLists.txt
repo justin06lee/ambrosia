@@ -40,6 +40,8 @@ qt_add_qml_module(ambrosia-activity-monitor
         qml/SampleWindow.qml
         qml/CpuCoreMeter.qml
         qml/CpuHistoryTile.qml
+        qml/CpuUsageWindow.qml
+        qml/CpuHistoryWindow.qml
         qml/ProcessingUnitHistoryPane.qml
         qml/ConsoleFiltersBar.qml
         qml/ConsoleSaveSearchSheet.qml

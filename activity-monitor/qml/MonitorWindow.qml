@@ -52,6 +52,8 @@ Window {
 
     signal inspectRequested(int pid)
     signal sampleRequested(int pid)
+    signal cpuUsageRequested()
+    signal cpuHistoryRequested()
 
     // A window keeps its active look while one of its menus is open, as on
     // a Mac; --active draws it active for grabs.
@@ -77,6 +79,8 @@ Window {
         property int count: 0
         property var rates: ({ reads: 0, writes: 0, readBytes: 0, writtenBytes: 0, packetsIn: 0, packetsOut: 0, bytesIn: 0, bytesOut: 0 })
         property var cpuHistory: []
+        property var coreUsage: []
+        property var coreHistory: []
         property var memoryHistory: []
         property var energyHistory: []
         property var ioHistory: []
@@ -91,6 +95,7 @@ Window {
             memory = Monitor.memory(system.meminfo, system.some, system.full);
             if (before !== null && seconds > 0) {
                 cpu = Monitor.cpuShares(before.cpu, system.cpu);
+                coreUsage = Monitor.coreShares(before.cores, system.cores);
                 const per = (name) => Monitor.rate(before[name], system[name], seconds);
                 rates = { reads: per("reads"), writes: per("writes"), readBytes: per("readBytes"), writtenBytes: per("writtenBytes"),
                           packetsIn: per("packetsIn"), packetsOut: per("packetsOut"), bytesIn: per("bytesIn"), bytesOut: per("bytesOut") };
@@ -101,11 +106,15 @@ Window {
                 }
                 const limit = Look.history;
                 cpuHistory = Monitor.pushed(cpuHistory, { up: cpu.user, down: cpu.system }, limit);
+                coreHistory = Monitor.pushCoreHistory(coreHistory, coreUsage, limit);
                 energyHistory = Monitor.pushed(energyHistory, energy, limit);
                 ioHistory = Monitor.pushed(ioHistory, { up: rates.reads, down: rates.writes }, limit);
                 diskDataHistory = Monitor.pushed(diskDataHistory, { up: rates.readBytes, down: rates.writtenBytes }, limit);
                 packetsHistory = Monitor.pushed(packetsHistory, { up: rates.packetsIn, down: rates.packetsOut }, limit);
                 networkDataHistory = Monitor.pushed(networkDataHistory, { up: rates.bytesIn, down: rates.bytesOut }, limit);
+            } else if (system.cores && system.cores.length > 0 && coreUsage.length === 0) {
+                coreUsage = Monitor.coreShares(null, system.cores);
+                coreHistory = Monitor.pushCoreHistory(coreHistory, coreUsage, Look.history);
             }
             memoryHistory = Monitor.pushed(memoryHistory, memory.pressure, Look.history);
             before = system;
@@ -319,6 +328,8 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+F", "Meta+Alt+F", "Ctrl+F", "Meta+F"]; onActivated: win.act("filter", win.filter); onActivatedAmbiguously: win.act("filter", win.filter) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("inspect", win.inspectSelected); onActivatedAmbiguously: win.act("inspect", win.inspectSelected) }
     Shortcut { sequences: ["Ctrl+Alt+Q", "Meta+Alt+Q"]; onActivated: win.act("quitProcess", win.quitSelected); onActivatedAmbiguously: win.act("quitProcess", win.quitSelected) }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("cpuUsage", () => win.cpuUsageRequested()); onActivatedAmbiguously: win.act("cpuUsage", () => win.cpuUsageRequested()) }
+    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("cpuHistory", () => win.cpuHistoryRequested()); onActivatedAmbiguously: win.act("cpuHistory", () => win.cpuHistoryRequested()) }
 
     Item {
         id: frame

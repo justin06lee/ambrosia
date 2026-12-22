@@ -603,11 +603,27 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
     all.insert(QStringLiteral("seconds"), seconds);
 
     QVariantList cpu;
+    QVariantList cores;
     const QByteArray stat = slurp("/proc/stat");
-    const QList<QByteArray> first = stat.left(stat.indexOf('\n')).simplified().split(' ');
-    for (int i = 1; i < first.size() && i <= 8; ++i)
-        cpu.append(first[i].toDouble());
+    const QList<QByteArray> statLines = stat.split('\n');
+    for (const QByteArray &line : statLines) {
+        if (!line.startsWith("cpu"))
+            continue;
+        const QList<QByteArray> fields = line.simplified().split(' ');
+        if (fields.size() < 5)
+            continue;
+        if (fields[0] == "cpu") {
+            for (int i = 1; i < fields.size() && i <= 8; ++i)
+                cpu.append(fields[i].toDouble());
+        } else if (fields[0].size() > 3 && fields[0][3] >= '0' && fields[0][3] <= '9') {
+            QVariantList oneCore;
+            for (int i = 1; i < fields.size() && i <= 8; ++i)
+                oneCore.append(fields[i].toDouble());
+            cores.append(QVariant(oneCore));
+        }
+    }
     all.insert(QStringLiteral("cpu"), cpu);
+    all.insert(QStringLiteral("cores"), cores);
 
     QVariantMap memory;
     const QList<QByteArray> lines = slurp("/proc/meminfo").split('\n');
