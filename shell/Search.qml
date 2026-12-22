@@ -221,7 +221,16 @@ PanelWindow {
         { title: "Take Screenshot", detail: "Screenshot Toolbar", icon: "applets-screenshooter", keywords: ["screenshot", "capture", "screen", "record"], run: () => Session.run(["ambrosia", "screenshot", "bar"]) },
         { title: "Force Quit Applications", detail: "System Action", icon: "utilities-system-monitor", keywords: ["force", "quit", "kill", "freeze"], run: () => { Popups.forceQuitOpen = true; } },
         { title: Settings.doNotDisturb ? "Turn Off Do Not Disturb" : "Turn On Do Not Disturb", detail: "Focus Action", icon: "notifications-disabled", keywords: ["dnd", "do not disturb", "focus", "mute", "notifications"], run: () => { Settings.doNotDisturb = !Settings.doNotDisturb; } },
+        { title: Appearance.nightLight ? "Turn Off Night Shift" : "Turn On Night Shift", detail: "Display Action", icon: "org.ambrosia.settings", keywords: ["night shift", "night light", "warm", "blue light", "display"], run: () => Appearance.setNightLight(!Appearance.nightLight) },
+        { title: Settings.stageManager ? "Turn Off Stage Manager" : "Turn On Stage Manager", detail: "Desktop Action", icon: "org.ambrosia.settings", keywords: ["stage manager", "windows", "desktop", "workspace"], run: () => { Settings.stageManager = !Settings.stageManager; } },
+        { title: Settings.dockAutohide ? "Turn Dock Hiding Off" : "Turn Dock Hiding On", detail: "Dock Action", icon: "org.ambrosia.settings", keywords: ["dock", "autohide", "hide dock", "show dock"], run: () => { Settings.dockAutohide = !Settings.dockAutohide; } },
+        { title: Settings.desktopStacks ? "Turn Off Desktop Stacks" : "Turn On Desktop Stacks", detail: "Desktop Action", icon: "org.ambrosia.files", keywords: ["stacks", "desktop", "group", "organize"], run: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
         { title: Settings.reduceTransparency ? "Turn Off Reduce Transparency" : "Turn On Reduce Transparency", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["transparency", "accessibility", "glass", "opaque", "contrast"], run: () => { Settings.reduceTransparency = !Settings.reduceTransparency; } },
+        { title: "Emoji & Symbols", detail: "Character Viewer", icon: "accessories-character-map", keywords: ["emoji", "symbols", "characters", "unicode", "smiley"], run: () => Popups.toggleEmoji(search.home) },
+        { title: "Open Control Center", detail: "System Action", icon: "org.ambrosia.settings", keywords: ["control center", "wifi", "bluetooth", "brightness", "sound"], run: () => Popups.toggleControlCenter(search.home) },
+        { title: "Open Notification Center", detail: "System Action", icon: "preferences-desktop-notifications", keywords: ["notification center", "notifications", "widgets", "today"], run: () => Popups.toggleNotificationCenter(search.home) },
+        { title: "Clear All Notifications", detail: "Notification Center Action", icon: "preferences-desktop-notifications", keywords: ["clear", "dismiss", "notifications"], run: () => NotificationStore.clearAll() },
+        { title: "Compose New Mail", detail: "Mail Action", icon: "org.ambrosia.mail", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "mailto:"]) },
         { title: "Show Desktop", detail: "Mission Control Action", icon: "org.ambrosia.files", keywords: ["desktop", "reveal", "windows", "hide all"], run: () => Session.showDesktop() },
         { title: "Empty Trash…", detail: "Files Action", icon: "user-trash", keywords: ["trash", "empty", "bin", "delete"], run: () => Popups.confirm(search.home, { title: "Are you sure you want to permanently erase the items in the Trash?", text: "You can't undo this action.", accept: "Empty Trash", action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); } }) },
         { title: "Log Out…", detail: "System Action", icon: "system-log-out", keywords: ["logout", "log out", "sign out"], run: () => Session.askLogOut(search.home) },
@@ -241,13 +250,13 @@ PanelWindow {
         const found = [];
         const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim(), currencyRates);
         if (conv !== null)
-            found.push({ name: conv.answer, copyValue: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Quickshell.clipboardText = conv.answer; } });
+            found.push({ name: conv.answer, copyValue: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Session.copyText(conv.answer); } });
         const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim());
         if (quickInfo !== null)
-            found.push({ name: quickInfo.answer, copyValue: quickInfo.copyValue, detail: quickInfo.detail, icon: quickInfo.icon, swatch: quickInfo.swatch || "", category: quickInfo.category, calc: true, expr: quickInfo.detail || query.trim(), rank: 9.3, open: () => { Quickshell.clipboardText = quickInfo.copyValue; } });
+            found.push({ name: quickInfo.answer, copyValue: quickInfo.copyValue, detail: quickInfo.detail, icon: quickInfo.icon, swatch: quickInfo.swatch || "", category: quickInfo.category, calc: true, expr: quickInfo.detail || query.trim(), rank: 9.3, open: () => { Session.copyText(quickInfo.copyValue); } });
         const answer = (conv !== null || quickInfo !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
         if (answer !== undefined)
-            found.push({ name: answer, copyValue: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Quickshell.clipboardText = answer; } });
+            found.push({ name: answer, copyValue: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Session.copyText(answer); } });
         const webTarget = off.includes("web") ? null : Convert.parseWebTarget(query.trim());
         if (webTarget !== null)
             found.push({ name: webTarget.display, copyValue: webTarget.url, detail: "Open Website", icon: "internet-web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
@@ -511,7 +520,7 @@ PanelWindow {
                     if (cmd && event.key === Qt.Key_C && field.selectedText === "" && hit) {
                         const toCopy = hit.copyValue ?? hit.path ?? hit.name;
                         if (toCopy) {
-                            Quickshell.clipboardText = String(toCopy);
+                            Session.copyText(String(toCopy));
                             search.noteQuery(search.query);
                             Popups.searchOpen = false;
                             event.accepted = true;
