@@ -104,6 +104,23 @@ void App::choosePictures(QQuickWindow *asker)
     dialog->open();
 }
 
+void App::chooseImportFiles()
+{
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Import to Notes"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::ExistingFiles);
+    dialog->setAcceptMode(QFileDialog::AcceptOpen);
+    dialog->setNameFilter(QStringLiteral("Notes Documents (*.md *.markdown *.txt *.html *.htm);;All Files (*)"));
+    const QStringList docs = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
+    if (!docs.isEmpty())
+        dialog->setDirectory(docs.first());
+    connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
+        if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty())
+            Q_EMIT importFilesChosen(dialog->selectedFiles());
+    });
+    dialog->open();
+}
+
 bool App::dark() const
 {
     if (!m_options.appearance.isEmpty())

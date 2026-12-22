@@ -204,6 +204,8 @@ Window {
     }
     function changeCase(how) { deeds.changeCase(how); }
     function exportPdf() { deeds.exportPdf(); }
+    function exportMarkdown() { deeds.exportMarkdown(); }
+    function importNotes() { main.importNotes(); }
     function printOut() { deeds.printOut(); }
     function addLink() { deeds.addLink(); }
     function table(what) { deeds.table(what); }
@@ -514,6 +516,7 @@ Window {
             onTriggered: win.togglePin(win.key)
         }
         Platform.MenuItem { visible: win.inDeleted; text: "Recover"; onTriggered: win.recover(win.key) }
+        Platform.MenuItem { text: "Export as Markdown…"; visible: !win.isChosenLocked; onTriggered: win.exportMarkdown() }
         Platform.MenuItem { text: "Export as PDF…"; onTriggered: win.exportPdf() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: win.inDeleted ? "Delete Permanently…" : "Delete"; onTriggered: win.deleteNote(win.key) }

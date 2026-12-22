@@ -986,6 +986,49 @@ Window {
     }
     function changeCase(how) { deeds.changeCase(how); }
     function exportPdf() { deeds.exportPdf(); }
+    function exportMarkdown() { deeds.exportMarkdown(); }
+    function importNotes() { App.chooseImportFiles(); }
+    function importExternalFiles(paths) {
+        if (!paths || paths.length === 0)
+            return;
+        endSearch();
+        formatShown = false;
+        leave();
+        if (folder === Logic.deleted || folder.startsWith(Logic.smartPrefix))
+            folder = Logic.home;
+        const target = folder === Logic.everything ? Logic.home : folder;
+        let lastKey = "";
+        let lastNote = null;
+        let offset = 0;
+        for (const p of paths) {
+            const read = Store.readExternalFile(p);
+            if (!read.ok)
+                continue;
+            const stamp = Date.now() + (offset++);
+            let text = String(read.text ?? "").trim();
+            if (text === "")
+                text = "# " + (read.name || "Imported Note");
+            else if (!text.startsWith("#"))
+                text = "# " + (read.name || "Imported Note") + "\n\n" + text;
+            const parsed = Logic.parse(text, stamp);
+            const row = { folder: target, id: freeId(target, Logic.newId(stamp)) };
+            const written = Logic.write(parsed.paragraphs, parsed);
+            if (Store.write(row.folder, row.id, written)) {
+                keep(row, parsed, false);
+                lastKey = keyOf(row.folder, row.id);
+                lastNote = parsed;
+            }
+        }
+        if (lastKey !== "" && lastNote !== null) {
+            setViewMode("list");
+            show(lastKey, lastNote);
+            focusNote();
+        }
+    }
+    Connections {
+        target: App
+        function onImportFilesChosen(paths) { win.importExternalFiles(paths); }
+    }
     function printOut() { deeds.printOut(); }
     function addLink() { deeds.addLink(); }
     function table(what) { deeds.table(what); }
