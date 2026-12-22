@@ -1,0 +1,30 @@
+import { describe, expect, test } from "bun:test";
+// @ts-ignore pure ES module shared with QML shell
+import { convertUnits, evaluateMath } from "../../shell/search_convert.mjs";
+
+describe("Spotlight unit conversions and natural math", () => {
+    test("converts length, compound height, mass, temperature, volume, data, speed, area, time, and angles", () => {
+        expect(convertUnits("100 km to mi")?.answer).toBe("62.1371 mi");
+        expect(convertUnits("5 ft 10 in to cm")?.answer).toBe("177.8 cm");
+        expect(convertUnits("72 F to C")?.answer).toBe("22.2222 °C");
+        expect(convertUnits("0 C in K")?.answer).toBe("273.15 K");
+        expect(convertUnits("2.5 kg in lb")?.answer).toBe("5.5116 lb");
+        expect(convertUnits("16 GB to MB")?.answer).toBe("16000 MB");
+        expect(convertUnits("1 GiB to MiB")?.answer).toBe("1024 MiB");
+        expect(convertUnits("60 mph to km/h")?.answer).toBe("96.5606 km/h");
+        expect(convertUnits("500 ml to cups")?.answer).toBe("2.1134 cups");
+        expect(convertUnits("3 hours to minutes")?.answer).toBe("180 min");
+        expect(convertUnits("180 deg to rad")?.answer).toBe("3.1416 rad");
+        expect(convertUnits("100 km to kg")).toBeNull();
+    });
+
+    test("evaluates arithmetic, natural percentages, math functions, and constants", () => {
+        expect(evaluateMath("20% of 85")).toBe("17");
+        expect(evaluateMath("15% off 200")).toBe("170");
+        expect(evaluateMath("sqrt(144) + 3^2")).toBe("21");
+        expect(evaluateMath("log10(1000) * 4")).toBe("12");
+        expect(evaluateMath("2 * pi")).toBe(String(parseFloat((2 * Math.PI).toPrecision(12))));
+        expect(evaluateMath("12 x 8")).toBe("96");
+        expect(evaluateMath("42")).toBeUndefined();
+    });
+});
