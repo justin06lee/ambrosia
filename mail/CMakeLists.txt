@@ -132,6 +132,10 @@ qt_add_qml_module(ambrosia-mail
         qml/ContactsSmartGroupSheet.qml
         qml/ContactsSiriSuggestionPopover.qml
         qml/ContactAttributeTextRow.qml
+        qml/ContactsGroupEntryRow.qml
+        qml/ContactsGroupListRow.qml
+        qml/ContactsPersonListHeaderRow.qml
+        qml/ContactsPickerGroupHeaderRow.qml
 )
 
 target_include_directories(ambrosia-mail PRIVATE src ../kit)

@@ -130,6 +130,7 @@ qt_add_qml_module(ambrosia-notes
         qml/notes.mjs
         qml/FolderListCellRow.qml
         qml/NoteListParticipantCell.qml
+        qml/AttachmentContentInspectorPane.qml
 )
 
 target_include_directories(ambrosia-notes PRIVATE src ../kit)
