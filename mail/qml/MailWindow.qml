@@ -52,6 +52,12 @@ Window {
             return best;
         }
     }
+    Binding {
+        target: Theme
+        property: "highlightName"
+        restoreMode: Binding.RestoreNone
+        value: App.highlightColor
+    }
 
     function toggleFilterBar() {
         filterEnabled = !filterEnabled;
