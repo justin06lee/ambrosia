@@ -134,6 +134,7 @@ qt_add_qml_module(ambrosia-notes
         qml/AttachmentContentInspectorPane.qml
         qml/ShareNoteTitleRow.qml
         qml/ShareNoteSearchHeaderRow.qml
+        qml/CreateBoardNameSheet.qml
 )
 
 target_include_directories(ambrosia-notes PRIVATE src ../kit)
