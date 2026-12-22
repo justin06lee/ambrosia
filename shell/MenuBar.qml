@@ -287,12 +287,24 @@ PanelWindow {
     function appWindowMenu(own) {
         const window = Apps.focusedWindow();
         const any = window.row >= 0;
+        const alt = Popups.optionHeld;
         const list = [];
         let placed = false;
+        let hasBringAll = false;
         for (const item of own) {
             if (!item) continue;
-            list.push(item);
-            if (!placed && !item.isSeparator && (item.text ?? "").trim() === "Zoom") {
+            const title = !item.isSeparator ? (item.text ?? "").trim() : "";
+            if (title === "Bring All to Front") hasBringAll = true;
+            if (alt && title === "Minimize") {
+                list.push({ text: "Minimize All", shortcut: "⌥⌘M", enabled: any, action: () => Apps.minimizeAll(window.row) });
+                continue;
+            }
+            if (alt && title === "Zoom") {
+                list.push({ text: "Zoom All", enabled: any, action: () => Apps.zoomAll(window.row) });
+            } else {
+                list.push(item);
+            }
+            if (!placed && title === "Zoom") {
                 placed = true;
                 list.push(
                     { text: "Fill", enabled: any, action: () => Apps.fillWindow(window) },
@@ -302,6 +314,8 @@ PanelWindow {
                     { separator: true });
             }
         }
+        if (any && !hasBringAll)
+            list.push({ text: "Bring All to Front", enabled: any, action: () => Apps.activate(window.row) });
         return list.concat(bar.windowsEnd());
     }
 
@@ -348,6 +362,7 @@ PanelWindow {
         walk(bar.appNameMenu(), [Apps.activeName || "Files"]);
         for (const top of bar.appTitles) {
             if (top.text === "Window") walk(bar.appWindowMenu(top.loadedChildren?.values ?? []), ["Window"]);
+            else if (top.text === "Edit") walk(bar.appEditMenu(top.loadedChildren?.values ?? []), ["Edit"]);
             else walk(top.loadedChildren?.values, [top.text]);
         }
         if (goTitle.visible) walk(bar.goMenu(), ["Go"]);
@@ -416,18 +431,23 @@ PanelWindow {
 
     function goMenu() {
         const home = Quickshell.env("HOME");
-        return [
+        const items = [
             { text: "Home", shortcut: "⇧⌘H", action: () => Session.open(home) },
             { text: "Desktop", shortcut: "⇧⌘D", action: () => Session.open(home + "/Desktop") },
             { text: "Documents", shortcut: "⇧⌘O", action: () => Session.open(home + "/Documents") },
             { text: "Downloads", shortcut: "⌥⌘L", action: () => Session.open(home + "/Downloads") },
             { text: "Pictures", action: () => Session.open(home + "/Pictures") },
             { text: "Music", action: () => Session.open(home + "/Music") },
+        ];
+        if (Popups.optionHeld)
+            items.push({ text: "Library", action: () => Session.open(home + "/.local/share") });
+        items.push(
             { separator: true },
             { text: "Applications", shortcut: "⇧⌘A", action: () => Session.open("/usr/share/applications") },
             { separator: true },
             { text: "Trash", action: () => Session.open("trash:/") },
-        ];
+        );
+        return items;
     }
 
     readonly property var wifiDevice: Networking.devices.values.find(device => device.type === DeviceType.Wifi) ?? null
