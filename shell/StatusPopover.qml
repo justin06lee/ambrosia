@@ -23,7 +23,24 @@ Item {
     property int playerIndex: -1
     property bool showTotalTime: false
 
-    readonly property int totalNavItems: rows.length + inputRows.length + 1 // +1 for Settings footer
+    readonly property int totalNavItems: rows.length + inputRows.length + nearbyRows.length + 1 // +1 for Settings footer
+
+    function jump(first) {
+        if (isNowPlaying) return;
+        if (totalNavItems <= 0) return;
+        selectedIndex = first ? 0 : totalNavItems - 1;
+    }
+    function toggleHeaderSwitch() {
+        if (kind === "wifi") Networking.wifiEnabled = !Networking.wifiEnabled;
+        else if (kind === "bluetooth" && btAdapter) btAdapter.enabled = !btAdapter.enabled;
+        else if (kind === "airdrop") Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off";
+        else if (kind === "focus") {
+            Settings.doNotDisturb = !Settings.doNotDisturb;
+            if (!Settings.doNotDisturb) Settings.dndUntil = 0;
+        } else if (kind === "sound" && sink?.audio) {
+            sink.audio.muted = !sink.audio.muted;
+        }
+    }
 
     function move(delta) {
         if (isNowPlaying) {
@@ -53,12 +70,15 @@ Item {
             Session.sound("audio-volume-change");
         }
     }
-    function activateSelected() {
+    function activateSelected(allowHeaderToggle) {
         if (isNowPlaying) {
             if (player?.canTogglePlaying) player.togglePlaying();
             return;
         }
-        if (selectedIndex < 0) return;
+        if (selectedIndex < 0) {
+            if (allowHeaderToggle) toggleHeaderSwitch();
+            return;
+        }
         if (selectedIndex < rows.length) {
             const r = rows[selectedIndex];
             if (r?.action) r.action();
@@ -67,6 +87,12 @@ Item {
         const inIdx = selectedIndex - rows.length;
         if (inIdx < inputRows.length) {
             const r = inputRows[inIdx];
+            if (r?.action) r.action();
+            return;
+        }
+        const nearIdx = inIdx - inputRows.length;
+        if (nearIdx < nearbyRows.length) {
+            const r = nearbyRows[nearIdx];
             if (r?.action) r.action();
             return;
         }
@@ -229,13 +255,17 @@ Item {
                 .sort((a, b) => (b.connected - a.connected) || (b.signalStrength - a.signalStrength))
                 .slice(0, 7);
             const openSec = typeof WifiSecurityType !== "undefined" ? WifiSecurityType.Open : 0;
+            const optHeld = Popups.optionHeld;
             return nets.map(n => ({
                 label: n.name,
                 icon: "wifi",
                 active: n.connected === true,
-                detail: n.security !== openSec ? "lock" : "",
+                detail: (n.connected && optHeld) ? "Disconnect" : (n.security !== openSec ? "lock" : ""),
                 action: () => {
-                    if (n.connected) return;
+                    if (n.connected) {
+                        if (Popups.optionHeld) n.disconnect();
+                        return;
+                    }
                     if (n.known || n.security === openSec) n.connect();
                     else Popups.confirm(QsWindow.window?.screen ?? null, {
                         glyph: "wifi",
@@ -355,6 +385,22 @@ Item {
             active: node === pop.source,
             detail: "",
             action: () => { Pipewire.preferredDefaultAudioSource = node; }
+        }));
+    }
+
+    // Bluetooth Nearby Devices (named unpaired devices discovered while popover is open).
+    readonly property var nearbyRows: {
+        if (demoItems !== null || kind !== "bluetooth" || !btAdapter || !btAdapter.enabled) return [];
+        const devs = btAdapter.devices.values
+            .filter(d => !d.paired && !d.connected && d.name && d.name !== d.address)
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .slice(0, 4);
+        return devs.map(d => ({
+            label: d.name,
+            icon: /airpod|head|ear|bud|beat|bose|sony/i.test(d.name || "") ? "headphones" : "bluetooth",
+            active: false,
+            detail: "Pair",
+            action: () => { d.pair(); }
         }));
     }
 
@@ -1033,6 +1079,98 @@ Item {
             }
         }
 
+        // Bluetooth Nearby Devices section (discovered unpaired devices)
+        Item {
+            visible: pop.nearbyRows.length > 0
+            width: parent.width
+            height: visible ? 9 : 0
+            Rectangle {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 28
+                height: 0.5
+                color: pop.ruleColor
+            }
+        }
+        Item {
+            visible: pop.nearbyRows.length > 0
+            width: parent.width
+            height: visible ? 24 : 0
+            Label {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 2
+                text: "Nearby Devices"
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                color: pop.subInk
+            }
+        }
+        Repeater {
+            model: pop.nearbyRows
+
+            Item {
+                id: nearRowItem
+                required property int index
+                required property var modelData
+                readonly property int flatIndex: pop.rows.length + pop.inputRows.length + index
+                width: content.width
+                height: 32
+
+                Rectangle {
+                    x: 6
+                    y: 1
+                    width: parent.width - 12
+                    height: parent.height - 2
+                    radius: 10
+                    color: (nearRowMouse.containsMouse || pop.selectedIndex === nearRowItem.flatIndex) ? pop.hoverFill : "transparent"
+                }
+                Rectangle {
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 26
+                    height: 26
+                    radius: 13
+                    color: pop.offDisc
+
+                    Icon {
+                        anchors.centerIn: parent
+                        name: nearRowItem.modelData.icon || "bluetooth"
+                        size: 15
+                        color: pop.ink
+                    }
+                }
+                Label {
+                    anchors {
+                        left: parent.left; leftMargin: 48
+                        right: parent.right; rightMargin: 52
+                        verticalCenter: parent.verticalCenter
+                    }
+                    text: nearRowItem.modelData.label
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                    color: pop.ink
+                }
+                Label {
+                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                    text: nearRowItem.modelData.detail
+                    font.pixelSize: 11
+                    color: pop.subInk
+                }
+                MouseArea {
+                    id: nearRowMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: pop.selectedIndex = nearRowItem.flatIndex
+                    onExited: if (pop.selectedIndex === nearRowItem.flatIndex) pop.selectedIndex = -1
+                    onClicked: {
+                        if (nearRowItem.modelData.action) nearRowItem.modelData.action();
+                    }
+                }
+            }
+        }
+
         // Bottom hairline divider before Settings row
         Item {
             width: parent.width
@@ -1048,7 +1186,7 @@ Item {
 
         // Settings footer row ("Sound Settings…", "Wi-Fi Settings…", etc.)
         Item {
-            readonly property int footerIndex: pop.rows.length + pop.inputRows.length
+            readonly property int footerIndex: pop.rows.length + pop.inputRows.length + pop.nearbyRows.length
             width: parent.width
             height: 24
 

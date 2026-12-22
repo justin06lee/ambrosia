@@ -135,12 +135,14 @@ PopupWindow {
                     else if (notificationCenter.open) notificationCenter.moveFocus(1);
                     break;
                 case Qt.Key_Tab:
-                    if (controlCenter.open) controlCenter.moveFocus(1);
+                    if (statusPopover.visible) statusPopover.move(1);
+                    else if (controlCenter.open) controlCenter.moveFocus(1);
                     else if (notificationCenter.open) notificationCenter.moveFocus(1);
                     else return;
                     break;
                 case Qt.Key_Backtab:
-                    if (controlCenter.open) controlCenter.moveFocus(-1);
+                    if (statusPopover.visible) statusPopover.move(-1);
+                    else if (controlCenter.open) controlCenter.moveFocus(-1);
                     else if (notificationCenter.open) notificationCenter.moveFocus(-1);
                     else return;
                     break;
@@ -148,11 +150,13 @@ PopupWindow {
                     if (fielded && depth === 1) return;
                     if (menu) menu.jump(true);
                     else if (stack.visible) stack.jump(true);
+                    else if (statusPopover.visible) statusPopover.jump(true);
                     break;
                 case Qt.Key_End:
                     if (fielded && depth === 1) return;
                     if (menu) menu.jump(false);
                     else if (stack.visible) stack.jump(false);
+                    else if (statusPopover.visible) statusPopover.jump(false);
                     break;
                 case Qt.Key_Right:
                     if (menu) {
@@ -184,7 +188,7 @@ PopupWindow {
                     else if (confirm.visible) confirm.accept();
                     else if (stack.visible) stack.openSelected();
                     else if (tilePopover.visible) tilePopover.activateSelected();
-                    else if (statusPopover.visible) statusPopover.activateSelected();
+                    else if (statusPopover.visible) statusPopover.activateSelected(false);
                     else if (controlCenter.open) controlCenter.activateFocused(true);
                     else if (notificationCenter.open) notificationCenter.activateFocused();
                     break;
@@ -196,7 +200,7 @@ PopupWindow {
                     }
                     else if (stack.visible) stack.quickLookSelected();
                     else if (tilePopover.visible) tilePopover.activateSelected();
-                    else if (statusPopover.visible) statusPopover.activateSelected();
+                    else if (statusPopover.visible) statusPopover.activateSelected(true);
                     else if (controlCenter.open) controlCenter.activateFocused(false);
                     else if (notificationCenter.open) notificationCenter.activateFocused();
                     break;
@@ -213,6 +217,12 @@ PopupWindow {
                     else return;
                     break;
                 default:
+                    if (statusPopover.visible && statusPopover.kind === "sound"
+                            && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                            && event.key === Qt.Key_M) {
+                        statusPopover.toggleHeaderSwitch();
+                        break;
+                    }
                     if (notificationCenter.open && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) && event.key === Qt.Key_E) {
                         notificationCenter.editingWidgets = !notificationCenter.editingWidgets;
                         break;
