@@ -1695,9 +1695,14 @@ it is a copy.
     lost; other users' processes say nothing of their disk bytes; the
     energy tab lists processes, not apps with their helpers folded in,
     and has no battery pane on a laptop; memory pressure is drawn as the
-    share of memory in use, not Apple's own measure; no All Processes,
-    Hierarchically, Windowed or GPU Processes or Applications in Last 12
-    Hours; no Sample, spindump or diagnostics, no Send Signal, no CPU
+    share of memory in use, not Apple's own measure; since round 1581
+    Activity Monitor supports `View ▸ All Processes, Hierarchically`
+    (indented parent→child process tree with collapsible disclosure chevrons
+    in `Table.qml` & `monitor.mjs`) and `View ▸ Send Signal to Process`
+    (`SIGHUP`, `SIGINT`, `SIGQUIT`, `SIGKILL`, `SIGTERM`, `SIGSTOP`,
+    `SIGCONT`, `SIGUSR1`, `SIGUSR2` via `Sampler::sendSignal` with
+    `pkexec` escalation); no Windowed or GPU Processes or Applications in Last 12
+    Hours; no spindump or diagnostics, no CPU
     Usage, CPU History or GPU History windows, no graph in the Dock;
     one process chosen at a time; the inspector leaves out Sample,
     hangs, ports, Mach messages and system calls, and grows from its
@@ -2256,6 +2261,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1581 (Activity Monitor `All Processes, Hierarchically` + `Send Signal to Process`, Gap #25):** Added `hierarchically(processes, sortKey, descending, collapsed)` and `signals` table (`SIGHUP`, `SIGINT`, `SIGQUIT`, `SIGKILL`, `SIGTERM`, `SIGSTOP`, `SIGCONT`, `SIGUSR1`, `SIGUSR2`) in `activity-monitor/qml/monitor.mjs`. Upgraded `activity-monitor/qml/Table.qml` (14pt per-level indentation + clickable `chevronRight`/`chevronDown` disclosure chevrons, adding `chevronRight` to `glyphs.js`), `MonitorWindow.qml` (`collapsed`, `toggleCollapsed`, `sendSignalToSelected`), `Alert.qml` (`confirmSignal`), `MenuBar.qml` (`View ▸ All Processes, Hierarchically` & `View ▸ Send Signal to Process` submenu), and `activity-monitor/src/sampler.h` & `sampler.cpp` (`Sampler::sendSignal` & `sendSignalAsAdministrator` via `pkexec kill -<sig>`). Added unit test verifying hierarchy nesting & collapsing (`8/8` Activity Monitor tests, `495/495` total).
 - **MILESTONE ROUND 1580 (Notes `#Tags` + Sidebar Tag Browser & Gallery View `⌘2`, Gap #25):** Added `#tag` extraction (`tagsOf` ignoring Markdown headings/numbers), `allTags`, and multi-tag `filterByTags` in `notes/qml/notes.mjs` (exposed on `entry()`). Built `notes/qml/NoteGallery.qml` (macOS 27.3 responsive Gallery View with Pinned & date sections, attachment thumbnails, snippet & gold `#tag` chips, gold selection ring, keyboard nav, context menu, double-click to edit) and wired `View ▸ as List` (`⌘1`) / `View ▸ as Gallery` (`⌘2`) through `notes/qml/NotesWindow.qml`, `NoteWindow.qml`, `MenuBar.qml`, `Shortcuts.qml`, and `notes/CMakeLists.txt`. Added the `"Tags"` pill browser section (`All Tags` + multi-tag toggle) to `notes/qml/Sidebar.qml`. Verified visually in Dark & Light via `qmlshot` (`out/ref/r1580/gallery-{dark,light}.png`, zero QML warnings) and added unit tests (`39/39` Notes tests, `494/494` total).
 - **Round 1579 (Font Book `File ▸ Print…` `⌘P`, `File ▸ Export Fonts…` `⇧⌘E`, & Custom Sample Text, Gap #25):** Wired `kit/PrintPanel.qml`, `kit/Printing.qml`, and `kit/printing.cpp` into `fontbook/CMakeLists.txt` (`Qt6::Pdf` + `PkgConfig::CUPS`) and `packaging/PKGBUILD` (`qt6-webengine` + `libcups`). Implemented `App::makePrintPdf` (72pt 1:1 vector PDF supporting single-typeface Alphabet + `9–44pt` Waterfall specimens and paginated multi-family Catalogs) and `App::exportFonts` / `copyFontsTo` in `fontbook/src/app.h` & `app.cpp`. Added `customLine`, `customSpecimen`, and `buildPrintModel` in `fontbook/qml/fontbook.mjs`, persisted `customSample` in `FontBookWindow.qml`, inline custom sample editor + `Reset` in `SamplesPane.qml` & `TypefacePage.qml`, and `Export Fonts…` / `Print…` / `Reset Sample Text` in `MenuBar.qml`. Verified both rendered specimen PDFs visually (`out/ref/r1579/{waterfall,catalog}-print.png`), C++20 zero-warning `-Wall -Wextra` build + deduplicated font export, and +2 unit tests (`33/33` Font Book tests, `493/493` total).
 - **Round 1578 (Reminders Natural-Language Date Parsing + Clickable URL Links, Gap #25):** Added `takeDate(raw, now)` (parses relative days `today|tomorrow|tonight`, `"in N days"`, weekdays, explicit ISO/Month-Day dates, and 12h/24h times out of typed reminder titles while keeping bare date words intact) and `urlHost(raw)` in `reminders/qml/reminders.mjs`, exposing `url`/`urlLabel` on rows and in search. Wired `takeDate` into `commitEdit()` and `pasteRows()` in `reminders/qml/RemindersWindow.qml`, added `URL` input + `↗` open button to `reminders/qml/InfoCard.qml`, added clickable link chips to `reminders/qml/ListPane.qml`, and added `App::openUrl` (`QDesktopServices::openUrl(QUrl::fromUserInput(...))`) in `reminders/src/app.h` & `app.cpp`. Added +2 unit tests (`56/56` Reminders tests, `491/491` total; also cleaned stale `Rename…, Move To…` note in TextEdit gap text since both TextEdit & Preview already wire `relocate()`).

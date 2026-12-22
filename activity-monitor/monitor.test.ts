@@ -140,3 +140,27 @@ test("rates, histories and a graph's top", () => {
     expect(Monitor.energy(10, 100)).toBe(12);
     expect(Monitor.energy(-1, 100)).toBe(-1);
 });
+
+test("hierarchical process tree nests children under parents and respects collapsed PIDs", () => {
+    const procs = [
+        { pid: 1, ppid: 0, name: "systemd", cpu: 1.0, uid: 0, active: true },
+        { pid: 100, ppid: 1, name: "firefox", cpu: 25.0, uid: 1000, active: true },
+        { pid: 101, ppid: 100, name: "Web Content", cpu: 12.0, uid: 1000, active: true },
+        { pid: 102, ppid: 100, name: "RDD Process", cpu: 2.0, uid: 1000, active: true },
+        { pid: 200, ppid: 1, name: "kwin", cpu: 8.0, uid: 1000, active: true },
+    ];
+    const expanded = Monitor.listed(procs, { category: "hierarchy", sortKey: "cpu", descending: true, collapsed: [] });
+    expect(expanded.map((p: any) => [p.pid, p.depth, p.hasChildren])).toEqual([
+        [1, 0, true],
+        [100, 1, true],
+        [101, 2, false],
+        [102, 2, false],
+        [200, 1, false],
+    ]);
+    const folded = Monitor.listed(procs, { category: "hierarchy", sortKey: "cpu", descending: true, collapsed: [100] });
+    expect(folded.map((p: any) => [p.pid, p.depth, p.collapsed])).toEqual([
+        [1, 0, false],
+        [100, 1, true],
+        [200, 1, false],
+    ]);
+});

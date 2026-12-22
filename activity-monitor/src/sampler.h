@@ -65,6 +65,10 @@ public:
     // for another user's: quitAsAdministrator then).
     Q_INVOKABLE int quit(int pid, bool force);
     Q_INVOKABLE void quitAsAdministrator(int pid, bool force);
+    // Send an arbitrary POSIX signal (SIGHUP, SIGINT, SIGTERM, SIGKILL,
+    // SIGSTOP, SIGCONT, SIGUSR1, SIGUSR2, etc.) to a process.
+    Q_INVOKABLE int sendSignal(int pid, int sig);
+    Q_INVOKABLE void sendSignalAsAdministrator(int pid, int sig);
 
 Q_SIGNALS:
     void sampled();

@@ -878,3 +878,22 @@ void Sampler::quitAsAdministrator(int pid, bool force)
     QProcess::startDetached(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-s"), force ? QStringLiteral("KILL") : QStringLiteral("TERM"), QString::number(pid)});
     QTimer::singleShot(4000, this, &Sampler::sample);
 }
+
+int Sampler::sendSignal(int pid, int sig)
+{
+    if (pid <= 1 || sig <= 0 || sig >= 64)
+        return EPERM;
+    if (::kill(pid, sig) == 0) {
+        QTimer::singleShot(600, this, &Sampler::sample);
+        return 0;
+    }
+    return errno;
+}
+
+void Sampler::sendSignalAsAdministrator(int pid, int sig)
+{
+    if (pid <= 1 || sig <= 0 || sig >= 64)
+        return;
+    QProcess::startDetached(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-%1").arg(sig), QString::number(pid)});
+    QTimer::singleShot(4000, this, &Sampler::sample);
+}

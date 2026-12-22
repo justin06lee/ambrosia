@@ -65,6 +65,7 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "All Processes"; checkable: true; checked: bar.monitor.category === "all"; onTriggered: bar.monitor.view("all") }
+        Platform.MenuItem { text: "All Processes, Hierarchically"; checkable: true; checked: bar.monitor.category === "hierarchy"; onTriggered: bar.monitor.view("hierarchy") }
         Platform.MenuItem { text: "My Processes"; checkable: true; checked: bar.monitor.category === "mine"; onTriggered: bar.monitor.view("mine") }
         Platform.MenuItem { text: "System Processes"; checkable: true; checked: bar.monitor.category === "system"; onTriggered: bar.monitor.view("system") }
         Platform.MenuItem { text: "Other Users’ Processes"; checkable: true; checked: bar.monitor.category === "others"; onTriggered: bar.monitor.view("others") }
@@ -75,6 +76,22 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Filter Processes"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.monitor.act("filter", bar.monitor.filter) }
         Platform.MenuItem { text: "Inspect Process"; shortcut: "Ctrl+I"; enabled: bar.monitor.selected >= 0; onTriggered: bar.monitor.act("inspect", bar.monitor.inspectSelected) }
         Platform.MenuItem { text: "Sample Process"; enabled: bar.monitor.selected > 0; onTriggered: bar.monitor.act("sample", bar.monitor.sampleSelected) }
+        Menu {
+            id: signalMenu
+            title: "Send Signal to Process"
+            enabled: bar.monitor.canQuit
+            Instantiator {
+                model: Monitor.signals
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    enabled: bar.monitor.canQuit
+                    onTriggered: bar.monitor.sendSignalToSelected(modelData.num, modelData.name)
+                }
+                onObjectAdded: (index, object) => signalMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => signalMenu.removeItem(object)
+            }
+        }
         Platform.MenuItem { text: "Quit Process"; shortcut: "Ctrl+Alt+Q"; enabled: bar.monitor.canQuit; onTriggered: bar.monitor.act("quitProcess", bar.monitor.quitSelected) }
         Platform.MenuSeparator {}
         // Full screen and back, as the green light and ⌃⌘F (the session's key):

@@ -228,6 +228,8 @@ Item {
                 readonly property var process: table.rows[at] ?? null
                 readonly property bool chosen: process !== null && process.pid === table.window.selected
                 readonly property color ink: chosen && table.window.looksActive ? Theme.accent.fg : Look.text
+                readonly property bool hierarchical: table.window.category === "hierarchy"
+                readonly property real treeIndent: hierarchical ? Math.min(8, process?.depth ?? 0) * 14 : 0
                 y: Look.rowsTop + at * Look.row
                 width: flick.contentWidth
                 height: Look.row
@@ -241,9 +243,31 @@ Item {
                     visible: slot.chosen || slot.at % 2 === 1
                     color: slot.chosen ? Look.chosen(table.window.looksActive) : Look.band
                 }
+                // Disclosure chevron for parent processes in Hierarchical view
+                Item {
+                    visible: slot.hierarchical && slot.process !== null && !!slot.process.hasChildren
+                    x: 12 + slot.treeIndent
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 14
+                    height: parent.height
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: slot.process?.collapsed ? "chevronRight" : "chevronDown"
+                        size: 9
+                        color: slot.ink
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (slot.process)
+                                table.window.toggleCollapsed(slot.process.pid);
+                        }
+                    }
+                }
                 Image {
                     visible: slot.process !== null && slot.process.icon !== ""
-                    x: Look.iconX
+                    x: Look.iconX + slot.treeIndent + (slot.hierarchical ? 12 : 0)
                     anchors.verticalCenter: parent.verticalCenter
                     width: Look.icon
                     height: Look.icon
@@ -252,8 +276,8 @@ Item {
                     asynchronous: false
                 }
                 Text {
-                    x: Look.nameX
-                    width: table.nameWidth - x - 8
+                    x: Look.nameX + slot.treeIndent + (slot.hierarchical ? 12 : 0)
+                    width: Math.max(24, table.nameWidth - x - 8)
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: slot.process?.name ?? ""

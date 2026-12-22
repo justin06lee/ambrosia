@@ -57,12 +57,25 @@ export function tab(key) {
 // Which processes a view lists, in the View menu's order and words.
 export const categories = [
     { key: "all", title: "All Processes" },
+    { key: "hierarchy", title: "All Processes, Hierarchically" },
     { key: "mine", title: "My Processes" },
     { key: "system", title: "System Processes" },
     { key: "others", title: "Other Users’ Processes" },
     { key: "active", title: "Active Processes" },
     { key: "inactive", title: "Inactive Processes" },
     { key: "selected", title: "Selected Processes" },
+];
+
+export const signals = [
+    { num: 1, name: "Hangup (SIGHUP)" },
+    { num: 2, name: "Interrupt (SIGINT)" },
+    { num: 3, name: "Quit (SIGQUIT)" },
+    { num: 9, name: "Kill (SIGKILL)" },
+    { num: 15, name: "Terminate (SIGTERM)" },
+    { num: 19, name: "Stop (SIGSTOP)" },
+    { num: 18, name: "Continue (SIGCONT)" },
+    { num: 10, name: "User Defined 1 (SIGUSR1)" },
+    { num: 12, name: "User Defined 2 (SIGUSR2)" },
 ];
 
 export function categoryTitle(key) {
@@ -220,8 +233,64 @@ export function sorted(processes, key, descending) {
     return out;
 }
 
+// Build a depth-first process hierarchy ordered by `sortKey` among siblings.
+// Each returned row carries `depth`, `hasChildren`, and `collapsed`.
+export function hierarchically(processes, sortKey, descending, collapsed) {
+    const byPid = {};
+    const kids = {};
+    const closed = collapsed || [];
+    for (const p of processes) {
+        byPid[p.pid] = p;
+        kids[p.pid] = [];
+    }
+    const roots = [];
+    for (const p of processes) {
+        if (p.ppid !== undefined && p.ppid !== p.pid && byPid[p.ppid] !== undefined)
+            kids[p.ppid].push(p);
+        else
+            roots.push(p);
+    }
+    const out = [];
+    const visited = {};
+    function markHidden(nodes) {
+        for (const p of nodes) {
+            if (visited[p.pid])
+                continue;
+            visited[p.pid] = true;
+            if (kids[p.pid] && kids[p.pid].length > 0)
+                markHidden(kids[p.pid]);
+        }
+    }
+    function walk(nodes, depth) {
+        const ordered = sorted(nodes, sortKey, descending);
+        for (const p of ordered) {
+            if (visited[p.pid])
+                continue;
+            visited[p.pid] = true;
+            const myKids = kids[p.pid] || [];
+            const isCollapsed = closed.indexOf(p.pid) >= 0;
+            out.push(Object.assign({}, p, { depth: depth, hasChildren: myKids.length > 0, collapsed: isCollapsed }));
+            if (myKids.length > 0) {
+                if (isCollapsed)
+                    markHidden(myKids);
+                else
+                    walk(myKids, depth + 1);
+            }
+        }
+    }
+    walk(roots, 0);
+    // Any cycle-disconnected remainder still appears at top level.
+    for (const p of sorted(processes, sortKey, descending)) {
+        if (!visited[p.pid])
+            out.push(Object.assign({}, p, { depth: 0, hasChildren: false, collapsed: false }));
+    }
+    return out;
+}
+
 // What a view lists: kept by its category, then by the search, in order.
 export function listed(processes, view) {
+    if (view.category === "hierarchy")
+        return hierarchically(found(processes, view.search), view.sortKey, view.descending, view.collapsed);
     return sorted(found(kept(processes, view.category, view.me, view.chosen), view.search), view.sortKey, view.descending);
 }
 

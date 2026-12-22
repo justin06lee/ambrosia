@@ -36,6 +36,8 @@ Window {
     }
     // The processes picked when Selected Processes was asked for.
     property var picked: []
+    // Collapsed parent PIDs when viewing All Processes, Hierarchically.
+    property var collapsed: []
     // The chosen process's id, or -1.
     property int selected: -1
     readonly property var selectedProcess: selected < 0 ? null : (all.find(p => p.pid === selected) ?? null)
@@ -128,11 +130,15 @@ Window {
         relist();
     }
     function relist() {
-        rows = Monitor.listed(all, { category: category, me: Sampler.me, chosen: picked, search: toolbar.search.text, sortKey: sort.key, descending: sort.descending });
+        rows = Monitor.listed(all, { category: category, me: Sampler.me, chosen: picked, search: toolbar.search.text, sortKey: sort.key, descending: sort.descending, collapsed: collapsed });
         // A process that has ended, or that the view no longer lists, isn't
         // chosen any more.
         if (selected >= 0 && !rows.some(p => p.pid === selected))
             selected = -1;
+    }
+    function toggleCollapsed(pid) {
+        collapsed = collapsed.includes(pid) ? collapsed.filter(id => id !== pid) : collapsed.concat([pid]);
+        relist();
     }
     onCategoryChanged: relist()
     onSortChanged: relist()
@@ -170,6 +176,10 @@ Window {
     function quitSelected() {
         if (canQuit)
             alert.quit(selectedProcess);
+    }
+    function sendSignalToSelected(sigNum, sigName) {
+        if (canQuit)
+            alert.confirmSignal(selectedProcess, sigNum, sigName);
     }
     // The chosen row as text: its name and what its columns say.
     function copy() {
