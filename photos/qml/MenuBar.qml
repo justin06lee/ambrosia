@@ -68,6 +68,8 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show in Files"; enabled: bar.some > 0; onTriggered: bar.photos.reveal() }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.some > 0; onTriggered: bar.photos.act("print", bar.photos.printPicked) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.photos.act("close", bar.photos.closeFront) }
     }
     Menu {
