@@ -10,6 +10,7 @@ Window {
 
     property string searchQuery: ""
     property bool unreadOnly: false
+    property bool sidebarShown: true
     property bool detailsOpen: false
     property bool threadFindOpen: false
     property string threadFindQuery: ""
@@ -119,6 +120,7 @@ Window {
         // Left flush edge-to-edge macOS 27.3 conversation sidebar
         Item {
             id: sidebarWrap
+            visible: win.sidebarShown
             anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
             width: Look.sidebarWidth
             clip: true
@@ -436,7 +438,7 @@ Window {
         // Right Conversation Pane
         Item {
             id: detailPane
-            anchors { left: sidebarWrap.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+            anchors { left: sidebarWrap.visible ? sidebarWrap.right : parent.left; right: parent.right; top: parent.top; bottom: parent.bottom }
 
             readonly property var curChat: MessagesClient.activeChat()
             readonly property bool isImessage: (curChat.service || "iMessage") === "iMessage"
