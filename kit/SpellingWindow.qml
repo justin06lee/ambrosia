@@ -74,8 +74,17 @@ Window {
     }
 
     onVisibleChanged: {
-        if (visible)
+        if (visible) {
+            if (win.spelling && typeof win.spelling.availableLanguages === "function") {
+                const langs = win.spelling.availableLanguages();
+                if (langs && langs.length > 0)
+                    panel.languages = langs;
+                panel.languageCode = win.spelling.language ?? "";
+                const cur = panel.languages.find(l => l.code === panel.languageCode);
+                if (cur) panel.language = cur.name;
+            }
             findNext();
+        }
     }
 
     Connections {
@@ -198,12 +207,21 @@ Window {
                     win.findNext();
                 }
             }
-            onGuessClicked: {
-                if (win.spelling && win.hitStart >= 0) {
-                    const info = win.spelling.wordAt(win.hitStart);
-                    panel.guesses = info.guesses ?? [];
-                    panel.selectedGuess = panel.guesses.length > 0 ? 0 : -1;
+            onLanguageSelected: (code, name) => {
+                if (win.spelling) {
+                    win.spelling.language = code;
+                    win.findNext();
                 }
+            }
+            onGuessClicked: {
+                if (!win.spelling) return;
+                let list = [];
+                if (panel.word.trim() !== "" && typeof win.spelling.suggest === "function")
+                    list = win.spelling.suggest(panel.word);
+                else if (win.hitStart >= 0)
+                    list = win.spelling.wordAt(win.hitStart).guesses ?? [];
+                panel.guesses = list;
+                panel.selectedGuess = list.length > 0 ? 0 : -1;
             }
             onDefineClicked: {
                 if (panel.word !== "")

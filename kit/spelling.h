@@ -50,6 +50,8 @@ class Spelling : public QObject
     Q_PROPERTY(QVariantList marks READ marks NOTIFY marksChanged)
     // Whether there is a dictionary to go by.
     Q_PROPERTY(bool found READ found CONSTANT)
+    // Active dictionary language code ("" = Automatic by Language).
+    Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
 
 public:
     explicit Spelling(QObject *parent = nullptr);
@@ -69,6 +71,13 @@ public:
     void setAcross(qreal across);
     QVariantList marks() const { return m_marks; }
     bool found() const;
+    QString language() const { return m_language; }
+    void setLanguage(const QString &code);
+
+    // Installed dictionaries as [{ code, name }], starting with Automatic by Language.
+    Q_INVOKABLE QVariantList availableLanguages() const;
+    // Dictionary suggestions for any typed word (used by SpellingPanel's Guess button).
+    Q_INVOKABLE QStringList suggest(const QString &word);
 
     // The word at a place in the text: { word, start, length, wrong,
     // guesses } (`word` empty where there is none).
@@ -95,6 +104,7 @@ Q_SIGNALS:
     void viewChanged();
     void acrossChanged();
     void marksChanged();
+    void languageChanged();
 
 private:
     struct Range {
@@ -115,6 +125,7 @@ private:
     QPointer<QQuickTextDocument> m_given;
     QPointer<QTextDocument> m_document;
     std::unique_ptr<Sonnet::Speller> m_speller;
+    QString m_language;
     QHash<QString, bool> m_known;
     QList<Range> m_wrong;
     QList<Spot> m_spots;
