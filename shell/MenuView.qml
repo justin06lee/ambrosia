@@ -31,6 +31,14 @@ Item {
     property var lifted: ({})
     // The highlighted row, by mouse or keyboard; -1 for none.
     property int current: -1
+    // Incremental type-to-select buffer for non-search menus (macOS NSMenu parity).
+    property string typed: ""
+    onVisibleChanged: if (!visible) typed = ""
+    Timer {
+        id: clearTyped
+        interval: 800
+        onTriggered: menu.typed = ""
+    }
     // Highlighted row name when this menu is opened as a Help search preview.
     property string spotlightText: ""
     property real spotlightY: -1
@@ -110,6 +118,42 @@ Item {
                 return;
             }
         }
+    }
+    function jump(first) {
+        const count = repeater.count;
+        for (let i = 0; i < count; i++) {
+            const idx = first ? i : (count - 1 - i);
+            const row = repeater.itemAt(idx);
+            if (row && !row.separator && !row.lifted && row.enabled) {
+                current = idx;
+                return;
+            }
+        }
+    }
+    function typeAhead(ch) {
+        const c = String(ch ?? "").trim().toLowerCase();
+        if (!c || search) return false;
+        typed += c;
+        clearTyped.restart();
+        const findPrefix = (prefix) => {
+            for (let i = 0; i < repeater.count; i++) {
+                const row = repeater.itemAt(i);
+                if (!row || row.separator || row.lifted || !row.enabled) continue;
+                const label = String(row.modelData?.text ?? "").trim().toLowerCase();
+                if (label.startsWith(prefix)) return i;
+            }
+            return -1;
+        };
+        let idx = findPrefix(typed);
+        if (idx < 0 && typed.length > 1) {
+            typed = c;
+            idx = findPrefix(typed);
+        }
+        if (idx >= 0) {
+            current = idx;
+            return true;
+        }
+        return false;
     }
     function activateCurrent() {
         repeater.itemAt(current)?.activate();
