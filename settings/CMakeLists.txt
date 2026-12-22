@@ -1673,6 +1673,11 @@ qt_add_qml_module(ambrosia-settings
         qml/GameCenterLowRankScoreRow.qml
         qml/GameCenterParticipantRow.qml
         qml/GameCenterNearbyTile.qml
+        qml/GameCenterChallengeOverviewPane.qml
+        qml/GameCenterLeaderboardTileCard.qml
+        qml/GameCenterGroupTile.qml
+        qml/GameCenterPickerPlayerRow.qml
+        qml/GameCenterTurnMatchRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
