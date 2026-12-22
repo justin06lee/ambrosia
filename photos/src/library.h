@@ -53,6 +53,8 @@ class Library : public QObject
     // [{ id, name, count, cover }]: cover is a picture's key for the
     // thumbnails ("" in an album with nothing in it).
     Q_PROPERTY(QVariantList albums READ albums NOTIFY changed)
+    // [{ id, name, matchMode, rules, count, cover }]
+    Q_PROPERTY(QVariantList smartAlbums READ smartAlbums NOTIFY changed)
     // The folders under the pictures folder with pictures in them or in
     // the folders inside them: [{ path, name, depth, count }].
     Q_PROPERTY(QVariantList folders READ folders NOTIFY changed)
@@ -69,6 +71,7 @@ public:
     bool scanning() const { return m_scanning; }
     QString root() const { return m_root; }
     QVariantList albums() const;
+    QVariantList smartAlbums() const;
     QVariantList folders() const;
     // Where thumbnails are kept.
     QString cache() const { return m_cache; }
@@ -87,6 +90,10 @@ public:
     Q_INVOKABLE bool isHidden(const QString &path) const { return m_hidden.contains(path); }
     Q_INVOKABLE QString title(const QString &path) const { return m_titles.value(path); }
     Q_INVOKABLE void setTitle(const QString &path, const QString &title);
+    Q_INVOKABLE QString caption(const QString &path) const { return m_captions.value(path); }
+    Q_INVOKABLE void setCaption(const QString &path, const QString &caption);
+    Q_INVOKABLE QStringList keywords(const QString &path) const { return m_keywords.value(path); }
+    Q_INVOKABLE void setKeywords(const QString &path, const QStringList &keywords);
 
     // A new album holding these: its id.
     Q_INVOKABLE QString newAlbum(const QString &name, const QStringList &paths);
@@ -95,6 +102,12 @@ public:
     Q_INVOKABLE void addToAlbum(const QString &id, const QStringList &paths);
     Q_INVOKABLE void removeFromAlbum(const QString &id, const QStringList &paths);
     Q_INVOKABLE QString albumName(const QString &id) const;
+
+    // Live Smart Albums evaluated dynamically from predicate rules.
+    Q_INVOKABLE QString newSmartAlbum(const QString &name, const QString &matchMode, const QVariantList &rules);
+    Q_INVOKABLE void renameSmartAlbum(const QString &id, const QString &name);
+    Q_INVOKABLE void deleteSmartAlbum(const QString &id);
+    Q_INVOKABLE QString smartAlbumName(const QString &id) const;
 
     // To the Trash: how many went.
     Q_INVOKABLE int trash(const QStringList &paths);
@@ -141,6 +154,17 @@ private:
         QString name;
         QStringList photos;
     };
+    struct SmartRule {
+        QString field;
+        QString op;
+        QString value;
+    };
+    struct SmartAlbum {
+        QString id;
+        QString name;
+        QString matchMode; // "all" | "any"
+        QList<SmartRule> rules;
+    };
 
     void load();
     void save() const;
@@ -155,6 +179,10 @@ private:
     void tell(bool all, const QStringList &paths = {});
     const Album *album(const QString &id) const;
     Album *album(const QString &id);
+    const SmartAlbum *smartAlbum(const QString &id) const;
+    SmartAlbum *smartAlbum(const QString &id);
+    bool matchesRule(const SmartRule &rule, const Photo &photo) const;
+    bool matchesSmartAlbum(const SmartAlbum &smart, const Photo &photo) const;
 
     static Library *s_instance;
     QString m_root;
@@ -164,7 +192,10 @@ private:
     QHash<QString, int> m_rows;
     QSet<QString> m_favorites, m_hidden;
     QHash<QString, QString> m_titles;
+    QHash<QString, QString> m_captions;
+    QHash<QString, QStringList> m_keywords;
     QList<Album> m_albums;
+    QList<SmartAlbum> m_smartAlbums;
     QList<Shelf *> m_shelves;
     int m_revision = 0;
     bool m_scanning = false;

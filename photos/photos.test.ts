@@ -155,3 +155,9 @@ test("films are counted apart, and their length is written as a clock's", () => 
   expect(Logic.clock(3723000)).toBe("1:02:03");
   expect(Logic.clock(599600)).toBe("10:00");
 });
+
+test("keywords parse, deduplicate case-insensitively, and format cleanly", () => {
+  expect(Logic.parseKeywords("Travel, sunset, travel,  Japan ; Sunset")).toEqual(["Travel", "sunset", "Japan"]);
+  expect(Logic.parseKeywords("   , , ")).toEqual([]);
+  expect(Logic.formatKeywords(["Travel", "Japan"])).toBe("Travel, Japan");
+});

@@ -31,8 +31,11 @@ Rectangle {
         if (Library.countOf("hidden") > 0)
             rows.push({ source: "hidden", name: "Hidden", glyph: "hidden" });
         const albums = Library.albums;
-        if (albums.length > 0)
+        const smarts = Library.smartAlbums;
+        if (albums.length > 0 || smarts.length > 0)
             rows.push({ head: "Albums" });
+        for (const smart of smarts)
+            rows.push({ source: "smart:" + smart.id, name: smart.name, glyph: "smartAlbum", smart: smart.id });
         for (const album of albums)
             rows.push({ source: "album:" + album.id, name: album.name, glyph: "album", album: album.id });
         const folders = Library.folders;
@@ -233,11 +236,14 @@ Rectangle {
         // The row it is about (null: the sidebar itself).
         property var about: null
         readonly property bool album: about !== null && about.album !== undefined
+        readonly property bool smart: about !== null && about.smart !== undefined
         readonly property bool folder: about !== null && about.folder !== undefined
         Platform.MenuItem { visible: menu.album; text: "Rename Album"; onTriggered: sidebar.window.renaming = menu.about.album }
         Platform.MenuItem { visible: menu.album; text: "Delete Album"; onTriggered: sidebar.window.deleteAlbum(menu.about.album) }
+        Platform.MenuItem { visible: menu.smart; text: "Delete Smart Album"; onTriggered: sidebar.window.deleteSmartAlbum(menu.about.smart) }
         Platform.MenuItem { visible: menu.folder; text: "Show in Files"; onTriggered: App.reveal(menu.about.folder) }
-        Platform.MenuSeparator { visible: menu.album || menu.folder }
+        Platform.MenuSeparator { visible: menu.album || menu.smart || menu.folder }
         Platform.MenuItem { text: "New Album"; onTriggered: sidebar.window.newAlbum() }
+        Platform.MenuItem { text: "New Smart Album…"; onTriggered: sidebar.window.newSmartAlbum() }
     }
 }

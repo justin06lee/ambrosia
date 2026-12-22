@@ -263,6 +263,20 @@ void Library::load()
     const QJsonObject titles = kept.value(QLatin1String("titles")).toObject();
     for (auto it = titles.begin(); it != titles.end(); ++it)
         m_titles.insert(it.key(), it.value().toString());
+    const QJsonObject captions = kept.value(QLatin1String("captions")).toObject();
+    for (auto it = captions.begin(); it != captions.end(); ++it)
+        m_captions.insert(it.key(), it.value().toString());
+    const QJsonObject keywords = kept.value(QLatin1String("keywords")).toObject();
+    for (auto it = keywords.begin(); it != keywords.end(); ++it) {
+        QStringList list;
+        for (const QJsonValue kw : it.value().toArray()) {
+            const QString s = kw.toString().trimmed();
+            if (!s.isEmpty() && !list.contains(s, Qt::CaseInsensitive))
+                list.append(s);
+        }
+        if (!list.isEmpty())
+            m_keywords.insert(it.key(), list);
+    }
     for (const QJsonValue each : kept.value(QLatin1String("albums")).toArray()) {
         const QJsonObject said = each.toObject();
         Album album{said.value(QLatin1String("id")).toString(), said.value(QLatin1String("name")).toString(), {}};
@@ -270,6 +284,25 @@ void Library::load()
             album.photos.append(photo.toString());
         if (!album.id.isEmpty())
             m_albums.append(album);
+    }
+    for (const QJsonValue each : kept.value(QLatin1String("smartAlbums")).toArray()) {
+        const QJsonObject said = each.toObject();
+        SmartAlbum smart{
+            said.value(QLatin1String("id")).toString(),
+            said.value(QLatin1String("name")).toString(),
+            said.value(QLatin1String("matchMode")).toString(QStringLiteral("all")),
+            {},
+        };
+        for (const QJsonValue rVal : said.value(QLatin1String("rules")).toArray()) {
+            const QJsonObject rObj = rVal.toObject();
+            smart.rules.append(SmartRule{
+                rObj.value(QLatin1String("field")).toString(),
+                rObj.value(QLatin1String("op")).toString(),
+                rObj.value(QLatin1String("value")).toString(),
+            });
+        }
+        if (!smart.id.isEmpty())
+            m_smartAlbums.append(smart);
     }
 }
 
@@ -285,6 +318,14 @@ void Library::save() const
     for (auto it = m_titles.begin(); it != m_titles.end(); ++it)
         titles.insert(it.key(), it.value());
     kept.insert(QLatin1String("titles"), titles);
+    QJsonObject captions;
+    for (auto it = m_captions.begin(); it != m_captions.end(); ++it)
+        captions.insert(it.key(), it.value());
+    kept.insert(QLatin1String("captions"), captions);
+    QJsonObject keywords;
+    for (auto it = m_keywords.begin(); it != m_keywords.end(); ++it)
+        keywords.insert(it.key(), QJsonArray::fromStringList(it.value()));
+    kept.insert(QLatin1String("keywords"), keywords);
     QJsonArray albums;
     for (const Album &album : m_albums) {
         albums.append(QJsonObject{{QLatin1String("id"), album.id},
@@ -292,6 +333,20 @@ void Library::save() const
                                   {QLatin1String("photos"), QJsonArray::fromStringList(album.photos)}});
     }
     kept.insert(QLatin1String("albums"), albums);
+    QJsonArray smartAlbums;
+    for (const SmartAlbum &smart : m_smartAlbums) {
+        QJsonArray rulesArr;
+        for (const SmartRule &r : smart.rules) {
+            rulesArr.append(QJsonObject{{QLatin1String("field"), r.field},
+                                        {QLatin1String("op"), r.op},
+                                        {QLatin1String("value"), r.value}});
+        }
+        smartAlbums.append(QJsonObject{{QLatin1String("id"), smart.id},
+                                       {QLatin1String("name"), smart.name},
+                                       {QLatin1String("matchMode"), smart.matchMode},
+                                       {QLatin1String("rules"), rulesArr}});
+    }
+    kept.insert(QLatin1String("smartAlbums"), smartAlbums);
     QSaveFile file(m_kept);
     if (file.open(QIODevice::WriteOnly)) {
         file.write(QJsonDocument(kept).toJson());
@@ -535,7 +590,80 @@ bool Library::holds(const QString &source, const Photo &photo) const
         const Album *which = album(source.mid(6));
         return which && which->photos.contains(photo.path);
     }
+    if (source.startsWith(QLatin1String("smart:"))) {
+        const SmartAlbum *which = smartAlbum(source.mid(6));
+        return which && matchesSmartAlbum(*which, photo);
+    }
     return false;
+}
+
+bool Library::matchesRule(const SmartRule &rule, const Photo &photo) const
+{
+    const QString field = rule.field.trimmed().toLower();
+    const QString op = rule.op.trimmed().toLower();
+    const QString val = rule.value.trimmed().toLower();
+
+    auto matchStr = [&](const QString &haystack) -> bool {
+        const QString h = haystack.toLower();
+        if (op == QLatin1String("is")) return h == val;
+        if (op == QLatin1String("is not")) return h != val;
+        if (op == QLatin1String("does not contain")) return val.isEmpty() || !h.contains(val);
+        if (op == QLatin1String("begins with")) return h.startsWith(val);
+        if (op == QLatin1String("ends with")) return h.endsWith(val);
+        return val.isEmpty() || h.contains(val);
+    };
+
+    if (field == QLatin1String("photo")) {
+        bool hit = false;
+        if (val == QLatin1String("favorite")) hit = m_favorites.contains(photo.path);
+        else if (val == QLatin1String("video")) hit = photo.duration > 0;
+        else if (val == QLatin1String("photo")) hit = photo.duration == 0;
+        else if (val == QLatin1String("screenshot")) {
+            hit = photo.path.section(QLatin1Char('/'), -1).startsWith(QLatin1String("screenshot"), Qt::CaseInsensitive)
+                || photo.path.contains(QLatin1String("/Screenshots/"), Qt::CaseInsensitive);
+        } else if (val == QLatin1String("hidden")) hit = m_hidden.contains(photo.path);
+        else hit = true;
+        return (op == QLatin1String("is not") || op == QLatin1String("does not contain")) ? !hit : hit;
+    }
+    if (field == QLatin1String("keyword")) {
+        const QStringList kws = m_keywords.value(photo.path);
+        if (op == QLatin1String("is not") || op == QLatin1String("does not contain")) {
+            for (const QString &k : kws) {
+                if (op == QLatin1String("is not") ? (k.compare(val, Qt::CaseInsensitive) == 0) : k.contains(val, Qt::CaseInsensitive))
+                    return false;
+            }
+            return true;
+        }
+        for (const QString &k : kws) {
+            if (matchStr(k))
+                return true;
+        }
+        return false;
+    }
+    if (field == QLatin1String("title"))
+        return matchStr(m_titles.value(photo.path));
+    if (field == QLatin1String("caption"))
+        return matchStr(m_captions.value(photo.path));
+    if (field == QLatin1String("filename"))
+        return matchStr(photo.path.section(QLatin1Char('/'), -1));
+    if (field == QLatin1String("date captured"))
+        return matchStr(QDateTime::fromMSecsSinceEpoch(photo.taken).date().toString(Qt::ISODate));
+    return matchStr(photo.path);
+}
+
+bool Library::matchesSmartAlbum(const SmartAlbum &smart, const Photo &photo) const
+{
+    if (smart.rules.isEmpty())
+        return false;
+    const bool any = smart.matchMode.compare(QLatin1String("any"), Qt::CaseInsensitive) == 0;
+    for (const SmartRule &rule : smart.rules) {
+        const bool ok = matchesRule(rule, photo);
+        if (any && ok)
+            return true;
+        if (!any && !ok)
+            return false;
+    }
+    return !any;
 }
 
 int Library::countOf(const QString &source) const
@@ -576,6 +704,34 @@ QVariantList Library::albums() const
         }
         list.append(QVariantMap{{QStringLiteral("id"), album.id}, {QStringLiteral("name"), album.name},
                                 {QStringLiteral("count"), count}, {QStringLiteral("cover"), cover}});
+    }
+    return list;
+}
+
+QVariantList Library::smartAlbums() const
+{
+    QVariantList list;
+    for (const SmartAlbum &smart : m_smartAlbums) {
+        int count = 0;
+        QString cover;
+        for (const Photo &photo : m_photos) {
+            if (m_hidden.contains(photo.path) || !matchesSmartAlbum(smart, photo))
+                continue;
+            if (count++ == 0)
+                cover = keyOf(photo);
+        }
+        QVariantList rulesList;
+        for (const SmartRule &r : smart.rules) {
+            rulesList.append(QVariantMap{{QStringLiteral("field"), r.field},
+                                         {QStringLiteral("op"), r.op},
+                                         {QStringLiteral("value"), r.value}});
+        }
+        list.append(QVariantMap{{QStringLiteral("id"), smart.id},
+                                {QStringLiteral("name"), smart.name},
+                                {QStringLiteral("matchMode"), smart.matchMode},
+                                {QStringLiteral("rules"), rulesList},
+                                {QStringLiteral("count"), count},
+                                {QStringLiteral("cover"), cover}});
     }
     return list;
 }
@@ -651,6 +807,98 @@ void Library::setTitle(const QString &path, const QString &title)
     said.isEmpty() ? void(m_titles.remove(path)) : void(m_titles.insert(path, said));
     save();
     tell(true);
+}
+
+void Library::setCaption(const QString &path, const QString &caption)
+{
+    const QString said = caption.trimmed();
+    if (said == m_captions.value(path))
+        return;
+    said.isEmpty() ? void(m_captions.remove(path)) : void(m_captions.insert(path, said));
+    save();
+    tell(true);
+}
+
+void Library::setKeywords(const QString &path, const QStringList &keywords)
+{
+    QStringList clean;
+    for (const QString &raw : keywords) {
+        const QString s = raw.trimmed();
+        if (!s.isEmpty() && !clean.contains(s, Qt::CaseInsensitive))
+            clean.append(s);
+    }
+    if (clean == m_keywords.value(path))
+        return;
+    clean.isEmpty() ? void(m_keywords.remove(path)) : void(m_keywords.insert(path, clean));
+    save();
+    tell(true);
+}
+
+const Library::SmartAlbum *Library::smartAlbum(const QString &id) const
+{
+    for (const SmartAlbum &smart : m_smartAlbums) {
+        if (smart.id == id)
+            return &smart;
+    }
+    return nullptr;
+}
+
+Library::SmartAlbum *Library::smartAlbum(const QString &id)
+{
+    return const_cast<SmartAlbum *>(std::as_const(*this).smartAlbum(id));
+}
+
+QString Library::newSmartAlbum(const QString &name, const QString &matchMode, const QVariantList &rules)
+{
+    SmartAlbum made{
+        QUuid::createUuid().toString(QUuid::WithoutBraces).left(8),
+        name.trimmed().isEmpty() ? QStringLiteral("Untitled Smart Album") : name.trimmed(),
+        matchMode.compare(QLatin1String("any"), Qt::CaseInsensitive) == 0 ? QStringLiteral("any") : QStringLiteral("all"),
+        {},
+    };
+    for (const QVariant &v : rules) {
+        const QVariantMap m = v.toMap();
+        made.rules.append(SmartRule{
+            m.value(QStringLiteral("field"), QStringLiteral("Photo")).toString(),
+            m.value(QStringLiteral("op"), QStringLiteral("is")).toString(),
+            m.value(QStringLiteral("value")).toString(),
+        });
+    }
+    if (made.rules.isEmpty())
+        made.rules.append(SmartRule{QStringLiteral("Photo"), QStringLiteral("is"), QStringLiteral("favorite")});
+    m_smartAlbums.append(made);
+    save();
+    tell(true);
+    return made.id;
+}
+
+void Library::renameSmartAlbum(const QString &id, const QString &name)
+{
+    SmartAlbum *which = smartAlbum(id);
+    const QString trimmed = name.trimmed();
+    if (!which || trimmed.isEmpty() || which->name == trimmed)
+        return;
+    which->name = trimmed;
+    save();
+    tell(true);
+}
+
+void Library::deleteSmartAlbum(const QString &id)
+{
+    for (qsizetype i = 0; i < m_smartAlbums.size(); ++i) {
+        if (m_smartAlbums.at(i).id == id) {
+            m_smartAlbums.removeAt(i);
+            save();
+            tell(true);
+            return;
+        }
+    }
+}
+
+QString Library::smartAlbumName(const QString &id) const
+{
+    const SmartAlbum *which = smartAlbum(id);
+    return which ? which->name : QString();
 }
 
 const Library::Album *Library::album(const QString &id) const
@@ -1183,6 +1431,8 @@ QVariantMap Library::info(const QString &path) const
     info.insert(QStringLiteral("name"), file.fileName());
     info.insert(QStringLiteral("folder"), file.absolutePath());
     info.insert(QStringLiteral("title"), m_titles.value(path));
+    info.insert(QStringLiteral("caption"), m_captions.value(path));
+    info.insert(QStringLiteral("keywords"), m_keywords.value(path));
     info.insert(QStringLiteral("bytes"), bytes(file.size()));
     info.insert(QStringLiteral("kind"), kindName(file.suffix()));
     const int at = m_rows.value(path, -1);
@@ -1256,10 +1506,11 @@ void Shelf::refill()
         if (!library->holds(m_source, photo))
             continue;
         if (!words.isEmpty()) {
-            // A picture is found by its name, its title, its folder's
-            // name, and the month and year it was taken.
+            // A picture is found by its name, title, caption, keywords, folder,
+            // and the month and year it was taken.
             const QDate day = QDateTime::fromMSecsSinceEpoch(photo.taken).date();
             const QString said = (photo.path.section(QLatin1Char('/'), -2) + QLatin1Char(' ') + library->title(photo.path) + QLatin1Char(' ')
+                                  + library->caption(photo.path) + QLatin1Char(' ') + library->keywords(photo.path).join(QLatin1Char(' ')) + QLatin1Char(' ')
                                   + english.monthName(day.month()) + QLatin1Char(' ') + QString::number(day.year()))
                                      .toLower();
             bool fits = true;
