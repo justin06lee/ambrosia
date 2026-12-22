@@ -1591,6 +1591,10 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioUnitFloatParamRow.qml
         qml/AudioUnitBoolParamRow.qml
         qml/AudioUnitIntParamRow.qml
+        qml/AudioUnitMeterParamRow.qml
+        qml/AudioUnitPannerPane.qml
+        qml/NotificationWidgetSearchPane.qml
+        qml/AirPortModalTaskSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
