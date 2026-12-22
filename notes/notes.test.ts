@@ -457,3 +457,21 @@ describe("note-to-note internal links", () => {
         expect(Notes.matchingNotes(rows, "https://example.com", "Notes/a")).toEqual([]);
     });
 });
+
+describe("generic file and PDF attachments", () => {
+    test("round-trips PDF/file attachment filenames, strips hash prefix, and skips non-images for thumbnails", () => {
+        const md = "Review\n\n![](../.attachments/a1b2c3d4e5-Quarterly_Report.pdf)\n![](../.attachments/0123456789abcdef0123.png)\n";
+        const parsed = Notes.parse(md, 1000);
+        const pics = Notes.picturesOf(parsed);
+        expect(pics).toEqual(["a1b2c3d4e5-Quarterly_Report.pdf", "0123456789abcdef0123.png"]);
+        expect(Notes.isImageAttachment(pics[0])).toBe(false);
+        expect(Notes.isImageAttachment(pics[1])).toBe(true);
+        expect(Notes.firstImageOf(pics)).toBe("0123456789abcdef0123.png");
+        expect(Notes.firstImageOf(["a1b2c3d4e5-Quarterly_Report.pdf"])).toBe("");
+        expect(Notes.attachmentDisplayName("a1b2c3d4e5-Quarterly_Report.pdf")).toBe("Quarterly_Report.pdf");
+        expect(Notes.attachmentDisplayName("/tmp/.attachments/deadbeef01-Archive.zip")).toBe("Archive.zip");
+
+        const again = Notes.parse(Notes.serialize(parsed), 1000);
+        expect(Notes.picturesOf(again)).toEqual(pics);
+    });
+});

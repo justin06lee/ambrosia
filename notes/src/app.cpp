@@ -86,10 +86,10 @@ void App::choosePictures(QQuickWindow *asker)
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
     dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Attach"));
-    dialog->setNameFilter(QStringLiteral("Pictures (%1)").arg(patterns.join(QLatin1Char(' '))));
-    const QStringList pictures = QStandardPaths::standardLocations(QStandardPaths::PicturesLocation);
-    if (!pictures.isEmpty())
-        dialog->setDirectory(pictures.first());
+    dialog->setNameFilter(QStringLiteral("All Files (*);;Pictures (%1);;PDF Documents (*.pdf)").arg(patterns.join(QLatin1Char(' '))));
+    const QStringList docs = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
+    if (!docs.isEmpty())
+        dialog->setDirectory(docs.first());
     connect(dialog, &QFileDialog::finished, this, [this, dialog, asked = QPointer<QQuickWindow>(asker)](int result) {
         m_choosing = false;
         QStringList chosen;

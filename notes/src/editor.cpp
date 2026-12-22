@@ -18,6 +18,13 @@
 #include <QPageLayout>
 #include <QPageSize>
 #include <QPainter>
+#include <QPainterPath>
+#if __has_include(<QPdfDocument>)
+#include <QPdfDocument>
+#define AMBROSIA_HAS_QPDFDOCUMENT 1
+#else
+#define AMBROSIA_HAS_QPDFDOCUMENT 0
+#endif
 #include <QPdfWriter>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -1864,24 +1871,198 @@ QString Editor::keep(const QByteArray &bytes, const QString &suffix)
     return name;
 }
 
-// A file taken in if it is a picture: its name among the attachments, or
-// nothing. (A PDF's first page is no picture.)
+// Clean display name for an attachment: strips the "<10-hex>-" prefix we add
+// when adopting generic files and PDFs into .attachments/.
+QString attachmentDisplayName(const QString &storedName)
+{
+    static const QRegularExpression hashPrefix(QStringLiteral("^[0-9a-f]{10}-(.+)$"));
+    const auto m = hashPrefix.match(storedName);
+    if (m.hasMatch())
+        return m.captured(1);
+    return storedName;
+}
+
+QString formatAttachmentSize(qint64 bytes)
+{
+    if (bytes >= 1024LL * 1024 * 1024)
+        return QStringLiteral("%1 GB").arg(double(bytes) / (1024.0 * 1024.0 * 1024.0), 0, 'f', 1);
+    if (bytes >= 1024LL * 1024)
+        return QStringLiteral("%1 MB").arg(double(bytes) / (1024.0 * 1024.0), 0, 'f', 1);
+    if (bytes >= 1024LL)
+        return QStringLiteral("%1 KB").arg(qMax<qint64>(1, qRound64(double(bytes) / 1024.0)));
+    return QStringLiteral("%1 B").arg(qMax<qint64>(0, bytes));
+}
+
+struct FileBadge {
+    QString label;
+    QString kind;
+    QColor color;
+};
+
+FileBadge attachmentBadgeFor(const QString &name)
+{
+    const QString ext = QFileInfo(name).suffix().toLower();
+    if (ext == QLatin1String("pdf"))
+        return { QStringLiteral("PDF"), QStringLiteral("PDF Document"), QColor(QStringLiteral("#e5484d")) };
+    if (ext == QLatin1String("doc") || ext == QLatin1String("docx") || ext == QLatin1String("odt") || ext == QLatin1String("rtf"))
+        return { ext.toUpper().left(4), QStringLiteral("Document"), QColor(QStringLiteral("#007aff")) };
+    if (ext == QLatin1String("txt") || ext == QLatin1String("md") || ext == QLatin1String("json") || ext == QLatin1String("csv"))
+        return { ext.toUpper().left(4), QStringLiteral("Text File"), QColor(QStringLiteral("#0a84ff")) };
+    if (ext == QLatin1String("xls") || ext == QLatin1String("xlsx") || ext == QLatin1String("ods") || ext == QLatin1String("numbers"))
+        return { ext.toUpper().left(4), QStringLiteral("Spreadsheet"), QColor(QStringLiteral("#2e9d5b")) };
+    if (ext == QLatin1String("ppt") || ext == QLatin1String("pptx") || ext == QLatin1String("key") || ext == QLatin1String("odp"))
+        return { ext.toUpper().left(4), QStringLiteral("Presentation"), QColor(QStringLiteral("#d97706")) };
+    if (ext == QLatin1String("zip") || ext == QLatin1String("tar") || ext == QLatin1String("gz") || ext == QLatin1String("7z") || ext == QLatin1String("xz"))
+        return { ext.toUpper().left(4), QStringLiteral("Archive"), QColor(QStringLiteral("#8e55ea")) };
+    if (ext == QLatin1String("mp3") || ext == QLatin1String("wav") || ext == QLatin1String("m4a") || ext == QLatin1String("flac") || ext == QLatin1String("ogg"))
+        return { ext.toUpper().left(4), QStringLiteral("Audio"), QColor(QStringLiteral("#e93d82")) };
+    if (ext == QLatin1String("mp4") || ext == QLatin1String("mov") || ext == QLatin1String("mkv") || ext == QLatin1String("webm"))
+        return { ext.toUpper().left(4), QStringLiteral("Video"), QColor(QStringLiteral("#7c3aed")) };
+    return { ext.isEmpty() ? QStringLiteral("FILE") : ext.toUpper().left(4), QStringLiteral("File"), QColor(QStringLiteral("#6e737a")) };
+}
+
+bool isRasterImageFile(const QString &path)
+{
+    const QString ext = QFileInfo(path).suffix().toLower();
+    if (ext == QLatin1String("pdf"))
+        return false;
+    QImageReader reader(path);
+    reader.setDecideFormatFromContent(true);
+    const QByteArray fmt = reader.format().toLower();
+    return reader.canRead() && !fmt.isEmpty() && fmt != "pdf";
+}
+
+void drawAttachmentCard(QPainter *painter, const QRectF &rect, const QString &storedName, const QString &filePath, bool dark)
+{
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+
+    const QRectF card = rect.adjusted(0.5, 2.0, -0.5, -2.0);
+    QPainterPath bg;
+    bg.addRoundedRect(card, 10.0, 10.0);
+    painter->fillPath(bg, dark ? QColor(QStringLiteral("#2c2b2b")) : QColor(QStringLiteral("#f5f5f7")));
+    painter->setPen(QPen(dark ? QColor(QStringLiteral("#444343")) : QColor(QStringLiteral("#dcdce0")), 1.0));
+    painter->drawPath(bg);
+
+    const QString displayName = attachmentDisplayName(storedName);
+    const FileBadge badge = attachmentBadgeFor(displayName);
+    const QFileInfo info(filePath);
+    const qint64 fileBytes = info.exists() ? info.size() : 0;
+
+    // Document icon sheet with folded top-right corner and colored badge pill.
+    const QRectF doc(card.left() + 12.0, card.top() + (card.height() - 40.0) / 2.0, 32.0, 40.0);
+    const qreal fold = 9.0;
+    QPainterPath sheet;
+    sheet.moveTo(doc.left() + 4.0, doc.top());
+    sheet.lineTo(doc.right() - fold, doc.top());
+    sheet.lineTo(doc.right(), doc.top() + fold);
+    sheet.lineTo(doc.right(), doc.bottom() - 4.0);
+    sheet.quadTo(doc.right(), doc.bottom(), doc.right() - 4.0, doc.bottom());
+    sheet.lineTo(doc.left() + 4.0, doc.bottom());
+    sheet.quadTo(doc.left(), doc.bottom(), doc.left(), doc.bottom() - 4.0);
+    sheet.lineTo(doc.left(), doc.top() + 4.0);
+    sheet.quadTo(doc.left(), doc.top(), doc.left() + 4.0, doc.top());
+    sheet.closeSubpath();
+    painter->fillPath(sheet, dark ? QColor(QStringLiteral("#3a3939")) : QColor(QStringLiteral("#ffffff")));
+    painter->setPen(QPen(dark ? QColor(QStringLiteral("#565555")) : QColor(QStringLiteral("#d0d0d6")), 1.0));
+    painter->drawPath(sheet);
+
+    // Folded corner triangle
+    QPainterPath corner;
+    corner.moveTo(doc.right() - fold, doc.top());
+    corner.lineTo(doc.right() - fold, doc.top() + fold);
+    corner.lineTo(doc.right(), doc.top() + fold);
+    corner.closeSubpath();
+    painter->fillPath(corner, dark ? QColor(QStringLiteral("#4c4b4b")) : QColor(QStringLiteral("#e5e5ea")));
+
+    // Colored extension pill inside document icon
+    const QRectF pill(doc.left() + 3.0, doc.bottom() - 16.0, doc.width() - 6.0, 12.0);
+    QPainterPath pillPath;
+    pillPath.addRoundedRect(pill, 3.0, 3.0);
+    painter->fillPath(pillPath, badge.color);
+    QFont pillFont = painter->font();
+    pillFont.setPixelSize(7);
+    pillFont.setWeight(QFont::Bold);
+    painter->setFont(pillFont);
+    painter->setPen(Qt::white);
+    painter->drawText(pill, Qt::AlignCenter, badge.label);
+
+    // Title & subtitle text
+    const qreal textX = doc.right() + 12.0;
+    const qreal textW = qMax<qreal>(40.0, card.right() - textX - 14.0);
+    QFont titleFont = painter->font();
+    titleFont.setPixelSize(13);
+    titleFont.setWeight(QFont::DemiBold);
+    painter->setFont(titleFont);
+    painter->setPen(dark ? QColor(QStringLiteral("#f5f5f5")) : QColor(QStringLiteral("#1d1d1f")));
+    const QFontMetricsF fmTitle(titleFont);
+    const QString elidedName = fmTitle.elidedText(displayName, Qt::ElideMiddle, textW);
+    painter->drawText(QRectF(textX, card.top() + 10.0, textW, 18.0), Qt::AlignLeft | Qt::AlignVCenter, elidedName);
+
+    QString subtitle = badge.kind;
+    if (fileBytes > 0)
+        subtitle += QStringLiteral(" · ") + formatAttachmentSize(fileBytes);
+    if (badge.label == QLatin1String("PDF") && info.exists()) {
+#if AMBROSIA_HAS_QPDFDOCUMENT
+        QPdfDocument pdf;
+        if (pdf.load(filePath) == QPdfDocument::Error::None && pdf.pageCount() > 0) {
+            const int pages = pdf.pageCount();
+            subtitle += pages == 1 ? QStringLiteral(" · 1 page") : QStringLiteral(" · %1 pages").arg(pages);
+        }
+#endif
+    }
+    QFont subFont = painter->font();
+    subFont.setPixelSize(11);
+    subFont.setWeight(QFont::Normal);
+    painter->setFont(subFont);
+    painter->setPen(dark ? QColor(QStringLiteral("#a3a2a2")) : QColor(QStringLiteral("#6e6e73")));
+    const QFontMetricsF fmSub(subFont);
+    painter->drawText(QRectF(textX, card.top() + 30.0, textW, 16.0), Qt::AlignLeft | Qt::AlignVCenter,
+                      fmSub.elidedText(subtitle, Qt::ElideRight, textW));
+
+    painter->restore();
+}
+
+// A file taken in: images are kept by SHA-1 hash + image format; PDFs and
+// arbitrary files are kept as "<sha1-10>-<sanitized-filename>" so the card
+// preserves the user's original filename while remaining Markdown-safe.
 QString Editor::adopt(const QString &path)
 {
     const QFileInfo info(path);
-    if (!info.isFile() || info.size() > largestFile || m_attachments.isEmpty())
+    if (!info.isFile() || info.size() <= 0 || info.size() > largestFile || m_attachments.isEmpty())
         return {};
     if (info.absolutePath() == QFileInfo(m_attachments).absoluteFilePath())
         return info.fileName();
-    QImageReader reader(path);
-    reader.setDecideFormatFromContent(true);
-    const QString format = QString::fromLatin1(reader.format()).toLower();
-    if (!reader.canRead() || format.isEmpty() || format == QLatin1String("pdf"))
-        return {};
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
         return {};
-    return keep(file.readAll(), format == QLatin1String("jpeg") ? QStringLiteral("jpg") : format);
+    const QByteArray bytes = file.readAll();
+    if (bytes.isEmpty())
+        return {};
+    QImageReader reader(path);
+    reader.setDecideFormatFromContent(true);
+    const QString format = QString::fromLatin1(reader.format()).toLower();
+    if (reader.canRead() && !format.isEmpty() && format != QLatin1String("pdf"))
+        return keep(bytes, format == QLatin1String("jpeg") ? QStringLiteral("jpg") : format);
+
+    if (!QDir().mkpath(m_attachments))
+        return {};
+    QString clean = info.fileName();
+    clean.replace(QRegularExpression(QStringLiteral("[\\s()/\\\\<>:\"|?*]+")), QStringLiteral("_"));
+    if (clean.isEmpty())
+        clean = QStringLiteral("Attachment");
+    const QString hash = QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha1).toHex().left(10));
+    const QString stored = hash + QLatin1Char('-') + clean;
+    const QString dest = fileOf(stored);
+    if (!QFile::exists(dest)) {
+        QSaveFile out(dest);
+        if (!out.open(QIODevice::WriteOnly))
+            return {};
+        out.write(bytes);
+        if (!out.commit())
+            return {};
+    }
+    return stored;
 }
 
 QString Editor::adopt(const QImage &image)
@@ -1946,20 +2127,31 @@ QTextCharFormat Editor::picture(int kind, const QString &name) const
 }
 
 // As wide as the picture is, and never wider than its paragraph's text.
+// Non-image attachments (PDFs and generic files) render as 320×60 pt cards.
 QSizeF Editor::intrinsicSize(QTextDocument *document, int position, const QTextFormat &format)
 {
-    const QSize natural = naturalOf(pictureName(format));
+    const QString name = pictureName(format);
     const QTextBlockFormat block = document->findBlock(position).blockFormat();
     const qreal room = document->pageSize().width() - 2 * document->documentMargin() - block.leftMargin() - block.rightMargin();
+    if (!isRasterImageFile(fileOf(name))) {
+        const qreal cardW = room > 1 ? qMin<qreal>(320.0, qMax<qreal>(180.0, room)) : 320.0;
+        return QSizeF(cardW, 60.0);
+    }
+    const QSize natural = naturalOf(name);
     const qreal wide = room > 1 ? qMin<qreal>(natural.width(), room) : natural.width();
     return QSizeF(wide, qMax<qreal>(1, wide * natural.height() / qMax(1, natural.width())));
 }
 
-// Drawn at the screen's dots: made smaller once, well, and kept until it
-// is wanted at another size.
+// Drawn at the screen's dots: raster images scale smoothly; PDFs and generic
+// files draw as macOS Notes attachment cards with icon badge, name & size.
 void Editor::drawObject(QPainter *painter, const QRectF &rect, QTextDocument *, int, const QTextFormat &format)
 {
     const QString name = pictureName(format);
+    const QString path = fileOf(name);
+    if (!isRasterImageFile(path)) {
+        drawAttachmentCard(painter, rect, name, path, m_dark);
+        return;
+    }
     const qreal ratio = painter->device() ? painter->device()->devicePixelRatioF() : 1;
     const QImage full = master(name);
     const QSize wanted(qBound(1, qRound(rect.width() * ratio), qMax(1, full.width())), qBound(1, qRound(rect.height() * ratio), qMax(1, full.height())));

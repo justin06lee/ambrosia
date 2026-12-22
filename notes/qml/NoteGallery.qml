@@ -97,7 +97,7 @@ Item {
                                 id: cardItem
                                 required property var modelData
                                 readonly property bool chosen: modelData.key === gallery.window.chosen
-                                readonly property string pic: (modelData.pictures && modelData.pictures.length > 0) ? modelData.pictures[0] : ""
+                                readonly property string pic: Logic.firstImageOf(modelData.pictures)
                                 width: gallery.cardWidth
                                 height: gallery.cardPreviewH + 46
 
