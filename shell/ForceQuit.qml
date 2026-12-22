@@ -53,7 +53,9 @@ Item {
     readonly property color ink: Theme.dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color titleInk: Theme.dark ? "#a4a4a4" : "#646464"
     readonly property color wellBorder: Theme.dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color selFill: Theme.dark ? "#0059d1" : "#0064e1"
+    readonly property color selFill: Theme.accentName === "blue"
+        ? (Theme.dark ? "#0059d1" : "#0064e1")
+        : Theme.accent.bg
 
     function refresh(keepSelection) {
         const prevSelectedIds = keepSelection ? selectedApps().map(a => a.appId) : [];
@@ -504,7 +506,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
-                color: "#ffffff"
+                color: Theme.accent.fg
                 renderType: Text.NativeRendering
             }
             MouseArea {

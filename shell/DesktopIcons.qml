@@ -895,7 +895,9 @@ Item {
                     radius: 7.5
                     color: "transparent"
                     border.width: 2.5
-                    border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+                    border.color: Theme.accentName === "blue"
+                        ? (Theme.dark ? "#2c6f9d" : "#97b7fb")
+                        : Qt.alpha(Theme.accent.bg, Theme.dark ? 0.55 : 0.42)
                 }
 
                 TextInput {
@@ -907,8 +909,9 @@ Item {
                     font.pixelSize: Theme.text.callout.size
                     font.weight: 500
                     color: Theme.color.label.primary
-                    selectionColor: Theme.accent.bg
-                    selectedTextColor: Theme.accent.fg
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: Theme.color.label.primary
+                    selectByMouse: true
                     clip: true
                     focus: thing.editing
 

@@ -758,7 +758,9 @@ PanelWindow {
                 radius: parent.radius + 3
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+                border.color: Theme.accentName === "blue"
+                    ? (Theme.dark ? "#2c6f9d" : "#97b7fb")
+                    : Qt.alpha(Theme.accent.bg, Theme.dark ? 0.55 : 0.42)
             }
         }
         Label {
@@ -779,6 +781,8 @@ PanelWindow {
             font.pixelSize: Theme.text.body.size
             color: Theme.color.label.primary
             selectionColor: Theme.textHighlight
+            selectedTextColor: Theme.color.label.primary
+            selectByMouse: true
             clip: true
             KeyNavigation.tab: field.KeyNavigation.tab
             KeyNavigation.backtab: field.KeyNavigation.backtab
