@@ -48,6 +48,7 @@ Window {
     property string renaming: ""
     // The library by years or by months: cards, not a grid.
     readonly property bool cards: source === "library" && !searching && !viewing && (view === "years" || view === "months")
+    readonly property bool duplicatesMode: source === "duplicates" && !searching && !viewing
 
     readonly property string sourceName: {
         Library.revision;
@@ -58,6 +59,7 @@ Window {
         case "screenshots": return "Screenshots";
         case "videos": return "Videos";
         case "hidden": return "Hidden";
+        case "duplicates": return "Duplicates";
         }
         if (source.startsWith("album:"))
             return Library.albumName(source.slice(6));
@@ -920,9 +922,35 @@ Window {
             PhotoGrid {
                 id: grid
                 anchors.fill: parent
-                visible: !win.cards && viewer.opacity < 1
+                visible: !win.cards && !win.duplicatesMode && viewer.opacity < 1
                 window: win
                 shelf: shelf
+            }
+            DuplicatesView {
+                id: duplicatesView
+                anchors.fill: parent
+                visible: win.duplicatesMode && viewer.opacity < 1
+                window: win
+                shelf: shelf
+                onMergeGroupRequested: (key) => Library.mergeDuplicateGroup(key)
+                onMergeAllRequested: {
+                    const extra = duplicatesView.totalExtras;
+                    if (extra <= 0)
+                        return;
+                    alert.ask(
+                        "Merge " + extra + (extra === 1 ? " Duplicate?" : " Duplicates?"),
+                        "Photos will keep the highest quality version of each group, combine favorites, titles, captions, keywords, edits, and albums, and move redundant copies to the Trash.",
+                        "Merge All", "Cancel", false,
+                        () => { Library.mergeAllDuplicates(); }
+                    );
+                }
+                onOpenPhotoRequested: (path) => {
+                    const row = shelf.rowOf(path);
+                    if (row >= 0) {
+                        win.pickOnly(row);
+                        win.open(row);
+                    }
+                }
             }
             Cards {
                 id: cardsView

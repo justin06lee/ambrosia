@@ -49,6 +49,8 @@ var glyphs = {
     repeat: { stroke: "M17 6.5h-8.5a4 4 0 0 0-4 4v1.2M14.8 4.2L17.3 6.5l-2.5 2.3M7 17.5h8.5a4 4 0 0 0 4-4v-1.2M9.2 19.8L6.7 17.5l2.5-2.3", width: 1.65 },
     // An eye with a line through it.
     hidden: { stroke: "M3.2 12s3.2-5.6 8.8-5.6S20.8 12 20.8 12s-3.2 5.6-8.8 5.6S3.2 12 3.2 12z" + circle(12, 12, 2.5) + "M5 19L19 5", width: 1.6 },
+    // Two overlapping photo frames for Duplicates.
+    duplicates: { stroke: rect(3.2, 4.5, 13, 12.2, 2.4) + "M8.8 19.5h9.6a2.4 2.4 0 0 0 2.4-2.4V9.5a2.4 2.4 0 0 0-2.4-2.4H16.2", width: 1.6 },
     // Two leaves, one behind the other.
     album: { stroke: rect(3.4, 8, 17.2, 12, 2.6) + "M6.4 5h11.2", width: 1.6 },
     smartAlbum: { stroke: circle(12, 12, 3.2) + "M12 4.5v2.2M12 17.3v2.2M4.5 12h2.2M17.3 12h2.2M6.7 6.7l1.6 1.6M15.7 15.7l1.6 1.6M17.3 6.7l-1.6 1.6M8.3 15.7l-1.6 1.6", width: 1.6 },

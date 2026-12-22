@@ -30,6 +30,8 @@ Rectangle {
             rows.push({ source: "videos", name: "Videos", glyph: "video" });
         if (Library.countOf("hidden") > 0)
             rows.push({ source: "hidden", name: "Hidden", glyph: "hidden" });
+        if (Library.countOf("duplicates") > 0)
+            rows.push({ source: "duplicates", name: "Duplicates", glyph: "duplicates" });
         const albums = Library.albums;
         const smarts = Library.smartAlbums;
         const aFolders = Library.albumFolders;
