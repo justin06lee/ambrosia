@@ -275,6 +275,11 @@ Singleton {
         for (const record of going) live(record.nid)?.dismiss();
         saveSoon.restart();
     }
+    function clearBanners() {
+        const ids = [];
+        for (let i = 0; i < banners.count; i++) ids.push(banners.get(i).nid);
+        for (const nid of ids) bannerDone(nid);
+    }
 
     // Opening the center takes the banners in, but for those waiting on an answer.
     onCenterOpenChanged: {

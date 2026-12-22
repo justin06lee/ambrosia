@@ -30,6 +30,7 @@ Item {
 
     signal activated
     signal closeClicked
+    signal closeAllClicked
     signal swipedDismiss
     signal contextRequested(real gx, real gy)
 
@@ -77,7 +78,7 @@ Item {
         id: area
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         property real pressX: 0
         property bool moved: false
         onPressed: mouse => {
@@ -86,8 +87,26 @@ Item {
                 card.contextRequested(pt.x, pt.y);
                 return;
             }
+            if (mouse.button === Qt.MiddleButton) {
+                if (card.blank) return;
+                if (mouse.modifiers & Qt.AltModifier) card.closeAllClicked();
+                else card.closeClicked();
+                return;
+            }
             pressX = mouse.x;
             moved = false;
+        }
+        onWheel: wheel => {
+            if (card.blank) return;
+            const px = wheel.pixelDelta.x;
+            const py = wheel.pixelDelta.y;
+            const ax = wheel.angleDelta.x;
+            const ay = wheel.angleDelta.y;
+            if ((px >= 48 && Math.abs(px) > Math.abs(py) * 1.5)
+                    || (ax <= -90 && Math.abs(ax) > Math.abs(ay) * 1.5)) {
+                card.swipedDismiss();
+                wheel.accepted = true;
+            }
         }
         onPositionChanged: mouse => {
             if (!(mouse.buttons & Qt.LeftButton) || card.blank) return;
@@ -250,7 +269,10 @@ Item {
             id: closeArea
             anchors.fill: parent
             hoverEnabled: true
-            onClicked: card.closeClicked()
+            onClicked: mouse => {
+                if (mouse.modifiers & Qt.AltModifier) card.closeAllClicked();
+                else card.closeClicked();
+            }
         }
     }
 }

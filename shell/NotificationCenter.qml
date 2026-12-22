@@ -1341,6 +1341,7 @@ Item {
                     if (group.stacked) NotificationStore.clearApp(group.modelData.app);
                     else NotificationStore.dismissOne(modelData);
                 }
+                onCloseAllClicked: NotificationStore.clearAll()
                 onSwipedDismiss: {
                     if (group.stacked) NotificationStore.clearApp(group.modelData.app);
                     else NotificationStore.dismissOne(modelData);
@@ -1348,6 +1349,11 @@ Item {
                 onContextRequested: (gx, gy) => {
                     const app = group.modelData.app;
                     const items = [];
+                    const copyBody = [summary, body].filter(s => s && s.trim() !== "").join("\n");
+                    if (copyBody !== "") {
+                        items.push({ text: "Copy Notification Text", action: () => Session.copyText(copyBody) });
+                        items.push({ separator: true });
+                    }
                     if (app && !Settings.notificationsOff.includes(app)) {
                         items.push({
                             text: "Turn Off Notifications from “" + app + "”",

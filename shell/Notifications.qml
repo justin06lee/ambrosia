@@ -118,10 +118,19 @@ Scope {
 
                     onActivated: NotificationStore.openLive(nid)
                     onCloseClicked: notification?.dismiss()
+                    onCloseAllClicked: NotificationStore.clearBanners()
                     onSwipedDismiss: NotificationStore.bannerDone(banner.nid)
                     onContextRequested: (gx, gy) => {
                         const app = banner.appName;
                         const items = [];
+                        const copyBody = [banner.summary, banner.body].filter(s => s && s.trim() !== "").join("\n");
+                        if (copyBody !== "") {
+                            items.push({
+                                text: "Copy Notification Text",
+                                action: () => Session.copyText(copyBody)
+                            });
+                            items.push({ separator: true });
+                        }
                         if (app && !Settings.notificationsOff.includes(app)) {
                             items.push({
                                 text: "Turn Off Notifications from “" + app + "”",
@@ -134,6 +143,8 @@ Scope {
                         items.push({ text: "Notification Settings…", action: () => Session.settings("notifications") });
                         items.push({ separator: true });
                         items.push({ text: "Dismiss", action: () => banner.notification?.dismiss() });
+                        if (NotificationStore.banners.count > 1)
+                            items.push({ text: "Clear All Banners", action: () => NotificationStore.clearBanners() });
                         const sx = banners.modelData.width - banners.implicitWidth + gx;
                         Popups.openMenu(banners.modelData, "notif-banner", items, Math.max(8, sx - 200), Math.max(8, gy));
                     }
