@@ -75,6 +75,8 @@ public:
     Q_INVOKABLE void openWindow(const QUrl &url, const QString &select = QString());
     Q_INVOKABLE void openWindowWithTab(const QString &tabJson);
     Q_INVOKABLE void openSettings(const QString &tab);
+    // Edit ▸ Show Clipboard: brings the live Clipboard window forward or opens it.
+    Q_INVOKABLE void openClipboard();
     // The windows open, with their tabs, are kept for next time, as
     // Finder's are: whatever changes one calls this, and a moment later
     // they are written to files-windows.json in the state folder. A
@@ -169,6 +171,7 @@ private:
     QTimer m_forget;
     QList<QPointer<QQuickWindow>> m_infos;
     QPointer<QQuickWindow> m_progress;
+    QPointer<QQuickWindow> m_clipboard;
     static App *s_instance;
 };
 

@@ -14,6 +14,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property string clipText: ""
+    property string clipImageUrl: ""
     property string statusText: ""
 
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
@@ -31,12 +32,21 @@ Rectangle {
         Text {
             id: clipBody
             x: 12; y: 12; width: parent.width - 24
-            visible: root.clipText.length > 0
+            visible: root.clipText.length > 0 && root.clipImageUrl.length === 0
             text: root.clipText
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             wrapMode: Text.Wrap
+        }
+        Image {
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, parent.width - 24)
+            height: Math.min(implicitHeight, parent.height - 24)
+            visible: root.clipImageUrl.length > 0
+            source: root.clipImageUrl
+            fillMode: Image.PreserveAspectFit
+            mipmap: true
         }
     }
 
