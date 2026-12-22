@@ -16,6 +16,7 @@ Item {
         onActivatedAmbiguously: keys.window.act(name, run)
     }
     Key { sequences: ["Ctrl+N", "Meta+N"]; name: "new"; run: () => keys.window.newNote() }
+    Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicateNote(keys.window.chosen) }
     Key { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; name: "newFolder"; run: () => keys.window.newFolder() }
     Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: () => keys.window.close() }
     Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: () => keys.window.printOut() }

@@ -69,6 +69,12 @@ Platform.MenuBar {
             onTriggered: bar.notes.togglePin(bar.notes.chosen)
         }
         Platform.MenuItem {
+            text: "Duplicate Note"
+            shortcut: "Ctrl+D"
+            enabled: bar.notes.open !== null && !bar.notes.inDeleted && !bar.notes.isChosenLocked
+            onTriggered: bar.notes.act("duplicate", () => bar.notes.duplicateNote(bar.notes.chosen))
+        }
+        Platform.MenuItem {
             text: bar.notes.isChosenLocked ? "Remove Lock…" : "Lock Note…"
             enabled: bar.notes.open !== null && !bar.notes.inDeleted
             onTriggered: bar.notes.isChosenLocked ? bar.notes.removeLock(bar.notes.chosen) : bar.notes.lockNote(bar.notes.chosen)
@@ -218,6 +224,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Sort by Title"; checkable: true; checked: Prefs.sortBy === "title"; onTriggered: Prefs.sortBy = "title" }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Group Notes by Date"; checkable: true; checked: Prefs.grouped; enabled: Prefs.sortBy !== "title"; onTriggered: Prefs.grouped = !Prefs.grouped }
+        Platform.MenuItem { text: "Show Word Count"; checkable: true; checked: Prefs.showWordCount; onTriggered: Prefs.showWordCount = !Prefs.showWordCount }
         Platform.MenuSeparator {}
         // Full screen and back, as the green light and ⌃⌘F (the session's key):
         // the last of View, where a Mac has it.

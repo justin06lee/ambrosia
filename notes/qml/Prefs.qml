@@ -31,6 +31,7 @@ QtObject {
     property alias textSizeStep: saved.textSizeStep
     property alias darkBackgrounds: saved.darkBackgrounds
     property alias lockedNotesMode: saved.lockedNotesMode
+    property alias showWordCount: saved.showWordCount
 
     property Settings saved: Settings {
         id: saved
@@ -54,5 +55,6 @@ QtObject {
         property int textSizeStep: 1
         property bool darkBackgrounds: true
         property string lockedNotesMode: "login"
+        property bool showWordCount: false
     }
 }

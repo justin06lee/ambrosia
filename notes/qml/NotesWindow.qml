@@ -616,6 +616,36 @@ Window {
         show(keyOf(row.folder, row.id), note);
         focusNote();
     }
+    function duplicateNote(key) {
+        const k = key || chosen;
+        const srcRow = rowOf(k);
+        if (!srcRow || srcRow.folder === Logic.deleted || srcRow.locked)
+            return;
+        if (k === chosen)
+            flush();
+        const own = windowOf(k);
+        if (own)
+            own.flush();
+        const raw = Store.readOne(srcRow.folder, srcRow.id);
+        if (raw.text === undefined)
+            return;
+        const stamp = Date.now();
+        const copy = Logic.parse(raw.text, stamp);
+        copy.created = stamp;
+        copy.modified = stamp;
+        copy.pinned = false;
+        copy.deleted = 0;
+        if (copy.paragraphs && copy.paragraphs.length > 0 && copy.paragraphs[0].runs && copy.paragraphs[0].runs.length > 0) {
+            const lastRun = copy.paragraphs[0].runs[copy.paragraphs[0].runs.length - 1];
+            if (typeof lastRun.text === "string" && lastRun.text.trim() !== "")
+                lastRun.text = lastRun.text + " copy";
+        }
+        const target = srcRow.folder;
+        const newRow = { folder: target, id: freeId(target, Logic.newId(stamp)) };
+        keep(newRow, copy, true);
+        show(keyOf(newRow.folder, newRow.id), copy);
+        focusNote();
+    }
     // Into Recently Deleted; from there, for good (asked first).
     function deleteNote(key) {
         const row = rowOf(key);
