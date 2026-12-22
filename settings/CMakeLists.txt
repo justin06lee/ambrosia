@@ -1720,6 +1720,11 @@ qt_add_qml_module(ambrosia-settings
         qml/BluetoothPasskeyPairSheet.qml
         qml/EraseConfirmAlertSheet.qml
         qml/CloudSyncWarningSheet.qml
+        qml/DevicePhotosSyncSettingsPane.qml
+        qml/DevicePhotosTabListPane.qml
+        qml/DeviceMediaTabListPane.qml
+        qml/HomeSharingEnabledSheet.qml
+        qml/MediaSharingPrefsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
