@@ -169,9 +169,9 @@ qt_add_qml_module(ambrosia-files
         qml/InfoWindowTaggingHeader.qml
         qml/InfoWindowApplyPrivilegesSheet.qml
         qml/InfoWindowPreviewSection.qml
-        qml/CompressOptionsSheet.qml
         qml/EncryptDiskPasswordSheet.qml
         qml/DecryptDiskPasswordSheet.qml
+        qml/ChooseAppHandlerAccessoryBar.qml
     RESOURCES
         art/folder.svg
         art/document.svg

@@ -1574,6 +1574,9 @@ qt_add_qml_module(ambrosia-settings
         qml/ColorSpectrumPickerPane.qml
         qml/ColorWheelPickerPane.qml
         qml/ClassicPreferencesWindow.qml
+        qml/BrokenLoginKeychainSheet.qml
+        qml/LoginKeychainUnlockSheet.qml
+        qml/GatekeeperVerifyProgressSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
