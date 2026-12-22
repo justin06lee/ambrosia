@@ -24,6 +24,7 @@ Window {
     property bool below: false
     property string category: "Currency"
     property string query: ""
+    property int highlighted: -1
     readonly property string current: below ? window.unitBottom : window.unitTop
     readonly property var categoryTabs: (window.recentUnits && window.recentUnits.length > 0)
         ? [{ name: "Recents" }].concat(Units.categories)
@@ -44,6 +45,7 @@ Window {
         below = lower;
         now = Date.now();
         query = "";
+        highlighted = -1;
         search.text = "";
         category = Units.categoryOf(current) || "Currency";
         x = window.x + Math.round(at.x - width / 2);
@@ -62,9 +64,24 @@ Window {
         close();
     }
     onCategoryChanged: {
+        highlighted = -1;
         list.positionViewAtBeginning();
         if (visible && category === "Currency")
             App.wantRates();
+    }
+    onQueryChanged: {
+        highlighted = query.trim() !== "" && listed.length > 0 ? 0 : -1;
+    }
+    function stepHighlight(delta) {
+        if (listed.length === 0) {
+            highlighted = -1;
+            return;
+        }
+        if (highlighted < 0)
+            highlighted = delta > 0 ? 0 : listed.length - 1;
+        else
+            highlighted = (highlighted + delta + listed.length) % listed.length;
+        list.positionViewAtIndex(highlighted, ListView.Contain);
     }
 
     Connections {
@@ -154,10 +171,11 @@ Window {
             TextInput {
                 id: search
                 x: 24
-                width: parent.width - 34
+                width: parent.width - (text.length > 0 ? 48 : 34)
                 height: parent.height
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
+                selectByMouse: true
                 color: "white"
                 selectionColor: "#885310"
                 selectedTextColor: "white"
@@ -165,8 +183,18 @@ Window {
                 font.pixelSize: 13
                 onTextEdited: picker.query = text
                 Keys.onEscapePressed: picker.close()
-                // Return takes the first unit found.
-                Keys.onReturnPressed: if (picker.query.trim() !== "" && picker.listed.length > 0) picker.choose(picker.listed[0].id)
+                Keys.onDownPressed: picker.stepHighlight(1)
+                Keys.onUpPressed: picker.stepHighlight(-1)
+                Keys.onReturnPressed: {
+                    const idx = picker.highlighted >= 0 ? picker.highlighted : 0;
+                    if (picker.listed.length > idx) picker.choose(picker.listed[idx].id);
+                }
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        picker.close();
+                        event.accepted = true;
+                    }
+                }
                 Accessible.name: "Search all units"
 
                 Text {
@@ -175,6 +203,33 @@ Window {
                     text: "Search all units"
                     color: "#a7a6a5"
                     font: search.font
+                }
+            }
+            Rectangle {
+                visible: search.text.length > 0
+                anchors.right: parent.right
+                anchors.rightMargin: 5
+                anchors.verticalCenter: parent.verticalCenter
+                width: 14
+                height: 14
+                radius: 7
+                color: clearUnitArea.pressed ? "#78726d" : "#5a5551"
+                Text {
+                    anchors.centerIn: parent
+                    text: "×"
+                    color: "#1c1c1c"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: 700
+                }
+                MouseArea {
+                    id: clearUnitArea
+                    anchors.fill: parent
+                    onClicked: {
+                        search.text = "";
+                        picker.query = "";
+                        search.forceActiveFocus();
+                    }
                 }
             }
         }
@@ -260,7 +315,7 @@ Window {
                 Accessible.name: modelData.name
 
                 Rectangle {
-                    visible: rowArea.pressed
+                    visible: rowArea.pressed || row.index === picker.highlighted
                     x: 8
                     y: 4
                     width: parent.width - 16

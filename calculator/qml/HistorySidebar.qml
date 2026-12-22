@@ -99,6 +99,20 @@ Rectangle {
                 sidebar.window.closeHistorySearch();
                 event.accepted = true;
             }
+            Keys.onDownPressed: (event) => {
+                const first = sidebar.listed.find(r => r.heading === undefined);
+                if (first) {
+                    sidebar.window.chooseEntry(first.index, "");
+                    sidebar.window.focusKeypad();
+                }
+                event.accepted = true;
+            }
+            Keys.onPressed: (event) => {
+                if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                    sidebar.window.closeHistorySearch();
+                    event.accepted = true;
+                }
+            }
             Keys.onReturnPressed: (event) => {
                 const first = sidebar.listed.find(r => r.heading === undefined);
                 if (first)
