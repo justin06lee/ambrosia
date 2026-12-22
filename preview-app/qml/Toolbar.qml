@@ -234,7 +234,7 @@ Item {
                     width: 30
                     height: 28
                     radius: 14
-                    color: "#007aff"
+                    color: Theme.accent.bg
                     visible: toolbar.window.markupUp
                 }
             }

@@ -85,7 +85,7 @@ Rectangle {
                 radius: 9
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
+                border.color: Theme.accentName === "blue" ? (Theme.dark ? "#2c6f9d" : "#97b7fb") : Qt.alpha(Theme.accent.bg, Theme.dark ? 0.55 : 0.42)
             }
             TextInput {
                 id: entry

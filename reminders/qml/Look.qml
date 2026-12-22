@@ -128,7 +128,7 @@ QtObject {
     readonly property color formRim: dark ? "#3c3833" : "#e8e8e8"
     readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
-    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color dim: dark ? "#20000000" : "#2d000000"
 
     // A list's color as Dark shows it (a file holds the Light one).

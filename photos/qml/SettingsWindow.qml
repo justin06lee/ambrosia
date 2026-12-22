@@ -247,7 +247,7 @@ PreferencesWindow {
                 width: 16 + 6 + lbl.implicitWidth
                 Rectangle {
                     width: 16; height: 16; radius: 8
-                    color: rad.chosen && settings.looksActive ? (settings.dark ? "#0d7eff" : "#0078fb")
+                    color: rad.chosen && settings.looksActive ? (Theme.accentName === "blue" ? (settings.dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg)
                          : (rad.chosen ? (settings.dark ? "#434141" : "#dbdbdb") : (settings.dark ? "#393838" : "#e6e6e6"))
                     Rectangle {
                         anchors.centerIn: parent

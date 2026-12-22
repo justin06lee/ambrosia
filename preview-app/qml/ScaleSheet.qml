@@ -27,8 +27,8 @@ Item {
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color focusRing: dark ? "#2c6f9d" : "#97b7fb"
-    readonly property color primaryFill: activeControls ? "#0078fb" : ctrlFill
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#2c6f9d" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
+    readonly property color primaryFill: activeControls ? (Theme.accentName === "blue" ? "#0078fb" : Theme.accent.bg) : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"

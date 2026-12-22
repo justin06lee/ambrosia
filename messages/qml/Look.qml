@@ -38,6 +38,6 @@ QtObject {
     readonly property color sheetRim: dark ? "#3a3a3a" : "#e0e0e0"
     readonly property color fieldFill: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: dark ? "#3a3a3a" : "#e0e0e0"
-    readonly property color focusRing: dark ? "#296c99" : "#97b7fb"
+    readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color formPush: dark ? "#3f3b36" : "#efefef"
 }

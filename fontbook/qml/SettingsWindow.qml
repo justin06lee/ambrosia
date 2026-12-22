@@ -93,7 +93,7 @@ PreferencesWindow {
                     radius: maxBox.radius + 3
                     color: "transparent"
                     border.width: 3
-                    border.color: settings.dark ? "#1e6796" : "#97b7fb"
+                    border.color: Theme.accentName === "blue" ? (settings.dark ? "#1e6796" : "#97b7fb") : Qt.alpha(Theme.accent.bg, settings.dark ? 0.48 : 0.42)
                 }
                 TextInput {
                     id: maxInput
