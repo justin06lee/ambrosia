@@ -1691,6 +1691,9 @@ qt_add_qml_module(ambrosia-settings
         qml/RemoteSupportSettingsTermsSheet.qml
         qml/RemoteSupportMessageSheet.qml
         qml/ManagementMessageSheet.qml
+        qml/CareSupportMessageSheet.qml
+        qml/CareSupportSettingsTermsSheet.qml
+        qml/CareSupportViewTermsSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

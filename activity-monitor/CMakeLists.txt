@@ -95,6 +95,7 @@ qt_add_qml_module(ambrosia-activity-monitor
         qml/TerminalInspectorProfilePane.qml
         qml/TerminalInspectorEmptyPane.qml
         qml/TerminalRestoreProfileColorBar.qml
+        qml/CpuUsageDockMeter.qml
         qml/glyphs.js
         qml/monitor.mjs
 )
