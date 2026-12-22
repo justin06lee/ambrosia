@@ -15,6 +15,22 @@ Item {
     readonly property var targetWindow: request?.window ?? ({ row: -1, child: -1 })
     readonly property Region blurArea: Region { item: bodyBox; radius: 15 }
     property string hoveredTitle: ""
+    property int hoveredSection: -1
+    property int selectedIndex: -1
+    property bool optionHeld: false
+
+    onVisibleChanged: {
+        selectedIndex = -1;
+        hoveredTitle = "";
+        hoveredSection = -1;
+        optionHeld = false;
+    }
+    onRequestChanged: {
+        selectedIndex = -1;
+        hoveredTitle = "";
+        hoveredSection = -1;
+        optionHeld = false;
+    }
 
     readonly property int caretH: 10
     readonly property real caretTipX: 27.0
@@ -22,20 +38,80 @@ Item {
     readonly property real bodyH: 192
     readonly property real rad: 15
 
-    readonly property var moveRow: [
+    readonly property var moveRow: optionHeld ? optionMoveRow : defaultMoveRow
+    readonly property var arrangeRow: optionHeld ? optionArrangeRow : defaultArrangeRow
+
+    readonly property var defaultMoveRow: [
         { name: "Left",   where: "Window Quick Tile Left",   kind: "left" },
         { name: "Right",  where: "Window Quick Tile Right",  kind: "right" },
         { name: "Top",    where: "Window Quick Tile Top",    kind: "top" },
         { name: "Bottom", where: "Window Quick Tile Bottom", kind: "bottom" },
     ]
-    readonly property var arrangeRow: [
+    readonly property var optionMoveRow: [
+        { name: "Top Left",     where: "Window Quick Tile Top Left",     kind: "tl" },
+        { name: "Top Right",    where: "Window Quick Tile Top Right",    kind: "tr" },
+        { name: "Bottom Left",  where: "Window Quick Tile Bottom Left",  kind: "bl" },
+        { name: "Bottom Right", where: "Window Quick Tile Bottom Right", kind: "br" },
+    ]
+    readonly property var defaultArrangeRow: [
         { name: "Fill",            kind: "fill" },
         { name: "Left & Right",    where: "Ambrosia Arrange Left Right",    kind: "splitLR" },
         { name: "Left & Quarters", where: "Ambrosia Arrange Left Quarters", kind: "splitLQ" },
         { name: "Quarters",        where: "Ambrosia Arrange Quarters",      kind: "quarters" },
     ]
+    readonly property var optionArrangeRow: [
+        { name: "Center",            where: "Ambrosia Tile Center",           kind: "center" },
+        { name: "Right & Left",      where: "Ambrosia Arrange Right Left",    kind: "splitRL" },
+        { name: "Right & Quarters",  where: "Ambrosia Arrange Right Quarters", kind: "splitRQ" },
+        { name: "Previous Size",     where: "Ambrosia Return Previous Size",  kind: "restore" },
+    ]
+
+    readonly property string activeMoveSubtitle: {
+        if (selectedIndex >= 0 && selectedIndex < 4) return moveRow[selectedIndex]?.name ?? "";
+        return hoveredSection === 0 ? hoveredTitle : "";
+    }
+    readonly property string activeArrangeSubtitle: {
+        if (selectedIndex >= 4 && selectedIndex < 8) return arrangeRow[selectedIndex - 4]?.name ?? "";
+        return hoveredSection === 1 ? hoveredTitle : "";
+    }
+
+    function move(dx, dy) {
+        if (selectedIndex < 0) {
+            selectedIndex = dy < 0 ? 8 : (dx < 0 ? 3 : 0);
+            return;
+        }
+        if (selectedIndex === 8) {
+            if (dy < 0) selectedIndex = 4;
+            else if (dy > 0) selectedIndex = 0;
+            return;
+        }
+        const row = selectedIndex < 4 ? 0 : 1;
+        const col = selectedIndex % 4;
+        if (dx !== 0) {
+            selectedIndex = row * 4 + ((col + dx + 4) % 4);
+        } else if (dy !== 0) {
+            if (row === 0 && dy > 0) selectedIndex = 4 + col;
+            else if (row === 1 && dy < 0) selectedIndex = col;
+            else if (row === 1 && dy > 0) selectedIndex = 8;
+            else if (row === 0 && dy < 0) selectedIndex = 8;
+        }
+    }
+    function activateSelected() {
+        if (selectedIndex < 0) return;
+        if (selectedIndex < 4) chooseTile(moveRow[selectedIndex]);
+        else if (selectedIndex < 8) chooseTile(arrangeRow[selectedIndex - 4]);
+        else activateFooter();
+    }
+    function activateFooter() {
+        const win = targetWindow;
+        const zoom = optionHeld;
+        Popups.close();
+        if (zoom) Apps.zoomWindow(win);
+        else Apps.fullScreenWindow(win);
+    }
 
     function chooseTile(item) {
+        if (!item) return;
         const win = targetWindow;
         Popups.close();
         if (item.kind === "fill")
@@ -139,10 +215,12 @@ Item {
     component TileCell: Item {
         id: cell
         required property var spec
+        required property int flatIndex
+        required property int sectionIndex
         width: 48
         height: 36
 
-        readonly property bool hot: cellArea.containsMouse
+        readonly property bool hot: cellArea.containsMouse || popover.selectedIndex === cell.flatIndex
         readonly property bool mutedFrame: spec.muted === true && !hot
         readonly property color frameInk: hot
             ? "#ffffff"
@@ -238,6 +316,51 @@ Item {
                     Rectangle { x: 0; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill }
                     Rectangle { x: 9.75; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill }
                 }
+                // Option-mode single quarters (Top Left / Top Right / Bottom Left / Bottom Right)
+                Rectangle {
+                    visible: cell.spec.kind === "tl"
+                    x: 0; y: 0; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill
+                }
+                Rectangle {
+                    visible: cell.spec.kind === "tr"
+                    x: 9.75; y: 0; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill
+                }
+                Rectangle {
+                    visible: cell.spec.kind === "bl"
+                    x: 0; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill
+                }
+                Rectangle {
+                    visible: cell.spec.kind === "br"
+                    x: 9.75; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill
+                }
+                // Option-mode Center (centered inner window)
+                Rectangle {
+                    visible: cell.spec.kind === "center"
+                    x: 3.75; y: 2.5; width: 11; height: 8; radius: 1.0; color: cell.primaryFill
+                }
+                // Option-mode Right & Left (dimmed left + bright right)
+                Item {
+                    visible: cell.spec.kind === "splitRL"
+                    anchors.fill: parent
+                    Rectangle { x: 0; y: 0; width: 8.75; height: 13; radius: 1.0; color: cell.secondaryFill }
+                    Rectangle { x: 9.75; y: 0; width: 8.75; height: 13; radius: 1.0; color: cell.primaryFill }
+                }
+                // Option-mode Right & Quarters (two stacked dimmed left quarters + bright right)
+                Item {
+                    visible: cell.spec.kind === "splitRQ"
+                    anchors.fill: parent
+                    Rectangle { x: 0; y: 0; width: 8.75; height: 6; radius: 1.0; color: cell.secondaryFill }
+                    Rectangle { x: 0; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.secondaryFill }
+                    Rectangle { x: 9.75; y: 0; width: 8.75; height: 13; radius: 1.0; color: cell.primaryFill }
+                }
+                // Option-mode Return to Previous Size (hollow dashed/inset frame)
+                Rectangle {
+                    visible: cell.spec.kind === "restore"
+                    x: 2; y: 1.5; width: 14.5; height: 10; radius: 1.5
+                    color: "transparent"
+                    border.width: 1.5
+                    border.color: cell.primaryFill
+                }
             }
         }
 
@@ -245,8 +368,19 @@ Item {
             id: cellArea
             anchors.fill: parent
             hoverEnabled: true
-            onEntered: popover.hoveredTitle = cell.spec.name
-            onExited: if (popover.hoveredTitle === cell.spec.name) popover.hoveredTitle = ""
+            onEntered: {
+                popover.hoveredTitle = cell.spec.name;
+                popover.hoveredSection = cell.sectionIndex;
+                popover.selectedIndex = cell.flatIndex;
+            }
+            onExited: {
+                if (popover.hoveredTitle === cell.spec.name) {
+                    popover.hoveredTitle = "";
+                    popover.hoveredSection = -1;
+                }
+                if (popover.selectedIndex === cell.flatIndex)
+                    popover.selectedIndex = -1;
+            }
             onClicked: popover.chooseTile(cell.spec)
         }
     }
@@ -267,6 +401,15 @@ Item {
             font.weight: Font.DemiBold
             color: Theme.dark ? "#7c7a78" : "#b8b8b8"
         }
+        Label {
+            visible: popover.activeMoveSubtitle !== ""
+            x: popover.bodyW - 16 - implicitWidth
+            y: 13
+            text: popover.activeMoveSubtitle
+            font.pixelSize: 11
+            font.weight: Font.Medium
+            color: Theme.dark ? "#b4b2b0" : "#6e6e73"
+        }
 
         Repeater {
             model: popover.moveRow
@@ -274,6 +417,8 @@ Item {
                 required property var modelData
                 required property int index
                 spec: modelData
+                flatIndex: index
+                sectionIndex: 0
                 x: 14.75 + index * 53.5
                 y: 33.0
             }
@@ -297,6 +442,15 @@ Item {
             font.weight: Font.DemiBold
             color: Theme.dark ? "#7c7a78" : "#b8b8b8"
         }
+        Label {
+            visible: popover.activeArrangeSubtitle !== ""
+            x: popover.bodyW - 16 - implicitWidth
+            y: 92
+            text: popover.activeArrangeSubtitle
+            font.pixelSize: 11
+            font.weight: Font.Medium
+            color: Theme.dark ? "#b4b2b0" : "#6e6e73"
+        }
 
         Repeater {
             model: popover.arrangeRow
@@ -304,6 +458,8 @@ Item {
                 required property var modelData
                 required property int index
                 spec: modelData
+                flatIndex: 4 + index
+                sectionIndex: 1
                 x: 14.75 + index * 53.5
                 y: 112.0
             }
@@ -318,14 +474,16 @@ Item {
             color: Theme.dark ? "#625e5d" : "#e7e7e7"
         }
 
-        // Bottom row: Full Screen (y = 157..192 pt, content centered at y = 175 pt)
+        // Bottom row: Full Screen (or Zoom when Option is held)
         Rectangle {
+            id: fsRow
+            readonly property bool fsHot: fsArea.containsMouse || popover.selectedIndex === 8
             x: 6
             y: 163
             width: parent.width - 12
             height: 24
             radius: 6
-            color: fsArea.containsMouse ? Theme.accent.bg : "transparent"
+            color: fsRow.fsHot ? Theme.accent.bg : "transparent"
 
             // Crisp 12x9.5 pt split-window icon on left (x = 10.5 inside row -> x = 16.5 in body).
             Rectangle {
@@ -336,9 +494,10 @@ Item {
                 radius: 2
                 color: "transparent"
                 border.width: 1.25
-                border.color: fsArea.containsMouse ? "#ffffff" : (Theme.dark ? "#e6e6e6" : "#222222")
+                border.color: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#e6e6e6" : "#222222")
 
                 Rectangle {
+                    visible: !popover.optionHeld
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 1
                     width: 1.25
@@ -350,14 +509,15 @@ Item {
             Label {
                 x: 32
                 anchors.verticalCenter: parent.verticalCenter
-                text: Apps.activeFullScreen ? "Exit Full Screen" : "Full Screen"
+                text: popover.optionHeld ? "Zoom" : (Apps.activeFullScreen ? "Exit Full Screen" : "Full Screen")
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                color: fsArea.containsMouse ? "#ffffff" : (Theme.dark ? "#ececec" : "#1d1d1f")
+                color: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#ececec" : "#1d1d1f")
             }
 
             // Right chevron (>) at x = 214.0 in body -> x = 207.0 in row.
             Shape {
+                visible: !popover.optionHeld
                 x: 207.0
                 anchors.verticalCenter: parent.verticalCenter
                 width: 6
@@ -367,7 +527,7 @@ Item {
 
                 ShapePath {
                     fillColor: "transparent"
-                    strokeColor: fsArea.containsMouse ? "#ffffff" : (Theme.dark ? "#dcdcdc" : "#2b2b2b")
+                    strokeColor: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#dcdcdc" : "#2b2b2b")
                     strokeWidth: 1.75
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
@@ -381,11 +541,9 @@ Item {
                 id: fsArea
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: {
-                    const win = popover.targetWindow;
-                    Popups.close();
-                    Apps.fullScreenWindow(win);
-                }
+                onEntered: popover.selectedIndex = 8
+                onExited: if (popover.selectedIndex === 8) popover.selectedIndex = -1
+                onClicked: popover.activateFooter()
             }
         }
     }

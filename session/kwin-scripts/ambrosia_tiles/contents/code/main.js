@@ -105,6 +105,18 @@ function fillActive() {
     placeRect(active, area.x + margin, area.y + margin, area.width - 2 * margin, area.height - 2 * margin);
 }
 
+function centerActive() {
+    const active = workspace.activeWindow;
+    if (!active || !active.normalWindow)
+        return;
+    saveGeometry(active);
+    const area = workspace.clientArea(KWin.MaximizeArea, active);
+    const g = active.frameGeometry;
+    const w = Math.min(g.width, area.width - 2 * margin);
+    const h = Math.min(g.height, area.height - 2 * margin);
+    placeRect(active, area.x + (area.width - w) / 2, area.y + (area.height - h) / 2, w, h);
+}
+
 function arrangeWindows(slotsBuilder) {
     const active = workspace.activeWindow;
     if (!active || !active.normalWindow)
@@ -143,10 +155,17 @@ function returnPreviousSize() {
 }
 
 registerShortcut("Ambrosia Tile Fill", "Fill Window with Margin", "", fillActive);
+registerShortcut("Ambrosia Tile Center", "Center Window", "", centerActive);
 registerShortcut("Ambrosia Arrange Left Right", "Arrange Windows Left & Right", "", () => {
     arrangeWindows((x0, y0, W, H, halfW) => [
         [x0, y0, halfW, H],
         [x0 + halfW + margin, y0, halfW, H],
+    ]);
+});
+registerShortcut("Ambrosia Arrange Right Left", "Arrange Windows Right & Left", "", () => {
+    arrangeWindows((x0, y0, W, H, halfW) => [
+        [x0 + halfW + margin, y0, halfW, H],
+        [x0, y0, halfW, H],
     ]);
 });
 registerShortcut("Ambrosia Arrange Left Quarters", "Arrange Windows Left & Quarters", "", () => {
@@ -154,6 +173,13 @@ registerShortcut("Ambrosia Arrange Left Quarters", "Arrange Windows Left & Quart
         [x0, y0, halfW, H],
         [x0 + halfW + margin, y0, halfW, halfH],
         [x0 + halfW + margin, y0 + halfH + margin, halfW, halfH],
+    ]);
+});
+registerShortcut("Ambrosia Arrange Right Quarters", "Arrange Windows Right & Quarters", "", () => {
+    arrangeWindows((x0, y0, W, H, halfW, halfH) => [
+        [x0 + halfW + margin, y0, halfW, H],
+        [x0, y0, halfW, halfH],
+        [x0, y0 + halfH + margin, halfW, halfH],
     ]);
 });
 registerShortcut("Ambrosia Arrange Quarters", "Arrange Windows in Quarters", "", () => {
