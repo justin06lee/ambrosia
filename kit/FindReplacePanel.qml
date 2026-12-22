@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Shared macOS Find & Replace panel, pixel-matched to macOS 27.3
@@ -163,6 +164,7 @@ Rectangle {
     CheckRow { x: 199; y: 82; width: 100; label: "Wrap around"; checked: root.wrapAround; onCheckedChanged: root.wrapAround = checked }
 
     Rectangle {
+        id: matchModeBtn
         x: 358; y: 78; width: 150; height: 24; radius: 7
         color: root.ctrlFill
         Text {
@@ -192,6 +194,17 @@ Rectangle {
                 ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
                 ctx.stroke()
             }
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: matchModeMenu.open(matchModeBtn)
+        }
+        Platform.Menu {
+            id: matchModeMenu
+            Platform.MenuItem { text: "Contains"; checkable: true; checked: root.matchMode === "Contains"; onTriggered: root.matchMode = "Contains" }
+            Platform.MenuItem { text: "Starts with"; checkable: true; checked: root.matchMode === "Starts with"; onTriggered: root.matchMode = "Starts with" }
+            Platform.MenuItem { text: "Full word"; checkable: true; checked: root.matchMode === "Full word"; onTriggered: root.matchMode = "Full word" }
         }
     }
 
