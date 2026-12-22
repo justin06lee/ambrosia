@@ -455,7 +455,7 @@ PanelWindow {
                 font.letterSpacing: -1.15
                 font.weight: Font.Normal
                 color: Theme.dark ? "#ffffff" : Qt.rgba(0, 0, 0, 0.80)
-                selectionColor: Theme.accent.highlight
+                selectionColor: Theme.textHighlight
                 clip: true
                 focus: search.open
                 onTextChanged: search.query = text

@@ -411,7 +411,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 14
                 color: Theme.color.label.primary
-                selectionColor: Theme.accent.highlight
+                selectionColor: Theme.textHighlight
                 clip: true
                 focus: panel.visible
                 readOnly: true
