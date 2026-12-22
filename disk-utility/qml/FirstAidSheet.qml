@@ -26,10 +26,10 @@ Item {
     readonly property color ink: dark ? "#e0e0e0" : "#242424"
     readonly property color trackBg: dark ? "#353333" : "#f0f0f0"
     readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
-    readonly property color fillBg: "#007aff"
+    readonly property color fillBg: Theme.accent.bg
     readonly property color chevronInk: dark ? "#808080" : "#8b8b8b"
-    readonly property color btnBg: done ? "#007aff" : (dark ? "#353333" : "#ebebeb")
-    readonly property color btnPressed: done ? "#0066d6" : (dark ? "#454343" : "#dcdcdc")
+    readonly property color btnBg: done ? Theme.accent.bg : (dark ? "#353333" : "#ebebeb")
+    readonly property color btnPressed: done ? Theme.accent.pressed : (dark ? "#454343" : "#dcdcdc")
     readonly property color btnInk: done ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
 
     Rectangle {

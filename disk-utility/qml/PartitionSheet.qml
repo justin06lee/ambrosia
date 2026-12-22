@@ -582,7 +582,7 @@ Item {
         }
         Rectangle {
             x: 696; y: 473.5; width: 70; height: 24; radius: 6
-            color: !sheet.hasChanges ? sheet.btnDisabled : (appMa.pressed ? "#0064d2" : "#007aff")
+            color: !sheet.hasChanges ? sheet.btnDisabled : (appMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             Text { anchors.centerIn: parent; text: "Apply"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges ? 500 : 400; color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: appMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.applyNow() }
         }

@@ -128,7 +128,7 @@ Sheet {
         width: 14
         height: 14
         radius: 4
-        color: sheet.prepend ? "#007aff" : (sheet.dark ? "#393838" : "#e6e6e6")
+        color: sheet.prepend ? Theme.accent.bg : (sheet.dark ? "#393838" : "#e6e6e6")
         Glyph {
             anchors.centerIn: parent
             visible: sheet.prepend

@@ -245,7 +245,7 @@ Item {
                     delegate: Rectangle {
                         required property string modelData
                         width: parent.width; height: 22; radius: 4
-                        color: uMa.containsMouse ? "#007aff" : "transparent"
+                        color: uMa.containsMouse ? Theme.accent.bg : "transparent"
                         Text {
                             x: 16; anchors.verticalCenter: parent.verticalCenter
                             text: modelData
@@ -300,7 +300,7 @@ Item {
             x: 302; y: 64; width: 66; height: 24; radius: 6
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canSubmit ? sheet.btnDisabled
-                : okMa.pressed ? "#0064d2" : "#007aff"
+                : okMa.pressed ? Theme.accent.pressed : Theme.accent.bg
             Text {
                 anchors.centerIn: parent
                 text: "Resize"

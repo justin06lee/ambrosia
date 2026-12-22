@@ -177,7 +177,7 @@ Rectangle {
                 Rectangle {
                     width: 15; height: 15; radius: 4
                     anchors.verticalCenter: parent.verticalCenter
-                    color: panel.params.bw ? "#007aff" : (panel.dark ? "#403f3e" : "#dcdcdc")
+                    color: panel.params.bw ? Theme.accent.bg : (panel.dark ? "#403f3e" : "#dcdcdc")
                     Label { visible: !!panel.params.bw; anchors.centerIn: parent; text: "✓"; font.pixelSize: 10; font.weight: 700; color: "#ffffff" }
                     MouseArea { anchors.fill: parent; onClicked: panel.commitPatch({ bw: !panel.params.bw }) }
                 }
@@ -204,7 +204,7 @@ Rectangle {
                     width: parent.width
                     height: 30
                     radius: 7
-                    color: active ? "#007aff" : (panel.dark ? "#302f2e" : "#e9e9e9")
+                    color: active ? Theme.accent.bg : (panel.dark ? "#302f2e" : "#e9e9e9")
                     Label {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter
@@ -243,7 +243,7 @@ Rectangle {
                     width: parent.width
                     height: 30
                     radius: 7
-                    color: active ? "#007aff" : (panel.dark ? "#302f2e" : "#e9e9e9")
+                    color: active ? Theme.accent.bg : (panel.dark ? "#302f2e" : "#e9e9e9")
                     Label {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter

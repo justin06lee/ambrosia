@@ -783,7 +783,7 @@ Item {
             height: 24
             radius: 7
             color: sheet.step === 2 ? sheet.ctrlDisabled
-                : (sheet.activeControls && !sheet.matchNib) ? (nextArea.pressed ? "#0064d2" : "#007aff")
+                : (sheet.activeControls && !sheet.matchNib) ? (nextArea.pressed ? Theme.accent.pressed : Theme.accent.bg)
                 : (nextArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)
 
             Text {

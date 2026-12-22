@@ -339,7 +339,7 @@ Item {
             width: 79
             height: 24
             radius: 6
-            color: saveA.pressed ? "#0064d2" : "#007aff"
+            color: saveA.pressed ? Theme.accent.pressed : Theme.accent.bg
             Text {
                 anchors.centerIn: parent
                 text: "Save"
