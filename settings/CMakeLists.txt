@@ -1865,6 +1865,11 @@ qt_add_qml_module(ambrosia-settings
     qml/VoiceOverPortablePrefsSheet.qml
     qml/AccountContactActionRow.qml
     qml/ContactCollectionFieldRow.qml
+    qml/ICloudDataclassPickerSheet.qml
+    qml/ICloudReauthPromptSlice.qml
+    qml/ICloudMergeDataSheet.qml
+    qml/GameCenterFriendProfileSheet.qml
+    qml/GameCenterFriendListAccessSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
