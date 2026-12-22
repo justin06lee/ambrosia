@@ -57,7 +57,6 @@ PopupWindow {
             }
             if (notificationCenter.shown) list.push(notificationCenter.blurArea);
             if (confirm.visible) list.push(confirm.blurArea);
-            if (forceQuit.visible) list.push(forceQuit.blurArea);
             if (emoji.visible) list.push(emoji.blurArea);
             if (stack.visible && stack.blurArea) list.push(stack.blurArea);
             if (tilePopover.visible) list.push(tilePopover.blurArea);
@@ -104,12 +103,10 @@ PopupWindow {
                     else Popups.close();
                     break;
                 case Qt.Key_Up:
-                    if (forceQuit.visible) forceQuit.move(-1);
-                    else menu?.move(-1);
+                    menu?.move(-1);
                     break;
                 case Qt.Key_Down:
-                    if (forceQuit.visible) forceQuit.move(1);
-                    else menu?.move(1);
+                    menu?.move(1);
                     break;
                 case Qt.Key_Right:
                     if (menu && !menu.openCurrent()) Popups.step(1);
@@ -123,7 +120,6 @@ PopupWindow {
                 case Qt.Key_Space:
                     if (menu) menu.activateCurrent();
                     else if (confirm.visible) confirm.accept();
-                    else if (forceQuit.visible) forceQuit.accept();
                     break;
                 default:
                     return;
@@ -291,13 +287,6 @@ PopupWindow {
                 edge === "left" ? request.x : edge === "right" ? request.x - width : (request?.x ?? 0) - stack.anchorX))
             y: Math.max(Theme.space.s2, Math.min(area.height - height - Theme.space.s2,
                 edge === "bottom" ? (request?.y ?? 0) - height : (request?.y ?? 0) - height / 2))
-        }
-
-        ForceQuit {
-            id: forceQuit
-            visible: overlay.active && Popups.kind === "forceQuit"
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: -parent.height / 6
         }
 
         EmojiPicker {

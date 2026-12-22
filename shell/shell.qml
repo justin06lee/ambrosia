@@ -5,6 +5,7 @@
 // from the generated `Ambrosia` Theme module.
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import QtQuick
 import Ambrosia
 
@@ -83,6 +84,61 @@ ShellRoot {
 
     // Programs' requests for the password (polkit).
     Authorization {}
+
+    // Floating independent Force Quit Applications window (⌥⌘Esc): stays open
+    // on outside clicks and can be dragged anywhere on the screen.
+    Variants {
+        model: Quickshell.screens
+
+        PanelWindow {
+            id: fqWin
+            required property ShellScreen modelData
+            readonly property bool shown: Popups.forceQuitOpen && (Popups.forceQuitScreen === modelData || (!Popups.forceQuitScreen && modelData === Quickshell.screens[0]))
+            property real offsetX: 0
+            property real offsetY: 0
+
+            screen: modelData
+            visible: shown
+            anchors { top: true; bottom: true; left: true; right: true }
+            exclusionMode: ExclusionMode.Ignore
+            color: "transparent"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.namespace: "ambrosia-force-quit"
+            WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            BackgroundEffect.blurRegion: fqPanel.blurArea
+            mask: Region { item: fqPanel }
+
+            onShownChanged: {
+                if (shown) {
+                    offsetX = 0;
+                    offsetY = 0;
+                    fqKeys.forceActiveFocus();
+                }
+            }
+
+            Item {
+                id: fqKeys
+                anchors.fill: parent
+                focus: fqWin.shown
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Escape) { Popups.forceQuitOpen = false; event.accepted = true; }
+                    else if (event.key === Qt.Key_Up) { fqPanel.move(-1); event.accepted = true; }
+                    else if (event.key === Qt.Key_Down) { fqPanel.move(1); event.accepted = true; }
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { fqPanel.accept(); event.accepted = true; }
+                }
+            }
+
+            ForceQuit {
+                id: fqPanel
+                x: Math.max(8, Math.min(fqWin.width - width - 8, Math.round((fqWin.width - width) / 2 + fqWin.offsetX)))
+                y: Math.max(Theme.size.menubar.height + 8, Math.min(fqWin.height - height - 8, Math.round((fqWin.height - height) / 2 - fqWin.height / 6 + fqWin.offsetY)))
+                onDragMoved: (dx, dy) => {
+                    fqWin.offsetX += dx;
+                    fqWin.offsetY += dy;
+                }
+            }
+        }
+    }
 
     // `ambrosia search`, `ambrosia control-center`, `ambrosia force-quit`
     // and the rest (see session/ambrosia): what the keyboard shortcuts run.

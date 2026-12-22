@@ -14,6 +14,7 @@ Item {
     id: panel
 
     readonly property Region blurArea: Region { item: panel; radius: 16 }
+    signal dragMoved(real dx, real dy)
     // The apps with a window, as { row, name, icon, appId }, read when this opens.
     property var running: []
     property int current: 0
@@ -61,10 +62,10 @@ Item {
         if (isFiles) {
             Apps.forceQuit(app.row);
             Quickshell.execDetached(["ambrosia-files"]);
-            Popups.close();
+            Popups.forceQuitOpen = false;
             return;
         }
-        Popups.confirm(Popups.screen, {
+        Popups.confirm(Popups.forceQuitScreen ?? Popups.screen ?? Quickshell.screens[0], {
             title: `Do you want to force “${app.name}” to quit?`,
             text: "You will lose any unsaved changes.",
             accept: "Force Quit",
@@ -115,6 +116,18 @@ Item {
             width: parent.width
             height: 32
 
+            MouseArea {
+                anchors.fill: parent
+                z: -1
+                property real startX: 0
+                property real startY: 0
+                onPressed: (mouse) => { startX = mouse.x; startY = mouse.y; }
+                onPositionChanged: (mouse) => {
+                    if (pressed)
+                        panel.dragMoved(mouse.x - startX, mouse.y - startY);
+                }
+            }
+
             // Red close orb (x=9, y=9, 14x14) — exact macOS 26 sRGB glass gradient.
             Rectangle {
                 x: 9
@@ -141,7 +154,7 @@ Item {
                     id: closeHit
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: Popups.close()
+                    onClicked: Popups.forceQuitOpen = false
                 }
                 Text {
                     visible: closeHit.containsMouse
