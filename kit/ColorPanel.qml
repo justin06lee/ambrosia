@@ -69,7 +69,7 @@ Window {
     Component.onCompleted: {
         mode = ["wheel", "sliders", "palettes", "spectrum", "pencils"].includes(kept.mode) ? kept.mode : "wheel";
         sliders = ["gray", "rgb", "cmyk", "hsb"].includes(kept.sliders) ? kept.sliders : "rgb";
-        list = kept.list === "web" ? "web" : "basic";
+        list = ["basic", "apple", "crayons", "web"].includes(kept.list) ? kept.list : "basic";
         paletteImage = kept.paletteImage ?? "";
         const saved = kept.swatches.split(",");
         const cells = [];
@@ -138,6 +138,37 @@ Window {
     function hex(color) {
         const two = (n) => Math.round(n * 255).toString(16).padStart(2, "0");
         return (two(color.r) + two(color.g) + two(color.b)).toUpperCase();
+    }
+    function cssRgb(color) {
+        return `rgb(${Math.round(color.r * 255)}, ${Math.round(color.g * 255)}, ${Math.round(color.b * 255)})`;
+    }
+    function parseColorText(raw) {
+        const s = String(raw ?? "").trim();
+        let hexStr = s.replace(/^#/, "");
+        if (/^[0-9a-fA-F]{3}$/.test(hexStr))
+            hexStr = hexStr[0] + hexStr[0] + hexStr[1] + hexStr[1] + hexStr[2] + hexStr[2];
+        if (/^[0-9a-fA-F]{6}$/.test(hexStr))
+            return "#" + hexStr;
+        const rgb = s.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+        if (rgb) {
+            const r = Math.max(0, Math.min(255, parseInt(rgb[1], 10)));
+            const g = Math.max(0, Math.min(255, parseInt(rgb[2], 10)));
+            const b = Math.max(0, Math.min(255, parseInt(rgb[3], 10)));
+            return Qt.rgba(r / 255, g / 255, b / 255, 1);
+        }
+        return null;
+    }
+    function copyText(text) {
+        clipHelper.text = text;
+        clipHelper.selectAll();
+        clipHelper.copy();
+    }
+    function pasteColor() {
+        clipHelper.text = "";
+        clipHelper.paste();
+        const parsed = parseColorText(clipHelper.text);
+        if (parsed !== null)
+            take(parsed, true);
     }
 
     // The page of each way is this tall (macOS 27.3 exact 266x454 pt layout + Opacity slider + unified utility bar).
@@ -393,12 +424,32 @@ Window {
         id: keys
         anchors.fill: parent
         focus: true
-        Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
+        Keys.onShortcutOverride: (event) => {
+            if (panel.claims(event)) {
+                event.accepted = true;
+            } else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && (event.key === Qt.Key_C || event.key === Qt.Key_V)) {
+                event.accepted = true;
+            }
+        }
         Keys.onPressed: (event) => {
             if (panel.claims(event)) {
                 panel.close();
                 event.accepted = true;
+            } else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier))) {
+                if (event.key === Qt.Key_C) {
+                    panel.copyText("#" + panel.hex(panel.value));
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_V) {
+                    panel.pasteColor();
+                    event.accepted = true;
+                }
             }
+        }
+        TextEdit {
+            id: clipHelper
+            visible: false
+            width: 0
+            height: 0
         }
 
         Rectangle {
@@ -864,7 +915,12 @@ Window {
                 x: 20
                 y: 19
                 width: 226
-                items: [{ text: "Basic", value: "basic" }, { text: "Web Safe Colors", value: "web" }]
+                items: [
+                    { text: "Apple", value: "apple" },
+                    { text: "Basic", value: "basic" },
+                    { text: "Crayons", value: "crayons" },
+                    { text: "Web Safe Colors", value: "web" },
+                ]
                 current: panel.list
                 onChosen: (value) => panel.list = value
             }
@@ -940,6 +996,22 @@ Window {
                     readonly property var basic: [["Black", "#000000"], ["Blue", "#0433ff"], ["Brown", "#aa7942"], ["Cyan", "#00fdff"], ["Green", "#00f900"],
                                                   ["Magenta", "#ff40ff"], ["Orange", "#ff9300"], ["Purple", "#942192"], ["Red", "#ff2600"], ["Yellow", "#fffb00"],
                                                   ["Gray", "#929292"], ["White", "#ffffff"]]
+                    readonly property var apple: [
+                        ["Red", "#ff3b30"], ["Orange", "#ff9500"], ["Yellow", "#ffcc00"], ["Green", "#34c759"],
+                        ["Mint", "#00c7be"], ["Teal", "#30b0c7"], ["Cyan", "#32ade6"], ["Blue", "#007aff"],
+                        ["Indigo", "#5856d6"], ["Purple", "#af52de"], ["Pink", "#ff2d55"], ["Brown", "#a2845e"],
+                        ["Graphite", "#8e8e93"],
+                    ]
+                    readonly property var crayons: {
+                        const out = [];
+                        for (let i = 0; i < pencils.names.length; ++i) {
+                            const row = Math.floor(i / 12), col = i % 12;
+                            const c = row === 0 ? Qt.hsva(0, 0, col / 11, 1)
+                                : Qt.hsva(col / 12, row === 3 ? 0.55 : 1, row === 1 ? 0.5 : 1, 1);
+                            out.push([pencils.names[i], "#" + panel.hex(c).toLowerCase()]);
+                        }
+                        return out;
+                    }
                     readonly property var web: {
                         const made = [], steps = ["00", "33", "66", "99", "CC", "FF"];
                         for (const r of steps) {
@@ -951,7 +1023,8 @@ Window {
                         return made;
                     }
                     model: {
-                        const all = panel.list === "web" ? web : basic, asked = wanted.text.trim().toLowerCase();
+                        const all = panel.list === "web" ? web : panel.list === "apple" ? apple : panel.list === "crayons" ? crayons : basic;
+                        const asked = wanted.text.trim().toLowerCase();
                         return asked === "" ? all : all.filter(entry => entry[0].toLowerCase().includes(asked));
                     }
                     delegate: Item {
@@ -1417,8 +1490,13 @@ Window {
                 Accessible.name: "Current color (drag to a swatch to save)"
                 MouseArea {
                     anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                     onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            wellMenu.open();
+                            return;
+                        }
                         bottom.draggingWell = true;
                         bottom.dragWellPos = mapToItem(bottom, mouse.x, mouse.y);
                         bottom.dropSwatchIndex = -1;
@@ -1440,6 +1518,13 @@ Window {
                         bottom.draggingWell = false;
                         bottom.dropSwatchIndex = -1;
                     }
+                }
+                Platform.Menu {
+                    id: wellMenu
+                    Platform.MenuItem { text: "Copy Hex (#" + panel.hex(panel.value) + ")"; onTriggered: panel.copyText("#" + panel.hex(panel.value)) }
+                    Platform.MenuItem { text: "Copy RGB (" + panel.cssRgb(panel.value) + ")"; onTriggered: panel.copyText(panel.cssRgb(panel.value)) }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Paste Color"; onTriggered: panel.pasteColor() }
                 }
             }
             Rectangle {
@@ -1504,14 +1589,43 @@ Window {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: (mouse) => {
-                            if (mouse.button === Qt.RightButton)
-                                panel.keep(cell.index, "");
-                            else if (cell.modelData === "")
+                            if (mouse.button === Qt.RightButton) {
+                                swatchMenu.index = cell.index;
+                                swatchMenu.swatchColor = cell.modelData;
+                                swatchMenu.open();
+                            } else if (cell.modelData === "") {
                                 panel.keep(cell.index, "#" + panel.hex(panel.value).toLowerCase());
-                            else
+                            } else {
                                 panel.take(cell.modelData, true);
+                            }
                         }
                     }
+                }
+            }
+            Platform.Menu {
+                id: swatchMenu
+                property int index: -1
+                property string swatchColor: ""
+                Platform.MenuItem {
+                    text: "Use Swatch"
+                    enabled: swatchMenu.swatchColor !== ""
+                    onTriggered: panel.take(swatchMenu.swatchColor, true)
+                }
+                Platform.MenuItem {
+                    text: swatchMenu.swatchColor !== "" ? ("Copy Hex (" + swatchMenu.swatchColor.toUpperCase() + ")") : "Copy Hex"
+                    enabled: swatchMenu.swatchColor !== ""
+                    onTriggered: panel.copyText(swatchMenu.swatchColor.toUpperCase())
+                }
+                Platform.MenuSeparator {}
+                Platform.MenuItem {
+                    text: swatchMenu.swatchColor !== "" ? "Replace with Current Color" : "Save Current Color"
+                    enabled: swatchMenu.index >= 0
+                    onTriggered: panel.keep(swatchMenu.index, "#" + panel.hex(panel.value).toLowerCase())
+                }
+                Platform.MenuItem {
+                    text: "Remove Swatch"
+                    enabled: swatchMenu.swatchColor !== "" && swatchMenu.index >= 0
+                    onTriggered: panel.keep(swatchMenu.index, "")
                 }
             }
         }
