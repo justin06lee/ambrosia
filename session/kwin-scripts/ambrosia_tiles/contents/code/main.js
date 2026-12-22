@@ -4,11 +4,24 @@
 // where the preview showed it (session/kwin-outline, which is drawn as far
 // inside the place).
 //
-// KWin gives each of its halves and quarters a padding of nothing; a tile
-// takes all of its padding at a screen's edge and half of it beside another
-// tile. A layout the user drew themselves (KWin's tile editor) comes with a
-// padding of its own, which is left alone.
+// Also implements macOS 27 Window ▸ Fill (with 8 pt margin), multi-window
+// Arrange (Left & Right, Left & Quarters, Quarters), and Return to Previous Size.
 const margin = readConfig("Margin", 8);
+const previousGeometry = {};
+
+function keyOf(window) {
+    return window ? String(window.internalId) : "";
+}
+
+function saveGeometry(window) {
+    if (!window || !window.normalWindow)
+        return;
+    const k = keyOf(window);
+    if (!k)
+        return;
+    const g = window.frameGeometry;
+    previousGeometry[k] = { x: g.x, y: g.y, width: g.width, height: g.height };
+}
 
 function pad(window) {
     const tile = window.tile;
@@ -18,9 +31,137 @@ function pad(window) {
 }
 
 function watch(window) {
-    window.tileChanged.connect(() => pad(window));
+    if (!window)
+        return;
+    let wasTiled = !!window.tile;
+    if (!wasTiled && window.normalWindow)
+        saveGeometry(window);
+    window.tileChanged.connect(() => {
+        const nowTiled = !!window.tile;
+        if (!wasTiled && nowTiled)
+            pad(window);
+        else if (nowTiled)
+            pad(window);
+        wasTiled = nowTiled;
+    });
+    window.frameGeometryChanged.connect(() => {
+        if (!window.tile && !window.fullScreen && window.normalWindow) {
+            const area = workspace.clientArea(KWin.MaximizeArea, window);
+            const g = window.frameGeometry;
+            const nearFull = g.width >= area.width - 2 * margin - 4 && g.height >= area.height - 2 * margin - 4;
+            if (!nearFull)
+                saveGeometry(window);
+        }
+    });
+    window.closed.connect(() => {
+        delete previousGeometry[keyOf(window)];
+    });
     pad(window);
 }
 
 workspace.windowList().forEach(watch);
 workspace.windowAdded.connect(watch);
+
+function eligibleWindows(active) {
+    const desk = workspace.currentDesktop;
+    const out = active ? active.output : null;
+    const order = workspace.stackingOrder ? workspace.stackingOrder.slice().reverse() : workspace.windowList();
+    const list = [];
+    for (let i = 0; i < order.length; ++i) {
+        const w = order[i];
+        if (!w || !w.normalWindow || w.minimized || w.fullScreen || w.skipTaskbar)
+            continue;
+        if (desk && w.desktops && w.desktops.length > 0 && w.desktops.indexOf(desk) < 0)
+            continue;
+        if (out && w.output !== out)
+            continue;
+        list.push(w);
+    }
+    if (active && list.indexOf(active) > 0) {
+        list.splice(list.indexOf(active), 1);
+        list.unshift(active);
+    }
+    return list;
+}
+
+function placeRect(window, x, y, width, height) {
+    if (!window)
+        return;
+    if (!previousGeometry[keyOf(window)])
+        saveGeometry(window);
+    if (window.tile)
+        window.tile = null;
+    if (window.setMaximize)
+        window.setMaximize(false, false);
+    window.frameGeometry = Qt.rect(Math.round(x), Math.round(y), Math.round(width), Math.round(height));
+}
+
+function fillActive() {
+    const active = workspace.activeWindow;
+    if (!active || !active.normalWindow)
+        return;
+    saveGeometry(active);
+    const area = workspace.clientArea(KWin.MaximizeArea, active);
+    placeRect(active, area.x + margin, area.y + margin, area.width - 2 * margin, area.height - 2 * margin);
+}
+
+function arrangeWindows(slotsBuilder) {
+    const active = workspace.activeWindow;
+    if (!active || !active.normalWindow)
+        return;
+    const wins = eligibleWindows(active);
+    if (wins.length === 0)
+        return;
+    const area = workspace.clientArea(KWin.MaximizeArea, active);
+    const x0 = area.x + margin;
+    const y0 = area.y + margin;
+    const W = area.width - 2 * margin;
+    const H = area.height - 2 * margin;
+    const halfW = (W - margin) / 2;
+    const halfH = (H - margin) / 2;
+    const slots = slotsBuilder(x0, y0, W, H, halfW, halfH);
+    const n = Math.min(wins.length, slots.length);
+    for (let i = 0; i < n; ++i) {
+        const s = slots[i];
+        placeRect(wins[i], s[0], s[1], s[2], s[3]);
+    }
+    workspace.activeWindow = wins[0];
+}
+
+function returnPreviousSize() {
+    const active = workspace.activeWindow;
+    if (!active)
+        return;
+    const prev = previousGeometry[keyOf(active)];
+    if (!prev)
+        return;
+    if (active.tile)
+        active.tile = null;
+    if (active.setMaximize)
+        active.setMaximize(false, false);
+    active.frameGeometry = Qt.rect(Math.round(prev.x), Math.round(prev.y), Math.round(prev.width), Math.round(prev.height));
+}
+
+registerShortcut("Ambrosia Tile Fill", "Fill Window with Margin", "", fillActive);
+registerShortcut("Ambrosia Arrange Left Right", "Arrange Windows Left & Right", "", () => {
+    arrangeWindows((x0, y0, W, H, halfW) => [
+        [x0, y0, halfW, H],
+        [x0 + halfW + margin, y0, halfW, H],
+    ]);
+});
+registerShortcut("Ambrosia Arrange Left Quarters", "Arrange Windows Left & Quarters", "", () => {
+    arrangeWindows((x0, y0, W, H, halfW, halfH) => [
+        [x0, y0, halfW, H],
+        [x0 + halfW + margin, y0, halfW, halfH],
+        [x0 + halfW + margin, y0 + halfH + margin, halfW, halfH],
+    ]);
+});
+registerShortcut("Ambrosia Arrange Quarters", "Arrange Windows in Quarters", "", () => {
+    arrangeWindows((x0, y0, W, H, halfW, halfH) => [
+        [x0, y0, halfW, halfH],
+        [x0 + halfW + margin, y0, halfW, halfH],
+        [x0, y0 + halfH + margin, halfW, halfH],
+        [x0 + halfW + margin, y0 + halfH + margin, halfW, halfH],
+    ]);
+});
+registerShortcut("Ambrosia Return Previous Size", "Return Window to Previous Size", "", returnPreviousSize);

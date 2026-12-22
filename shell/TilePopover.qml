@@ -30,9 +30,9 @@ Item {
     ]
     readonly property var arrangeRow: [
         { name: "Fill",            kind: "fill" },
-        { name: "Left & Right",    where: "Window Quick Tile Left",     kind: "splitLR", muted: true },
-        { name: "Left & Quarters", where: "Window Quick Tile Top Left", kind: "splitLQ", muted: true },
-        { name: "Quarters",        where: "Window Quick Tile Top Left", kind: "quarters" },
+        { name: "Left & Right",    where: "Ambrosia Arrange Left Right",    kind: "splitLR" },
+        { name: "Left & Quarters", where: "Ambrosia Arrange Left Quarters", kind: "splitLQ" },
+        { name: "Quarters",        where: "Ambrosia Arrange Quarters",      kind: "quarters" },
     ]
 
     function chooseTile(item) {
