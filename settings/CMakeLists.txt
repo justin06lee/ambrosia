@@ -1595,6 +1595,10 @@ qt_add_qml_module(ambrosia-settings
         qml/AudioUnitPannerPane.qml
         qml/NotificationWidgetSearchPane.qml
         qml/AirPortModalTaskSheet.qml
+        qml/UserConflictResolutionSheet.qml
+        qml/BetaProgramEnrollSheet.qml
+        qml/SysdiagnoseCaptureSheet.qml
+        qml/ShareLocationToggleBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
