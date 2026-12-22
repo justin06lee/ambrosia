@@ -111,21 +111,135 @@ export function typefacesText(count) {
     return count === 1 ? "1 typeface" : count + " typefaces";
 }
 
+export const smartFields = [
+    { text: "Family Name", value: "family" },
+    { text: "Style Name", value: "style" },
+    { text: "Format", value: "format" },
+    { text: "Language", value: "language" },
+    { text: "Script", value: "script" },
+    { text: "Design Style", value: "design" },
+];
+export const smartOps = [
+    { text: "contains", value: "contains" },
+    { text: "does not contain", value: "notContains" },
+    { text: "is", value: "is" },
+    { text: "is not", value: "isNot" },
+    { text: "begins with", value: "begins" },
+    { text: "ends with", value: "ends" },
+];
+
+export function parseSmartCollections(text) {
+    try {
+        const read = JSON.parse(text || "[]");
+        if (!Array.isArray(read))
+            return [];
+        return read.filter(sc => sc && typeof sc.id === "string" && sc.id !== "" && typeof sc.name === "string").map(sc => ({
+            id: sc.id,
+            name: sc.name,
+            match: sc.match === "any" ? "any" : "all",
+            rules: Array.isArray(sc.rules) ? sc.rules.filter(r => r && typeof r.field === "string").map(r => ({
+                field: r.field,
+                op: r.op || "contains",
+                value: String(r.value ?? ""),
+            })) : [],
+        }));
+    } catch (_) {
+        return [];
+    }
+}
+
+function smartFieldValues(family, field) {
+    switch (field) {
+    case "family": return [family.family || ""];
+    case "style": return (family.styles || []).map(s => s.name || "");
+    case "format": return [family.format || ""];
+    case "language": return (family.langs || []).slice();
+    case "script": return (family.scripts || []).map(k => (scripts[k] ? scripts[k].name : k));
+    case "design": {
+        const tags = [];
+        if (family.mono) tags.push("Fixed Width");
+        if (family.color) tags.push("Color");
+        if (family.user) tags.push("User Font");
+        else tags.push("System Font");
+        if (/variable/i.test(family.format || "")) tags.push("Variable");
+        return tags;
+    }
+    default: return [family.family || ""];
+    }
+}
+
+export function matchesSmartRule(family, rule) {
+    const needle = String(rule?.value ?? "").trim().toLowerCase();
+    if (needle === "")
+        return true;
+    const vals = smartFieldValues(family, rule.field || "family").map(v => String(v).toLowerCase());
+    const op = rule.op || "contains";
+    if (op === "notContains")
+        return vals.every(v => !v.includes(needle));
+    if (op === "isNot")
+        return vals.every(v => v !== needle);
+    if (op === "is")
+        return vals.some(v => v === needle);
+    if (op === "begins")
+        return vals.some(v => v.startsWith(needle));
+    if (op === "ends")
+        return vals.some(v => v.endsWith(needle));
+    return vals.some(v => v.includes(needle));
+}
+
+export function matchesSmartCollection(family, sc) {
+    const rules = (sc && Array.isArray(sc.rules)) ? sc.rules : [];
+    if (rules.length === 0)
+        return true;
+    return sc.match === "any"
+        ? rules.some(r => matchesSmartRule(family, r))
+        : rules.every(r => matchesSmartRule(family, r));
+}
+
+export function saveSmartCollection(list, id, name, match, rules) {
+    const clean = String(name ?? "").trim() || "Untitled Smart Collection";
+    const next = (list || []).slice();
+    const entry = {
+        id: id || ("sc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6)),
+        name: clean,
+        match: match === "any" ? "any" : "all",
+        rules: (rules || []).map(r => ({ field: r.field || "family", op: r.op || "contains", value: String(r.value ?? "").trim() })),
+    };
+    const idx = next.findIndex(sc => sc.id === entry.id);
+    if (idx >= 0)
+        next[idx] = entry;
+    else
+        next.push(entry);
+    return { list: next, saved: entry };
+}
+
+export function withoutSmartCollection(list, id) {
+    return (list || []).filter(sc => sc.id !== id);
+}
+
 // The sidebar: [{ title, items: [{ key, title, glyph, badge }] }]. A
 // heading with nothing under it isn't there.
-export function sections(languages, collections) {
+export function sections(languages, collections, smartCollections) {
+    const smartItems = [{ key: "mono", title: "Fixed Width", glyph: "gear" }].concat(
+        (smartCollections || []).map(sc => ({ key: "smart:" + sc.id, title: sc.name, glyph: "gear", smartId: sc.id }))
+    );
     const all = [
         { title: "Fonts", items: [{ key: "all", title: "All Fonts", glyph: "grid" }, { key: "mine", title: "My Fonts", glyph: "person" }] },
         { title: "Languages", items: (languages || []).map(language => ({ key: "lang:" + language.code, title: language.name, badge: language.code.toUpperCase().slice(0, 2) })) },
         { title: "Collections", items: collectionNames(collections).map(name => ({ key: "collection:" + name, title: name, glyph: "collection", collection: name })) },
-        { title: "Smart Collections", items: [{ key: "mono", title: "Fixed Width", glyph: "gear" }] },
+        { title: "Smart Collections", items: smartItems },
     ];
     return all.filter(section => section.items.length > 0);
 }
-export function sectionTitle(key, languages) {
+export function sectionTitle(key, languages, smartCollections) {
     if (key.startsWith("collection:"))
         return key.slice(11);
-    for (const section of sections(languages, {})) {
+    if (key.startsWith("smart:")) {
+        const found = (smartCollections || []).find(sc => sc.id === key.slice(6));
+        if (found)
+            return found.name;
+    }
+    for (const section of sections(languages, {}, smartCollections)) {
         const item = section.items.find(item => item.key === key);
         if (item)
             return item.title;
@@ -139,6 +253,9 @@ export function listed(families, options) {
     const section = options.section || "all";
     const words = (options.search || "").toLowerCase().split(/\s+/).filter(word => word !== "");
     const members = section.startsWith("collection:") ? ((options.collections || {})[section.slice(11)] || []) : null;
+    const smartTarget = section.startsWith("smart:")
+        ? ((options.smartCollections || []).find(sc => sc.id === section.slice(6)) || null)
+        : null;
     const lang = section.startsWith("lang:") ? section.slice(5) : "";
     return families.filter(family => {
         if (section === "mine" && !family.user)
@@ -148,6 +265,8 @@ export function listed(families, options) {
         if (lang !== "" && !(family.langs || []).some(code => code === lang || code.startsWith(lang + "-")))
             return false;
         if (members !== null && !members.includes(family.family))
+            return false;
+        if (smartTarget !== null && !matchesSmartCollection(family, smartTarget))
             return false;
         if (words.length === 0)
             return true;

@@ -31,14 +31,15 @@ Window {
     property string pageMode: "specimen"
     // The list view's opened typefaces.
     property var expanded: []
-    // { name: [family] }, and the one being renamed in the sidebar.
+    // { name: [family] }, user Smart Collections, and the one being renamed in the sidebar.
     property var collections: ({})
+    property var smartCollections: []
     property string renaming: ""
     // Custom sample text typed by the user ("": use each typeface's native sample).
     property string customSample: ""
 
     readonly property var families: Library.families
-    readonly property var listedFamilies: Book.listed(families, { section: section, search: toolbar.search.text, collections: collections })
+    readonly property var listedFamilies: Book.listed(families, { section: section, search: toolbar.search.text, collections: collections, smartCollections: smartCollections })
     readonly property var selectedFamily: selected === "" ? null : (families.find(family => family.family === selected) ?? null)
     readonly property var openedFamily: opened === "" ? null : (families.find(family => family.family === opened) ?? null)
     readonly property var infoFamily: opened !== "" ? openedFamily : selectedFamily
@@ -248,6 +249,27 @@ Window {
         if (section === "collection:" + name)
             section = "all";
     }
+    function newSmartCollection() {
+        smartSheet.openNew();
+    }
+    function editSmartCollection(id) {
+        const found = smartCollections.find(sc => sc.id === id);
+        if (found)
+            smartSheet.openEdit(found);
+    }
+    function saveSmartCollection(id, name, match, rules) {
+        const res = Book.saveSmartCollection(smartCollections, id, name, match, rules);
+        smartCollections = res.list;
+        sidebarShown = true;
+        opened = "";
+        section = "smart:" + res.saved.id;
+        selected = "";
+    }
+    function deleteSmartCollection(id) {
+        smartCollections = Book.withoutSmartCollection(smartCollections, id);
+        if (section === "smart:" + id)
+            section = "all";
+    }
 
     // A key that is also a menu item's shortcut is handed to one of the two
     // in turn, the window's own marked ambiguous: either way it runs, once.
@@ -354,6 +376,7 @@ Window {
         property bool sidebar: true
         property string section: "all"
         property string collections: "{}"
+        property string smartCollections: "[]"
         property string customSample: ""
     }
     readonly property bool remembers: App.view === "" && App.family === ""
@@ -364,6 +387,7 @@ Window {
     onSidebarShownChanged: if (remembers && ready) kept.sidebar = sidebarShown
     onSectionChanged: if (remembers && ready) kept.section = section
     onCollectionsChanged: if (ready) kept.collections = JSON.stringify(collections)
+    onSmartCollectionsChanged: if (ready) kept.smartCollections = JSON.stringify(smartCollections)
     onCustomSampleChanged: if (ready) kept.customSample = customSample
 
     Connections {
@@ -385,6 +409,7 @@ Window {
 
     Component.onCompleted: {
         collections = Book.parseCollections(kept.collections);
+        smartCollections = Book.parseSmartCollections(kept.smartCollections);
         customSample = kept.customSample || "";
         if (remembers) {
             if (["grid", "samples", "list"].includes(kept.view))
@@ -403,7 +428,7 @@ Window {
             sidebarShown = kept.sidebar;
             // A collection that is gone, or a language no longer read,
             // lists nothing: All Fonts then.
-            if (Book.sections(Library.languages, collections).some(part => part.items.some(item => item.key === kept.section)))
+            if (Book.sections(Library.languages, collections, smartCollections).some(part => part.items.some(item => item.key === kept.section)))
                 section = kept.section;
         } else {
             if (["grid", "samples", "list"].includes(App.view))
@@ -426,6 +451,7 @@ Window {
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", Qt.quit); onActivatedAmbiguously: win.act("quit", Qt.quit) }
     Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.act("newCollection", win.newCollection); onActivatedAmbiguously: win.act("newCollection", win.newCollection) }
+    Shortcut { sequences: ["Ctrl+Alt+N", "Meta+Alt+N"]; onActivated: win.act("newSmartCollection", win.newSmartCollection); onActivatedAmbiguously: win.act("newSmartCollection", win.newSmartCollection) }
     Shortcut { sequences: ["Ctrl+O", "Meta+O"]; onActivated: win.act("add", win.addFonts); onActivatedAmbiguously: win.act("add", win.addFonts) }
     Shortcut { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; onActivated: win.act("exportFonts", win.exportSelected); onActivatedAmbiguously: win.act("exportFonts", win.exportSelected) }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printCurrent); onActivatedAmbiguously: win.act("print", win.printCurrent) }
@@ -608,6 +634,12 @@ Window {
             id: alert
             anchors.fill: parent
             window: win
+        }
+        SmartCollectionSheet {
+            id: smartSheet
+            anchors.fill: parent
+            window: win
+            onSaved: (id, name, match, rules) => win.saveSmartCollection(id, name, match, rules)
         }
 
         // Resizing by the edges and corners.

@@ -79,6 +79,7 @@ qt_add_qml_module(ambrosia-fontbook
         qml/Glyph.qml
         qml/Label.qml
         qml/FontDownloadProgressSheet.qml
+        qml/SmartCollectionSheet.qml
         qml/glyphs.js
         qml/fontbook.mjs
 )

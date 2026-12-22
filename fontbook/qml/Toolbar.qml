@@ -60,7 +60,7 @@ Item {
         width: Math.max(0, tools.x - x - 12)
         visible: width >= 60
         elide: Text.ElideRight
-        text: toolbar.page ? toolbar.window.opened : Book.sectionTitle(toolbar.window.section, Library.languages)
+        text: toolbar.page ? toolbar.window.opened : Book.sectionTitle(toolbar.window.section, Library.languages, toolbar.window.smartCollections)
         style: Theme.text.headline
         font.weight: 700
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive
