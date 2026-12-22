@@ -1924,6 +1924,11 @@ qt_add_qml_module(ambrosia-settings
     qml/TrackpadHandwritingHelpPane.qml
     qml/CharacterPaletteUnicodePane.qml
     qml/PanelEditorColorPickerRow.qml
+    qml/PrinterSupplyStatusRow.qml
+    qml/PrintPresetStateRow.qml
+    qml/PrintPrinterStateRow.qml
+    qml/AccessibilityFlashAlertPreviewPane.qml
+    qml/DictationRecognitionBalloon.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
