@@ -17,6 +17,14 @@ Window {
 
     function openConnect() { connectSheet.openSheet(); }
     function openNewChat() { newChatSheet.openSheet(); }
+    function focusSearch() { searchInput.forceActiveFocus(); searchInput.selectAll(); }
+    function stepChat(delta) {
+        const list = MessagesClient.chats;
+        if (!list || list.length === 0) return;
+        const idx = list.findIndex(c => c.guid === MessagesClient.activeChatGuid);
+        const next = idx < 0 ? 0 : (idx + delta + list.length) % list.length;
+        MessagesClient.selectChat(list[next].guid);
+    }
 
     title: "Messages"
     width: Look.windowWidth
@@ -152,10 +160,84 @@ Window {
                     }
                 }
 
+                // Pinned Conversations avatar grid (up to 9 pins, macOS Messages style)
+                Grid {
+                    id: pinnedGrid
+                    readonly property var pinned: (MessagesClient.chats, MessagesClient.pinnedGuids, win.searchQuery === "" ? MessagesClient.pinnedChats() : [])
+                    visible: pinned.length > 0
+                    x: 12
+                    y: searchBox.y + searchBox.height + 10
+                    width: parent.width - 24
+                    columns: 3
+                    columnSpacing: 8
+                    rowSpacing: 8
+
+                    Repeater {
+                        model: pinnedGrid.pinned
+                        Item {
+                            id: pinItem
+                            required property var modelData
+                            readonly property bool sel: modelData.guid === MessagesClient.activeChatGuid
+                            width: Math.floor((pinnedGrid.width - 16) / 3)
+                            height: 76
+
+                            Rectangle {
+                                id: pinAvatar
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 2
+                                width: 52
+                                height: 52
+                                radius: 26
+                                color: pinItem.modelData.tint || Look.imessageBlue
+                                border.width: pinItem.sel ? 2.5 : 0
+                                border.color: Look.imessageBlue
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: pinItem.modelData.initials || "?"
+                                    font.family: Theme.uiFont
+                                    font.pixelSize: 19
+                                    font.weight: Font.DemiBold
+                                    color: "#ffffff"
+                                    renderType: Text.NativeRendering
+                                }
+                                Rectangle {
+                                    visible: pinItem.modelData.unread === true
+                                    anchors { right: parent.right; bottom: parent.bottom; rightMargin: 1; bottomMargin: 1 }
+                                    width: 11; height: 11; radius: 5.5
+                                    color: Look.imessageBlue
+                                    border.width: 2; border.color: Look.sidebarFill
+                                }
+                            }
+                            Text {
+                                anchors { horizontalCenter: parent.horizontalCenter; top: pinAvatar.bottom; topMargin: 4 }
+                                width: parent.width
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                text: pinItem.modelData.name || ""
+                                font.family: Theme.uiFont
+                                font.pixelSize: 11
+                                font.weight: pinItem.sel ? Font.DemiBold : Font.Normal
+                                color: pinItem.sel ? Look.imessageBlue : Look.secondary
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: MessagesClient.selectChat(pinItem.modelData.guid)
+                            }
+                        }
+                    }
+                }
+
                 // Conversation list
                 ListView {
                     id: chatList
-                    anchors { left: parent.left; right: parent.right; top: searchBox.bottom; topMargin: 8; bottom: relayFooter.top }
+                    anchors {
+                        left: parent.left; right: parent.right
+                        top: pinnedGrid.visible ? pinnedGrid.bottom : searchBox.bottom
+                        topMargin: 8; bottom: relayFooter.top
+                    }
                     clip: true
                     spacing: 2
                     model: MessagesClient.filteredChats(win.searchQuery)

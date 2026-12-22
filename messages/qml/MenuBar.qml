@@ -38,6 +38,11 @@ Platform.MenuBar {
             onTriggered: bar.win.openNewChat()
         }
         Platform.MenuItem {
+            text: "Find…"
+            shortcut: "Ctrl+F"
+            onTriggered: bar.win.focusSearch()
+        }
+        Platform.MenuItem {
             text: "Refresh Conversations"
             shortcut: "Ctrl+R"
             onTriggered: MessagesClient.refreshChats()
@@ -47,6 +52,41 @@ Platform.MenuBar {
             text: "Close Window"
             shortcut: "Ctrl+W"
             onTriggered: bar.win.close()
+        }
+    }
+
+    Platform.Menu {
+        title: "Conversation"
+        Platform.MenuItem {
+            text: (MessagesClient.pinnedGuids, MessagesClient.isPinned(MessagesClient.activeChatGuid)) ? "Unpin" : "Pin"
+            shortcut: "Ctrl+Shift+P"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: MessagesClient.togglePin(MessagesClient.activeChatGuid)
+        }
+        Platform.MenuItem {
+            text: "Mark as Unread / Read"
+            shortcut: "Ctrl+Shift+U"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: MessagesClient.toggleUnread(MessagesClient.activeChatGuid)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Go to Next Conversation"
+            shortcut: "Ctrl+Tab"
+            enabled: MessagesClient.chats.length > 1
+            onTriggered: bar.win.stepChat(1)
+        }
+        Platform.MenuItem {
+            text: "Go to Previous Conversation"
+            shortcut: "Ctrl+Shift+Tab"
+            enabled: MessagesClient.chats.length > 1
+            onTriggered: bar.win.stepChat(-1)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Delete Conversation…"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: MessagesClient.deleteChat(MessagesClient.activeChatGuid)
         }
     }
 
