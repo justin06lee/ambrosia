@@ -46,6 +46,7 @@ Singleton {
     readonly property bool centerOpen: Popups.kind === "notificationCenter"
 
     property int nextKey: 1
+    property double lastChimeMs: 0
     readonly property int keepLive: 32
     readonly property int keepRecords: 100
 
@@ -168,6 +169,14 @@ Singleton {
         const waits = urgent || notification.expireTimeout === 0;
         if (!quiet && (!centerOpen || waits))
             banners.insert(0, { nid: nid });
+        const hints = notification.hints ?? {};
+        if (!quiet && !hints["suppress-sound"]) {
+            const now = Date.now();
+            if (now - lastChimeMs >= 900) {
+                lastChimeMs = now;
+                Session.sound("message-new-instant");
+            }
+        }
     }
 
     // Its app closed it, or it was clicked or cleared: out of the center

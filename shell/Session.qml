@@ -101,24 +101,27 @@ Singleton {
     // says whether what is open now is open again after the next login.
     function askLogOut(screen) {
         ask(screen, "Are you sure you want to quit all applications and log out now?",
-            left => `If you do nothing, you will be logged out automatically in ${seconds(left)}.`, "Log Out", logOut);
+            left => `If you do nothing, you will be logged out automatically in ${seconds(left)}.`, "Log Out", logOut, "");
     }
     function askRestart(screen) {
         ask(screen, "Are you sure you want to restart your computer now?",
-            left => `If you do nothing, the computer will restart automatically in ${seconds(left)}.`, "Restart", restart);
+            left => `If you do nothing, the computer will restart automatically in ${seconds(left)}.`, "Restart", restart, "power");
     }
     function askShutDown(screen) {
         ask(screen, "Are you sure you want to shut down your computer now?",
-            left => `If you do nothing, the computer will shut down automatically in ${seconds(left)}.`, "Shut Down", shutDown);
+            left => `If you do nothing, the computer will shut down automatically in ${seconds(left)}.`, "Shut Down", shutDown, "power");
     }
     function seconds(left) {
         return left === 1 ? "1 second" : left + " seconds";
     }
-    function ask(screen, title, words, accept, action) {
-        Popups.confirm(screen, {
+    function ask(screen, title, words, accept, action, glyph) {
+        const opts = {
             title: title, accept: accept, action: () => action(),
             countdown: { seconds: 60, text: words },
-            check: { text: "Reopen windows when logging back in", of: session, property: "reopen" } });
+            check: { text: "Reopen windows when logging back in", of: session, property: "reopen" },
+        };
+        if (glyph) opts.glyph = glyph;
+        Popups.confirm(screen, opts);
     }
     // "Reopen windows when logging back in": Plasma starts the apps that
     // were open again at login unless its loginMode says emptySession
@@ -133,8 +136,19 @@ Singleton {
     }
     // One of the sound theme's sounds by name (design/sounds.ts), for the
     // ones nothing else plays: session/sound finds it in the theme chosen
-    // in Settings and plays it as an alert is played.
+    // in Settings and plays it as an alert is played. UI feedback effects
+    // honor Settings.uiSoundEffects (System Settings ▸ Sound).
+    readonly property var uiEffectSounds: ({
+        "screen-capture": true,
+        "trash-fill": true,
+        "trash-empty": true,
+        "complete": true,
+        "power-plug": true,
+        "audio-volume-change": true,
+    })
     function sound(name) {
+        if (uiEffectSounds[name] && !Settings.uiSoundEffects)
+            return;
         Quickshell.execDetached(["/usr/lib/ambrosia/sound", name]);
     }
     // Slides all windows off to reveal the Desktop (or brings them back),
