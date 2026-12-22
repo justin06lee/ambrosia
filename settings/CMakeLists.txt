@@ -2109,6 +2109,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorLaunchApplicationActionPane.qml
     qml/AutomatorNewAliasesActionPane.qml
     qml/AutomatorFindFinderItemsActionPane.qml
+    qml/AirPortInternetOptionsSheet.qml
+    qml/AirPortRadiusSettingsSheet.qml
+    qml/AirPortPortMappingSheet.qml
+    qml/AirPortWirelessOptionsSheet.qml
+    qml/AirPortWpsPrinterSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
