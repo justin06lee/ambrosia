@@ -138,9 +138,23 @@ KWin.TabBoxSwitcher {
             y: tabBox.screenGeometry.y + Math.round((tabBox.screenGeometry.height - height) / 2)
 
             // KWin's colors are the color scheme's: dark when its window
-            // color is. (Here, not above: the switcher takes one child.)
+            // color is, accent from highlight. (Here, not above: the switcher takes one child.)
             SystemPalette { id: system }
             Binding { target: Theme; property: "dark"; value: system.window.hslLightness < 0.5 }
+            Binding {
+                target: Theme
+                property: "accentName"
+                value: {
+                    const want = system.highlight;
+                    let best = "blue", distance = 1e9;
+                    for (const name of ["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"]) {
+                        const c = Theme.lightColors.accents[name].bg;
+                        const d = (c.r - want.r) ** 2 + (c.g - want.g) ** 2 + (c.b - want.b) ** 2;
+                        if (d < distance) { distance = d; best = name; }
+                    }
+                    return best;
+                }
+            }
 
             // KWin blurs behind its own windows only where it is told to
             // (the shell's glass asks as a Wayland client; this can't).
@@ -187,12 +201,24 @@ KWin.TabBoxSwitcher {
                 onPointed: index => tabBox.currentIndex = index
                 onChosen: index => tabBox.model.activate(index)
                 onStepped: by => strip.step(by)
+                onMiddleClicked: index => {
+                    tabBox.currentIndex = index;
+                    strip.quitCurrent();
+                }
+                onRightClicked: index => {
+                    tabBox.currentIndex = index;
+                    strip.hideCurrent();
+                }
 
                 Keys.onPressed: event => {
                     if (event.key === Qt.Key_Left || event.key === Qt.Key_QuoteLeft || event.key === Qt.Key_AsciiTilde) step(-1);
                     else if (event.key === Qt.Key_Right) step(1);
                     else if (event.key === Qt.Key_Home && count > 0) tabBox.currentIndex = 0;
                     else if (event.key === Qt.Key_End && count > 0) tabBox.currentIndex = count - 1;
+                    else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+                        const idx = event.key - Qt.Key_1;
+                        if (idx < count) tabBox.currentIndex = idx;
+                    }
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) tabBox.model.activate(tabBox.currentIndex);
                     else if (event.key === Qt.Key_Q) strip.quitCurrent();
                     else if (event.key === Qt.Key_W) strip.closeCurrentWindow();
