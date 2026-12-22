@@ -576,13 +576,41 @@ Window {
         else
             slideshow.play(null, viewing ? showing : cursor >= 0 ? cursor : grid.firstRow);
     }
+    property var pendingSlideshowPaths: []
+    property string pendingSlideshowThumb: ""
     function exportSlideshow() {
         if (!canPlay)
             return;
+        const chosen = viewing ? [] : pickedPaths();
+        const slidePaths = chosen.length > 1 ? chosen : shelf.paths(0, shelf.count - 1);
+        if (slidePaths.length === 0)
+            return;
         const row = viewing ? showing : cursor >= 0 ? cursor : grid.firstRow;
         const info = row >= 0 ? shelf.get(row) : null;
-        const thumb = info && info.key ? ("image://photo/" + info.key) : "";
-        exportSlideshowSheet.start(thumb, "Exporting Slideshow…", null, null);
+        pendingSlideshowPaths = slidePaths;
+        pendingSlideshowThumb = info && info.key ? ("image://photo/" + info.key) : "";
+        App.chooseSlideshowTarget(Logic.slideshowTargetName(sourceTitle));
+    }
+    Connections {
+        target: App
+        function onSlideshowTargetChosen(outputPath) {
+            if (!outputPath || win.pendingSlideshowPaths.length === 0)
+                return;
+            const paths = win.pendingSlideshowPaths;
+            win.pendingSlideshowPaths = [];
+            const sec = slideshow.hold / 1000.0;
+            exportSlideshowSheet.start(win.pendingSlideshowThumb, "Exporting Slideshow (" + paths.length + " items)…", null, null, true);
+            if (!Library.exportSlideshow(paths, outputPath, sec, slideshow.musicPath))
+                exportSlideshowSheet.finishLive(false);
+        }
+    }
+    Connections {
+        target: Library
+        function onSlideshowExported(ok, outputPath) {
+            exportSlideshowSheet.finishLive(ok);
+            if (ok && outputPath)
+                App.reveal(outputPath);
+        }
     }
 
     // Pictures dragged out of the window: the chosen (the one the drag

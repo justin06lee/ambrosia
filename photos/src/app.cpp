@@ -9,11 +9,14 @@
 #include <QDBusPendingCall>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QDir>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QPalette>
 #include <QQmlEngine>
+#include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
 
@@ -158,4 +161,44 @@ void App::Show(const QStringList &files, const QString &token)
         given.append(QUrl::fromLocalFile(QFileInfo(path).absoluteFilePath()));
     if (!given.isEmpty())
         Q_EMIT filesGiven(given);
+}
+
+void App::chooseMusicFile()
+{
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Choose Slideshow Music"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::ExistingFile);
+    dialog->setAcceptMode(QFileDialog::AcceptOpen);
+    dialog->setNameFilter(QStringLiteral("Audio Files (*.mp3 *.m4a *.aac *.wav *.flac *.ogg *.opus);;All Files (*)"));
+    const QStringList music = QStandardPaths::standardLocations(QStandardPaths::MusicLocation);
+    if (!music.isEmpty())
+        dialog->setDirectory(music.first());
+    connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
+        if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty())
+            Q_EMIT musicChosen(dialog->selectedFiles().first());
+    });
+    dialog->open();
+}
+
+void App::chooseSlideshowTarget(const QString &suggestedName)
+{
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Export Slideshow"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setDefaultSuffix(QStringLiteral("mp4"));
+    dialog->setNameFilter(QStringLiteral("MPEG-4 Movie (*.mp4)"));
+    const QStringList movies = QStandardPaths::standardLocations(QStandardPaths::MoviesLocation);
+    const QString base = suggestedName.trimmed().isEmpty() ? QStringLiteral("Slideshow.mp4") : suggestedName.trimmed();
+    const QString dir = movies.isEmpty() ? QDir::homePath() : movies.first();
+    dialog->setDirectory(dir);
+    dialog->selectFile(base.endsWith(QLatin1String(".mp4"), Qt::CaseInsensitive) ? base : base + QStringLiteral(".mp4"));
+    connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
+        if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty()) {
+            QString target = dialog->selectedFiles().first();
+            if (!target.endsWith(QLatin1String(".mp4"), Qt::CaseInsensitive))
+                target += QStringLiteral(".mp4");
+            Q_EMIT slideshowTargetChosen(target);
+        }
+    });
+    dialog->open();
 }

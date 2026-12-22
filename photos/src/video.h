@@ -33,4 +33,6 @@ QImage frame(const QString &path, int side, const QSize &within);
 bool rotate(const QString &path, bool left);
 // Lossless stream-copy trim [startMs, endMs] via ffmpeg; returns output path or empty on error.
 QString trim(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal = false);
+// Export a photo/video slideshow to an H.264 MP4 with optional looping background music.
+bool exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath = {}, int width = 1920, int height = 1080);
 }
