@@ -91,4 +91,21 @@ describe("QML runtime hygiene", () => {
         }
         expect(dupes).toEqual([]);
     });
+
+    test("every themed native app binds Theme.dark and Theme.accentName", () => {
+        const themedApps = [
+            "activity-monitor", "calendar", "disk-utility", "files", "fontbook",
+            "mail", "messages", "music", "notes", "photos", "preview-app",
+            "reminders", "settings", "textedit",
+        ];
+        const missing: string[] = [];
+        for (const app of themedApps) {
+            const qmls = collectQml(join(ROOT, app, "qml"));
+            const joined = qmls.map(f => readFileSync(f, "utf8")).join("\n");
+            if (!joined.includes('property: "dark"') || !joined.includes('property: "accentName"')) {
+                missing.push(app);
+            }
+        }
+        expect(missing).toEqual([]);
+    });
 });

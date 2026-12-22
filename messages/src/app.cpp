@@ -9,6 +9,7 @@
 #include <QDesktopServices>
 #include <QGuiApplication>
 #include <QImage>
+#include <QPalette>
 #include <QQuickWindow>
 #include <QStyleHints>
 #include <QTimer>
@@ -23,6 +24,12 @@ App::App(const Options &options, QObject *parent)
     s_instance = this;
     updateDark();
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::updateDark);
+    connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::accentChanged);
+}
+
+QColor App::accent() const
+{
+    return QGuiApplication::palette().color(QPalette::Highlight);
 }
 
 QString App::version() const
