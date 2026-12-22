@@ -1399,7 +1399,7 @@ Window {
                             id: remTitleInput
                             anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                             verticalAlignment: TextInput.AlignVCenter
-                            font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
+                            font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text; selectionColor: Theme.textHighlight; selectedTextColor: Look.text; selectByMouse: true; clip: true
                             text: reminderSheet.remTitle
                             onTextEdited: reminderSheet.remTitle = text
                             onAccepted: reminderSheet.finish(true)
@@ -1420,7 +1420,7 @@ Window {
                             TextInput {
                                 anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                                 verticalAlignment: TextInput.AlignVCenter
-                                font.family: Theme.uiFont; font.pixelSize: 12; color: Look.text
+                                font.family: Theme.uiFont; font.pixelSize: 12; color: Look.text; selectionColor: Theme.textHighlight; selectedTextColor: Look.text; selectByMouse: true; clip: true
                                 text: reminderSheet.remDate
                                 onTextEdited: reminderSheet.remDate = text
                                 onAccepted: reminderSheet.finish(true)
@@ -1434,7 +1434,7 @@ Window {
                                 id: remTimeInput
                                 anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                                 verticalAlignment: TextInput.AlignVCenter
-                                font.family: Theme.uiFont; font.pixelSize: 12; color: Look.text
+                                font.family: Theme.uiFont; font.pixelSize: 12; color: Look.text; selectionColor: Theme.textHighlight; selectedTextColor: Look.text; selectByMouse: true; clip: true
                                 text: reminderSheet.remTime
                                 onTextEdited: reminderSheet.remTime = text
                                 onAccepted: reminderSheet.finish(true)

@@ -59,7 +59,7 @@ Rectangle {
                     id: toIn
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter
-                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
+                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                 }
                 Text {
                     visible: toIn.text === ""

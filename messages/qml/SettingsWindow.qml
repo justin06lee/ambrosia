@@ -78,6 +78,9 @@ PreferencesWindow {
             verticalAlignment: TextInput.AlignVCenter
             text: ni.value
             color: settings.colors.label.primary
+            selectionColor: Theme.textHighlight
+            selectedTextColor: settings.colors.label.primary
+            selectByMouse: true
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering

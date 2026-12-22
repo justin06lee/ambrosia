@@ -134,7 +134,7 @@ Rectangle {
                 TextInput {
                     id: ti
                     anchors { left: lbl.right; right: parent.right; verticalCenter: parent.verticalCenter }
-                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Look.accentSoft; clip: true
+                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                 }
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Look.hairline }
             }

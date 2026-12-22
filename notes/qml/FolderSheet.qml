@@ -127,8 +127,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.ink
-                selectionColor: Theme.dark ? "#4a4a4a" : "#d4d4d4"
+                selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
+                selectByMouse: true
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()

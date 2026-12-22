@@ -87,7 +87,7 @@ Rectangle {
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: secret ? TextInput.Password : TextInput.Normal
-                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
+                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                 }
                 Text {
                     id: ph
