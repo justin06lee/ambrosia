@@ -949,6 +949,8 @@ Window {
         anchors.fill: parent
 
         Shortcuts { window: win }
+        TapHandler { acceptedButtons: Qt.BackButton; onTapped: win.step(-1) }
+        TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: win.step(1) }
 
         // The keys with no field: Delete takes the chosen event away,
         // Return opens its card, Tab goes on to the next.

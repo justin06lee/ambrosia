@@ -915,6 +915,8 @@ Window {
         anchors.fill: parent
 
         Shortcuts { window: win }
+        TapHandler { acceptedButtons: Qt.BackButton; onTapped: if (win.viewing) win.stepViewer(-1) }
+        TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: if (win.viewing) win.stepViewer(1) }
 
         // What a drag carries, behind everything (the sidebar and the
         // pictures' ground cover it): only the grab sees it.
