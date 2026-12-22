@@ -20,6 +20,7 @@ class MessagesClient : public QObject {
     Q_PROPERTY(QString serverInfo READ serverInfo NOTIFY connectionChanged)
     Q_PROPERTY(QVariantList chats READ chats NOTIFY chatsChanged)
     Q_PROPERTY(QStringList pinnedGuids READ pinnedGuids NOTIFY chatsChanged)
+    Q_PROPERTY(QStringList mutedGuids READ mutedGuids NOTIFY chatsChanged)
     Q_PROPERTY(QString activeChatGuid READ activeChatGuid NOTIFY activeChatChanged)
     Q_PROPERTY(QVariantList activeMessages READ activeMessages NOTIFY messagesChanged)
 
@@ -37,6 +38,7 @@ public:
     QString serverInfo() const { return m_serverInfo; }
     QVariantList chats() const { return m_chats; }
     QStringList pinnedGuids() const { return m_pinnedGuids; }
+    QStringList mutedGuids() const { return m_mutedGuids; }
     QString activeChatGuid() const { return m_activeChatGuid; }
     QVariantList activeMessages() const { return m_activeMessages; }
 
@@ -49,6 +51,8 @@ public:
     Q_INVOKABLE void startNewChat(const QString &address, const QString &message);
     Q_INVOKABLE bool isPinned(const QString &guid) const;
     Q_INVOKABLE void togglePin(const QString &guid);
+    Q_INVOKABLE bool isMuted(const QString &guid) const;
+    Q_INVOKABLE void toggleMute(const QString &guid);
     Q_INVOKABLE QVariantList pinnedChats() const;
     Q_INVOKABLE void toggleUnread(const QString &guid);
     Q_INVOKABLE void deleteChat(const QString &guid);
@@ -87,6 +91,7 @@ private:
     QString m_serverInfo;
     QVariantList m_chats;
     QStringList m_pinnedGuids;
+    QStringList m_mutedGuids;
     QString m_activeChatGuid;
     QVariantList m_activeMessages;
     QHash<QString, QVariantList> m_localMessages;

@@ -85,6 +85,12 @@ void MessagesClient::loadConfig()
         if (!s.isEmpty() && !m_pinnedGuids.contains(s))
             m_pinnedGuids.append(s);
     }
+    m_mutedGuids.clear();
+    for (const QJsonValue &v : obj.value(QStringLiteral("mutedGuids")).toArray()) {
+        const QString s = v.toString();
+        if (!s.isEmpty() && !m_mutedGuids.contains(s))
+            m_mutedGuids.append(s);
+    }
 }
 
 void MessagesClient::saveConfig() const
@@ -96,6 +102,10 @@ void MessagesClient::saveConfig() const
     for (const QString &g : m_pinnedGuids)
         pins.append(g);
     obj[QStringLiteral("pinnedGuids")] = pins;
+    QJsonArray muted;
+    for (const QString &g : m_mutedGuids)
+        muted.append(g);
+    obj[QStringLiteral("mutedGuids")] = muted;
     QFile f(m_cfgFile);
     if (f.open(QIODevice::WriteOnly)) {
         f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
@@ -590,6 +600,23 @@ void MessagesClient::togglePin(const QString &guid)
     Q_EMIT chatsChanged();
 }
 
+bool MessagesClient::isMuted(const QString &guid) const
+{
+    return !guid.isEmpty() && m_mutedGuids.contains(guid);
+}
+
+void MessagesClient::toggleMute(const QString &guid)
+{
+    if (guid.isEmpty())
+        return;
+    if (m_mutedGuids.contains(guid))
+        m_mutedGuids.removeAll(guid);
+    else
+        m_mutedGuids.append(guid);
+    saveConfig();
+    Q_EMIT chatsChanged();
+}
+
 QVariantList MessagesClient::pinnedChats() const
 {
     QVariantList out;
@@ -624,6 +651,7 @@ void MessagesClient::deleteChat(const QString &guid)
     if (guid.isEmpty())
         return;
     m_pinnedGuids.removeAll(guid);
+    m_mutedGuids.removeAll(guid);
     saveConfig();
     for (int i = 0; i < m_chats.size(); ++i) {
         if (m_chats[i].toMap().value(QStringLiteral("guid")).toString() == guid) {

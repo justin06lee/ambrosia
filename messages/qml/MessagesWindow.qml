@@ -9,15 +9,40 @@ Window {
     id: win
 
     property string searchQuery: ""
+    property bool threadFindOpen: false
+    property string threadFindQuery: ""
+    property int threadFindCursor: 0
     property string tapbackTargetGuid: ""
     property bool emojiTrayOpen: false
     readonly property bool looksActive: active || App.active
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
 
+    readonly property var threadFindMatches: {
+        const q = threadFindQuery.trim().toLowerCase();
+        if (!threadFindOpen || q === "") return [];
+        const msgs = MessagesClient.activeMessages || [];
+        const hits = [];
+        for (let i = 0; i < msgs.length; ++i) {
+            if (String(msgs[i].text || "").toLowerCase().includes(q))
+                hits.push(i);
+        }
+        return hits;
+    }
+
     function openConnect() { connectSheet.openSheet(); }
     function openNewChat() { newChatSheet.openSheet(); }
     function focusSearch() { searchInput.forceActiveFocus(); searchInput.selectAll(); }
+    function openThreadFind() {
+        threadFindOpen = true;
+        Qt.callLater(() => { threadFindInput.forceActiveFocus(); threadFindInput.selectAll(); });
+    }
+    function stepThreadFind(delta) {
+        const hits = threadFindMatches;
+        if (hits.length === 0) return;
+        threadFindCursor = (threadFindCursor + delta + hits.length) % hits.length;
+        msgList.positionViewAtIndex(hits[threadFindCursor], ListView.Center);
+    }
     function stepChat(delta) {
         const list = MessagesClient.chats;
         if (!list || list.length === 0) return;
@@ -429,7 +454,8 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                text: detailPane.curChat.service || "iMessage"
+                                text: (detailPane.curChat.service || "iMessage")
+                                    + ((MessagesClient.mutedGuids, MessagesClient.isMuted(MessagesClient.activeChatGuid)) ? " · Alerts Hidden" : "")
                                 font.family: Theme.uiFont; font.pixelSize: 10
                                 color: detailPane.isImessage ? Look.imessageBlue : Look.smsGreen
                                 renderType: Text.NativeRendering
@@ -438,14 +464,95 @@ Window {
                     }
                 }
 
-                // Refresh button on top-right
-                Rectangle {
+                // Refresh & Hide Alerts buttons on top-right
+                Row {
                     anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                    width: 32; height: 32; radius: 16
-                    color: refMouse.containsMouse ? Look.pillFill : Look.glassPillFill
-                    border.width: 0.5; border.color: Look.pillRim
-                    Glyph { anchors.centerIn: parent; name: "refresh"; width: 15; height: 15; color: Look.ink }
-                    MouseArea { id: refMouse; anchors.fill: parent; hoverEnabled: true; onClicked: MessagesClient.refreshChats() }
+                    spacing: 8
+                    Rectangle {
+                        readonly property bool muted: (MessagesClient.mutedGuids, MessagesClient.isMuted(MessagesClient.activeChatGuid))
+                        width: 32; height: 32; radius: 16
+                        color: muted ? Look.imessageBlue : (muteMouse.containsMouse ? Look.pillFill : Look.glassPillFill)
+                        border.width: 0.5; border.color: muted ? Look.imessageBlue : Look.pillRim
+                        Text {
+                            anchors.centerIn: parent
+                            text: parent.muted ? "🔕" : "🔔"
+                            font.pixelSize: 13
+                        }
+                        MouseArea {
+                            id: muteMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            enabled: MessagesClient.activeChatGuid !== ""
+                            onClicked: MessagesClient.toggleMute(MessagesClient.activeChatGuid)
+                        }
+                    }
+                    Rectangle {
+                        width: 32; height: 32; radius: 16
+                        color: refMouse.containsMouse ? Look.pillFill : Look.glassPillFill
+                        border.width: 0.5; border.color: Look.pillRim
+                        Glyph { anchors.centerIn: parent; name: "refresh"; width: 15; height: 15; color: Look.ink }
+                        MouseArea { id: refMouse; anchors.fill: parent; hoverEnabled: true; onClicked: MessagesClient.refreshChats() }
+                    }
+                }
+            }
+
+            // Floating In-Thread Find Bar (⇧⌘F)
+            Rectangle {
+                visible: win.threadFindOpen
+                z: 15
+                anchors { right: parent.right; rightMargin: 16; top: chatHeader.bottom; topMargin: 2 }
+                width: 280
+                height: 32
+                radius: 16
+                color: Look.glassPillFill
+                border.width: 0.5
+                border.color: Look.pillRim
+
+                Row {
+                    anchors { fill: parent; leftMargin: 12; rightMargin: 8 }
+                    spacing: 6
+                    TextInput {
+                        id: threadFindInput
+                        width: parent.width - 102
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.family: Theme.uiFont; font.pixelSize: 12; color: Look.ink; clip: true
+                        onTextChanged: {
+                            win.threadFindQuery = text;
+                            win.threadFindCursor = 0;
+                            if (win.threadFindMatches.length > 0)
+                                msgList.positionViewAtIndex(win.threadFindMatches[0], ListView.Center);
+                        }
+                        Keys.onReturnPressed: win.stepThreadFind(1)
+                        Keys.onEscapePressed: { win.threadFindOpen = false; win.threadFindQuery = ""; }
+                        Text {
+                            visible: threadFindInput.text === ""
+                            text: "Find in conversation…"
+                            font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary
+                        }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: win.threadFindQuery.trim() === "" ? "" : (win.threadFindMatches.length > 0 ? ((win.threadFindCursor + 1) + "/" + win.threadFindMatches.length) : "0/0")
+                        font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "‹"
+                        font.pixelSize: 15; color: Look.ink
+                        MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: win.stepThreadFind(-1) }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "›"
+                        font.pixelSize: 15; color: Look.ink
+                        MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: win.stepThreadFind(1) }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "×"
+                        font.pixelSize: 14; color: Look.secondary
+                        MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: { win.threadFindOpen = false; win.threadFindQuery = ""; } }
+                    }
                 }
             }
 

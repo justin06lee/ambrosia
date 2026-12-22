@@ -43,6 +43,12 @@ Platform.MenuBar {
             onTriggered: bar.win.focusSearch()
         }
         Platform.MenuItem {
+            text: "Find in Conversation…"
+            shortcut: "Ctrl+Shift+F"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: bar.win.openThreadFind()
+        }
+        Platform.MenuItem {
             text: "Refresh Conversations"
             shortcut: "Ctrl+R"
             onTriggered: MessagesClient.refreshChats()
@@ -68,6 +74,12 @@ Platform.MenuBar {
             shortcut: "Ctrl+Shift+U"
             enabled: MessagesClient.activeChatGuid !== ""
             onTriggered: MessagesClient.toggleUnread(MessagesClient.activeChatGuid)
+        }
+        Platform.MenuItem {
+            text: (MessagesClient.mutedGuids, MessagesClient.isMuted(MessagesClient.activeChatGuid)) ? "Show Alerts" : "Hide Alerts"
+            shortcut: "Ctrl+Alt+M"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: MessagesClient.toggleMute(MessagesClient.activeChatGuid)
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
