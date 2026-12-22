@@ -1558,6 +1558,9 @@ qt_add_qml_module(ambrosia-settings
         qml/FeedbackLoadingDetailPane.qml
         qml/FeedbackAttachmentsEmptyPane.qml
         qml/FeedbackQuestionGroupHeaderPane.qml
+        qml/KeychainSettingsSheet.qml
+        qml/AutomatorServiceHeaderBar.qml
+        qml/AutomatorFolderActionHeaderBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
