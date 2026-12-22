@@ -37,7 +37,9 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <bit>
 #include <cerrno>
+#include <cmath>
 #include <cstdio>
 #include <functional>
 
@@ -500,6 +502,7 @@ void Library::take(const QList<Photo> &found, const QStringList &folders, bool d
         for (int i = 0; i < m_photos.size(); ++i)
             m_rows.insert(m_photos.at(i).path, i);
         m_indexStale = true;
+        recomputeDuplicates();
         tell(true);
     }
     if (!done)
@@ -604,6 +607,8 @@ bool Library::holds(const QString &source, const Photo &photo) const
         return photo.added >= QDateTime::currentMSecsSinceEpoch() - 30LL * 24 * 3600 * 1000;
     if (source == QLatin1String("videos"))
         return photo.duration > 0;
+    if (source == QLatin1String("duplicates"))
+        return m_duplicatePaths.contains(photo.path);
     if (source == QLatin1String("screenshots")) {
         return photo.path.section(QLatin1Char('/'), -1).startsWith(QLatin1String("screenshot"), Qt::CaseInsensitive)
             || photo.path.contains(QLatin1String("/Screenshots/"), Qt::CaseInsensitive);
@@ -846,6 +851,7 @@ void Library::setHidden(const QStringList &paths, bool on)
     if (!any)
         return;
     save();
+    recomputeDuplicates();
     tell(true);
 }
 
@@ -1181,6 +1187,7 @@ int Library::trash(const QStringList &paths)
         for (int i = 0; i < m_photos.size(); ++i)
             m_rows.insert(m_photos.at(i).path, i);
         m_indexStale = true;
+        recomputeDuplicates();
         tell(true);
         rescan();
     }
@@ -1378,7 +1385,311 @@ QVariantMap computeAutoEnhance(const QImage &source)
         {QStringLiteral("crop"), QStringLiteral("original")},
     };
 }
+
+// ---- duplicate detection helpers ----
+
+QByteArray fileSha256(const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    if (!hash.addData(&file))
+        return {};
+    return hash.result().toHex();
+}
+
+quint64 perceptualDHash(const QImage &image)
+{
+    if (image.isNull())
+        return 0;
+    const QImage small = image.scaled(9, 8, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+                             .convertToFormat(QImage::Format_Grayscale8);
+    quint64 bits = 0;
+    int bit = 0;
+    for (int y = 0; y < 8; ++y) {
+        const uchar *row = small.constScanLine(y);
+        for (int x = 0; x < 8; ++x) {
+            if (row[x] > row[x + 1])
+                bits |= (quint64(1) << bit);
+            ++bit;
+        }
+    }
+    return bits;
+}
+
+quint64 fileDHash(const QString &path)
+{
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QSize sz = reader.size();
+    if (sz.isValid() && (sz.width() > 64 || sz.height() > 64))
+        reader.setScaledSize(QSize(64, 64));
+    const QImage img = reader.read();
+    return perceptualDHash(img);
+}
+
+int hammingDistance64(quint64 a, quint64 b)
+{
+    return std::popcount(a ^ b);
+}
+
+QString photoStampKey(const Photo &p)
+{
+    return p.path + QLatin1Char('|') + QString::number(p.size) + QLatin1Char('|') + QString::number(p.modified);
+}
+
+bool sameAspect(const Photo &a, const Photo &b)
+{
+    if (a.width <= 0 || a.height <= 0 || b.width <= 0 || b.height <= 0)
+        return false;
+    const double ra = double(a.width) / double(a.height);
+    const double rb = double(b.width) / double(b.height);
+    return std::abs(ra - rb) / std::max(ra, rb) <= 0.025;
+}
 } // namespace
+
+void Library::recomputeDuplicates()
+{
+    m_duplicates.clear();
+    m_duplicatePaths.clear();
+
+    // Pass 1: Exact byte duplicates (group by file size first, then SHA-256).
+    QHash<qint64, QList<int>> bySize;
+    for (int i = 0; i < m_photos.size(); ++i) {
+        const Photo &p = m_photos.at(i);
+        if (m_hidden.contains(p.path) || p.size <= 0)
+            continue;
+        bySize[p.size].append(i);
+    }
+
+    QSet<int> grouped;
+    auto pushCluster = [&](const QString &key, QList<int> indices) {
+        if (indices.size() < 2)
+            return;
+        std::sort(indices.begin(), indices.end(), [&](int a, int b) {
+            const Photo &pa = m_photos.at(a);
+            const Photo &pb = m_photos.at(b);
+            const qint64 pxa = qint64(pa.width) * pa.height;
+            const qint64 pxb = qint64(pb.width) * pb.height;
+            if (pxa != pxb)
+                return pxa > pxb;
+            if (pa.size != pb.size)
+                return pa.size > pb.size;
+            if (pa.added != pb.added)
+                return pa.added < pb.added;
+            return pa.path < pb.path;
+        });
+        DuplicateCluster cluster;
+        cluster.key = key;
+        cluster.bestPath = m_photos.at(indices.first()).path;
+        for (int k = 0; k < indices.size(); ++k) {
+            const Photo &p = m_photos.at(indices.at(k));
+            cluster.paths.append(p.path);
+            m_duplicatePaths.insert(p.path);
+            grouped.insert(indices.at(k));
+            if (k > 0)
+                cluster.savedBytes += p.size;
+            cluster.newestTaken = std::max(cluster.newestTaken, p.taken);
+        }
+        m_duplicates.append(cluster);
+    };
+
+    for (auto it = bySize.constBegin(); it != bySize.constEnd(); ++it) {
+        if (it.value().size() < 2)
+            continue;
+        QHash<QByteArray, QList<int>> bySha;
+        for (int idx : it.value()) {
+            const Photo &p = m_photos.at(idx);
+            const QString sk = photoStampKey(p);
+            QByteArray digest = m_shaCache.value(sk);
+            if (digest.isEmpty()) {
+                digest = fileSha256(p.path);
+                if (!digest.isEmpty())
+                    m_shaCache.insert(sk, digest);
+            }
+            if (!digest.isEmpty())
+                bySha[digest].append(idx);
+        }
+        for (auto sit = bySha.constBegin(); sit != bySha.constEnd(); ++sit) {
+            if (sit.value().size() >= 2)
+                pushCluster(QStringLiteral("sha:") + QString::fromLatin1(sit.key()), sit.value());
+        }
+    }
+
+    // Pass 2: Same-second perceptual duplicates (re-encoded / resized copies).
+    QHash<qint64, QList<int>> bySecond;
+    for (int i = 0; i < m_photos.size(); ++i) {
+        if (grouped.contains(i))
+            continue;
+        const Photo &p = m_photos.at(i);
+        if (m_hidden.contains(p.path) || p.duration > 0 || p.taken <= 0 || p.width <= 0 || p.height <= 0)
+            continue;
+        bySecond[p.taken / 1000].append(i);
+    }
+
+    for (auto it = bySecond.constBegin(); it != bySecond.constEnd(); ++it) {
+        if (it.value().size() < 2)
+            continue;
+        const QList<int> &bucket = it.value();
+        QList<quint64> hashes;
+        hashes.reserve(bucket.size());
+        for (int idx : bucket) {
+            const Photo &p = m_photos.at(idx);
+            const QString sk = photoStampKey(p);
+            quint64 h = 0;
+            if (m_dhashCache.contains(sk)) {
+                h = m_dhashCache.value(sk);
+            } else {
+                h = fileDHash(p.path);
+                m_dhashCache.insert(sk, h);
+            }
+            hashes.append(h);
+        }
+        QList<bool> used(bucket.size(), false);
+        for (int a = 0; a < bucket.size(); ++a) {
+            if (used.at(a))
+                continue;
+            QList<int> match = { bucket.at(a) };
+            used[a] = true;
+            for (int b = a + 1; b < bucket.size(); ++b) {
+                if (used.at(b))
+                    continue;
+                if (sameAspect(m_photos.at(bucket.at(a)), m_photos.at(bucket.at(b)))
+                    && hammingDistance64(hashes.at(a), hashes.at(b)) <= 4) {
+                    match.append(bucket.at(b));
+                    used[b] = true;
+                }
+            }
+            if (match.size() >= 2) {
+                const QString key = QStringLiteral("vis:%1:%2")
+                                        .arg(it.key())
+                                        .arg(hashes.at(a), 16, 16, QLatin1Char('0'));
+                pushCluster(key, match);
+            }
+        }
+    }
+
+    std::sort(m_duplicates.begin(), m_duplicates.end(), [](const DuplicateCluster &a, const DuplicateCluster &b) {
+        if (a.newestTaken != b.newestTaken)
+            return a.newestTaken > b.newestTaken;
+        return a.key < b.key;
+    });
+}
+
+QVariantList Library::duplicateGroups() const
+{
+    QVariantList out;
+    out.reserve(m_duplicates.size());
+    for (const DuplicateCluster &cluster : m_duplicates) {
+        QVariantList items;
+        items.reserve(cluster.paths.size());
+        for (const QString &path : cluster.paths) {
+            const int row = m_rows.value(path, -1);
+            if (row < 0)
+                continue;
+            const Photo &p = m_photos.at(row);
+            items.append(QVariantMap{
+                { QStringLiteral("path"), p.path },
+                { QStringLiteral("key"), keyOf(p) },
+                { QStringLiteral("name"), QFileInfo(p.path).fileName() },
+                { QStringLiteral("width"), p.width },
+                { QStringLiteral("height"), p.height },
+                { QStringLiteral("size"), p.size },
+                { QStringLiteral("taken"), p.taken },
+                { QStringLiteral("isBest"), p.path == cluster.bestPath },
+                { QStringLiteral("exact"), cluster.key.startsWith(QLatin1String("sha:")) },
+            });
+        }
+        if (items.size() < 2)
+            continue;
+        out.append(QVariantMap{
+            { QStringLiteral("key"), cluster.key },
+            { QStringLiteral("count"), items.size() },
+            { QStringLiteral("bestPath"), cluster.bestPath },
+            { QStringLiteral("savedBytes"), cluster.savedBytes },
+            { QStringLiteral("taken"), cluster.newestTaken },
+            { QStringLiteral("exact"), cluster.key.startsWith(QLatin1String("sha:")) },
+            { QStringLiteral("items"), items },
+        });
+    }
+    return out;
+}
+
+void Library::mergeMetadataIntoBest(const QString &bestPath, const QStringList &extras)
+{
+    for (const QString &extra : extras) {
+        if (m_favorites.contains(extra))
+            m_favorites.insert(bestPath);
+        if (m_titles.value(bestPath).isEmpty() && !m_titles.value(extra).isEmpty())
+            m_titles.insert(bestPath, m_titles.value(extra));
+        if (m_captions.value(bestPath).isEmpty() && !m_captions.value(extra).isEmpty())
+            m_captions.insert(bestPath, m_captions.value(extra));
+        const QStringList extraKws = m_keywords.value(extra);
+        if (!extraKws.isEmpty()) {
+            QStringList merged = m_keywords.value(bestPath);
+            for (const QString &kw : extraKws) {
+                bool exists = false;
+                for (const QString &cur : std::as_const(merged)) {
+                    if (cur.compare(kw, Qt::CaseInsensitive) == 0) {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists)
+                    merged.append(kw);
+            }
+            m_keywords.insert(bestPath, merged);
+        }
+        if (!m_edits.contains(bestPath) && m_edits.contains(extra))
+            m_edits.insert(bestPath, m_edits.value(extra));
+        for (Album &album : m_albums) {
+            const int idx = album.photos.indexOf(extra);
+            if (idx >= 0 && !album.photos.contains(bestPath))
+                album.photos.insert(idx, bestPath);
+        }
+    }
+}
+
+int Library::mergeDuplicateGroup(const QString &key)
+{
+    for (const DuplicateCluster &cluster : std::as_const(m_duplicates)) {
+        if (cluster.key != key)
+            continue;
+        QStringList extras;
+        for (const QString &p : cluster.paths) {
+            if (p != cluster.bestPath)
+                extras.append(p);
+        }
+        if (extras.isEmpty())
+            return 0;
+        mergeMetadataIntoBest(cluster.bestPath, extras);
+        save();
+        return trash(extras);
+    }
+    return 0;
+}
+
+int Library::mergeAllDuplicates()
+{
+    QStringList allExtras;
+    const QList<DuplicateCluster> clusters = m_duplicates;
+    for (const DuplicateCluster &cluster : clusters) {
+        QStringList extras;
+        for (const QString &p : cluster.paths) {
+            if (p != cluster.bestPath)
+                extras.append(p);
+        }
+        if (extras.isEmpty())
+            continue;
+        mergeMetadataIntoBest(cluster.bestPath, extras);
+        allExtras.append(extras);
+    }
+    if (allExtras.isEmpty())
+        return 0;
+    save();
+    return trash(allExtras);
+}
 
 QVariantMap Library::editParams(const QString &path) const
 {

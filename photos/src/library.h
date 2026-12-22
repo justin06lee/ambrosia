@@ -60,6 +60,9 @@ class Library : public QObject
     // The folders under the pictures folder with pictures in them or in
     // the folders inside them: [{ path, name, depth, count }].
     Q_PROPERTY(QVariantList folders READ folders NOTIFY changed)
+    // Duplicate clusters (exact byte matches + same-second perceptual matches):
+    // [{ key, count, bestPath, savedBytes, taken, items: [{ path, key, name, width, height, size, isBest }] }].
+    Q_PROPERTY(QVariantList duplicateGroups READ duplicateGroups NOTIFY changed)
 
 public:
     // `own`: kept beside the pictures, in a hidden folder there, and not
@@ -76,6 +79,7 @@ public:
     QVariantList smartAlbums() const;
     QVariantList albumFolders() const;
     QVariantList folders() const;
+    QVariantList duplicateGroups() const;
     // Where thumbnails are kept.
     QString cache() const { return m_cache; }
 
@@ -120,6 +124,10 @@ public:
     Q_INVOKABLE void renameSmartAlbum(const QString &id, const QString &name);
     Q_INVOKABLE void deleteSmartAlbum(const QString &id);
     Q_INVOKABLE QString smartAlbumName(const QString &id) const;
+
+    // Duplicate detection & merging (keeps highest resolution, merges metadata/albums, trashes extras).
+    Q_INVOKABLE int mergeDuplicateGroup(const QString &key);
+    Q_INVOKABLE int mergeAllDuplicates();
 
     // To the Trash: how many went.
     Q_INVOKABLE int trash(const QStringList &paths);
@@ -190,11 +198,20 @@ private:
         QString matchMode; // "all" | "any"
         QList<SmartRule> rules;
     };
+    struct DuplicateCluster {
+        QString key;
+        QString bestPath;
+        QStringList paths;
+        qint64 savedBytes = 0;
+        qint64 newestTaken = 0;
+    };
 
     void load();
     void save() const;
     void loadIndex();
     void saveIndex() const;
+    void recomputeDuplicates();
+    void mergeMetadataIntoBest(const QString &bestPath, const QStringList &extras);
     void take(const QList<Photo> &found, const QStringList &folders, bool done);
     // The thumbnails kept for pictures that are gone, or as they were
     // before they changed, are removed (on another thread).
@@ -226,6 +243,10 @@ private:
     QList<Album> m_albums;
     QList<AlbumFolder> m_albumFolders;
     QList<SmartAlbum> m_smartAlbums;
+    mutable QHash<QString, QByteArray> m_shaCache;
+    mutable QHash<QString, quint64> m_dhashCache;
+    QList<DuplicateCluster> m_duplicates;
+    QSet<QString> m_duplicatePaths;
     QList<Shelf *> m_shelves;
     int m_revision = 0;
     bool m_scanning = false;

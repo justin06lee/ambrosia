@@ -62,6 +62,7 @@ qt_add_qml_module(ambrosia-photos
         qml/Toolbar.qml
         qml/Sidebar.qml
         qml/PhotoGrid.qml
+        qml/DuplicatesView.qml
         qml/Cards.qml
         qml/Viewer.qml
         qml/ViewerFilmstrip.qml

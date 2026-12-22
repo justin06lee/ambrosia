@@ -115,6 +115,11 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Edit Photo"; shortcut: "Ctrl+Return"; enabled: bar.some > 0; onTriggered: bar.photos.act("editPhoto", bar.photos.toggleEditMode) }
         Platform.MenuItem { text: "Revert to Original"; enabled: bar.some > 0; onTriggered: bar.photos.revertEditsPicked() }
         Platform.MenuItem { text: "Adjust Date and Time…"; enabled: bar.some > 0; onTriggered: bar.photos.act("adjustDateTime", bar.photos.openAdjustDateTime) }
+        Platform.MenuItem {
+            text: "Show Duplicates"
+            enabled: Library.countOf("duplicates") > 0
+            onTriggered: { bar.photos.source = "duplicates"; bar.photos.query = ""; bar.photos.showing = -1; }
+        }
         Platform.MenuSeparator {}
         // (Space, with no field in use: the window's keys have it.)
         Platform.MenuItem {
