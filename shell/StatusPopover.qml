@@ -167,8 +167,10 @@ Item {
                     if (n.connected) return;
                     if (n.known || n.security === openSec) n.connect();
                     else Popups.confirm(QsWindow.window?.screen ?? null, {
+                        glyph: "wifi",
                         title: `The Wi-Fi network “${n.name}” requires a password.`,
                         text: "",
+                        placeholder: "Password",
                         accept: "Join",
                         password: true,
                         action: pw => n.connectWithPsk(pw),

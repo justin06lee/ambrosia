@@ -24,8 +24,10 @@ Item {
     property var confirmation: null
     readonly property bool checkOn: confirmation?.check ? !!confirmation.check.of[confirmation.check.property] : false
     property int secondsLeft: 0
+    property bool revealPassword: false
     function begin() {
         password.text = "";
+        revealPassword = false;
         waiting = false;
         secondsLeft = visible ? (confirmation?.countdown?.seconds ?? 0) : 0;
     }
@@ -226,6 +228,33 @@ Item {
 
         Item { visible: dialog.confirmation?.password === true; width: 1; height: 14 }
 
+        // Optional read-only account name field (macOS SecurityAgent User Name row).
+        Rectangle {
+            visible: dialog.confirmation?.password === true && (dialog.confirmation?.account ?? "") !== ""
+            x: -6
+            width: 228
+            height: 26
+            radius: 6
+            color: Theme.dark ? "#222121" : "#f7f7f7"
+            border.width: 1
+            border.color: Theme.dark ? "#353434" : "#e5e5e5"
+
+            Label {
+                anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+                text: dialog.confirmation?.account ?? ""
+                font.pixelSize: Theme.text.body.size
+                color: Theme.dark ? "#b5b4b3" : "#5e5e5e"
+            }
+        }
+
+        Item {
+            visible: dialog.confirmation?.password === true && (dialog.confirmation?.account ?? "") !== ""
+            width: 1
+            height: 8
+        }
+
         Rectangle {
             visible: dialog.confirmation?.password === true
             x: -6
@@ -246,11 +275,20 @@ Item {
                 border.color: Theme.dark ? "#2c6f9d" : "#97b7fb"
             }
 
+            Label {
+                visible: password.text === ""
+                anchors { fill: parent; leftMargin: 8; rightMargin: 28 }
+                verticalAlignment: Text.AlignVCenter
+                text: dialog.confirmation?.placeholder ?? "Password"
+                font.pixelSize: Theme.text.body.size
+                color: Theme.dark ? "#6d6c6b" : "#9b9a99"
+            }
+
             TextInput {
                 id: password
-                anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                anchors { fill: parent; leftMargin: 8; rightMargin: dialog.confirmation?.shown ? 8 : 28 }
                 verticalAlignment: TextInput.AlignVCenter
-                echoMode: dialog.confirmation?.shown ? TextInput.Normal : TextInput.Password
+                echoMode: (dialog.confirmation?.shown || dialog.revealPassword) ? TextInput.Normal : TextInput.Password
                 enabled: !dialog.waiting
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.body.size
@@ -259,6 +297,50 @@ Item {
                 clip: true
                 onAccepted: dialog.accept()
                 Keys.onEscapePressed: Popups.close()
+            }
+
+            // Show/hide password toggle inside right edge of the field.
+            Item {
+                visible: !dialog.confirmation?.shown
+                anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                width: 20
+                height: 20
+
+                Shape {
+                    anchors.centerIn: parent
+                    width: 14
+                    height: 14
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeColor: Theme.dark ? "#9a9998" : "#707070"
+                        strokeWidth: 1.3
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        joinStyle: ShapePath.RoundJoin
+                        PathSvg { path: "M1.2 7C2.6 4.4 4.7 3.2 7 3.2S11.4 4.4 12.8 7C11.4 9.6 9.3 10.8 7 10.8S2.6 9.6 1.2 7Z" }
+                    }
+                    ShapePath {
+                        strokeColor: Theme.dark ? "#9a9998" : "#707070"
+                        strokeWidth: 1.3
+                        fillColor: "transparent"
+                        PathAngleArc { centerX: 7; centerY: 7; radiusX: 1.9; radiusY: 1.9; startAngle: 0; sweepAngle: 360 }
+                    }
+                    ShapePath {
+                        strokeColor: dialog.revealPassword ? (Theme.dark ? "#9a9998" : "#707070") : "transparent"
+                        strokeWidth: 1.3
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        PathSvg { path: "M2.4 2.4L11.6 11.6" }
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        dialog.revealPassword = !dialog.revealPassword;
+                        password.forceActiveFocus();
+                    }
+                }
             }
         }
 
