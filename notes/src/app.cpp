@@ -28,6 +28,87 @@ App::App(const Options &options)
     connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::appearanceChanged);
 }
 
+App::~App()
+{
+    stopSpeaking();
+}
+
+bool App::speak(const QString &text)
+{
+    stopSpeaking();
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty())
+        return false;
+
+    QString program;
+    QStringList args;
+    bool useStdin = false;
+    if (const QString p = QStandardPaths::findExecutable(QStringLiteral("spd-say")); !p.isEmpty()) {
+        program = p;
+        args << QStringLiteral("--wait") << QStringLiteral("--") << trimmed.left(16384);
+    } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("espeak-ng")); !p.isEmpty()) {
+        program = p;
+        args << QStringLiteral("--stdin");
+        useStdin = true;
+    } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("espeak")); !p.isEmpty()) {
+        program = p;
+        args << QStringLiteral("--stdin");
+        useStdin = true;
+    } else {
+        return false;
+    }
+
+    auto *proc = new QProcess(this);
+    m_speech = proc;
+    m_speaking = true;
+    Q_EMIT speakingChanged();
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        if (m_speech == proc) {
+            m_speech = nullptr;
+            if (m_speaking) {
+                m_speaking = false;
+                Q_EMIT speakingChanged();
+            }
+        }
+        proc->deleteLater();
+    });
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError) {
+        if (m_speech == proc) {
+            m_speech = nullptr;
+            if (m_speaking) {
+                m_speaking = false;
+                Q_EMIT speakingChanged();
+            }
+        }
+        proc->deleteLater();
+    });
+    proc->start(program, args);
+    if (useStdin) {
+        proc->write(trimmed.toUtf8());
+        proc->closeWriteChannel();
+    }
+    return true;
+}
+
+void App::stopSpeaking()
+{
+    if (m_speech) {
+        QProcess *proc = m_speech;
+        m_speech = nullptr;
+        proc->disconnect(this);
+        if (proc->state() != QProcess::NotRunning) {
+            proc->terminate();
+            if (!proc->waitForFinished(250))
+                proc->kill();
+        }
+        proc->deleteLater();
+    }
+    if (m_speaking) {
+        m_speaking = false;
+        Q_EMIT speakingChanged();
+    }
+}
+
 App *App::create(QQmlEngine *, QJSEngine *)
 {
     return s_instance;

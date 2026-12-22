@@ -128,6 +128,22 @@ QtObject {
         if (window.open !== null)
             pane.changeCase(how);
     }
+    function startSpeaking() {
+        if (window.open === null || !pane.edit)
+            return;
+        const text = pane.edit.selectedText !== "" ? pane.edit.selectedText : pane.edit.getText(0, pane.edit.length);
+        App.speak(text);
+    }
+    function stopSpeaking() {
+        App.stopSpeaking();
+    }
+    function insertDateTime() {
+        if (window.open === null || !window.editable || !pane.edit)
+            return;
+        const stamp = Qt.formatDateTime(new Date(), App.hour24 ? "yyyy-MM-dd HH:mm" : "MMM d, yyyy 'at' h:mm AP");
+        pane.edit.remove(pane.edit.selectionStart, pane.edit.selectionEnd);
+        pane.edit.insert(pane.edit.cursorPosition, stamp);
+    }
 
     function exportPdf() {
         if (window.open === null)

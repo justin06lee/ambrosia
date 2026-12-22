@@ -985,6 +985,9 @@ Window {
         substitutionsWindow.item.requestActivate();
     }
     function changeCase(how) { deeds.changeCase(how); }
+    function startSpeaking() { deeds.startSpeaking(); }
+    function stopSpeaking() { deeds.stopSpeaking(); }
+    function insertDateTime() { deeds.insertDateTime(); }
     function exportPdf() { deeds.exportPdf(); }
     function exportMarkdown() { deeds.exportMarkdown(); }
     function importNotes() { App.chooseImportFiles(); }
