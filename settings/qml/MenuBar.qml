@@ -37,17 +37,33 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Find"; shortcut: "Ctrl+F"; onTriggered: bar.settings.act("find", bar.settings.findPane) }
     }
     Platform.Menu {
+        id: viewMenu
         onAboutToShow: bar.settings.menusOpen += 1
         onAboutToHide: bar.settings.menusOpen = Math.max(0, bar.settings.menusOpen - 1)
         title: "View"
         Platform.MenuItem { text: "Back"; shortcut: "Ctrl+["; enabled: bar.settings.canGoBack; onTriggered: bar.settings.act("back", bar.settings.back) }
         Platform.MenuItem { text: "Forward"; shortcut: "Ctrl+]"; enabled: bar.settings.canGoForward; onTriggered: bar.settings.act("forward", bar.settings.forward) }
+        Platform.MenuSeparator {}
+        Instantiator {
+            model: Panes.alphabetical
+            delegate: Platform.MenuItem {
+                required property var modelData
+                text: modelData.name
+                checkable: true
+                checked: bar.settings.sidebarPane === modelData.id
+                onTriggered: bar.settings.choose(modelData.id)
+            }
+            onObjectAdded: (index, object) => viewMenu.insertItem(index + 3, object)
+            onObjectRemoved: (index, object) => viewMenu.removeItem(object)
+        }
     }
     Platform.Menu {
         onAboutToShow: bar.settings.menusOpen += 1
         onAboutToHide: bar.settings.menusOpen = Math.max(0, bar.settings.menusOpen - 1)
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.settings.act("minimize", bar.settings.showMinimized) }
+        Platform.MenuItem { text: "Zoom"; onTriggered: bar.settings.visibility === Window.Maximized ? bar.settings.showNormal() : bar.settings.showMaximized() }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.settings.act("close", bar.settings.close) }
     }
 }
