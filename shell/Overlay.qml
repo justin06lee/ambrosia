@@ -151,12 +151,14 @@ PopupWindow {
                     if (menu) menu.jump(true);
                     else if (stack.visible) stack.jump(true);
                     else if (statusPopover.visible) statusPopover.jump(true);
+                    else if (controlCenter.open) controlCenter.jumpFocus(true);
                     break;
                 case Qt.Key_End:
                     if (fielded && depth === 1) return;
                     if (menu) menu.jump(false);
                     else if (stack.visible) stack.jump(false);
                     else if (statusPopover.visible) statusPopover.jump(false);
+                    else if (controlCenter.open) controlCenter.jumpFocus(false);
                     break;
                 case Qt.Key_Right:
                     if (menu) {
@@ -221,6 +223,12 @@ PopupWindow {
                             && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
                             && event.key === Qt.Key_M) {
                         statusPopover.toggleHeaderSwitch();
+                        break;
+                    }
+                    if (controlCenter.open
+                            && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                            && event.key === Qt.Key_M) {
+                        controlCenter.toggleMute();
                         break;
                     }
                     if (notificationCenter.open && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) && event.key === Qt.Key_E) {

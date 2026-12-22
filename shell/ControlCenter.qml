@@ -67,6 +67,15 @@ Item {
         focusIndex = (focusIndex + delta + moduleCount) % moduleCount;
     }
 
+    function jumpFocus(first) {
+        focusIndex = first ? 0 : moduleCount - 1;
+    }
+
+    function toggleMute() {
+        if (sound.sink?.audio)
+            sound.sink.audio.muted = !sound.sink.audio.muted;
+    }
+
     function stepHorizontal(delta) {
         if (focusIndex < 0) {
             focusIndex = 0;
@@ -213,6 +222,7 @@ Item {
             detail: !Networking.wifiEnabled ? "Off" : network ? network.name : "Not Connected"
             onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "wifi", (QsWindow.window?.width ?? 1440) - 160)
+            onAltOpened: { Popups.close(); Session.settings("wifi"); }
         }
 
         // Bluetooth
@@ -229,6 +239,7 @@ Item {
             detail: !adapter ? "Unavailable" : !adapter.enabled ? "Off" : device ? device.name : "On"
             onToggled: adapter.enabled = !adapter.enabled
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "bluetooth", (QsWindow.window?.width ?? 1440) - 160)
+            onAltOpened: { Popups.close(); Session.settings("bluetooth"); }
         }
 
         // Now Playing
@@ -310,6 +321,15 @@ Item {
                         visible: status === Image.Ready
                     }
                 }
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: nowPlaying.player?.canRaise ?? false
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        nowPlaying.player.raise();
+                        Popups.close();
+                    }
+                }
             }
 
             Column {
@@ -363,6 +383,7 @@ Item {
             detail: Settings.airdrop === "off" ? "Off" : Settings.airdrop === "everyone" ? "Everyone" : "Contacts\nOnly"
             onToggled: Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off"
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "airdrop", (QsWindow.window?.width ?? 1440) - 160)
+            onAltOpened: { Popups.close(); Session.settings("sharing"); }
         }
 
         // Stage Manager
@@ -431,6 +452,7 @@ Item {
                     Settings.dndUntil = 0;
             }
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "focus", (QsWindow.window?.width ?? 1440) - 160)
+            onAltOpened: { Popups.close(); Session.settings("focus"); }
         }
 
         // Display brightness: macOS 27.3 Golden Gate removed the right-end monitor
@@ -448,6 +470,7 @@ Item {
             onMoved: value => { if (Brightness.available) Brightness.set(value); }
             onLowIconClicked: { if (Brightness.available) Brightness.set(Math.max(0.05, Brightness.value - 0.1)); }
             onHighIconClicked: { if (Brightness.available) Brightness.set(Math.min(1, Brightness.value + 0.1)); }
+            onAltOpened: { Popups.close(); Session.settings("displays"); }
         }
 
         // Sound, and its output at the end.
@@ -479,6 +502,7 @@ Item {
                 Session.sound("audio-volume-change");
             }
             onEndClicked: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "sound", (QsWindow.window?.width ?? 1440) - 160)
+            onAltOpened: { Popups.close(); Session.settings("sound"); }
 
             PwObjectTracker { objects: [sound.sink] }
         }
@@ -493,6 +517,16 @@ Item {
             width: cc.span(4)
             height: cc.unit
             radius: 24
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: mouse => {
+                    if (mouse.modifiers & Qt.AltModifier) {
+                        Popups.close();
+                        Session.settings("appearance");
+                    }
+                }
+            }
 
             Column {
                 anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 18; verticalCenter: parent.verticalCenter }
@@ -639,6 +673,7 @@ Item {
         property bool on
         signal toggled
         signal opened
+        signal altOpened
 
         x: position.x
         y: position.y
@@ -648,7 +683,10 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: pill.opened()
+            onClicked: mouse => {
+                if (mouse.modifiers & Qt.AltModifier) pill.altOpened();
+                else pill.opened();
+            }
         }
         Toggle {
             id: pillToggle
@@ -806,12 +844,20 @@ Item {
         signal lowIconClicked
         signal highIconClicked
         signal endClicked
+        signal altOpened
 
         x: position.x
         y: position.y
         width: cc.span(4)
         height: cc.unit
         radius: 24
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: mouse => {
+                if (mouse.modifiers & Qt.AltModifier) barModule.altOpened();
+            }
+        }
 
         Column {
             anchors { left: parent.left; right: parent.right; leftMargin: 17; rightMargin: 14; top: parent.top; topMargin: 10 }
