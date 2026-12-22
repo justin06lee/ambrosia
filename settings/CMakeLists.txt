@@ -2104,6 +2104,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorMoveFinderItemsActionPane.qml
     qml/AutomatorFilterPhotosActionPane.qml
     qml/AutomatorFilterTracksActionPane.qml
+    qml/AutomatorDownloadUrlsActionPane.qml
+    qml/AutomatorSetApplicationActionPane.qml
+    qml/AutomatorLaunchApplicationActionPane.qml
+    qml/AutomatorNewAliasesActionPane.qml
+    qml/AutomatorFindFinderItemsActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
