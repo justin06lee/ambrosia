@@ -7,6 +7,7 @@ import Ambrosia
 import "nc_calendar.mjs" as NcCal
 import "nc_batteries.mjs" as NcBat
 import "nc_worldclock.mjs" as NcClock
+import "nc_notes.mjs" as NcNotes
 
 // Notification Center, which the clock opens as on macOS 26: a column down
 // the right of the screen, on the glass of its cards alone. At the top, the
@@ -47,6 +48,7 @@ Item {
     property var todayEvents: []
     property var dueReminders: []
     property var batteries: []
+    property var recentNotes: []
 
     width: 344
     height: flick.y + flick.height
@@ -66,6 +68,7 @@ Item {
             if (!calReader.running) calReader.running = true;
             if (!remReader.running) remReader.running = true;
             if (!batReader.running) batReader.running = true;
+            if (!notesReader.running) notesReader.running = true;
         }
     }
 
@@ -99,6 +102,45 @@ Item {
             }
         }
     }
+    Process {
+        id: notesReader
+        command: ["python3", "-c",
+            'import os, re\n'
+            + 'ndir = os.path.expanduser("~/.local/share/ambrosia/notes")\n'
+            + 'if not os.path.isdir(ndir): raise SystemExit(0)\n'
+            + 'rows = []\n'
+            + 'for root, dirs, files in os.walk(ndir):\n'
+            + '    dirs[:] = [d for d in dirs if not d.startswith(".")]\n'
+            + '    rel = os.path.relpath(root, ndir)\n'
+            + '    folder = "Notes" if rel == "." else rel\n'
+            + '    for fn in files:\n'
+            + '        if not fn.endswith(".md"): continue\n'
+            + '        p = os.path.join(root, fn)\n'
+            + '        try:\n'
+            + '            mt = int(os.path.getmtime(p))\n'
+            + '            txt = open(p, "r", encoding="utf-8", errors="ignore").read(4096)\n'
+            + '        except Exception: continue\n'
+            + '        title, body = "", txt\n'
+            + '        if txt.startswith("---"):\n'
+            + '            end = txt.find("\\n---", 3)\n'
+            + '            if end > 0:\n'
+            + '                m = re.search(r"^lock-title:\\s*(.+)$", txt[3:end], re.M)\n'
+            + '                if m: title = m.group(1).strip()\n'
+            + '                body = txt[end+4:]\n'
+            + '        lines = [ln.lstrip("#*- ").strip() for ln in body.splitlines() if ln.strip()]\n'
+            + '        if not title and lines: title = lines[0]\n'
+            + '        snippet = lines[1] if len(lines) > 1 else ""\n'
+            + '        if title:\n'
+            + '            clean = lambda s: s.replace("\\t", " ").replace("\\n", " ")[:90]\n'
+            + '            rows.append((mt, f"{mt}\\t{clean(folder)}\\t{clean(title)}\\t{clean(snippet)}\\t{p}"))\n'
+            + 'rows.sort(key=lambda r: r[0], reverse=True)\n'
+            + 'for _, ln in rows[:6]: print(ln)\n']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                nc.recentNotes = NcNotes.parseRecentNotes(text, 3, clock.date);
+            }
+        }
+    }
 
     function cardAreas() {
         const list = [];
@@ -110,6 +152,7 @@ Item {
         list.push(worldClockWidget.blurArea);
         if (remindersWidget.visible) list.push(remindersWidget.blurArea);
         if (batteriesWidget.visible) list.push(batteriesWidget.blurArea);
+        if (notesWidget.visible) list.push(notesWidget.blurArea);
         return list;
     }
     function moved() {
@@ -239,6 +282,13 @@ Item {
                 WorldClockWidget {
                     id: worldClockWidget
                     readonly property Region blurArea: Region { item: worldClockWidget; radius: 22 }
+                }
+
+                // Live macOS-style Notes widget (3 most recently edited local notes).
+                NotesWidget {
+                    id: notesWidget
+                    visible: nc.recentNotes.length > 0
+                    readonly property Region blurArea: Region { item: notesWidget; radius: 22 }
                 }
             }
         }
@@ -677,6 +727,112 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // macOS 27.3 Notes medium widget: amber header bar + 3 recently edited notes.
+    component NotesWidget: Item {
+        id: nw
+        width: nc.width
+        height: 40 + nwCol.implicitHeight + 10
+        onYChanged: nc.moved()
+        onHeightChanged: nc.moved()
+
+        Glass {
+            anchors.fill: parent
+            material: "clear"
+            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.56)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            radius: 22
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+
+        // Amber macOS Notes widget top strip.
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            height: 34
+            topLeftRadius: 22
+            topRightRadius: 22
+            color: Theme.dark ? "#d49b00" : "#f5b800"
+
+            Label {
+                x: 16
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Notes"
+                font.pixelSize: 13
+                font.weight: Font.Bold
+                color: "#ffffff"
+            }
+            Label {
+                anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                text: nc.recentNotes.length + (nc.recentNotes.length === 1 ? " Note" : " Notes")
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                color: Qt.rgba(1, 1, 1, 0.88)
+            }
+        }
+
+        Column {
+            id: nwCol
+            x: 16
+            y: 40
+            width: parent.width - 32
+            spacing: 0
+
+            Repeater {
+                model: nc.recentNotes
+                Item {
+                    id: nRow
+                    required property var modelData
+                    required property int index
+                    width: nwCol.width
+                    height: 36
+
+                    Rectangle {
+                        visible: nRow.index > 0
+                        anchors { left: parent.left; right: parent.right; top: parent.top }
+                        height: 0.5
+                        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
+                    }
+
+                    Label {
+                        id: nTitle
+                        x: 0
+                        y: 5
+                        width: parent.width - nWhen.implicitWidth - 8
+                        elide: Text.ElideRight
+                        text: nRow.modelData.title
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                        color: Theme.color.label.primary
+                    }
+                    Label {
+                        id: nWhen
+                        anchors { right: parent.right; baseline: nTitle.baseline }
+                        text: nRow.modelData.when
+                        font.pixelSize: 10
+                        font.features: ({ "tnum": 1 })
+                        color: Theme.color.label.secondary
+                    }
+                    Label {
+                        x: 0
+                        y: 20
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: nRow.modelData.snippet !== "" ? (nRow.modelData.folder + " · " + nRow.modelData.snippet) : nRow.modelData.folder
+                        font.pixelSize: 11
+                        color: Theme.color.label.secondary
+                    }
+                }
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { Popups.notificationCenterOpen = false; Session.launch("org.ambrosia.notes"); }
         }
     }
 
