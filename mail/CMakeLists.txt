@@ -139,6 +139,8 @@ qt_add_qml_module(ambrosia-mail
         qml/RichMessageRow.qml
         qml/RichMessageChildRow.qml
         qml/MailFavoritesScopeBar.qml
+        qml/MailColumnHeaderBar.qml
+        qml/MailComposeHeaderFieldsPane.qml
 )
 
 target_include_directories(ambrosia-mail PRIVATE src ../kit)

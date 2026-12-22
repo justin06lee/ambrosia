@@ -1708,6 +1708,8 @@ qt_add_qml_module(ambrosia-settings
         qml/AvbInputStreamInfoInspectorPane.qml
         qml/AvbOutputStreamInfoInspectorPane.qml
         qml/AvbPtpInstanceInfoInspectorPane.qml
+        qml/AvbPtpPortInfoInspectorPane.qml
+        qml/AvbExecuteSequenceProgressPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
