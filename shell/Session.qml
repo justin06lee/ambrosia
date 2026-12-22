@@ -89,17 +89,18 @@ Singleton {
         const uris = paths.map(p => "file://" + p.split("/").map(encodeURIComponent).join("/")).join("\r\n") + "\r\n";
         Quickshell.execDetached(["sh", "-c", 'printf "%s" "$1" | wl-copy --type text/uri-list', "sh", uris]);
     }
-    // Pastes copied file URLs from the Wayland clipboard into `folder` (⌘V on Desktop).
-    function pasteFiles(folder) {
+    // Pastes (or moves when moveOnly is true) copied file URLs from the Wayland clipboard into `folder` (⌘V / ⌥⌘V on Desktop).
+    function pasteFiles(folder, moveOnly) {
         if (!folder) return;
         const dest = "file://" + folder.split("/").map(encodeURIComponent).join("/") + "/";
+        const op = moveOnly ? "move" : "copy";
         Quickshell.execDetached(["sh", "-c",
-            'dest="$1"; uris=$(wl-paste --type text/uri-list 2>/dev/null || true);'
+            'op="$1"; dest="$2"; uris=$(wl-paste --type text/uri-list 2>/dev/null || true);'
             + ' [ -n "$uris" ] || exit 0;'
             + ' set --; IFS=$(printf "\\r\\n");'
             + ' for u in $uris; do case "$u" in file://*) set -- "$@" "$u" ;; esac; done;'
-            + ' [ "$#" -gt 0 ] && kioclient copy "$@" "$dest" && /usr/lib/ambrosia/sound complete-copy',
-            "sh", dest]);
+            + ' [ "$#" -gt 0 ] && kioclient "$op" "$@" "$dest" && /usr/lib/ambrosia/sound complete-copy',
+            "sh", op, dest]);
     }
     // Moves files (URLs) to the trash. While Files runs it does the moving,
     // so Edit > Undo there can put them back; KIO's own move (kioclient)
