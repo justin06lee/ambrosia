@@ -18,6 +18,13 @@ Item {
     // The apps with a window, as { row, name, icon, appId }, read when this opens.
     property var running: []
     property int current: 0
+    property string typed: ""
+    onCurrentChanged: ensureVisible()
+    Timer {
+        id: clearTyped
+        interval: 900
+        onTriggered: panel.typed = ""
+    }
     readonly property bool isFiles: {
         const app = running[current];
         if (!app) return false;
@@ -55,6 +62,30 @@ Item {
     }
     function move(step) {
         if (running.length > 0) current = Math.max(0, Math.min(running.length - 1, current + step));
+    }
+    function jump(index) {
+        if (running.length > 0) current = Math.max(0, Math.min(running.length - 1, index));
+    }
+    function typeAhead(ch) {
+        const c = String(ch ?? "").trim().toLowerCase();
+        if (!c || running.length === 0) return;
+        typed += c;
+        clearTyped.restart();
+        let idx = running.findIndex(app => app.name.toLowerCase().startsWith(typed));
+        if (idx < 0 && typed.length > 1) {
+            typed = c;
+            idx = running.findIndex(app => app.name.toLowerCase().startsWith(typed));
+        }
+        if (idx >= 0) current = idx;
+    }
+    function ensureVisible() {
+        if (current < 0 || list.height <= 0) return;
+        const rowY = 2 + current * 22;
+        const rowH = 22;
+        if (rowY < list.contentY)
+            list.contentY = rowY;
+        else if (rowY + rowH > list.contentY + list.height)
+            list.contentY = Math.max(0, rowY + rowH - list.height);
     }
     function accept() {
         const app = running[current];

@@ -24,8 +24,17 @@ Scope {
     property string text: ""
     property bool up: false
     property bool scrubbing: false
+    property double lastPopMs: 0
     readonly property var sink: Pipewire.defaultAudioSink
     PwObjectTracker { objects: hud.sink ? [hud.sink] : [] }
+
+    function popVolume() {
+        const now = Date.now();
+        if (now - lastPopMs >= 90) {
+            lastPopMs = now;
+            Session.sound("audio-volume-change");
+        }
+    }
 
     function show(glyph, level, text, kind) {
         // With the control center open its own sliders move; that is enough.
@@ -48,6 +57,8 @@ Scope {
                 hud.sink.audio.muted = clamped <= 0.001;
                 hud.sink.audio.volume = clamped;
             }
+            if (clamped > 0.001)
+                popVolume();
         } else if (hud.kind === "brightness" && Brightness.available) {
             Brightness.set(clamped);
         }
@@ -77,6 +88,8 @@ Scope {
         case "volumeChanged":
             // Percent, and what counts as full (150 with "raise maximum volume").
             show(said[0] > 0 ? "speaker" : "speakerOff", said[0] / (said[1] > 0 ? said[1] : 100), "", "volume");
+            if (said[0] > 0)
+                popVolume();
             break;
         case "brightnessChanged":
         case "keyboardBrightnessChanged":
