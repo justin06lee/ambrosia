@@ -1818,6 +1818,11 @@ qt_add_qml_module(ambrosia-settings
         qml/VoiceOverTablesLessonPane.qml
         qml/TouchBarFunctionRow.qml
         qml/SuggestionsPagingPopover.qml
+        qml/ClockAlarmEditorSheet.qml
+        qml/AutomatorLibrarySidebarPane.qml
+        qml/AccountAuthPadlockSheet.qml
+        qml/PersonalizedPronounsSheet.qml
+        qml/FreeformShareExtensionSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
