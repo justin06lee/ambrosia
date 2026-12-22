@@ -145,7 +145,7 @@ ShellRoot {
             ForceQuit {
                 id: fqPanel
                 x: Math.max(8, Math.min(fqWin.width - width - 8, Math.round((fqWin.width - width) / 2 + fqWin.offsetX)))
-                y: Math.max(Theme.size.menubar.height + 8, Math.min(fqWin.height - height - 8, Math.round((fqWin.height - height) / 2 - fqWin.height / 6 + fqWin.offsetY)))
+                y: Math.max(Settings.menuBarHeight + 8, Math.min(fqWin.height - height - 8, Math.round((fqWin.height - height) / 2 - fqWin.height / 6 + fqWin.offsetY)))
                 onDragMoved: (dx, dy) => {
                     fqWin.offsetX += dx;
                     fqWin.offsetY += dy;
@@ -200,7 +200,7 @@ ShellRoot {
         function windowMenu(x: int, y: int): void {
             const window = Apps.focusedWindow();
             const screen = Quickshell.screens.find(s => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height) ?? Quickshell.screens[0];
-            Popups.openTilePopover(screen, window, x - screen.x, y - screen.y - Theme.size.menubar.height);
+            Popups.openTilePopover(screen, window, x - screen.x, y - screen.y - Settings.menuBarHeight);
         }
     }
 }

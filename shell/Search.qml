@@ -843,7 +843,7 @@ PanelWindow {
                                         items.push({ text: "Copy", shortcut: "⌘C", action: () => { Session.copyText(String(toCopy)); search.noteQuery(search.query); Popups.searchOpen = false; } });
                                 }
                                 const pt = mapToItem(null, mouse.x, mouse.y);
-                                Popups.openMenu(search.home, "spotlight", items, pt.x, Math.max(8, pt.y - Theme.size.menubar.height));
+                                Popups.openMenu(search.home, "spotlight", items, pt.x, Math.max(8, pt.y - Settings.menuBarHeight));
                                 return;
                             }
                             search.launch(rowWrap.item, (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0);

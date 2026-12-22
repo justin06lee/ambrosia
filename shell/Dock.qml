@@ -755,7 +755,7 @@ PanelWindow {
         // Over the middle of the item, cleanly clear of the Dock's glass rim.
         const point = item.mapToItem(dock.contentItem, item.width / 2, 0);
         const top = dock.screen.height - dock.height + body.y;
-        Popups.openMenu(dock.screen, "dock", items, point.x - 118, top - Theme.size.menubar.height - menuHeight - Theme.space.s2);
+        Popups.openMenu(dock.screen, "dock", items, point.x - 118, top - Settings.menuBarHeight - menuHeight - Theme.space.s2);
     }
 
     // Opens a stack beside the Dock, in the Overlay's frame (it starts
@@ -771,7 +771,7 @@ PanelWindow {
         }
         const point = item.mapToItem(dock.contentItem, item.width / 2, 0);
         const top = dock.screen.height - dock.height + body.y;
-        Popups.toggleStack(dock.screen, { folder: folder, edge: "bottom", x: point.x, y: top - Theme.size.menubar.height - Theme.space.s2 });
+        Popups.toggleStack(dock.screen, { folder: folder, edge: "bottom", x: point.x, y: top - Settings.menuBarHeight - Theme.space.s2 });
     }
 
     component DockItem: Item {

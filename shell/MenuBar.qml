@@ -62,10 +62,10 @@ PanelWindow {
     }
 
     anchors { top: true; left: true; right: true }
-    implicitHeight: Theme.size.menubar.height
+    implicitHeight: Settings.menuBarHeight
     // (Over a full-screen window it keeps no room of its own: on the layer
     // above, room kept would push that window down by as much.)
-    exclusiveZone: hides ? 0 : Theme.size.menubar.height
+    exclusiveZone: hides ? 0 : Settings.menuBarHeight
     color: "transparent"
     WlrLayershell.layer: Settings.menuBarAutohide === "never" || overFull ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.namespace: "ambrosia-menubar"

@@ -68,7 +68,7 @@ PopupWindow {
     // Everything below the menu bar.
     Item {
         id: area
-        y: Theme.size.menubar.height
+        y: Settings.menuBarHeight
         width: overlay.width
         height: overlay.height - y
 
