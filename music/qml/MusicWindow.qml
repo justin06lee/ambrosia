@@ -71,12 +71,59 @@ Window {
         }
     }
 
+    property var navBackStack: []
+    property var navForwardStack: []
+
+    function activeTextField() {
+        const f = win.activeFocusItem;
+        return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+    }
+    function snapshotNav() {
+        return { section: section, selectedPlaylist: selectedPlaylist, selectedAlbum: selectedAlbum, selectedArtist: selectedArtist };
+    }
+    function applyNav(st) {
+        section = st.section;
+        selectedPlaylist = st.selectedPlaylist || "";
+        selectedAlbum = st.selectedAlbum || "";
+        selectedArtist = st.selectedArtist || "";
+    }
     function go(sec, plId) {
+        const prev = snapshotNav();
+        const nextPl = plId || "";
+        if (prev.section !== sec || prev.selectedPlaylist !== nextPl || prev.selectedAlbum !== "" || prev.selectedArtist !== "") {
+            navBackStack = navBackStack.concat([prev]).slice(-30);
+            navForwardStack = [];
+        }
         section = sec;
-        selectedPlaylist = plId || "";
+        selectedPlaylist = nextPl;
         selectedAlbum = "";
+        selectedArtist = "";
         if (sec === "search")
             Qt.callLater(() => searchInput.forceActiveFocus());
+    }
+    function goBack() {
+        if (selectedAlbum !== "") {
+            navForwardStack = navForwardStack.concat([snapshotNav()]).slice(-30);
+            selectedAlbum = "";
+            return;
+        }
+        if (selectedArtist !== "") {
+            navForwardStack = navForwardStack.concat([snapshotNav()]).slice(-30);
+            selectedArtist = "";
+            return;
+        }
+        if (navBackStack.length === 0) return;
+        navForwardStack = navForwardStack.concat([snapshotNav()]).slice(-30);
+        const prev = navBackStack[navBackStack.length - 1];
+        navBackStack = navBackStack.slice(0, navBackStack.length - 1);
+        applyNav(prev);
+    }
+    function goForward() {
+        if (navForwardStack.length === 0) return;
+        navBackStack = navBackStack.concat([snapshotNav()]).slice(-30);
+        const next = navForwardStack[navForwardStack.length - 1];
+        navForwardStack = navForwardStack.slice(0, navForwardStack.length - 1);
+        applyNav(next);
     }
     function createNewPlaylist() {
         const id = Library.createPlaylist("Playlist " + (Library.playlists.length + 1));
@@ -189,22 +236,43 @@ Window {
             focus: !searchInput.activeFocus
             Keys.onPressed: event => {
                 const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+                const shift = event.modifiers & Qt.ShiftModifier;
+                const alt = event.modifiers & Qt.AltModifier;
                 if (event.key === Qt.Key_Space) { Library.togglePlay(); event.accepted = true; }
-                else if (cmd && event.key === Qt.Key_F) { win.go("search", ""); event.accepted = true; }
-                else if (cmd && event.key === Qt.Key_Right) { Library.next(); event.accepted = true; }
-                else if (cmd && event.key === Qt.Key_Left) { Library.previous(); event.accepted = true; }
-                else if (cmd && event.key === Qt.Key_Up) { Library.volume = Math.min(1, Library.volume + 0.1); event.accepted = true; }
-                else if (cmd && event.key === Qt.Key_Down) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
-                else if (cmd && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && event.key === Qt.Key_L && Library.currentTrack.path) { win.goToCurrentSong(); event.accepted = true; }
-                else if (cmd && (event.modifiers & Qt.AltModifier) && !(event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_S) { win.sidebarShown = !win.sidebarShown; event.accepted = true; }
-                else if (cmd && !(event.modifiers & (Qt.ShiftModifier | Qt.AltModifier)) && event.key === Qt.Key_M) { win.showMinimized(); event.accepted = true; }
-                else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_L && Library.currentTrack.path) { Library.toggleFavorite(Library.currentTrack.path); event.accepted = true; }
-                else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_M) { win.toggleMiniPlayer(); event.accepted = true; }
-                else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; event.accepted = true; }
-                else if (cmd && (event.modifiers & Qt.AltModifier) && event.key === Qt.Key_L) { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; event.accepted = true; }
-                else if (cmd && !(event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_I) { win.openSongInfo(null); event.accepted = true; }
-                else if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_R) { win.revealCurrentTrack(); event.accepted = true; }
-                else if (event.key === Qt.Key_Escape && win.infoOpen) { win.infoOpen = false; event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_F) { win.go("search", ""); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_BracketLeft) { win.goBack(); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_BracketRight) { win.goForward(); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_1) { win.go("home", ""); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_2) { win.go("recent", ""); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_3) { win.go("albums", ""); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_4) { win.go("songs", ""); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_Right) { Library.next(); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_Left) { Library.previous(); event.accepted = true; }
+                else if (cmd && !shift && alt && event.key === Qt.Key_Down) { Library.muted = !Library.muted; event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_Up) { Library.volume = Math.min(1, Library.volume + 0.1); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_Down) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_L && Library.currentTrack.path) { win.goToCurrentSong(); event.accepted = true; }
+                else if (cmd && alt && !shift && event.key === Qt.Key_S) { win.sidebarShown = !win.sidebarShown; event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_M) { win.showMinimized(); event.accepted = true; }
+                else if (cmd && shift && !alt && event.key === Qt.Key_L && Library.currentTrack.path) { Library.toggleFavorite(Library.currentTrack.path); event.accepted = true; }
+                else if (cmd && shift && !alt && event.key === Qt.Key_M) { win.toggleMiniPlayer(); event.accepted = true; }
+                else if (cmd && alt && !shift && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; event.accepted = true; }
+                else if (cmd && alt && !shift && event.key === Qt.Key_L) { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; event.accepted = true; }
+                else if (cmd && alt && !shift && event.key === Qt.Key_E) { win.openEQPresets(); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_I) { win.openSongInfo(null); event.accepted = true; }
+                else if (cmd && shift && !alt && event.key === Qt.Key_R) { win.revealCurrentTrack(); event.accepted = true; }
+                else if ((event.key === Qt.Key_Escape || (cmd && event.key === Qt.Key_Period)) && win.infoOpen) { win.infoOpen = false; event.accepted = true; }
+            }
+        }
+
+        // 5-button mouse Back/Forward navigation across library views & albums
+        MouseArea {
+            anchors.fill: parent
+            z: 90
+            acceptedButtons: Qt.BackButton | Qt.ForwardButton
+            onPressed: mouse => {
+                if (mouse.button === Qt.BackButton) win.goBack();
+                else if (mouse.button === Qt.ForwardButton) win.goForward();
             }
         }
 
