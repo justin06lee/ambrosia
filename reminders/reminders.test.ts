@@ -339,7 +339,7 @@ describe("a reminder that repeats", () => {
         expect(changed).not.toContain("COUNT=12");
         expect(["FREQ=DAILY", "FREQ=WEEKLY;BYDAY=SU,SA", "FREQ=WEEKLY;INTERVAL=2;WKST=MO", "FREQ=MONTHLY;INTERVAL=3", "FREQ=MONTHLY;INTERVAL=6",
                 "FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=25", "FREQ=HOURLY", "FREQ=WEEKLY;BYDAY=MO,WE", "FREQ=DAILY;UNTIL=20270101"].map(R.repeatOf)).toEqual(
-            ["daily", "weekends", "biweekly", "quarterly", "halfyearly", "yearly", "custom", "custom", "custom"]);
+            ["daily", "weekends", "biweekly", "quarterly", "halfyearly", "yearly", "hourly", "custom", "custom"]);
     });
     test("is next due the first time round that hasn't passed", () => {
         // (Now is Thursday the 10th, 10:30.)
@@ -529,5 +529,29 @@ describe("tags", () => {
         expect(R.dropTag([home, work], "errands", now)).toEqual(["home"]);
         expect(home.reminders.map(each => each.tags)).toEqual([[], ["Work"]]);
         expect(R.allTags([home, work])).toEqual(["Work"]);
+    });
+    test("renaming a tag across lists and merging duplicates", () => {
+        const home = list("home", "Home", [reminder("Milk", { tags: ["errands"] }), reminder("Call", { tags: ["Work", "Errands", "chores"] })]);
+        const work = list("work", "Work", [reminder("Report", { tags: ["work"] })]);
+        expect(R.renameTag([home, work], "errands", "#chores", now)).toEqual(["home"]);
+        expect(home.reminders.map(each => each.tags)).toEqual([["chores"], ["Work", "chores"]]);
+        expect(R.allTags([home, work])).toEqual(["chores", "Work"]);
+    });
+});
+
+describe("hourly and custom interval repeats", () => {
+    test("hourly repeat rolls over midnight and catches up past now", () => {
+        const late = { date: "2026-12-10", time: "23:30" };
+        expect(R.dueAgain(late, "hourly", new Date(2026, 11, 10, 23, 35).getTime())).toEqual({ date: "2026-12-11", time: "00:30" });
+        expect(R.repeatOf("FREQ=HOURLY")).toBe("hourly");
+        expect(R.repeatName("hourly")).toBe("Hourly");
+    });
+    test("custom interval RRULE advances and formats cleanly", () => {
+        const due = { date: "2026-12-10", time: "09:00" };
+        expect(R.dueAgain(due, "custom", new Date(2026, 11, 10, 9, 5).getTime(), "FREQ=DAILY;INTERVAL=3")).toEqual({ date: "2026-12-13", time: "09:00" });
+        expect(R.dueAgain(due, "custom", new Date(2026, 11, 10, 9, 5).getTime(), "FREQ=HOURLY;INTERVAL=2")).toEqual({ date: "2026-12-10", time: "11:00" });
+        expect(R.repeatName("custom", "FREQ=DAILY;INTERVAL=3")).toBe("Every 3 Days");
+        expect(R.repeatName("custom", "FREQ=HOURLY;INTERVAL=2")).toBe("Every 2 Hours");
+        expect(R.repeatName("custom", "FREQ=WEEKLY;BYDAY=MO,WE")).toBe("Custom");
     });
 });

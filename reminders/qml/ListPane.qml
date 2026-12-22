@@ -73,6 +73,7 @@ Item {
         dragY = y;
         drop = dropAt(x, y);
         window.dropList = drop !== null && drop.kind === "list" ? drop.list : "";
+        window.dropSmart = drop !== null && drop.kind === "smart" ? drop.smart : "";
     }
     // (The whole of it here: the row that was pressed is gone by the end.)
     function endDrag(done) {
@@ -82,13 +83,21 @@ Item {
         drop = null;
         dragKeys = [];
         window.dropList = "";
-        if (done && to !== null)
-            window.dropRows(keys, { list: to.list, parent: to.parent, before: to.before });
+        window.dropSmart = "";
+        if (done && to !== null) {
+            if (to.kind === "smart")
+                window.dropOnSmart(keys, to.smart);
+            else
+                window.dropRows(keys, { list: to.list, parent: to.parent, before: to.before });
+        }
         window.dragging = false;
     }
     function dropAt(x, y) {
         const window = pane.window;
         if (x < 0) {
+            const smart = window.smartUnder(x + window.paneX, y);
+            if (smart !== "")
+                return { kind: "smart", smart: smart };
             const id = window.listUnder(x + window.paneX, y);
             return id !== "" && dragKeys.some(key => !key.startsWith(id + "/")) ? { kind: "list", list: id, parent: "", before: "" } : null;
         }

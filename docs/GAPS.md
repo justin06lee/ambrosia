@@ -1909,12 +1909,15 @@ it is a copy.
     the day under the title, Edit ▸ Tags, and "Tags" in the sidebar
     with a button for each that shows what has it. Reminders are cut,
     copied and pasted as their titles, a line each.
-    Short of a Mac's: no hourly or custom repeat, no
-    early reminders, places, sections, pictures or links; one tag's
-    view at a time (a Mac's takes several, any or all) and a tag isn't
-    renamed; in the smart lists a subtask stands by itself, and a
-    parent that repeats leaves its subtasks as they are; rows don't
-    drag onto a smart list (for its day or flag) or out of the window,
+    Since round 1572 Reminders supports Hourly (`FREQ=HOURLY`) and custom
+    interval repeats (`FREQ=HOURLY|DAILY|WEEKLY|MONTHLY|YEARLY;INTERVAL=N`),
+    inline tag renaming across all lists (right-click `Rename Tag…` or
+    double-click tag pill), and dragging reminders onto Smart List tiles
+    (`Today`, `Flagged`, `Completed`). Short of a Mac's: no early reminders,
+    places, sections, pictures or links; one tag's view at a time (a Mac's
+    takes several, any or all); in the smart lists a subtask stands by
+    itself, and a parent that repeats leaves its subtasks as they are;
+    rows don't drag out of the window,
     and a copied reminder is its title alone; no shared
     lists, groups, templates, Urgent, columns or printing; a date isn't
     read out of the words typed; the lists are this computer's (a
@@ -2232,6 +2235,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1572 (Reminders Hourly & Custom Interval Repeats + Drag onto Smart Lists + Tag Renaming, Gap #25):** Upgraded `reminders/qml/reminders.mjs`, `reminders/qml/Sidebar.qml`, `reminders/qml/ListPane.qml`, `reminders/qml/RemindersWindow.qml`, and `reminders/reminders.test.ts` (+3 unit tests, 480/480 pass). Added `Hourly` (`FREQ=HOURLY`) & custom interval `RRULE` stepping/formatting (`Every N Hours|Days|Weeks|Months|Years`), inline tag renaming across all lists (`renameTag` with case-insensitive merge/dedup + `Rename Tag…` context menu & double-click), and drag-and-drop onto Smart List tiles (`Today` sets today's due date, `Flagged` flags, `Completed` completes with repeat support, accent ring hover feedback).
 - **MILESTONE ROUND 1570 (Photos real end-to-end `File ▸ Export…` + `Export Unmodified Original…` pipeline, Gap #25):** Wired `photos/qml/ExportSheet.qml` (`activeControls: true`) through `photos/qml/PhotosWindow.qml` & `photos/qml/MenuBar.qml` (`Export N Photos…` + `Export Unmodified Original…`) into a full C++20 export pipeline in `photos/src/library.h` & `photos/src/library.cpp` (`Library::sendOut(paths, folder, options)`): format conversion (`JPEG`/`PNG`/`TIFF`/`HEIC` via Qt plugin or `heif-enc`), JPEG quality (`Low 55` / `Medium 75` / `High 88` / `Maximum 98`), size scaling (`Small 640` / `Medium 1280` / `Large 2048` / `Full Size` / `Custom Width|Height|Dimension`, never upscaling), color space conversion (`Most Compatible`/`sRGB`/`Display P3`/`AdobeRGB`/`Original`), metadata preservation/stripping (JPEG APP1 EXIF with Orientation→1, XMP, APP2 ICC, APP13 IPTC, COM + Qt `textKeys`), file naming (`Use File Name`, `Use Title`, `Sequential` + prefix, `Album Name With Number`), and `Moment Name` (`yyyy-MM-dd`) subfolders (verified in Dark & Light via `qmlshot` in `out/ref/r1570/`).
 - **Round 1571 (Photos Viewer animated GIF playback + Video Loop toggle + inline Volume slider, Gap #25):** Upgraded `photos/qml/Viewer.qml`, `photos/qml/glyphs.js` (hand-drawn `repeat` loop glyph), `photos/qml/Prefs.qml` (`loopVideo`), and `photos/qml/MenuBar.qml` (`View ▸ Loop Video`). Animated GIFs now play smoothly via `AnimatedImage`, videos support continuous looping (`MediaPlayer.Infinite` via transport pill button & View menu), and the `540×44` floating video transport bar includes a live inline volume slider wired to `AudioOutput.volume` (verified via `qmlshot` in `out/ref/r1571/transport-bar.png`).
 - **Round 1569 (Photos Viewer Bottom Thumbnails Filmstrip Scrubber `⌥⌘T`, Gap #25):** Built & wired `photos/qml/ViewerFilmstrip.qml` into `photos/qml/Viewer.qml`, `photos/qml/Prefs.qml` (`showThumbnails`, default `true`), `photos/qml/MenuBar.qml` (`View ▸ Show/Hide Thumbnails`, `Ctrl+Alt+T`), and `photos/CMakeLists.txt`. Floating macOS 27.3 capsule (`h=54`, `r=14`) beneath the open photo with smoothly expanding active tile (`26→50pt`, `7pt` breathing gaps, `#ffffff`/`#007aff` `2pt` active frame), favorite heart pips, video play badges, click-to-jump, auto-hiding while zoomed or playing video (verified in Dark & Light via `qmlshot` in `out/ref/r1569/`).
