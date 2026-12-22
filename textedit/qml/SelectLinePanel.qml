@@ -141,7 +141,7 @@ Window {
                 height: 24
                 radius: 7
                 readonly property bool isPrimary: panel.active || panel.forceActive
-                color: isPrimary ? (selectTap.pressed ? "#0062cc" : "#007aff")
+                color: isPrimary ? (selectTap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                                  : (selectTap.pressed ? (panel.dark ? "#454343" : "#dcdcdc") : (panel.dark ? "#353333" : "#ebebeb"))
                 Text {
                     anchors.centerIn: parent

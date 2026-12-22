@@ -93,7 +93,7 @@ Window {
             width: 14
             height: 14
             radius: 7
-            color: radio.chosen && settings.looksActive ? "#007aff"
+            color: radio.chosen && settings.looksActive ? Theme.accent.bg
                  : radio.chosen ? (settings.dark ? "#545250" : "#d8d8d8")
                  : settings.dark ? "#474443" : "#e4e4e4"
             Rectangle {

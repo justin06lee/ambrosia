@@ -473,7 +473,7 @@ Rectangle {
             width: 66
             height: 24
             radius: 7
-            color: !sheet.fine ? (Theme.dark ? "#383737" : "#e9e9e9") : (okArea.pressed ? "#0064d6" : "#007aff")
+            color: !sheet.fine ? (Theme.dark ? "#383737" : "#e9e9e9") : (okArea.pressed ? Theme.accent.pressed : Theme.accent.bg)
             Accessible.role: Accessible.Button
             Accessible.name: "OK"
             Text {
