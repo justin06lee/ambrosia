@@ -1959,6 +1959,11 @@ qt_add_qml_module(ambrosia-settings
     qml/NotesTagChipItem.qml
     qml/DeviceCapacityBarPopover.qml
     qml/AccessibilityOnboardingCategoryTile.qml
+    qml/FamilySharingTransportTile.qml
+    qml/NotesSmartFolderFilterItem.qml
+    qml/NotesTagDetailHeaderRow.qml
+    qml/NotesInlinePopupLabel.qml
+    qml/NotesNamedTextStyleRow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
