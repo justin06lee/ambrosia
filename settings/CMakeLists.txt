@@ -1780,6 +1780,10 @@ qt_add_qml_module(ambrosia-settings
         qml/AccountDialogAlertSheet.qml
         qml/SpeechDisambiguationWindow.qml
         qml/WirelessSidecarMetricsPane.qml
+        qml/VoiceOverWelcomeSplashPane.qml
+        qml/MediaProductHeaderRow.qml
+        qml/MediaTrackListRow.qml
+        qml/MediaEmptyStateCard.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
