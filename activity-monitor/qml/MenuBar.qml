@@ -102,5 +102,9 @@ Platform.MenuBar {
         title: "Window"
         Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: bar.monitor.act("minimize", bar.monitor.showMinimized) }
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.monitor.toggleZoom() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Activity Monitor"; shortcut: "Ctrl+1"; onTriggered: App.activate(bar.monitor) }
+        Platform.MenuItem { text: "CPU Usage"; shortcut: "Ctrl+2"; onTriggered: bar.monitor.act("cpuUsage", () => bar.monitor.cpuUsageRequested()) }
+        Platform.MenuItem { text: "CPU History"; shortcut: "Ctrl+3"; onTriggered: bar.monitor.act("cpuHistory", () => bar.monitor.cpuHistoryRequested()) }
     }
 }

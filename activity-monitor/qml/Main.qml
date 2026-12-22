@@ -10,12 +10,18 @@ QtObject {
     property MonitorWindow window: MonitorWindow {
         onInspectRequested: (pid) => main.inspect(pid)
         onSampleRequested: (pid) => main.sample(pid)
+        onCpuUsageRequested: main.showCpuUsage()
+        onCpuHistoryRequested: main.showCpuHistory()
         onClosing: Qt.quit()
     }
     property var inspectors: []
     property var samplers: []
+    property var cpuUsageWin: null
+    property var cpuHistoryWin: null
     property Component maker: Component { InspectorWindow {} }
     property Component sampleMaker: Component { SampleWindow {} }
+    property Component cpuUsageMaker: Component { CpuUsageWindow {} }
+    property Component cpuHistoryMaker: Component { CpuHistoryWindow {} }
 
     function inspect(pid) {
         if (pid < 0)
@@ -57,6 +63,40 @@ QtObject {
     function closed(which) {
         inspectors = inspectors.filter(w => w !== which);
         which.destroy(200);
+    }
+    function showCpuUsage() {
+        if (cpuUsageWin) {
+            App.activate(cpuUsageWin);
+            return;
+        }
+        const made = cpuUsageMaker.createObject(null, { monitor: main.window });
+        if (!made) {
+            console.warn("Activity Monitor: no CPU Usage window:", cpuUsageMaker.errorString());
+            return;
+        }
+        cpuUsageWin = made;
+        made.closing.connect(() => {
+            if (main.cpuUsageWin === made)
+                main.cpuUsageWin = null;
+            made.destroy(200);
+        });
+    }
+    function showCpuHistory() {
+        if (cpuHistoryWin) {
+            App.activate(cpuHistoryWin);
+            return;
+        }
+        const made = cpuHistoryMaker.createObject(null, { monitor: main.window });
+        if (!made) {
+            console.warn("Activity Monitor: no CPU History window:", cpuHistoryMaker.errorString());
+            return;
+        }
+        cpuHistoryWin = made;
+        made.closing.connect(() => {
+            if (main.cpuHistoryWin === made)
+                main.cpuHistoryWin = null;
+            made.destroy(200);
+        });
     }
 
     property Connections app: Connections {

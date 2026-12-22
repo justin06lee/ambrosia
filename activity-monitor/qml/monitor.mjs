@@ -310,6 +310,31 @@ export function cpuShares(before, now) {
     return { user: 100 * user / total, system: 100 * system / total, idle: 100 * idle / total };
 }
 
+// Per-core CPU usage shares (0..1) from /proc/stat's cpu0..cpuN counter arrays.
+export function coreShares(beforeCores, nowCores) {
+    if (!nowCores || nowCores.length === 0)
+        return [];
+    const out = [];
+    for (let i = 0; i < nowCores.length; ++i) {
+        const prev = beforeCores && i < beforeCores.length ? beforeCores[i] : null;
+        const s = cpuShares(prev, nowCores[i]);
+        const user = Math.max(0, Math.min(1, s.user / 100));
+        const system = Math.max(0, Math.min(1 - user, s.system / 100));
+        out.push({ user: user, system: system, total: Math.min(1, user + system) });
+    }
+    return out;
+}
+
+// Append one per-core sample tick to each core's rolling history array.
+export function pushCoreHistory(histories, shares, limit) {
+    const out = [];
+    for (let i = 0; i < shares.length; ++i) {
+        const prev = histories && i < histories.length ? histories[i] : [];
+        out.push(pushed(prev, { user: shares[i].user, sys: shares[i].system }, limit));
+    }
+    return out;
+}
+
 // Memory as a Mac's panel has it, from /proc/meminfo's numbers (in kB, the
 // kernel's names) and `ZramUsed` (what zram holds, kB). In bytes. Used is
 // what couldn't be had back without swapping; of it, wired is the kernel's
