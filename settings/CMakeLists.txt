@@ -1739,6 +1739,11 @@ qt_add_qml_module(ambrosia-settings
         qml/AccountSignInDialogSheet.qml
         qml/VerificationCodeEntrySheet.qml
         qml/LegacyAccessKeySheet.qml
+        qml/VoiceControlPrefsPane.qml
+        qml/KeyboardDictationPrefsPane.qml
+        qml/SpeechDownloadAlertSheet.qml
+        qml/DirectoryNodeAuthSheet.qml
+        qml/SyncConflictResolverWindow.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
