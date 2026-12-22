@@ -417,8 +417,11 @@ it is a copy.
     Seen on tenet (2026-11-23) with the Genie slowed to tell: Konsole's
     two windows hidden and back from the Dock and from the switcher, Hide
     Others, Show All, the menu's rows, and a plain minimize still pouring
-    into the Dock. Short of a Mac's: a hidden app looks no different in
-    the Dock and ⌘Tab; the Dock brings back every window of an app that
+    into the Dock. Since round 1658 hidden/minimized apps dim smoothly (`0.56`
+    opacity) in the Dock, and each Dock app menu lists open windows at top,
+    `Options ▸ Keep in Dock / Open at Login (~/.config/autostart) / Show in Files`,
+    and per-app `Hide` / `Show`. Short of a Mac's: a hidden app looks no
+    different in ⌘Tab; the Dock brings back every window of an app that
     has them all put away, minimized one by one or hidden; an app that
     brings itself forward (a notification's click) gets one window out of
     the Dock before the rest appear. ⌘Q is the app's own Ctrl+Q, as

@@ -296,29 +296,52 @@ PanelWindow {
                     badge: Badges.count(appId)
                     progress: Badges.progress(appId)
                     running: model.IsWindow === true || (model.ChildCount ?? 0) > 0
+                    dimmed: running && model.IsMinimized === true
                     attention: model.IsDemandingAttention === true
                     starting: model.IsStartup === true
                     onClicked: Apps.activate(index)
                     onMenuRequested: (x, y) => {
                         const row = index;
-                        const id = entry?.id ?? model.AppId;
+                        const id = (entry?.id ?? model.AppId ?? "").replace(/\.desktop$/, "");
                         const items = [];
-                        if (appItem.running) items.push({ text: "New Window", action: () => Apps.newWindow(row) });
-                        else items.push({ text: "Open", action: () => Apps.activate(row) });
+                        if (appItem.running) {
+                            const winRows = Apps.dockWindowEntries(row, appItem.name);
+                            if (winRows.length > 0) {
+                                for (const w of winRows)
+                                    items.push(w);
+                                items.push({ separator: true });
+                            }
+                            items.push({ text: "New Window", action: () => Apps.newWindow(row) });
+                        } else {
+                            items.push({ text: "Open", action: () => Apps.activate(row) });
+                        }
+                        const optRows = [];
                         if (!appItem.anchored) {
-                            items.push({ separator: true });
-                            items.push({
+                            optRows.push({
                                 text: "Keep in Dock", checked: Apps.isPinned(id),
                                 action: () => Apps.isPinned(id) ? Apps.unpin(id) : Apps.pin(id),
                             });
-                            // A recent app that isn't open is there by the
-                            // Dock's own doing, and can be sent away.
                             if (!appItem.running && !Apps.isPinned(id) && Apps.isRecent(id))
-                                items.push({ text: "Remove from Dock", action: () => Apps.forget(id) });
+                                optRows.push({ text: "Remove from Dock", action: () => Apps.forget(id) });
+                        }
+                        if (id !== "") {
+                            optRows.push({
+                                text: "Open at Login", checked: Apps.isLoginItem(id),
+                                action: () => Apps.toggleLoginItem(id),
+                            });
+                            optRows.push({
+                                text: "Show in Files",
+                                action: () => Session.reveal(Apps.desktopFilePath(id)),
+                            });
+                        }
+                        if (optRows.length > 0) {
+                            items.push({ separator: true });
+                            items.push({ text: "Options", submenu: () => optRows });
                         }
                         if (appItem.running) {
                             items.push({ separator: true });
                             items.push({ text: "Show All Windows", action: () => Apps.showWindows(row) });
+                            items.push({ text: appItem.dimmed ? "Show" : "Hide", action: () => Apps.hideRow(row) });
                             items.push({ text: "Quit", action: () => Apps.quit(row) });
                         }
                         dock.openMenu(appItem, items);
@@ -628,6 +651,7 @@ PanelWindow {
         property string glyph
         property color glyphColor: Theme.color.label.secondary
         property bool running
+        property bool dimmed: false
         property bool attention
         property bool starting
         // Lifted and darkened, as under a drag that can drop on it.
@@ -701,6 +725,8 @@ PanelWindow {
             property real pressScale: area.pressed ? 0.94 : 1
             Behavior on pressScale { SpringAnimation { spring: 8; damping: 0.5 } }
             scale: pressScale * item.zoom
+            opacity: item.dimmed ? 0.56 : 1.0
+            Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
 
             // Fanned back layers for a Dock stack (Downloads with 2+ items), peeking
             // softly behind the newest item's icon just like macOS's Dock Stack.
