@@ -9,7 +9,11 @@ Window {
 
     property string mailbox: "inbox"
     property string category: "primary"   // "primary" | "transactions" | "updates" | "promotions"
+    property bool filterEnabled: false
     property bool unreadOnly: false
+    property bool flaggedOnly: false
+    property bool attachmentsOnly: false
+    property string sortOrder: "newest"   // "newest" | "oldest" | "sender" | "subject"
     property string searchQuery: ""
     property bool searchOpen: false
     property string selectedId: ""
@@ -19,7 +23,34 @@ Window {
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
 
-    readonly property var listed: (rev, MailStore.filtered(mailbox, category, searchQuery, unreadOnly))
+    function toggleFilterBar() {
+        filterEnabled = !filterEnabled;
+        if (!filterEnabled) {
+            unreadOnly = false;
+            flaggedOnly = false;
+            attachmentsOnly = false;
+        } else if (!unreadOnly && !flaggedOnly && !attachmentsOnly) {
+            unreadOnly = true;
+        }
+    }
+
+    readonly property var listed: {
+        rev;
+        let arr = MailStore.filtered(mailbox, category, searchQuery, filterEnabled && unreadOnly).slice();
+        if (filterEnabled) {
+            if (flaggedOnly)
+                arr = arr.filter(m => Boolean(m.flagged));
+            if (attachmentsOnly)
+                arr = arr.filter(m => Boolean(m.hasAttachment) || (Array.isArray(m.attachments) && m.attachments.length > 0));
+        }
+        if (sortOrder === "oldest")
+            arr.reverse();
+        else if (sortOrder === "sender")
+            arr.sort((a, b) => String(a.sender || "").localeCompare(String(b.sender || "")));
+        else if (sortOrder === "subject")
+            arr.sort((a, b) => String(a.subject || "").localeCompare(String(b.subject || "")));
+        return arr;
+    }
     readonly property var currentMsg: (rev, selectedId !== "" ? MailStore.messageById(selectedId) : ({}))
     readonly property int unreadCount: (rev, MailStore.countFor(mailbox, true))
 
@@ -160,6 +191,7 @@ Window {
                 else if (cmd && shift && event.key === Qt.Key_F) { win.forwardSelected(); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_U) { win.toggleReadSelected(); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_L && win.selectedId !== "") { MailStore.toggleFlag(win.selectedId); event.accepted = true; }
+                else if (cmd && !shift && event.key === Qt.Key_L) { win.toggleFilterBar(); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_J) { win.junkSelected(); event.accepted = true; }
                 else if (cmd && !shift && event.key === Qt.Key_F) { win.searchOpen = true; Qt.callLater(() => searchInput.forceActiveFocus()); event.accepted = true; }
             }
@@ -218,8 +250,8 @@ Window {
                         spacing: 10
                         Item {
                             width: 24; height: 24
-                            Glyph { anchors.centerIn: parent; name: "filter"; width: 15; height: 15; color: win.unreadOnly ? Look.accent : Look.ink }
-                            MouseArea { anchors.fill: parent; onClicked: win.unreadOnly = !win.unreadOnly }
+                            Glyph { anchors.centerIn: parent; name: "filter"; width: 15; height: 15; color: win.filterEnabled ? Look.accent : Look.ink }
+                            MouseArea { anchors.fill: parent; onClicked: win.toggleFilterBar() }
                         }
                         Item {
                             width: 24; height: 24
@@ -278,12 +310,66 @@ Window {
                 }
             }
 
+            // macOS Mail interactive Filter strip (⌘L / Filter button): Unread, Flagged, Attachments + Clear.
+            Row {
+                id: filterChips
+                visible: win.filterEnabled
+                x: 12
+                y: win.mailbox === "inbox" ? 94 : 60
+                spacing: 6
+                height: visible ? 24 : 0
+
+                Repeater {
+                    model: [
+                        { key: "unread", label: "Unread", on: win.unreadOnly },
+                        { key: "flagged", label: "Flagged", on: win.flaggedOnly },
+                        { key: "attachments", label: "Attachments", on: win.attachmentsOnly },
+                    ]
+                    Rectangle {
+                        required property var modelData
+                        width: chipLbl.implicitWidth + 16
+                        height: 22
+                        radius: 11
+                        color: modelData.on ? Look.accent : Look.pillFill
+                        Text {
+                            id: chipLbl
+                            anchors.centerIn: parent
+                            text: parent.modelData.label
+                            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: parent.modelData.on ? 600 : 500
+                            color: parent.modelData.on ? "#ffffff" : Look.ink
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (parent.modelData.key === "unread") win.unreadOnly = !win.unreadOnly;
+                                else if (parent.modelData.key === "flagged") win.flaggedOnly = !win.flaggedOnly;
+                                else if (parent.modelData.key === "attachments") win.attachmentsOnly = !win.attachmentsOnly;
+                            }
+                        }
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Clear"
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
+                    color: Look.accent
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { win.filterEnabled = false; win.unreadOnly = false; win.flaggedOnly = false; win.attachmentsOnly = false; }
+                    }
+                }
+            }
+
             // Scrollable Message List
             ListView {
                 id: msgList
                 anchors {
                     left: parent.left; right: parent.right
-                    top: win.mailbox === "inbox" ? catRow.bottom : listHeader.bottom
+                    top: win.filterEnabled ? filterChips.bottom : (win.mailbox === "inbox" ? catRow.bottom : listHeader.bottom)
                     topMargin: 10
                     bottom: parent.bottom
                 }
