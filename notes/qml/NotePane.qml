@@ -352,10 +352,10 @@ Item {
                     event.accepted = pane.hands.indent(-1);
                 else if (event.key === Qt.Key_Backspace)
                     event.accepted = pane.hands.backspaceKey();
-                else if (pane.window.currentKind !== "mono" && (Prefs.smartQuotes || Prefs.smartDashes))
-                    // Edit ▸ Substitutions: curly quotes, a long dash
+                else if (pane.window.currentKind !== "mono" && (Prefs.smartQuotes || Prefs.smartDashes || Prefs.textReplacement))
+                    // Edit ▸ Substitutions: curly quotes, a long dash, text replacement
                     // (kit/typing.h); monostyled text is left as typed.
-                    event.accepted = typing.typed(edit, event.text, Prefs.smartQuotes, Prefs.smartDashes);
+                    event.accepted = typing.typed(edit, event.text, Prefs.smartQuotes, Prefs.smartDashes, Prefs.textReplacement);
             }
         }
 

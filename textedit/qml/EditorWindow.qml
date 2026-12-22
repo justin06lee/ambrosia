@@ -965,10 +965,12 @@ Window {
     // say; the menu's rows then set its own.
     property bool smartQuotes: Prefs.smartQuotes && (rich || !Prefs.smartRichOnly)
     property bool smartDashes: Prefs.smartDashes && (rich || !Prefs.smartRichOnly)
+    property bool textReplacement: Prefs.textReplacement
+    property bool smartCopyPaste: Prefs.smartCopyPaste
     function smartKey(event) {
-        if (readOnly || !(smartQuotes || smartDashes) || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
+        if (readOnly || !(smartQuotes || smartDashes || textReplacement) || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
             return false;
-        return typing.typed(edit, event.text, smartQuotes, smartDashes);
+        return typing.typed(edit, event.text, smartQuotes, smartDashes, textReplacement);
     }
     // Edit ▸ Transformations and Paste and Match Style.
     function transform(how) {
@@ -977,7 +979,7 @@ Window {
     }
     function pastePlain() {
         if (edit && !readOnly)
-            typing.pastePlain(edit, edit.textDocument);
+            typing.pastePlain(edit, edit.textDocument, smartCopyPaste);
     }
     function show(found) {
         if (found.start === undefined)

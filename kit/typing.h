@@ -2,12 +2,17 @@
 
 #include <QClipboard>
 #include <QCoreApplication>
+#include <QFile>
 #include <QGuiApplication>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QKeyEvent>
 #include <QList>
+#include <QMap>
 #include <QObject>
 #include <QQuickItem>
 #include <QQuickTextDocument>
+#include <QStandardPaths>
 #include <QString>
 #include <QTextBlock>
 #include <QTextCursor>
@@ -40,8 +45,10 @@ public:
     // event's text): true when something else was typed in its place.
     // Quotes: " and ' open after nothing, a space or an opening bracket
     // and close anywhere else (so ' in a word is an apostrophe). Dashes:
-    // a second hyphen makes the two a long dash.
-    Q_INVOKABLE bool typed(QQuickItem *edit, const QString &text, bool quotes, bool dashes)
+    // a second hyphen makes the two a long dash. Text Replacement: expands
+    // macOS built-in typographic tokens ((c), (r), (tm), 1/2, ..., ->, etc.)
+    // and user-defined entries from ~/.config/ambrosia/text-replacements.json.
+    Q_INVOKABLE bool typed(QQuickItem *edit, const QString &text, bool quotes, bool dashes, bool textReplace = false)
     {
         if (!edit || m_typing || text.size() != 1)
             return false;
@@ -56,6 +63,43 @@ public:
         } else if (dashes && key == u'-' && from == to && from > 0 && textOf(edit, from - 1, from) == QStringLiteral(u"-")) {
             select(edit, from - 1, from);
             put = QStringLiteral(u"—");
+        } else if (textReplace && from == to && from > 0) {
+            // Immediate symbol completions (triggered on the closing character itself):
+            if (key == u'.' && from >= 2 && textOf(edit, from - 2, from) == QStringLiteral("..")) {
+                select(edit, from - 2, from);
+                put = QStringLiteral(u"…");
+            } else if (key == u')' && from >= 2) {
+                const int look = qMin(from, 4);
+                const QString tail = textOf(edit, from - look, from) + key;
+                const QString low = tail.toLower();
+                if (low.endsWith(QLatin1String("(c)"))) {
+                    select(edit, from - 2, from);
+                    put = QStringLiteral(u"©");
+                } else if (low.endsWith(QLatin1String("(r)"))) {
+                    select(edit, from - 2, from);
+                    put = QStringLiteral(u"®");
+                } else if (low.endsWith(QLatin1String("(tm)"))) {
+                    select(edit, from - 3, from);
+                    put = QStringLiteral(u"™");
+                } else {
+                    return false;
+                }
+            } else if (key.isSpace() || QStringView(u".,;:!?").contains(key)) {
+                // Word/token replacements triggered on whitespace or punctuation boundary.
+                const int look = qMin(from, 32);
+                const QString window = textOf(edit, from - look, from);
+                int wordStart = window.size();
+                while (wordStart > 0 && !window.at(wordStart - 1).isSpace())
+                    --wordStart;
+                const QString token = window.mid(wordStart);
+                const QString repl = replacementFor(token);
+                if (repl.isEmpty())
+                    return false;
+                select(edit, from - token.size(), from);
+                put = repl + key;
+            } else {
+                return false;
+            }
         } else {
             return false;
         }
@@ -66,6 +110,48 @@ public:
         QCoreApplication::sendEvent(edit, &up);
         m_typing = false;
         return true;
+    }
+
+    // Return the configured replacement for a token (built-ins + user JSON), or empty.
+    static QString replacementFor(const QString &token)
+    {
+        if (token.isEmpty())
+            return {};
+        static const QMap<QString, QString> builtIn = {
+            {QStringLiteral("1/2"), QStringLiteral(u"½")},
+            {QStringLiteral("1/4"), QStringLiteral(u"¼")},
+            {QStringLiteral("3/4"), QStringLiteral(u"¾")},
+            {QStringLiteral("->"), QStringLiteral(u"→")},
+            {QStringLiteral("<-"), QStringLiteral(u"←")},
+            {QStringLiteral("!="), QStringLiteral(u"≠")},
+            {QStringLiteral("<="), QStringLiteral(u"≤")},
+            {QStringLiteral(">="), QStringLiteral(u"≥")},
+            {QStringLiteral("+-"), QStringLiteral(u"±")},
+            {QStringLiteral("omw"), QStringLiteral("On my way!")},
+        };
+        const QString userPath = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + QStringLiteral("/ambrosia/text-replacements.json");
+        QFile f(userPath);
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+            const QJsonValue hit = obj.value(token);
+            if (hit.isString() && !hit.toString().isEmpty())
+                return hit.toString();
+        }
+        return builtIn.value(token.toLower());
+    }
+
+    // Smart Copy/Paste spacing: inserts a single space when pasting a word adjacent
+    // to another word character so pasted text never glues words together.
+    static QString smartSpace(const QString &pasted, QChar before, QChar after)
+    {
+        if (pasted.isEmpty())
+            return pasted;
+        QString out = pasted;
+        if (!before.isNull() && before.isLetterOrNumber() && out.front().isLetterOrNumber())
+            out.prepend(QLatin1Char(' '));
+        if (!after.isNull() && after.isLetterOrNumber() && out.back().isLetterOrNumber())
+            out.append(QLatin1Char(' '));
+        return out;
     }
 
     // "upper", "lower" or "capitalize" over the selection, or the word the
@@ -144,15 +230,21 @@ public:
     }
 
     // Paste and Match Style: the clipboard's words alone, looking as the
-    // text they land in.
-    Q_INVOKABLE void pastePlain(QQuickItem *edit, QQuickTextDocument *document)
+    // text they land in. When `smartCopyPaste` is on, ensures word boundaries
+    // don't glue adjacent words together.
+    Q_INVOKABLE void pastePlain(QQuickItem *edit, QQuickTextDocument *document, bool smartCopyPaste = false)
     {
         QTextDocument *text = document ? document->textDocument() : nullptr;
-        const QString pasted = QGuiApplication::clipboard()->text();
+        QString pasted = QGuiApplication::clipboard()->text();
         if (!edit || !text || pasted.isEmpty())
             return;
         const int from = edit->property("selectionStart").toInt();
         const int to = edit->property("selectionEnd").toInt();
+        if (smartCopyPaste) {
+            const QChar before = from > 0 ? text->characterAt(from - 1) : QChar();
+            const QChar after = to < text->characterCount() - 1 ? text->characterAt(to) : QChar();
+            pasted = smartSpace(pasted, before, after);
+        }
         // A cursor's format is that of the letter before it: for a
         // selection, its first.
         QTextCursor look(text);

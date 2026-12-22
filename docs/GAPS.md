@@ -1642,9 +1642,13 @@ it is a copy.
     word the insertion point is in, each letter keeping its look; and
     TextEdit has Paste and Match Style (⌥⇧⌘V) and its Find rows in a
     Find submenu with Find and Replace… (⌥⌘F), Use Selection for Find
-    (⌘E) and Jump to Selection (⌘J) (`kit/typing.h`). Short of a Mac's
-    there: no Smart Links, Data Detectors, Text Replacement or Smart
-    Copy/Paste, no Show Substitutions window, no Speech, no Insert,
+    (⌘E) and Jump to Selection (⌘J) (`kit/typing.h`); since round 1590
+    `kit/typing.h` also supports `Substitutions ▸ Text Replacement` (`(c)`,
+    `(r)`, `(tm)`, `...`, `1/2`, `1/4`, `3/4`, `->`, `<-`, `!=`, `<=`, `>=`,
+    `+-`, `omw`, plus user overrides in `~/.config/ambrosia/text-replacements.json`)
+    in both TextEdit and Notes, and `Smart Copy/Paste` word-boundary spacing
+    in TextEdit. Short of a Mac's
+    there: no Smart Links or Data Detectors, no Show Substitutions window, no Speech, no Insert,
     three hyphens are a long dash and a hyphen, Undo after a
     transformation leaves nothing selected, and Settings' second column
     is placed by eye. Since round 82 Format has Wrap to Page (⇧⌘W,
@@ -2274,6 +2278,7 @@ it is a copy.
 
 ## Closed
 
+- **Round 1590 (Shared `kit/typing.h` Text Replacement & Smart Copy/Paste across TextEdit & Notes, Gap #25):** Upgraded `kit/typing.h` (`Typing::typed`, `replacementFor`, `smartSpace`, `pastePlain`) to support macOS built-in typographic text replacements (`(c)`→`©`, `(r)`→`®`, `(tm)`→`™`, `...`→`…`, `1/2`→`½`, `1/4`→`¼`, `3/4`→`¾`, `->`→`→`, `<-`→`←`, `!=`→`≠`, `<=`→`≤`, `>=`→`≥`, `+-`→`±`, `omw`→`On my way!`) plus user-defined overrides from `~/.config/ambrosia/text-replacements.json`, and Smart Copy/Paste automatic word-boundary spacing. Wired `Edit ▸ Substitutions ▸ Text Replacement` & `Smart Copy/Paste` in `textedit/qml/{Prefs.qml,EditorWindow.qml,MenuBar.qml}` and `Text Replacement` in `notes/qml/{Prefs.qml,NotePane.qml,MenuBar.qml}`. Verified `kit/typing.h` with a standalone `-std=c++20 -Wall -Wextra` Qt6 runtime test asserting all built-in replacements and smart copy/paste spacing (`504/504` bun tests + `bun run build` green).
 - **Round 1589 (Activity Monitor Real Linux DRM GPU Telemetry — `% GPU`, `GPU Time`, `View ▸ GPU Processes` & Floating `GPU History` `⌘4`, Gap #25):** Upgraded `activity-monitor/src/sampler.h` & `sampler.cpp` to parse per-process `/proc/<pid>/fdinfo/*` DRM client `drm-engine-*` nanoseconds (deduplicated per `drm-client-id`) for real `% GPU`, `GPU Time`, and `usesGpu`, plus `/sys/class/drm/card*/device/gpu_busy_percent` & `DRIVER=` into `system.gpus`. Added `View ▸ GPU Processes` and `pushGpuHistory()` in `activity-monitor/qml/monitor.mjs`, built floating `activity-monitor/qml/GpuHistoryWindow.qml` (`Window ▸ GPU History` `⌘4`), and wired it through `MonitorWindow.qml`, `MenuBar.qml`, `Main.qml`, and `activity-monitor/CMakeLists.txt`. Added unit test (`11/11` Activity Monitor tests, `504/504` total).
 - **Round 1588 (Activity Monitor Multi-Row Selection + `View ▸ Windowed Processes`, Gap #25):** Added `windowed` flag in `activity-monitor/src/sampler.cpp` and `View ▸ Windowed Processes` category in `activity-monitor/qml/monitor.mjs` & `MenuBar.qml` (also wired into Toolbar's Views popup). Added `selectRows()` pure multi-row selection engine (`Cmd`-click toggle, `Shift`-click range, `Cmd+Shift` range add) in `monitor.mjs`, wired `selectedPids`, `anchorPid`, `selectedProcesses`, `selectRow()`, `selectAll()` (`⌘A` / `Edit ▸ Select All`), multi-row Copy, multi-row `Selected Processes`, and batch `quitMany()` / `confirmSignalMany()` across `MonitorWindow.qml`, `Table.qml`, `Alert.qml`, and `MenuBar.qml`. Added unit test verifying `Windowed Processes` and `Cmd`/`Shift` selection (`10/10` Activity Monitor tests, `503/503` total).
 - **Round 1587 (Photos Slideshow Transition Styles + Custom Album Drag Reordering, Gap #25):** Upgraded `photos/qml/Slideshow.qml` with 4 GPU-accelerated transition styles (`Dissolve`, `Slide`, `Push`, `Fade` through black), adjustable duration (`3s`/`4.5s`/`7s`), `Ken Burns` drift toggle, slide counter (`N / M`), floating HUD selector pills, and `T`/`K` keyboard shortcuts (`slideshowTransitions`, `slideshowSpeeds`, `nextChoice` in `photos/qml/photos.mjs`). Added `Library::reorderAlbum(id, movedPaths, targetIndex)` & `Library::albumPhotos(id)` in `photos/src/library.h` & `library.cpp` (preserving user custom album order in `Shelf::refill()` and persisting it in `library.json`), and added in-grid drag-to-reorder with live accent-blue insertion indicator in `photos/qml/PhotoGrid.qml` (handing off cleanly to external/sidebar drag when leaving the grid). Verified `photos/src/library.cpp` `-std=c++20 -Wall -Wextra` zero-warning and added unit test (`16/16` Photos tests, `502/502` total).
