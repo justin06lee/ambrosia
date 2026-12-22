@@ -117,6 +117,12 @@ Platform.MenuBar {
             enabled: bar.field !== null || bar.reminders.canAdd
             onTriggered: bar.field !== null ? bar.field.paste() : bar.reminders.act("paste", bar.reminders.pasteRows)
         }
+        Platform.MenuItem {
+            text: bar.count > 1 ? "Duplicate " + bar.count + " Reminders" : "Duplicate"
+            shortcut: "Ctrl+D"
+            enabled: bar.one && bar.field === null
+            onTriggered: bar.reminders.act("duplicate", bar.reminders.duplicatePicked)
+        }
         Platform.MenuItem { text: "Delete"; enabled: bar.one && bar.field === null; onTriggered: bar.reminders.deleteChosen() }
         Platform.MenuItem {
             text: "Select All"

@@ -170,7 +170,26 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: bar.calendar.sidebarShown ? "Hide Calendar List" : "Show Calendar List"
-            onTriggered: bar.calendar.toggleSidebar()
+            shortcut: "Meta+Ctrl+S"
+            onTriggered: bar.calendar.act("sidebar", bar.calendar.toggleSidebar)
+        }
+        Platform.MenuItem {
+            text: "Show Week Numbers"
+            checkable: true
+            checked: Prefs.weekNumbers
+            onTriggered: Prefs.weekNumbers = !Prefs.weekNumbers
+        }
+        Platform.MenuItem {
+            text: "Show Birthdays Calendar"
+            checkable: true
+            checked: Prefs.showBirthdays
+            onTriggered: Prefs.showBirthdays = !Prefs.showBirthdays
+        }
+        Platform.MenuItem {
+            text: "Show Holidays Calendar"
+            checkable: true
+            checked: Prefs.showHolidays
+            onTriggered: Prefs.showHolidays = !Prefs.showHolidays
         }
         Platform.MenuSeparator {}
         // (While Reminders has lists.)
