@@ -15,6 +15,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QProcess>
 #include <QQmlEngine>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -43,6 +44,11 @@ App::App(const Options &options)
 {
     s_instance = this;
     readRates();
+}
+
+App::~App()
+{
+    stopSpeaking();
 }
 
 App *App::create(QQmlEngine *, QJSEngine *)
@@ -80,6 +86,47 @@ void App::copy(const QString &text)
 QString App::clipboard() const
 {
     return QGuiApplication::clipboard()->text();
+}
+
+void App::stopSpeaking()
+{
+    if (!m_speech)
+        return;
+    if (m_speech->state() != QProcess::NotRunning) {
+        m_speech->terminate();
+        if (!m_speech->waitForFinished(250))
+            m_speech->kill();
+    }
+    m_speech->deleteLater();
+    m_speech = nullptr;
+}
+
+void App::speak(const QString &text)
+{
+    const QString cleaned = text.trimmed();
+    if (cleaned.isEmpty())
+        return;
+    stopSpeaking();
+    QString exe = QStandardPaths::findExecutable(QStringLiteral("spd-say"));
+    QStringList args;
+    if (!exe.isEmpty()) {
+        args = {QStringLiteral("--"), cleaned};
+    } else {
+        exe = QStandardPaths::findExecutable(QStringLiteral("espeak-ng"));
+        if (exe.isEmpty())
+            exe = QStandardPaths::findExecutable(QStringLiteral("espeak"));
+        if (exe.isEmpty())
+            return;
+        args = {QStringLiteral("--"), cleaned};
+    }
+    m_speech = new QProcess(this);
+    connect(m_speech, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this, [this](int, QProcess::ExitStatus) {
+        if (m_speech && m_speech->state() == QProcess::NotRunning) {
+            m_speech->deleteLater();
+            m_speech = nullptr;
+        }
+    });
+    m_speech->start(exe, args);
 }
 
 QString App::currency() const

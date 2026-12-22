@@ -6,6 +6,7 @@
 #include <QtQml/qqmlregistration.h>
 
 class QNetworkAccessManager;
+class QProcess;
 
 class QQmlEngine;
 class QJSEngine;
@@ -40,6 +41,7 @@ public:
     };
 
     explicit App(const Options &options);
+    ~App() override;
     static App *create(QQmlEngine *, QJSEngine *);
 
     bool active() const { return m_options.active; }
@@ -49,6 +51,8 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void copy(const QString &text);
     Q_INVOKABLE QString clipboard() const;
+    Q_INVOKABLE void speak(const QString &text);
+    Q_INVOKABLE void stopSpeaking();
 
     QVariantMap rates() const { return m_rates; }
     double ratesAt() const { return m_ratesAt; }
@@ -74,4 +78,5 @@ private:
     double m_ratesAt = 0;
     double m_askedAt = 0;
     QNetworkAccessManager *m_network = nullptr;
+    QProcess *m_speech = nullptr;
 };

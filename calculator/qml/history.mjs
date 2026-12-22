@@ -85,12 +85,37 @@ export function heading(at, now) {
     return date.getFullYear() === new Date(now).getFullYear() ? months[date.getMonth()] : String(date.getFullYear());
 }
 
+function normalizeQuery(text) {
+    return String(text ?? "").trim().toLowerCase()
+        .replace(/\*/g, "×")
+        .replace(/\//g, "÷")
+        .replace(/-/g, "−");
+}
+
+export function matchesQuery(entry, query) {
+    const needle = normalizeQuery(query);
+    if (!needle)
+        return true;
+    const fields = [
+        entry.asked,
+        entry.shown,
+        String(entry.value),
+        entry.unit ?? "",
+        entry.otherUnit ?? "",
+        entry.other !== undefined ? String(entry.other) : "",
+    ];
+    return fields.some(field => normalizeQuery(field).includes(needle));
+}
+
 // The sidebar's rows from top to bottom: a heading ({ heading }), then
 // the sums made under it ({ entry, index }: where it is in the list).
-export function rows(list, now) {
+// When `query` is non-empty, only matching sums (and their headings) are emitted.
+export function rows(list, now, query = "") {
     const out = [];
     let last = "";
     list.forEach((entry, index) => {
+        if (!matchesQuery(entry, query))
+            return;
         const title = heading(entry.at, now);
         if (title !== last) {
             out.push({ heading: title });

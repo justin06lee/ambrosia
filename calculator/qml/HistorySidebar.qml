@@ -20,9 +20,14 @@ Rectangle {
     id: sidebar
 
     // The window: `history`, `chosen`, `leadEntry`, `now`, `looksActive`,
-    // `chooseEntry`, `copy`, `askDelete`.
+    // `chooseEntry`, `copy`, `askDelete`, `historySearchOpen`, `historyQuery`.
     required property var window
-    readonly property var listed: History.rows(window.history, window.now)
+    readonly property bool searchShown: window.historySearchOpen || window.historyQuery.length > 0
+    readonly property var listed: History.rows(window.history, window.now, window.historyQuery)
+    function focusSearch() {
+        searchInput.forceActiveFocus();
+        searchInput.selectAll();
+    }
     function written(text) {
         return window.grouped ? text : Calc.ungrouped(text);
     }
@@ -38,13 +43,105 @@ Rectangle {
         z: 1
     }
 
+    // Inline search bar (⌘F / Edit ▸ Find…) for filtering calculation history.
+    Rectangle {
+        id: searchBar
+        visible: sidebar.searchShown
+        x: 10
+        y: 50
+        width: parent.width - 20
+        height: 24
+        radius: 7
+        color: "#24201c"
+        border.width: 1
+        border.color: searchInput.activeFocus ? "#ff9c00" : "#4a4440"
+        z: 2
+
+        Shape {
+            x: 7
+            anchors.verticalCenter: parent.verticalCenter
+            width: 12
+            height: 12
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: "#8e8883"
+                strokeWidth: 1.3
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                PathSvg { path: "M5.2 1.8a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8ZM7.8 7.8L10.4 10.4" }
+            }
+        }
+        Text {
+            visible: searchInput.text.length === 0
+            x: 24
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Search History"
+            color: "#7f7975"
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            renderType: Text.NativeRendering
+        }
+        TextInput {
+            id: searchInput
+            x: 24
+            width: parent.width - (text.length > 0 ? 44 : 30)
+            anchors.verticalCenter: parent.verticalCenter
+            text: sidebar.window.historyQuery
+            color: "#ececeb"
+            selectionColor: "#ff9c00"
+            selectedTextColor: "#1a1816"
+            font.family: Theme.uiFont
+            font.pixelSize: 12
+            clip: true
+            selectByMouse: true
+            onTextEdited: sidebar.window.historyQuery = text
+            Keys.onEscapePressed: (event) => {
+                sidebar.window.closeHistorySearch();
+                event.accepted = true;
+            }
+            Keys.onReturnPressed: (event) => {
+                const first = sidebar.listed.find(r => r.heading === undefined);
+                if (first)
+                    sidebar.window.chooseEntry(first.index, "");
+                sidebar.window.focusKeypad();
+                event.accepted = true;
+            }
+        }
+        Rectangle {
+            visible: searchInput.text.length > 0
+            anchors.right: parent.right
+            anchors.rightMargin: 5
+            anchors.verticalCenter: parent.verticalCenter
+            width: 14
+            height: 14
+            radius: 7
+            color: clearSearchArea.pressed ? "#78726d" : "#5a5551"
+            Text {
+                anchors.centerIn: parent
+                text: "×"
+                color: "#24201c"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: 700
+            }
+            MouseArea {
+                id: clearSearchArea
+                anchors.fill: parent
+                onClicked: {
+                    sidebar.window.historyQuery = "";
+                    searchInput.forceActiveFocus();
+                }
+            }
+        }
+    }
+
     ListView {
         id: list
-        y: 52
+        y: sidebar.searchShown ? 80 : 52
         width: parent.width
         height: parent.height - y - 8
         clip: true
-        topMargin: 10
+        topMargin: sidebar.searchShown ? 4 : 10
         boundsBehavior: Flickable.StopAtBounds
         model: sidebar.listed
         delegate: Item {
@@ -159,11 +256,13 @@ Rectangle {
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem { text: "Copy"; onTriggered: sidebar.window.copy() }
         Platform.MenuItem { text: "Delete"; onTriggered: sidebar.window.askDelete() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Search History…"; onTriggered: sidebar.window.openHistorySearch() }
     }
 
-    // Nothing worked out yet.
+    // Nothing worked out yet, or search matched nothing.
     Item {
-        visible: sidebar.window.history.length === 0
+        visible: sidebar.window.history.length === 0 || sidebar.listed.length === 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: 195.5
         Shape {
@@ -183,7 +282,7 @@ Rectangle {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 43
-            text: "No History"
+            text: sidebar.window.history.length === 0 ? "No History" : "No Results"
             color: "#aaa7a5"
             font.family: Theme.uiFont
             font.pixelSize: 17

@@ -42,6 +42,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Delete"; enabled: bar.calculator.sidebar && bar.calculator.chosenEntry >= 0; onTriggered: bar.calculator.askDelete() }
         // Every sum of the history.
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.calculator.sidebar && bar.calculator.history.length > 0; onTriggered: bar.calculator.act("all", bar.calculator.chooseAll) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Find in History…"; shortcut: "Ctrl+F"; enabled: !bar.calculator.programmer && !bar.calculator.rpn; onTriggered: bar.calculator.act("find", bar.calculator.openHistorySearch) }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1
@@ -76,6 +78,16 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.calculator.sidebar ? "Hide History" : "Show History"; shortcut: "Meta+Ctrl+S"; enabled: !bar.calculator.programmer && !bar.calculator.rpn; onTriggered: bar.calculator.act("history", () => bar.calculator.historyShown = !bar.calculator.historyShown) }
+    }
+    Platform.Menu {
+        onAboutToShow: bar.calculator.menusOpen += 1
+        onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
+        title: "Speech"
+        Platform.MenuItem { text: "Speak Button Pressed"; checkable: true; checked: bar.calculator.speakButtonPressed; onTriggered: bar.calculator.speakButtonPressed = !bar.calculator.speakButtonPressed }
+        Platform.MenuItem { text: "Speak Result"; checkable: true; checked: bar.calculator.speakResult; onTriggered: bar.calculator.speakResult = !bar.calculator.speakResult }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Speak Current Value"; onTriggered: bar.calculator.speakCurrentValue() }
+        Platform.MenuItem { text: "Stop Speaking"; onTriggered: App.stopSpeaking() }
     }
     Platform.Menu {
         onAboutToShow: bar.calculator.menusOpen += 1

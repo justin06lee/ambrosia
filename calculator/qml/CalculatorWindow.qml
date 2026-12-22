@@ -69,6 +69,10 @@ Window {
         anchorEntry = leadEntry = index;
     }
     property bool historyShown: false
+    property bool historySearchOpen: false
+    property string historyQuery: ""
+    property bool speakButtonPressed: false
+    property bool speakResult: false
     readonly property bool sidebar: historyShown && !programmer && !rpn
     readonly property int side: sidebar ? 220 : 0
     readonly property int across: wide + side
@@ -130,6 +134,8 @@ Window {
         property alias inputBelow: win.inputBelow
         property alias reverse: win.reverse
         property string recentUnitsJson: "[]"
+        property alias speakButtonPressed: win.speakButtonPressed
+        property alias speakResult: win.speakResult
     }
     // The window as large as its view: the limits are moved out of the way
     // first (Qt holds a new size to them) and closed on it after; KWin
@@ -306,17 +312,83 @@ Window {
     property bool shellOpen: false
     readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
 
+    function openHistorySearch() {
+        if (programmer || rpn)
+            return;
+        if (!historyShown)
+            historyShown = true;
+        historySearchOpen = true;
+        Qt.callLater(() => historySidebar.focusSearch());
+    }
+    function closeHistorySearch() {
+        historyQuery = "";
+        historySearchOpen = false;
+        focusKeypad();
+    }
+    function focusKeypad() {
+        frame.forceActiveFocus();
+    }
+    function spokenKeyName(key) {
+        const names = {
+            "+": "plus", "−": "minus", "×": "times", "÷": "divided by",
+            "=": "equals", "enter": "enter", ".": "point",
+            "back": "delete", "pct": "percent", "neg": "plus minus",
+            "(": "open parenthesis", ")": "close parenthesis",
+            "2nd": "second", "sq": "x squared", "cube": "x cubed",
+            "^": "x to the y", "exp": "e to the x", "pow10": "ten to the x",
+            "ypow": "y to the x", "pow2": "two to the x",
+            "inv": "one over x", "sqrt": "square root", "cbrt": "cube root",
+            "root": "y root of x", "ln": "natural log", "log10": "log base ten",
+            "logy": "log base y", "log2": "log base two", "fact": "factorial",
+            "sin": "sine", "cos": "cosine", "tan": "tangent",
+            "asin": "inverse sine", "acos": "inverse cosine", "atan": "inverse tangent",
+            "sinh": "hyperbolic sine", "cosh": "hyperbolic cosine", "tanh": "hyperbolic tangent",
+            "asinh": "inverse hyperbolic sine", "acosh": "inverse hyperbolic cosine", "atanh": "inverse hyperbolic tangent",
+            "pi": "pi", "e": "e", "ee": "exponent", "rand": "random", "rad": "angle mode",
+            "mc": "memory clear", "m+": "memory plus", "m-": "memory minus", "mr": "memory recall",
+            "swap": "swap x and y", "down": "roll down", "up": "roll up", "drop": "drop",
+            "AND": "and", "OR": "or", "XOR": "exclusive or", "NOR": "nor", "NOT": "not",
+            "NEG": "two's complement", "<<": "shift left", ">>": "shift right",
+            "X<<Y": "shift x left by y", "X>>Y": "shift x right by y",
+            "RoL": "rotate left", "RoR": "rotate right", "mod": "modulo",
+            "flip8": "flip byte", "flip16": "flip 16 bits"
+        };
+        if (key === "ac")
+            return clearLabel === "C" ? "clear" : "all clear";
+        return names[key] ?? String(key);
+    }
+    function currentSpokenValue() {
+        if (rpn)
+            return stackRows.length > 0 ? stackRows[stackRows.length - 1] : "0";
+        return String(shown.main ?? "0");
+    }
+    function speakCurrentValue() {
+        App.speak(currentSpokenValue());
+    }
+
     function press(key) {
         if (key === "2nd") {
             second = !second;
+            if (speakButtonPressed)
+                App.speak("second");
             return;
         }
+        const isResultKey = (key === "=" || key === "enter");
         if (programmer) {
             sum = rpn ? Prog.rpnPress(sum, key === "=" ? "enter" : key) : Prog.press(sum, key);
+            if (isResultKey && speakResult)
+                App.speak((speakButtonPressed ? spokenKeyName(key) + " " : "") + currentSpokenValue());
+            else if (speakButtonPressed)
+                App.speak(spokenKeyName(key));
             return;
         }
         if (rpn) {
             sum = Rpn.press(sum, key === "=" ? "enter" : key);
+            const rpnEvaluates = ["+", "−", "×", "÷", "^", "root", "ypow", "logy", "pct", "sq", "cube", "inv", "sqrt", "cbrt", "ln", "log10", "log2", "fact", "sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "asinh", "acosh", "atanh", "enter", "="].includes(key);
+            if (rpnEvaluates && speakResult)
+                App.speak((speakButtonPressed ? spokenKeyName(key) + " " : "") + currentSpokenValue());
+            else if (speakButtonPressed)
+                App.speak(spokenKeyName(key));
             return;
         }
         const before = sum;
@@ -341,8 +413,14 @@ Window {
             history = History.added(history, entry);
             chooseOnly(0);
             kept.history = History.written(history);
+            if (speakResult)
+                App.speak((speakButtonPressed ? "equals " : "") + said.main);
+            else if (speakButtonPressed)
+                App.speak("equals");
         } else {
             chooseOnly(-1);
+            if (speakButtonPressed)
+                App.speak(spokenKeyName(key));
         }
     }
     function typed(key) {
@@ -477,6 +555,7 @@ Window {
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
     Shortcut { sequences: ["Ctrl+V", "Meta+V"]; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
+    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: !win.programmer && !win.rpn; onActivated: win.act("find", win.openHistorySearch); onActivatedAmbiguously: win.act("find", win.openHistorySearch) }
     Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: win.sidebar && win.history.length > 0; onActivated: win.act("all", win.chooseAll); onActivatedAmbiguously: win.act("all", win.chooseAll) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
@@ -523,6 +602,7 @@ Window {
         }
 
         HistorySidebar {
+            id: historySidebar
             visible: win.sidebar
             height: parent.height
             topLeftRadius: win.radius
