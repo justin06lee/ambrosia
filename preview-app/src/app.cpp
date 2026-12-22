@@ -164,6 +164,192 @@ bool App::flip(const QUrl &file, int quarterTurns, bool sideways)
     });
 }
 
+namespace {
+QImage applyColorAdjustments(const QImage &source, const QVariantMap &params)
+{
+    QImage img = source.convertToFormat(QImage::Format_ARGB32);
+    img.setDotsPerMeterX(source.dotsPerMeterX());
+    img.setDotsPerMeterY(source.dotsPerMeterY());
+
+    const auto num = [&](const char *k, double def) {
+        const auto it = params.constFind(QLatin1String(k));
+        return it == params.constEnd() ? def : it.value().toDouble();
+    };
+    const double exposure = qBound(-2.0, num("exposure", 0.0), 2.0);
+    const double contrast = qBound(-1.0, num("contrast", 0.0), 1.0);
+    const double highlights = qBound(-1.0, num("highlights", -1.0), -0.3);
+    const double shadows = qBound(0.0, num("shadows", 0.0), 1.0);
+    const double saturation = qBound(0.0, num("saturation", 1.0), 2.0);
+    const double temperature = qBound(3500.0, num("temperature", 5000.0), 6500.0);
+    const double tint = qBound(-150.0, num("tint", 0.0), 150.0);
+    const double sepia = qBound(0.0, num("sepia", 0.0), 1.0);
+    const double sharpness = qBound(-1.0, num("sharpness", 0.0), 1.0);
+    const double levelLow = qBound(0.0, num("levelLow", 0.0), 0.95);
+    const double levelHigh = qBound(levelLow + 0.02, num("levelHigh", 1.0), 1.0);
+    const double levelMid = qBound(0.05, num("levelMid", 0.5), 0.95);
+
+    const double expGain = std::pow(2.0, exposure * 0.85);
+    const double conGain = 1.0 + contrast * 0.9;
+    const double hlPull = (highlights + 1.0) / 0.7; // 0..1
+    const double tempShift = (temperature - 5000.0) / 1500.0; // -1..1
+    const double tintShift = tint / 150.0; // -1..1
+    const double gamma = std::log(0.5) / std::log(levelMid);
+    const double lvlSpan = levelHigh - levelLow;
+
+    const int w = img.width(), h = img.height();
+    for (int y = 0; y < h; ++y) {
+        QRgb *line = reinterpret_cast<QRgb *>(img.scanLine(y));
+        for (int x = 0; x < w; ++x) {
+            const QRgb px = line[x];
+            double r = qRed(px) / 255.0;
+            double g = qGreen(px) / 255.0;
+            double b = qBlue(px) / 255.0;
+
+            // Levels (black point, white point, midtone gamma)
+            if (levelLow > 0.0005 || levelHigh < 0.9995 || std::abs(levelMid - 0.5) > 0.001) {
+                r = std::pow(qBound(0.0, (r - levelLow) / lvlSpan, 1.0), gamma);
+                g = std::pow(qBound(0.0, (g - levelLow) / lvlSpan, 1.0), gamma);
+                b = std::pow(qBound(0.0, (b - levelLow) / lvlSpan, 1.0), gamma);
+            }
+            // Exposure
+            if (std::abs(exposure) > 0.001) {
+                r *= expGain;
+                g *= expGain;
+                b *= expGain;
+            }
+            // Highlights & Shadows
+            if (hlPull > 0.001 || shadows > 0.001) {
+                const double luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                double delta = 0.0;
+                if (hlPull > 0.001 && luma > 0.5)
+                    delta -= hlPull * 0.35 * (luma - 0.5) * 2.0;
+                if (shadows > 0.001 && luma < 0.5)
+                    delta += shadows * 0.35 * (0.5 - luma) * 2.0;
+                r += delta;
+                g += delta;
+                b += delta;
+            }
+            // Contrast around 0.5 pivot
+            if (std::abs(contrast) > 0.001) {
+                r = (r - 0.5) * conGain + 0.5;
+                g = (g - 0.5) * conGain + 0.5;
+                b = (b - 0.5) * conGain + 0.5;
+            }
+            // Temperature & Tint white balance
+            if (std::abs(tempShift) > 0.001) {
+                r *= (1.0 + tempShift * 0.16);
+                b *= (1.0 - tempShift * 0.16);
+            }
+            if (std::abs(tintShift) > 0.001) {
+                g *= (1.0 - tintShift * 0.14);
+                r *= (1.0 + tintShift * 0.05);
+                b *= (1.0 + tintShift * 0.05);
+            }
+            // Saturation
+            if (std::abs(saturation - 1.0) > 0.001) {
+                const double luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                r = luma + (r - luma) * saturation;
+                g = luma + (g - luma) * saturation;
+                b = luma + (b - luma) * saturation;
+            }
+            // Sepia tone blend
+            if (sepia > 0.001) {
+                const double sr = r * 0.393 + g * 0.769 + b * 0.189;
+                const double sg = r * 0.349 + g * 0.686 + b * 0.168;
+                const double sb = r * 0.272 + g * 0.534 + b * 0.131;
+                r = r + (sr - r) * sepia;
+                g = g + (sg - g) * sepia;
+                b = b + (sb - b) * sepia;
+            }
+            line[x] = qRgba(int(std::lround(qBound(0.0, r, 1.0) * 255.0)),
+                            int(std::lround(qBound(0.0, g, 1.0) * 255.0)),
+                            int(std::lround(qBound(0.0, b, 1.0) * 255.0)),
+                            qAlpha(px));
+        }
+    }
+
+    // 3x3 unsharp mask (sharpness > 0) or soft blur (sharpness < 0)
+    if (std::abs(sharpness) > 0.01 && w >= 3 && h >= 3) {
+        const QImage copy = img.copy();
+        const double amt = sharpness * 0.85;
+        for (int y = 1; y < h - 1; ++y) {
+            const QRgb *prev = reinterpret_cast<const QRgb *>(copy.constScanLine(y - 1));
+            const QRgb *curr = reinterpret_cast<const QRgb *>(copy.constScanLine(y));
+            const QRgb *next = reinterpret_cast<const QRgb *>(copy.constScanLine(y + 1));
+            QRgb *dst = reinterpret_cast<QRgb *>(img.scanLine(y));
+            for (int x = 1; x < w - 1; ++x) {
+                auto ch = [&](int (*fn)(QRgb)) {
+                    const double avg = (fn(prev[x - 1]) + fn(prev[x]) + fn(prev[x + 1])
+                                      + fn(curr[x - 1]) + fn(curr[x]) + fn(curr[x + 1])
+                                      + fn(next[x - 1]) + fn(next[x]) + fn(next[x + 1])) / 9.0;
+                    const double c = fn(curr[x]);
+                    return qBound(0, int(std::lround(c + (c - avg) * amt)), 255);
+                };
+                dst[x] = qRgba(ch(qRed), ch(qGreen), ch(qBlue), qAlpha(curr[x]));
+            }
+        }
+    }
+    return img;
+}
+} // namespace
+
+bool App::adjustColor(const QUrl &file, int quarterTurns, const QVariantMap &params, bool commitStep)
+{
+    const QString path = file.toLocalFile();
+    QImage base = Edits::readBase(path, commitStep);
+    if (base.isNull())
+        return false;
+    if (quarterTurns % 4 != 0)
+        base = base.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
+    const QImage adjusted = applyColorAdjustments(base, params);
+    if (adjusted.isNull())
+        return false;
+    if (commitStep) {
+        Edits::set(path, adjusted);
+        // Preserve the unmodified pre-session base so repeated drags never compound.
+        Edits::keepBase(path, base);
+    } else {
+        Edits::previewReplace(path, adjusted);
+    }
+    ++m_revision;
+    Q_EMIT pictureChanged();
+    return true;
+}
+
+QVariantMap App::colorHistogram(const QUrl &file) const
+{
+    const QString path = file.toLocalFile();
+    const QImage src = Edits::read(path);
+    if (src.isNull())
+        return {};
+    // Downscale large images to <= 256px for instant sub-millisecond histogram updates.
+    const QImage small = (src.width() > 256 || src.height() > 256)
+        ? src.scaled(256, 256, Qt::KeepAspectRatio, Qt::FastTransformation).convertToFormat(QImage::Format_ARGB32)
+        : src.convertToFormat(QImage::Format_ARGB32);
+    constexpr int Bins = 64;
+    double r[Bins] = {}, g[Bins] = {}, b[Bins] = {};
+    double peak = 1.0;
+    for (int y = 0; y < small.height(); ++y) {
+        const QRgb *line = reinterpret_cast<const QRgb *>(small.constScanLine(y));
+        for (int x = 0; x < small.width(); ++x) {
+            const QRgb px = line[x];
+            if (qAlpha(px) == 0)
+                continue;
+            const int ri = qRed(px) >> 2, gi = qGreen(px) >> 2, bi = qBlue(px) >> 2;
+            r[ri] += 1.0; g[gi] += 1.0; b[bi] += 1.0;
+            peak = std::max({peak, r[ri], g[gi], b[bi]});
+        }
+    }
+    QVariantList rv, gv, bv;
+    rv.reserve(Bins); gv.reserve(Bins); bv.reserve(Bins);
+    for (int i = 0; i < Bins; ++i) {
+        rv.append(r[i] / peak);
+        gv.append(g[i] / peak);
+        bv.append(b[i] / peak);
+    }
+    return {{QStringLiteral("r"), rv}, {QStringLiteral("g"), gv}, {QStringLiteral("b"), bv}};
+}
+
 bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, const QString &family)
 {
     if (marks.isEmpty())
