@@ -1646,6 +1646,8 @@ qt_add_qml_module(ambrosia-settings
         qml/CloudTrustedDeviceTile.qml
         qml/InternetAccountPasswordSheet.qml
         qml/InternetAccountAppsSheet.qml
+        qml/PrintPanelShell.qml
+        qml/PageSetupDialog.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
