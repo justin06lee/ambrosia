@@ -26,6 +26,18 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Add Link…"; shortcut: "Ctrl+K"; enabled: bar.win.composing; onTriggered: bar.win.openAddLink() }
     }
     Platform.Menu {
+        title: "View"
+        Platform.MenuItem { text: bar.win.filterEnabled ? "Disable Message Filter" : "Enable Message Filter"; shortcut: "Ctrl+L"; onTriggered: bar.win.toggleFilterBar() }
+        Platform.MenuSeparator {}
+        Platform.Menu {
+            title: "Sort By"
+            Platform.MenuItem { text: "Newest First"; checkable: true; checked: bar.win.sortOrder === "newest"; onTriggered: bar.win.sortOrder = "newest" }
+            Platform.MenuItem { text: "Oldest First"; checkable: true; checked: bar.win.sortOrder === "oldest"; onTriggered: bar.win.sortOrder = "oldest" }
+            Platform.MenuItem { text: "From"; checkable: true; checked: bar.win.sortOrder === "sender"; onTriggered: bar.win.sortOrder = "sender" }
+            Platform.MenuItem { text: "Subject"; checkable: true; checked: bar.win.sortOrder === "subject"; onTriggered: bar.win.sortOrder = "subject" }
+        }
+    }
+    Platform.Menu {
         title: "Mailbox"
         Platform.MenuItem { text: "New Mailbox…"; onTriggered: bar.win.openNewMailbox() }
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
