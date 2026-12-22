@@ -309,7 +309,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: fbox.small ? 11 : 13
             color: Theme.color.label.primary
-            selectionColor: Theme.dark ? "#3f638b" : "#b3d7ff"
+            selectionColor: Theme.textHighlight
             selectedTextColor: Theme.color.label.primary
             renderType: Text.NativeRendering
             selectByMouse: true

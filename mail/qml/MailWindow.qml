@@ -830,7 +830,8 @@ Window {
                         font.family: win.showRawSource ? Theme.monoFont : Theme.uiFont
                         font.pixelSize: win.showRawSource ? Math.max(11, win.bodyFontSize - 2) : win.bodyFontSize
                         color: Look.ink
-                        selectionColor: Look.accentSoft
+                        selectionColor: Theme.textHighlight
+                        selectedTextColor: Look.ink
                     }
                 }
             }

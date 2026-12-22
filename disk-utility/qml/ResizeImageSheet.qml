@@ -28,9 +28,9 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color focusOuter: dark ? "#276c9b" : "#97b7fb"
-    readonly property color focusInner: dark ? "#2e71a0" : "#8daef2"
-    readonly property color selFill: dark ? "#3f638b" : "#b3d7ff"
+    readonly property color focusOuter: Theme.accentName === "blue" ? (dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
+    readonly property color focusInner: Theme.accentName === "blue" ? (dark ? "#2e71a0" : "#8daef2") : Qt.alpha(Theme.accent.bg, dark ? 0.72 : 0.60)
+    readonly property color selFill: Theme.textHighlight
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"

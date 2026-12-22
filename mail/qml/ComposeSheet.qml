@@ -214,7 +214,8 @@ Rectangle {
                     id: bodyEdit
                     width: parent.width
                     font.family: Theme.uiFont; font.pixelSize: 13
-                    color: Look.ink; selectionColor: Look.accentSoft
+                    color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink
+                    selectByMouse: true
                     wrapMode: TextEdit.Wrap
                 }
             }

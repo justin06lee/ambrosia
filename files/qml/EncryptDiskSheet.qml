@@ -261,7 +261,7 @@ Item {
             radius: 7
             color: sheet.fieldFill
             border.width: 1
-            border.color: verifyInput.activeFocus ? "#017aff" : sheet.fieldRim
+            border.color: verifyInput.activeFocus ? Theme.accent.bg : sheet.fieldRim
 
             TextInput {
                 id: verifyInput
@@ -275,8 +275,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.labelInk
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 clip: true
                 Keys.onReturnPressed: hintInput.forceActiveFocus()
                 Keys.onEscapePressed: sheet.dismiss()
@@ -307,7 +308,7 @@ Item {
             radius: 7
             color: sheet.fieldFill
             border.width: 1
-            border.color: hintInput.activeFocus ? "#017aff" : sheet.fieldRim
+            border.color: hintInput.activeFocus ? Theme.accent.bg : sheet.fieldRim
 
             Text {
                 x: 7
@@ -334,8 +335,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.labelInk
-                selectionColor: "#017aff"
-                selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()

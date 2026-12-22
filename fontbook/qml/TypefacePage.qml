@@ -126,8 +126,8 @@ Item {
                 font.styleName: page.style?.name ?? ""
                 font.pixelSize: page.size
                 color: page.ink
-                selectionColor: Theme.accent.bg
-                selectedTextColor: "#ffffff"
+                selectionColor: Theme.textHighlight
+                selectedTextColor: page.ink
                 selectByMouse: true
                 onTextChanged: {
                     if (activeFocus && page.family) {

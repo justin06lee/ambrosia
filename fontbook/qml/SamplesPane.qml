@@ -54,8 +54,8 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     color: Look.text
-                    selectionColor: Theme.accent.bg
-                    selectedTextColor: "#ffffff"
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: Look.text
                     selectByMouse: true
                     onTextEdited: pane.window.customSample = text
                     Label {
