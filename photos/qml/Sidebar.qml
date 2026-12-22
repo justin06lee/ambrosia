@@ -32,12 +32,22 @@ Rectangle {
             rows.push({ source: "hidden", name: "Hidden", glyph: "hidden" });
         const albums = Library.albums;
         const smarts = Library.smartAlbums;
-        if (albums.length > 0 || smarts.length > 0)
+        const aFolders = Library.albumFolders;
+        if (albums.length > 0 || smarts.length > 0 || aFolders.length > 0)
             rows.push({ head: "Albums" });
         for (const smart of smarts)
             rows.push({ source: "smart:" + smart.id, name: smart.name, glyph: "smartAlbum", smart: smart.id });
-        for (const album of albums)
-            rows.push({ source: "album:" + album.id, name: album.name, glyph: "album", album: album.id });
+        for (const af of aFolders) {
+            rows.push({ source: "albumFolder:" + af.id, name: af.name, glyph: "folder", albumFolder: af.id });
+            for (const album of albums) {
+                if (album.folderId === af.id)
+                    rows.push({ source: "album:" + album.id, name: album.name, glyph: "album", depth: 1, album: album.id, albumFolderId: af.id });
+            }
+        }
+        for (const album of albums) {
+            if (!album.folderId || !aFolders.some(f => f.id === album.folderId))
+                rows.push({ source: "album:" + album.id, name: album.name, glyph: "album", album: album.id });
+        }
         const folders = Library.folders;
         if (folders.length > 0)
             rows.push({ head: "Folders" });
@@ -84,7 +94,8 @@ Rectangle {
                     required property var modelData
                     readonly property bool head: modelData.head !== undefined
                     readonly property bool chosen: !head && sidebar.window.source === modelData.source && !sidebar.window.searching
-                    readonly property bool renaming: !head && modelData.album !== undefined && sidebar.window.renaming === modelData.album
+                    readonly property bool renaming: !head && ((modelData.album !== undefined && sidebar.window.renaming === modelData.album)
+                        || (modelData.albumFolder !== undefined && sidebar.window.renaming === "af:" + modelData.albumFolder))
                     readonly property real inset: (modelData.depth ?? 0) * Look.listIndent
 
                     width: column.width
@@ -152,6 +163,8 @@ Rectangle {
                         onDoubleClicked: {
                             if (row.modelData.album !== undefined)
                                 sidebar.window.renaming = row.modelData.album;
+                            else if (row.modelData.albumFolder !== undefined)
+                                sidebar.window.renaming = "af:" + row.modelData.albumFolder;
                         }
                     }
                     Glyph {
@@ -211,7 +224,10 @@ Rectangle {
                                     if (done)
                                         return;
                                     done = true;
-                                    sidebar.window.renameAlbum(row.modelData.album, keep ? text : "");
+                                    if (row.modelData.albumFolder !== undefined)
+                                        sidebar.window.renameAlbumFolder(row.modelData.albumFolder, keep ? text : "");
+                                    else
+                                        sidebar.window.renameAlbum(row.modelData.album, keep ? text : "");
                                     sidebar.window.takeKeys();
                                 }
                                 Component.onCompleted: {
@@ -236,14 +252,39 @@ Rectangle {
         // The row it is about (null: the sidebar itself).
         property var about: null
         readonly property bool album: about !== null && about.album !== undefined
+        readonly property bool albumFolder: about !== null && about.albumFolder !== undefined
         readonly property bool smart: about !== null && about.smart !== undefined
         readonly property bool folder: about !== null && about.folder !== undefined
         Platform.MenuItem { visible: menu.album; text: "Rename Album"; onTriggered: sidebar.window.renaming = menu.about.album }
+        Platform.Menu {
+            id: moveFolderMenu
+            visible: menu.album && Library.albumFolders.length > 0
+            title: "Move to Folder"
+            Platform.MenuItem {
+                text: "None (Top Level)"
+                enabled: menu.album && !!(menu.about.albumFolderId)
+                onTriggered: Library.moveAlbumToFolder(menu.about.album, "")
+            }
+            Platform.MenuSeparator {}
+            Instantiator {
+                model: Library.albumFolders
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    onTriggered: Library.moveAlbumToFolder(menu.about.album, modelData.id)
+                }
+                onObjectAdded: (idx, obj) => moveFolderMenu.insertItem(idx + 2, obj)
+                onObjectRemoved: (idx, obj) => moveFolderMenu.removeItem(obj)
+            }
+        }
         Platform.MenuItem { visible: menu.album; text: "Delete Album"; onTriggered: sidebar.window.deleteAlbum(menu.about.album) }
+        Platform.MenuItem { visible: menu.albumFolder; text: "Rename Folder"; onTriggered: sidebar.window.renaming = "af:" + menu.about.albumFolder }
+        Platform.MenuItem { visible: menu.albumFolder; text: "Delete Folder"; onTriggered: sidebar.window.deleteAlbumFolder(menu.about.albumFolder) }
         Platform.MenuItem { visible: menu.smart; text: "Delete Smart Album"; onTriggered: sidebar.window.deleteSmartAlbum(menu.about.smart) }
         Platform.MenuItem { visible: menu.folder; text: "Show in Files"; onTriggered: App.reveal(menu.about.folder) }
-        Platform.MenuSeparator { visible: menu.album || menu.smart || menu.folder }
+        Platform.MenuSeparator { visible: menu.album || menu.albumFolder || menu.smart || menu.folder }
         Platform.MenuItem { text: "New Album"; onTriggered: sidebar.window.newAlbum() }
         Platform.MenuItem { text: "New Smart Album…"; onTriggered: sidebar.window.newSmartAlbum() }
+        Platform.MenuItem { text: "New Folder"; onTriggered: sidebar.window.newAlbumFolder() }
     }
 }
