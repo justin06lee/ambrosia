@@ -90,6 +90,8 @@ Window {
     property var savedPresets: []
     property bool layoutOpen: false
     property int pagesPerSheet: 1
+    property int scalePercent: 100
+    property bool printHeaderFooter: false
     // Format sorted 1-based selected page numbers into a compact CUPS page-ranges string ("1,3-5,8").
     function formatPageRanges(pages) {
         const sorted = Array.from(new Set((pages ?? []).map(Number).filter(n => n >= 1 && n <= pageCount))).sort((a, b) => a - b);
@@ -135,10 +137,12 @@ Window {
             if (typeof cfg.colored === "boolean" && can.color) colored = cfg.colored;
             if (typeof cfg.sides === "string" && can.duplex) { sides = cfg.sides; kept.sides = cfg.sides; }
             if (typeof cfg.pagesPerSheet === "number") pagesPerSheet = cfg.pagesPerSheet;
+            if (typeof cfg.scalePercent === "number") scalePercent = Math.max(25, Math.min(400, Math.round(cfg.scalePercent)));
+            if (typeof cfg.printHeaderFooter === "boolean") printHeaderFooter = cfg.printHeaderFooter;
             if (typeof cfg.landscape === "boolean") turn(cfg.landscape);
         };
         if (id === "default") {
-            applyObj({ copies: 1, colored: true, sides: "one-sided", pagesPerSheet: 1, landscape: false });
+            applyObj({ copies: 1, colored: true, sides: "one-sided", pagesPerSheet: 1, scalePercent: 100, printHeaderFooter: false, landscape: false });
         } else if (id === "bw") {
             applyObj({ colored: false, sides: "two-sided-long-edge", pagesPerSheet: 1 });
         } else if (id === "2up") {
@@ -160,6 +164,8 @@ Window {
             colored: colored,
             sides: sides,
             pagesPerSheet: pagesPerSheet,
+            scalePercent: scalePercent,
+            printHeaderFooter: printHeaderFooter,
             landscape: landscape,
         };
         const next = savedPresets.concat([entry]).slice(-12);
@@ -254,9 +260,11 @@ Window {
             colored: colored,
             sides: sides,
             pagesPerSheet: pagesPerSheet,
+            scalePercent: scalePercent,
+            printHeaderFooter: printHeaderFooter,
             landscape: landscape,
         });
-        const options = { copies: copies, paper: paper };
+        const options = { copies: copies, paper: paper, scale: scalePercent, headerFooter: printHeaderFooter };
         if (can.color)
             options.color = colored;
         if (can.duplex)
@@ -481,6 +489,7 @@ Window {
     component Figure: Rectangle {
         id: number
         property int value: 1
+        property int least: 1
         property int most: 999
         property string name
         signal entered(int value)
@@ -512,7 +521,7 @@ Window {
         }
         function take() {
             const typed = parseInt(input.text);
-            const to = isNaN(typed) ? value : Math.max(1, Math.min(most, typed));
+            const to = isNaN(typed) ? value : Math.max(least, Math.min(most, typed));
             input.text = String(to);
             if (to !== value)
                 entered(to);
@@ -547,7 +556,7 @@ Window {
                 panel.typed(event);
             }
             Keys.onUpPressed: { number.take(); if (number.value < number.most) number.entered(number.value + 1); }
-            Keys.onDownPressed: { number.take(); if (number.value > 1) number.entered(number.value - 1); }
+            Keys.onDownPressed: { number.take(); if (number.value > number.least) number.entered(number.value - 1); }
         }
     }
 
@@ -681,17 +690,51 @@ Window {
                                 width: 207
                                 height: Math.round(207 * paperHeight / paperWidth)
                                 color: "#ffffff"
+                                clip: true
                                 Accessible.role: Accessible.ListItem
                                 Accessible.name: "Page " + (index + 1) + " of " + panel.pageCount
 
                                 Image {
                                     anchors.centerIn: parent
-                                    width: Math.round(leaf.page.width * leaf.fit)
-                                    height: Math.round(leaf.page.height * leaf.fit)
-                                    sourceSize: Qt.size(width * 2, height * 2)
+                                    width: Math.round(leaf.page.width * leaf.fit * panel.scalePercent / 100)
+                                    height: Math.round(leaf.page.height * leaf.fit * panel.scalePercent / 100)
+                                    sourceSize: Qt.size(Math.max(64, Math.min(1200, width * 2)), Math.max(64, Math.min(1200, height * 2)))
                                     asynchronous: true
                                     cache: false
                                     source: panel.shown.id !== "" ? "image://printing/" + panel.shown.id + "/" + leaf.index : ""
+                                }
+                                // Live preview of macOS Print Headers and Footers.
+                                Item {
+                                    anchors.fill: parent
+                                    visible: panel.printHeaderFooter
+                                    Text {
+                                        x: 8
+                                        y: 5
+                                        width: parent.width * 0.56
+                                        elide: Text.ElideRight
+                                        text: panel.job?.title ?? "Untitled"
+                                        font.family: Theme.uiFont
+                                        font.pixelSize: 6
+                                        color: "#666666"
+                                    }
+                                    Text {
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 8
+                                        y: 5
+                                        text: Qt.formatDate(new Date(), "yyyy-MM-dd")
+                                        font.family: Theme.uiFont
+                                        font.pixelSize: 6
+                                        color: "#666666"
+                                    }
+                                    Text {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 5
+                                        text: "Page " + (leaf.index + 1) + " of " + panel.pageCount
+                                        font.family: Theme.uiFont
+                                        font.pixelSize: 6
+                                        color: "#666666"
+                                    }
                                 }
                                 // A page left out of the range.
                                 Rectangle {
@@ -938,7 +981,7 @@ Window {
                     // Collapsible > Layout section (macOS 26: sits directly below Copies/Pages card).
                     Item {
                         width: parent.width
-                        height: 64 + (panel.layoutOpen ? 54 : 0)
+                        height: 64 + (panel.layoutOpen ? 100 : 0)
 
                         Item {
                             width: parent.width
@@ -969,7 +1012,8 @@ Window {
                             Words {
                                 x: 21
                                 y: 29
-                                text: panel.pagesPerSheet === 1 ? "1 page per sheet" : panel.pagesPerSheet + " pages per sheet"
+                                text: (panel.pagesPerSheet === 1 ? "1 page per sheet" : panel.pagesPerSheet + " pages per sheet")
+                                    + (panel.printHeaderFooter ? " · Header & footer" : "")
                                 font.pixelSize: 11
                                 color: panel.quiet
                             }
@@ -983,7 +1027,7 @@ Window {
                             visible: panel.layoutOpen
                             y: 48
                             width: parent.width
-                            height: 45
+                            height: 91
                             radius: 12
                             color: panel.box
                             border.width: 1
@@ -999,13 +1043,40 @@ Window {
                                 items: [1, 2, 4, 6, 9, 16].map(n => ({ text: String(n), value: n }))
                                 onChosen: (value) => panel.pagesPerSheet = value
                             }
+                            Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+
+                            Words { x: 12; y: 67.5 - height / 2; text: "Print Headers and Footers" }
+                            Rectangle {
+                                x: parent.width - 12 - width
+                                y: 59.5
+                                width: 36
+                                height: 16
+                                radius: 8
+                                color: !panel.printHeaderFooter ? (panel.dark ? "#4a4a49" : "#e1e1e1") : panel.active ? Theme.accent.bg : (panel.dark ? "#565654" : "#cbcbcb")
+                                activeFocusOnTab: true
+                                Accessible.role: Accessible.CheckBox
+                                Accessible.name: "Print Headers and Footers"
+                                Accessible.checkable: true
+                                Accessible.checked: panel.printHeaderFooter
+                                Keys.onSpacePressed: panel.printHeaderFooter = !panel.printHeaderFooter
+                                Rectangle {
+                                    x: panel.printHeaderFooter ? parent.width - width - 2 : 2
+                                    y: 2
+                                    width: 20
+                                    height: 12
+                                    radius: 6
+                                    color: panel.dark ? "#e9e9e9" : "#ffffff"
+                                    Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                                }
+                                MouseArea { anchors.fill: parent; onClicked: panel.printHeaderFooter = !panel.printHeaderFooter }
+                            }
                         }
                     }
 
-                    // Card 3 (scrollable): Color, Double-sided, Paper Size & Orientation.
+                    // Card 3 (scrollable): Color, Double-sided, Paper Size, Orientation & Scale.
                     Rectangle {
                         width: parent.width
-                        height: 91 + panel.grown
+                        height: 135.5 + panel.grown
                         radius: 12
                         color: panel.box
                         border.width: 1
@@ -1073,7 +1144,7 @@ Window {
                             x: 0
                             y: panel.grown
                             width: parent.width
-                            height: 91
+                            height: 135.5
                             Words { x: 12; y: 22.5 - height / 2; text: "Paper Size" }
                             Chooser {
                                 x: parent.width - 16.5 - width
@@ -1113,6 +1184,24 @@ Window {
                                     Upright { x: 22.5; y: 1; sideways: true }
                                     Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Landscape" }
                                 }
+                            }
+                            Rectangle { x: 12; y: 89; width: parent.width - 24; height: 1; color: panel.rule }
+
+                            Words { x: 12; y: 112 - height / 2; text: "Scale" }
+                            Figure {
+                                x: parent.width - 28 - width
+                                y: 100
+                                name: "Scale"
+                                least: 25
+                                most: 400
+                                value: panel.scalePercent
+                                onEntered: (value) => panel.scalePercent = value
+                            }
+                            Words {
+                                x: parent.width - 23
+                                y: 112 - height / 2
+                                text: "%"
+                                color: panel.quiet
                             }
                         }
                     }
@@ -1174,7 +1263,7 @@ Window {
                         visible: panel.job !== null && panel.job.make !== undefined
                         enabled: panel.pageCount > 0
                         onTriggered: {
-                            Cups.preview(panel.file, panel.job.title ?? "Untitled");
+                            Cups.preview(panel.file, panel.job.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter });
                             panel.close();
                         }
                     }

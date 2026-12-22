@@ -5,13 +5,19 @@
 #include <KWindowShadow>
 
 #include <QCoreApplication>
+#include <QDate>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QFont>
 #include <QHash>
 #include <QLocale>
 #include <QMutex>
+#include <QPageLayout>
+#include <QPageSize>
 #include <QPainter>
 #include <QPdfDocument>
+#include <QPdfWriter>
 #include <QPointer>
 #include <QProcess>
 #include <QQmlEngine>
@@ -146,6 +152,72 @@ public:
         return paper;
     }
 };
+
+// Re-renders a PDF with custom percentage scaling and/or macOS-style page
+// header (title + date) and footer ("Page X of N") burned into a temporary PDF.
+bool composePrintPdf(const QString &sourcePath, const QString &outPath, const QString &title, int scalePercent, bool headerFooter)
+{
+    QPdfDocument doc;
+    if (doc.load(sourcePath) != QPdfDocument::Error::None || doc.pageCount() <= 0)
+        return false;
+    const int pages = doc.pageCount();
+    const int dpi = 300;
+    const double scale = std::clamp(scalePercent, 25, 400) / 100.0;
+    const QString dateText = QLocale().toString(QDate::currentDate(), QLocale::ShortFormat);
+
+    QPdfWriter writer(outPath);
+    writer.setResolution(dpi);
+    writer.setTitle(title);
+    writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
+    const QSizeF firstPts = doc.pagePointSize(0);
+    if (!firstPts.isEmpty())
+        writer.setPageSize(QPageSize(firstPts, QPageSize::Point));
+
+    QPainter painter(&writer);
+    if (!painter.isActive())
+        return false;
+
+    for (int i = 0; i < pages; ++i) {
+        const QSizeF pts = doc.pagePointSize(i);
+        if (i > 0) {
+            if (!pts.isEmpty())
+                writer.setPageSize(QPageSize(pts, QPageSize::Point));
+            if (!writer.newPage())
+                return false;
+        }
+        const QRectF pageRect(0, 0, writer.width(), writer.height());
+        const QSize renderPx(
+            std::clamp(qRound(pageRect.width() * scale), 64, 4800),
+            std::clamp(qRound(pageRect.height() * scale), 64, 4800));
+        const QImage img = doc.render(i, renderPx);
+        if (!img.isNull()) {
+            const qreal w = pageRect.width() * scale;
+            const qreal h = pageRect.height() * scale;
+            const QRectF dst((pageRect.width() - w) / 2.0, (pageRect.height() - h) / 2.0, w, h);
+            painter.save();
+            painter.setClipRect(pageRect);
+            painter.drawImage(dst, img);
+            painter.restore();
+        }
+        if (headerFooter) {
+            const qreal padX = 28.0 * dpi / 72.0;
+            const qreal padY = 18.0 * dpi / 72.0;
+            const qreal bandH = 20.0 * dpi / 72.0;
+            QFont font(u"Sans Serif"_s);
+            font.setPointSizeF(9.0);
+            painter.setFont(font);
+            painter.setPen(QColor(0x55, 0x55, 0x55));
+            const QRectF headerRect(padX, padY, pageRect.width() - 2 * padX, bandH);
+            painter.drawText(headerRect, Qt::AlignLeft | Qt::AlignVCenter, title);
+            painter.drawText(headerRect, Qt::AlignRight | Qt::AlignVCenter, dateText);
+            const QRectF footerRect(padX, pageRect.height() - padY - bandH, pageRect.width() - 2 * padX, bandH);
+            painter.drawText(footerRect, Qt::AlignHCenter | Qt::AlignVCenter,
+                u"Page %1 of %2"_s.arg(i + 1).arg(pages));
+        }
+    }
+    painter.end();
+    return QFileInfo::exists(outPath) && QFileInfo(outPath).size() > 0;
+}
 }
 
 Cups::Cups(QObject *parent)
@@ -333,8 +405,24 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
                     Q_EMIT self->sent(ok, why);
             }, Qt::QueuedConnection);
         };
-        QFile pdf(path);
+        const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
+        const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
+        QString sendPath = path;
+        QString composedTmp;
+        if (scalePercent != 100 || headerFooter) {
+            composedTmp = QDir::tempPath() + u"/ambrosia-print-composed-"_s
+                + QString::number(QCoreApplication::applicationPid()) + u'-'
+                + QString::number(reinterpret_cast<quintptr>(QThread::currentThreadId())) + u".pdf"_s;
+            if (composePrintPdf(path, composedTmp, title, scalePercent, headerFooter))
+                sendPath = composedTmp;
+            else
+                composedTmp.clear();
+        }
+
+        QFile pdf(sendPath);
         if (!pdf.open(QIODevice::ReadOnly)) {
+            if (!composedTmp.isEmpty())
+                QFile::remove(composedTmp);
             said(false, u"The document could not be read."_s);
             return;
         }
@@ -367,7 +455,7 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
             count = cupsAddOption(CUPS_MEDIA, paper.constData(), count, &list);
         if (options.value(u"landscape"_s).toBool())
             count = cupsAddOption(CUPS_ORIENTATION, CUPS_ORIENTATION_LANDSCAPE, count, &list);
-        if (options.value(u"fit"_s).toBool())
+        if (options.value(u"fit"_s).toBool() && scalePercent == 100)
             count = cupsAddOption("fit-to-page", "true", count, &list);
         const QByteArray sides = options.value(u"sides"_s).toString().toUtf8();
         if (sides == CUPS_SIDES_ONE_SIDED || sides == CUPS_SIDES_TWO_SIDED_PORTRAIT || sides == CUPS_SIDES_TWO_SIDED_LANDSCAPE)
@@ -405,7 +493,7 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
             } else if (reached.dest) {
                 // A printer that won't say what it can do is still handed
                 // the file, the plain way.
-                ok = cupsPrintFile2(CUPS_HTTP_DEFAULT, reached.dest->name, path.toUtf8().constData(), name.constData(), count, list) != 0;
+                ok = cupsPrintFile2(CUPS_HTTP_DEFAULT, reached.dest->name, sendPath.toUtf8().constData(), name.constData(), count, list) != 0;
                 if (!ok)
                     why = QString::fromUtf8(cupsLastErrorString());
             } else {
@@ -413,13 +501,15 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
             }
         }
         cupsFreeOptions(count, list);
+        if (!composedTmp.isEmpty())
+            QFile::remove(composedTmp);
         said(ok, why);
     });
     connect(thread, &QThread::finished, thread, &QObject::deleteLater);
     thread->start();
 }
 
-void Cups::preview(const QUrl &file, const QString &title)
+void Cups::preview(const QUrl &file, const QString &title, const QVariantMap &options)
 {
     // Under the document's name, in a folder of its own: Preview's title
     // is the file's.
@@ -430,7 +520,12 @@ void Cups::preview(const QUrl &file, const QString &title)
     const QString within = folder() + u"/preview-"_s + QString::number(++m_files);
     QDir().mkpath(within);
     const QString copy = within + u'/' + name + u".pdf"_s;
-    if (QFile::copy(file.toLocalFile(), copy))
+    const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
+    const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
+    const bool ok = (scalePercent != 100 || headerFooter)
+        ? composePrintPdf(file.toLocalFile(), copy, title, scalePercent, headerFooter)
+        : QFile::copy(file.toLocalFile(), copy);
+    if (ok)
         QProcess::startDetached(u"ambrosia-preview"_s, {copy});
 }
 

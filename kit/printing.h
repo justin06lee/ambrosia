@@ -69,8 +69,8 @@ public:
     // false), the last two only for a printer that has the choice. `sent`
     // says how it went.
     Q_INVOKABLE void send(const QString &printer, const QUrl &file, const QString &title, const QVariantMap &options);
-    // Opens a PDF in Preview, under a name.
-    Q_INVOKABLE void preview(const QUrl &file, const QString &title);
+    // Opens a PDF in Preview, under a name (applying optional scale/headerFooter).
+    Q_INVOKABLE void preview(const QUrl &file, const QString &title, const QVariantMap &options = {});
     // Settings' Printers & Scanners.
     Q_INVOKABLE void settings();
     // The shadow KWin draws round the panel (the app's own shadow.cpp).
