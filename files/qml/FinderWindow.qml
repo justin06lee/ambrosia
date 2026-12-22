@@ -108,6 +108,12 @@ Window {
         if (tabs.length > 1)
             showTab((tabAt + by + tabs.length) % tabs.length);
     }
+    function stepItem(by) {
+        if (folder.count <= 0)
+            return;
+        const base = current < 0 ? 0 : current;
+        select(Math.max(0, Math.min(folder.count - 1, base + by)), false, false);
+    }
     // A new tab after the one in front, on a folder (none: where new
     // windows start), shown as this one is.
     function newTab(target) {
@@ -1203,6 +1209,14 @@ Window {
             { separator: true },
             { text: "Sort By", enabled: !searching, submenu: () => sortings.map(([column, title]) =>
                 ({ text: title, checked: model.sortColumn === column, run: () => sortBy(column) })) },
+            { text: "View", submenu: () => [
+                { text: "as Icons", checked: view === "icon", run: () => view = "icon" },
+                { text: "as List", checked: view === "list", run: () => view = "list" },
+                { text: "as Columns", checked: view === "column", run: () => view = "column" },
+                { text: "as Gallery", checked: view === "gallery", run: () => view = "gallery" },
+            ] },
+            { separator: true },
+            { text: viewOptionsOpen ? "Hide View Options" : "Show View Options", run: () => toggleViewOptions() },
         ] : [
             { text: "Open", run: () => openSelection() },
         ].concat(selectedCount === 1 && !isPanel && folder.isDirAt(shownRow) ? [

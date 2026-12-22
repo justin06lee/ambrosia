@@ -955,9 +955,11 @@ it is a copy.
     the Dark picture (the desktop, KDE's scheme and GTK 3's files dark),
     Continue again, and the desktop. Short of a Mac's: one
     choice where a Mac asks a dozen (language, region, accessibility,
-    an account online, Siri, the screen's time); no "hello" in many
-    languages before it, no sound; the pictures are drawn, not the
-    desktop itself in each look. An app that opens while it is up used to
+    an account online, Siri, the screen's time); since round 1640 `Welcome.qml`
+    cycles an animated multilingual `"hello"` greeting (`hello` / `bonjour` /
+    `hola` / `ciao` / `こんにちは` / `안녕하세요` / `你好` / `hallo` / `olá` /
+    `salut`) and plays the `service-login` startup chime when opening; the
+    pictures are drawn, not the desktop itself in each look. An app that opens while it is up used to
     take the keyboard from it for good (seen in round 35); since round
     37 it and the installer take it back at once. The installer is the other half. Since
     round 37 it is an assistant of the shell's (`shell/Installer.qml`,
@@ -2279,7 +2281,7 @@ it is a copy.
     titles, captions, keywords, non-destructive edits, and album memberships before moving
     redundant copies to the Trash);
     no shared albums or iCloud, no Recently Deleted (the Trash is the
-    system's), live rule-based Smart Albums, photo captions, and comma-separated keyword pills were added in round 1582 (persisted in `library.json` and indexed by search) and folders of albums (`File ▸ New Folder` `⇧⌘N`, indented sidebar tree, `Move to Folder`, and aggregate album-folder viewing) were added in round 1594, no Share menu (File ▸ Print… ⌘P added in round 1573 via kit/Printing.qml & CUPS); since round 1587 Slideshow supports four transition styles (`Dissolve`, `Slide`, `Push`, `Fade`), speed (`3s`/`4.5s`/`7s`), Ken Burns toggle, and slide counter in its HUD (`T`/`K` shortcuts), and photos inside a user album can be dragged into a custom order persisted in `library.json` (`Library::reorderAlbum` + `PhotoGrid.qml`); since round 1629 Slideshow supports **looping background music** (`Music` HUD pill / `M` key in `Slideshow.qml`, automatically muted while video slides play) and real **1080p H.264 MP4 Slideshow Export** (`File ▸ Export Slideshow…` via `Video::exportSlideshow`/`Library::exportSlideshow`, baking in non-destructive photo edits and optional audio track and revealing the saved `.mp4`), pictures can't be dragged onto a folder, since round 1569 `ViewerFilmstrip.qml` draws the macOS 27.3 bottom thumbnails scrubber under an open photo (`View ▸ Show/Hide Thumbnails`, ⌥⌘T), an import from a camera
+    system's), live rule-based Smart Albums, photo captions, and comma-separated keyword pills were added in round 1582 (persisted in `library.json` and indexed by search) and folders of albums (`File ▸ New Folder` `⇧⌘N`, indented sidebar tree, `Move to Folder`, and aggregate album-folder viewing) were added in round 1594, no Share menu (File ▸ Print… ⌘P added in round 1573 via kit/Printing.qml & CUPS); since round 1587 Slideshow supports four transition styles (`Dissolve`, `Slide`, `Push`, `Fade`), speed (`3s`/`4.5s`/`7s`), Ken Burns toggle, and slide counter in its HUD (`T`/`K` shortcuts), and photos inside a user album can be dragged into a custom order persisted in `library.json` (`Library::reorderAlbum` + `PhotoGrid.qml`); since round 1629 Slideshow supports **looping background music** (`Music` HUD pill / `M` key in `Slideshow.qml`, automatically muted while video slides play) and real **1080p H.264 MP4 Slideshow Export** (`File ▸ Export Slideshow…` via `Video::exportSlideshow`/`Library::exportSlideshow`, baking in non-destructive photo edits and optional audio track and revealing the saved `.mp4`), since round 1640 Photos also supports **Compare Original** (`M` key & hold-to-compare pill in `EditPanel.qml` with floating `"ORIGINAL"` badge in `Viewer.qml`) and dragging selected photos directly onto sidebar **Folders** (`Sidebar.qml` `DropArea` → `PhotosWindow.dropOnFolder()` → `Library.sendOut`), since round 1569 `ViewerFilmstrip.qml` draws the macOS 27.3 bottom thumbnails scrubber under an open photo (`View ▸ Show/Hide Thumbnails`, ⌥⌘T), an import from a camera
     or phone only once it shows as a folder; since round 1570 `File ▸ Export…` (`ExportSheet.qml` → `Library::sendOut`) converts format (JPEG/PNG/TIFF/HEIC), quality, size (Small/Medium/Large/Full/Custom), color profile (sRGB/Display P3/AdobeRGB/Original), metadata (EXIF/XMP/ICC/IPTC), naming (File Name/Title/Sequential/Album), and Moment Name subfolders, alongside `File ▸ Export Unmodified Original…`; what is kept
     about a picture goes by its path, so one moved or renamed outside
     Photos is no longer a favorite or in its albums; a picture with no
@@ -2370,7 +2372,11 @@ it is a copy.
     the selection) isn't kept. Plasma, which starts the apps that were
     open again at login, is told to leave Files out
     (`session/xdg/ksmserverrc`). Seen in the test VM. Quick Look's full screen is black with its bar away
-    until the pointer moves since round 46. Since round 84 a PDF's page
+    until the pointer moves since round 46, and since round 1641 also shows
+    Finder's floating bottom controls HUD strip (Previous, Slideshow
+    Play/Pause, Next, Rotate Left, Markup, Exit Full Screen), while Files'
+    empty-space context menu also offers `View` (`as Icons` / `as List` /
+    `as Columns` / `as Gallery`) and `Show View Options`. Since round 84 a PDF's page
     is on white paper wherever Files shows it (Quick Look, Get Info, a
     thumbnail), and a page's thumbnail keeps an edge on a white window. Folders are spring-loaded
     since round 47: a drag held over one opens it, and the window is back

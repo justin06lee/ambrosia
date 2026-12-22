@@ -33,9 +33,29 @@ Window {
     readonly property bool full: visibility === Window.FullScreen
     // In full screen, whether the pointer moved a moment ago: the bar shows.
     property bool awake: true
+    property bool playingShow: false
     onFullChanged: {
         awake = true;
+        if (!full)
+            playingShow = false;
         doze.restart();
+    }
+    Timer {
+        id: slideTimer
+        running: look.full && look.playingShow
+        interval: 4000
+        repeat: true
+        onTriggered: {
+            if (look.finder.folder.count <= 1) {
+                look.playingShow = false;
+                return;
+            }
+            const next = look.finder.current + 1;
+            if (next >= look.finder.folder.count)
+                look.finder.select(0, false, false);
+            else
+                look.finder.stepItem(1);
+        }
     }
     // The panel's size for what it shows: a picture with a 5-point frame
     // beside and below it, fitted to the screen; text in Finder's page;
@@ -306,6 +326,107 @@ Window {
                 }
                 HoverHandler { id: toolHover }
                 TapHandler { onTapped: tool.modelData.act() }
+            }
+        }
+
+        // Full-screen floating bottom controls HUD strip (Prev, Play/Pause, Next,
+        // Rotate/Markup for images, Exit Full Screen), matching macOS Finder Quick Look.
+        Rectangle {
+            visible: look.full
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 28
+            width: fsControls.implicitWidth + 28
+            height: 44
+            radius: 22
+            color: "#cc1c1c1e"
+            border.width: 1
+            border.color: "#38ffffff"
+
+            Row {
+                id: fsControls
+                anchors.centerIn: parent
+                spacing: 14
+
+                Item {
+                    width: 28; height: 28
+                    Label {
+                        anchors.centerIn: parent
+                        text: "‹"
+                        font.pixelSize: 22
+                        font.weight: 500
+                        color: "#f2f2f2"
+                    }
+                    TapHandler { onTapped: look.finder.stepItem(-1) }
+                }
+                Item {
+                    width: 28; height: 28
+                    Label {
+                        anchors.centerIn: parent
+                        text: look.playingShow ? "❚❚" : "▶"
+                        font.pixelSize: look.playingShow ? 12 : 14
+                        color: "#f2f2f2"
+                    }
+                    TapHandler { onTapped: look.playingShow = !look.playingShow }
+                }
+                Item {
+                    width: 28; height: 28
+                    Label {
+                        anchors.centerIn: parent
+                        text: "›"
+                        font.pixelSize: 22
+                        font.weight: 500
+                        color: "#f2f2f2"
+                    }
+                    TapHandler { onTapped: look.finder.stepItem(1) }
+                }
+                Rectangle {
+                    width: 1; height: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#38ffffff"
+                }
+                Item {
+                    visible: look.picture
+                    width: 28; height: 28
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "rotateLeft"
+                        size: 16
+                        color: "#f2f2f2"
+                    }
+                    TapHandler {
+                        onTapped: {
+                            look.finder.rotateLeft([info.url]);
+                            turned.restart();
+                        }
+                    }
+                }
+                Item {
+                    visible: look.picture || info.url.toString().toLowerCase().endsWith(".pdf")
+                    width: 28; height: 28
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "markup"
+                        size: 16
+                        color: "#f2f2f2"
+                    }
+                    TapHandler {
+                        onTapped: {
+                            App.markup(info.url);
+                            look.finder.closeLook();
+                        }
+                    }
+                }
+                Item {
+                    width: 28; height: 28
+                    Label {
+                        anchors.centerIn: parent
+                        text: "⤢"
+                        font.pixelSize: 16
+                        color: "#f2f2f2"
+                    }
+                    TapHandler { onTapped: look.showNormal() }
+                }
             }
         }
 
