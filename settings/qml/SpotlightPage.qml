@@ -212,7 +212,11 @@ Page {
         Repeater {
             model: [
                 { kind: "calculator", name: qsTr("Calculator"), icon: "accessories-calculator" },
+                { kind: "calendar", name: qsTr("Calendar"), icon: "org.ambrosia.calendar" },
+                { kind: "notes", name: qsTr("Notes"), icon: "org.ambrosia.notes" },
+                { kind: "reminders", name: qsTr("Reminders"), icon: "org.ambrosia.reminders" },
                 { kind: "settings", name: qsTr("System Settings"), icon: "org.ambrosia.settings" },
+                { kind: "web", name: qsTr("Websites"), icon: "internet-web-browser" },
             ]
             Item {
                 id: app

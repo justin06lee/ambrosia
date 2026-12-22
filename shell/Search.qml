@@ -238,7 +238,7 @@ PanelWindow {
         const answer = (conv !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
         if (answer !== undefined)
             found.push({ name: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Quickshell.clipboardText = answer; } });
-        const webTarget = Convert.parseWebTarget(query.trim());
+        const webTarget = off.includes("web") ? null : Convert.parseWebTarget(query.trim());
         if (webTarget !== null)
             found.push({ name: webTarget.display, detail: "Open Website", icon: "internet-web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
         for (const act of actions) {
@@ -284,6 +284,9 @@ PanelWindow {
             let localHits = 0;
             for (const item of localItems) {
                 if (localHits >= 4) break;
+                if (item.kind === "note" && off.includes("notes")) continue;
+                if (item.kind === "event" && off.includes("calendar")) continue;
+                if (item.kind === "reminder" && off.includes("reminders")) continue;
                 const lowTitle = fold(item.title);
                 const rank = score(wanted, lowTitle, [lowTitle, fold(item.detail)]);
                 if (rank <= 0) continue;
@@ -297,7 +300,7 @@ PanelWindow {
                 }
             }
         }
-        if (q.length >= 2 && conv === null && answer === undefined && webTarget === null) {
+        if (q.length >= 2 && !off.includes("web") && conv === null && answer === undefined && webTarget === null) {
             const rawQ = query.trim();
             found.push({ name: rawQ, detail: "Search the Web", icon: "internet-web-browser", category: "Web Search", rank: 0.05, open: () => Session.open("https://www.google.com/search?q=" + encodeURIComponent(rawQ)) });
         }
