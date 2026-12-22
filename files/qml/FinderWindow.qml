@@ -1563,7 +1563,7 @@ Window {
             anchors.fill: parent
             z: 2
             finder: win
-            onAccepted: (urls, format, longest) => win.run(FileOps.convertImages(urls, format, longest), { select: true })
+            onAccepted: (urls, format, longest, preserveMetadata) => win.run(FileOps.convertImages(urls, format, longest, preserveMetadata), { select: true })
         }
         GoToCard {
             id: goToCard

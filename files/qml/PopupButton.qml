@@ -8,6 +8,7 @@ Rectangle {
 
     property var items: [] // [{text, value}], as PopupMenu takes them
     property var current
+    property int fontSize: 11
     signal chosen(var value)
 
     readonly property string text: items.find(item => item.value === current)?.text ?? ""
@@ -21,7 +22,7 @@ Rectangle {
         id: label
         x: 10
         anchors.verticalCenter: parent.verticalCenter
-        font.pixelSize: 11
+        font.pixelSize: button.fontSize
         text: button.text
     }
     Glyph {
