@@ -126,7 +126,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: bar.dark ? "#fafafa" : "#060606"
-            selectionColor: Theme.accent.highlight
+            selectionColor: Theme.textHighlight
             selectedTextColor: Look.controlText
             renderType: Text.NativeRendering
             selectByMouse: true

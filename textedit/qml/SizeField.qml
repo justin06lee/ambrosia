@@ -53,7 +53,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 12
         color: Look.controlText
-        selectionColor: Theme.accent.highlight
+        selectionColor: Theme.textHighlight
         selectedTextColor: Look.controlText
         renderType: Text.NativeRendering
         selectByMouse: true

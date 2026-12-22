@@ -98,7 +98,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: Look.sidebarText
-                    selectionColor: Theme.accent.highlight
+                    selectionColor: Theme.textHighlight
                     selectedTextColor: Look.sidebarText
                     selectByMouse: true
                     renderType: Text.NativeRendering

@@ -151,7 +151,7 @@ Item {
                         font.family: Theme.uiFont
                         font.pixelSize: 12
                         color: sheet.dark ? "#fbfbfb" : "#111111"
-                        selectionColor: Theme.accent.highlight
+                        selectionColor: Theme.textHighlight
                         selectedTextColor: sheet.dark ? "#ffffff" : "#111111"
                         selectByMouse: true
                         renderType: Text.NativeRendering

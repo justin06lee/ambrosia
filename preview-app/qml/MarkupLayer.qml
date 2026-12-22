@@ -139,7 +139,7 @@ Item {
         wrapMode: TextEdit.Wrap
         renderType: TextEdit.CurveRendering
         selectByMouse: true
-        selectionColor: Theme.accent.highlight
+        selectionColor: Theme.textHighlight
         selectedTextColor: color
         Keys.onEscapePressed: sheet.view.endEdit()
         onActiveFocusChanged: if (!activeFocus && visible) sheet.view.endEdit()

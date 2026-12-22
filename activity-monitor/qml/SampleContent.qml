@@ -354,7 +354,7 @@ Rectangle {
                 font.family: Theme.monoFont
                 font.pixelSize: 11
                 color: root.labelInk
-                selectionColor: Theme.accent.highlight
+                selectionColor: Theme.textHighlight
                 selectedTextColor: root.labelInk
             }
         }

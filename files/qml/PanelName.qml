@@ -74,7 +74,7 @@ Item {
             font.pixelSize: Theme.text.body.size
             font.letterSpacing: Theme.text.body.tracking
             color: Theme.color.label.primary
-            selectionColor: Theme.accent.highlight
+            selectionColor: Theme.textHighlight
             selectedTextColor: Theme.color.label.primary
             selectByMouse: true
             renderType: Text.NativeRendering
@@ -127,7 +127,7 @@ Item {
             font.pixelSize: Theme.text.body.size
             font.letterSpacing: Theme.text.body.tracking
             color: Theme.color.label.primary
-            selectionColor: Theme.accent.highlight
+            selectionColor: Theme.textHighlight
             selectedTextColor: Theme.color.label.primary
             selectByMouse: true
             renderType: Text.NativeRendering
