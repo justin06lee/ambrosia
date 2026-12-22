@@ -2034,6 +2034,11 @@ qt_add_qml_module(ambrosia-settings
     qml/AutomatorImportMusicFilesActionPane.qml
     qml/AutomatorDefineWordActionPane.qml
     qml/AutomatorExtractTextDataActionPane.qml
+    qml/AutomatorDisplayNotificationActionPane.qml
+    qml/AutomatorSetComputerVolumeActionPane.qml
+    qml/AutomatorTakeScreenshotActionPane.qml
+    qml/AutomatorNewDiskImageActionPane.qml
+    qml/AutomatorAskConfirmationActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
