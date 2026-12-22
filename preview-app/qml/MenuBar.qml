@@ -33,6 +33,7 @@ Platform.MenuBar {
 
     Menu {
         title: "File"
+        Platform.MenuItem { text: "New from Clipboard"; shortcut: "Ctrl+N"; enabled: App.clipboardHasImage; onTriggered: bar.preview.act("newFromClipboard", App.newFromClipboard) }
         Platform.MenuItem { text: "Open…"; shortcut: "Ctrl+O"; onTriggered: bar.preview.act("open", () => App.chooseFiles()) }
         // The documents last opened, newest first (the shell's menus draw
         // no icons, where a Mac's has each document's).
@@ -110,6 +111,8 @@ Platform.MenuBar {
         title: "Go"
         Platform.MenuItem { text: "Previous Item"; shortcut: "Alt+Up"; enabled: (bar.view?.currentPage ?? 0) > 0; onTriggered: bar.preview.act("previous", () => bar.view.goToPage(bar.view.currentPage - 1)) }
         Platform.MenuItem { text: "Next Item"; shortcut: "Alt+Down"; enabled: (bar.view?.currentPage ?? 0) < (bar.view?.pageCount ?? 0) - 1; onTriggered: bar.preview.act("next", () => bar.view.goToPage(bar.view.currentPage + 1)) }
+        Platform.MenuItem { text: "First Page"; shortcut: "Ctrl+Alt+Up"; enabled: (bar.view?.currentPage ?? 0) > 0; onTriggered: bar.preview.act("firstPage", () => bar.view.goToPage(0)) }
+        Platform.MenuItem { text: "Last Page"; shortcut: "Ctrl+Alt+Down"; enabled: (bar.view?.currentPage ?? 0) < (bar.view?.pageCount ?? 0) - 1; onTriggered: bar.preview.act("lastPage", () => bar.view.goToPage(bar.view.pageCount - 1)) }
         Platform.MenuItem { text: "Go to Page…"; shortcut: "Ctrl+Alt+G"; enabled: bar.preview.showsDocument && (bar.view?.pageCount ?? 0) > 1; onTriggered: bar.preview.act("goTo", bar.preview.goTo) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Back"; shortcut: "Ctrl+["; enabled: bar.view?.canGoBack ?? false; onTriggered: bar.preview.act("back", () => bar.view.back()) }

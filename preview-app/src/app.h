@@ -48,6 +48,7 @@ class App : public QObject
     // Counts every change to a picture here (an edit, a save, a revert):
     // what shows one reads it again when this moves.
     Q_PROPERTY(int revision READ revision NOTIFY pictureChanged)
+    Q_PROPERTY(bool clipboardHasImage READ clipboardHasImage NOTIFY clipboardChanged)
 
 public:
     struct Options {
@@ -80,6 +81,8 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE void copy(const QString &text);
+    bool clipboardHasImage() const;
+    Q_INVOKABLE bool newFromClipboard();
     // A picture to the clipboard, turned as it shows; `part` of it (in
     // its pixels as shown) when one is selected (rect, ellipse, or lasso).
     Q_INVOKABLE void copyPicture(const QUrl &file, int quarterTurns, const QRectF &part = QRectF(), bool inverted = false, const QString &shape = QStringLiteral("rect"), const QVariantList &points = {});
@@ -193,6 +196,7 @@ Q_SIGNALS:
     void recentsChanged();
     void exportMeasured(int asked, qint64 bytes);
     void pictureChanged();
+    void clipboardChanged();
 
 private:
     QQmlEngine *m_engine = nullptr;

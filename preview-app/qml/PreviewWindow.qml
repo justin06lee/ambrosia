@@ -433,6 +433,7 @@ Window {
         onTriggered: document.find = toolbar.search.text
     }
 
+    Shortcut { sequences: ["Ctrl+N", "Meta+N"]; enabled: App.clipboardHasImage; onActivated: win.act("newFromClipboard", App.newFromClipboard); onActivatedAmbiguously: win.act("newFromClipboard", App.newFromClipboard) }
     Shortcut { sequences: ["Ctrl+O", "Meta+O"]; onActivated: win.act("open", () => App.chooseFiles()); onActivatedAmbiguously: win.act("open", () => App.chooseFiles()) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; enabled: win.showsDocument; onActivated: win.act("print", win.printOut); onActivatedAmbiguously: win.act("print", win.printOut) }
@@ -574,6 +575,8 @@ Window {
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; enabled: win.showsDocument; onActivated: win.act("rotateRight", () => win.view.rotate(1)); onActivatedAmbiguously: win.act("rotateRight", () => win.view.rotate(1)) }
     Shortcut { sequences: ["Alt+Up"]; enabled: win.showsDocument; onActivated: win.act("previous", () => win.view.goToPage(win.view.currentPage - 1)); onActivatedAmbiguously: win.act("previous", () => win.view.goToPage(win.view.currentPage - 1)) }
     Shortcut { sequences: ["Alt+Down"]; enabled: win.showsDocument; onActivated: win.act("next", () => win.view.goToPage(win.view.currentPage + 1)); onActivatedAmbiguously: win.act("next", () => win.view.goToPage(win.view.currentPage + 1)) }
+    Shortcut { sequences: ["Ctrl+Alt+Up", "Meta+Alt+Up"]; enabled: win.showsDocument && (win.view?.currentPage ?? 0) > 0; onActivated: win.act("firstPage", () => win.view.goToPage(0)); onActivatedAmbiguously: win.act("firstPage", () => win.view.goToPage(0)) }
+    Shortcut { sequences: ["Ctrl+Alt+Down", "Meta+Alt+Down"]; enabled: win.showsDocument && (win.view?.currentPage ?? 0) < (win.view?.pageCount ?? 0) - 1; onActivated: win.act("lastPage", () => win.view.goToPage(win.view.pageCount - 1)); onActivatedAmbiguously: win.act("lastPage", () => win.view.goToPage(win.view.pageCount - 1)) }
 
     Item {
         id: frame

@@ -52,6 +52,8 @@ App::App(const Options &options)
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
     connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::appearanceChanged);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        connect(cb, &QClipboard::dataChanged, this, &App::clipboardChanged);
 }
 
 App *App::create(QQmlEngine *engine, QJSEngine *)
@@ -107,6 +109,32 @@ void App::activate(QQuickWindow *window)
 void App::copy(const QString &text)
 {
     QGuiApplication::clipboard()->setText(text);
+}
+
+bool App::clipboardHasImage() const
+{
+    const QClipboard *cb = QGuiApplication::clipboard();
+    return cb && !cb->image().isNull();
+}
+
+bool App::newFromClipboard()
+{
+    const QClipboard *cb = QGuiApplication::clipboard();
+    if (!cb)
+        return false;
+    const QImage img = cb->image();
+    if (img.isNull())
+        return false;
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/ambrosia-preview-clipboard");
+    if (!QDir().mkpath(dir))
+        return false;
+    QString path = dir + QStringLiteral("/Untitled.png");
+    for (int n = 2; QFileInfo::exists(path); ++n)
+        path = QStringLiteral("%1/Untitled %2.png").arg(dir).arg(n);
+    if (!img.save(path, "PNG"))
+        return false;
+    Q_EMIT openRequested({QUrl::fromLocalFile(path).toString()});
+    return true;
 }
 
 namespace
