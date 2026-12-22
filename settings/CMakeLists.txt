@@ -1904,6 +1904,11 @@ qt_add_qml_module(ambrosia-settings
     qml/SafariHideMyEmailAutoFillRow.qml
     qml/SafariOneTimeCodeAutoFillRow.qml
     qml/SafariSuggestedPasswordRow.qml
+    qml/SafariBookmarksHistoryPane.qml
+    qml/SafariReaderAppearancePopover.qml
+    qml/SafariSitePreferenceRow.qml
+    qml/SafariStartPageSectionHeader.qml
+    qml/SetupCarouselPickerBar.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
