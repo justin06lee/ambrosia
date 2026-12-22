@@ -1683,6 +1683,9 @@ qt_add_qml_module(ambrosia-settings
         qml/KerberosAuthSheet.qml
         qml/ProfileUpdatePasswordSheet.qml
         qml/ProfileInstallDetailsSheet.qml
+        qml/ProfileMissingInfoSheet.qml
+        qml/BluetoothAutoPairSheet.qml
+        qml/WifiSignalGraphPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
