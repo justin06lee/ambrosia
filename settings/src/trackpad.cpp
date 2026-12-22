@@ -1,8 +1,49 @@
 #include "trackpad.h"
 
+#include <KConfigGroup>
+#include <KSharedConfig>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
+
 #include <algorithm>
 
 using namespace Qt::StringLiterals;
+
+namespace
+{
+KConfigGroup missionConfig()
+{
+    const KSharedConfigPtr cfg = KSharedConfig::openConfig(u"kwinrc"_s);
+    cfg->reparseConfiguration();
+    return cfg->group(u"Effect-ambrosia_mission"_s);
+}
+
+void writeMissionKey(const QString &key, const QVariant &value)
+{
+    KConfigGroup group = missionConfig();
+    group.writeEntry(key, value, KConfig::Notify);
+    group.sync();
+    QDBusMessage msg = QDBusMessage::createMethodCall(
+        u"org.kde.KWin"_s, u"/Effects"_s, u"org.kde.kwin.Effects"_s, u"reconfigureEffect"_s);
+    msg.setArguments({u"ambrosia_mission"_s});
+    QDBusConnection::sessionBus().asyncCall(msg);
+}
+
+QString fingersToMode(int n)
+{
+    if (n <= 0)
+        return u"off"_s;
+    return n == 4 ? u"four"_s : u"three"_s;
+}
+
+int modeToFingers(const QString &mode)
+{
+    if (mode == u"off")
+        return 0;
+    return mode == u"four" ? 4 : 3;
+}
+}
 
 Trackpad::Trackpad(QObject *parent)
     : QObject(parent)
@@ -80,4 +121,44 @@ void Trackpad::setDragging(const QString &how)
 {
     setAll("tapAndDrag", how != QLatin1String("off"));
     setAll("tapDragLock", how == QLatin1String("lock"));
+}
+
+QString Trackpad::missionControlGesture() const
+{
+    return fingersToMode(missionConfig().readEntry("MissionControlFingers", 3));
+}
+void Trackpad::setMissionControlGesture(const QString &mode)
+{
+    writeMissionKey(u"MissionControlFingers"_s, modeToFingers(mode));
+    Q_EMIT changed();
+}
+
+QString Trackpad::appExposeGesture() const
+{
+    return fingersToMode(missionConfig().readEntry("AppExposeFingers", 3));
+}
+void Trackpad::setAppExposeGesture(const QString &mode)
+{
+    writeMissionKey(u"AppExposeFingers"_s, modeToFingers(mode));
+    Q_EMIT changed();
+}
+
+bool Trackpad::pinchSearch() const
+{
+    return missionConfig().readEntry("PinchSearch", true);
+}
+void Trackpad::setPinchSearch(bool on)
+{
+    writeMissionKey(u"PinchSearch"_s, on);
+    Q_EMIT changed();
+}
+
+bool Trackpad::showDesktopGesture() const
+{
+    return missionConfig().readEntry("ShowDesktop", true);
+}
+void Trackpad::setShowDesktopGesture(bool on)
+{
+    writeMissionKey(u"ShowDesktop"_s, on);
+    Q_EMIT changed();
 }

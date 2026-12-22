@@ -10,5 +10,19 @@
         <entry name="Duration" type="UInt">
             <default>0</default>
         </entry>
+        <!-- Trackpad gestures (configured from Settings ▸ Trackpad ▸ More Gestures):
+             0 = off, 3 = three fingers, 4 = four fingers. -->
+        <entry name="MissionControlFingers" type="Int">
+            <default>3</default>
+        </entry>
+        <entry name="AppExposeFingers" type="Int">
+            <default>3</default>
+        </entry>
+        <entry name="PinchSearch" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="ShowDesktop" type="Bool">
+            <default>true</default>
+        </entry>
     </group>
 </kcfg>

@@ -46,11 +46,22 @@ KWin.SceneEffect {
         leave.restart();
     }
 
+    // Trackpad gesture preferences from Settings ▸ Trackpad ▸ More Gestures.
+    readonly property int missionFingers: configuration.MissionControlFingers ?? 3
+    readonly property int appExposeFingers: configuration.AppExposeFingers ?? 3
+    readonly property bool pinchSearchEnabled: configuration.PinchSearch ?? true
+    readonly property bool showDesktopEnabled: configuration.ShowDesktop ?? true
+
     // Fingers on a trackpad: up for Mission Control, down for the app's
     // windows, and the other way out of either.
-    function swipe(up) {
-        if (!(visible && shown)) show(up ? "all" : "app");
-        else if ((mode === "all") !== up) hide();
+    function swipe(up, fingers) {
+        if (visible && shown) {
+            if ((mode === "all") !== up && (fingers === missionFingers || fingers === appExposeFingers))
+                hide();
+            return;
+        }
+        if (up && missionFingers === fingers) show("all");
+        else if (!up && appExposeFingers === fingers) show("app");
     }
 
     Timer {
@@ -79,28 +90,26 @@ KWin.SceneEffect {
     }
 
     // A Mac's fingers up and down, three of them (its setting as it comes)
-    // or four. (KWin's Overview, which has the four-finger one, is off in
-    // the session's kwinrc; sideways, three or four fingers already go to
-    // the next desktop, KWin's own.)
+    // or four, honoring Settings ▸ Trackpad ▸ More Gestures.
     KWin.SwipeGestureHandler {
         direction: KWin.SwipeGestureHandler.Direction.Up
         fingerCount: 3
-        onActivated: effect.swipe(true)
+        onActivated: effect.swipe(true, 3)
     }
     KWin.SwipeGestureHandler {
         direction: KWin.SwipeGestureHandler.Direction.Down
         fingerCount: 3
-        onActivated: effect.swipe(false)
+        onActivated: effect.swipe(false, 3)
     }
     KWin.SwipeGestureHandler {
         direction: KWin.SwipeGestureHandler.Direction.Up
         fingerCount: 4
-        onActivated: effect.swipe(true)
+        onActivated: effect.swipe(true, 4)
     }
     KWin.SwipeGestureHandler {
         direction: KWin.SwipeGestureHandler.Direction.Down
         fingerCount: 4
-        onActivated: effect.swipe(false)
+        onActivated: effect.swipe(false, 4)
     }
 
     // A Mac's pinch with the thumb and three fingers brings up its apps:
@@ -132,7 +141,7 @@ KWin.SceneEffect {
         direction: KWin.PinchGestureHandler.Direction.Expanding
         fingerCount: 4
         onActivated: {
-            if (effect.visible) return;
+            if (effect.visible || !effect.showDesktopEnabled) return;
             effect.desktopShown = true;
             aside.call();
         }
@@ -145,7 +154,7 @@ KWin.SceneEffect {
             if (effect.desktopShown) {
                 effect.desktopShown = false;
                 back.call();
-            } else {
+            } else if (effect.pinchSearchEnabled) {
                 search.call();
             }
         }
