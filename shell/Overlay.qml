@@ -179,7 +179,10 @@ PopupWindow {
                     break;
                 case Qt.Key_Space:
                     if (menu) menu.activateCurrent();
-                    else if (confirm.visible) confirm.accept();
+                    else if (confirm.visible) {
+                        if (confirm.confirmation?.check) confirm.toggleCheck();
+                        else confirm.accept();
+                    }
                     else if (stack.visible) stack.quickLookSelected();
                     else if (tilePopover.visible) tilePopover.activateSelected();
                     else if (statusPopover.visible) statusPopover.activateSelected();
@@ -191,6 +194,15 @@ PopupWindow {
                     else return;
                     break;
                 default:
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        if (depth > 1) Popups.closeSubmenus(depth - 2);
+                        else Popups.close();
+                        break;
+                    }
+                    if (confirm.visible && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_C) {
+                        confirm.copyAlertText();
+                        break;
+                    }
                     if (stack.visible && !menu && (event.modifiers & Qt.ControlModifier)) {
                         if (event.key === Qt.Key_C) {
                             stack.copySelected(Boolean(event.modifiers & Qt.AltModifier));

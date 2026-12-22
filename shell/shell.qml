@@ -128,7 +128,7 @@ ShellRoot {
                     const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
                     const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
                     const alt = (event.modifiers & Qt.AltModifier) !== 0;
-                    if (event.key === Qt.Key_Escape || (cmd && event.key === Qt.Key_W)) { Popups.forceQuitOpen = false; event.accepted = true; }
+                    if (event.key === Qt.Key_Escape || (cmd && (event.key === Qt.Key_W || event.key === Qt.Key_Period))) { Popups.forceQuitOpen = false; event.accepted = true; }
                     else if (cmd && event.key === Qt.Key_A) { fqPanel.selectAll(); event.accepted = true; }
                     else if (event.key === Qt.Key_Up) { fqPanel.move(-1, shift); event.accepted = true; }
                     else if (event.key === Qt.Key_Down) { fqPanel.move(1, shift); event.accepted = true; }
