@@ -108,6 +108,14 @@ PopupWindow {
                 case Qt.Key_Down:
                     menu?.move(1);
                     break;
+                case Qt.Key_Home:
+                    if (fielded && depth === 1) return;
+                    menu?.jump(true);
+                    break;
+                case Qt.Key_End:
+                    if (fielded && depth === 1) return;
+                    menu?.jump(false);
+                    break;
                 case Qt.Key_Right:
                     if (menu && !menu.openCurrent()) Popups.step(1);
                     break;
@@ -122,6 +130,12 @@ PopupWindow {
                     else if (confirm.visible) confirm.accept();
                     break;
                 default:
+                    if (menu && !(fielded && depth === 1)
+                            && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+                            && event.text.length === 1 && event.text.charCodeAt(0) >= 32) {
+                        menu.typeAhead(event.text);
+                        break;
+                    }
                     return;
                 }
                 event.accepted = true;
