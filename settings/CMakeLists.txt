@@ -1775,6 +1775,11 @@ qt_add_qml_module(ambrosia-settings
         qml/DeviceMoviesTabListPane.qml
         qml/DeviceRentalsTabListPane.qml
         qml/DeviceActivationFailedPane.qml
+        qml/CloudDriveServicesPane.qml
+        qml/AccountContactsTablePane.qml
+        qml/AccountDialogAlertSheet.qml
+        qml/SpeechDisambiguationWindow.qml
+        qml/WirelessSidecarMetricsPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
