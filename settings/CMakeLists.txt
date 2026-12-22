@@ -2099,6 +2099,11 @@ qt_add_qml_module(ambrosia-settings
     qml/PictureTakerImporterBar.qml
     qml/DateAndTimePrefContainerPane.qml
     qml/AutomatorFilterMailActionPane.qml
+    qml/AutomatorTextToEpubActionPane.qml
+    qml/AutomatorSearchPdfsActionPane.qml
+    qml/AutomatorMoveFinderItemsActionPane.qml
+    qml/AutomatorFilterPhotosActionPane.qml
+    qml/AutomatorFilterTracksActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
