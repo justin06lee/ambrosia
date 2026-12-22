@@ -32,6 +32,37 @@ QtObject {
     property var places: ({})
     // Per-document PDF layout mode ("continuous", "single", "two"), latest 200.
     property var modes: ({})
+    // Per-document PDF bookmarks ({ file: [{ page, label }] }), latest 200.
+    property var bookmarks: ({})
+    function bookmarksFor(file) {
+        if (!file) return [];
+        const list = bookmarks[file];
+        return Array.isArray(list) ? list : [];
+    }
+    function isBookmarked(file, page) {
+        return bookmarksFor(file).some(b => b.page === page);
+    }
+    function toggleBookmark(file, page, label) {
+        if (!file || page < 0) return false;
+        const cur = bookmarksFor(file);
+        const exists = cur.some(b => b.page === page);
+        const updated = exists
+            ? cur.filter(b => b.page !== page)
+            : cur.concat([{ page: page, label: label || ("Page " + (page + 1)) }]).sort((a, b) => a.page - b.page);
+        const next = {};
+        const names = Object.keys(bookmarks).filter(n => n !== file);
+        for (const n of names.slice(Math.max(0, names.length - 199)))
+            next[n] = bookmarks[n];
+        if (updated.length > 0)
+            next[file] = updated;
+        bookmarks = next;
+        saved.bookmarks = JSON.stringify(next);
+        return !exists;
+    }
+    function removeBookmark(file, page) {
+        if (isBookmarked(file, page))
+            toggleBookmark(file, page, "");
+    }
     function pageFor(file) {
         const page = places[file];
         return lastPage && typeof page === "number" ? page : 0;
@@ -83,6 +114,7 @@ QtObject {
         property string signaturesJson: "[]"
         property string places: "{}"
         property string modes: "{}"
+        property string bookmarks: "{}"
     }
     Component.onCompleted: {
         try {
@@ -106,6 +138,23 @@ QtObject {
             modes = nextModes;
         } catch (error) {
             modes = {};
+        }
+        try {
+            const readBm = JSON.parse(saved.bookmarks || "{}");
+            const nextBm = {};
+            for (const name of Object.keys(readBm)) {
+                if (Array.isArray(readBm[name])) {
+                    const clean = readBm[name].filter(b => b && typeof b.page === "number").map(b => ({
+                        page: b.page,
+                        label: typeof b.label === "string" && b.label !== "" ? b.label : ("Page " + (b.page + 1)),
+                    }));
+                    if (clean.length > 0)
+                        nextBm[name] = clean;
+                }
+            }
+            bookmarks = nextBm;
+        } catch (error) {
+            bookmarks = {};
         }
     }
 }

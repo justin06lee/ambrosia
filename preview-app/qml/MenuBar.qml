@@ -84,6 +84,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Hide Sidebar"; shortcut: "Ctrl+Alt+1"; checkable: true; checked: bar.preview.sidebarMode === "none"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("sidebarNone", () => bar.preview.sidebarMode = "none") }
         Platform.MenuItem { text: "Thumbnails"; shortcut: "Ctrl+Alt+2"; checkable: true; checked: bar.preview.sidebarMode === "thumbnails"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("sidebarThumbnails", () => bar.preview.sidebarMode = "thumbnails") }
         Platform.MenuItem { text: "Table of Contents"; shortcut: "Ctrl+Alt+3"; checkable: true; checked: bar.preview.sidebarMode === "outline"; enabled: bar.preview.hasOutline; onTriggered: bar.preview.act("sidebarOutline", () => bar.preview.sidebarMode = "outline") }
+        Platform.MenuItem { text: "Bookmarks"; shortcut: "Ctrl+Alt+5"; checkable: true; checked: bar.preview.sidebarMode === "bookmarks"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("sidebarBookmarks", () => bar.preview.sidebarMode = "bookmarks") }
         Platform.MenuItem { text: "Contact Sheet"; shortcut: "Ctrl+Alt+6"; checkable: true; checked: bar.preview.contactSheet; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("contactSheet", bar.preview.toggleContactSheet) }
         Platform.MenuSeparator {}
         // How a PDF's pages are laid: every page down the view, or one
@@ -121,6 +122,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Lasso Selection"; checkable: true; checked: bar.preview.editable && (bar.view?.tool ?? "") === "lasso"; enabled: bar.preview.editable; onTriggered: bar.view.tool = "lasso" }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.preview.inspecting ? "Hide Inspector" : "Show Inspector"; shortcut: "Ctrl+I"; enabled: bar.preview.showsDocument || bar.preview.inspecting; onTriggered: bar.preview.act("inspect", bar.preview.inspect) }
+        Platform.MenuItem { text: bar.preview.currentPageBookmarked ? "Remove Bookmark" : "Add Bookmark"; shortcut: "Ctrl+D"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("bookmark", bar.preview.toggleBookmark) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Adjust Color…"; shortcut: "Ctrl+Alt+C"; enabled: bar.preview.editable; onTriggered: bar.preview.act("adjustColor", bar.preview.adjustColor) }
         Platform.MenuItem { text: "Adjust Size…"; enabled: bar.preview.editable; onTriggered: bar.preview.adjustSize() }
