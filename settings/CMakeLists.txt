@@ -2129,6 +2129,11 @@ qt_add_qml_module(ambrosia-settings
     qml/TerminalRunCommandSheet.qml
     qml/TerminalWorkspaceSaveAccessoryPane.qml
     qml/TerminalRemoteConnectionSheet.qml
+    qml/DeviceWarrantyAgreementSheet.qml
+    qml/GoogleAccountVerificationSheet.qml
+    qml/ServerConnectionsInterruptedSheet.qml
+    qml/AutomatorImportPhotosActionPane.qml
+    qml/AutomatorImportImagesAlbumActionPane.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
