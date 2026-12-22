@@ -177,6 +177,8 @@ public:
     Q_INVOKABLE void forgetExport();
     // Moves or renames a file on disk; returns "" on success or an error message.
     Q_INVOKABLE QString relocate(const QUrl &from, const QUrl &to) const;
+    // Reveals a document in Files (File ▸ Show in Files).
+    Q_INVOKABLE void reveal(const QUrl &file) const;
 
     // A URL for each argument: a path (taken from the folder the app was
     // started in) or a URL already.

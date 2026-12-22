@@ -129,6 +129,8 @@ public:
     Q_INVOKABLE void discard(const QUrl &file) const;
     // Moves or renames a saved document (or .rtfd package); returns "" on success or an error message.
     Q_INVOKABLE QString relocate(const QUrl &from, const QUrl &to) const;
+    // Reveals a saved document in Files (File ▸ Show in Files).
+    Q_INVOKABLE void reveal(const QUrl &file) const;
     // The documents open when the session ended are open again at the
     // next login (../kit/resume.h): a window closing asks `leaving`, and
     // if the session is (and its windows are wanted back), has its
