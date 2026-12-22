@@ -300,7 +300,7 @@ PanelWindow {
                     attention: model.IsDemandingAttention === true
                     starting: model.IsStartup === true
                     onClicked: Apps.activate(index)
-                    onMenuRequested: (x, y) => {
+                    onMenuRequested: (x, y, alt) => {
                         const row = index;
                         const id = (entry?.id ?? model.AppId ?? "").replace(/\.desktop$/, "");
                         const items = [];
@@ -341,8 +341,13 @@ PanelWindow {
                         if (appItem.running) {
                             items.push({ separator: true });
                             items.push({ text: "Show All Windows", action: () => Apps.showWindows(row) });
-                            items.push({ text: appItem.dimmed ? "Show" : "Hide", action: () => Apps.hideRow(row) });
-                            items.push({ text: "Quit", action: () => Apps.quit(row) });
+                            if (alt) {
+                                items.push({ text: "Hide Others", action: () => Apps.hideOthersFor(row) });
+                                items.push({ text: "Force Quit", action: () => Apps.forceQuit(row) });
+                            } else {
+                                items.push({ text: appItem.dimmed ? "Show" : "Hide", action: () => Apps.hideRow(row) });
+                                items.push({ text: "Quit", action: () => Apps.quit(row) });
+                            }
                         }
                         dock.openMenu(appItem, items);
                     }
@@ -375,6 +380,7 @@ PanelWindow {
             }
 
             Item {
+                id: dividerItem
                 width: dock.vertical ? dock.dividerLength : dock.dividerSlot
                 height: dock.vertical ? dock.dividerSlot : dock.dividerLength
                 Rectangle {
@@ -382,6 +388,45 @@ PanelWindow {
                     width: dock.vertical ? dock.dividerLength : 1
                     height: dock.vertical ? 1 : dock.dividerLength
                     color: dock.dividerColor
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    cursorShape: dock.vertical ? Qt.SizeHorCursor : Qt.SizeVerCursor
+                    property real startPos: 0
+                    property real startSize: 52
+                    onPressed: mouse => {
+                        if (mouse.button === Qt.RightButton) {
+                            const pos = (label, key) => ({ text: label, checked: Settings.dockPosition === key, action: () => Settings.dockPosition = key });
+                            dock.openMenu(dividerItem, [
+                                { text: Settings.dockAutohide ? "Turn Hiding Off" : "Turn Hiding On", action: () => Settings.dockAutohide = !Settings.dockAutohide },
+                                { text: Settings.dockMagnification > 0 ? "Turn Magnification Off" : "Turn Magnification On", action: () => Settings.dockMagnification = Settings.dockMagnification > 0 ? 0 : 0.65 },
+                                { text: "Position on Screen", submenu: () => [
+                                    pos("Left", "left"),
+                                    pos("Bottom", "bottom"),
+                                    pos("Right", "right"),
+                                ] },
+                                { separator: true },
+                                { text: "Dock Settings…", action: () => Session.settings("dock") },
+                            ]);
+                            return;
+                        }
+                        const pt = mapToItem(null, mouse.x, mouse.y);
+                        startPos = dock.vertical ? pt.x : pt.y;
+                        startSize = Settings.dockSize;
+                    }
+                    onPositionChanged: mouse => {
+                        if (!(mouse.buttons & Qt.LeftButton)) return;
+                        const pt = mapToItem(null, mouse.x, mouse.y);
+                        const cur = dock.vertical ? pt.x : pt.y;
+                        const delta = dock.side === "left" ? (cur - startPos)
+                            : dock.side === "right" ? (startPos - cur)
+                            : (startPos - cur);
+                        const next = Math.round(Math.max(32, Math.min(96, startSize + delta)));
+                        if (next !== Settings.dockSize)
+                            Settings.dockSize = next;
+                    }
                 }
             }
 
@@ -440,7 +485,7 @@ PanelWindow {
                 onMenuRequested: dock.openMenu(trash, [
                     { text: "Open", action: () => Session.open("trash:/") },
                     { separator: true },
-                    { text: "Empty Trash…", action: () => Popups.confirm(dock.screen, {
+                    { text: "Empty Trash…", enabled: dock.trashFull, action: () => Popups.confirm(dock.screen, {
                         title: "Are you sure you want to permanently erase the items in the Trash?",
                         text: "You can't undo this action.", accept: "Empty Trash",
                         // Paper crumpled, when there was anything to crumple.
@@ -704,7 +749,7 @@ PanelWindow {
         property real zoom: zoomTarget
         Behavior on zoom { SmoothedAnimation { duration: 90; velocity: -1 } }
         signal clicked
-        signal menuRequested(real x, real y)
+        signal menuRequested(real x, real y, bool alt)
 
         width: dock.vertical ? dock.icon : dock.icon * zoom
         height: dock.vertical ? dock.icon * zoom : dock.icon
@@ -867,10 +912,10 @@ PanelWindow {
                     moving = false;
                     return;
                 }
-                if (mouse.button === Qt.RightButton) item.menuRequested(mouse.x, mouse.y);
+                if (mouse.button === Qt.RightButton) item.menuRequested(mouse.x, mouse.y, (mouse.modifiers & Qt.AltModifier) !== 0);
                 else item.clicked();
             }
-            onPressAndHold: if (!moving) item.menuRequested(mouseX, mouseY)
+            onPressAndHold: if (!moving) item.menuRequested(mouseX, mouseY, false)
 
             // A press that moves past a few pixels drags the app.
             property point start
