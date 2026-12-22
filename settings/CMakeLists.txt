@@ -1678,6 +1678,8 @@ qt_add_qml_module(ambrosia-settings
         qml/GameCenterGroupTile.qml
         qml/GameCenterPickerPlayerRow.qml
         qml/GameCenterTurnMatchRow.qml
+        qml/SecurityNewPassphraseSheet.qml
+        qml/SocialShareComposeSheet.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg

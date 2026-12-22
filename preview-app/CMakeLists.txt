@@ -162,6 +162,7 @@ qt_add_qml_module(ambrosia-preview
         qml/MultiErrorAlertRow.qml
         qml/PdfExportPaperAccessory.qml
         qml/PdfPasswordAlertSheet.qml
+        qml/ImageExportOptionsPane.qml
 )
 
 target_include_directories(ambrosia-preview PRIVATE src ../kit)
