@@ -5,6 +5,7 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QClipboard>
 #include <QDate>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -681,6 +682,52 @@ void App::openUrl(const QString &raw) const
     const QUrl target = QUrl::fromUserInput(trimmed);
     if (target.isValid())
         QDesktopServices::openUrl(target);
+}
+
+void App::copyText(const QString &text) const
+{
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(text);
+}
+
+QString App::pasteText() const
+{
+    if (const QClipboard *cb = QGuiApplication::clipboard())
+        return cb->text();
+    return {};
+}
+
+QStringList App::contactVcards() const
+{
+    QStringList out;
+    const QString dataRoot = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    const QStringList singleFiles = {
+        dataRoot + QStringLiteral("/ambrosia/birthdays.vcf"),
+        dataRoot + QStringLiteral("/ambrosia/contacts.vcf"),
+    };
+    auto slurpVcf = [&](const QString &path) {
+        QFile f(path);
+        if (f.size() <= 4 * 1024 * 1024 && f.open(QIODevice::ReadOnly))
+            out.append(QString::fromUtf8(f.readAll()));
+    };
+    for (const QString &path : singleFiles) {
+        if (QFileInfo::exists(path))
+            slurpVcf(path);
+    }
+    const QStringList dirs = {
+        dataRoot + QStringLiteral("/contacts"),
+        dataRoot + QStringLiteral("/kpeoplevcard"),
+        dataRoot + QStringLiteral("/evolution/addressbook/system"),
+    };
+    for (const QString &dirPath : dirs) {
+        const QDir dir(dirPath);
+        if (!dir.exists())
+            continue;
+        const QFileInfoList files = dir.entryInfoList({QStringLiteral("*.vcf")}, QDir::Files | QDir::Readable, QDir::Name);
+        for (const QFileInfo &info : files)
+            slurpVcf(info.absoluteFilePath());
+    }
+    return out;
 }
 
 QVariantList App::read(const QStringList &paths) const

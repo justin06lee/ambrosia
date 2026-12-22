@@ -69,18 +69,19 @@ Window {
             return [];
         const own = Logic.shown(calendars, span[0], span[1], hidden);
         const withRem = remindersShown ? Logic.withReminders(own, reminderLists, span[0], span[1], Prefs.doneReminders) : own;
-        return holidaysShown ? Logic.withHolidays(withRem, span[0], span[1]) : withRem;
+        const withHol = holidaysShown ? Logic.withHolidays(withRem, span[0], span[1]) : withRem;
+        return birthdaysShown ? Logic.withBirthdays(withHol, birthdays, span[0], span[1]) : withHol;
     }
     readonly property var chosenEvent: chosen === "" ? null : events.find(each => each.key === chosen) ?? null
-    // Reminders' lists (as reminders.mjs reads them), read again when
-    // one changes; those with a day show while their row in the calendar
-    // list is ticked.
+    // Reminders' lists & contact birthdays parsed from local vCards.
     property var reminderLists: []
+    property var birthdays: []
     readonly property bool remindersShown: reminderLists.length > 0 && !hidden.includes(Logic.remindersId)
     readonly property bool holidaysShown: Prefs.showHolidays && !hidden.includes(Logic.holidaysId)
-    // What is chosen is a reminder; a holiday; an event; an event that repeats.
+    readonly property bool birthdaysShown: Prefs.showBirthdays && !hidden.includes(Logic.birthdaysId)
+    // What is chosen is a reminder; a holiday/birthday; an event; an event that repeats.
     readonly property bool chosenReminder: Logic.isReminder(chosen)
-    readonly property bool chosenHoliday: Logic.isHoliday(chosen)
+    readonly property bool chosenHoliday: Logic.isHoliday(chosen) || Logic.isBirthday(chosen)
     readonly property bool oneEvent: chosen !== "" && !chosenReminder && !chosenHoliday
     readonly property bool chosenRepeats: oneEvent && (chosenEvent?.repeats ?? false)
     // By year: the day whose list is open ("": none), and where the day
@@ -111,7 +112,12 @@ Window {
             now = Date.now();
             sync();
             loadReminders();
+            loadBirthdays();
         }
+    }
+
+    function loadBirthdays() {
+        birthdays = Logic.parseVcardBirthdays(Array.from(App.contactVcards()));
     }
 
     function calendarOf(id) {
@@ -524,24 +530,33 @@ Window {
     // taken away: one that repeats is asked about as for Delete).
     function copyEvent() {
         const at = find(chosen);
-        if (at !== null)
-            clip = { calendar: at.calendar.id, event: Logic.lifted(at.event, at.day) };
+        if (at !== null) {
+            const lifted = Logic.lifted(at.event, at.day);
+            clip = { calendar: at.calendar.id, event: lifted };
+            App.copyText(Logic.exportText(at.calendar, at.event.uid));
+        }
     }
     function cutEvent() {
         copyEvent();
         deleteChosen();
     }
-    // Put down on the day clicked on; none: today where it is in view,
-    // else the day the view is about. In its own calendar while that is
-    // still there.
+    // Put down on the day clicked on; checks system clipboard for an RFC 5545
+    // VEVENT when no internal event is staged (or if clipboard changed externally).
     function pasteEvent() {
-        const calendar = clip === null ? null : calendarOf(clip.calendar) ?? defaultCalendar();
+        let staged = clip;
+        const sysText = App.pasteText();
+        if (staged === null && sysText !== "") {
+            const parsed = Logic.parseClipboardEvent(sysText, Date.now());
+            if (parsed !== null)
+                staged = { calendar: "", event: parsed };
+        }
+        const calendar = staged === null ? null : calendarOf(staged.calendar) ?? defaultCalendar();
         if (calendar === null)
             return;
         const inView = span !== null && today >= span[0] && today <= span[1];
         const at = picked !== "" ? picked : inView || view === "year" ? today : day;
         let copy = null;
-        change([calendar.id], () => copy = Logic.dropped(calendar, clip.event, at, Date.now()));
+        change([calendar.id], () => copy = Logic.dropped(calendar, staged.event, at, Date.now()));
         if (hidden.includes(calendar.id))
             Prefs.setHidden(calendar.id, false);
         if (span === null || at < span[0] || at > span[1])
@@ -852,6 +867,7 @@ Window {
         Logic.useZones({ here: App.zoneHere, offset: (name, at) => App.zoneOffset(name, at) });
         load();
         loadReminders();
+        loadBirthdays();
         takeIn(App.takeFiles());
         ready = true;
         takeKeys();

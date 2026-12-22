@@ -189,9 +189,9 @@ Rectangle {
             }
         }
 
-        // Other: Holidays and Scheduled Reminders.
+        // Other: Birthdays, US Holidays and Scheduled Reminders.
         Item {
-            visible: sidebar.window.reminderLists.length > 0 || Prefs.showHolidays
+            visible: sidebar.window.reminderLists.length > 0 || Prefs.showHolidays || Prefs.showBirthdays
             width: column.width
             height: Look.listRow
             Label {
@@ -202,6 +202,49 @@ Rectangle {
                 font.weight: 600
                 color: Look.second
                 opacity: sidebar.front ? 1 : 0.7
+            }
+        }
+        Item {
+            id: birthdaysRow
+            readonly property bool shown: sidebar.window.birthdaysShown
+            readonly property color tint: Logic.birthdaysColor
+            visible: Prefs.showBirthdays
+            width: column.width
+            height: Look.listRow
+            Accessible.role: Accessible.ListItem
+            Accessible.name: "Birthdays"
+            Rectangle {
+                x: Look.listBoxX
+                anchors.verticalCenter: parent.verticalCenter
+                width: Look.listBox
+                height: Look.listBox
+                radius: 4.5
+                color: !birthdaysRow.shown ? "transparent" : sidebar.front ? birthdaysRow.tint : Look.boxOff
+                border.width: birthdaysRow.shown ? 0 : 1.5
+                border.color: sidebar.front ? birthdaysRow.tint : Look.boxOff
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: "Show Birthdays"
+                Accessible.checked: birthdaysRow.shown
+                Glyph {
+                    visible: birthdaysRow.shown
+                    anchors.centerIn: parent
+                    name: "check"
+                    size: 12
+                    color: sidebar.front ? "white" : Look.sidebarFill
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -5
+                    onClicked: sidebar.window.setShown(Logic.birthdaysId, !birthdaysRow.shown)
+                }
+            }
+            Label {
+                x: Look.listTextX
+                width: parent.width - x - Look.sidebarInset - 6
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                text: "Birthdays"
+                color: sidebar.front ? Look.text : Look.textInactive
             }
         }
         Item {
