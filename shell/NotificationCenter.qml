@@ -745,6 +745,31 @@ Item {
                     if (group.stacked) NotificationStore.clearApp(group.modelData.app);
                     else NotificationStore.dismissOne(modelData);
                 }
+                onSwipedDismiss: {
+                    if (group.stacked) NotificationStore.clearApp(group.modelData.app);
+                    else NotificationStore.dismissOne(modelData);
+                }
+                onContextRequested: (gx, gy) => {
+                    const app = group.modelData.app;
+                    const items = [];
+                    if (app && !Settings.notificationsOff.includes(app)) {
+                        items.push({
+                            text: "Turn Off Notifications from “" + app + "”",
+                            action: () => {
+                                Settings.notificationsOff = Settings.notificationsOff.concat([app]);
+                                NotificationStore.clearApp(app);
+                            }
+                        });
+                    }
+                    if (group.stacked)
+                        items.push({ text: "Clear All from “" + app + "”", action: () => NotificationStore.clearApp(app) });
+                    else
+                        items.push({ text: "Clear", action: () => NotificationStore.dismissOne(modelData) });
+                    items.push({ separator: true });
+                    items.push({ text: "Notification Settings…", action: () => Session.settings("notifications") });
+                    const screen = Popups.screen ?? Quickshell.screens[0];
+                    Popups.openMenu(screen, "nc-card", items, Math.max(8, screen.width - 260), Math.max(8, gy));
+                }
             }
         }
     }
