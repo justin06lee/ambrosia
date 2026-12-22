@@ -164,6 +164,8 @@ qt_add_qml_module(ambrosia-preview
         qml/PdfPasswordAlertSheet.qml
         qml/ImageExportOptionsPane.qml
         qml/MarkupTextAttributesPopover.qml
+        qml/AdjustColorPanel.qml
+        qml/OriginalVersionBanner.qml
 )
 
 target_include_directories(ambrosia-preview PRIVATE src ../kit)

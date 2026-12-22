@@ -1803,6 +1803,9 @@ qt_add_qml_module(ambrosia-settings
         qml/PlatformSsoAccessKeyPane.qml
         qml/PlatformSsoAuthPane.qml
         qml/PlatformSsoSmartCardPane.qml
+        qml/SetupWiredNetworkPane.qml
+        qml/SetupAccountPasswordSheet.qml
+        qml/AirPortGuestIpPopover.qml
     RESOURCES
         art/appearance-dark.svg
         art/appearance-light.svg
