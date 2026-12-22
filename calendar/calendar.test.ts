@@ -784,3 +784,36 @@ describe("built-in US Holidays calendar", () => {
         expect(decOnly.map((h: any) => h.start.date)).toEqual(["2026-12-24", "2026-12-25", "2026-12-31"]);
     });
 });
+
+describe("Birthdays vCard calendar and system clipboard VEVENT paste", () => {
+    test("parses vCard BDAY entries, computes annual ages/leap-year fallback, and parses RFC 5545 clipboard VEVENT", () => {
+        const vcf = [
+            "BEGIN:VCARD",
+            "VERSION:3.0",
+            "FN:Ada Lovelace",
+            "BDAY:1990-12-10",
+            "END:VCARD",
+            "BEGIN:VCARD",
+            "VERSION:4.0",
+            "N:Turing;Alan;;;",
+            "BDAY:--02-29",
+            "END:VCARD",
+        ].join("\r\n");
+        const parsed = C.parseVcardBirthdays([vcf]);
+        expect(parsed).toEqual([
+            { name: "Ada Lovelace", month: 12, day: 10, birthYear: 1990 },
+            { name: "Alan Turing", month: 2, day: 29, birthYear: 0 },
+        ]);
+        const evs = C.birthdayEvents(parsed, "2026-01-01", "2026-12-31");
+        expect(evs.map((e: any) => [e.title, e.start.date, e.birthday, C.isBirthday(e.key)])).toEqual([
+            ["Ada Lovelace’s 36th Birthday", "2026-12-10", true, true],
+            ["Alan Turing’s Birthday", "2026-02-28", true, true],
+        ]);
+
+        const cal = home();
+        const exported = C.exportText(cal, "b");
+        const pasted = C.parseClipboardEvent(exported, now);
+        expect(pasted?.title).toBe("Standup");
+        expect(C.parseClipboardEvent("plain non-calendar text", now)).toBeNull();
+    });
+});

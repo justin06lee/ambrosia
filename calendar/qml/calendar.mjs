@@ -1797,3 +1797,139 @@ export function withHolidays(events, fromDay, toDay) {
         return events;
     return events.concat(hols);
 }
+
+// ---- Built-in Birthdays calendar (parsed from vCard .vcf contacts) ----
+
+export const birthdaysId = "@birthdays";
+export const birthdaysColor = "#8E8E93";
+
+export function isBirthday(key) {
+    return typeof key === "string" && key.startsWith(birthdaysId + "/");
+}
+
+// Parse one or more vCard (2.1/3.0/4.0) texts into [{ name, month, day, birthYear }].
+export function parseVcardBirthdays(vcards) {
+    const out = [];
+    const seen = new Set();
+    for (const raw of vcards || []) {
+        const unfolded = String(raw || "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "");
+        const cards = unfolded.split(/BEGIN:VCARD/i).slice(1);
+        for (const card of cards) {
+            const lines = card.split("\n");
+            let fn = "", nField = "", bday = "";
+            for (const line of lines) {
+                if (/^END:VCARD/i.test(line))
+                    break;
+                const cut = line.indexOf(":");
+                if (cut <= 0)
+                    continue;
+                const head = line.slice(0, cut).toUpperCase();
+                const prop = head.split(";")[0];
+                const val = line.slice(cut + 1).trim();
+                if (prop === "FN" && val !== "")
+                    fn = val.replace(/\\,/g, ",").replace(/\\;/g, ";");
+                else if (prop === "N" && val !== "")
+                    nField = val;
+                else if (prop === "BDAY" && val !== "")
+                    bday = val;
+            }
+            if (!bday)
+                continue;
+            if (!fn && nField) {
+                const parts = nField.split(";");
+                fn = [parts[1] || "", parts[0] || ""].join(" ").trim();
+            }
+            if (!fn)
+                continue;
+            // Support YYYY-MM-DD, YYYYMMDD, --MM-DD, --MMDD, and ISO timestamps YYYYMMDDTHHMMSSZ
+            let year = 0, month = 0, day = 0;
+            let m = /^(\d{4})-?(\d{2})-?(\d{2})/.exec(bday);
+            if (m) {
+                year = Number(m[1]);
+                month = Number(m[2]);
+                day = Number(m[3]);
+            } else {
+                m = /^--(\d{2})-?(\d{2})/.exec(bday);
+                if (m) {
+                    month = Number(m[1]);
+                    day = Number(m[2]);
+                }
+            }
+            if (month < 1 || month > 12 || day < 1 || day > 31)
+                continue;
+            const dedup = fn.toLowerCase() + "|" + month + "|" + day;
+            if (seen.has(dedup))
+                continue;
+            seen.add(dedup);
+            out.push({ name: fn, month: month, day: day, birthYear: year });
+        }
+    }
+    return out;
+}
+
+export function birthdayEvents(birthdays, fromDay, toDay) {
+    if (!birthdays || birthdays.length === 0 || !fromDay || !toDay || toDay < fromDay)
+        return [];
+    const y0 = Number(fromDay.slice(0, 4));
+    const y1 = Number(toDay.slice(0, 4));
+    if (isNaN(y0) || isNaN(y1))
+        return [];
+    const out = [];
+    for (let y = y0; y <= y1; ++y) {
+        const leap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+        for (const b of birthdays) {
+            const d = (b.month === 2 && b.day === 29 && !leap) ? 28 : b.day;
+            const date = ymd(y, b.month, d);
+            if (date < fromDay || date > toDay)
+                continue;
+            const age = (b.birthYear > 1850 && y > b.birthYear) ? (y - b.birthYear) : 0;
+            const title = age > 0 ? (b.name + "’s " + ordinal(age) + " Birthday") : (b.name + "’s Birthday");
+            const nextDate = addDays(date, 1);
+            out.push({
+                key: birthdaysId + "/" + date + "/" + b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                calendar: birthdaysId,
+                uid: "birthday-" + date + "-" + b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                title: title,
+                location: "",
+                notes: "Birthday",
+                url: "",
+                allDay: true,
+                start: { date: date, time: "" },
+                end: { date: nextDate, time: "" },
+                color: birthdaysColor,
+                repeats: true,
+                reminder: false,
+                holiday: false,
+                birthday: true,
+                readOnly: true,
+                completed: false,
+                travelMinutes: 0,
+            });
+        }
+    }
+    return out;
+}
+
+function ordinal(n) {
+    const mod100 = n % 100;
+    if (mod100 >= 11 && mod100 <= 13)
+        return n + "th";
+    const mod10 = n % 10;
+    return n + (mod10 === 1 ? "st" : mod10 === 2 ? "nd" : mod10 === 3 ? "rd" : "th");
+}
+
+export function withBirthdays(events, birthdays, fromDay, toDay) {
+    const bdays = birthdayEvents(birthdays, fromDay, toDay);
+    if (bdays.length === 0)
+        return events;
+    return events.concat(bdays);
+}
+
+// Parse a single VEVENT from system clipboard RFC 5545 text for Paste (⌘V).
+export function parseClipboardEvent(text, now) {
+    const s = String(text || "");
+    if (!s.includes("BEGIN:VEVENT"))
+        return null;
+    const cal = parseCalendar(s, "clip", now || Date.now());
+    return cal.events.length > 0 ? cal.events[0] : null;
+}
