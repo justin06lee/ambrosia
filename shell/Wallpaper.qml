@@ -71,8 +71,15 @@ PanelWindow {
     onFillChanged: tellLocker()
     Component.onCompleted: tellLocker()
 
-    // The first screen has the desktop's icons, as a Mac's main display does.
+    // The first screen has the desktop's icons, as a Mac's main display does,
+    // subject to Settings ▸ Desktop & Dock ▸ Show items (On Desktop / In Stage Manager).
     readonly property bool first: screen?.name === Quickshell.screens[0]?.name
+    readonly property bool showDesktopIcons: first && (Settings.stageManager ? Settings.stageManagerShowItems : Settings.desktopShowItems)
+    function maybeRevealDesktop() {
+        if (Settings.clickWallpaperToShowDesktop === "always"
+                || (Settings.clickWallpaperToShowDesktop === "stage" && Settings.stageManager))
+            Session.showDesktop();
+    }
     // The room the Dock keeps, on its side of the screen.
     readonly property int dockRoom: Settings.dockAutohide ? 0
         : Settings.dockSize + 2 * Math.round(Theme.size.dock.padding * Settings.dockSize / Theme.size.dock.icon) + Theme.size.dock.margin
@@ -190,16 +197,21 @@ PanelWindow {
         MouseArea {
             anchors.fill: parent
             z: 2
-            acceptedButtons: Qt.RightButton
-            onPressed: mouse => Popups.openMenu(window.screen, "desktop", window.desktopMenu(),
-                mouse.x, mouse.y - Theme.size.menubar.height)
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: mouse => {
+                if (mouse.button === Qt.RightButton)
+                    Popups.openMenu(window.screen, "desktop", window.desktopMenu(),
+                        mouse.x, mouse.y - Theme.size.menubar.height);
+                else if (mouse.button === Qt.LeftButton)
+                    window.maybeRevealDesktop();
+            }
         }
 
         Loader {
             id: icons
             anchors.fill: parent
             z: 3
-            active: window.first
+            active: window.showDesktopIcons
             sourceComponent: DesktopIcons {
                 screen: window.screen
                 insetTop: Theme.size.menubar.height
@@ -208,6 +220,7 @@ PanelWindow {
                 insetRight: Settings.dockPosition === "right" ? window.dockRoom : 0
                 onMenuRequested: (x, y) => Popups.openMenu(window.screen, "desktop", window.desktopMenu(),
                     x, y - Theme.size.menubar.height)
+                onWallpaperClicked: window.maybeRevealDesktop()
             }
         }
 

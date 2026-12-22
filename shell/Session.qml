@@ -137,6 +137,12 @@ Singleton {
     function sound(name) {
         Quickshell.execDetached(["/usr/lib/ambrosia/sound", name]);
     }
+    // Slides all windows off to reveal the Desktop (or brings them back),
+    // matching macOS "Click wallpaper to reveal desktop".
+    function showDesktop() {
+        Quickshell.execDetached(["busctl", "--user", "call", "org.kde.kglobalaccel", "/component/kwin",
+            "org.kde.kglobalaccel.Component", "invokeShortcut", "s", "Ambrosia Show Desktop"]);
+    }
     function screenshot() {
         Quickshell.execDetached(["spectacle", "--region"]);
     }
