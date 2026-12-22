@@ -12,6 +12,9 @@ Item {
     property real level: 0
     // Shown in place of the level when there is any.
     property string text: ""
+    property bool dragging: false
+    signal scrubbed(real level)
+    signal iconClicked()
 
     readonly property int segments: 16
     readonly property int litSegments: Math.round(Math.max(0, Math.min(1, panel.level)) * segments)
@@ -40,32 +43,63 @@ Item {
         size: 32
         weight: 2.15
         color: Theme.dark ? "#ffffff" : Theme.color.label.primary
+        MouseArea {
+            anchors.fill: parent
+            anchors.margins: -6
+            cursorShape: Qt.PointingHandCursor
+            onClicked: panel.iconClicked()
+        }
     }
 
-    // 16 segmented pill ticks, as live macOS 26 draws them (4 pt tall, 2 pt gaps).
-    Row {
-        id: ticks
+    // 16 segmented pill ticks, as live macOS 26 draws them (4 pt tall, 2 pt gaps),
+    // clickable and draggable directly on the HUD capsule.
+    Item {
+        id: ticksWrap
         visible: panel.text === ""
         anchors {
             left: parent.left; leftMargin: 62
             right: parent.right; rightMargin: 20
             verticalCenter: parent.verticalCenter
         }
-        spacing: 2
+        height: 28
 
-        Repeater {
-            model: panel.segments
+        Row {
+            id: ticks
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+            spacing: 2
 
-            Rectangle {
-                required property int index
-                readonly property bool lit: index < panel.litSegments
-                width: (ticks.width - (panel.segments - 1) * ticks.spacing) / panel.segments
-                height: 4
-                radius: 2
-                color: lit
-                    ? (Theme.dark ? "#ffffff" : Theme.color.label.primary)
-                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16))
+            Repeater {
+                model: panel.segments
+
+                Rectangle {
+                    required property int index
+                    readonly property bool lit: index < panel.litSegments
+                    width: (ticks.width - (panel.segments - 1) * ticks.spacing) / panel.segments
+                    height: 4
+                    radius: 2
+                    color: lit
+                        ? (Theme.dark ? "#ffffff" : Theme.color.label.primary)
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16))
+                }
             }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            function emitAt(px) {
+                panel.scrubbed(Math.max(0, Math.min(1, px / Math.max(1, width))));
+            }
+            onPressed: mouse => {
+                panel.dragging = true;
+                emitAt(mouse.x);
+            }
+            onPositionChanged: mouse => {
+                if (pressed)
+                    emitAt(mouse.x);
+            }
+            onReleased: panel.dragging = false
+            onCanceled: panel.dragging = false
         }
     }
 

@@ -39,6 +39,9 @@ Item {
     readonly property int shotHeight: 92
     readonly property int shotWidth: Math.round(91.125 * aspect)
 
+    // Highlighted while a window is dragged over the + button to make a new Space.
+    property bool plusDropHighlight: false
+
     // The row a point of the bar is on, or -1: where a dragged window lands.
     function indexAt(x, y) {
         if (y < 0 || y > height) return -1;
@@ -49,6 +52,11 @@ Item {
             if (x >= left && x <= left + item.width) return i;
         }
         return -1;
+    }
+
+    // Whether a dragged window is over the right-end + button.
+    function isOverPlus(x, y) {
+        return y >= 0 && y <= height && x >= plus.x - 16 && x <= width;
     }
 
     implicitHeight: closedHeight + (openHeight - closedHeight) * reveal
@@ -210,7 +218,12 @@ Item {
             width: 32
             height: 32
             radius: Theme.radius.control
-            color: adding.pressed ? Theme.color.fill.primary : overPlus.hovered ? Theme.color.fill.secondary : "transparent"
+            color: bar.plusDropHighlight ? Qt.rgba(0.23, 0.60, 0.99, 0.25)
+                : adding.pressed ? Theme.color.fill.primary
+                : overPlus.hovered ? Theme.color.fill.secondary
+                : "transparent"
+            border.width: bar.plusDropHighlight ? 2 : 0
+            border.color: "#3b99fc"
 
             Repeater {
                 model: [0, 90]

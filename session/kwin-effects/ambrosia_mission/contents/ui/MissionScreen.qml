@@ -291,17 +291,31 @@ Item {
 
                         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: view.pick(cell.window) }
 
-                        // Carried onto a desktop in the strip, the window
-                        // moves there; let go anywhere else it comes back.
+                        // Carried onto a desktop in the strip (or onto + to create a
+                        // new desktop), the window moves there; let go anywhere else
+                        // it comes back.
                         DragHandler {
                             id: carry
                             target: null
                             enabled: view.all && cell.settled
                             grabPermissions: PointerHandler.CanTakeOverFromAnything
+                            onActiveTranslationChanged: {
+                                if (!active) return;
+                                const at = centroid.scenePosition;
+                                bar.plusDropHighlight = bar.isOverPlus(at.x - bar.x, at.y - bar.y);
+                            }
                             onActiveChanged: {
                                 view.carrying = active;
                                 if (active) return;
+                                bar.plusDropHighlight = false;
                                 const at = centroid.scenePosition;
+                                if (bar.isOverPlus(at.x - bar.x, at.y - bar.y)) {
+                                    KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "");
+                                    const created = KWin.Workspace.desktops[KWin.Workspace.desktops.length - 1];
+                                    if (created)
+                                        cell.window.desktops = [created];
+                                    return;
+                                }
                                 const row = bar.indexAt(at.x - bar.x, at.y - bar.y);
                                 const desktop = row >= 0 ? KWin.Workspace.desktops[row] : null;
                                 if (desktop && desktop !== KWin.Workspace.currentDesktop) cell.window.desktops = [desktop];

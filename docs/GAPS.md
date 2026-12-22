@@ -387,8 +387,9 @@ it is a copy.
    the strip (gap 12). Short of a Mac's:
    no desktop per display (KWin's desktops span the screens); the strip's
    pictures can't be dragged into another order; a window can't be
-   dragged to the strip's + for a new desktop, or onto another window for
-   Split View; the Dock and the menu bar are pictures while it is up (a
+   dragged onto another window for Split View (since round 1656 dragging a
+   window onto the strip's `+` highlights it and creates a new desktop with
+   that window moved onto it); the Dock and the menu bar are pictures while it is up (a
    click on either only leaves); no F3 or Launchpad key; windows are laid
    out by KWin's rows, which keep less of where they were than a Mac
    does; sizes, the ring and the timing are by eye. The four-finger
@@ -402,8 +403,9 @@ it is a copy.
    to (`shell/Hud.qml`). Seen on tenet (2026-11-18): the volume keys bring
    it up with the level they set (the bus monitor does hear Plasma's calls
    to a name nobody owns). Brightness was only shown by hand: tenet's
-   display has no brightness keys. It takes no clicks, where a Mac's can be
-   dragged.
+   display has no brightness keys. Since round 1656 the HUD capsule can be
+   clicked or dragged directly to scrub volume/brightness (and clicking the
+   speaker glyph toggles mute) while keeping clicks outside pass-through.
 10. **⌘H and ⌘Q: hiding is ours, seen on KWin; ⌘Q is still the app's.**
     Since round 24 ⌘H hides the app in front and ⌥⌘H every other, and the
     app menu has Hide, Hide Others and Show All: every window of the app is

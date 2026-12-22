@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 import QtQuick
 import Ambrosia
@@ -18,17 +19,47 @@ Scope {
     id: hud
 
     property string glyph: "speaker"
+    property string kind: "volume"
     property real level: 0
     property string text: ""
     property bool up: false
+    property bool scrubbing: false
+    readonly property var sink: Pipewire.defaultAudioSink
+    PwObjectTracker { objects: hud.sink ? [hud.sink] : [] }
 
-    function show(glyph, level, text) {
+    function show(glyph, level, text, kind) {
         // With the control center open its own sliders move; that is enough.
         if (Popups.kind === "controlCenter") return;
         hud.glyph = glyph;
         hud.level = level;
         hud.text = text;
+        hud.kind = kind ?? (text !== "" ? "text" : "volume");
         hud.up = true;
+        if (!hud.scrubbing)
+            linger.restart();
+    }
+
+    function applyLevel(v) {
+        const clamped = Math.max(0, Math.min(1, v));
+        hud.level = clamped;
+        if (hud.kind === "volume") {
+            hud.glyph = clamped > 0.001 ? "speaker" : "speakerOff";
+            if (hud.sink?.audio) {
+                hud.sink.audio.muted = clamped <= 0.001;
+                hud.sink.audio.volume = clamped;
+            }
+        } else if (hud.kind === "brightness" && Brightness.available) {
+            Brightness.set(clamped);
+        }
+        linger.restart();
+    }
+
+    function toggleMute() {
+        if (hud.kind !== "volume" || !hud.sink?.audio)
+            return;
+        hud.sink.audio.muted = !hud.sink.audio.muted;
+        hud.glyph = hud.sink.audio.muted ? "speakerOff" : "speaker";
+        hud.level = hud.sink.audio.muted ? 0 : Math.min(1, hud.sink.audio.volume);
         linger.restart();
     }
 
@@ -45,18 +76,19 @@ Scope {
         switch (call?.member) {
         case "volumeChanged":
             // Percent, and what counts as full (150 with "raise maximum volume").
-            show(said[0] > 0 ? "speaker" : "speakerOff", said[0] / (said[1] > 0 ? said[1] : 100), "");
+            show(said[0] > 0 ? "speaker" : "speakerOff", said[0] / (said[1] > 0 ? said[1] : 100), "", "volume");
             break;
         case "brightnessChanged":
         case "keyboardBrightnessChanged":
-            show("sun", said[0] / 100, "");
+            show("sun", said[0] / 100, "", "brightness");
             break;
         case "showText":
             // An icon's name and a line: the output that sound moved to.
-            if (said[1]) show("", 0, said[1]);
+            if (said[1]) show("", 0, said[1], "text");
             break;
         case "hide":
-            hud.up = false;
+            if (!hud.scrubbing)
+                hud.up = false;
             break;
         }
     }
@@ -79,7 +111,7 @@ Scope {
     Timer {
         id: linger
         interval: Theme.choreography.hud.linger
-        onTriggered: hud.up = false
+        onTriggered: if (!hud.scrubbing) hud.up = false
     }
 
     // To look at it without the keys:
@@ -116,8 +148,8 @@ Scope {
             color: "transparent"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "ambrosia-hud"
-            // It only reports: clicks go to what is under it.
-            mask: Region { item: nothing }
+            // Accept pointer drags on the visible slider capsule; clicks outside pass through.
+            mask: Region { item: hud.up && hud.kind !== "text" ? panel : nothing }
             BackgroundEffect.blurRegion: Region { item: panel.opacity > 0 ? panel : null; radius: Theme.size.hud.height / 2 }
 
             Item { id: nothing }
@@ -129,6 +161,13 @@ Scope {
                 level: hud.level
                 text: hud.text
                 opacity: hud.up ? 1 : 0
+                onDraggingChanged: {
+                    hud.scrubbing = dragging;
+                    if (!dragging && hud.up)
+                        linger.restart();
+                }
+                onScrubbed: v => hud.applyLevel(v)
+                onIconClicked: hud.toggleMute()
 
                 Behavior on opacity {
                     NumberAnimation {
