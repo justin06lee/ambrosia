@@ -51,9 +51,10 @@ const DIRS = [
   { path: "mimetypes/small", context: "MimeTypes", size: 16, min: 16, max: 31, scaled: true },
   { path: "devices/scalable", context: "Devices", size: 64, min: 32, max: 1024 },
   { path: "devices/small", context: "Devices", size: 16, min: 16, max: 31, scaled: true },
+  { path: "devices/symbolic", context: "Devices", size: 16, min: 8, max: 512 },
 ] as const;
 const SCALES = [2, 3];
-const [APPS_SYMBOLIC, PLACES, PLACES_SMALL, PLACES_SYMBOLIC, ACTIONS, MIMES, MIMES_SMALL, DEVICES, DEVICES_SMALL] = DIRS.slice(1).map((dir) => dir.path) as [string, string, string, string, string, string, string, string, string];
+const [APPS_SYMBOLIC, PLACES, PLACES_SMALL, PLACES_SYMBOLIC, ACTIONS, MIMES, MIMES_SMALL, DEVICES, DEVICES_SMALL, DEVICES_SYMBOLIC] = DIRS.slice(1).map((dir) => dir.path) as [string, string, string, string, string, string, string, string, string, string];
 
 const dirEntry = (dir: (typeof DIRS)[number], scale = 1) => `[${dir.path}${scale > 1 ? `@${scale}x` : ""}]
 Size=${dir.size}${scale > 1 ? `\nScale=${scale}` : ""}
@@ -245,6 +246,11 @@ export function iconTheme(drawn: Record<string, string>, art: Art): IconTheme {
   for (const sym of d.symbolicApps) {
     const small = glyphSvg(d.glyphs[sym.glyph]);
     put(APPS_SYMBOLIC, sym.names, small);
+    others.push({ name: sym.names[0]!, small });
+  }
+  for (const sym of d.symbolicDevices) {
+    const small = glyphSvg(d.glyphs[sym.glyph]);
+    put(DEVICES_SYMBOLIC, sym.names, small);
     others.push({ name: sym.names[0]!, small });
   }
 

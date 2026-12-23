@@ -845,6 +845,26 @@ export const glyphs = {
   appFeed: circle(6.6, 17.4, 1.4) + "M5.2 11.2a7.6 7.6 0 0 1 7.6 7.6M5.2 6a12.8 12.8 0 0 1 12.8 12.8",
   appTransfer: "M8.5 5v14M5.2 15.6L8.5 19l3.3-3.4M15.5 19V5M12.2 8.4L15.5 5l3.3 3.4",
   appVm: box(3.2, 4.5, 13.6, 10.5, 2) + "M16.8 9.2h2a2 2 0 0 1 2 2v6.3a2 2 0 0 1-2 2H9.2a2 2 0 0 1-2-2v-2.5",
+  devDrive: box(3.5, 6.2, 17, 11.6, 2.2) + "M3.5 14h17M16.8 15.9h1",
+  devDriveLock: box(3.5, 6.2, 17, 11.6, 2.2) + "M3.5 14h17M10 10.6v-1.2a2 2 0 0 1 4 0v1.2M9.5 10.6h5v2.2h-5z",
+  devUsb: box(7.2, 8.2, 9.6, 11.8, 2) + "M9 8.2V4.2h6v4M11 6h.2M13 6h.2",
+  devOptical: circle(12, 12, 8.5) + circle(12, 12, 2.4),
+  devSdCard: "M6.5 4h7.5l3.5 3.5V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 19V5.5A1.5 1.5 0 0 1 6.5 4zM9 7v3M11.8 7v3M14.5 8.5V10",
+  devHeadphones: "M4.5 14.5V12a7.5 7.5 0 0 1 15 0v2.5M4.5 14a2 2 0 0 1 2-2h1v6h-1a2 2 0 0 1-2-2zM19.5 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z",
+  devSpeaker: "M4.5 9.5h3.8l4.7-4v13l-4.7-4H4.5zM16.2 8.8a4.5 4.5 0 0 1 0 6.4M18.6 6.4a7.8 7.8 0 0 1 0 11.2",
+  devMic: box(9, 3.8, 6, 10.2, 3) + "M6.2 11.5a5.8 5.8 0 0 0 11.6 0M12 17.3V20.5M9 20.5h6",
+  devAudioCard: box(3.5, 5.8, 17, 12.4, 2) + circle(8.5, 12, 2.4) + "M14 9.5h3.5M14 12h3.5M14 14.5h2",
+  devCamera: box(3.2, 6.8, 17.6, 12.2, 2.2) + "M8.2 6.8l1.2-2.2h5.2l1.2 2.2" + circle(12, 12.9, 3.2),
+  devWebcam: circle(12, 10.5, 6.2) + circle(12, 10.5, 2.2) + "M7.5 19.5h9M10 16.5l-1 3M14 16.5l1 3",
+  devLaptop: box(4.5, 5.2, 15, 10.6, 1.8) + "M2.5 18.2h19",
+  devDisplay: box(3.2, 4.5, 17.6, 12, 2) + "M9.5 16.5v3M14.5 16.5v3M7.5 19.5h9",
+  devBrightness: circle(12, 12, 4.2) + "M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18",
+  devPrinter: "M7 8.5V4.5h10v4M5.5 8.5h13a2 2 0 0 1 2 2v4.5a1.5 1.5 0 0 1-1.5 1.5H17v-3H7v3H5a1.5 1.5 0 0 1-1.5-1.5v-4.5a2 2 0 0 1 2-2zM7 14h10v5.5H7z",
+  devPhone: box(7, 3.2, 10, 17.6, 2.2) + "M10.5 17.6h3",
+  devTablet: box(4.8, 3.2, 14.4, 17.6, 2.2) + "M10.8 17.6h2.4",
+  devDrawTablet: box(3.2, 5.5, 17.6, 13, 2) + "M7 5.5v13M13 13.5l4.8-4.8",
+  devServer: box(4.2, 4, 15.6, 6.8, 1.6) + box(4.2, 13.2, 15.6, 6.8, 1.6) + "M7.2 7.4h.5M7.2 16.6h.5",
+  devModem: box(3.5, 13, 17, 6.2, 1.8) + "M8.5 13V8.5M15.5 13V8.5M6.5 6.8a3.2 3.2 0 0 1 4 0M13.5 6.8a3.2 3.2 0 0 1 4 0M7.2 16.1h.5M10.2 16.1h.5",
 } as const;
 export type Glyph = keyof typeof glyphs;
 
@@ -931,6 +951,33 @@ export const symbolicApps: { names: string[]; glyph: Glyph }[] = [
   { names: ["kget-symbolic"], glyph: "downloads" },
   { names: ["ktorrent-symbolic"], glyph: "appTransfer" },
   { names: ["virt-manager-symbolic"], glyph: "appVm" },
+];
+
+/** Monochrome -symbolic device icons in Breeze whose base names are colored
+ *  aluminum icons in devices/scalable & devices/small: emit explicit
+ *  ColorScheme-Text glyphs so toolbars, OSDs and sidebars stay monochrome. */
+export const symbolicDevices: { names: string[]; glyph: Glyph }[] = [
+  { names: ["drive-harddisk-symbolic", "drive-harddisk-root-symbolic", "drive-harddisk-system-symbolic", "drive-harddisk-ieee1394-symbolic", "drive-multidisk-symbolic", "drive-partition-symbolic"], glyph: "devDrive" },
+  { names: ["drive-harddisk-encrypted-symbolic"], glyph: "devDriveLock" },
+  { names: ["drive-harddisk-usb-symbolic", "drive-removable-media-symbolic", "drive-removable-media-usb-symbolic", "drive-removable-media-usb-pendrive-symbolic"], glyph: "devUsb" },
+  { names: ["drive-optical-symbolic", "media-optical-symbolic", "media-optical-audio-symbolic", "media-optical-bd-symbolic", "media-optical-cd-audio-symbolic", "media-optical-data-symbolic", "media-optical-dvd-symbolic", "media-optical-mixed-cd-symbolic", "media-optical-recordable-symbolic", "media-optical-video-symbolic"], glyph: "devOptical" },
+  { names: ["media-flash-symbolic", "media-flash-memory-stick-symbolic", "media-flash-sd-mmc-symbolic"], glyph: "devSdCard" },
+  { names: ["audio-headphones-symbolic", "audio-headset-symbolic"], glyph: "devHeadphones" },
+  { names: ["audio-speakers-symbolic"], glyph: "devSpeaker" },
+  { names: ["audio-input-microphone-symbolic"], glyph: "devMic" },
+  { names: ["audio-card-symbolic"], glyph: "devAudioCard" },
+  { names: ["camera-photo-symbolic"], glyph: "devCamera" },
+  { names: ["camera-web-symbolic"], glyph: "devWebcam" },
+  { names: ["computer-laptop-symbolic"], glyph: "devLaptop" },
+  { names: ["video-display-symbolic"], glyph: "devDisplay" },
+  { names: ["video-display-brightness-symbolic"], glyph: "devBrightness" },
+  { names: ["cupsprinter-symbolic", "printer-network-symbolic"], glyph: "devPrinter" },
+  { names: ["phone-symbolic", "phone-apple-iphone-symbolic", "phone-battery-symbolic", "smartphone-symbolic", "multimedia-player-symbolic", "multimedia-player-apple-ipod-touch-symbolic", "multimedia-player-ipod-mini-blue-symbolic"], glyph: "devPhone" },
+  { names: ["tablet-symbolic"], glyph: "devTablet" },
+  { names: ["input-tablet-symbolic"], glyph: "devDrawTablet" },
+  { names: ["network-server-symbolic", "network-server-database-symbolic"], glyph: "devServer" },
+  { names: ["network-workgroup-symbolic"], glyph: "network" },
+  { names: ["network-modem-symbolic"], glyph: "devModem" },
 ];
 
 const line = (d: string, color: string, width: number) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" ${round}/>`;
