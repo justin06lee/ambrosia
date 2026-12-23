@@ -9,10 +9,10 @@ exec </run/ambrosia-keys
 while IFS= read -r profile; do
   set -- reset
   case $profile in
-    '' | *[!a-z0-9_-]*) continue ;;
+    '' | -* | *[!a-z0-9_-]*) continue ;;
   esac
   for dir in /etc/ambrosia/keys /usr/share/ambrosia/keys; do
-    [ -r "$dir/$profile" ] || continue
+    [ -f "$dir/$profile" ] && [ -r "$dir/$profile" ] || continue
     while IFS= read -r binding; do
       case $binding in
         '' | '#'*) ;;

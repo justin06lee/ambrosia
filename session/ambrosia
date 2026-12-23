@@ -16,7 +16,7 @@
 #                             that place on the screen (the window frame's
 #                             green light runs this)
 shell=${AMBROSIA_SHELL:-/usr/share/ambrosia/shell}
-case $1 in
+case ${1:-} in
   search) function=search ;;
   control-center) function=controlCenter ;;
   notification-center) function=notificationCenter ;;

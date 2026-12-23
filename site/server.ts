@@ -3,7 +3,7 @@
 //
 //   bun run review            → http://localhost:4747
 
-import { join, normalize } from "node:path";
+import { join, normalize, resolve, sep } from "node:path";
 import homepage from "./index.html";
 import type { Review, Verdict } from "./review";
 
@@ -15,7 +15,15 @@ const STATIC = ["preview/", "dist/web/", "assets/"];
 
 async function read(): Promise<Review> {
   const file = Bun.file(store);
-  return (await file.exists()) ? ((await file.json()) as Review) : { items: {} };
+  if (!(await file.exists())) return { items: {} };
+  try {
+    const parsed = (await file.json()) as Review;
+    return parsed && typeof parsed === "object" && parsed.items && typeof parsed.items === "object"
+      ? parsed
+      : { items: {} };
+  } catch {
+    return { items: {} };
+  }
 }
 
 // Writes go through one queue so two quick clicks can't interleave.
@@ -38,13 +46,16 @@ const server = Bun.serve({
     "/api/review/:id": {
       POST: async (req) => {
         const id = req.params.id;
-        if (!/^[a-z0-9-]{1,80}$/.test(id)) return new Response("bad id", { status: 400 });
+        if (!/^[a-z0-9-]{1,80}$/.test(id) || id === "constructor" || id === "prototype" || id === "tostring" || id === "valueof")
+          return new Response("bad id", { status: 400 });
         const body = (await req.json().catch(() => null)) as { verdict?: Verdict | null; message?: unknown } | null;
         if (!body) return new Response("bad body", { status: 400 });
         if (body.verdict !== undefined && !VERDICTS.has(body.verdict)) return new Response("bad verdict", { status: 400 });
         const message = typeof body.message === "string" ? body.message.trim().slice(0, 8000) : "";
         await write((review) => {
-          const item = (review.items[id] ??= { thread: [] });
+          const item = Object.prototype.hasOwnProperty.call(review.items, id)
+            ? review.items[id]!
+            : (review.items[id] = { thread: [] });
           if (body.verdict !== undefined) item.verdict = body.verdict;
           if (message) item.thread.push({ author: "you", text: message, at: new Date().toISOString() });
         });
@@ -53,9 +64,17 @@ const server = Bun.serve({
     },
   },
   async fetch(req) {
-    const path = normalize(decodeURIComponent(new URL(req.url).pathname)).replace(/^\/+/, "");
+    let decoded = "";
+    try {
+      decoded = decodeURIComponent(new URL(req.url).pathname);
+    } catch {
+      return new Response("Bad Request", { status: 400 });
+    }
+    const path = normalize(decoded).replace(/^\/+/, "");
     if (!STATIC.some((prefix) => path.startsWith(prefix))) return new Response("Not found", { status: 404 });
-    const file = Bun.file(join(root, path.endsWith("/") ? `${path}index.html` : path));
+    const full = resolve(root, path.endsWith("/") ? `${path}index.html` : path);
+    if (!full.startsWith(root + sep)) return new Response("Not found", { status: 404 });
+    const file = Bun.file(full);
     return (await file.exists()) ? new Response(file) : new Response("Not found", { status: 404 });
   },
 });

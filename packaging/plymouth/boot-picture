@@ -30,7 +30,11 @@ done
 if [[ $want == off ]]; then
   for line in "${lines[@]}"; do
     file=${line%%:*} key=${line#*:}
-    sed -i -E "/^[[:space:]]*${key}[[:space:]]*.*\<splash\>/s/[[:space:]]+splash\>//" "$file"
+    if [[ -n $key ]]; then
+      sed -i -E "/^[[:space:]]*${key}[[:space:]]+.*\<splash\>/s/[[:space:]]+splash\>//g" "$file"
+    else
+      sed -i -E 's/(^|[[:space:]]+)splash(\>|$)/\1/g; s/^[[:space:]]+//; s/[[:space:]]+$//' "$file"
+    fi
   done
   echo "boot-picture: off (the kernel's text is back at the next start)"
   exit 0
