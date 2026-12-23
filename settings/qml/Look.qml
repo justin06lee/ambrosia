@@ -121,8 +121,8 @@ QtObject {
     readonly property color sidebar: dark ? "#2f2a27" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
-    readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.88 : 0.90)
-    readonly property color sidebarRim: dark ? "#4e4a48" : "#dad9d9"
+    readonly property color sidebarGlass: Theme.reduceTransparency ? sidebar : Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.88 : 0.90)
+    readonly property color sidebarRim: Theme.increaseContrast ? (dark ? "#8c8785" : "#8c8b8b") : (dark ? "#4e4a48" : "#dad9d9")
     readonly property color search: dark ? "#66615d" : "#eeedec"
     readonly property color selectionInactive: dark ? "#4a4949" : "#e0e0e0"
     // Under a sheet the sidebar's labels fade to this, its icons and search
@@ -132,10 +132,10 @@ QtObject {
     readonly property real sheetFadeIcon: 0.2
     readonly property color selectionUnderSheet: dark ? "#333232" : "#eeeeee"
     readonly property color box: dark ? "#2d2c2b" : "#f8f8f8"
-    readonly property color hairline: dark ? "#393837" : "#eeeeee"
+    readonly property color hairline: Theme.increaseContrast ? (dark ? "#807e7d" : "#969696") : (dark ? "#393837" : "#eeeeee")
     readonly property color capsule: dark ? "#484644" : "#fcfcfb"
-    readonly property color capsuleRim: dark ? "#676664" : "#ffffff"
-    readonly property color capsuleDivider: dark ? "#7e7c7b" : "#cfcfcf"
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a2a0" : "#8c8c8c") : (dark ? "#676664" : "#ffffff")
+    readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#a8a6a5" : "#8a8a8a") : (dark ? "#7e7c7b" : "#cfcfcf")
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     // A control's face: a button, a pop-up's chevrons, a segment not chosen.
     readonly property color face: dark ? "#403f3d" : "#e7e7e7"
@@ -161,7 +161,7 @@ QtObject {
     readonly property color bandTop: dark ? "#242322" : "#fefefe"
     readonly property color bandBottom: dark ? "#31302e" : "#f5f5f5"
     readonly property color band: bandTop
-    readonly property color bandRule: dark ? "#3f3e3c" : "#e9e9e9"
+    readonly property color bandRule: Theme.increaseContrast ? (dark ? "#82807e" : "#969696") : (dark ? "#3f3e3c" : "#e9e9e9")
     // Wallpaper: crisp rounded 8 pt tiles with clean selection ring.
     readonly property color tileRing: dark ? "#78ffffff" : "#c8c8c8"
     readonly property int tileRadius: 8
@@ -173,20 +173,20 @@ QtObject {
     readonly property int sheetBelow: 41
     readonly property color sheet: dark ? "#262423" : "#ffffff"
     readonly property color sheetOutline: dark ? "#080808" : "#18000000"
-    readonly property color sheetRim: dark ? "#3c3a39" : "#ffffff"
-    readonly property color sheetRule: dark ? "#34312f" : "#f5f5f5"
+    readonly property color sheetRim: Theme.increaseContrast ? (dark ? "#848281" : "#8c8c8c") : (dark ? "#3c3a39" : "#ffffff")
+    readonly property color sheetRule: Theme.increaseContrast ? (dark ? "#7a7775" : "#9c9c9c") : (dark ? "#34312f" : "#f5f5f5")
     readonly property color focusRing: Theme.accentName === "blue"
         ? (dark ? "#296c99" : "#97b7fb")
         : Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, dark ? 0.50 : 0.42)
     readonly property color tileWindow: dark ? "#201f1f" : "#ffffff"
     readonly property color helpFace: dark ? "#383737" : "#efefef"
     readonly property color menu: dark ? "#312d29" : "#f5f5f5"
-    readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
-    readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
+    readonly property color menuRim: Theme.increaseContrast ? (dark ? "#8c8a88" : "#8c8c8c") : (dark ? "#4a4846" : "#d8d8d8")
+    readonly property color menuRule: Theme.increaseContrast ? (dark ? "#7c7a79" : "#9c9c9c") : (dark ? "#3f3d3c" : "#e0e0e0")
     // A table across the foot of a box (Sound's devices): its fill, the rule
     // under its header, a row chosen while the table hasn't the focus.
     readonly property color tableFill: dark ? "#3a3938" : "#f1f1f1"
-    readonly property color tableRule: dark ? "#3e3d3c" : "#e5e5e5"
+    readonly property color tableRule: Theme.increaseContrast ? (dark ? "#82807f" : "#969696") : (dark ? "#3e3d3c" : "#e5e5e5")
     readonly property color tableChosen: dark ? "#686767" : "#e3e3e3"
 
     // The pane icons' colors: each a rounded square lit from above, as

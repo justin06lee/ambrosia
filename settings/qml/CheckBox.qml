@@ -27,7 +27,11 @@ Item {
         height: Look.check
         radius: Look.checkRadius
         color: control.checked ? Look.accentBlue : Look.track
-        Behavior on color { ColorAnimation { duration: Theme.fade.fast } }
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35))
+            : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.fast } }
         Glyph {
             anchors.centerIn: parent
             visible: control.checked

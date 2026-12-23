@@ -15,6 +15,10 @@ Rectangle {
     implicitHeight: Look.segmented
     radius: Look.segmentedRadius
     color: Look.face
+    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+    border.color: (Theme.increaseContrast || Theme.showBorders)
+        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.30))
+        : "transparent"
     Accessible.role: Accessible.PageTabList
 
     Row {
