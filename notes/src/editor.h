@@ -168,6 +168,9 @@ public:
     // clicked).
     Q_INVOKABLE void setChecked(bool on);
     Q_INVOKABLE void toggleChecked(int position);
+    Q_INVOKABLE void moveCheckedToBottom();
+    Q_INVOKABLE void setAllChecked(bool on);
+    Q_INVOKABLE void deleteChecked();
     // List items a level in or out. False: none was selected.
     Q_INVOKABLE bool indent(int by);
     // Keys the TextEdit would get wrong for a note. False: nothing of the
@@ -266,7 +269,7 @@ private:
     QTextBlockFormat shape(int kind, int level, bool checked, bool quote) const;
     void changeChars(const std::function<void(Marks &)> &change);
     void changeBlocks(const std::function<void(int &kind, int &level, bool &checked, bool &quote)> &change);
-    void sortCheckedAround(int position);
+    void sortCheckedAround(int position, bool force = false);
     void redress(const QTextBlock &block, int kind);
     bool tidy(const QTextBlock &block);
     void contentsChanged(int position, int removed, int added);

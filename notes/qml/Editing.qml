@@ -29,6 +29,10 @@ QtObject {
         case "strike": hands.setStrike(!hands.strike); break;
         case "quote": hands.setQuote(!hands.quote); break;
         case "checked": hands.setChecked(!hands.checked); break;
+        case "moveChecked": hands.moveCheckedToBottom(); break;
+        case "checkAll": hands.setAllChecked(true); break;
+        case "uncheckAll": hands.setAllChecked(false); break;
+        case "deleteChecked": hands.deleteChecked(); break;
         case "in": hands.indent(1); break;
         case "out": hands.indent(-1); break;
         default:

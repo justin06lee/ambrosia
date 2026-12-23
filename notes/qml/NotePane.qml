@@ -860,6 +860,17 @@ Item {
             enabled: App.speaking || pane.window.open !== null
             onTriggered: App.speaking ? pane.window.stopSpeaking() : pane.window.startSpeaking()
         }
+        Platform.MenuSeparator { visible: pane.window.editable && pane.window.currentKind === "check" }
+        Platform.Menu {
+            title: "Checklist"
+            visible: pane.window.editable && pane.window.currentKind === "check"
+            Platform.MenuItem { text: "Move Checked to Bottom"; onTriggered: pane.window.format("moveChecked", false) }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Check All"; onTriggered: pane.window.format("checkAll", false) }
+            Platform.MenuItem { text: "Uncheck All"; onTriggered: pane.window.format("uncheckAll", false) }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Delete Checked"; onTriggered: pane.window.format("deleteChecked", false) }
+        }
     }
 
     // Live floating Math Results pill (Format ▸ Math Results; 0 px when no active equation).
