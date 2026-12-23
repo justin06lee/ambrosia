@@ -40,6 +40,7 @@
 #include <QPageSize>
 #include <QPainter>
 #include <QPdfWriter>
+#include <QPointer>
 #include <QTransform>
 #include <QMimeData>
 #include <QProcess>
@@ -49,6 +50,7 @@
 #include <QSettings>
 #include <QSysInfo>
 #include <QtConcurrentRun>
+#include <QUuid>
 
 #include <algorithm>
 #include <cmath>
@@ -697,11 +699,26 @@ QByteArray pictureFormat(const QString &path)
     return writable.contains(format) ? format : QByteArray();
 }
 
+bool runBoundedProcess(const QString &program, const QStringList &args, int timeoutMs = 60000)
+{
+    QProcess proc;
+    proc.start(program, args);
+    if (!proc.waitForStarted(5000))
+        return false;
+    if (!proc.waitForFinished(timeoutMs)) {
+        proc.kill();
+        proc.waitForFinished(2000);
+        return false;
+    }
+    return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0;
+}
+
 // The picture at path a quarter turn to the left, in its place.
 bool turnLeft(const QString &path, const QByteArray &format, QString *why)
 {
     const QFileInfo info(path);
-    const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName() + QStringLiteral(".turning");
+    const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName()
+        + QStringLiteral(".turning-") + QUuid::createUuid().toString(QUuid::Id128);
     bool ok = false;
     if (format == "jpeg") {
         // The compressed blocks turned as they are, nothing decoded and
@@ -710,8 +727,8 @@ bool turnLeft(const QString &path, const QByteArray &format, QString *why)
         // trim up to fifteen off an edge): that one is read and written
         // again like the other kinds, whole, at a high quality.
         QFile::remove(made);
-        ok = QProcess::execute(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QStringLiteral("270"), QStringLiteral("-copy"), QStringLiteral("all"),
-                                                             QStringLiteral("-perfect"), QStringLiteral("-outfile"), made, path}) == 0
+        ok = runBoundedProcess(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), QStringLiteral("270"), QStringLiteral("-copy"), QStringLiteral("all"),
+                                                            QStringLiteral("-perfect"), QStringLiteral("-outfile"), made, path}, 30000)
             && QFileInfo(made).size() > 0;
     }
     if (!ok) {
@@ -770,7 +787,8 @@ int FileOps::rotateLeft(const QList<QUrl> &urls)
     if (!pictures(urls))
         return -1;
     const int id = ++m_next;
-    (void)QtConcurrent::run([this, id, urls] {
+    QPointer<FileOps> self(this);
+    (void)QtConcurrent::run([self, id, urls] {
         QList<QUrl> done;
         QString failed, why;
         for (const QUrl &url : urls) {
@@ -780,11 +798,15 @@ int FileOps::rotateLeft(const QList<QUrl> &urls)
             else if (failed.isEmpty())
                 failed = QFileInfo(path).fileName();
         }
-        QMetaObject::invokeMethod(this, [this, id, done, failed, why] {
-            if (!failed.isEmpty())
-                alert(QStringLiteral("“%1” couldn’t be rotated.").arg(failed), why);
-            Q_EMIT finished(id, done, failed.isEmpty());
-        }, Qt::QueuedConnection);
+        if (self) {
+            QMetaObject::invokeMethod(self.data(), [self, id, done, failed, why] {
+                if (!self)
+                    return;
+                if (!failed.isEmpty())
+                    self->alert(QStringLiteral("“%1” couldn’t be rotated.").arg(failed), why);
+                Q_EMIT self->finished(id, done, failed.isEmpty());
+            }, Qt::QueuedConnection);
+        }
     });
     return id;
 }
@@ -925,7 +947,8 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
         || (format != QLatin1String("jpeg") && format != QLatin1String("png") && format != QLatin1String("heif")))
         return -1;
     const int id = ++m_next;
-    (void)QtConcurrent::run([this, id, urls, format, longest, preserveMetadata] {
+    QPointer<FileOps> self(this);
+    (void)QtConcurrent::run([self, id, urls, format, longest, preserveMetadata] {
         QList<QUrl> made;
         QString why;
         const QList<QByteArray> writable = QImageWriter::supportedImageFormats();
@@ -965,11 +988,15 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
             const QDir dir(from.absolutePath());
             const QString stem = from.completeBaseName();
             QString name = stem + u'.' + ext;
-            for (int n = 2; dir.exists(name); ++n)
+            for (int n = 2; dir.exists(name) && n < 10000; ++n)
                 name = QStringLiteral("%1 %2.%3").arg(stem).arg(n).arg(ext);
+            if (dir.exists(name)) {
+                why = QStringLiteral("“%1”: couldn’t pick a free filename").arg(from.fileName());
+                break;
+            }
             const QString to = dir.filePath(name);
             // Under a hidden name until it is whole.
-            const QString making = dir.filePath(u'.' + name + QStringLiteral(".making"));
+            const QString making = dir.filePath(u'.' + name + QStringLiteral(".making-") + QUuid::createUuid().toString(QUuid::Id128));
             bool wrote = false;
             QString writeErr;
             if (format == QLatin1String("heif")) {
@@ -993,7 +1020,7 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
                             if (!preserveMetadata)
                                 args << QStringLiteral("--no-exif");
                             args << QStringLiteral("-o") << making << tmpPng;
-                            wrote = (QProcess::execute(heifEnc, args) == 0 && QFileInfo(making).size() > 0);
+                            wrote = (runBoundedProcess(heifEnc, args, 60000) && QFileInfo(making).size() > 0);
                             if (!wrote)
                                 writeErr = QStringLiteral("heif-enc failed to encode HEIF image.");
                         } else {
@@ -1024,11 +1051,15 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
             made.append(QUrl::fromLocalFile(to));
         }
         const bool ok = why.isEmpty();
-        QMetaObject::invokeMethod(this, [this, id, made, ok, why] {
-            if (!ok)
-                alert(made.isEmpty() ? QStringLiteral("The picture couldn’t be converted.") : QStringLiteral("Some pictures couldn’t be converted."), why);
-            Q_EMIT finished(id, made, ok);
-        }, Qt::QueuedConnection);
+        if (self) {
+            QMetaObject::invokeMethod(self.data(), [self, id, made, ok, why] {
+                if (!self)
+                    return;
+                if (!ok)
+                    self->alert(made.isEmpty() ? QStringLiteral("The picture couldn’t be converted.") : QStringLiteral("Some pictures couldn’t be converted."), why);
+                Q_EMIT self->finished(id, made, ok);
+            }, Qt::QueuedConnection);
+        }
     });
     return id;
 }
@@ -1222,7 +1253,8 @@ int FileOps::removeBackground(const QList<QUrl> &urls)
     if (!pictures(urls))
         return -1;
     const int id = ++m_next;
-    (void)QtConcurrent::run([this, id, urls] {
+    QPointer<FileOps> self(this);
+    (void)QtConcurrent::run([self, id, urls] {
         QList<QUrl> made;
         QString why;
         for (const QUrl &url : urls) {
@@ -1238,10 +1270,14 @@ int FileOps::removeBackground(const QList<QUrl> &urls)
             const QDir dir(from.absolutePath());
             const QString stem = from.completeBaseName() + QStringLiteral(" Background Removed");
             QString name = stem + QStringLiteral(".png");
-            for (int n = 2; dir.exists(name); ++n)
+            for (int n = 2; dir.exists(name) && n < 10000; ++n)
                 name = QStringLiteral("%1 %2.png").arg(stem).arg(n);
+            if (dir.exists(name)) {
+                why = QStringLiteral("“%1”: couldn’t pick a free filename").arg(from.fileName());
+                break;
+            }
             const QString to = dir.filePath(name);
-            const QString making = dir.filePath(u'.' + name + QStringLiteral(".making"));
+            const QString making = dir.filePath(u'.' + name + QStringLiteral(".making-") + QUuid::createUuid().toString(QUuid::Id128));
             QImageWriter writer(making, "png");
             if (!writer.write(cutout) || std::rename(QFile::encodeName(making).constData(), QFile::encodeName(to).constData()) != 0) {
                 why = QStringLiteral("“%1”: %2").arg(name, writer.errorString());
@@ -1251,11 +1287,15 @@ int FileOps::removeBackground(const QList<QUrl> &urls)
             made.append(QUrl::fromLocalFile(to));
         }
         const bool ok = why.isEmpty();
-        QMetaObject::invokeMethod(this, [this, id, made, ok, why] {
-            if (!ok)
-                alert(made.isEmpty() ? QStringLiteral("The background couldn’t be removed.") : QStringLiteral("Some backgrounds couldn’t be removed."), why);
-            Q_EMIT finished(id, made, ok);
-        }, Qt::QueuedConnection);
+        if (self) {
+            QMetaObject::invokeMethod(self.data(), [self, id, made, ok, why] {
+                if (!self)
+                    return;
+                if (!ok)
+                    self->alert(made.isEmpty() ? QStringLiteral("The background couldn’t be removed.") : QStringLiteral("Some backgrounds couldn’t be removed."), why);
+                Q_EMIT self->finished(id, made, ok);
+            }, Qt::QueuedConnection);
+        }
     });
     return id;
 }
@@ -1268,13 +1308,17 @@ int FileOps::createPdf(const QList<QUrl> &urls)
     const QDir dir(first.absolutePath());
     const QString stem = first.completeBaseName();
     QString name = stem + QStringLiteral(".pdf");
-    for (int n = 2; dir.exists(name); ++n)
+    for (int n = 2; dir.exists(name) && n < 10000; ++n)
         name = QStringLiteral("%1 %2.pdf").arg(stem).arg(n);
+    if (dir.exists(name))
+        return -1;
     const QString to = dir.filePath(name);
     const int id = ++m_next;
-    (void)QtConcurrent::run([this, id, urls, to] {
+    QPointer<FileOps> self(this);
+    (void)QtConcurrent::run([self, id, urls, to] {
         // Under a hidden name until it is whole.
-        const QString made = QFileInfo(to).absolutePath() + QStringLiteral("/.") + QFileInfo(to).fileName() + QStringLiteral(".making");
+        const QString made = QFileInfo(to).absolutePath() + QStringLiteral("/.") + QFileInfo(to).fileName()
+            + QStringLiteral(".making-") + QUuid::createUuid().toString(QUuid::Id128);
         QString why;
         {
             QPdfWriter writer(made);
@@ -1316,11 +1360,15 @@ int FileOps::createPdf(const QList<QUrl> &urls)
         const bool ok = why.isEmpty() && std::rename(QFile::encodeName(made).constData(), QFile::encodeName(to).constData()) == 0;
         if (!ok)
             QFile::remove(made);
-        QMetaObject::invokeMethod(this, [this, id, to, ok, why] {
-            if (!ok)
-                alert(QStringLiteral("The PDF couldn’t be created."), why);
-            Q_EMIT finished(id, ok ? QList<QUrl>{QUrl::fromLocalFile(to)} : QList<QUrl>(), ok);
-        }, Qt::QueuedConnection);
+        if (self) {
+            QMetaObject::invokeMethod(self.data(), [self, id, to, ok, why] {
+                if (!self)
+                    return;
+                if (!ok)
+                    self->alert(QStringLiteral("The PDF couldn’t be created."), why);
+                Q_EMIT self->finished(id, ok ? QList<QUrl>{QUrl::fromLocalFile(to)} : QList<QUrl>(), ok);
+            }, Qt::QueuedConnection);
+        }
     });
     return id;
 }
