@@ -79,7 +79,7 @@ public:
     // The work itself, off the main thread (and for tests).
     static bool compress(const QStringList &paths, const QString &to, const std::shared_ptr<State> &state);
     // The bytes of every file among them.
-    static qint64 sizeOf(const QStringList &paths);
+    static qint64 sizeOf(const QStringList &paths, const std::shared_ptr<State> &state = nullptr);
 
 protected:
     bool doKill() override;

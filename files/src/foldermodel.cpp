@@ -1609,8 +1609,9 @@ int FolderModel::match(const QString &prefix, int from) const
     const int n = rowCount();
     if (prefix.isEmpty() || n == 0)
         return -1;
+    const int start = (from >= 0 && from < n) ? from : 0;
     for (int k = 0; k < n; ++k) {
-        const int i = (from + k) % n;
+        const int i = (start + k) % n;
         if (displayOf(rowAt(i)).startsWith(prefix, Qt::CaseInsensitive))
             return i;
     }

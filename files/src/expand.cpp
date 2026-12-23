@@ -1,6 +1,7 @@
 #include "expand.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -203,6 +204,11 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
         const mode_t ftype = archive_entry_filetype(entry);
         if (ftype == AE_IFBLK || ftype == AE_IFCHR || ftype == AE_IFIFO || ftype == AE_IFSOCK)
             continue;
+        // Never allow untrusted archives to create setuid/setgid/sticky executables or read-only dirs.
+        mode_t perm = archive_entry_perm(entry) & 0777;
+        if (ftype == AE_IFDIR)
+            perm |= 0700;
+        archive_entry_set_perm(entry, perm);
         archive_entry_copy_pathname(entry, QFile::encodeName(root + QLatin1Char('/') + path).constData());
         // A hard link names another entry: it must stay inside too.
         if (const char *link = archive_entry_hardlink(entry)) {
@@ -377,9 +383,9 @@ bool zipOne(KZip &zip, const QString &path, const QString &name, CompressJob::St
     struct stat st;
     if (::lstat(QFile::encodeName(path).constData(), &st) != 0)
         return false;
-    if (info.isSymLink())
+    if (S_ISLNK(st.st_mode))
         return zip.addLocalFile(path, name);
-    if (info.isDir()) {
+    if (S_ISDIR(st.st_mode)) {
         // The folder itself, so that an empty one is kept.
         if (!zip.writeDir(name, info.owner(), info.group(), st.st_mode, info.lastRead(), info.lastModified(), info.birthTime()))
             return false;
@@ -390,7 +396,7 @@ bool zipOne(KZip &zip, const QString &path, const QString &name, CompressJob::St
         }
         return true;
     }
-    if (!info.isFile())
+    if (!S_ISREG(st.st_mode))
         return true; // (a socket, a pipe: left out, as Finder leaves them)
     // A megabyte at a time, so a large file can be seen going in and
     // stopped partway.
@@ -419,10 +425,12 @@ bool zipOne(KZip &zip, const QString &path, const QString &name, CompressJob::St
 
 } // namespace
 
-qint64 CompressJob::sizeOf(const QStringList &paths)
+qint64 CompressJob::sizeOf(const QStringList &paths, const std::shared_ptr<State> &state)
 {
     qint64 size = 0;
     for (const QString &path : paths) {
+        if (state && state->stop.load())
+            return size;
         const QFileInfo info(path);
         if (info.isSymLink())
             continue;
@@ -432,6 +440,8 @@ qint64 CompressJob::sizeOf(const QStringList &paths)
         }
         QDirIterator it(path, QDir::Files | QDir::Hidden | QDir::System | QDir::NoSymLinks, QDirIterator::Subdirectories);
         while (it.hasNext()) {
+            if (state && state->stop.load())
+                return size;
             it.next();
             size += it.fileInfo().size();
         }
@@ -482,7 +492,7 @@ void CompressJob::start()
     // to add up.
     auto *sized = new QFutureWatcher<qint64>(this);
     connect(sized, &QFutureWatcher<qint64>::finished, this, [this, sized] { setTotalAmount(Bytes, qulonglong(sized->result())); });
-    sized->setFuture(QtConcurrent::run([paths = m_paths] { return sizeOf(paths); }));
+    sized->setFuture(QtConcurrent::run([paths = m_paths, state = m_state] { return sizeOf(paths, state); }));
     auto *watcher = new QFutureWatcher<bool>(this);
     connect(watcher, &QFutureWatcher<bool>::finished, this, [this, watcher] {
         m_tick.stop();
