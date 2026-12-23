@@ -388,8 +388,9 @@ it is a copy.
    no desktop per display (KWin's desktops span the screens); since round 1681
    Spaces thumbnails in the Mission Control bar can be dragged into a new order
    (remapping window desktop assignments and the active desktop in place, plus
-   `1`–`9` keyboard Space jumping); a window can't be
-   dragged onto another window for Split View (since round 1656 dragging a
+   `1`–`9` keyboard Space jumping); since round 1869 dragging a window onto
+   another window in Mission Control highlights it with a Split View badge and
+   opens both side-by-side on a new Space (and since round 1656 dragging a
    window onto the strip's `+` highlights it and creates a new desktop with
    that window moved onto it); the Dock and the menu bar are pictures while it is up (a
    click on either only leaves); no F3 or Launchpad key; windows are laid
