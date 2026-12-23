@@ -121,7 +121,7 @@ Item {
     }
 
     readonly property var shown: {
-        const byName = (a, b) => a.name.localeCompare(b.name);
+        const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
         const foldersFirst = Boolean(desk.finderPrefs.foldersFirstDesktop);
         const byFolder = (a, b) => {
             if (!foldersFirst) return 0;
@@ -502,8 +502,36 @@ Item {
             if (event.key === Qt.Key_H) { Session.open("file://" + homeDir); event.accepted = true; return; }
             if (event.key === Qt.Key_O) { Session.open("file://" + homeDir + "/Documents"); event.accepted = true; return; }
             if (event.key === Qt.Key_D) { Session.open("file://" + desk.folder); event.accepted = true; return; }
+            if (event.key === Qt.Key_A) { Session.open("applications:/"); event.accepted = true; return; }
+            if (event.key === Qt.Key_F) { Session.open("recentlyused:/"); event.accepted = true; return; }
             if (event.key === Qt.Key_C) { Session.open("file:///"); event.accepted = true; return; }
             if (event.key === Qt.Key_K) { Session.open("remote:/"); event.accepted = true; return; }
+            if (event.key === Qt.Key_Backspace) {
+                Popups.confirm(desk.screen ?? Quickshell.screens[0], {
+                    title: "Are you sure you want to permanently erase the items in the Trash?",
+                    text: "You can't undo this action.",
+                    accept: "Empty Trash",
+                    action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
+                });
+                event.accepted = true;
+                return;
+            }
+        }
+        if (cmd && shift && alt && event.key === Qt.Key_Backspace) {
+            Session.sound("trash-empty");
+            Quickshell.execDetached(["ktrash6", "--empty"]);
+            event.accepted = true;
+            return;
+        }
+        if (cmd && alt && !shift && event.key === Qt.Key_A) {
+            chosen = [];
+            event.accepted = true;
+            return;
+        }
+        if (cmd && !shift && !alt && event.key === Qt.Key_Up && homeDir !== "") {
+            Session.open("file://" + homeDir);
+            event.accepted = true;
+            return;
         }
         if (cmd && alt && !shift && event.key === Qt.Key_L && homeDir !== "") {
             Session.open("file://" + homeDir + "/Downloads");
