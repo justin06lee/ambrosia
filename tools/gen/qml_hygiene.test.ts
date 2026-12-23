@@ -3392,7 +3392,7 @@ describe("QML runtime hygiene", () => {
             missing.push("shell/desktop_stacks.mjs missing non-path [SWAP] rejection");
         if (!readFileSync(join(ROOT, "shell/recent_docs.mjs"), "utf8").includes("cp >= 0xD800 && cp <= 0xDFFF"))
             missing.push("shell/recent_docs.mjs missing UTF-16 surrogate entity rejection");
-        if (!readFileSync(join(ROOT, "kit/ical.mjs"), "utf8").includes("mo < 1 || mo > 12 || da < 1 || da > 31"))
+        if (!readFileSync(join(ROOT, "kit/ical.mjs"), "utf8").includes("da > daysInMonth(yr, mo)"))
             missing.push("kit/ical.mjs missing readDate calendar/clock bounds validation");
 
         // R2376: C++ D-Bus null guard, CUPS URI/queueName, Disk Utility atomic convert, Mail IMAP seq

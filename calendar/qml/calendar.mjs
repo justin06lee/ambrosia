@@ -1864,8 +1864,11 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
         let h = Number(hStr);
         const m = mStr ? Number(mStr) : 0;
         const ap = (apStr ?? "").toLowerCase();
-        if (ap === "pm" && h < 12) h += 12;
-        else if (ap === "am" && h === 12) h = 0;
+        if (ap === "am" || ap === "pm") {
+            if (h < 1 || h > 12) return null;
+            if (ap === "pm" && h < 12) h += 12;
+            else if (ap === "am" && h === 12) h = 0;
+        }
         if (h < 0 || h > 23 || m < 0 || m > 59) return null;
         return two(h) + ":" + two(m);
     };
@@ -1876,8 +1879,10 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
     if (durM) {
         const val = Number(durM[1]);
         const unit = durM[2].toLowerCase();
-        duration = Math.max(15, Math.round(unit.startsWith("h") ? val * 60 : val));
-        text = text.replace(durRe, " ");
+        if (Number.isFinite(val) && val > 0) {
+            duration = Math.min(43200, Math.max(15, Math.round(unit.startsWith("h") ? val * 60 : val)));
+            text = text.replace(durRe, " ");
+        }
     }
 
     // 2. Time range ("from 2pm to 3:30pm", "9:00am-10:30am", "14:00 - 15:30")
@@ -1956,7 +1961,10 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
     // 5. Explicit ISO or Month-Day dates ("2026-12-25", "Dec 25", "December 25, 2027", "12/25")
     const isoRe = /\b(\d{4})-(\d{2})-(\d{2})\b/;
     const isoM = text.match(isoRe);
-    if (isoM) {
+    const isoY = isoM ? Number(isoM[1]) : 0;
+    const isoMo = isoM ? Number(isoM[2]) : 0;
+    const isoD = isoM ? Number(isoM[3]) : 0;
+    if (isoM && isoMo >= 1 && isoMo <= 12 && isoD >= 1 && isoD <= daysIn(isoY, isoMo)) {
         day = isoM[1] + "-" + isoM[2] + "-" + isoM[3];
         text = text.replace(isoRe, " ");
     } else {

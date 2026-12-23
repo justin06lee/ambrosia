@@ -216,24 +216,28 @@ function two(n) {
     return (n < 10 ? "0" : "") + n;
 }
 
+function daysInMonth(year, month) {
+    return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
 // A DATE or DATE-TIME value: { date: "2026-12-10", time: "09:30" (none for
 // a day), utc } as written, or null when it is neither.
 export function readDate(value) {
-    const text = String(value).trim();
+    const text = String(value ?? "").trim();
     const day = /^(\d{4})(\d{2})(\d{2})$/.exec(text);
     if (day !== null) {
-        const mo = Number(day[2]), da = Number(day[3]);
-        if (mo < 1 || mo > 12 || da < 1 || da > 31)
+        const yr = Number(day[1]), mo = Number(day[2]), da = Number(day[3]);
+        if (mo < 1 || mo > 12 || da < 1 || da > daysInMonth(yr, mo))
             return null;
         return { date: day[1] + "-" + day[2] + "-" + day[3], time: "", utc: false };
     }
     const moment = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z?)$/i.exec(text);
     if (moment === null)
         return null;
-    const mo = Number(moment[2]), da = Number(moment[3]);
+    const yr = Number(moment[1]), mo = Number(moment[2]), da = Number(moment[3]);
     const hh = Number(moment[4]), mm = Number(moment[5]);
     const ss = moment[6] !== undefined ? Number(moment[6]) : 0;
-    if (mo < 1 || mo > 12 || da < 1 || da > 31 || hh > 23 || mm > 59 || ss > 60)
+    if (mo < 1 || mo > 12 || da < 1 || da > daysInMonth(yr, mo) || hh > 23 || mm > 59 || ss > 60)
         return null;
     return { date: moment[1] + "-" + moment[2] + "-" + moment[3], time: moment[4] + ":" + moment[5], utc: moment[7] !== "" };
 }
