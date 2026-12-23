@@ -1,6 +1,7 @@
 #include "network.h"
 
 #include "connectiondetails.h"
+#include "dryrun.h"
 
 #include <NetworkManagerQt/ActiveConnection>
 #include <NetworkManagerQt/BluetoothDevice>
@@ -10,6 +11,8 @@
 #include <NetworkManagerQt/Manager>
 #include <NetworkManagerQt/Settings>
 
+#include <QProcess>
+#include <QStandardPaths>
 #include <algorithm>
 
 using namespace NetworkManager;
@@ -285,4 +288,55 @@ void Network::applyDetails(const QString &uuid, const QVariantMap &changes)
         m_refresh.start();
         Q_EMIT detailsChanged();
     });
+}
+
+void Network::readFirewall()
+{
+    static const QStringList units = {QStringLiteral("firewalld"), QStringLiteral("ufw"), QStringLiteral("nftables")};
+    QString backend;
+    bool active = false;
+    for (const QString &unit : units) {
+        if (QProcess::execute(QStringLiteral("systemctl"), {QStringLiteral("is-active"), QStringLiteral("--quiet"), unit + QStringLiteral(".service")}) == 0) {
+            backend = unit;
+            active = true;
+            break;
+        }
+    }
+    if (backend.isEmpty()) {
+        if (!QStandardPaths::findExecutable(QStringLiteral("firewall-cmd")).isEmpty())
+            backend = QStringLiteral("firewalld");
+        else if (!QStandardPaths::findExecutable(QStringLiteral("ufw")).isEmpty())
+            backend = QStringLiteral("ufw");
+        else if (!QStandardPaths::findExecutable(QStringLiteral("nft")).isEmpty())
+            backend = QStringLiteral("nftables");
+    }
+    if (m_firewallBackend != backend || m_firewallActive != active) {
+        m_firewallBackend = backend;
+        m_firewallActive = active;
+        Q_EMIT firewallChanged();
+    }
+}
+
+void Network::setFirewallActive(bool on)
+{
+    if (m_firewallBackend.isEmpty())
+        readFirewall();
+    if (m_firewallBackend.isEmpty()) {
+        m_firewallActive = on;
+        Q_EMIT firewallChanged();
+        return;
+    }
+    if (dryRun(qPrintable(QStringLiteral("set %1 firewall %2").arg(m_firewallBackend, on ? QStringLiteral("on") : QStringLiteral("off"))))) {
+        m_firewallActive = on;
+        Q_EMIT firewallChanged();
+        return;
+    }
+    auto *proc = new QProcess(this);
+    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc](int, QProcess::ExitStatus) {
+        proc->deleteLater();
+        readFirewall();
+    });
+    const QString unit = m_firewallBackend + QStringLiteral(".service");
+    proc->start(QStringLiteral("pkexec"),
+                {QStringLiteral("systemctl"), on ? QStringLiteral("enable") : QStringLiteral("disable"), QStringLiteral("--now"), unit});
 }

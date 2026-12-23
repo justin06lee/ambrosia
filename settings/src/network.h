@@ -30,6 +30,8 @@ class Network : public QObject
     Q_PROPERTY(QVariantMap vpn READ vpn NOTIFY servicesChanged)
     // [{uuid, name, state}] of each VPN, by name.
     Q_PROPERTY(QVariantList vpns READ vpns NOTIFY servicesChanged)
+    Q_PROPERTY(bool firewallActive READ firewallActive NOTIFY firewallChanged)
+    Q_PROPERTY(QString firewallBackend READ firewallBackend NOTIFY firewallChanged)
 
 public:
     explicit Network(QObject *parent = nullptr);
@@ -38,6 +40,11 @@ public:
     QVariantList others() const { return m_others; }
     QVariantMap vpn() const { return m_vpn; }
     QVariantList vpns() const { return m_vpns; }
+    bool firewallActive() const { return m_firewallActive; }
+    QString firewallBackend() const { return m_firewallBackend; }
+
+    Q_INVOKABLE void readFirewall();
+    Q_INVOKABLE void setFirewallActive(bool on);
 
     // Make Inactive leaves it and stops it joining on its own, kept in its
     // saved connection; Make Active undoes both.
@@ -52,6 +59,7 @@ public:
 Q_SIGNALS:
     void servicesChanged();
     void detailsChanged();
+    void firewallChanged();
 
 private:
     void watch();
@@ -62,4 +70,6 @@ private:
     QVariantList m_others;
     QVariantMap m_vpn;
     QVariantList m_vpns;
+    bool m_firewallActive = false;
+    QString m_firewallBackend;
 };
