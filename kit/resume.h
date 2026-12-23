@@ -68,6 +68,8 @@ inline bool kitKeeping()
 
 inline QString kitKeptPath(const QString &app)
 {
+    if (app.isEmpty() || app.contains(u'/') || app.contains(u'\\') || app.contains(QLatin1String("..")))
+        return {};
     QString state = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
     if (state.isEmpty())
         state = QDir::homePath() + QStringLiteral("/.local/state");
@@ -76,7 +78,10 @@ inline QString kitKeptPath(const QString &app)
 
 inline QJsonArray kitKeptWindows(const QString &app)
 {
-    QFile file(kitKeptPath(app));
+    const QString path = kitKeptPath(app);
+    if (path.isEmpty())
+        return {};
+    QFile file(path);
     if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
         return {};
     return QJsonDocument::fromJson(file.read(4 << 20)).object().value(QLatin1String("windows")).toArray();
@@ -85,11 +90,13 @@ inline QJsonArray kitKeptWindows(const QString &app)
 // One more window to open next time: the documents it shows (URLs).
 inline void kitKeepWindow(const QString &app, const QStringList &files)
 {
-    if (files.isEmpty())
+    const QString path = kitKeptPath(app);
+    if (path.isEmpty() || files.isEmpty())
         return;
     QJsonArray windows = kitKeptWindows(app);
+    if (windows.size() >= 64)
+        return;
     windows.append(QJsonArray::fromStringList(files));
-    const QString path = kitKeptPath(app);
     QDir().mkpath(QFileInfo(path).path());
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
@@ -106,9 +113,12 @@ inline void kitKeepWindow(const QString &app, const QStringList &files)
 // there (a window left with none is left out).
 inline QList<QStringList> kitTakeKept(const QString &app)
 {
+    const QString path = kitKeptPath(app);
+    if (path.isEmpty())
+        return {};
     QList<QStringList> windows;
     const QJsonArray kept = kitKeptWindows(app);
-    QFile::remove(kitKeptPath(app));
+    QFile::remove(path);
     for (const QJsonValue &each : kept) {
         QStringList files;
         const QJsonArray all = each.toArray();

@@ -8,6 +8,7 @@
 #include <QVariantMap>
 
 #include <functional>
+#include <utility>
 
 // An alert raised from C++ (the kit's AlertWindow.qml, which the app lists
 // among its QML module's files along with this header): kitAlert(engine,
@@ -31,14 +32,19 @@ public:
 public Q_SLOTS:
     void take(const QString &role, const QString &typed)
     {
-        // The window (our parent) goes once this has run.
-        parent()->deleteLater();
-        if (m_then)
-            m_then(role, typed);
+        // The window (our parent) goes once this has run; guard against duplicate emission.
+        if (m_taken)
+            return;
+        m_taken = true;
+        if (QObject *p = parent())
+            p->deleteLater();
+        if (auto fn = std::exchange(m_then, {}))
+            fn(role, typed);
     }
 
 private:
     Then m_then;
+    bool m_taken = false;
 };
 
 inline bool kitAlert(QQmlEngine *engine, const QString &module, const QVariantMap &what, AlertAnswer::Then then = {})
