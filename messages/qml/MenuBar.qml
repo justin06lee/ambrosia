@@ -177,6 +177,12 @@ Platform.MenuBar {
             enabled: MessagesClient.activeChatGuid !== ""
             onTriggered: bar.win.toggleDetails()
         }
+        Platform.MenuItem {
+            text: "Send Later…"
+            shortcut: "Ctrl+Shift+L"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: bar.win.openSendLater()
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: (MessagesClient.pinnedGuids, MessagesClient.isPinned(MessagesClient.activeChatGuid)) ? "Unpin" : "Pin"

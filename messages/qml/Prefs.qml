@@ -52,6 +52,7 @@ QtObject {
     property bool sharePodcasts: true
     property bool shareTv: true
     property bool shareNews: true
+    property string scheduledMessagesJson: "[]"
 
     property Settings store: Settings {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/messages.conf"
@@ -81,5 +82,6 @@ QtObject {
         property alias sharePodcasts: prefs.sharePodcasts
         property alias shareTv: prefs.shareTv
         property alias shareNews: prefs.shareNews
+        property alias scheduledMessagesJson: prefs.scheduledMessagesJson
     }
 }

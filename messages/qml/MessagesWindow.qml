@@ -20,6 +20,100 @@ Window {
     property int threadFindCursor: 0
     property string tapbackTargetGuid: ""
     property bool emojiTrayOpen: false
+    property bool sendLaterOpen: false
+    property real sendLaterAt: 0
+    readonly property var scheduledList: {
+        try {
+            const parsed = JSON.parse(Prefs.scheduledMessagesJson || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    readonly property var activeScheduled: scheduledList.filter(item => item.chatGuid === MessagesClient.activeChatGuid)
+    function openSendLater() {
+        if (MessagesClient.activeChatGuid === "") return;
+        emojiTrayOpen = false;
+        sendLaterOpen = !sendLaterOpen;
+    }
+    function formatScheduleTime(ms) {
+        if (!ms || ms <= 0) return "";
+        const d = new Date(ms);
+        const now = new Date();
+        const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        const tm = Qt.formatTime(d, "h:mm AP");
+        return sameDay ? tm : (Qt.formatDate(d, "MMM d") + ", " + tm);
+    }
+    function schedulePreset(kind) {
+        const now = new Date();
+        if (kind === "5m") sendLaterAt = now.getTime() + 5 * 60000;
+        else if (kind === "15m") sendLaterAt = now.getTime() + 15 * 60000;
+        else if (kind === "1h") sendLaterAt = now.getTime() + 60 * 60000;
+        else if (kind === "tonight") {
+            const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 20, 0, 0, 0);
+            if (t.getTime() <= now.getTime() + 60000) t.setDate(t.getDate() + 1);
+            sendLaterAt = t.getTime();
+        } else if (kind === "tomorrow") {
+            const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0, 0, 0);
+            sendLaterAt = t.getTime();
+        }
+        sendLaterOpen = false;
+        composeInput.forceActiveFocus();
+    }
+    function saveScheduled(list) {
+        Prefs.scheduledMessagesJson = JSON.stringify(list);
+    }
+    function dispatchComposer() {
+        const txt = composeInput.text.trim();
+        if (txt === "" || MessagesClient.activeChatGuid === "") return;
+        if (sendLaterAt > Date.now()) {
+            const next = scheduledList.concat([{
+                id: "sched-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
+                chatGuid: MessagesClient.activeChatGuid,
+                text: txt,
+                sendAt: sendLaterAt
+            }]);
+            saveScheduled(next);
+            sendLaterAt = 0;
+            composeInput.text = "";
+            Qt.callLater(() => msgList.positionViewAtEnd());
+            return;
+        }
+        sendLaterAt = 0;
+        MessagesClient.sendText(txt);
+        if (Prefs.playSoundEffects) App.playSendSound();
+        composeInput.text = "";
+    }
+    function sendScheduledNow(id) {
+        const item = scheduledList.find(x => x.id === id);
+        if (!item) return;
+        saveScheduled(scheduledList.filter(x => x.id !== id));
+        MessagesClient.sendTextTo(item.chatGuid, item.text);
+        if (Prefs.playSoundEffects) App.playSendSound();
+    }
+    function cancelScheduled(id) {
+        saveScheduled(scheduledList.filter(x => x.id !== id));
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: win.scheduledList.length > 0
+        onTriggered: {
+            const now = Date.now();
+            const due = win.scheduledList.filter(x => x.sendAt <= now);
+            if (due.length === 0) return;
+            win.saveScheduled(win.scheduledList.filter(x => x.sendAt > now));
+            for (let i = 0; i < due.length; i++) {
+                MessagesClient.sendTextTo(due[i].chatGuid, due[i].text);
+            }
+            if (Prefs.playSoundEffects) App.playSendSound();
+        }
+    }
+    Shortcut {
+        sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]
+        enabled: MessagesClient.activeChatGuid !== ""
+        onActivated: win.openSendLater()
+    }
     property int menusOpen: 0
     property bool shellOpen: false
     readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
@@ -971,6 +1065,72 @@ Window {
                 spacing: 0
                 clip: true
                 model: MessagesClient.activeMessages
+                footer: Column {
+                    width: msgList.width
+                    visible: win.activeScheduled.length > 0
+                    topPadding: 12
+                    spacing: 8
+                    Repeater {
+                        model: win.activeScheduled
+                        Item {
+                            required property var modelData
+                            width: msgList.width
+                            height: schedCard.height + 18
+
+                            Text {
+                                anchors { right: parent.right; rightMargin: 22; top: parent.top }
+                                text: "Send Later · " + win.formatScheduleTime(modelData.sendAt)
+                                font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.DemiBold
+                                color: Look.imessageBlue; renderType: Text.NativeRendering
+                            }
+                            Rectangle {
+                                id: schedCard
+                                anchors { right: parent.right; rightMargin: 18; top: parent.top; topMargin: 15 }
+                                width: Math.min(msgList.width * 0.66, Math.max(180, schedCol.implicitWidth + 24))
+                                height: schedCol.implicitHeight + 16
+                                radius: 16
+                                color: Look.dark ? "#1a0a84ff" : "#12007aff"
+                                border.width: 1
+                                border.color: Look.imessageBlue
+
+                                Column {
+                                    id: schedCol
+                                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12; topMargin: 8; bottomMargin: 8 }
+                                    spacing: 6
+                                    Text {
+                                        width: parent.width
+                                        text: modelData.text
+                                        wrapMode: Text.Wrap
+                                        font.family: Theme.uiFont; font.pixelSize: 13
+                                        color: Look.ink; renderType: Text.NativeRendering
+                                    }
+                                    Row {
+                                        anchors.right: parent.right
+                                        spacing: 8
+                                        Text {
+                                            text: "Send Now"
+                                            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+                                            color: Look.imessageBlue; renderType: Text.NativeRendering
+                                            MouseArea {
+                                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                                onClicked: win.sendScheduledNow(modelData.id)
+                                            }
+                                        }
+                                        Text {
+                                            text: "Cancel"
+                                            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                                            color: Look.secondary; renderType: Text.NativeRendering
+                                            MouseArea {
+                                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                                onClicked: win.cancelScheduled(modelData.id)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 onCountChanged: {
                     const guid = MessagesClient.activeChatGuid;
                     if (guid !== "" && guid === lastChatGuid && count > lastCount && Prefs.playSoundEffects) {
@@ -1187,6 +1347,93 @@ Window {
                 }
             }
 
+            // macOS 26/27 Send Later schedule preset popover above composer (0 px when closed)
+            Rectangle {
+                visible: win.sendLaterOpen
+                anchors { left: plusBtn.left; bottom: composeBar.top; bottomMargin: 8 }
+                width: schedPickerRow.implicitWidth + 20
+                height: 36
+                radius: 18
+                color: Look.dark ? "#323234" : "#ffffff"
+                border.width: 0.5
+                border.color: Look.pillRim
+                z: 15
+                Row {
+                    id: schedPickerRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Send Later:"
+                        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+                        color: Look.secondary; renderType: Text.NativeRendering
+                    }
+                    Repeater {
+                        model: [
+                            { key: "5m", label: "+5m" },
+                            { key: "15m", label: "+15m" },
+                            { key: "1h", label: "+1h" },
+                            { key: "tonight", label: "8 PM" },
+                            { key: "tomorrow", label: "Tomorrow 9 AM" }
+                        ]
+                        Rectangle {
+                            required property var modelData
+                            width: spLbl.implicitWidth + 12
+                            height: 24
+                            radius: 12
+                            color: spMa.containsMouse ? Look.imessageBlue : Look.pillFill
+                            Text {
+                                id: spLbl
+                                anchors.centerIn: parent
+                                text: parent.modelData.label
+                                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                                color: spMa.containsMouse ? "#ffffff" : Look.ink
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                id: spMa
+                                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: win.schedulePreset(parent.modelData.key)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Armed Send Later indicator badge above composer (0 px when idle)
+            Rectangle {
+                visible: win.sendLaterAt > 0 && !win.sendLaterOpen
+                anchors { left: composeBar.left; bottom: composeBar.top; bottomMargin: 6 }
+                width: armedRow.implicitWidth + 18
+                height: 24
+                radius: 12
+                color: Look.dark ? "#e01a3250" : "#f2e6f2ff"
+                border.width: 0.5
+                border.color: Look.imessageBlue
+                z: 14
+                Row {
+                    id: armedRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Send Later · " + win.formatScheduleTime(win.sendLaterAt)
+                        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+                        color: Look.imessageBlue; renderType: Text.NativeRendering
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "×"
+                        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+                        color: Look.secondary; renderType: Text.NativeRendering
+                        MouseArea {
+                            anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor
+                            onClicked: win.sendLaterAt = 0
+                        }
+                    }
+                }
+            }
+
             // Soft drop shadow + circular macOS 26 Liquid Glass "+" attachment button
             Rectangle {
                 anchors.fill: plusBtn
@@ -1216,7 +1463,10 @@ Window {
                 MouseArea {
                     id: plusMouse
                     anchors.fill: parent; hoverEnabled: true
-                    onClicked: win.emojiTrayOpen = !win.emojiTrayOpen
+                    onClicked: {
+                        if (win.sendLaterOpen) win.sendLaterOpen = false;
+                        else win.openSendLater();
+                    }
                 }
             }
 
@@ -1330,13 +1580,7 @@ Window {
                                 event.accepted = true;
                         }
                     }
-                    Keys.onReturnPressed: {
-                        if (text.trim() !== "") {
-                            MessagesClient.sendText(text);
-                            if (Prefs.playSoundEffects) App.playSendSound();
-                            text = "";
-                        }
-                    }
+                    Keys.onReturnPressed: win.dispatchComposer()
                     Text {
                         visible: composeInput.text === ""
                         text: detailPane.isImessage ? "iMessage" : "Text Message · SMS"
@@ -1382,13 +1626,7 @@ Window {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: {
-                            if (composeInput.text.trim() !== "") {
-                                MessagesClient.sendText(composeInput.text);
-                                if (Prefs.playSoundEffects) App.playSendSound();
-                                composeInput.text = "";
-                            }
-                        }
+                        onClicked: win.dispatchComposer()
                     }
                 }
             }
