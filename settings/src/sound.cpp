@@ -48,16 +48,29 @@ QString title(const Device *device)
 // The Type column, in System Settings' words.
 QString kind(const Device *device)
 {
-    const QString bus = device->pulseProperties().value(QStringLiteral("device.bus")).toString();
+    const auto props = device->pulseProperties();
+    const QString bus = props.value(QStringLiteral("device.bus")).toString();
+    const QString api = props.value(QStringLiteral("device.api")).toString();
     if (device->isVirtualDevice())
         return Sound::tr("Virtual");
-    if (bus == QLatin1String("bluetooth"))
+    if (bus == QLatin1String("bluetooth") || api == QLatin1String("bluez5")
+        || device->name().startsWith(QLatin1String("bluez_")))
         return Sound::tr("Bluetooth");
+    if (bus == QLatin1String("thunderbolt") || bus == QLatin1String("firewire"))
+        return Sound::tr("Thunderbolt");
     if (bus == QLatin1String("usb"))
         return Sound::tr("USB");
     const Port *port = device->ports().value(int(device->activePortIndex()));
-    if (port && port->type() == Port::HDMI)
+    if (port && port->type() == Port::HDMI) {
+        if (device->description().contains(QLatin1String("DisplayPort"), Qt::CaseInsensitive)
+            && !device->description().contains(QLatin1String("HDMI"), Qt::CaseInsensitive))
+            return Sound::tr("DisplayPort");
         return Sound::tr("HDMI");
+    }
+    if (port && port->type() == Port::SPDIF)
+        return Sound::tr("Optical");
+    if (port && port->type() == Port::Line)
+        return Sound::tr("Line Out");
     if (port && port->type() == Port::Headphones)
         return Sound::tr("Headphone port");
     return Sound::tr("Built-in");
@@ -103,7 +116,7 @@ void readCallback(pa_stream *stream, size_t, void *self)
     size_t bytes = 0;
     if (pa_stream_peek(stream, &data, &bytes) < 0)
         return;
-    if (!data) {
+    if (!data || bytes < sizeof(float)) {
         if (bytes)
             pa_stream_drop(stream);
         return;
@@ -228,6 +241,10 @@ QVariantList Sound::outputs() const
         if (usable(sink))
             list << row(sink);
     }
+    std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("title")).toString().localeAwareCompare(
+                   b.toMap().value(QStringLiteral("title")).toString()) < 0;
+    });
     return list;
 }
 
@@ -238,6 +255,10 @@ QVariantList Sound::inputs() const
         if (!isMonitor(source) && usable(source))
             list << row(source);
     }
+    std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(QStringLiteral("title")).toString().localeAwareCompare(
+                   b.toMap().value(QStringLiteral("title")).toString()) < 0;
+    });
     return list;
 }
 
