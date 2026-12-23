@@ -54,8 +54,14 @@ const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u0
     divide: "÷", frac12: "½", frac14: "¼", frac34: "¾", sup1: "¹", sup2: "²", sup3: "³", micro: "µ", iexcl: "¡", iquest: "¿", dagger: "†",
     Dagger: "‡", permil: "‰", prime: "′", Prime: "″", larr: "←", rarr: "→", uarr: "↑", darr: "↓", harr: "↔", lArr: "⇐", rArr: "⇒", hArr: "⇔",
     ne: "≠", le: "≤", ge: "≥", asymp: "≈", equiv: "≡", infin: "∞", minus: "−", radic: "√", sum: "∑", prod: "∏", part: "∂", int: "∫",
-    alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", lambda: "λ", mu: "μ", pi: "π", sigma: "σ", tau: "τ", phi: "φ", omega: "ω",
-    Delta: "Δ", Sigma: "Σ", Omega: "Ω", Pi: "Π", ensp: "\u2002", emsp: "\u2003", thinsp: "\u2009", zwnj: "\u200c", zwj: "\u200d", shy: "\u00ad",
+    alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", zeta: "ζ", eta: "η", theta: "θ", iota: "ι", kappa: "κ", lambda: "λ",
+    mu: "μ", nu: "ν", xi: "ξ", omicron: "ο", pi: "π", rho: "ρ", sigmaf: "ς", sigma: "σ", tau: "τ", upsilon: "υ", phi: "φ", chi: "χ",
+    psi: "ψ", omega: "ω", Alpha: "Α", Beta: "Β", Gamma: "Γ", Delta: "Δ", Epsilon: "Ε", Zeta: "Ζ", Eta: "Η", Theta: "Θ", Iota: "Ι",
+    Kappa: "Κ", Lambda: "Λ", Mu: "Μ", Nu: "Ν", Xi: "Ξ", Omicron: "Ο", Pi: "Π", Rho: "Ρ", Sigma: "Σ", Tau: "Τ", Upsilon: "Υ", Phi: "Φ",
+    Chi: "Χ", Psi: "Ψ", Omega: "Ω", ensp: "\u2002", emsp: "\u2003", thinsp: "\u2009", zwnj: "\u200c", zwj: "\u200d", lrm: "\u200e",
+    rlm: "\u200f", shy: "\u00ad", spades: "♠", clubs: "♣", hearts: "♥", diams: "♦", loz: "◊", check: "✓", cross: "✗", crarr: "↵",
+    frasl: "⁄", oline: "‾", forall: "∀", exist: "∃", empty: "∅", nabla: "∇", isin: "∈", notin: "∉", cap: "∩", cup: "∪", sub: "⊂",
+    sup: "⊃", sube: "⊆", supe: "⊇", and: "∧", or: "∨", prop: "∝", ang: "∠", sdot: "⋅", perp: "⊥", therefore: "∴", sim: "∼", cong: "≅",
     Agrave: "À", Aacute: "Á", Acirc: "Â", Atilde: "Ã", Auml: "Ä", Aring: "Å", AElig: "Æ", Ccedil: "Ç", Egrave: "È", Eacute: "É", Ecirc: "Ê",
     Euml: "Ë", Igrave: "Ì", Iacute: "Í", Icirc: "Î", Iuml: "Ï", ETH: "Ð", Ntilde: "Ñ", Ograve: "Ò", Oacute: "Ó", Ocirc: "Ô", Otilde: "Õ",
     Ouml: "Ö", Oslash: "Ø", Ugrave: "Ù", Uacute: "Ú", Ucirc: "Û", Uuml: "Ü", Yacute: "Ý", THORN: "Þ", szlig: "ß", agrave: "à", aacute: "á",
@@ -64,12 +70,19 @@ const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u0
     ugrave: "ù", uacute: "ú", ucirc: "û", uuml: "ü", yacute: "ý", thorn: "þ", yuml: "ÿ", OElig: "Œ", oelig: "œ", Scaron: "Š", scaron: "š",
     Yuml: "Ÿ", fnof: "ƒ", circ: "ˆ", tilde: "˜", ordf: "ª", ordm: "º", not: "¬", macr: "¯", acute: "´", cedil: "¸", uml: "¨", brvbar: "¦" };
 
+// WHATWG HTML5 Windows-1252 numeric character reference remapping for 0x80–0x9F.
+const win1252 = { 128: "€", 130: "‚", 131: "ƒ", 132: "„", 133: "…", 134: "†", 135: "‡", 136: "ˆ", 137: "‰", 138: "Š", 139: "‹", 140: "Œ",
+    142: "Ž", 145: "‘", 146: "’", 147: "“", 148: "”", 149: "•", 150: "–", 151: "—", 152: "˜", 153: "™", 154: "š", 155: "›", 156: "œ",
+    158: "ž", 159: "Ÿ" };
+
 function decoded(text) {
     if (text.indexOf("&") < 0)
         return text;
     return text.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z][a-zA-Z0-9]*);?/g, (all, name) => {
         if (name[0] === "#") {
             const code = name[1] === "x" || name[1] === "X" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+            if (win1252[code] !== undefined)
+                return win1252[code];
             return code > 0 && code < 0x110000 && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : "\ufffd";
         }
         return entities[name] ?? all;
@@ -189,17 +202,33 @@ export function tree(source) {
 
 // -- CSS, as much of it as a page's look in text needs.
 
-const namedColors = { black: "#000000", silver: "#c0c0c0", gray: "#808080", grey: "#808080", white: "#ffffff", maroon: "#800000", red: "#ff0000",
-    purple: "#800080", fuchsia: "#ff00ff", magenta: "#ff00ff", green: "#008000", lime: "#00ff00", olive: "#808000", yellow: "#ffff00",
-    navy: "#000080", blue: "#0000ff", teal: "#008080", aqua: "#00ffff", cyan: "#00ffff", orange: "#ffa500", pink: "#ffc0cb", brown: "#a52a2a",
-    gold: "#ffd700", indigo: "#4b0082", violet: "#ee82ee", crimson: "#dc143c", coral: "#ff7f50", salmon: "#fa8072", tomato: "#ff6347",
-    khaki: "#f0e68c", beige: "#f5f5dc", ivory: "#fffff0", lavender: "#e6e6fa", plum: "#dda0dd", orchid: "#da70d6", tan: "#d2b48c",
-    chocolate: "#d2691e", sienna: "#a0522d", turquoise: "#40e0d0", skyblue: "#87ceeb", steelblue: "#4682b4", royalblue: "#4169e1",
-    dodgerblue: "#1e90ff", midnightblue: "#191970", darkblue: "#00008b", darkgreen: "#006400", darkred: "#8b0000", darkgray: "#a9a9a9",
-    darkgrey: "#a9a9a9", lightgray: "#d3d3d3", lightgrey: "#d3d3d3", dimgray: "#696969", dimgrey: "#696969", gainsboro: "#dcdcdc",
-    whitesmoke: "#f5f5f5", lightblue: "#add8e6", lightgreen: "#90ee90", lightyellow: "#ffffe0", lightpink: "#ffb6c1", darkorange: "#ff8c00",
-    forestgreen: "#228b22", seagreen: "#2e8b57", limegreen: "#32cd32", firebrick: "#b22222", hotpink: "#ff69b4", slategray: "#708090",
-    slategrey: "#708090", rebeccapurple: "#663399" };
+const namedColors = { aliceblue: "#f0f8ff", antiquewhite: "#faebd7", aqua: "#00ffff", aquamarine: "#7fffd4", azure: "#f0ffff",
+    beige: "#f5f5dc", bisque: "#ffe4c4", black: "#000000", blanchedalmond: "#ffebcd", blue: "#0000ff", blueviolet: "#8a2be2",
+    brown: "#a52a2a", burlywood: "#deb887", cadetblue: "#5f9ea0", chartreuse: "#7fff00", chocolate: "#d2691e", coral: "#ff7f50",
+    cornflowerblue: "#6495ed", cornsilk: "#fff8dc", crimson: "#dc143c", cyan: "#00ffff", darkblue: "#00008b", darkcyan: "#008b8b",
+    darkgoldenrod: "#b8860b", darkgray: "#a9a9a9", darkgreen: "#006400", darkgrey: "#a9a9a9", darkkhaki: "#bdb76b", darkmagenta: "#8b008b",
+    darkolivegreen: "#556b2f", darkorange: "#ff8c00", darkorchid: "#9932cc", darkred: "#8b0000", darksalmon: "#e9967a",
+    darkseagreen: "#8fbc8f", darkslateblue: "#483d8b", darkslategray: "#2f4f4f", darkslategrey: "#2f4f4f", darkturquoise: "#00ced1",
+    darkviolet: "#9400d3", deeppink: "#ff1493", deepskyblue: "#00bfff", dimgray: "#696969", dimgrey: "#696969", dodgerblue: "#1e90ff",
+    firebrick: "#b22222", floralwhite: "#fffaf0", forestgreen: "#228b22", fuchsia: "#ff00ff", gainsboro: "#dcdcdc", ghostwhite: "#f8f8ff",
+    gold: "#ffd700", goldenrod: "#daa520", gray: "#808080", green: "#008000", greenyellow: "#adff2f", grey: "#808080", honeydew: "#f0fff0",
+    hotpink: "#ff69b4", indianred: "#cd5c5c", indigo: "#4b0082", ivory: "#fffff0", khaki: "#f0e68c", lavender: "#e6e6fa",
+    lavenderblush: "#fff0f5", lawngreen: "#7cfc00", lemonchiffon: "#fffacd", lightblue: "#add8e6", lightcoral: "#f08080",
+    lightcyan: "#e0ffff", lightgoldenrodyellow: "#fafad2", lightgray: "#d3d3d3", lightgreen: "#90ee90", lightgrey: "#d3d3d3",
+    lightpink: "#ffb6c1", lightsalmon: "#ffa07a", lightseagreen: "#20b2aa", lightskyblue: "#87cefa", lightslategray: "#778899",
+    lightslategrey: "#778899", lightsteelblue: "#b0c4de", lightyellow: "#ffffe0", lime: "#00ff00", limegreen: "#32cd32", linen: "#faf0e6",
+    magenta: "#ff00ff", maroon: "#800000", mediumaquamarine: "#66cdaa", mediumblue: "#0000cd", mediumorchid: "#ba55d3",
+    mediumpurple: "#9370db", mediumseagreen: "#3cb371", mediumslateblue: "#7b68ee", mediumspringgreen: "#00fa9a",
+    mediumturquoise: "#48d1cc", mediumvioletred: "#c71585", midnightblue: "#191970", mintcream: "#f5fffa", mistyrose: "#ffe4e1",
+    moccasin: "#ffe4b5", navajowhite: "#ffdead", navy: "#000080", oldlace: "#fdf5e6", olive: "#808000", olivedrab: "#6b8e23",
+    orange: "#ffa500", orangered: "#ff4500", orchid: "#da70d6", palegoldenrod: "#eee8aa", palegreen: "#98fb98", paleturquoise: "#afeeee",
+    palevioletred: "#db7093", papayawhip: "#ffefd5", peachpuff: "#ffdab9", peru: "#cd853f", pink: "#ffc0cb", plum: "#dda0dd",
+    powderblue: "#b0e0e6", purple: "#800080", rebeccapurple: "#663399", red: "#ff0000", rosybrown: "#bc8f8f", royalblue: "#4169e1",
+    saddlebrown: "#8b4513", salmon: "#fa8072", sandybrown: "#f4a460", seagreen: "#2e8b57", seashell: "#fff5ee", sienna: "#a0522d",
+    silver: "#c0c0c0", skyblue: "#87ceeb", slateblue: "#6a5acd", slategray: "#708090", slategrey: "#708090", snow: "#fffafa",
+    springgreen: "#00ff7f", steelblue: "#4682b4", tan: "#d2b48c", teal: "#008080", thistle: "#d8bfd8", tomato: "#ff6347",
+    turquoise: "#40e0d0", violet: "#ee82ee", wheat: "#f5deb3", white: "#ffffff", whitesmoke: "#f5f5f5", yellow: "#ffff00",
+    yellowgreen: "#9acd32" };
 
 const hex2 = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
 
@@ -209,15 +238,41 @@ export function colorOf(value) {
     let m;
     if ((m = /^#([0-9a-f]{3,8})$/.exec(v))) {
         const h = m[1];
+        if (h.length === 4 && h[3] === "0")
+            return "";
         if (h.length === 3 || h.length === 4)
             return "#" + h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-        return h.length >= 6 ? "#" + h.slice(0, 6) : "";
+        if (h.length === 8 && h.slice(6) === "00")
+            return "";
+        return h.length === 6 || h.length === 8 ? "#" + h.slice(0, 6) : "";
     }
     if ((m = /^rgba?\(\s*([0-9.]+%?)[\s,]+([0-9.]+%?)[\s,]+([0-9.]+%?)(?:[\s,\/]+([0-9.]+%?))?\s*\)$/.exec(v))) {
         if (m[4] !== undefined && parseFloat(m[4]) === 0)
             return "";
         const part = (s) => s.endsWith("%") ? parseFloat(s) * 2.55 : parseFloat(s);
         return "#" + hex2(part(m[1])) + hex2(part(m[2])) + hex2(part(m[3]));
+    }
+    if ((m = /^hsla?\(\s*([+-]?[0-9.]+)(deg|rad|grad|turn)?[\s,]+([0-9.]+)%[\s,]+([0-9.]+)%(?:[\s,\/]+([0-9.]+%?))?\s*\)$/.exec(v))) {
+        if (m[5] !== undefined && parseFloat(m[5]) === 0)
+            return "";
+        let h = parseFloat(m[1]);
+        if (m[2] === "rad") h = h * 180 / Math.PI;
+        else if (m[2] === "grad") h = h * 0.9;
+        else if (m[2] === "turn") h = h * 360;
+        const s = Math.max(0, Math.min(1, parseFloat(m[3]) / 100));
+        const l = Math.max(0, Math.min(1, parseFloat(m[4]) / 100));
+        const c = (1 - Math.abs(2 * l - 1)) * s;
+        const hp = (((h % 360) + 360) % 360) / 60;
+        const x = c * (1 - Math.abs((hp % 2) - 1));
+        let r = 0, g = 0, b = 0;
+        if (hp < 1) { r = c; g = x; }
+        else if (hp < 2) { r = x; g = c; }
+        else if (hp < 3) { g = c; b = x; }
+        else if (hp < 4) { g = x; b = c; }
+        else if (hp < 5) { r = x; b = c; }
+        else { r = c; b = x; }
+        const m0 = l - c / 2;
+        return "#" + hex2((r + m0) * 255) + hex2((g + m0) * 255) + hex2((b + m0) * 255);
     }
     // (An attribute's color may be six letters with no #.)
     if (/^[0-9a-f]{6}$/.test(v))
