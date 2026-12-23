@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // RAID Assistant wizard sheet, pixel-matched to macOS 27.3 Disk Utility's
@@ -91,6 +92,12 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         anchors.fill: parent
         color: sheet.dark ? "#66000000" : "#33000000"
@@ -121,7 +128,11 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#383636" : "#e8e8e8"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#383636" : "#e8e8e8")
         clip: true
 
         // Hand-drawn stylized stacked aluminum RAID enclosures on the left (behind translucent content box)
@@ -343,10 +354,27 @@ Item {
                         text: sheet.volumeName
                         onTextChanged: sheet.volumeName = text
                         color: sheet.labelInk
+                        selectionColor: Theme.textHighlight
+                        selectedTextColor: sheet.labelInk
+                        selectByMouse: true
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         verticalAlignment: TextInput.AlignVCenter
                         clip: true
+                        Keys.onEscapePressed: sheet.dismiss()
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => { mouse.accepted = true; raidNameMenu.open(); }
+                        }
+                        Platform.Menu {
+                            id: raidNameMenu
+                            Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
+                            Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                            Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                        }
                     }
                 }
 
