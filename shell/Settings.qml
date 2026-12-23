@@ -119,7 +119,7 @@ Singleton {
     property alias bgSoundVolume: adapter.bgSoundVolume
     property alias globeKeyAction: adapter.globeKeyAction
     // How the Dock Downloads stack is sorted ("date", "name", "kind"),
-    // displayed on the Dock ("stack", "folder"), and opened ("automatic", "fan", "grid").
+    // displayed on the Dock ("stack", "folder"), and opened ("automatic", "fan", "grid", "list").
     property alias stackSort: adapter.stackSort
     property alias stackDisplay: adapter.stackDisplay
     property alias stackView: adapter.stackView

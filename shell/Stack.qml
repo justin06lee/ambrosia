@@ -4,10 +4,11 @@ import QtQuick
 import Ambrosia
 
 // A Dock stack open on the Overlay: what Downloads shows when clicked.
-// Switches cleanly between macOS 26's curved Fan view (StackFan) and Grid
-// view (StackGrid) according to Settings.stackView ("fan", "grid", or
-// "automatic": Fan for <= 9 items, Grid for > 9). Sorts by Settings.stackSort
-// ("date", "name", or "kind"), supports drag-out and right-click actions.
+// Switches cleanly between macOS 26's curved Fan view (StackFan), Grid
+// view (StackGrid), and List view (StackList) according to Settings.stackView
+// ("fan", "grid", "list", or "automatic": Fan for <= 9 items, Grid for > 9).
+// Sorts by Settings.stackSort ("date", "name", or "kind"), supports drag-out
+// and right-click actions.
 Item {
     id: stack
 
@@ -26,15 +27,17 @@ Item {
     }
     readonly property bool canGoBack: navStack.length > 0
     readonly property string edge: request?.edge ?? "bottom"
-    readonly property bool useFan: navStack.length === 0 && (Settings.stackView === "fan"
+    readonly property bool useList: Settings.stackView === "list"
+    readonly property bool useFan: !useList && navStack.length === 0 && (Settings.stackView === "fan"
         || (Settings.stackView === "automatic" && items.length <= 9))
     readonly property int visibleCount: useFan ? Math.min(items.length, fanView.maxShown) : items.length
     readonly property real anchorX: useFan ? fanView.anchorX : width / 2
     readonly property Region gridBlurArea: Region { item: gridView; radius: 22 }
-    readonly property Region blurArea: useFan ? null : gridBlurArea
+    readonly property Region listBlurArea: Region { item: listView; radius: 16 }
+    readonly property Region blurArea: useFan ? null : (useList ? listBlurArea : gridBlurArea)
 
-    implicitWidth: useFan ? fanView.implicitWidth : gridView.implicitWidth
-    implicitHeight: useFan ? fanView.implicitHeight : gridView.implicitHeight
+    implicitWidth: useFan ? fanView.implicitWidth : (useList ? listView.implicitWidth : gridView.implicitWidth)
+    implicitHeight: useFan ? fanView.implicitHeight : (useList ? listView.implicitHeight : gridView.implicitHeight)
 
     Timer {
         id: typeReset
@@ -82,15 +85,32 @@ Item {
             return;
         }
         selectedIndex = Math.max(0, Math.min(visibleCount - 1, idx));
-        if (!useFan) gridView.ensureVisible(selectedIndex);
+        if (useList) listView.ensureVisible(selectedIndex);
+        else if (!useFan) gridView.ensureVisible(selectedIndex);
     }
     function move(dx, dy) {
+        if (useList && dx < 0 && canGoBack) {
+            goBack();
+            return;
+        }
         if (visibleCount <= 0) return;
         if (useFan) {
             // Fan rises upward from index 0 (closest to Dock) to visibleCount - 1.
             const step = dy !== 0 ? -dy : dx;
             if (selectedIndex < 0) selectIndex(step >= 0 ? 0 : visibleCount - 1);
             else selectIndex(selectedIndex + step);
+            return;
+        }
+        if (useList) {
+            if (dx > 0) {
+                if (selectedIndex >= 0 && items[selectedIndex]?.kind === "inode/directory")
+                    openItem(selectedIndex, false);
+                return;
+            }
+            if (dy !== 0) {
+                if (selectedIndex < 0) selectIndex(dy > 0 ? 0 : visibleCount - 1);
+                else selectIndex(selectedIndex + dy);
+            }
             return;
         }
         const cols = gridView.columns;
@@ -289,7 +309,22 @@ Item {
 
     StackGrid {
         id: gridView
-        visible: !stack.useFan
+        visible: !stack.useFan && !stack.useList
+        items: stack.items
+        loading: stack.loading
+        folderName: stack.folderName
+        canGoBack: stack.canGoBack
+        selectedIndex: stack.selectedIndex
+        onHovered: index => stack.selectedIndex = index
+        onOpened: (index, revealOnly) => stack.openItem(index, revealOnly)
+        onBackRequested: stack.goBack()
+        onFolderOpened: stack.openFolder()
+        onItemMenuRequested: (index, gx, gy) => stack.showItemMenu(index, gx, gy)
+    }
+
+    StackList {
+        id: listView
+        visible: stack.useList
         items: stack.items
         loading: stack.loading
         folderName: stack.folderName
