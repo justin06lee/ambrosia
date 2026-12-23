@@ -7,7 +7,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Concurrent Svg)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Concurrent Svg Multimedia)
 find_package(KF6KIO REQUIRED)
 find_package(KF6Service REQUIRED)
 find_package(KF6Solid REQUIRED)
@@ -191,7 +191,7 @@ qt_add_qml_module(ambrosia-files
 target_include_directories(ambrosia-files PRIVATE src)
 
 target_link_libraries(ambrosia-files PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Concurrent Qt6::Svg
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Concurrent Qt6::Svg Qt6::Multimedia
     KF6::KIOGui KF6::KIOWidgets KF6::Service KF6::Solid KF6::WindowSystem KF6::Archive KF6::Purpose KF6::PurposeWidgets TagLib::tag Freetype::Freetype LibArchive::LibArchive
 )
 # A window's place is kept by a private part of Qt (../kit/placing.h):

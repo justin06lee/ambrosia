@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
 import QtQuick.Shapes
 import QtQuick.Window
+import QtMultimedia
 import Ambrosia
 import Files
 
@@ -20,7 +21,18 @@ Window {
 
     readonly property int bar: 38 // the title bar
     readonly property bool picture: info.preview === "image"
+    readonly property bool video: info.preview === "video"
+    readonly property bool audio: info.preview === "audio"
+    readonly property bool media: video || audio
     readonly property color toolInk: Finder.lookControl
+    function formatMediaMs(ms) {
+        const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const pad = (n) => (n < 10 ? "0" : "") + n;
+        return h > 0 ? (h + ":" + pad(m) + ":" + pad(r)) : (m + ":" + pad(r));
+    }
     readonly property bool text: info.preview === "text"
     // A document of words, read whole (flow): a Mac shows rich text and an
     // OpenDocument text in a text view on the panel's page, a Word document
@@ -68,6 +80,11 @@ Window {
                                (Screen.desktopAvailableHeight * 0.85 - bar - 5) / p.height);
             return Qt.size(Math.round(p.width * k) + 10, Math.round(p.height * k) + bar + 5);
         }
+        if (video)
+            return Qt.size(Math.min(760, Math.round(Screen.desktopAvailableWidth * 0.80)),
+                           Math.min(480, Math.round(Screen.desktopAvailableHeight * 0.78)));
+        if (audio)
+            return Qt.size(576, 328);
         if (text)
             return Qt.size(816, Math.min(849, Math.round(Screen.desktopAvailableHeight * 0.9)));
         if (flowed)
@@ -133,6 +150,12 @@ Window {
                 showNormal();
             else
                 finder.closeLook();
+            return;
+        }
+        if (look.media && (event.key === Qt.Key_K || (alt && event.key === Qt.Key_Space))) {
+            if (qlPlayer.playbackState === MediaPlayer.PlayingState) qlPlayer.pause();
+            else qlPlayer.play();
+            event.accepted = true;
             return;
         }
         if (ctrl && look.picture) {
@@ -663,9 +686,205 @@ Window {
             }
         }
 
+        // Inline Audio & Video Player (macOS Quick Look media playback).
+        MediaPlayer {
+            id: qlPlayer
+            source: (look.media && look.visible) ? info.fileUrl : ""
+            audioOutput: AudioOutput { id: qlAudio; volume: 1.0 }
+            videoOutput: qlVideoOut
+            onSourceChanged: {
+                if (source != "")
+                    play();
+                else
+                    stop();
+            }
+            Component.onDestruction: stop()
+        }
+        Item {
+            id: mediaFrame
+            visible: look.media
+            x: look.full ? 0 : 5
+            y: look.full ? 0 : look.bar
+            width: look.full ? parent.width : parent.width - 10
+            height: look.full ? parent.height : parent.height - look.bar - 5
+
+            Rectangle {
+                visible: look.video
+                anchors.fill: parent
+                radius: look.full ? 0 : Finder.lookInnerRadius
+                color: "#000000"
+                clip: true
+
+                VideoOutput {
+                    id: qlVideoOut
+                    anchors.fill: parent
+                    fillMode: VideoOutput.PreserveAspectFit
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        if (qlPlayer.playbackState === MediaPlayer.PlayingState) qlPlayer.pause();
+                        else qlPlayer.play();
+                    }
+                }
+            }
+
+            // Sleek macOS Quick Look Audio card (album art / icon + metadata).
+            Item {
+                visible: look.audio
+                anchors { top: parent.top; left: parent.left; right: parent.right; bottom: mediaControls.top }
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 22
+                    FileIcon {
+                        size: 136
+                        kind: "document"
+                        badge: info.badge
+                        tint: info.tint
+                        thumb: info.thumb
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    Column {
+                        width: Math.min(320, mediaFrame.width - 210)
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 6
+                        Label {
+                            width: parent.width
+                            text: info.title
+                            font.pixelSize: 20
+                            font.weight: 700
+                            elide: Text.ElideMiddle
+                            color: look.full ? "#e6e6e6" : Theme.color.label.primary
+                        }
+                        Label {
+                            width: parent.width
+                            text: info.sizeSummary
+                            font.pixelSize: 13
+                            color: look.full ? "#9a9a9a" : Theme.color.label.secondary
+                        }
+                        Label {
+                            width: parent.width
+                            text: qlPlayer.playbackState === MediaPlayer.PlayingState ? "Playing" : "Paused"
+                            font.pixelSize: 12
+                            color: Theme.accent.bg
+                        }
+                    }
+                }
+            }
+
+            // Floating translucent macOS Quick Look Media Controls bar.
+            Rectangle {
+                id: mediaControls
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 14 }
+                width: Math.min(460, parent.width - 28)
+                height: 36
+                radius: 18
+                color: Qt.rgba(0.11, 0.11, 0.12, 0.82)
+                border.width: 0.5
+                border.color: Qt.rgba(1, 1, 1, 0.18)
+
+                Row {
+                    anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                    spacing: 10
+
+                    Rectangle {
+                        width: 24; height: 24; radius: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: playBtnMa.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.12)
+                        Label {
+                            anchors.centerIn: parent
+                            text: qlPlayer.playbackState === MediaPlayer.PlayingState ? "❚❚" : "▶"
+                            font.pixelSize: 10
+                            color: "#ffffff"
+                        }
+                        MouseArea {
+                            id: playBtnMa
+                            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (qlPlayer.playbackState === MediaPlayer.PlayingState) qlPlayer.pause();
+                                else qlPlayer.play();
+                            }
+                        }
+                    }
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: look.formatMediaMs(qlPlayer.position)
+                        font.pixelSize: 11
+                        font.features: ({ "tnum": 1 })
+                        color: Qt.rgba(1, 1, 1, 0.85)
+                    }
+
+                    Item {
+                        id: scrubTrack
+                        width: Math.max(80, mediaControls.width - 178)
+                        height: 24
+                        anchors.verticalCenter: parent.verticalCenter
+                        readonly property real frac: qlPlayer.duration > 0
+                            ? Math.max(0, Math.min(1, qlPlayer.position / qlPlayer.duration)) : 0
+
+                        Rectangle {
+                            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                            height: 4
+                            radius: 2
+                            color: Qt.rgba(1, 1, 1, 0.24)
+                            Rectangle {
+                                width: parent.width * scrubTrack.frac
+                                height: parent.height
+                                radius: 2
+                                color: "#ffffff"
+                            }
+                        }
+                        Rectangle {
+                            x: Math.max(0, Math.min(parent.width - width, parent.width * scrubTrack.frac - width / 2))
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 10; height: 10; radius: 5
+                            color: "#ffffff"
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            function seekAt(mx) {
+                                if (qlPlayer.duration <= 0) return;
+                                const f = Math.max(0, Math.min(1, mx / width));
+                                qlPlayer.position = Math.round(f * qlPlayer.duration);
+                            }
+                            onPressed: mouse => seekAt(mouse.x)
+                            onPositionChanged: mouse => { if (pressed) seekAt(mouse.x); }
+                        }
+                    }
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: look.formatMediaMs(qlPlayer.duration)
+                        font.pixelSize: 11
+                        font.features: ({ "tnum": 1 })
+                        color: Qt.rgba(1, 1, 1, 0.65)
+                    }
+
+                    Rectangle {
+                        width: 24; height: 24; radius: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: muteBtnMa.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : "transparent"
+                        Label {
+                            anchors.centerIn: parent
+                            text: qlAudio.muted ? "🔇" : "🔊"
+                            font.pixelSize: 11
+                            color: "#ffffff"
+                        }
+                        MouseArea {
+                            id: muteBtnMa
+                            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: qlAudio.muted = !qlAudio.muted
+                        }
+                    }
+                }
+            }
+        }
+
         // Anything else: its icon, and beside it its name, size and date.
         Item {
-            visible: !look.picture && !look.text && !look.flowed && !look.firstPage && !look.waiting
+            visible: !look.picture && !look.text && !look.flowed && !look.firstPage && !look.media && !look.waiting
             // In full screen the small panel's layout, in the middle.
             x: look.full ? Math.round((parent.width - 576) / 2) : 0
             y: look.full ? Math.round((parent.height - 328) / 2) : 0

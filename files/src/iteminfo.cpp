@@ -259,6 +259,10 @@ void ItemInfo::read(bool recount)
         } else if (readable && Thumbnailer::isDocument(m_name)) {
             // (Before text: rich text is text of a kind, shown as its page.)
             m_preview = QStringLiteral("page");
+        } else if (readable && mime.name().startsWith(u"video/")) {
+            m_preview = QStringLiteral("video");
+        } else if (readable && mime.name().startsWith(u"audio/")) {
+            m_preview = QStringLiteral("audio");
         } else if (readable && m_entryName.isEmpty() && mime.inherits(QStringLiteral("text/plain"))) {
             m_preview = QStringLiteral("text");
             file.seek(0);
