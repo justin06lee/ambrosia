@@ -284,8 +284,9 @@ private:
     static double band(double pull, double view) { return (1.0 - 1.0 / (pull * 0.55 / view + 1.0)) * view; }
     static double pullFor(double shown, double view)
     {
-        shown = qMin(shown, view - 1.0);
-        return shown * view / (0.55 * (view - shown));
+        const double safeView = std::isfinite(view) ? qMax(1.0, view) : 1.0;
+        const double safeShown = std::isfinite(shown) ? qBound(0.0, shown, safeView - 1.0) : 0.0;
+        return safeShown * safeView / (0.55 * qMax(1e-6, safeView - safeShown));
     }
     static double shownFor(double raw, const Span &span)
     {
@@ -595,6 +596,10 @@ protected:
                 continue;
             }
             const double to = bar.from + bar.each * bar.speed * gone;
+            if (!std::isfinite(to)) {
+                bar.over = true;
+                continue;
+            }
             const int low = bar.bar->property("minimum").toInt();
             const int high = bar.bar->property("maximum").toInt();
             const int set = qBound(low, qRound(to), high);
@@ -695,8 +700,12 @@ inline void kitScrolling(QGuiApplication *app)
         return;
     auto *lists = new KitScrolling(app);
     auto *views = new KitWidgetScrolling(app);
-    KitHold::listen([lists, views](int fingers) {
-        lists->held(fingers);
-        views->held();
+    QPointer<KitScrolling> pLists(lists);
+    QPointer<KitWidgetScrolling> pViews(views);
+    KitHold::listen([pLists, pViews](int fingers) {
+        if (pLists)
+            pLists->held(fingers);
+        if (pViews)
+            pViews->held();
     });
 }

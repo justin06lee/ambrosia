@@ -3,7 +3,9 @@
 #include <QClipboard>
 #include <QCoreApplication>
 #include <QDir>
+#include <QDateTime>
 #include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -158,17 +160,31 @@ public:
             {QStringLiteral("+-"), QStringLiteral(u"±")},
             {QStringLiteral("omw"), QStringLiteral("On my way!")},
         };
-        QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-        if (cfg.isEmpty())
-            cfg = QDir::homePath() + QStringLiteral("/.config");
-        const QString userPath = cfg + QStringLiteral("/ambrosia/text-replacements.json");
-        QFile f(userPath);
-        if (f.open(QIODevice::ReadOnly) && f.size() <= (1 << 20)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.read(1 << 20)).object();
-            const QJsonValue hit = obj.value(token);
-            if (hit.isString() && !hit.toString().isEmpty())
-                return hit.toString();
+        static const QString userPath = [] {
+            QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+            if (cfg.isEmpty())
+                cfg = QDir::homePath() + QStringLiteral("/.config");
+            return cfg + QStringLiteral("/ambrosia/text-replacements.json");
+        }();
+        static qint64 s_mtime = -2;
+        static qint64 s_size = -2;
+        static QJsonObject s_userMap;
+        const QFileInfo fi(userPath);
+        const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
+        const qint64 sz = fi.exists() ? fi.size() : -1;
+        if (mt != s_mtime || sz != s_size) {
+            s_mtime = mt;
+            s_size = sz;
+            s_userMap = {};
+            if (fi.exists() && sz > 0 && sz <= (1 << 20)) {
+                QFile f(userPath);
+                if (f.open(QIODevice::ReadOnly))
+                    s_userMap = QJsonDocument::fromJson(f.read(1 << 20)).object();
+            }
         }
+        const QJsonValue hit = s_userMap.value(token);
+        if (hit.isString() && !hit.toString().isEmpty())
+            return hit.toString();
         return builtIn.value(token.toLower());
     }
 
@@ -194,9 +210,10 @@ public:
         QTextDocument *text = document ? document->textDocument() : nullptr;
         if (!edit || !text)
             return;
-        const int cursorWas = edit->property("cursorPosition").toInt();
-        int from = edit->property("selectionStart").toInt();
-        int to = edit->property("selectionEnd").toInt();
+        const int docEnd = qMax(0, text->characterCount() - 1);
+        const int cursorWas = qBound(0, edit->property("cursorPosition").toInt(), docEnd);
+        int from = qBound(0, edit->property("selectionStart").toInt(), docEnd);
+        int to = qBound(from, edit->property("selectionEnd").toInt(), docEnd);
         const bool word = from == to;
         if (word) {
             QTextCursor under(text);
@@ -424,8 +441,8 @@ public:
         if (!edit || !text || !(quotes || dashes || textReplace))
             return 0;
         const int docEnd = qMax(0, text->characterCount() - 1);
-        const int from = selectionOnly ? edit->property("selectionStart").toInt() : 0;
-        const int to = selectionOnly ? edit->property("selectionEnd").toInt() : docEnd;
+        const int from = selectionOnly ? qBound(0, edit->property("selectionStart").toInt(), docEnd) : 0;
+        int to = selectionOnly ? qBound(from, edit->property("selectionEnd").toInt(), docEnd) : docEnd;
         if (from >= to)
             return 0;
         int replaced = 0;
@@ -445,6 +462,7 @@ public:
                                                  m_singleQuoteStyle.front(), m_singleQuoteStyle.back());
             if (now != was) {
                 c.insertText(now);
+                to += now.size() - was.size();
                 ++replaced;
             }
         }
@@ -462,17 +480,18 @@ public:
         QString pasted = cb ? cb->text() : QString();
         if (!edit || !text || pasted.isEmpty())
             return;
-        const int from = edit->property("selectionStart").toInt();
-        const int to = edit->property("selectionEnd").toInt();
+        const int docEnd = qMax(0, text->characterCount() - 1);
+        const int from = qBound(0, edit->property("selectionStart").toInt(), docEnd);
+        const int to = qBound(from, edit->property("selectionEnd").toInt(), docEnd);
         if (smartCopyPaste) {
             const QChar before = from > 0 ? text->characterAt(from - 1) : QChar();
-            const QChar after = to < text->characterCount() - 1 ? text->characterAt(to) : QChar();
+            const QChar after = to < docEnd ? text->characterAt(to) : QChar();
             pasted = smartSpace(pasted, before, after);
         }
         // A cursor's format is that of the letter before it: for a
         // selection, its first.
         QTextCursor look(text);
-        look.setPosition(from != to ? from + 1 : from);
+        look.setPosition(from != to ? qMin(from + 1, docEnd) : from);
         const QTextCharFormat format = look.charFormat();
         QTextCursor cursor(text);
         cursor.setPosition(from);
