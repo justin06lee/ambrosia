@@ -19,6 +19,8 @@ Item {
     readonly property var cuts: ({ cpu: [197.5, 381.5], memory: [193.5, 385.5], energy: [197.5, 381.5], disk: [190.5, 388.5], network: [195.5, 393.5] })[tabKey] ?? [197.5, 381.5]
 
     height: Look.panel + 1
+    Accessible.role: Accessible.Pane
+    Accessible.name: panel.tabKey + " summary"
 
     Rectangle {
         width: parent.width
@@ -45,11 +47,29 @@ Item {
         property alias down: drawing.down
         signal chosen(string value)
 
+        Rectangle {
+            visible: heading.activeFocus && heading.focusReason === Qt.TabFocusReason && pane.choices.length > 0
+            anchors.fill: heading
+            anchors.margins: -3
+            radius: 4
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
         Row {
             id: heading
             anchors.horizontalCenter: parent.horizontalCenter
             y: 11.75 - height / 2
             spacing: 12
+            activeFocusOnTab: pane.choices.length > 0
+            Accessible.role: pane.choices.length > 0 ? Accessible.PopupMenu : Accessible.StaticText
+            Accessible.name: pane.title
+            Keys.onPressed: (event) => {
+                if (pane.choices.length > 0 && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Down)) {
+                    chooser.openUnder(heading);
+                    event.accepted = true;
+                }
+            }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 text: pane.title

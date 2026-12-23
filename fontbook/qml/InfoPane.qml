@@ -23,6 +23,8 @@ Item {
     readonly property color ink: window.looksActive ? Look.text : Look.textInactive
 
     width: Look.infoWidth
+    Accessible.role: Accessible.Pane
+    Accessible.name: "Font Info"
 
     Rectangle { anchors.fill: parent; color: Look.infoFill }
     Rectangle { width: 0.5; height: parent.height; color: Look.infoLeftRule }
@@ -90,8 +92,30 @@ Item {
         width: pane.inner
         Rectangle { visible: part.topRule; width: parent.width; height: 1; color: Look.infoRule }
         Item {
+            id: partHead
             width: parent.width
             height: 52
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: (part.isOpen ? "Collapse " : "Expand ") + part.title
+            Keys.onPressed: (event) => {
+                if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    const open = Object.assign({}, pane.open);
+                    open[part.key] = !part.isOpen;
+                    pane.open = open;
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: partHead.activeFocus && partHead.focusReason === Qt.TabFocusReason
+                anchors.fill: parent
+                anchors.topMargin: 8; anchors.bottomMargin: 8
+                anchors.leftMargin: -4; anchors.rightMargin: -4
+                radius: 6
+                color: "transparent"
+                border.width: 2
+                border.color: Theme.accent.bg
+            }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 text: part.title

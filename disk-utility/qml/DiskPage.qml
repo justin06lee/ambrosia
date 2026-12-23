@@ -24,6 +24,8 @@ Item {
     readonly property int rows: Math.max(told?.left.length ?? 0, told?.right.length ?? 0)
 
     visible: told !== null
+    Accessible.role: Accessible.Pane
+    Accessible.name: page.told?.title ?? "Disk details"
 
     DiskIcon {
         x: Look.pad
@@ -108,6 +110,8 @@ Item {
         y: Look.barY
         width: page.barWidth
         height: Look.barHeight
+        Accessible.role: Accessible.ProgressBar
+        Accessible.name: "Storage usage"
 
         // Each part's width: its share, but at least 8, the rest shrunk to
         // make room.

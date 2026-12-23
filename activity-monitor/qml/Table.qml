@@ -63,6 +63,24 @@ Item {
         property real lead: Look.headPad
         readonly property bool sorting: table.window.sort.key === key
         height: Look.header
+        activeFocusOnTab: true
+        Accessible.role: Accessible.ColumnHeader
+        Accessible.name: heading.title + (heading.sorting ? (table.window.sort.descending ? ", sorted descending" : ", sorted ascending") : "")
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                table.window.sortBy(heading.key);
+                event.accepted = true;
+            }
+        }
+        Rectangle {
+            visible: heading.activeFocus && heading.focusReason === Qt.TabFocusReason
+            anchors.fill: parent
+            anchors.margins: 2
+            radius: 4
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
 
         Text {
             id: words
@@ -197,6 +215,8 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         clip: true
         acceptedButtons: Qt.NoButton // the mouse chooses rows; the wheel moves the table
+        Accessible.role: Accessible.Table
+        Accessible.name: table.tab.name + " table"
         Controls.ScrollBar.vertical: ScrollThumb {}
         Controls.ScrollBar.horizontal: ScrollThumb {}
 
