@@ -115,15 +115,50 @@ export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy 
     return out;
 }
 
-// Parse `lsblk -J -o NAME,LABEL,MOUNTPOINT,RM,HOTPLUG,TRAN,SIZE` JSON output
-// into mounted external/removable user drives suitable for the Desktop.
-export function parseExternalDrives(lsblkJson) {
+// Parse ~/.config/ambrosia/files.conf (QSettings INI) for Desktop-relevant Finder prefs.
+export function parseFilesConf(iniText) {
+    const out = {
+        hardDisks: false,
+        externalDisks: true,
+        optical: true,
+        foldersFirstDesktop: false,
+    };
+    if (!iniText || typeof iniText !== "string")
+        return out;
+    const parseBool = (val, fallback) => {
+        const v = String(val ?? "").trim().toLowerCase();
+        if (v === "true" || v === "1") return true;
+        if (v === "false" || v === "0") return false;
+        return fallback;
+    };
+    for (const line of iniText.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith(";") || trimmed.startsWith("["))
+            continue;
+        const eq = trimmed.indexOf("=");
+        if (eq <= 0) continue;
+        const key = trimmed.slice(0, eq).trim();
+        const val = trimmed.slice(eq + 1).trim();
+        if (key === "desktopHardDisks") out.hardDisks = parseBool(val, out.hardDisks);
+        else if (key === "desktopExternalDisks") out.externalDisks = parseBool(val, out.externalDisks);
+        else if (key === "desktopOptical") out.optical = parseBool(val, out.optical);
+        else if (key === "foldersFirstDesktop") out.foldersFirstDesktop = parseBool(val, out.foldersFirstDesktop);
+    }
+    return out;
+}
+
+// Parse `lsblk -J -o NAME,LABEL,MOUNTPOINT,RM,HOTPLUG,TRAN,SIZE,TYPE` JSON output
+// into mounted drives honoring Finder Settings (Hard disks, External disks, Optical).
+export function parseExternalDrives(lsblkJson, opts = {}) {
     let parsed;
     try {
         parsed = JSON.parse(lsblkJson || "{}");
-    } catch (_) {
+    } catch (e) {
         return [];
     }
+    const showHard = Boolean(opts.hardDisks);
+    const showExternal = opts.externalDisks !== false;
+    const showOptical = opts.optical !== false;
     const drives = [];
     const sysTop = new Set(["boot", "efi", "usr", "var", "etc", "opt", "srv", "tmp", "nix", "run", "proc", "sys", "dev", "root", "home"]);
     function isSystemMount(mp) {
@@ -137,22 +172,58 @@ export function parseExternalDrives(lsblkJson) {
         for (const node of nodes) {
             const rm = !!(node.rm === true || node.rm === 1 || node.rm === "1" || node.hotplug === true || node.hotplug === 1 || node.hotplug === "1" || parentRemovable);
             const tran = String(node.tran || parentTran || "").toLowerCase();
+            const type = String(node.type || "").toLowerCase();
+            const nameStr = String(node.name || "");
             const mp = typeof node.mountpoint === "string" ? node.mountpoint : "";
-            if (mp && !isSystemMount(mp) && (rm || tran === "usb" || tran === "mmc" || mp.startsWith("/run/media/"))) {
-                const label = (node.label && String(node.label).trim())
-                    || mp.split("/").filter(Boolean).pop()
-                    || String(node.name || "External Drive");
+            const isOptical = type === "rom" || /^sr\d+$/i.test(nameStr);
+            if (mp === "/" && showHard) {
+                const label = (node.label && String(node.label).trim()) || "Ambrosia HD";
                 drives.push({
                     name: label,
-                    path: mp,
-                    device: "/dev/" + String(node.name || ""),
+                    path: "/",
+                    device: "/dev/" + nameStr,
                     size: String(node.size || ""),
                     kind: "inode/directory",
                     modified: 0,
-                    icon: "image://icon/drive-removable-media",
+                    icon: "image://icon/drive-harddisk",
                     spare: "image://icon/drive-harddisk",
                     isDrive: true,
+                    ejectable: false,
                 });
+            } else if (mp && !isSystemMount(mp)) {
+                if (isOptical && showOptical) {
+                    const label = (node.label && String(node.label).trim())
+                        || mp.split("/").filter(Boolean).pop()
+                        || "Optical Disc";
+                    drives.push({
+                        name: label,
+                        path: mp,
+                        device: "/dev/" + nameStr,
+                        size: String(node.size || ""),
+                        kind: "inode/directory",
+                        modified: 0,
+                        icon: "image://icon/drive-optical",
+                        spare: "image://icon/drive-harddisk",
+                        isDrive: true,
+                        ejectable: true,
+                    });
+                } else if (!isOptical && showExternal && (rm || tran === "usb" || tran === "mmc" || mp.startsWith("/run/media/"))) {
+                    const label = (node.label && String(node.label).trim())
+                        || mp.split("/").filter(Boolean).pop()
+                        || String(node.name || "External Drive");
+                    drives.push({
+                        name: label,
+                        path: mp,
+                        device: "/dev/" + nameStr,
+                        size: String(node.size || ""),
+                        kind: "inode/directory",
+                        modified: 0,
+                        icon: "image://icon/drive-removable-media",
+                        spare: "image://icon/drive-harddisk",
+                        isDrive: true,
+                        ejectable: true,
+                    });
+                }
             }
             if (Array.isArray(node.children))
                 walk(node.children, rm, tran);

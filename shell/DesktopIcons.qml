@@ -28,7 +28,9 @@ Item {
     // What is there, each { name, path, kind, modified, icon, spare }, mounted
     // external drives, and the paths of the chosen ones.
     property var things: []
-    property var drives: []
+    property string rawLsblk: ""
+    property var finderPrefs: ({ hardDisks: false, externalDisks: true, optical: true, foldersFirstDesktop: false })
+    readonly property var drives: Stacks.parseExternalDrives(rawLsblk, finderPrefs)
     property var openStacks: ({})
     property var chosen: []
     // Something about to appear (a folder just made or renamed): chosen once it has.
@@ -114,13 +116,20 @@ Item {
 
     readonly property var shown: {
         const byName = (a, b) => a.name.localeCompare(b.name);
+        const foldersFirst = Boolean(desk.finderPrefs.foldersFirstDesktop);
+        const byFolder = (a, b) => {
+            if (!foldersFirst) return 0;
+            const af = a.kind === "inode/directory" ? 0 : 1;
+            const bf = b.kind === "inode/directory" ? 0 : 1;
+            return af - bf;
+        };
         const list = things.slice();
         if (Settings.desktopSort === "kind")
-            list.sort((a, b) => a.kind.localeCompare(b.kind) || byName(a, b));
+            list.sort((a, b) => byFolder(a, b) || a.kind.localeCompare(b.kind) || byName(a, b));
         else if (Settings.desktopSort === "date")
-            list.sort((a, b) => b.modified - a.modified || byName(a, b));
+            list.sort((a, b) => byFolder(a, b) || (b.modified - a.modified) || byName(a, b));
         else
-            list.sort(byName);
+            list.sort((a, b) => byFolder(a, b) || byName(a, b));
         return Stacks.buildDesktopItems(drives, list, Settings.desktopStacks, openStacks, Settings.desktopStackGroup || "kind");
     }
     Connections {
@@ -541,7 +550,7 @@ Item {
             break;
         case Qt.Key_E:
             if (cmd && one !== "") {
-                const drv = shown.find(t => t.path === one && t.isDrive);
+                const drv = shown.find(t => t.path === one && t.isDrive && t.ejectable !== false);
                 if (drv) { ejectDrive(drv.device, drv.path); event.accepted = true; }
             }
             break;
@@ -573,14 +582,18 @@ Item {
         const one = chosen.length === 1 ? chosen[0] : "";
         const item = one !== "" ? shown.find(t => t.path === one) : null;
         if (item && item.isDrive) {
-            return [
+            const rows = [
                 { text: "Open", shortcut: "⌘O", action: () => Session.open(item.path) },
-                { text: "Eject “" + item.name + "”", shortcut: "⌘E", action: () => desk.ejectDrive(item.device, item.path) },
+            ];
+            if (item.ejectable !== false)
+                rows.push({ text: "Eject “" + item.name + "”", shortcut: "⌘E", action: () => desk.ejectDrive(item.device, item.path) });
+            rows.push(
                 { separator: true },
                 { text: "Get Info", shortcut: "⌘I", action: () => Session.info([item.path]) },
                 { text: "Copy “" + item.name + "” as Pathname", shortcut: "⌥⌘C", action: () => desk.copyPathnames([item.path]) },
                 { text: "Show in Files", action: () => Session.reveal(item.path) },
-            ];
+            );
+            return rows;
         }
         const oneName = one !== "" ? one.slice(one.lastIndexOf("/") + 1) : "";
         const localSel = localDesktopPaths(desk.chosen);
@@ -715,13 +728,24 @@ Item {
         }
     }
 
-    // Mounted external/removable drives (shown at the top of the right column).
+    // Live watch on ~/.config/ambrosia/files.conf for Finder Desktop settings
+    // (Show Hard disks / External disks / Optical, Keep folders on top on Desktop).
+    FileView {
+        id: filesConf
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/files.conf"
+        watchChanges: true
+        printErrors: false
+        onLoaded: desk.finderPrefs = Stacks.parseFilesConf(text())
+        onFileChanged: reload()
+    }
+
+    // Mounted external/removable/optical/root drives (shown at the top of the right column).
     Process {
         id: drivesProc
         running: true
-        command: ["lsblk", "-J", "-o", "NAME,LABEL,MOUNTPOINT,RM,HOTPLUG,TRAN,SIZE"]
+        command: ["lsblk", "-J", "-o", "NAME,LABEL,MOUNTPOINT,RM,HOTPLUG,TRAN,SIZE,TYPE"]
         stdout: StdioCollector {
-            onStreamFinished: desk.drives = Stacks.parseExternalDrives(text)
+            onStreamFinished: desk.rawLsblk = text
         }
     }
     Timer {

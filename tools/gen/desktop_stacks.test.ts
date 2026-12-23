@@ -76,5 +76,26 @@ describe("Desktop Stacks & Mounted External Drives", () => {
         expect(out[0].name).toBe("Sandisk");
         expect(out[0].device).toBe("/dev/sda1");
         expect(out[0].isDrive).toBe(true);
+
+        const withHard = Stacks.parseExternalDrives(sample, { hardDisks: true, externalDisks: false });
+        expect(withHard.length).toBe(1);
+        expect(withHard[0].name).toBe("arch");
+        expect(withHard[0].path).toBe("/");
+        expect(withHard[0].ejectable).toBe(false);
+    });
+
+    test("parseFilesConf reads Finder Desktop preferences with macOS defaults", () => {
+        expect(Stacks.parseFilesConf("")).toEqual({
+            hardDisks: false,
+            externalDisks: true,
+            optical: true,
+            foldersFirstDesktop: false,
+        });
+        expect(Stacks.parseFilesConf("[General]\ndesktopHardDisks=true\ndesktopExternalDisks=false\ndesktopOptical=false\nfoldersFirstDesktop=true\n")).toEqual({
+            hardDisks: true,
+            externalDisks: false,
+            optical: false,
+            foldersFirstDesktop: true,
+        });
     });
 });
