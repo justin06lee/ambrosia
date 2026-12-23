@@ -525,4 +525,21 @@ describe("Spotlight unit conversions and natural math", () => {
         const d2 = evaluateQuickInfo("3h 10m - 45m");
         expect(d2?.answer).toBe("2h 25m");
     });
+
+    test("converts pyeong/sq ft, Mach, bits, micrograms, and expanded world currencies", () => {
+        const p1 = convertUnits("32 pyeong to m2");
+        expect(p1?.answer).toBe("105.79 m²");
+        const p2 = convertUnits("32평");
+        expect(p2?.answer).toBe("105.79 m²");
+        const p3 = convertUnits("1000 sq ft to sq m");
+        expect(p3?.answer).toBe("92.903 m²");
+        const m1 = convertUnits("2 mach to km/h");
+        expect(m1?.answer).toBe("2450.09 km/h");
+        const b1 = convertUnits("1024 bits to bytes");
+        expect(b1?.answer).toBe("128 B");
+        const c1 = convertUnits("100 USD to THB");
+        expect(c1?.answer).toContain("THB");
+        const c2 = convertUnits("50 USD to VND");
+        expect(c2?.answer).toMatch(/^\d[\d,]* VND$/);
+    });
 });

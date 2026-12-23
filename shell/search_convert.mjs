@@ -1,6 +1,8 @@
 // Pure Spotlight math evaluator and unit converter (no dependencies; runs in QML & Bun).
 
 const LENGTH = {
+    nm: { factor: 1e-9, label: "nm" }, nanometer: { factor: 1e-9, label: "nm" }, nanometers: { factor: 1e-9, label: "nm" },
+    um: { factor: 1e-6, label: "µm" }, "µm": { factor: 1e-6, label: "µm" }, micrometer: { factor: 1e-6, label: "µm" }, micrometers: { factor: 1e-6, label: "µm" },
     mm: { factor: 0.001, label: "mm" }, millimeter: { factor: 0.001, label: "mm" }, millimeters: { factor: 0.001, label: "mm" },
     cm: { factor: 0.01, label: "cm" }, centimeter: { factor: 0.01, label: "cm" }, centimeters: { factor: 0.01, label: "cm" },
     m: { factor: 1, label: "m" }, meter: { factor: 1, label: "m" }, meters: { factor: 1, label: "m" }, metre: { factor: 1, label: "m" }, metres: { factor: 1, label: "m" },
@@ -10,24 +12,29 @@ const LENGTH = {
     yd: { factor: 0.9144, label: "yd" }, yard: { factor: 0.9144, label: "yd" }, yards: { factor: 0.9144, label: "yd" },
     mi: { factor: 1609.344, label: "mi" }, mile: { factor: 1609.344, label: "mi" }, miles: { factor: 1609.344, label: "mi" },
     nmi: { factor: 1852, label: "nmi" },
+    au: { factor: 149597870700, label: "AU" },
+    ly: { factor: 9460730472580800, label: "ly" },
 };
 
 const MASS = {
+    ug: { factor: 1e-6, label: "µg" }, mcg: { factor: 1e-6, label: "µg" }, "µg": { factor: 1e-6, label: "µg" },
     mg: { factor: 0.001, label: "mg" },
+    ct: { factor: 0.2, label: "ct" }, carat: { factor: 0.2, label: "ct" }, carats: { factor: 0.2, label: "ct" },
     g: { factor: 1, label: "g" }, gram: { factor: 1, label: "g" }, grams: { factor: 1, label: "g" },
     kg: { factor: 1000, label: "kg" }, kilogram: { factor: 1000, label: "kg" }, kilograms: { factor: 1000, label: "kg" },
     oz: { factor: 28.349523125, label: "oz" }, ounce: { factor: 28.349523125, label: "oz" }, ounces: { factor: 28.349523125, label: "oz" },
     lb: { factor: 453.59237, label: "lb" }, lbs: { factor: 453.59237, label: "lb" }, pound: { factor: 453.59237, label: "lb" }, pounds: { factor: 453.59237, label: "lb" },
+    geun: { factor: 600, label: "geun" }, "근": { factor: 600, label: "근" },
     st: { factor: 6350.29318, label: "st" }, stone: { factor: 6350.29318, label: "st" },
     t: { factor: 1000000, label: "t" }, tonne: { factor: 1000000, label: "t" }, tonnes: { factor: 1000000, label: "t" },
     ton: { factor: 907184.74, label: "ton" }, tons: { factor: 907184.74, label: "ton" },
 };
 
 const VOLUME = {
-    ml: { factor: 1, label: "mL" }, milliliter: { factor: 1, label: "mL" }, milliliters: { factor: 1, label: "mL" },
+    ml: { factor: 1, label: "mL" }, cc: { factor: 1, label: "mL" }, milliliter: { factor: 1, label: "mL" }, milliliters: { factor: 1, label: "mL" },
     l: { factor: 1000, label: "L" }, liter: { factor: 1000, label: "L" }, liters: { factor: 1000, label: "L" }, litre: { factor: 1000, label: "L" }, litres: { factor: 1000, label: "L" },
-    tsp: { factor: 4.92892159375, label: "tsp" },
-    tbsp: { factor: 14.78676478125, label: "tbsp" },
+    tsp: { factor: 4.92892159375, label: "tsp" }, teaspoon: { factor: 4.92892159375, label: "tsp" }, teaspoons: { factor: 4.92892159375, label: "tsp" },
+    tbsp: { factor: 14.78676478125, label: "tbsp" }, tablespoon: { factor: 14.78676478125, label: "tbsp" }, tablespoons: { factor: 14.78676478125, label: "tbsp" },
     floz: { factor: 29.5735295625, label: "fl oz" }, "fl oz": { factor: 29.5735295625, label: "fl oz" },
     cup: { factor: 236.5882365, label: "cups" }, cups: { factor: 236.5882365, label: "cups" },
     pt: { factor: 473.176473, label: "pt" }, pint: { factor: 473.176473, label: "pt" }, pints: { factor: 473.176473, label: "pt" },
@@ -36,25 +43,31 @@ const VOLUME = {
 };
 
 const DATA = {
+    bit: { factor: 0.125, label: "bit" }, bits: { factor: 0.125, label: "bits" },
+    kbit: { factor: 125, label: "kbit" }, mbit: { factor: 125000, label: "Mbit" }, gbit: { factor: 125000000, label: "Gbit" },
     b: { factor: 1, label: "B" }, byte: { factor: 1, label: "B" }, bytes: { factor: 1, label: "B" },
     kb: { factor: 1e3, label: "KB" }, mb: { factor: 1e6, label: "MB" }, gb: { factor: 1e9, label: "GB" }, tb: { factor: 1e12, label: "TB" }, pb: { factor: 1e15, label: "PB" },
-    kib: { factor: 1024, label: "KiB" }, mib: { factor: 1024 ** 2, label: "MiB" }, gib: { factor: 1024 ** 3, label: "GiB" }, tib: { factor: 1024 ** 4, label: "TiB" },
+    kib: { factor: 1024, label: "KiB" }, mib: { factor: 1024 ** 2, label: "MiB" }, gib: { factor: 1024 ** 3, label: "GiB" }, tib: { factor: 1024 ** 4, label: "TiB" }, pib: { factor: 1024 ** 5, label: "PiB" },
 };
 
 const SPEED = {
     "m/s": { factor: 1, label: "m/s" }, mps: { factor: 1, label: "m/s" },
+    "ft/s": { factor: 0.3048, label: "ft/s" }, fps: { factor: 0.3048, label: "ft/s" },
     "km/h": { factor: 1 / 3.6, label: "km/h" }, kph: { factor: 1 / 3.6, label: "km/h" }, kmh: { factor: 1 / 3.6, label: "km/h" },
     mph: { factor: 0.44704, label: "mph" },
     kn: { factor: 1852 / 3600, label: "kn" }, knot: { factor: 1852 / 3600, label: "kn" }, knots: { factor: 1852 / 3600, label: "kn" },
+    mach: { factor: 340.29, label: "Mach" },
 };
 
 const AREA = {
     mm2: { factor: 1e-6, label: "mm²" }, cm2: { factor: 1e-4, label: "cm²" },
-    m2: { factor: 1, label: "m²" }, sqm: { factor: 1, label: "m²" },
-    km2: { factor: 1e6, label: "km²" },
+    m2: { factor: 1, label: "m²" }, sqm: { factor: 1, label: "m²" }, "sq m": { factor: 1, label: "m²" },
+    km2: { factor: 1e6, label: "km²" }, "sq km": { factor: 1e6, label: "km²" },
     in2: { factor: 0.00064516, label: "in²" }, sqin: { factor: 0.00064516, label: "in²" },
-    ft2: { factor: 0.09290304, label: "ft²" }, sqft: { factor: 0.09290304, label: "ft²" },
+    ft2: { factor: 0.09290304, label: "ft²" }, sqft: { factor: 0.09290304, label: "ft²" }, "sq ft": { factor: 0.09290304, label: "ft²" },
     yd2: { factor: 0.83612736, label: "yd²" },
+    mi2: { factor: 2589988.110336, label: "mi²" }, "sq mi": { factor: 2589988.110336, label: "mi²" },
+    pyeong: { factor: 3.305785124, label: "pyeong" }, "평": { factor: 3.305785124, label: "평" },
     acre: { factor: 4046.8564224, label: "acres" }, acres: { factor: 4046.8564224, label: "acres" },
     ha: { factor: 10000, label: "ha" }, hectare: { factor: 10000, label: "ha" }, hectares: { factor: 10000, label: "ha" },
 };
@@ -112,6 +125,8 @@ const DEFAULT_RATES = {
     EUR: 1, USD: 1.08, GBP: 0.85, JPY: 162, KRW: 1480, CAD: 1.48, AUD: 1.65,
     CHF: 0.96, CNY: 7.82, HKD: 8.42, SGD: 1.45, TWD: 34.8, INR: 90.5,
     MXN: 18.6, BRL: 5.55, SEK: 11.3, NOK: 11.6, DKK: 7.46, NZD: 1.79,
+    THB: 37.2, VND: 27400, PHP: 62.5, IDR: 17100, MYR: 4.82, PLN: 4.28,
+    TRY: 37.5, AED: 3.97, SAR: 4.05, ZAR: 19.6, ILS: 3.95, CZK: 25.1, HUF: 405,
 };
 
 const CURRENCY_ALIASES = {
@@ -123,10 +138,14 @@ const CURRENCY_ALIASES = {
     cad: "CAD", aud: "AUD", chf: "CHF", cny: "CNY", rmb: "CNY", yuan: "CNY",
     hkd: "HKD", sgd: "SGD", twd: "TWD", inr: "INR", rupee: "INR", rupees: "INR",
     mxn: "MXN", peso: "MXN", pesos: "MXN", brl: "BRL", sek: "SEK", nok: "NOK",
-    dkk: "DKK", nzd: "NZD",
+    dkk: "DKK", nzd: "NZD", thb: "THB", baht: "THB", vnd: "VND", dong: "VND",
+    php: "PHP", idr: "IDR", rupiah: "IDR", myr: "MYR", ringgit: "MYR",
+    pln: "PLN", zloty: "PLN", try: "TRY", lira: "TRY", aed: "AED", dirham: "AED",
+    sar: "SAR", riyal: "SAR", zar: "ZAR", rand: "ZAR", ils: "ILS", shekel: "ILS",
+    czk: "CZK", koruna: "CZK", huf: "HUF", forint: "HUF",
 };
 
-const ZERO_DECIMAL_CURRENCIES = { JPY: true, KRW: true };
+const ZERO_DECIMAL_CURRENCIES = { JPY: true, KRW: true, VND: true, IDR: true, HUF: true };
 
 function resolveCurrency(token, rates) {
     const t = String(token ?? "").trim();
@@ -186,6 +205,8 @@ const IMPLICIT_TARGET = {
     "fl oz": "ml",
     "km/h": "mph", kph: "mph", kmh: "mph",
     mph: "km/h",
+    pyeong: "m2", "평": "m2",
+    mach: "km/h",
 };
 
 export function convertUnits(raw, rates = null, prefs = null) {
@@ -220,10 +241,10 @@ export function convertUnits(raw, rates = null, prefs = null) {
         }
     }
 
-    const m = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*([$€£¥₩]|[a-zA-Z°/²2]+(?:\s+oz)?)\s+(?:to|in|as|->)\s+([$€£¥₩]|[a-zA-Z°/²2]+(?:\s+oz)?)$/i);
+    const m = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*([$€£¥₩]|sq\s+[a-z]{1,2}|[a-zA-Zµ°/²2평근]+(?:\s+oz)?)\s+(?:to|in|as|->)\s+([$€£¥₩]|sq\s+[a-z]{1,2}|[a-zA-Zµ°/²2평근]+(?:\s+oz)?)$/i);
     if (!m) {
-        // Implicit single-unit Spotlight conversion (e.g. "72 f", "22 c", "300 k", "10 km", "150 lb", "60 mph").
-        const single = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*(°?[cfk]|celsius|fahrenheit|kelvin|[a-zA-Z/]+(?:\s+oz)?)$/i);
+        // Implicit single-unit Spotlight conversion (e.g. "72 f", "22 c", "300 k", "10 km", "150 lb", "60 mph", "32 pyeong").
+        const single = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*(°?[cfk]|celsius|fahrenheit|kelvin|[a-zA-Z/평근]+(?:\s+oz)?)$/i);
         if (!single) return null;
         const value = parseFloat(single[1].replace(/,/g, ""));
         if (!Number.isFinite(value)) return null;
