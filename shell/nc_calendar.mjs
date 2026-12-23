@@ -48,6 +48,36 @@ function weekdayIndexMon(iso) {
 
 const ICS_DOW_MON = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 };
 
+function daysInMonthUtc(year, month) {
+    return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+function matchesNthWeekday(year, month, day, spec) {
+    const m = /^([+-]?\d+)?([A-Z]{2})$/.exec(String(spec ?? "").trim().toUpperCase());
+    if (!m) return false;
+    const dow = ICS_DOW_MON[m[2]];
+    if (dow === undefined) return false;
+    const actualDow = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
+    if (actualDow !== dow) return false;
+    if (!m[1]) return true;
+    const n = parseInt(m[1], 10);
+    if (!n) return false;
+    if (n > 0) return Math.floor((day - 1) / 7) + 1 === n;
+    const dim = daysInMonthUtc(year, month);
+    return -Math.floor((dim - day) / 7) - 1 === n;
+}
+
+function matchesMonthDays(year, month, day, raw) {
+    const dim = daysInMonthUtc(year, month);
+    for (const part of String(raw ?? "").split(",")) {
+        const d = parseInt(part.trim(), 10);
+        if (!d) continue;
+        const resolved = d > 0 ? d : dim + 1 + d;
+        if (resolved === day) return true;
+    }
+    return false;
+}
+
 function occursOnDate(startDate, rrule, targetDate) {
     if (!startDate || !targetDate) return false;
     if (startDate === targetDate) return true;
@@ -99,7 +129,16 @@ function occursOnDate(startDate, rrule, targetDate) {
         const [sy, sm, sd] = startDate.split("-").map(Number);
         const [ty, tm, td] = targetDate.split("-").map(Number);
         const months = (ty - sy) * 12 + (tm - sm);
-        if (months < 0 || months % interval !== 0 || sd !== td) return false;
+        if (months < 0 || months % interval !== 0) return false;
+        let hit = false;
+        if (parts.BYDAY) {
+            hit = parts.BYDAY.split(",").some(spec => matchesNthWeekday(ty, tm, td, spec));
+        } else if (parts.BYMONTHDAY) {
+            hit = matchesMonthDays(ty, tm, td, parts.BYMONTHDAY);
+        } else {
+            hit = sd === td;
+        }
+        if (!hit) return false;
         const occ = Math.floor(months / interval) + 1;
         return count <= 0 || occ <= count;
     }
@@ -107,7 +146,18 @@ function occursOnDate(startDate, rrule, targetDate) {
         const [sy, sm, sd] = startDate.split("-").map(Number);
         const [ty, tm, td] = targetDate.split("-").map(Number);
         const years = ty - sy;
-        if (years < 0 || years % interval !== 0 || sm !== tm || sd !== td) return false;
+        if (years < 0 || years % interval !== 0) return false;
+        const byMonths = parts.BYMONTH ? parts.BYMONTH.split(",").map(Number) : [sm];
+        if (!byMonths.includes(tm)) return false;
+        let hit = false;
+        if (parts.BYDAY) {
+            hit = parts.BYDAY.split(",").some(spec => matchesNthWeekday(ty, tm, td, spec));
+        } else if (parts.BYMONTHDAY) {
+            hit = matchesMonthDays(ty, tm, td, parts.BYMONTHDAY);
+        } else {
+            hit = sd === td;
+        }
+        if (!hit) return false;
         const occ = Math.floor(years / interval) + 1;
         return count <= 0 || occ <= count;
     }
