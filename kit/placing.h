@@ -216,13 +216,19 @@ private:
 
     static QString fullPath()
     {
-        const QString id = qGuiApp ? qGuiApp->sessionId() : QString();
+        const QString rawId = qGuiApp ? qGuiApp->sessionId() : QString();
+        QString id;
+        id.reserve(rawId.size());
+        for (const QChar ch : rawId) {
+            if (ch.isLetterOrNumber() || ch == QLatin1Char('-') || ch == QLatin1Char('_'))
+                id.append(ch);
+        }
         if (id.isEmpty())
             return QString();
         QString base = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
         if (base.isEmpty())
             base = QDir::homePath() + QStringLiteral("/.local/state");
-        return base + QStringLiteral("/ambrosia/") + id + QStringLiteral("-full");
+        return base + QStringLiteral("/ambrosia/") + id.left(128) + QStringLiteral("-full");
     }
 
     // A named window closing while full screen: out of full screen first,
@@ -239,8 +245,11 @@ private:
             if (!path.isEmpty()) {
                 QDir().mkpath(QFileInfo(path).path());
                 QFile file(path);
-                if (file.open(QIODevice::WriteOnly | QIODevice::Append))
-                    file.write(name.toUtf8() + '\n');
+                if (file.open(QIODevice::WriteOnly | QIODevice::Append)) {
+                    const QByteArray line = name.toUtf8() + '\n';
+                    if (file.write(line) == line.size())
+                        file.flush();
+                }
             }
         }
 #endif

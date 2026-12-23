@@ -88,9 +88,14 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
             if (bytes.size() > PartLimit || reading.taken + bytes.size() > WholeLimit)
                 continue;
             reading.taken += bytes.size();
-            QFile out(reading.folder + QLatin1Char('/') + plain);
-            if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size() && out.flush())
+            const QString outPath = reading.folder + QLatin1Char('/') + plain;
+            QFile out(outPath);
+            if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size() && out.flush()) {
                 reading.media = true;
+            } else {
+                out.close();
+                QFile::remove(outPath);
+            }
         }
     }
 }
