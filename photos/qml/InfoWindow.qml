@@ -18,11 +18,37 @@ Window {
     required property var window
     readonly property var paths: { window.pickRevision; window.showing; return visible ? window.targets() : []; }
     readonly property var about: { Library.revision; return paths.length === 1 ? Library.info(paths[0]) : ({}); }
+    readonly property var multiSummary: {
+        Library.revision;
+        if (paths.length <= 1)
+            return null;
+        let videos = 0;
+        let minTaken = 0;
+        let maxTaken = 0;
+        for (let i = 0; i < paths.length; ++i) {
+            const inf = Library.info(paths[i]);
+            if ((inf.duration ?? 0) > 0)
+                videos++;
+            const t = inf.taken ?? 0;
+            if (t > 0) {
+                if (minTaken === 0 || t < minTaken) minTaken = t;
+                if (t > maxTaken) maxTaken = t;
+            }
+        }
+        let span = "";
+        if (minTaken > 0) {
+            const a = Logic.dayTitle(minTaken);
+            const b = Logic.dayTitle(maxTaken);
+            span = a === b ? a : (a + " – " + b);
+        }
+        return { countLabel: Logic.countText(paths.length, videos), span: span };
+    }
     readonly property bool one: about.name !== undefined
+    readonly property bool many: paths.length > 1
     readonly property var exposure: [about.iso, about.focal, about.ev, about.aperture, about.shutter].filter(each => each !== undefined)
     readonly property bool looksActive: active || App.active
     readonly property int bar: 32
-    readonly property int tall: bar + (one ? column.height + 28 : 96)
+    readonly property int tall: bar + (one ? column.height + 28 : many ? multiColumn.height + 28 : 96)
 
     // As tall as what it says, and no other size (as Preview's inspector).
     function fit() {
@@ -98,15 +124,175 @@ Window {
             }
         }
 
-        // Several chosen, or none.
+        // None selected.
         Label {
-            visible: !panel.one
+            visible: !panel.one && !panel.many
             anchors.horizontalCenter: parent.horizontalCenter
             y: panel.bar + 24
-            text: panel.paths.length > 1 ? Logic.countText(panel.paths.length) + " Selected" : "No Photo Selected"
+            text: "No Photo Selected"
             font.pixelSize: 15
             font.weight: 600
             color: Look.second
+        }
+
+        // Multiple photos selected: summary + batch Title, Caption, Keywords & Date.
+        Column {
+            id: multiColumn
+            visible: panel.many
+            x: 16
+            y: panel.bar + 12
+            width: parent.width - 32
+            spacing: 6
+
+            Label {
+                width: parent.width
+                text: (panel.multiSummary?.countLabel ?? (panel.paths.length + " Items")) + " Selected"
+                font.pixelSize: 15
+                font.weight: 700
+                color: Look.title
+            }
+            Words {
+                visible: (panel.multiSummary?.span ?? "") !== ""
+                width: parent.width
+                elide: Text.ElideRight
+                text: panel.multiSummary?.span ?? ""
+                color: multiDateHover.hovered ? Look.text : Look.second
+                HoverHandler { id: multiDateHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: panel.window.openAdjustDateTime() }
+            }
+            Item { width: 1; height: 4 }
+            Rectangle {
+                width: parent.width
+                height: 26
+                radius: 7
+                color: Look.well
+                border.width: 1
+                border.color: batchTitle.activeFocus ? Theme.accent.bg : Look.wellLine
+                TextInput {
+                    id: batchTitle
+                    x: 8
+                    width: parent.width - 16
+                    height: parent.height
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: Look.text
+                    selectionColor: Look.selection
+                    selectedTextColor: Look.text
+                    selectByMouse: true
+                    renderType: Text.NativeRendering
+                    onAccepted: {
+                        const t = text.trim();
+                        if (t !== "") {
+                            for (const p of panel.paths)
+                                Library.setTitle(p, t);
+                            text = "";
+                        }
+                        focus = false;
+                    }
+                    Keys.onEscapePressed: { text = ""; focus = false; }
+                    Text {
+                        visible: batchTitle.text === "" && !batchTitle.activeFocus
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Set Title for All Selected…"
+                        font: batchTitle.font
+                        color: Look.faint
+                        renderType: Text.NativeRendering
+                    }
+                }
+            }
+            Rectangle {
+                width: parent.width
+                height: 26
+                radius: 7
+                color: Look.well
+                border.width: 1
+                border.color: batchCaption.activeFocus ? Theme.accent.bg : Look.wellLine
+                TextInput {
+                    id: batchCaption
+                    x: 8
+                    width: parent.width - 16
+                    height: parent.height
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: Look.text
+                    selectionColor: Look.selection
+                    selectedTextColor: Look.text
+                    selectByMouse: true
+                    renderType: Text.NativeRendering
+                    onAccepted: {
+                        const c = text.trim();
+                        if (c !== "") {
+                            for (const p of panel.paths)
+                                Library.setCaption(p, c);
+                            text = "";
+                        }
+                        focus = false;
+                    }
+                    Keys.onEscapePressed: { text = ""; focus = false; }
+                    Text {
+                        visible: batchCaption.text === "" && !batchCaption.activeFocus
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Set Caption for All Selected…"
+                        font: batchCaption.font
+                        color: Look.faint
+                        renderType: Text.NativeRendering
+                    }
+                }
+            }
+            Rectangle {
+                width: parent.width
+                height: 26
+                radius: 7
+                color: Look.well
+                border.width: 1
+                border.color: batchKw.activeFocus ? Theme.accent.bg : Look.wellLine
+                TextInput {
+                    id: batchKw
+                    x: 8
+                    width: parent.width - 16
+                    height: parent.height
+                    verticalAlignment: TextInput.AlignVCenter
+                    clip: true
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    color: Look.text
+                    selectionColor: Look.selection
+                    selectedTextColor: Look.text
+                    selectByMouse: true
+                    renderType: Text.NativeRendering
+                    onAccepted: {
+                        const added = Logic.parseKeywords(text);
+                        if (added.length > 0) {
+                            for (const p of panel.paths) {
+                                const merged = Logic.parseKeywords((Library.keywords(p) ?? []).concat(added).join(", "));
+                                Library.setKeywords(p, merged);
+                            }
+                            text = "";
+                        }
+                        focus = false;
+                    }
+                    Keys.onEscapePressed: { text = ""; focus = false; }
+                    Text {
+                        visible: batchKw.text === "" && !batchKw.activeFocus
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Add Keywords to All Selected…"
+                        font: batchKw.font
+                        color: Look.faint
+                        renderType: Text.NativeRendering
+                    }
+                }
+            }
+            Words {
+                width: parent.width
+                text: "Adjust Date and Time…"
+                color: multiAdjHover.hovered ? Theme.accent.bg : Look.second
+                HoverHandler { id: multiAdjHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: panel.window.openAdjustDateTime() }
+            }
         }
 
         Column {
@@ -182,6 +368,9 @@ Window {
                 elide: Text.ElideRight
                 visible: panel.about.taken !== undefined
                 text: panel.about.taken !== undefined ? Logic.dayTitle(panel.about.taken) + "  " + Logic.timeText(panel.about.taken, App.hour24) : ""
+                color: dateRowHover.hovered ? Look.text : Look.second
+                HoverHandler { id: dateRowHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: panel.window.openAdjustDateTime() }
             }
             Item { width: 1; height: 8 }
 
@@ -397,17 +586,41 @@ Window {
                 Repeater {
                     model: panel.about.keywords ?? []
                     Rectangle {
+                        id: kwChip
                         required property string modelData
-                        width: kwChipLbl.implicitWidth + 12
+                        width: kwChipLbl.implicitWidth + 22
                         height: 18
                         radius: 4.5
-                        color: Look.wellLine
+                        color: kwChipHover.hovered ? Qt.alpha(Theme.accent.bg, 0.25) : Look.wellLine
+                        HoverHandler { id: kwChipHover; cursorShape: Qt.PointingHandCursor }
                         Words {
                             id: kwChipLbl
-                            anchors.centerIn: parent
-                            text: parent.modelData
+                            x: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: kwChip.modelData
                             font.pixelSize: 10
                             color: Look.text
+                        }
+                        MouseArea {
+                            x: 0; y: 0; width: parent.width - 14; height: parent.height
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                panel.window.query = kwChip.modelData;
+                                panel.window.showing = -1;
+                            }
+                        }
+                        Words {
+                            anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                            text: "×"
+                            font.pixelSize: 10
+                            color: kwRemHover.hovered ? Look.text : Look.second
+                            HoverHandler { id: kwRemHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler {
+                                onTapped: {
+                                    const cur = (panel.about.keywords ?? []).filter(k => k !== kwChip.modelData);
+                                    Library.setKeywords(panel.about.path, cur);
+                                }
+                            }
                         }
                     }
                 }
