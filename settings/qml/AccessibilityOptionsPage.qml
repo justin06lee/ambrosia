@@ -141,7 +141,10 @@ Page {
                 PopupMenu {
                     id: zoomModMenu
                     items: zoomModCombo.modItems
-                    onChosen: (v) => Preferences.set("zoomScrollModifier", v)
+                    onChosen: (v) => {
+                        Preferences.set("zoomScrollModifier", v);
+                        Access.scrollZoomModifier = v;
+                    }
                 }
             }
         }
@@ -208,8 +211,12 @@ Page {
             Switch {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                checked: Preferences.all.invertColors ?? false
-                onToggled: Preferences.set("invertColors", !checked)
+                checked: Preferences.all.invertColors ?? Access.invertColors
+                onToggled: {
+                    const next = !checked;
+                    Preferences.set("invertColors", next);
+                    Access.invertColors = next;
+                }
             }
         }
         Item {
@@ -599,8 +606,12 @@ Page {
             Switch {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                checked: Preferences.all.monoAudio ?? false
-                onToggled: Preferences.set("monoAudio", !checked)
+                checked: Preferences.all.monoAudio ?? Access.monoAudio
+                onToggled: {
+                    const next = !checked;
+                    Preferences.set("monoAudio", next);
+                    Access.monoAudio = next;
+                }
             }
         }
     }
@@ -1074,7 +1085,10 @@ Page {
                 maxGap: 6
                 endPad: 4.5
                 value: Preferences.all.a11yDoubleClickSpeed ?? 0.81
-                onMoved: (v) => Preferences.set("a11yDoubleClickSpeed", v)
+                onMoved: (v) => {
+                    Preferences.set("a11yDoubleClickSpeed", v);
+                    Access.doubleClickSpeed = v;
+                }
             }
         }
         Item {
