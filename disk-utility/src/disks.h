@@ -111,6 +111,8 @@ public:
     // The room left where a file in this folder would be saved, in bytes;
     // -1 when it can't be told.
     Q_INVOKABLE double roomIn(const QString &folder) const;
+    // Lists real Btrfs/ZFS snapshots on a mounted volume (View ▸ Show APFS Snapshots).
+    Q_INVOKABLE QVariantList listSnapshots(const QString &mountPoint) const;
 
 Q_SIGNALS:
     void changed();

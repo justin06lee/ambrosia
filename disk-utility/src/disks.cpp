@@ -1227,3 +1227,56 @@ void Disks::mountNew()
     // Its partitions may be a moment behind it: looked for again.
     QTimer::singleShot(700, &m_later, qOverload<>(&QTimer::start));
 }
+
+QVariantList Disks::listSnapshots(const QString &mountPoint) const
+{
+    QVariantList out;
+    if (mountPoint.isEmpty())
+        return out;
+    const QString btrfs = QStandardPaths::findExecutable(QStringLiteral("btrfs"));
+    if (!btrfs.isEmpty()) {
+        QProcess proc;
+        proc.start(btrfs, {QStringLiteral("subvolume"), QStringLiteral("list"), QStringLiteral("-s"), mountPoint});
+        if (proc.waitForStarted(1000) && proc.waitForFinished(2000) && proc.exitCode() == 0) {
+            const QStringList lines = QString::fromUtf8(proc.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+            for (const QString &ln : lines) {
+                const int pathIdx = ln.indexOf(QLatin1String(" path "));
+                const QString name = pathIdx >= 0 ? ln.mid(pathIdx + 6).trimmed() : ln.trimmed();
+                const int otimeIdx = ln.indexOf(QLatin1String(" otime "));
+                QString date = QStringLiteral("—");
+                if (otimeIdx >= 0 && pathIdx > otimeIdx)
+                    date = ln.mid(otimeIdx + 7, pathIdx - otimeIdx - 7).trimmed();
+                out.append(QVariantMap{
+                    {QStringLiteral("name"), name},
+                    {QStringLiteral("date"), date},
+                    {QStringLiteral("tidemark"), QStringLiteral("—")},
+                    {QStringLiteral("size"), QStringLiteral("—")},
+                    {QStringLiteral("kind"), QStringLiteral("Btrfs Snapshot")},
+                });
+            }
+            if (!out.isEmpty())
+                return out;
+        }
+    }
+    const QString zfs = QStandardPaths::findExecutable(QStringLiteral("zfs"));
+    if (!zfs.isEmpty()) {
+        QProcess proc;
+        proc.start(zfs, {QStringLiteral("list"), QStringLiteral("-t"), QStringLiteral("snapshot"), QStringLiteral("-H"), QStringLiteral("-o"), QStringLiteral("name,creation,used")});
+        if (proc.waitForStarted(1000) && proc.waitForFinished(2000) && proc.exitCode() == 0) {
+            const QStringList lines = QString::fromUtf8(proc.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+            for (const QString &ln : lines) {
+                const QStringList cols = ln.split(QLatin1Char('\t'));
+                if (cols.size() < 3)
+                    continue;
+                out.append(QVariantMap{
+                    {QStringLiteral("name"), cols.at(0)},
+                    {QStringLiteral("date"), cols.at(1)},
+                    {QStringLiteral("tidemark"), QStringLiteral("—")},
+                    {QStringLiteral("size"), cols.at(2)},
+                    {QStringLiteral("kind"), QStringLiteral("ZFS Snapshot")},
+                });
+            }
+        }
+    }
+    return out;
+}
