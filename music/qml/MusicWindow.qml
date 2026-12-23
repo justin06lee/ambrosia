@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import QtQuick.Effects
 import Ambrosia
 import Music
 
@@ -153,6 +154,8 @@ Window {
     function toggleVisualizer() {
         if (miniPlayer && !visualizerOpen)
             toggleMiniPlayer();
+        if (!visualizerOpen && fullScreenPlayerOpen)
+            exitFullScreenPlayer();
         visualizerOpen = !visualizerOpen;
         if (visualizerOpen)
             visualizerOverlay.forceActiveFocus();
@@ -160,6 +163,36 @@ Window {
     function cycleVisualizerStyle() {
         const order = ["nebula", "spectrum", "waveform"];
         visualizerStyle = order[(order.indexOf(visualizerStyle) + 1) % order.length];
+    }
+    property bool fullScreenPlayerOpen: false
+    property string fullScreenTab: "lyrics"
+    property bool fullScreenWasFull: false
+    function toggleFullScreenPlayer() {
+        if (fullScreenPlayerOpen) {
+            exitFullScreenPlayer();
+            return;
+        }
+        if (miniPlayer)
+            toggleMiniPlayer();
+        visualizerOpen = false;
+        fullScreenWasFull = (visibility === Window.FullScreen);
+        fullScreenPlayerOpen = true;
+        if (!fullScreenWasFull)
+            showFullScreen();
+        fullScreenPlayerOverlay.forceActiveFocus();
+    }
+    function exitFullScreenPlayer() {
+        if (!fullScreenPlayerOpen)
+            return;
+        fullScreenPlayerOpen = false;
+        if (!fullScreenWasFull && visibility === Window.FullScreen)
+            showNormal();
+    }
+    function fmtDurationMs(ms) {
+        const total = Math.max(0, Math.floor((ms || 0) / 1000));
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
     }
     function openSmartPlaylist() { smartPlaylistSheet.open(); }
     function openOrganizeLibrary() { organizeLibrarySheet.open(); }
@@ -359,6 +392,7 @@ Window {
                 else if (cmd && !shift && !alt && event.key === Qt.Key_M) { win.showMinimized(); event.accepted = true; }
                 else if (cmd && shift && !alt && event.key === Qt.Key_L && Library.currentTrack.path) { Library.toggleFavorite(Library.currentTrack.path); event.accepted = true; }
                 else if (cmd && shift && !alt && event.key === Qt.Key_M) { win.toggleMiniPlayer(); event.accepted = true; }
+                else if (cmd && shift && !alt && event.key === Qt.Key_F) { win.toggleFullScreenPlayer(); event.accepted = true; }
                 else if (cmd && alt && !shift && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; event.accepted = true; }
                 else if (cmd && alt && !shift && event.key === Qt.Key_L) { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; event.accepted = true; }
                 else if (cmd && alt && !shift && event.key === Qt.Key_E) { win.openEQPresets(); event.accepted = true; }
@@ -1638,6 +1672,504 @@ Window {
                         MouseArea {
                             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                             onClicked: win.visualizerOpen = false
+                        }
+                    }
+                }
+            }
+        }
+
+        // macOS Music Full-Screen Player (Window ▸ Full-Screen Player, ⇧⌘F):
+        // blurred album-art ambient backdrop, large artwork & transport controls,
+        // and live time-synced Apple Music Lyrics / Playing Next queue.
+        Rectangle {
+            id: fullScreenPlayerOverlay
+            visible: win.fullScreenPlayerOpen
+            anchors.fill: parent
+            z: 44
+            color: "#111015"
+            clip: true
+            focus: visible
+
+            readonly property var fsLines: visible ? Library.lyricsForTrack((Library.currentTrack && Library.currentTrack.path) ? Library.currentTrack.path : "") : []
+            readonly property int fsActiveLine: {
+                if (fsLines.length === 0 || fsLines[0].timeMs < 0)
+                    return -1;
+                const pos = Library.position;
+                let idx = -1;
+                for (let i = 0; i < fsLines.length; i++) {
+                    if (fsLines[i].timeMs <= pos) idx = i;
+                    else break;
+                }
+                return idx;
+            }
+            onFsActiveLineChanged: {
+                if (fsActiveLine >= 0 && fsActiveLine < fsLyricsList.count)
+                    fsLyricsList.positionViewAtIndex(fsActiveLine, ListView.Center);
+            }
+
+            Keys.onPressed: (event) => {
+                const cmd = Boolean(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier));
+                const shift = Boolean(event.modifiers & Qt.ShiftModifier);
+                if (event.key === Qt.Key_Escape || (cmd && shift && event.key === Qt.Key_F)) {
+                    win.exitFullScreenPlayer();
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Space) {
+                    Library.togglePlay();
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Right) {
+                    Library.next();
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Left) {
+                    Library.previous();
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Up) {
+                    Library.volume = Math.min(1, Library.volume + 0.08);
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Down) {
+                    Library.volume = Math.max(0, Library.volume - 0.08);
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_L) {
+                    win.fullScreenTab = "lyrics";
+                    event.accepted = true;
+                } else if (event.key === Qt.Key_Q) {
+                    win.fullScreenTab = "queue";
+                    event.accepted = true;
+                }
+            }
+
+            // Ambient gradient fallback + GPU-blurred artwork backdrop
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#2d1522" }
+                    GradientStop { position: 0.5; color: "#191529" }
+                    GradientStop { position: 1.0; color: "#0c0d14" }
+                }
+            }
+            Image {
+                id: fsBackdropImg
+                anchors.fill: parent
+                visible: status === Image.Ready
+                source: (win.fullScreenPlayerOpen && Library.currentTrack && Library.currentTrack.art) ? Library.currentTrack.art : ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    blurEnabled: true
+                    blur: 1.0
+                    blurMax: 64
+                    saturation: 0.35
+                }
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0.05, 0.05, 0.08, 0.58)
+            }
+
+            // Top bar: Lyrics / Playing Next segmented pill + Close button
+            Row {
+                anchors { top: parent.top; right: parent.right; margins: 24 }
+                spacing: 10
+                z: 2
+
+                Rectangle {
+                    width: fsTabRow.implicitWidth + 8
+                    height: 32
+                    radius: 16
+                    color: Qt.rgba(1, 1, 1, 0.12)
+                    border.width: 0.5
+                    border.color: Qt.rgba(1, 1, 1, 0.20)
+                    Row {
+                        id: fsTabRow
+                        anchors.centerIn: parent
+                        spacing: 4
+                        Repeater {
+                            model: [
+                                { key: "lyrics", label: "Lyrics" },
+                                { key: "queue", label: "Playing Next" }
+                            ]
+                            Rectangle {
+                                required property var modelData
+                                readonly property bool active: win.fullScreenTab === modelData.key
+                                width: tabLbl.implicitWidth + 18
+                                height: 24
+                                radius: 12
+                                color: active ? Qt.rgba(1, 1, 1, 0.24) : "transparent"
+                                Text {
+                                    id: tabLbl
+                                    anchors.centerIn: parent
+                                    text: parent.modelData.label
+                                    font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.DemiBold
+                                    color: active ? "#ffffff" : Qt.rgba(1, 1, 1, 0.72)
+                                    renderType: Text.NativeRendering
+                                }
+                                MouseArea {
+                                    anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                    onClicked: win.fullScreenTab = parent.modelData.key
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: 32; height: 32; radius: 16
+                    color: fsCloseMa.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.14)
+                    border.width: 0.5
+                    border.color: Qt.rgba(1, 1, 1, 0.22)
+                    Text {
+                        anchors.centerIn: parent
+                        text: "✕"
+                        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
+                        color: "#ffffff"; renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        id: fsCloseMa
+                        anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: win.exitFullScreenPlayer()
+                    }
+                }
+            }
+
+            // Main two-column Full-Screen stage
+            Item {
+                anchors { fill: parent; topMargin: 72; bottomMargin: 44; leftMargin: 56; rightMargin: 56 }
+
+                // Left column: Album artwork + track info + transport + scrubber + volume
+                Column {
+                    id: fsLeftCol
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    width: Math.min(340, Math.max(240, parent.width * 0.36))
+                    spacing: 14
+
+                    Rectangle {
+                        width: Math.min(parent.width, 300)
+                        height: width
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        radius: 16
+                        color: Qt.rgba(1, 1, 1, 0.08)
+                        border.width: 0.5
+                        border.color: Qt.rgba(1, 1, 1, 0.16)
+                        clip: true
+
+                        Image {
+                            anchors.fill: parent
+                            visible: status === Image.Ready
+                            source: (win.fullScreenPlayerOpen && Library.currentTrack && Library.currentTrack.art) ? Library.currentTrack.art : ""
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                        }
+                        Text {
+                            visible: !(Library.currentTrack && Library.currentTrack.art)
+                            anchors.centerIn: parent
+                            text: "♫"
+                            font.family: Theme.uiFont; font.pixelSize: 64
+                            color: Qt.rgba(1, 1, 1, 0.42)
+                        }
+                    }
+
+                    Item {
+                        width: parent.width; height: 44
+                        Column {
+                            anchors { left: parent.left; right: fsFavBtn.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                            spacing: 2
+                            Text {
+                                width: parent.width
+                                text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : "Not Playing"
+                                elide: Text.ElideRight
+                                font.family: Theme.uiFont; font.pixelSize: 18; font.weight: Font.Bold
+                                color: "#ffffff"; renderType: Text.NativeRendering
+                            }
+                            Text {
+                                width: parent.width
+                                text: {
+                                    const t = Library.currentTrack;
+                                    if (!t || !t.artist) return "Choose a song to play";
+                                    return t.album ? (t.artist + " — " + t.album) : t.artist;
+                                }
+                                elide: Text.ElideRight
+                                font.family: Theme.uiFont; font.pixelSize: 13
+                                color: Qt.rgba(1, 1, 1, 0.72); renderType: Text.NativeRendering
+                            }
+                        }
+                        Rectangle {
+                            id: fsFavBtn
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            width: 30; height: 30; radius: 15
+                            color: Qt.rgba(1, 1, 1, 0.12)
+                            readonly property bool fav: (Library.favorites, Library.currentTrack && Library.currentTrack.path ? Library.isFavorite(Library.currentTrack.path) : false)
+                            Text {
+                                anchors.centerIn: parent
+                                text: fsFavBtn.fav ? "★" : "☆"
+                                font.family: Theme.uiFont; font.pixelSize: 15
+                                color: fsFavBtn.fav ? "#ff375f" : Qt.rgba(1, 1, 1, 0.82)
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                onClicked: if (Library.currentTrack && Library.currentTrack.path) Library.toggleFavorite(Library.currentTrack.path)
+                            }
+                        }
+                    }
+
+                    // Interactive scrub bar + tabular timestamps
+                    Column {
+                        width: parent.width; spacing: 6
+                        Item {
+                            id: fsScrubTrack
+                            width: parent.width; height: 14
+                            readonly property real frac: Library.duration > 0 ? Math.max(0, Math.min(1, Library.position / Library.duration)) : 0
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width; height: 5; radius: 3
+                                color: Qt.rgba(1, 1, 1, 0.22)
+                                Rectangle {
+                                    width: parent.width * fsScrubTrack.frac
+                                    height: parent.height; radius: 3
+                                    color: Qt.rgba(1, 1, 1, 0.88)
+                                }
+                            }
+                            MouseArea {
+                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                function seekAt(mx) {
+                                    if (Library.duration <= 0) return;
+                                    const f = Math.max(0, Math.min(1, mx / Math.max(1, width)));
+                                    Library.seek(Math.round(f * Library.duration));
+                                }
+                                onPressed: (e) => seekAt(e.x)
+                                onPositionChanged: (e) => { if (pressed) seekAt(e.x); }
+                            }
+                        }
+                        Item {
+                            width: parent.width; height: 14
+                            Text {
+                                anchors.left: parent.left
+                                text: win.fmtDurationMs(Library.position)
+                                font.family: Theme.uiFont; font.pixelSize: 11
+                                font.features: ({ "tnum": 1 })
+                                color: Qt.rgba(1, 1, 1, 0.65); renderType: Text.NativeRendering
+                            }
+                            Text {
+                                anchors.right: parent.right
+                                text: "-" + win.fmtDurationMs(Math.max(0, Library.duration - Library.position))
+                                font.family: Theme.uiFont; font.pixelSize: 11
+                                font.features: ({ "tnum": 1 })
+                                color: Qt.rgba(1, 1, 1, 0.65); renderType: Text.NativeRendering
+                            }
+                        }
+                    }
+
+                    // Transport controls (Shuffle, Prev, Play/Pause, Next, Repeat)
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        spacing: 18
+                        Rectangle {
+                            width: 32; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter
+                            color: Library.shuffle ? Qt.rgba(1, 1, 1, 0.22) : "transparent"
+                            Text { anchors.centerIn: parent; text: "⇄"; font.pixelSize: 14; color: Library.shuffle ? "#ffffff" : Qt.rgba(1, 1, 1, 0.62) }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Library.shuffle = !Library.shuffle }
+                        }
+                        Rectangle {
+                            width: 40; height: 40; radius: 20; anchors.verticalCenter: parent.verticalCenter
+                            color: fsPrevMa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+                            Text { anchors.centerIn: parent; text: "⏮"; font.pixelSize: 18; color: "#ffffff" }
+                            MouseArea { id: fsPrevMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Library.previous() }
+                        }
+                        Rectangle {
+                            width: 54; height: 54; radius: 27; anchors.verticalCenter: parent.verticalCenter
+                            color: fsPlayMa.containsMouse ? "#ffffff" : Qt.rgba(1, 1, 1, 0.90)
+                            Text {
+                                anchors.centerIn: parent
+                                anchors.horizontalCenterOffset: Library.playing ? 0 : 2
+                                text: Library.playing ? "❚❚" : "▶"
+                                font.pixelSize: 20
+                                color: "#111015"
+                            }
+                            MouseArea { id: fsPlayMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Library.togglePlay() }
+                        }
+                        Rectangle {
+                            width: 40; height: 40; radius: 20; anchors.verticalCenter: parent.verticalCenter
+                            color: fsNextMa.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
+                            Text { anchors.centerIn: parent; text: "⏭"; font.pixelSize: 18; color: "#ffffff" }
+                            MouseArea { id: fsNextMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Library.next() }
+                        }
+                        Rectangle {
+                            width: 32; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter
+                            color: Library.repeatMode !== "off" ? Qt.rgba(1, 1, 1, 0.22) : "transparent"
+                            Text { anchors.centerIn: parent; text: Library.repeatMode === "one" ? "↻1" : "↻"; font.pixelSize: 13; color: Library.repeatMode !== "off" ? "#ffffff" : Qt.rgba(1, 1, 1, 0.62) }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Library.cycleRepeat() }
+                        }
+                    }
+
+                    // Volume slider
+                    Item {
+                        width: parent.width; height: 18
+                        Text {
+                            id: volLo
+                            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                            text: Library.muted ? "✕" : "🔈"
+                            font.pixelSize: 12
+                            color: Qt.rgba(1, 1, 1, 0.65)
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Library.muted = !Library.muted }
+                        }
+                        Item {
+                            anchors { left: volLo.right; right: volHi.left; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                            height: 14
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width; height: 4; radius: 2
+                                color: Qt.rgba(1, 1, 1, 0.22)
+                                Rectangle {
+                                    width: parent.width * (Library.muted ? 0 : Math.max(0, Math.min(1, Library.volume)))
+                                    height: parent.height; radius: 2
+                                    color: Qt.rgba(1, 1, 1, 0.85)
+                                }
+                            }
+                            MouseArea {
+                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                function setVol(mx) {
+                                    Library.muted = false;
+                                    Library.volume = Math.max(0, Math.min(1, mx / Math.max(1, width)));
+                                }
+                                onPressed: (e) => setVol(e.x)
+                                onPositionChanged: (e) => { if (pressed) setVol(e.x); }
+                            }
+                        }
+                        Text {
+                            id: volHi
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            text: "🔊"
+                            font.pixelSize: 12
+                            color: Qt.rgba(1, 1, 1, 0.65)
+                        }
+                    }
+                }
+
+                // Right column: Time-Synced Lyrics or Playing Next Queue
+                Item {
+                    anchors { left: fsLeftCol.right; leftMargin: 52; right: parent.right; top: parent.top; bottom: parent.bottom }
+
+                    // Time-Synced Lyrics view
+                    Item {
+                        visible: win.fullScreenTab === "lyrics"
+                        anchors.fill: parent
+
+                        ListView {
+                            id: fsLyricsList
+                            anchors.fill: parent
+                            clip: true
+                            spacing: 18
+                            model: fullScreenPlayerOverlay.fsLines
+                            visible: fullScreenPlayerOverlay.fsLines.length > 0
+                            delegate: Text {
+                                required property var modelData
+                                required property int index
+                                readonly property bool isNow: index === fullScreenPlayerOverlay.fsActiveLine
+                                width: fsLyricsList.width
+                                text: modelData.text || ""
+                                wrapMode: Text.Wrap
+                                font.family: Theme.uiFont
+                                font.pixelSize: isNow ? 28 : 22
+                                font.weight: isNow ? Font.Bold : Font.DemiBold
+                                color: isNow ? "#ffffff" : Qt.rgba(1, 1, 1, 0.36)
+                                renderType: Text.NativeRendering
+                                Behavior on color { ColorAnimation { duration: 180 } }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: parent.modelData.timeMs >= 0
+                                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                    onClicked: Library.seek(parent.modelData.timeMs)
+                                }
+                            }
+                        }
+                        Column {
+                            visible: fullScreenPlayerOverlay.fsLines.length === 0
+                            anchors.centerIn: parent
+                            spacing: 8
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "No Lyrics Available"
+                                font.family: Theme.uiFont; font.pixelSize: 22; font.weight: Font.Bold
+                                color: Qt.rgba(1, 1, 1, 0.72); renderType: Text.NativeRendering
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: "Add a matching .lrc file alongside the audio file for time-synced lyrics."
+                                font.family: Theme.uiFont; font.pixelSize: 13
+                                color: Qt.rgba(1, 1, 1, 0.48); renderType: Text.NativeRendering
+                            }
+                        }
+                    }
+
+                    // Playing Next Queue view
+                    Item {
+                        visible: win.fullScreenTab === "queue"
+                        anchors.fill: parent
+
+                        Text {
+                            id: fsQueueHdr
+                            text: "Playing Next"
+                            font.family: Theme.uiFont; font.pixelSize: 20; font.weight: Font.Bold
+                            color: "#ffffff"; renderType: Text.NativeRendering
+                        }
+                        ListView {
+                            anchors { top: fsQueueHdr.bottom; topMargin: 14; left: parent.left; right: parent.right; bottom: parent.bottom }
+                            clip: true
+                            spacing: 6
+                            model: Library.queue
+                            delegate: Rectangle {
+                                required property var modelData
+                                required property int index
+                                readonly property bool isCur: index === Library.queueIndex
+                                width: ListView.view.width
+                                height: 52
+                                radius: 10
+                                color: isCur ? Qt.rgba(1, 1, 1, 0.16) : (qRowMa.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent")
+
+                                Row {
+                                    anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                                    spacing: 12
+                                    Rectangle {
+                                        width: 36; height: 36; radius: 6; anchors.verticalCenter: parent.verticalCenter
+                                        color: Qt.rgba(1, 1, 1, 0.10); clip: true
+                                        Image {
+                                            anchors.fill: parent
+                                            visible: status === Image.Ready
+                                            source: modelData.art || ""
+                                            fillMode: Image.PreserveAspectCrop
+                                            asynchronous: true
+                                        }
+                                        Text {
+                                            visible: !modelData.art
+                                            anchors.centerIn: parent; text: "♪"; font.pixelSize: 16; color: Qt.rgba(1, 1, 1, 0.55)
+                                        }
+                                    }
+                                    Column {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: parent.width - 60
+                                        spacing: 2
+                                        Text {
+                                            width: parent.width
+                                            text: modelData.title || ""
+                                            elide: Text.ElideRight
+                                            font.family: Theme.uiFont; font.pixelSize: 14; font.weight: isCur ? Font.Bold : Font.Medium
+                                            color: isCur ? "#ff375f" : "#ffffff"; renderType: Text.NativeRendering
+                                        }
+                                        Text {
+                                            width: parent.width
+                                            text: modelData.artist || ""
+                                            elide: Text.ElideRight
+                                            font.family: Theme.uiFont; font.pixelSize: 12
+                                            color: Qt.rgba(1, 1, 1, 0.62); renderType: Text.NativeRendering
+                                        }
+                                    }
+                                }
+                                MouseArea {
+                                    id: qRowMa
+                                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: Library.playQueueAt(parent.index)
+                                }
+                            }
                         }
                     }
                 }
