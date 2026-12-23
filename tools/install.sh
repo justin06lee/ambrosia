@@ -9,6 +9,10 @@ if [ "$(uname -s)" != "Linux" ]; then
   echo "ambrosia: themes install on Linux only; the generated files are in dist/"
   exit 0
 fi
+if [ ! -d "$dist" ]; then
+  echo "ambrosia: dist/ not found; run 'make build' first" >&2
+  exit 1
+fi
 
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
