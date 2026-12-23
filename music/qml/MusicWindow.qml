@@ -196,6 +196,104 @@ Window {
         return m + ":" + (s < 10 ? "0" : "") + s;
     }
     function openSmartPlaylist() { smartPlaylistSheet.open(); }
+    readonly property var smartPlaylists: {
+        try {
+            const parsed = JSON.parse(Prefs.smartPlaylistsJson || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    function saveSmartPlaylists(list) {
+        Prefs.smartPlaylistsJson = JSON.stringify(list);
+    }
+    function createSmartPlaylist(name, spec) {
+        const id = "spl-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+        const next = smartPlaylists.concat([{ id: id, name: String(name || "Smart Playlist").trim(), spec: spec || {} }]);
+        saveSmartPlaylists(next);
+        go("smart", id);
+    }
+    function updateSmartPlaylist(id, name, spec) {
+        saveSmartPlaylists(smartPlaylists.map(s => s.id === id ? ({ id: id, name: String(name || s.name || "Smart Playlist").trim(), spec: spec || s.spec }) : s));
+    }
+    function editSmartPlaylist(id) {
+        const spl = smartPlaylists.find(s => s.id === id);
+        if (spl) smartPlaylistSheet.openEdit(spl);
+    }
+    function renameSmartPlaylistPrompt(id, currentName) {
+        if (!id) return;
+        promptShortStringSheet.open("Smart Playlist Name:", currentName || "", val => {
+            const trimmed = String(val || "").trim();
+            if (trimmed !== "")
+                saveSmartPlaylists(smartPlaylists.map(s => s.id === id ? Object.assign({}, s, { name: trimmed }) : s));
+        });
+    }
+    function deleteSmartPlaylist(id) {
+        saveSmartPlaylists(smartPlaylists.filter(s => s.id !== id));
+        if (section === "smart" && selectedPlaylist === id)
+            go("playlists", "");
+    }
+    function matchesSmartRule(tr, r) {
+        const val = String(r.value || "").trim().toLowerCase();
+        if (val === "") return true;
+        const field = String(r.field || "Artist");
+        let hay = "";
+        if (field === "Artist") hay = String(tr.artist || "");
+        else if (field === "Album") hay = String(tr.album || "");
+        else if (field === "Genre") hay = String(tr.genre || "");
+        else if (field === "Name") hay = String(tr.title || "");
+        else if (field === "Year") hay = String(tr.year || "");
+        else if (field === "Rating") hay = String(trackList.ratingsMap[tr.path] ?? (tr.favorite ? 5 : 0));
+        else hay = String(tr.plays || 0);
+        const h = hay.toLowerCase();
+        const op = String(r.op || "contains");
+        if (op === "does not contain") return h.indexOf(val) < 0;
+        if (op === "is") return h.trim() === val;
+        if (op === "is not") return h.trim() !== val;
+        if (op === "begins with") return h.startsWith(val);
+        if (op === "ends with") return h.endsWith(val);
+        return h.indexOf(val) >= 0;
+    }
+    function tracksForSmartPlaylist(spl) {
+        if (!spl) return [];
+        const spec = spl.spec || {};
+        let arr = (Library.tracks || []).slice();
+        if (spec.checkedOnly)
+            arr = arr.filter(tr => !trackList.uncheckedMap[tr.path]);
+        if (spec.matchEnabled !== false) {
+            const rules = Array.isArray(spec.rules) ? spec.rules : [];
+            if (rules.length > 0) {
+                arr = arr.filter(tr => spec.matchMode === "any"
+                    ? rules.some(r => matchesSmartRule(tr, r))
+                    : rules.every(r => matchesSmartRule(tr, r)));
+            }
+        }
+        const sortBy = String(spec.sortBy || "random").toLowerCase();
+        if (sortBy === "album") arr.sort((a, b) => String(a.album || "").localeCompare(String(b.album || "")));
+        else if (sortBy === "artist") arr.sort((a, b) => String(a.artist || "").localeCompare(String(b.artist || "")));
+        else if (sortBy === "genre") arr.sort((a, b) => String(a.genre || "").localeCompare(String(b.genre || "")));
+        else if (sortBy === "name") arr.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+        else if (sortBy === "most recently added") arr.reverse();
+        if (spec.limitEnabled && (spec.limitCount || 0) > 0) {
+            const limit = Number(spec.limitCount);
+            const unit = String(spec.limitUnit || "items").toLowerCase();
+            if (unit === "minutes" || unit === "hours") {
+                const maxMs = limit * (unit === "hours" ? 3600000 : 60000);
+                const out = [];
+                let acc = 0;
+                for (let i = 0; i < arr.length; ++i) {
+                    const d = Number(arr[i].duration || 0);
+                    if (out.length > 0 && acc + d > maxMs) break;
+                    out.push(arr[i]);
+                    acc += d;
+                }
+                arr = out;
+            } else {
+                arr = arr.slice(0, Math.max(1, Math.floor(limit)));
+            }
+        }
+        return arr;
+    }
     function openOrganizeLibrary() { organizeLibrarySheet.open(); }
     function openPlaylistDescription() {
         const pl = Library.playlists.find(p => p.id === selectedPlaylist);
@@ -472,9 +570,14 @@ Window {
             window: win
             current: win.section
             selectedPlaylist: win.selectedPlaylist
+            smartPlaylists: win.smartPlaylists
+            smartTracksFn: win.tracksForSmartPlaylist
             onNavigate: (sec, pl) => win.go(sec, pl)
             onNewPlaylistRequested: win.createNewPlaylist()
             onRenamePlaylistRequested: (plId, name) => win.renamePlaylistPrompt(plId, name)
+            onEditSmartPlaylistRequested: id => win.editSmartPlaylist(id)
+            onRenameSmartPlaylistRequested: (id, name) => win.renameSmartPlaylistPrompt(id, name)
+            onDeleteSmartPlaylistRequested: id => win.deleteSmartPlaylist(id)
             onExportPlaylistRequested: plId => {
                 win.go("playlist", plId);
                 win.exportSelectedPlaylist();
@@ -527,6 +630,10 @@ Window {
                         if (win.section === "playlist") {
                             const pl = Library.playlists.find(p => p.id === win.selectedPlaylist);
                             return pl ? pl.name : "Playlist";
+                        }
+                        if (win.section === "smart") {
+                            const spl = win.smartPlaylists.find(s => s.id === win.selectedPlaylist);
+                            return spl ? spl.name : "Smart Playlist";
                         }
                         return "Music";
                     }
@@ -763,7 +870,7 @@ Window {
                 // Songs / Album Detail / Playlist / Search track table
                 ListView {
                     id: trackList
-                    visible: win.selectedAlbum !== "" || win.section === "songs" || win.section === "search" || win.section === "playlist"
+                    visible: win.selectedAlbum !== "" || win.section === "songs" || win.section === "search" || win.section === "playlist" || win.section === "smart"
                     anchors.fill: parent
                     bottomMargin: 92
                     clip: true
@@ -771,6 +878,10 @@ Window {
                         if (win.selectedAlbum !== "") return Library.tracksForAlbum(win.selectedAlbum);
                         if (win.section === "search") return Library.searchTracks(win.searchQuery);
                         if (win.section === "playlist") return Library.tracksForPlaylist(win.selectedPlaylist);
+                        if (win.section === "smart") {
+                            const spl = win.smartPlaylists.find(s => s.id === win.selectedPlaylist);
+                            return win.tracksForSmartPlaylist(spl);
+                        }
                         return Library.tracks;
                     }
 
@@ -2422,10 +2533,8 @@ Window {
         SmartPlaylistSheet {
             id: smartPlaylistSheet
             visible: false
-            onCreated: (name, spec) => {
-                const id = Library.createPlaylist(name);
-                win.go("playlist", id);
-            }
+            onCreated: (name, spec) => win.createSmartPlaylist(name, spec)
+            onUpdated: (id, name, spec) => win.updateSmartPlaylist(id, name, spec)
         }
         OrganizeLibrarySheet {
             id: organizeLibrarySheet

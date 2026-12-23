@@ -12,10 +12,15 @@ Item {
     required property Window window
     property string current: "home"
     property string selectedPlaylist: ""
+    property var smartPlaylists: []
+    property var smartTracksFn: null
     signal navigate(string section, string playlistId)
     signal newPlaylistRequested()
     signal exportPlaylistRequested(string playlistId)
     signal renamePlaylistRequested(string playlistId, string currentName)
+    signal editSmartPlaylistRequested(string smartId)
+    signal renameSmartPlaylistRequested(string smartId, string currentName)
+    signal deleteSmartPlaylistRequested(string smartId)
 
     width: Look.sidebarWidth
     clip: true
@@ -103,14 +108,24 @@ Item {
                 onPressed: mouse => {
                     if (mouse.button === Qt.RightButton && nav.playlistId !== "") {
                         sidebar.navigate(nav.key, nav.playlistId);
-                        playlistMenu.targetId = nav.playlistId;
-                        playlistMenu.targetName = nav.label;
-                        playlistMenu.open();
+                        if (nav.key === "smart") {
+                            smartPlaylistMenu.targetId = nav.playlistId;
+                            smartPlaylistMenu.targetName = nav.label;
+                            smartPlaylistMenu.open();
+                        } else {
+                            playlistMenu.targetId = nav.playlistId;
+                            playlistMenu.targetName = nav.label;
+                            playlistMenu.open();
+                        }
                     }
                 }
                 onClicked: mouse => {
                     if (mouse.button === Qt.LeftButton)
                         sidebar.navigate(nav.key, nav.playlistId);
+                }
+                onDoubleClicked: mouse => {
+                    if (mouse.button === Qt.LeftButton && nav.key === "smart" && nav.playlistId !== "")
+                        sidebar.editSmartPlaylistRequested(nav.playlistId);
                 }
             }
         }
@@ -150,6 +165,17 @@ Item {
 
                 SectionHead { text: "Playlists" }
                 NavRow { key: "playlists"; iconName: "playlists"; label: "All Playlists" }
+
+                Repeater {
+                    model: sidebar.smartPlaylists
+                    NavRow {
+                        required property var modelData
+                        key: "smart"
+                        playlistId: modelData.id
+                        iconName: "smart"
+                        label: modelData.name || "Smart Playlist"
+                    }
+                }
 
                 Repeater {
                     model: Library.playlists
@@ -292,6 +318,71 @@ Item {
                 if (sidebar.selectedPlaylist === id)
                     sidebar.navigate("playlists", "");
             }
+        }
+    }
+
+    Platform.Menu {
+        id: smartPlaylistMenu
+        property string targetId: ""
+        property string targetName: ""
+        function smartList() {
+            const spl = (sidebar.smartPlaylists || []).find(s => s.id === targetId);
+            return (spl && sidebar.smartTracksFn) ? sidebar.smartTracksFn(spl) : [];
+        }
+        Platform.MenuItem {
+            text: "Play"
+            enabled: smartPlaylistMenu.targetId !== ""
+            onTriggered: {
+                const list = smartPlaylistMenu.smartList();
+                if (list.length > 0) Library.playFromList(list, 0);
+            }
+        }
+        Platform.MenuItem {
+            text: "Shuffle"
+            enabled: smartPlaylistMenu.targetId !== ""
+            onTriggered: {
+                const list = smartPlaylistMenu.smartList();
+                if (list.length > 0) {
+                    Library.shuffle = true;
+                    Library.playFromList(list, 0);
+                }
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Play Next"
+            enabled: smartPlaylistMenu.targetId !== ""
+            onTriggered: {
+                const list = smartPlaylistMenu.smartList();
+                for (let i = list.length - 1; i >= 0; --i)
+                    if (list[i]?.path) Library.playNext(list[i].path);
+            }
+        }
+        Platform.MenuItem {
+            text: "Play Later"
+            enabled: smartPlaylistMenu.targetId !== ""
+            onTriggered: {
+                const list = smartPlaylistMenu.smartList();
+                for (let i = 0; i < list.length; ++i)
+                    if (list[i]?.path) Library.addToQueue(list[i].path);
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Edit Smart Playlist…"
+            enabled: smartPlaylistMenu.targetId !== ""
+            onTriggered: sidebar.editSmartPlaylistRequested(smartPlaylistMenu.targetId)
+        }
+        Platform.MenuItem {
+            text: "Rename Smart Playlist…"
+            enabled: smartPlaylistMenu.targetId !== ""
+            onTriggered: sidebar.renameSmartPlaylistRequested(smartPlaylistMenu.targetId, smartPlaylistMenu.targetName)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Delete Smart Playlist"
+            enabled: smartPlaylistMenu.targetId !== ""
+            onTriggered: sidebar.deleteSmartPlaylistRequested(smartPlaylistMenu.targetId)
         }
     }
 }
