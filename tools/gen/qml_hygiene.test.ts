@@ -4702,4 +4702,87 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("79. R2521–R2529 zero bare dup(), 100% canConvert<QDBusArgument>(), 100% shell FileView printErrors:false & R2521–R2529 guards stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide C/C++ invariants across all 21 live roots:
+        // (1) ZERO bare dup() calls (must use F_DUPFD_CLOEXEC),
+        // (2) 100% type-checked canConvert<QDBusArgument>() before value<QDBusArgument>().
+        const cppRoots = [
+            "activity-monitor/src", "calculator/src", "calendar/src", "decoration/src",
+            "disk-utility/src", "files/src", "files/tools", "fontbook/src", "glass",
+            "input", "kit", "mail/src", "messages/src", "music/src", "notes/src",
+            "photos/src", "preview-app/src", "reminders/src", "settings/src",
+            "style/src", "textedit/src",
+        ];
+        const walkCpp = (dir: string, cb: (file: string, src: string) => void) => {
+            if (!existsSync(dir)) return;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) walkCpp(full, cb);
+                else if (/\.(c|cc|cpp|h|hpp)$/.test(ent.name)) cb(full, readFileSync(full, "utf8"));
+            }
+        };
+        for (const r of cppRoots) {
+            walkCpp(join(ROOT, r), (file, src) => {
+                const lines = src.split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i]!;
+                    if (/\bdup\s*\(/.test(line))
+                        missing.push(`${relative(ROOT, file)}:${i + 1} uses bare dup() instead of F_DUPFD_CLOEXEC`);
+                    if (line.includes("value<QDBusArgument>()")) {
+                        const ctx = lines.slice(Math.max(0, i - 4), i + 1).join("\n");
+                        if (!ctx.includes("canConvert<QDBusArgument>()"))
+                            missing.push(`${relative(ROOT, file)}:${i + 1} missing canConvert<QDBusArgument>() before value<QDBusArgument>()`);
+                    }
+                }
+            });
+        }
+
+        // Permanent shell invariant: every FileView in shell/*.qml sets printErrors: false
+        for (const file of collectQml(join(ROOT, "shell"))) {
+            const lines = readFileSync(file, "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                if (!lines[i]!.includes("FileView {")) continue;
+                const block = lines.slice(i, Math.min(lines.length, i + 12)).join("\n");
+                if (!block.includes("printErrors: false"))
+                    missing.push(`${relative(ROOT, file)}:${i + 1} FileView missing printErrors: false`);
+            }
+        }
+
+        // R2521–R2523: Preview PDFium QRecursiveMutex & S_ISREG EXIF, Portal cleanBasename/activate, Places icloud watch, DiskUtility/FontBook
+        if (!readFileSync(join(ROOT, "preview-app/src/pages.h"), "utf8").includes("std::shared_ptr<QRecursiveMutex>"))
+            missing.push("preview-app/src/pages.h missing QRecursiveMutex PDFium synchronization");
+        if (!readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8").includes("m_document->setPassword(QString());"))
+            missing.push("preview-app/src/document.cpp missing password reset on setSource");
+        if (!readFileSync(join(ROOT, "preview-app/src/info.cpp"), "utf8").includes("S_ISREG(st.st_mode)"))
+            missing.push("preview-app/src/info.cpp missing S_ISREG EXIF guard");
+        if (!readFileSync(join(ROOT, "textedit/src/docx.cpp"), "utf8").includes("symLinkTarget().isEmpty()"))
+            missing.push("textedit/src/docx.cpp missing symlink skip");
+        if (!readFileSync(join(ROOT, "files/src/portal.cpp"), "utf8").includes("KWindowSystem::activateWindow(window);"))
+            missing.push("files/src/portal.cpp missing Wayland activateWindow");
+        if (!readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8").includes("Disk image size must be between 1 MB and 1 PB."))
+            missing.push("disk-utility/src/disks.cpp missing finite newImage size bounds");
+        if (!readFileSync(join(ROOT, "fontbook/src/library.cpp"), "utf8").includes("isRegularPath("))
+            missing.push("fontbook/src/library.cpp missing S_ISREG isRegularPath guard");
+
+        // R2524–R2529: MJS fuzz wave 1+2, Activity Monitor NaN-safe sort, Files Previews Flow bounds, Search JWT/cache & PKGBUILD __pycache__
+        if (!readFileSync(join(ROOT, "kit/days.mjs"), "utf8").includes("Math.abs(by) > 3650000"))
+            missing.push("kit/days.mjs missing addDays overflow guard");
+        if (!readFileSync(join(ROOT, "photos/qml/photos.mjs"), "utf8").includes("Number.isFinite(millions)"))
+            missing.push("photos/qml/photos.mjs missing megapixels finiteness guard");
+        if (!readFileSync(join(ROOT, "calendar/qml/calendar.mjs"), "utf8").includes("delta <= 36500"))
+            missing.push("calendar/qml/calendar.mjs missing parseQuickEvent delta bound");
+        if (!readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8").includes("if (!std::isfinite(ca)) ca = -1.0;"))
+            missing.push("activity-monitor/src/sampler.cpp missing NaN-safe sort comparator");
+        if (!readFileSync(join(ROOT, "files/src/previews.cpp"), "utf8").includes("kMaxPlainChars"))
+            missing.push("files/src/previews.cpp missing Flow plainText char cap");
+        if (!readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8").includes("Number.isFinite(expDate.getTime())"))
+            missing.push("shell/search_convert.mjs missing JWT huge-exp guard");
+        if (!readFileSync(join(ROOT, "packaging/PKGBUILD"), "utf8").includes("shell/__pycache__"))
+            missing.push("packaging/PKGBUILD missing shell/__pycache__ strip");
+
+        expect(missing).toEqual([]);
+    });
 });
