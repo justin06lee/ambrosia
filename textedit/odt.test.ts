@@ -459,4 +459,14 @@ test("xml handles single-quoted '>' attrs & uppercase &#X...; refs, and ODT acce
         + `</office:automatic-styles><office:body><office:text><text:p><text:span text:style-name="T1">Color</text:span></text:p></office:text></office:body></office:document-content>`;
     const doc = Odt.parse({ "content.xml": content });
     expect(doc.paragraphs[0].runs[0]).toMatchObject({ text: "Color", color: "#ff00aa", background: "#102030" });
+
+    // Prototype extension/font/style names must not match Object.prototype
+    expect(Odt.isPicture("photo.constructor")).toBe(false);
+    expect(Odt.isPicture("photo.toString")).toBe(false);
+    const tricky = `<office:document-content ${ns}><office:automatic-styles>`
+        + `<style:style style:name="P1" style:family="paragraph"><style:paragraph-properties fo:text-align="constructor"/><style:text-properties style:font-name="constructor"/></style:style>`
+        + `</office:automatic-styles><office:body><office:text><text:p text:style-name="P1">Safe</text:p></office:text></office:body></office:document-content>`;
+    const parsedTricky = Odt.parse({ "content.xml": tricky });
+    expect(parsedTricky.paragraphs[0].align).toBe("left");
+    expect(parsedTricky.paragraphs[0].runs[0].family).toBe("constructor");
 });

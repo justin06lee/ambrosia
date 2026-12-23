@@ -117,11 +117,11 @@ function colorOf(value) {
     return "";
 }
 
-const highlights = { yellow: "#ffff00", green: "#00ff00", cyan: "#00ffff", magenta: "#ff00ff", blue: "#0000ff", red: "#ff0000",
+const highlights = Object.assign(Object.create(null), { yellow: "#ffff00", green: "#00ff00", cyan: "#00ffff", magenta: "#ff00ff", blue: "#0000ff", red: "#ff0000",
                      darkBlue: "#000080", darkCyan: "#008080", darkGreen: "#008000", darkMagenta: "#800080", darkRed: "#800000",
-                     darkYellow: "#808000", darkGray: "#808080", lightGray: "#c0c0c0", black: "#000000", white: "#ffffff" };
+                     darkYellow: "#808000", darkGray: "#808080", lightGray: "#c0c0c0", black: "#000000", white: "#ffffff" });
 
-const alignments = { left: "left", start: "left", center: "center", right: "right", end: "right", both: "justify", distribute: "justify" };
+const alignments = Object.assign(Object.create(null), { left: "left", start: "left", center: "center", right: "right", end: "right", both: "justify", distribute: "justify" });
 
 // What a document that says nothing looks like (Word's own defaults).
 const runDefaults = { family: "Times New Roman", size: 10, bold: false, italic: false, underline: false, strike: false,
@@ -145,6 +145,8 @@ const symbolFonts = ["Symbol", "Wingdings", "Wingdings 2", "Wingdings 3", "Webdi
 // use area, F000 up); nothing for one this file has no like for. A
 // character of any other font is itself.
 function symbolChar(font, code) {
+    if (!Number.isInteger(code) || code < 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff))
+        return "";
     if (!symbolFonts.includes(font))
         return code >= 0xf000 && code <= 0xf0ff ? "" : String.fromCodePoint(code);
     const low = code & 0xff;
@@ -186,11 +188,13 @@ const hasSymbols = (text) => {
     return false;
 };
 
+const bulletMarks = Object.assign(Object.create(null), { "⁃": "hyphen", "✓": "check", "◆": "diamond", "▫": "box" });
+
 // A list level's bullet as one of our three marks.
 function bullet(text) {
     if (text === "o" || text === "◦" || text === "○")
         return "circle";
-    const other = { "⁃": "hyphen", "✓": "check", "◆": "diamond", "▫": "box" }[text];
+    const other = bulletMarks[text];
     if (other)
         return other;
     if (["\uf0a7", "§", "▪", "■", "\uf06e", "□", "\uf0a8", "◾", "◼"].includes(text))
@@ -198,8 +202,8 @@ function bullet(text) {
     return "disc";
 }
 
-const numberFormats = { decimal: "decimal", decimalZero: "decimal", lowerLetter: "lower-alpha", upperLetter: "upper-alpha",
-                        lowerRoman: "lower-roman", upperRoman: "upper-roman" };
+const numberFormats = Object.assign(Object.create(null), { decimal: "decimal", decimalZero: "decimal", lowerLetter: "lower-alpha", upperLetter: "upper-alpha",
+                        lowerRoman: "lower-roman", upperRoman: "upper-roman" });
 
 /** A field's instruction as the address it links to (HYPERLINK "…"), or
  *  nothing: any other field, or a link to a place in the document itself. */
@@ -325,7 +329,7 @@ function relations(parts, of) {
     const slash = of.lastIndexOf("/");
     const folder = of.slice(0, slash + 1);
     const source = parts[folder + "_rels/" + of.slice(slash + 1) + ".rels"];
-    const out = {};
+    const out = Object.create(null);
     if (source === undefined)
         return out;
     for (const rel of children(child(xml(source), "Relationships"), "Relationship")) {
@@ -389,7 +393,7 @@ export function parse(parts) {
     }
 
     // The styles: each one's own properties, and what it is based on.
-    const styles = { byId: {}, usual: {}, run: {}, para: {} };
+    const styles = { byId: Object.create(null), usual: Object.create(null), run: {}, para: {} };
     const styled = child(linked("styles", "styles.xml"), "w:styles");
     if (styled) {
         const defaults = child(styled, "w:docDefaults");
@@ -403,7 +407,7 @@ export function parse(parts) {
                 styles.usual[type] = id;
         }
     }
-    const chains = {};
+    const chains = Object.create(null);
     // A style and those it is based on, the first of them first.
     const chain = (id) => {
         if (id === undefined || !styles.byId[id])
@@ -417,7 +421,7 @@ export function parse(parts) {
         }
         return chains[id] = out;
     };
-    const bases = {};
+    const bases = Object.create(null);
     // What a paragraph of a style starts from (in a table of a style).
     const inherited = (style, tableStyle) => {
         const key = (style ?? "") + "\n" + (tableStyle ?? "");
@@ -464,18 +468,18 @@ export function parse(parts) {
     let broke = false;
 
     // The lists: each one's levels, as the numbering part sets them out.
-    const lists = {};
+    const lists = Object.create(null);
     const numbered = child(linked("numbering", "numbering.xml"), "w:numbering");
     if (numbered) {
-        const abstracts = {};
+        const abstracts = Object.create(null);
         for (const one of children(numbered, "w:abstractNum")) {
-            const levels = {};
+            const levels = Object.create(null);
             for (const level of children(one, "w:lvl"))
                 levels[level.a["w:ilvl"] ?? "0"] = level;
             abstracts[one.a["w:abstractNumId"] ?? ""] = levels;
         }
         for (const one of children(numbered, "w:num")) {
-            const over = {}, starts = {};
+            const over = Object.create(null), starts = Object.create(null);
             for (const set of children(one, "w:lvlOverride")) {
                 const level = child(set, "w:lvl"), start = val(set, "w:startOverride");
                 if (level)
@@ -483,7 +487,7 @@ export function parse(parts) {
                 if (start !== undefined)
                     starts[set.a["w:ilvl"] ?? "0"] = start;
             }
-            lists[one.a["w:numId"] ?? ""] = { levels: abstracts[val(one, "w:abstractNumId") ?? ""] ?? {}, over, starts };
+            lists[one.a["w:numId"] ?? ""] = { levels: abstracts[val(one, "w:abstractNumId") ?? ""] ?? Object.create(null), over, starts };
         }
     }
     // A list item's marker; null where its level says it has none.

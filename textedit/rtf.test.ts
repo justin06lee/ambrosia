@@ -483,4 +483,9 @@ test("UTF-8 ansicpg65001 byte sequences, direct scalar \\uN, and bidi/zero-width
     const src = "{\\rtf1\\ansi\\ansicpg65001{\\fonttbl\\f0 Helvetica;}\\f0\\fs24 Caf\\'c3\\'a9 \\'ec\\'84\\'9c\\'ec\\'9a\\'b8 \\'f0\\'9f\\'98\\'80 \\u128640? a\\zwj b\\zwnj c\\lrm d\\rlm}";
     const parsed = Rtf.parse(src);
     expect(parsed.paragraphs[0].runs.map((r: any) => r.text).join("")).toBe("Café 서울 😀 🚀 a\u200db\u200cc\u200ed\u200f");
+
+    // Traversal attachment names (.. or backslash) are rejected in NeXTGraphic
+    const badGraphic = "{\\rtf1\\ansi{\\fonttbl\\f0 Helvetica;}\\f0\\fs24 {{\\NeXTGraphic ..\\\\secret.png \\width100\\height100} }ok}";
+    const parsedBad = Rtf.parse(badGraphic);
+    expect(parsedBad.paragraphs[0].runs.some((r: any) => r.attachment)).toBe(false);
 });
