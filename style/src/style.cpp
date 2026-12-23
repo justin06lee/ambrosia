@@ -22,8 +22,10 @@
 #include <QCalendarWidget>
 #include <QComboBox>
 #include <QDate>
+#include <QDateTime>
 #include <QElapsedTimer>
 #include <QEvent>
+#include <QFileInfo>
 #include <QHash>
 #include <QHeaderView>
 #include <QItemDelegate>
@@ -914,6 +916,41 @@ int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *
         return false;
     case SH_ScrollBar_MiddleClickAbsolutePosition:
         return true;
+    case SH_ScrollBar_LeftClickAbsolutePosition: {
+        // Follows System Settings › Appearance › Click in the scroll bar to
+        // (kdeglobals [KDE] ScrollbarLeftClickNavigatesByPage: true = next page, false = spot clicked).
+        const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
+        static qint64 s_mtime = -1;
+        static bool s_jumpToSpot = false;
+        const qint64 mt = QFileInfo(cfg).lastModified().toMSecsSinceEpoch();
+        if (mt != s_mtime) {
+            s_mtime = mt;
+            QSettings s(cfg, QSettings::IniFormat);
+            s.beginGroup(QStringLiteral("KDE"));
+            s_jumpToSpot = !s.value(QStringLiteral("ScrollbarLeftClickNavigatesByPage"), true).toBool();
+            s.endGroup();
+        }
+        return s_jumpToSpot;
+    }
+    case SH_ItemView_ActivateItemOnSingleClick:
+        // macOS always requires double-click to activate items in lists/views.
+        return false;
+    case SH_Widget_Animation_Duration: {
+        const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
+        static qint64 s_animMtime = -1;
+        static bool s_reduceMotion = false;
+        const qint64 mt = QFileInfo(cfg).lastModified().toMSecsSinceEpoch();
+        if (mt != s_animMtime) {
+            s_animMtime = mt;
+            QSettings s(cfg, QSettings::IniFormat);
+            s.beginGroup(QStringLiteral("KDE"));
+            s_reduceMotion = s.value(QStringLiteral("AnimationDurationFactor"), 1.0).toDouble() == 0.0;
+            s.endGroup();
+        }
+        if (s_reduceMotion)
+            return 0;
+        break;
+    }
     case SH_Menu_Scrollable:
         return true;
     case SH_Menu_SloppySubMenus:
