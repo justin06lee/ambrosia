@@ -925,4 +925,32 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("every static PaneIcon { glyph: '...' } in settings/qml resolves to a real key in settings/qml/glyphs.js", () => {
+        const glyphsPath = join(ROOT, "settings/qml/glyphs.js");
+        const cleanJs = readFileSync(glyphsPath, "utf8")
+            .replace(/^\s*\.pragma\s+library\s*$/gm, "")
+            .replace(/\bexport\s+/g, "");
+        const mObj = cleanJs.match(/\b(?:const|var|let)\s+(\w+)\s*=\s*\{/);
+        expect(mObj).toBeTruthy();
+        const tableName = mObj![1];
+        const obj = new Function(`${cleanJs}\nreturn ${tableName};`)();
+        const keys = new Set(Object.keys(obj ?? {}));
+
+        const missing: string[] = [];
+        for (const file of collectQml(join(ROOT, "settings/qml"))) {
+            const src = readFileSync(file, "utf8");
+            for (const pm of src.matchAll(/\bPaneIcon\s*\{([^{}]*)\}/g)) {
+                const body = pm[1] ?? "";
+                const gm = body.match(/\bglyph\s*:\s*"([A-Za-z0-9_-]+)"(?!\s*\+)/);
+                if (!gm) continue;
+                const gName = gm[1] ?? "";
+                if (!keys.has(gName)) {
+                    const lineNum = src.slice(0, pm.index ?? 0).split("\n").length;
+                    missing.push(`${relative(ROOT, file)}:${lineNum}: PaneIcon glyph "${gName}" not in settings/qml/glyphs.js`);
+                }
+            }
+        }
+        expect(missing).toEqual([]);
+    });
 });
