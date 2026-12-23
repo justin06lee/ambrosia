@@ -2533,4 +2533,68 @@ describe("QML runtime hygiene", () => {
             missing.push('packaging/keyd/command-option missing "m = C-A-m" (Messages Hide Alerts)');
         expect(missing).toEqual([]);
     });
+
+    test("Kit C++ headers, keyd navigation, fontconfig aliases, NC/Spotlight engines & Calendar/Reminders fixes stay wired (R2271–R2279)", () => {
+        const missing: string[] = [];
+
+        // R2271: Kit C++ speech cancel, live recentItemsLimit, and Notes/Messages share
+        const recentsH = readFileSync(join(ROOT, "kit/recents.h"), "utf8");
+        if (!recentsH.includes("recentItemsLimit"))
+            missing.push("kit/recents.h missing recentItemsLimit");
+        const speechH = readFileSync(join(ROOT, "kit/speech.h"), "utf8");
+        if (!speechH.includes("--cancel"))
+            missing.push("kit/speech.h missing spd-say --cancel");
+        const shareH = readFileSync(join(ROOT, "kit/share.h"), "utf8");
+        if (!shareH.includes("ambrosia-notes") || !shareH.includes("ambrosia-messages"))
+            missing.push("kit/share.h missing ambrosia-notes/ambrosia-messages share");
+
+        // R2273: keyd Alt+Left/Alt+Right/Ctrl+Home/Ctrl+End navigation in Settings, FontBook & Music
+        for (const rel of [
+            "settings/qml/SettingsWindow.qml",
+            "fontbook/qml/FontBookWindow.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Alt+Left") || !src.includes("Alt+Right"))
+                missing.push(`${rel} missing Alt+Left/Alt+Right keyd navigation`);
+        }
+        const musicSrc = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        if (!musicSrc.includes("alt && event.key === Qt.Key_Left") || !musicSrc.includes("Qt.Key_Home"))
+            missing.push("music/qml/MusicWindow.qml missing keyd Alt+Left/Home navigation");
+
+        // R2274: Fontconfig -apple-system / BlinkMacSystemFont / ui-monospace / SFMono-Regular aliases
+        const fcTs = readFileSync(join(ROOT, "tools/gen/targets/fontconfig.ts"), "utf8");
+        for (const marker of ["-apple-system", "BlinkMacSystemFont", "ui-monospace", "SFMono-Regular", "Menlo"]) {
+            if (!fcTs.includes(marker))
+                missing.push(`tools/gen/targets/fontconfig.ts missing ${marker}`);
+        }
+
+        // R2275–R2277: Shell NC Calendar, Focus weekday schedule, Recent Docs disambig, Weather 24h & Clipboard kind filter
+        const ncCal = readFileSync(join(ROOT, "shell/nc_calendar.mjs"), "utf8");
+        if (!ncCal.includes("BYDAY") || !ncCal.includes("COUNT"))
+            missing.push("shell/nc_calendar.mjs missing BYDAY/COUNT recurrence support");
+        const focusMjs = readFileSync(join(ROOT, "shell/focus_schedule.mjs"), "utf8");
+        if (!focusMjs.includes("days"))
+            missing.push("shell/focus_schedule.mjs missing weekday days filter");
+        const recentMjs = readFileSync(join(ROOT, "shell/recent_docs.mjs"), "utf8");
+        if (!recentMjs.includes(" — "))
+            missing.push("shell/recent_docs.mjs missing duplicate basename parent disambiguation");
+        const weatherMjs = readFileSync(join(ROOT, "shell/nc_weather.mjs"), "utf8");
+        if (!weatherMjs.includes("formatAstroTime"))
+            missing.push("shell/nc_weather.mjs missing formatAstroTime 24h formatting");
+        const clipMjs = readFileSync(join(ROOT, "shell/clipboard_history.mjs"), "utf8");
+        if (!clipMjs.includes("clipKind"))
+            missing.push("shell/clipboard_history.mjs missing clipKind");
+
+        // R2278–R2279: Calendar print title, single-day holidays/birthdays, negative BYMONTHDAY, yearly nth-weekday & natural-language year rollover
+        const calMjs = readFileSync(join(ROOT, "calendar/qml/calendar.mjs"), "utf8");
+        if (!calMjs.includes("hd.bold ? (hd.bold + \" \" + hd.light) : hd.light") || calMjs.includes("hd.head"))
+            missing.push("calendar/qml/calendar.mjs buildPrintModel title regression");
+        if (!calMjs.includes("rule.monthDay < 0"))
+            missing.push("calendar/qml/calendar.mjs missing negative BYMONTHDAY support");
+        const remMjs = readFileSync(join(ROOT, "reminders/qml/reminders.mjs"), "utf8");
+        if (!remMjs.includes("every\\s+3\\s+months") || !remMjs.includes("cand < todayStr"))
+            missing.push("reminders/qml/reminders.mjs missing next-year rollover or custom natural repeats");
+
+        expect(missing).toEqual([]);
+    });
 });
