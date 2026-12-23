@@ -318,13 +318,49 @@ Item {
     }
     Process {
         id: remReader
-        command: ["sh", "-c", 'dir="$HOME/.local/share/ambrosia/reminders"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
+        command: ["sh", "-c", 'dir="$HOME/.local/share/ambrosia/reminders"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; printf "X-AMBROSIA-FILE:%s\\n" "$f"; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
         stdout: StdioCollector {
             onStreamFinished: {
                 const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
-                nc.dueReminders = NcCal.parseDueReminders(chunks, nc.todayIso());
+                nc.dueReminders = NcCal.parseDueReminders(chunks, nc.todayIso(), Settings.clock24);
             }
         }
+    }
+    function completeReminder(item) {
+        if (!item) return;
+        nc.dueReminders = nc.dueReminders.filter(r => !(r.uid && item.uid ? r.uid === item.uid : (r.title === item.title && r.dueDate === item.dueDate)));
+        Session.sound("complete");
+        if (!item.file || !item.uid)
+            return;
+        const stamp = Qt.formatDateTime(new Date(), "yyyyMMdd'T'HHmmss'Z'");
+        Quickshell.execDetached(["python3", "-c",
+            'import os, sys\n'
+            + 'path, uid, stamp = sys.argv[1], sys.argv[2], sys.argv[3]\n'
+            + 'txt = open(path, "r", encoding="utf-8").read()\n'
+            + 'eol = "\\r\\n" if "\\r\\n" in txt else "\\n"\n'
+            + 'lines = txt.splitlines()\n'
+            + 'out, block, in_t, match = [], [], False, False\n'
+            + 'for ln in lines:\n'
+            + '  if ln == "BEGIN:VTODO": in_t, block, match = True, [ln], False\n'
+            + '  elif ln == "END:VTODO" and in_t:\n'
+            + '    if match:\n'
+            + '      hs = any(b.upper().startswith("STATUS:") for b in block)\n'
+            + '      hc = any(b.upper().startswith("COMPLETED:") for b in block)\n'
+            + '      upd = ["STATUS:COMPLETED" if b.upper().startswith("STATUS:") else ("COMPLETED:" + stamp if b.upper().startswith("COMPLETED:") else b) for b in block]\n'
+            + '      if not hs: upd.append("STATUS:COMPLETED")\n'
+            + '      if not hc: upd.append("COMPLETED:" + stamp)\n'
+            + '      out.extend(upd)\n'
+            + '    else: out.extend(block)\n'
+            + '    out.append(ln); in_t, block = False, []\n'
+            + '  elif in_t:\n'
+            + '    if ln.startswith("UID:") and ln[4:].strip() == uid: match = True\n'
+            + '    block.append(ln)\n'
+            + '  else: out.append(ln)\n'
+            + 'tmp = path + ".tmp"\n'
+            + 'open(tmp, "w", encoding="utf-8").write(eol.join(out) + eol)\n'
+            + 'os.replace(tmp, path)\n',
+            item.file, item.uid, stamp]);
+        nc.moved();
     }
     Process {
         id: notesReader
@@ -1152,26 +1188,37 @@ Item {
             Repeater {
                 model: nc.dueReminders.slice(0, 3)
                 Item {
+                    id: remRow
                     required property var modelData
                     width: parent.width; height: 22
                     Rectangle {
-                        y: 5; width: 12; height: 12; radius: 6
-                        color: "transparent"
+                        id: remCheck
+                        y: 4; width: 14; height: 14; radius: 7
+                        readonly property color ringColor: remRow.modelData.overdue ? Theme.color.palette.red : (remRow.modelData.color || Theme.accent.bg)
+                        color: remCheckMa.containsMouse ? Qt.alpha(ringColor, 0.24) : "transparent"
                         border.width: 1.5
-                        border.color: modelData.overdue ? Theme.color.palette.red : (modelData.color || Theme.accent.bg)
+                        border.color: ringColor
+                        MouseArea {
+                            id: remCheckMa
+                            anchors.fill: parent
+                            anchors.margins: -3
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: nc.completeReminder(remRow.modelData)
+                        }
                     }
                     Label {
-                        x: 18; width: parent.width - 78; anchors.verticalCenter: parent.verticalCenter
+                        x: 20; width: parent.width - 80; anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
-                        text: modelData.title
+                        text: remRow.modelData.title
                         font.pixelSize: 12
                         font.weight: Font.Medium
                     }
                     Label {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                        text: modelData.timeLabel
+                        text: remRow.modelData.timeLabel
                         font.pixelSize: 11
-                        color: modelData.overdue ? Theme.color.palette.red : Theme.color.label.secondary
+                        color: remRow.modelData.overdue ? Theme.color.palette.red : Theme.color.label.secondary
                     }
                 }
             }
