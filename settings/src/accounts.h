@@ -23,6 +23,8 @@ class Accounts : public QObject
     Q_PROPERTY(QStringList pictures READ pictures CONSTANT)
     Q_PROPERTY(bool changingPassword READ changingPassword NOTIFY changingPasswordChanged)
     Q_PROPERTY(QString autoLoginUser READ autoLoginUser NOTIFY autoLoginChanged)
+    // [{name, gid, members: [username, ...]}], sorted by name.
+    Q_PROPERTY(QVariantList groups READ groups NOTIFY groupsChanged)
 
 public:
     explicit Accounts(QObject *parent = nullptr);
@@ -34,6 +36,7 @@ public:
     QStringList pictures() const;
     bool changingPassword() const { return m_child > 0; }
     QString autoLoginUser() const { return m_autoLoginUser; }
+    QVariantList groups() const { return m_groups; }
 
     // Your password: done(true, "") or done(false, why), "old" when the old
     // one was wrong.
@@ -48,6 +51,10 @@ public:
     // Why a short name can't be used, or "".
     Q_INVOKABLE QString nameProblem(const QString &name) const;
     Q_INVOKABLE void setAutoLogin(const QString &username);
+    Q_INVOKABLE QString groupNameProblem(const QString &name) const;
+    Q_INVOKABLE void createGroup(const QString &name);
+    Q_INVOKABLE void deleteGroup(const QString &name);
+    Q_INVOKABLE void setGroupMember(const QString &group, const QString &username, bool member);
 
 public Q_SLOTS:
     void read();
@@ -56,6 +63,7 @@ Q_SIGNALS:
     void changed();
     void changingPasswordChanged();
     void autoLoginChanged();
+    void groupsChanged();
     void passwordDone(bool ok, const QString &message);
     // A user added or not (message why not).
     void createDone(bool ok, const QString &message);
@@ -67,9 +75,11 @@ private:
     void ptyReady();
     void finishPassword(bool killed);
     void readAutoLogin();
+    void readGroups();
     void call(const QString &path, const QString &method, const QVariantList &arguments, const char *what);
 
     QVariantList m_users;
+    QVariantList m_groups;
     QString m_autoLoginUser = QStringLiteral("off");
     bool m_passwordSet = true;
     // The passwd being answered: its pid, its terminal, what it has said.

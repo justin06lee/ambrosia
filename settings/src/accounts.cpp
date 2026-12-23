@@ -13,6 +13,7 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSet>
 #include <QSettings>
 #include <QSocketNotifier>
 #include <QTimer>
@@ -58,6 +59,7 @@ Accounts::Accounts(QObject *parent)
     bus.connect(accounts, QString(), userInterface, u"Changed"_s, this, SLOT(read()));
     read();
     readAutoLogin();
+    readGroups();
     m_ready = true;
 }
 
@@ -102,6 +104,7 @@ void Accounts::read()
         }
     }
     m_users = mine + others;
+    readGroups();
     if (m_ready)
         Q_EMIT changed();
 }
@@ -402,4 +405,134 @@ void Accounts::setAutoLogin(const QString &username)
             u"sh"_s, clean,
         });
     }
+}
+
+void Accounts::readGroups()
+{
+    QSet<QString> userNames;
+    for (const QVariant &u : m_users)
+        userNames.insert(u.toMap().value(u"name"_s).toString());
+
+    QVariantList found;
+    QFile file(u"/etc/group"_s);
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        while (!file.atEnd()) {
+            const QString line = QString::fromUtf8(file.readLine()).trimmed();
+            if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
+                continue;
+            const QStringList parts = line.split(QLatin1Char(':'));
+            if (parts.size() < 4)
+                continue;
+            const QString name = parts[0].trimmed();
+            bool ok = false;
+            const qlonglong gid = parts[2].toLongLong(&ok);
+            if (!ok || gid < 1000 || gid >= 60000)
+                continue;
+            QStringList members;
+            for (const QString &m : parts[3].split(QLatin1Char(','), Qt::SkipEmptyParts)) {
+                const QString trimmed = m.trimmed();
+                if (!trimmed.isEmpty() && !members.contains(trimmed))
+                    members.append(trimmed);
+            }
+            // Skip per-user private primary groups unless other members were added.
+            if (userNames.contains(name) && members.isEmpty())
+                continue;
+            found.append(QVariantMap{
+                {u"name"_s, name},
+                {u"gid"_s, gid},
+                {u"members"_s, members},
+            });
+        }
+    }
+    std::sort(found.begin(), found.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(u"name"_s).toString().compare(b.toMap().value(u"name"_s).toString(), Qt::CaseInsensitive) < 0;
+    });
+    if (found != m_groups) {
+        m_groups = found;
+        if (m_ready)
+            Q_EMIT groupsChanged();
+    }
+}
+
+QString Accounts::groupNameProblem(const QString &name) const
+{
+    const QString clean = name.trimmed();
+    if (clean.isEmpty())
+        return {};
+    static const QRegularExpression validGroup(u"^[a-z_][a-z0-9_-]{0,31}$"_s);
+    if (!validGroup.match(clean).hasMatch())
+        return tr("Use lowercase letters, digits, - and _, starting with a letter.");
+    for (const QVariant &g : m_groups) {
+        if (g.toMap().value(u"name"_s).toString() == clean)
+            return tr("A group with this name already exists.");
+    }
+    return {};
+}
+
+void Accounts::createGroup(const QString &name)
+{
+    const QString clean = name.trimmed();
+    if (clean.isEmpty() || !groupNameProblem(clean).isEmpty())
+        return;
+    if (dryRun("createGroup")) {
+        m_groups.append(QVariantMap{{u"name"_s, clean}, {u"gid"_s, 2000 + m_groups.size()}, {u"members"_s, QStringList{}}});
+        Q_EMIT groupsChanged();
+        return;
+    }
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        readGroups();
+        proc->deleteLater();
+    });
+    proc->start(u"pkexec"_s, {u"groupadd"_s, u"--"_s, clean});
+}
+
+void Accounts::deleteGroup(const QString &name)
+{
+    const QString clean = name.trimmed();
+    static const QRegularExpression validGroup(u"^[a-z_][a-z0-9_-]{0,31}$"_s);
+    if (!validGroup.match(clean).hasMatch())
+        return;
+    if (dryRun("deleteGroup")) {
+        m_groups.removeIf([&clean](const QVariant &g) { return g.toMap().value(u"name"_s).toString() == clean; });
+        Q_EMIT groupsChanged();
+        return;
+    }
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        readGroups();
+        proc->deleteLater();
+    });
+    proc->start(u"pkexec"_s, {u"groupdel"_s, u"--"_s, clean});
+}
+
+void Accounts::setGroupMember(const QString &group, const QString &username, bool member)
+{
+    const QString g = group.trimmed();
+    const QString u = username.trimmed();
+    static const QRegularExpression validIdent(u"^[a-z_][a-z0-9_-]{0,31}$"_s);
+    if (!validIdent.match(g).hasMatch() || !validIdent.match(u).hasMatch())
+        return;
+    if (dryRun("setGroupMember")) {
+        for (QVariant &entry : m_groups) {
+            QVariantMap m = entry.toMap();
+            if (m.value(u"name"_s).toString() != g)
+                continue;
+            QStringList members = m.value(u"members"_s).toStringList();
+            if (member && !members.contains(u))
+                members.append(u);
+            else if (!member)
+                members.removeAll(u);
+            m[u"members"_s] = members;
+            entry = m;
+        }
+        Q_EMIT groupsChanged();
+        return;
+    }
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        readGroups();
+        proc->deleteLater();
+    });
+    proc->start(u"pkexec"_s, {u"gpasswd"_s, member ? u"-a"_s : u"-d"_s, u, g});
 }
