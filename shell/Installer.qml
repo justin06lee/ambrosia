@@ -366,8 +366,8 @@ PanelWindow {
             anchors.centerIn: parent
             width: installer.size.width
             height: installer.size.height
-            scale: installer.open ? 1 : 0.96
-            Behavior on scale { NumberAnimation { duration: Theme.fade.base; easing.type: Easing.OutCubic } }
+            scale: (installer.open || Settings.reduceMotion) ? 1 : 0.96
+            Behavior on scale { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.OutCubic } }
 
             Glass {
                 anchors.fill: parent
@@ -643,7 +643,7 @@ PanelWindow {
                         height: parent.height
                         radius: height / 2
                         color: Theme.accent.bg
-                        Behavior on width { NumberAnimation { duration: Theme.fade.slow; easing.type: Easing.OutCubic } }
+                        Behavior on width { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.slow; easing.type: Easing.OutCubic } }
                     }
                 }
             }

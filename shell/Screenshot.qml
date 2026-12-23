@@ -489,14 +489,14 @@ Scope {
                 opacity: dragging ? Math.max(0.25, 1 - dragX / 140) : 1
 
                 Behavior on x {
-                    enabled: !thumb.dragging
+                    enabled: !thumb.dragging && !Settings.reduceMotion
                     NumberAnimation {
                         duration: Theme.choreography.screenshot.slide
                         easing.type: Easing.OutCubic
                     }
                 }
                 Behavior on dragX {
-                    enabled: !thumb.dragging
+                    enabled: !thumb.dragging && !Settings.reduceMotion
                     NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
                 }
 

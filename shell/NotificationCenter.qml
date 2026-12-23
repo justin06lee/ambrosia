@@ -769,7 +769,7 @@ Item {
                             height: parent.height
                             radius: 2
                             color: "#ff9f0a"
-                            Behavior on width { NumberAnimation { duration: 250 } }
+                            Behavior on width { NumberAnimation { duration: Settings.reduceMotion ? 0 : 250 } }
                         }
                     }
                 }

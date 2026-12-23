@@ -26,7 +26,7 @@ Capsule {
             height: Look.tabFace
             radius: height / 2
             color: Look.tabChosen
-            Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic } }
         }
         Repeater {
             model: Monitor.tabs

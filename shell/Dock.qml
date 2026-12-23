@@ -1151,7 +1151,7 @@ PanelWindow {
             return 1 + dock.swell * (1 + Math.cos(Math.PI * t)) / 2;
         }
         property real zoom: zoomTarget
-        Behavior on zoom { SmoothedAnimation { duration: 90; velocity: -1 } }
+        Behavior on zoom { enabled: !Settings.reduceMotion; SmoothedAnimation { duration: 90; velocity: -1 } }
         signal clicked(int modifiers)
         signal middleClicked
         signal menuRequested(real x, real y, bool alt)

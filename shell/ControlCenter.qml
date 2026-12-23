@@ -725,8 +725,8 @@ Item {
                                 color: Theme.color.accents[swatch.modelData].bg
                                 border.width: 0.5
                                 border.color: Qt.rgba(1, 1, 1, 0.30)
-                                scale: swatchArea.containsMouse ? 1.1 : 1
-                                Behavior on scale { SpringAnimation { spring: 6; damping: 0.4 } }
+                                scale: (!Settings.reduceMotion && swatchArea.containsMouse) ? 1.1 : 1
+                                Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 6; damping: 0.4 } }
                             }
                             MouseArea {
                                 id: swatchArea
@@ -801,7 +801,7 @@ Item {
         color: showOn ? "#ffffff" : Qt.rgba(1, 1, 1, 0.18)
         scale: (!Settings.reduceMotion && toggleArea.pressed) ? 0.92 : 1
         Behavior on color { ColorAnimation { duration: (!Settings.reduceMotion && cc.lit) ? Theme.choreography.controlCenter.lightUp : 0 } }
-        Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
+        Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
 
         Icon {
             anchors.centerIn: parent
@@ -902,8 +902,8 @@ Item {
         y: position.y
         width: cc.unit
         height: cc.unit
-        scale: circArea.pressed ? 0.92 : 1
-        Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
+        scale: (!Settings.reduceMotion && circArea.pressed) ? 0.92 : 1
+        Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
 
         Rectangle {
             anchors.fill: parent
@@ -983,8 +983,8 @@ Item {
         width: size
         height: size
         opacity: enabled ? 1 : 0.45
-        scale: transportArea.pressed ? 0.9 : 1
-        Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
+        scale: (!Settings.reduceMotion && transportArea.pressed) ? 0.9 : 1
+        Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
 
         Icon {
             anchors.centerIn: parent
@@ -1140,8 +1140,8 @@ Item {
                     height: 30
                     radius: 15
                     color: Qt.rgba(1, 1, 1, 0.16)
-                    scale: endArea.pressed ? 0.92 : 1
-                    Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
+                    scale: (!Settings.reduceMotion && endArea.pressed) ? 0.92 : 1
+                    Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
 
                     Icon {
                         anchors.centerIn: parent

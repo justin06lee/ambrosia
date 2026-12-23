@@ -221,8 +221,8 @@ PanelWindow {
             anchors.centerIn: parent
             width: welcome.size.width
             height: welcome.size.height
-            scale: welcome.open ? 1 : 0.96
-            Behavior on scale { NumberAnimation { duration: Theme.fade.base; easing.type: Easing.OutCubic } }
+            scale: (welcome.open || Settings.reduceMotion) ? 1 : 0.96
+            Behavior on scale { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.OutCubic } }
 
             Glass {
                 anchors.fill: parent

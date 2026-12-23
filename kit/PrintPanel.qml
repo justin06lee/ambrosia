@@ -1136,7 +1136,7 @@ Window {
                                     height: 12
                                     radius: 6
                                     color: panel.dark ? "#e9e9e9" : "#ffffff"
-                                    Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                                    Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: panel.printHeaderFooter = !panel.printHeaderFooter }
                             }
@@ -1178,7 +1178,7 @@ Window {
                                     height: 12
                                     radius: 6
                                     color: panel.dark ? "#e9e9e9" : "#ffffff"
-                                    Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                                    Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: panel.colored = !panel.colored }
                             }

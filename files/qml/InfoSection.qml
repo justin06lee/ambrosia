@@ -27,7 +27,7 @@ Column {
             size: 12
             rotation: section.open ? 90 : 0
             color: Theme.dark ? "#a6a5a5" : "#8b8b8b"
-            Behavior on rotation { NumberAnimation { duration: 120 } }
+            Behavior on rotation { NumberAnimation { duration: Theme.reduceMotion ? 0 : 120 } }
         }
         Label {
             x: 22.5
