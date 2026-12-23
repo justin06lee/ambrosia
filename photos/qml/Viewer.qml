@@ -224,6 +224,14 @@ Item {
                             muted: viewer.muted
                             volume: viewer.volume
                         }
+                        onSourceChanged: {
+                            if (Prefs.autoplay && !viewer.inPip && String(source) !== "")
+                                play();
+                        }
+                        Component.onCompleted: {
+                            if (Prefs.autoplay && !viewer.inPip && String(source) !== "")
+                                play();
+                        }
                     }
                     VideoOutput {
                         id: output

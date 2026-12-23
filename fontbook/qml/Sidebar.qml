@@ -12,7 +12,11 @@ Item {
     id: sidebar
 
     required property var window
-    readonly property var parts: Book.sections(Library.languages, window.collections, window.smartCollections)
+    readonly property var parts: Book.sections(
+        Prefs.showLanguages ? Library.languages : [],
+        window.collections,
+        Prefs.showSmartCollections ? window.smartCollections : []
+    )
     property bool sidebarFocused: true
 
     width: Look.sidebarWidth

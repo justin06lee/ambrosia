@@ -75,13 +75,18 @@ Window {
     }
 
     readonly property var families: Library.families
-    readonly property var listedFamilies: Book.listed(families, {
-        section: section,
-        search: toolbar.search.text,
-        collections: collections,
-        smartCollections: smartCollections,
-        filter: hasActiveFilter ? { source: filterSource, format: filterFormat, status: filterStatus, mono: filterMono } : null
-    })
+    readonly property var listedFamilies: {
+        const list = Book.listed(families, {
+            section: section,
+            search: toolbar.search.text,
+            collections: collections,
+            smartCollections: smartCollections,
+            filter: hasActiveFilter ? { source: filterSource, format: filterFormat, status: filterStatus, mono: filterMono } : null
+        });
+        if (toolbar.search.text.trim() !== "" && Prefs.maxSearchResults > 0 && list.length > Prefs.maxSearchResults)
+            return list.slice(0, Prefs.maxSearchResults);
+        return list;
+    }
     readonly property var selectedFamily: selected === "" ? null : (families.find(family => family.family === selected) ?? null)
     readonly property var openedFamily: opened === "" ? null : (families.find(family => family.family === opened) ?? null)
     readonly property var infoFamily: opened !== "" ? openedFamily : selectedFamily
