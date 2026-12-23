@@ -76,7 +76,8 @@ public:
             {QStringLiteral("gray"), QColor(0xa2a2a7)},
         };
         QFile file(QStringLiteral(":/qt/qml/Files/art/folder.svg"));
-        file.open(QIODevice::ReadOnly);
+        if (!file.open(QIODevice::ReadOnly))
+            return {};
         QString svg = QString::fromUtf8(file.readAll());
         if (const QColor tag = tags.value(id); tag.isValid()) {
             const QColor middle(0x63c4f0); // the front's middle blue
@@ -225,8 +226,10 @@ int main(int argc, char *argv[])
         // manager holds the name (a Dolphin started for it earlier), Files
         // waits in line and has it once that one quits.
         bus.registerObject(QStringLiteral("/org/freedesktop/FileManager1"), new FileManager1(&files), QDBusConnection::ExportScriptableSlots);
-        bus.interface()->registerService(QStringLiteral("org.freedesktop.FileManager1"), QDBusConnectionInterface::QueueService,
-                                         QDBusConnectionInterface::DontAllowReplacement);
+        if (bus.isConnected() && bus.interface()) {
+            bus.interface()->registerService(QStringLiteral("org.freedesktop.FileManager1"), QDBusConnectionInterface::QueueService,
+                                             QDBusConnectionInterface::DontAllowReplacement);
+        }
         // Every app's Open and Save come here too (portal.h): Files is the
         // session's file chooser for the desktop portal.
         bus.registerObject(QStringLiteral("/org/freedesktop/portal/desktop"), new Portal(&files), QDBusConnection::ExportScriptableSlots);

@@ -721,6 +721,8 @@ void MailStore::syncAll()
             const int take = std::min<int>(10, int(nums.size()));
             for (int k = 0; k < take; ++k) {
                 const QString seq = nums.at(nums.size() - 1 - k);
+                if (seq.isEmpty() || !std::all_of(seq.cbegin(), seq.cend(), [](QChar c) { return c.isDigit(); }))
+                    continue;
                 const QString msgId = accName + QLatin1Char(':') + seq;
                 if (!messageById(msgId).isEmpty())
                     continue;

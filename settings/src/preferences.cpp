@@ -46,15 +46,21 @@ void present(QDialog *dialog)
 {
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->winId();
-    if (QWindow *parent = QGuiApplication::focusWindow())
+    if (QWindow *parent = QGuiApplication::focusWindow(); parent && dialog->windowHandle())
         dialog->windowHandle()->setTransientParent(parent);
     dialog->open();
+}
+
+QString settingsJsonPath()
+{
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    return (cfg.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : cfg) + QStringLiteral("/ambrosia/settings.json");
 }
 }
 
 Preferences::Preferences(QObject *parent)
     : QObject(parent)
-    , m_path(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/settings.json"))
+    , m_path(settingsJsonPath())
 {
     QDir().mkpath(QFileInfo(m_path).path());
     // A write replaces the file, so its folder is watched too.
