@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import TextEditor
 import "rtf.mjs" as Rtf
@@ -1934,8 +1935,7 @@ Window {
                                 if (win.dataDetectors && context.link === "")
                                     context.detected = typing.detectDataAt(win.edit.textDocument, pos);
                             }
-                            const where = pointer.mapToItem(flick.contentItem, mouse.x, mouse.y);
-                            context.openAt(flick.contentItem, where.x, where.y);
+                            context.open();
                         }
                     }
                 }
@@ -1975,7 +1975,7 @@ Window {
                     }
                 }
             }
-            PopupMenu {
+            Platform.Menu {
                 id: context
                 // The misspelled word it was opened on ("" for none),
                 // where, and what it may have been.
@@ -1988,87 +1988,161 @@ Window {
                 property int linkAt: 0
                 // Data Detector hit ({ kind, text, value }) when enabled and not on an explicit link.
                 property var detected: ({})
-                items: (link === "" ? [] : [{ text: "Open Link", value: "openLink" }, { text: "Copy Link", value: "copyLink" }]
-                            .concat(win.readOnly ? [] : [{ text: "Edit Link…", value: "editLink" }, { text: "Remove Link", value: "removeLink" }], [{}]))
-                    .concat((link !== "" || !detected.kind) ? [] : (
-                        detected.kind === "url" ? [{ text: "Open “" + detected.text + "”", value: "detOpen" }, { text: "Copy Link", value: "detCopy" }, {}]
-                        : detected.kind === "email" ? [{ text: "New Email to “" + detected.text + "”", value: "detOpen" }, { text: "Copy Email Address", value: "detCopy" }, {}]
-                        : detected.kind === "phone" ? [{ text: "Call “" + detected.text + "”", value: "detOpen" }, { text: "Copy Phone Number", value: "detCopy" }, {}]
-                        : [{ text: "Copy Date “" + detected.text + "”", value: "detCopy" }, {}]
-                    ))
-                    .concat(word === "" ? [] : (guesses.length > 0 ? guesses.map(guess => ({ text: guess, value: "guess:" + guess }))
-                                                               : [{ text: "No Guesses Found", value: "none", enabled: false }])
-                        .concat([{}, { text: "Ignore Spelling", value: "ignore" }, { text: "Learn Spelling", value: "learn" }, {}]))
-                    .concat(((win.edit?.selectedText ?? "").trim() === "") ? [] : [
-                        { text: "Look Up “" + ((win.edit.selectedText.trim().length > 22) ? (win.edit.selectedText.trim().slice(0, 22) + "…") : win.edit.selectedText.trim()) + "”", value: "lookup" },
-                        { text: "Search with DuckDuckGo", value: "searchWeb" },
-                        {},
-                    ])
-                    .concat([
-                    { text: "Cut", value: "cut", enabled: !win.readOnly && (win.edit?.selectedText ?? "") !== "" },
-                    { text: "Copy", value: "copy", enabled: (win.edit?.selectedText ?? "") !== "" },
-                    { text: "Paste", value: "paste", enabled: win.canPaste },
-                    { text: "Paste and Match Style", value: "pastePlain", enabled: !win.readOnly && (win.edit?.canPaste ?? false) },
-                    {},
-                    { text: "Add Link…", value: "addLink", enabled: win.styled },
-                    { text: App.speaking ? "Stop Speaking" : "Start Speaking", value: "speak", enabled: App.speaking || (win.edit?.length ?? 0) > 0 },
-                ])
-                onChosen: (what) => {
-                    if (what.startsWith("guess:"))
-                        spelling.replace(context.at, context.length, what.slice(6));
-                    else if (what === "ignore")
-                        spelling.ignore(context.word);
-                    else if (what === "learn")
-                        spelling.learn(context.word);
-                    else if (what === "openLink")
-                        App.openLink(context.link);
-                    else if (what === "copyLink") {
+
+                readonly property string selText: (win.edit?.selectedText ?? "").trim()
+                readonly property string selShort: selText.length > 22 ? (selText.slice(0, 22) + "…") : selText
+                readonly property bool hasDet: link === "" && !!(detected && detected.kind)
+
+                // Link items
+                Platform.MenuItem { visible: context.link !== ""; text: "Open Link"; onTriggered: { App.openLink(context.link); win.takeKeys(); } }
+                Platform.MenuItem {
+                    visible: context.link !== ""
+                    text: "Copy Link"
+                    onTriggered: {
                         const found = hands.linkAt(context.linkAt);
-                        const label = found.link !== undefined ? edit.getText(found.start, found.end) : context.link;
+                        const label = found.link !== undefined ? win.edit.getText(found.start, found.end) : context.link;
                         App.copyLink(context.link, label);
+                        win.takeKeys();
                     }
-                    else if (what === "detOpen")
-                        App.openLink(context.detected.value);
-                    else if (what === "detCopy") {
+                }
+                Platform.MenuItem {
+                    visible: context.link !== "" && !win.readOnly
+                    text: "Edit Link…"
+                    onTriggered: {
+                        const found = hands.linkAt(context.linkAt);
+                        if (found.link !== undefined)
+                            linkSheet.ask(found.link, (typed) => hands.setLink(found.start, found.end, win.addressOf(typed)));
+                    }
+                }
+                Platform.MenuItem { visible: context.link !== "" && !win.readOnly; text: "Remove Link"; onTriggered: { win.removeLink(context.linkAt); win.takeKeys(); } }
+                Platform.MenuSeparator { visible: context.link !== "" }
+
+                // Data Detector items
+                Platform.MenuItem {
+                    visible: context.hasDet && (context.detected.kind === "url" || context.detected.kind === "email" || context.detected.kind === "phone")
+                    text: !context.hasDet ? "" : (
+                        context.detected.kind === "url" ? ("Open “" + context.detected.text + "”")
+                        : context.detected.kind === "email" ? ("New Email to “" + context.detected.text + "”")
+                        : ("Call “" + context.detected.text + "”")
+                    )
+                    onTriggered: { App.openLink(context.detected.value); win.takeKeys(); }
+                }
+                Platform.MenuItem {
+                    visible: context.hasDet
+                    text: !context.hasDet ? "" : (
+                        context.detected.kind === "url" ? "Copy Link"
+                        : context.detected.kind === "email" ? "Copy Email Address"
+                        : context.detected.kind === "phone" ? "Copy Phone Number"
+                        : ("Copy Date “" + context.detected.text + "”")
+                    )
+                    onTriggered: {
                         if (context.detected.kind === "url")
                             App.copyLink(context.detected.value, context.detected.text);
                         else
                             App.copyText(context.detected.text);
+                        win.takeKeys();
                     }
-                    else if (what === "removeLink")
-                        win.removeLink(context.linkAt);
-                    else if (what === "editLink") {
-                        const found = hands.linkAt(context.linkAt);
-                        if (found.link !== undefined)
-                            linkSheet.ask(found.link, (typed) => hands.setLink(found.start, found.end, win.addressOf(typed)));
-                        return;
-                    }
-                    else if (what === "lookup") {
-                        const sel = (win.edit?.selectedText ?? "").trim();
-                        if (sel !== "") Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]));
-                    }
-                    else if (what === "searchWeb") {
-                        const sel = (win.edit?.selectedText ?? "").trim();
-                        if (sel !== "") Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel));
-                    }
-                    else if (what === "addLink") {
-                        win.link();
-                        return;
-                    }
-                    else if (what === "speak") {
-                        if (App.speaking) win.stopSpeaking();
-                        else win.startSpeaking();
-                    }
-                    else if (what === "cut")
-                        win.cut();
-                    else if (what === "copy")
-                        win.copy();
-                    else if (what === "pastePlain")
-                        win.pastePlain();
-                    else
-                        win.paste();
-                    win.takeKeys();
                 }
+                Platform.MenuSeparator { visible: context.hasDet }
+
+                // Spelling suggestions
+                Instantiator {
+                    model: context.word !== "" ? context.guesses : []
+                    delegate: Platform.MenuItem {
+                        required property var modelData
+                        text: String(modelData)
+                        onTriggered: { spelling.replace(context.at, context.length, String(modelData)); win.takeKeys(); }
+                    }
+                    onObjectAdded: (index, item) => context.insertItem(index, item)
+                    onObjectRemoved: (index, item) => context.removeItem(item)
+                }
+                Platform.MenuItem { visible: context.word !== "" && context.guesses.length === 0; text: "No Guesses Found"; enabled: false }
+                Platform.MenuSeparator { visible: context.word !== "" }
+                Platform.MenuItem { visible: context.word !== ""; text: "Ignore Spelling"; onTriggered: { spelling.ignore(context.word); win.takeKeys(); } }
+                Platform.MenuItem { visible: context.word !== ""; text: "Learn Spelling"; onTriggered: { spelling.learn(context.word); win.takeKeys(); } }
+                Platform.MenuSeparator { visible: context.word !== "" }
+
+                // Look Up & Web Search
+                Platform.MenuItem {
+                    visible: context.selText !== ""
+                    text: "Look Up “" + context.selShort + "”"
+                    onTriggered: { Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(context.selText.split(/\s+/)[0])); win.takeKeys(); }
+                }
+                Platform.MenuItem {
+                    visible: context.selText !== ""
+                    text: "Search with DuckDuckGo"
+                    onTriggered: { Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(context.selText)); win.takeKeys(); }
+                }
+                Platform.MenuSeparator { visible: context.selText !== "" }
+
+                // Clipboard
+                Platform.MenuItem { text: "Cut"; enabled: !win.readOnly && (win.edit?.selectedText ?? "") !== ""; onTriggered: { win.cut(); win.takeKeys(); } }
+                Platform.MenuItem { text: "Copy"; enabled: (win.edit?.selectedText ?? "") !== ""; onTriggered: { win.copy(); win.takeKeys(); } }
+                Platform.MenuItem { text: "Paste"; enabled: win.canPaste; onTriggered: { win.paste(); win.takeKeys(); } }
+                Platform.MenuItem { text: "Paste and Match Style"; enabled: !win.readOnly && (win.edit?.canPaste ?? false); onTriggered: { win.pastePlain(); win.takeKeys(); } }
+                Platform.MenuItem { text: "Delete"; enabled: !win.readOnly && (win.edit?.selectedText ?? "") !== ""; onTriggered: { win.edit.remove(win.edit.selectionStart, win.edit.selectionEnd); win.takeKeys(); } }
+                Platform.MenuItem { text: "Select All"; enabled: (win.edit?.length ?? 0) > 0; onTriggered: { win.edit.selectAll(); win.takeKeys(); } }
+
+                Platform.MenuSeparator {}
+
+                // Font submenu
+                Platform.Menu {
+                    title: "Font"
+                    visible: win.rich
+                    Platform.MenuItem { text: "Show Fonts"; enabled: win.rich; onTriggered: win.showFonts() }
+                    Platform.MenuItem { text: "Bold"; enabled: win.styled; onTriggered: { win.format("bold"); win.takeKeys(); } }
+                    Platform.MenuItem { text: "Italic"; enabled: win.styled; onTriggered: { win.format("italic"); win.takeKeys(); } }
+                    Platform.MenuItem { text: "Underline"; enabled: win.styled; onTriggered: { win.format("underline"); win.takeKeys(); } }
+                    Platform.MenuItem { text: "Highlight"; enabled: win.styled; onTriggered: { win.highlight(); win.takeKeys(); } }
+                    Platform.MenuItem { text: "Styles…"; enabled: win.styled; onTriggered: win.showStyles() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Bigger"; enabled: win.styled; onTriggered: { win.format("bigger"); win.takeKeys(); } }
+                    Platform.MenuItem { text: "Smaller"; enabled: win.styled; onTriggered: { win.format("smaller"); win.takeKeys(); } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Show Colors"; enabled: win.rich; onTriggered: win.showColors() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Copy Style"; enabled: win.rich; onTriggered: { hands.copyStyle(); win.takeKeys(); } }
+                    Platform.MenuItem { text: "Paste Style"; enabled: win.styled; onTriggered: { hands.pasteStyle(); win.takeKeys(); } }
+                }
+
+                // Substitutions submenu
+                Platform.Menu {
+                    title: "Substitutions"
+                    Platform.MenuItem { text: "Show Substitutions"; onTriggered: win.showSubstitutions() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Smart Copy/Paste"; checkable: true; checked: win.smartCopyPaste; onTriggered: win.smartCopyPaste = !win.smartCopyPaste }
+                    Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: win.smartQuotes; onTriggered: win.smartQuotes = !win.smartQuotes }
+                    Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: win.smartDashes; onTriggered: win.smartDashes = !win.smartDashes }
+                    Platform.MenuItem { text: "Smart Links"; checkable: true; enabled: win.rich; checked: win.smartLinks; onTriggered: win.smartLinks = !win.smartLinks }
+                    Platform.MenuItem { text: "Data Detectors"; checkable: true; checked: win.dataDetectors; onTriggered: win.dataDetectors = !win.dataDetectors }
+                    Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: win.textReplacement; onTriggered: win.textReplacement = !win.textReplacement }
+                }
+
+                // Transformations submenu
+                Platform.Menu {
+                    title: "Transformations"
+                    Platform.MenuItem { text: "Make Upper Case"; enabled: !win.readOnly; onTriggered: { win.transform("upper"); win.takeKeys(); } }
+                    Platform.MenuItem { text: "Make Lower Case"; enabled: !win.readOnly; onTriggered: { win.transform("lower"); win.takeKeys(); } }
+                    Platform.MenuItem { text: "Capitalize"; enabled: !win.readOnly; onTriggered: { win.transform("capitalize"); win.takeKeys(); } }
+                }
+
+                // Speech submenu
+                Platform.Menu {
+                    title: "Speech"
+                    Platform.MenuItem { text: "Start Speaking"; enabled: (win.edit?.length ?? 0) > 0; onTriggered: { win.startSpeaking(); win.takeKeys(); } }
+                    Platform.MenuItem { text: "Stop Speaking"; enabled: App.speaking; onTriggered: { win.stopSpeaking(); win.takeKeys(); } }
+                }
+
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Add Link…"; visible: win.rich; enabled: win.styled; onTriggered: win.link() }
+                Platform.Menu {
+                    title: "Share"
+                    Platform.MenuItem { text: "Mail"; onTriggered: win.shareDocument("mail") }
+                    Platform.MenuItem { text: "Messages"; onTriggered: win.shareDocument("messages") }
+                    Platform.MenuItem { text: "Notes"; onTriggered: win.shareDocument("notes") }
+                }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Print…"; onTriggered: win.printOut() }
             }
         }
         Item {
