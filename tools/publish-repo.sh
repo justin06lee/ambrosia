@@ -27,7 +27,7 @@ dir=${AMBROSIA_REMOTE_DIR:-work/ambrosia}
 release=(-R justin06lee/ambrosia-packages)
 tag=repo
 key=2DB46FDF911241FC9406002BCF43580DA0F59EB8
-export GNUPGHOME=${AMBROSIA_GNUPGHOME:-$HOME/.config/ambrosia/gnupg}
+export GNUPGHOME=${AMBROSIA_GNUPGHOME:-${XDG_CONFIG_HOME:-$HOME/.config}/ambrosia/gnupg}
 stage="$root/out/publish"
 
 die() { echo "publish-repo: $*" >&2; exit 1; }
@@ -65,8 +65,8 @@ else
   "$root/tools/remote.sh" "$host" "$build"
 fi
 
-rm -rf "$stage"
-mkdir -p "$stage/pkg" "$stage/repo"
+rm -rf -- "$stage"
+mkdir -p -- "$stage/pkg" "$stage/repo"
 rsync -a -e "$rsh" "$host:$dir/out/pkg/" "$stage/pkg/"
 cd "$stage/pkg"
 shopt -s nullglob

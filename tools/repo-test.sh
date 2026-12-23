@@ -13,6 +13,8 @@ share="$vm/repo-check"
 # Waits for the VM to power itself off.
 wait_off() {
   local pid
+  for _ in 1 2 3 4 5; do [[ -f "$vm/qemu.pid" ]] && break; sleep 1; done
+  [[ -f "$vm/qemu.pid" ]] || { echo "repo-test: missing $vm/qemu.pid" >&2; return 1; }
   pid=$(cat "$vm/qemu.pid")
   for _ in $(seq 360); do kill -0 "$pid" 2>/dev/null || return 0; sleep 5; done
   echo "repo-test: the VM is still running after 30 minutes" >&2
@@ -23,8 +25,8 @@ echo "Installing the newest image in the VM"
 "$root/tools/vm.sh" install
 wait_off
 
-rm -rf "$share"
-mkdir -p "$share"
+rm -rf -- "$share"
+mkdir -p -- "$share"
 install -m755 "$root/tools/repo-check.sh" "$share/"
 # systemd-boot appends this SMBIOS string to the installed system's command
 # line, and systemd boots into the command alone, then powers off.
