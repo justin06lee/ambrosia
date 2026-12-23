@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
+import Qt.labs.platform as Platform
 import Ambrosia
 import FontBook
 import "fontbook.mjs" as Book
@@ -28,6 +29,27 @@ Item {
     Rectangle { width: parent.width; height: 0.5; color: Look.infoTopRule }
     // Nothing under it takes the wheel or a click meant for it.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (wheel) => wheel.accepted = true }
+
+    Platform.Menu {
+        id: infoMenu
+        property string valueText: ""
+        Platform.MenuItem {
+            text: "Copy"
+            enabled: infoMenu.valueText !== ""
+            onTriggered: App.copyText(infoMenu.valueText)
+        }
+        Platform.MenuItem {
+            text: "Copy Family Name"
+            enabled: pane.family !== null
+            onTriggered: App.copyText(pane.family.family)
+        }
+        Platform.MenuSeparator { visible: pane.family !== null }
+        Platform.MenuItem {
+            text: "Reveal in Files"
+            visible: pane.family !== null
+            onTriggered: pane.window.revealSelected()
+        }
+    }
 
     Column {
         visible: pane.family === null
@@ -125,6 +147,14 @@ Item {
                         wrapMode: Text.Wrap
                         text: modelData.text
                         color: pane.ink
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onClicked: {
+                                infoMenu.valueText = modelData.text;
+                                infoMenu.open();
+                            }
+                        }
                     }
                     Label {
                         visible: modelData.note !== ""

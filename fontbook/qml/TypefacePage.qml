@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
+import Qt.labs.platform as Platform
 import Ambrosia
 import FontBook
 import "fontbook.mjs" as Book
@@ -36,6 +37,51 @@ Item {
         App.copyText(ch);
         glyphCopied = true;
         copiedTimer.restart();
+    }
+
+    Platform.Menu {
+        id: sampleEditMenu
+        property var edit: null
+        Platform.MenuItem {
+            text: "Cut"
+            enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.selectedText.length > 0
+            onTriggered: sampleEditMenu.edit.cut()
+        }
+        Platform.MenuItem {
+            text: "Copy"
+            enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.selectedText.length > 0
+            onTriggered: sampleEditMenu.edit.copy()
+        }
+        Platform.MenuItem {
+            text: "Paste"
+            enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.canPaste
+            onTriggered: sampleEditMenu.edit.paste()
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Select All"
+            enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.text.length > 0
+            onTriggered: sampleEditMenu.edit.selectAll()
+        }
+        Platform.MenuItem {
+            text: "Reset Sample Text"
+            enabled: page.window.customSample !== ""
+            onTriggered: page.window.customSample = ""
+        }
+    }
+    Platform.Menu {
+        id: glyphMenu
+        property string glyph: ""
+        Platform.MenuItem {
+            text: "Copy Character"
+            enabled: glyphMenu.glyph !== ""
+            onTriggered: page.copyGlyph(glyphMenu.glyph)
+        }
+        Platform.MenuItem {
+            text: glyphMenu.glyph !== "" ? ("Copy " + Book.glyphCodepoint(glyphMenu.glyph)) : "Copy Unicode Scalar"
+            enabled: glyphMenu.glyph !== ""
+            onTriggered: App.copyText(Book.glyphCodepoint(glyphMenu.glyph))
+        }
     }
 
     clip: true
@@ -117,6 +163,7 @@ Item {
             }
             Item { width: 1; height: 18; visible: page.previewOpen }
             TextEdit {
+                id: previewEdit
                 visible: page.previewOpen
                 x: 50
                 width: page.width - 50 - 67
@@ -133,6 +180,15 @@ Item {
                     if (activeFocus && page.family) {
                         const nativeText = Book.specimen(page.family);
                         page.window.customSample = text === nativeText ? "" : text;
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        mouse.accepted = true;
+                        sampleEditMenu.edit = previewEdit;
+                        sampleEditMenu.open();
                     }
                 }
             }
@@ -169,8 +225,15 @@ Item {
                 }
                 MouseArea {
                     anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: page.chosenGlyph = cell.glyph
+                    onClicked: (mouse) => {
+                        page.chosenGlyph = cell.glyph;
+                        if (mouse.button === Qt.RightButton) {
+                            glyphMenu.glyph = cell.glyph;
+                            glyphMenu.open();
+                        }
+                    }
                     onDoubleClicked: {
                         page.chosenGlyph = cell.glyph;
                         page.copyGlyph(cell.glyph);

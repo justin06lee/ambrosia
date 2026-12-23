@@ -1539,6 +1539,12 @@ void FileOps::copyPathnames(const QList<QUrl> &urls)
     QGuiApplication::clipboard()->setText(paths.join(QLatin1Char('\n')));
 }
 
+void FileOps::copyText(const QString &text) const
+{
+    if (!text.isEmpty() && QGuiApplication::clipboard())
+        QGuiApplication::clipboard()->setText(text);
+}
+
 int FileOps::paste(const QUrl &dir, bool moving)
 {
     const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
