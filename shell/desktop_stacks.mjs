@@ -42,25 +42,30 @@ export function stackCategory(item) {
         return "Screenshots";
     if (kind === "application/pdf" || /\.pdf$/i.test(name))
         return "PDF Documents";
-    if (kind.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg|bmp|heic|heif|avif|jxl|tiff?|raw|dng|cr2|nef|arw)$/i.test(name))
+    if (kind.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg|bmp|heic|heif|avif|jxl|tiff?|raw|dng|cr2|cr3|nef|arw|raf|orf|rw2|pef|srw|3fr|rwl)$/i.test(name))
         return "Images";
-    if (kind.startsWith("video/") || /\.(mp4|mov|m4v|mkv|webm|avi)$/i.test(name))
+    if (kind.startsWith("video/") || /\.(mp4|mov|m4v|mkv|webm|avi|3gp|mts|m2ts|mpg|mpeg|ogv)$/i.test(name))
         return "Movies";
-    if (kind.startsWith("audio/") || /\.(mp3|m4a|flac|wav|ogg|aac|opus|aiff?)$/i.test(name))
+    if (kind.startsWith("audio/") || /\.(mp3|m4a|m4b|flac|alac|wav|ogg|oga|aac|opus|aiff?|wv|ape|dsf|dff)$/i.test(name))
         return "Music";
-    if (/zip|tar|gzip|bzip|xz|zstd|7z|rar|archive|compressed/.test(kind) || /\.(zip|tar|gz|tgz|bz2|xz|zst|7z|rar|dmg|iso)$/i.test(name))
+    if (/zip|tar|gzip|bzip|xz|zstd|7z|rar|archive|compressed/.test(kind) || /\.(zip|tar|gz|tgz|bz2|xz|zst|7z|rar|dmg|iso|img|pkg|deb|rpm|cab|cpio|lha)$/i.test(name))
         return "Archives";
     if (/spreadsheet|excel|opendocument\.spreadsheet/.test(kind) || /\.(xlsx?|ods|numbers|csv|tsv)$/i.test(name))
         return "Spreadsheets";
     if (/presentation|powerpoint|opendocument\.presentation/.test(kind) || /\.(pptx?|odp|key)$/i.test(name))
         return "Presentations";
-    if (/\.(ts|tsx|js|jsx|mjs|cjs|py|cpp|cc|cxx|c|h|hpp|rs|go|qml|sh|bash|zsh|json|yaml|yml|toml|html?|css|scss|sql|swift|kt|java|rb|php)$/i.test(name))
+    if (/\.(ts|tsx|js|jsx|mjs|cjs|py|cpp|cc|cxx|c|h|hpp|rs|go|qml|sh|bash|zsh|json|yaml|yml|toml|ini|xml|html?|css|scss|sql|swift|kt|java|rb|php|lua|zig|nim|ex|exs|hs|dart|vue|svelte|ipynb|cmake)$/i.test(name))
         return "Developer";
-    if (kind.startsWith("text/") || /document|word|rtf|opendocument|xml/.test(kind)
-            || /\.(txt|md|rtf|docx?|odt|pages)$/i.test(name))
+    if (kind.startsWith("text/") || /document|word|rtf|opendocument/.test(kind)
+            || /\.(txt|md|rtf|docx?|odt|pages|epub|mobi|tex|org|rst)$/i.test(name))
         return "Documents";
     return "Other";
 }
+
+const STACK_MONTHS = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+];
 
 export function stackDateBucket(modifiedMs, nowMs = Date.now()) {
     const ms = Number(modifiedMs || 0);
@@ -77,8 +82,10 @@ export function stackDateBucket(modifiedMs, nowMs = Date.now()) {
         return "Previous 7 Days";
     if (ms >= startToday - 30 * dayMs)
         return "Previous 30 Days";
-    const year = new Date(ms).getFullYear();
-    return year < now.getFullYear() ? String(year) : "Earlier";
+    const d = new Date(ms);
+    if (d.getFullYear() === now.getFullYear())
+        return STACK_MONTHS[d.getMonth()] || "Earlier";
+    return d.getFullYear() < now.getFullYear() ? String(d.getFullYear()) : "Earlier";
 }
 
 // Build the displayed desktop item list from drives + files.
@@ -123,9 +130,12 @@ export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy 
             if (label === "Yesterday") return 1;
             if (label === "Previous 7 Days") return 2;
             if (label === "Previous 30 Days") return 3;
-            if (label === "Earlier") return 4;
+            const mIdx = STACK_MONTHS.indexOf(label);
+            if (mIdx >= 0) return 10 + (11 - mIdx);
             const y = parseInt(label, 10);
-            return Number.isFinite(y) ? (5000 - y) : 9999;
+            if (Number.isFinite(y)) return 5000 - y;
+            if (label === "Earlier") return 9000;
+            return 9999;
         };
         entries.sort((a, b) => rank(a[0]) - rank(b[0]));
     } else if (groupBy === "tags") {
@@ -221,7 +231,9 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
             const tran = String(node.tran || parentTran || "").toLowerCase();
             const type = String(node.type || "").toLowerCase();
             const nameStr = String(node.name || "");
-            const mp = typeof node.mountpoint === "string" ? node.mountpoint : "";
+            const mp = typeof node.mountpoint === "string"
+                ? node.mountpoint
+                : (Array.isArray(node.mountpoints) ? (node.mountpoints.find(p => typeof p === "string" && p) || "") : "");
             const isOptical = type === "rom" || /^sr\d+$/i.test(nameStr);
             if (mp === "/" && showHard) {
                 const label = (node.label && String(node.label).trim()) || "Ambrosia HD";
