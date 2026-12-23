@@ -119,6 +119,14 @@ Item {
                     toolbar.window.query = "";
                     toolbar.window.takeKeys();
                 }
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        text = "";
+                        toolbar.window.query = "";
+                        toolbar.window.takeKeys();
+                        event.accepted = true;
+                    }
+                }
                 Keys.onReturnPressed: toolbar.window.takeKeys()
                 Keys.onDownPressed: toolbar.window.takeKeys()
                 Label {

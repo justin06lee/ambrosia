@@ -118,8 +118,18 @@ Item {
         x: back.x + (Look.circle + Look.barGap) * toolbar.backOut
         y: Look.controlY
         width: Look.slider
+        activeFocusOnTab: sizer.usable
         Accessible.role: Accessible.Slider
         Accessible.name: "Zoom"
+        Keys.onLeftPressed: (event) => { if (sizer.usable) { toolbar.window.zoomOut(); event.accepted = true; } }
+        Keys.onRightPressed: (event) => { if (sizer.usable) { toolbar.window.zoomIn(); event.accepted = true; } }
+        Keys.onPressed: (event) => {
+            if (!sizer.usable) return;
+            if (event.key === Qt.Key_Minus) { toolbar.window.zoomOut(); event.accepted = true; }
+            else if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) { toolbar.window.zoomIn(); event.accepted = true; }
+            else if (event.key === Qt.Key_Home) { sizer.set(0); event.accepted = true; }
+            else if (event.key === Qt.Key_End) { sizer.set(1); event.accepted = true; }
+        }
         Item {
             width: sizer.width
             height: Look.control
@@ -146,6 +156,8 @@ Item {
                 height: 4
                 radius: 2
                 color: Look.track
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24)
                 opacity: sizer.usable ? 1 : 0.5
                 Rectangle {
                     width: Math.max(0, knob.x - sizer.trackX + Look.sliderKnob / 2)
@@ -162,11 +174,33 @@ Item {
                 height: Look.sliderKnobHeight
                 radius: height / 2
                 color: Look.knob
-                border.width: Look.dark ? 0 : 0.5
-                border.color: "#30000000"
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : (Look.dark ? 0 : 0.5)
+                border.color: (Theme.increaseContrast || Theme.showBorders)
+                    ? (Look.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35))
+                    : "#30000000"
                 opacity: !sizer.usable ? 0.4 : toolbar.front ? 1 : 0.6
                 // (A step of a grid's slides; a drag is followed as it goes.)
                 Behavior on x { enabled: !slide.pressed && !Theme.reduceMotion; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            }
+            Rectangle {
+                visible: sizer.activeFocus
+                x: knob.x - 2
+                y: knob.y - 2
+                width: knob.width + 4
+                height: knob.height + 4
+                radius: height / 2
+                color: "transparent"
+                border.width: 2
+                border.color: Theme.accent.bg
+            }
+            WheelHandler {
+                enabled: sizer.usable
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: (wheel) => {
+                    if (wheel.angleDelta.y > 0) toolbar.window.zoomIn();
+                    else if (wheel.angleDelta.y < 0) toolbar.window.zoomOut();
+                    wheel.accepted = true;
+                }
             }
             MouseArea {
                 id: slide
@@ -224,9 +258,33 @@ Item {
                     x: index * Look.segment
                     width: Look.segment
                     height: switcher.height
+                    activeFocusOnTab: switcher.shown
                     Accessible.role: Accessible.PageTab
                     Accessible.name: modelData.name
                     Accessible.selected: chosen
+                    Keys.onSpacePressed: (event) => { if (switcher.shown) { toolbar.window.show(part.modelData.key); event.accepted = true; } }
+                    Keys.onReturnPressed: (event) => { if (switcher.shown) { toolbar.window.show(part.modelData.key); event.accepted = true; } }
+                    Keys.onEnterPressed: (event) => { if (switcher.shown) { toolbar.window.show(part.modelData.key); event.accepted = true; } }
+                    Keys.onLeftPressed: (event) => {
+                        if (!switcher.shown) return;
+                        const prev = (switcher.at - 1 + switcher.views.length) % switcher.views.length;
+                        toolbar.window.show(switcher.views[prev].key);
+                        event.accepted = true;
+                    }
+                    Keys.onRightPressed: (event) => {
+                        if (!switcher.shown) return;
+                        const next = (switcher.at + 1) % switcher.views.length;
+                        toolbar.window.show(switcher.views[next].key);
+                        event.accepted = true;
+                    }
+                    Rectangle {
+                        visible: part.activeFocus
+                        x: 2; y: 2; width: part.width - 4; height: part.height - 4
+                        radius: height / 2
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Theme.accent.bg
+                    }
                     Label {
                         anchors.centerIn: parent
                         text: part.modelData.name
@@ -348,6 +406,12 @@ Item {
                 Accessible.name: "Search"
                 onTextEdited: toolbar.window.query = text
                 Keys.onEscapePressed: toolbar.closeSearch()
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        toolbar.closeSearch();
+                        event.accepted = true;
+                    }
+                }
                 Keys.onReturnPressed: toolbar.window.takeKeys()
                 Keys.onDownPressed: toolbar.window.takeKeys()
                 // Left with nothing in it, it is a circle again.

@@ -1398,6 +1398,13 @@ Window {
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                         onTextChanged: win.searchQuery = text
                         Keys.onEscapePressed: { text = ""; win.searchOpen = false; }
+                        Keys.onPressed: (event) => {
+                            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                                text = "";
+                                win.searchOpen = false;
+                                event.accepted = true;
+                            }
+                        }
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton

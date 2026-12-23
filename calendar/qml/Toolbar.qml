@@ -151,8 +151,10 @@ Item {
         height: toolbar.window.invitations.length > 0 ? Math.min(372, 42 + Math.min(4, toolbar.window.invitations.length) * 86) : 102
         radius: 14
         color: Look.dark ? "#2c2b2a" : "#ffffff"
-        border.width: 0.5
-        border.color: Look.dark ? "#545352" : "#d4d4d4"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Look.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.30))
+            : (Look.dark ? "#545352" : "#d4d4d4")
         Column {
             anchors.fill: parent
             anchors.margins: 12
@@ -263,6 +265,10 @@ Item {
                                         height: 22
                                         radius: 6
                                         color: primary ? Theme.accent.bg : (Look.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08))
+                                        border.width: (Theme.increaseContrast || Theme.showBorders) && !primary ? 1 : 0
+                                        border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24)
+                                        Accessible.role: Accessible.Button
+                                        Accessible.name: respBtn.modelData.label
                                         Label {
                                             anchors.centerIn: parent
                                             text: respBtn.modelData.label
@@ -332,9 +338,31 @@ Item {
                     x: index * Look.segment
                     width: Look.segment
                     height: switcher.height
+                    activeFocusOnTab: true
                     Accessible.role: Accessible.PageTab
                     Accessible.name: modelData.name
                     Accessible.selected: chosen
+                    Keys.onSpacePressed: (event) => { toolbar.window.show(part.modelData.key); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { toolbar.window.show(part.modelData.key); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { toolbar.window.show(part.modelData.key); event.accepted = true; }
+                    Keys.onLeftPressed: (event) => {
+                        const prev = (switcher.at - 1 + switcher.views.length) % switcher.views.length;
+                        toolbar.window.show(switcher.views[prev].key);
+                        event.accepted = true;
+                    }
+                    Keys.onRightPressed: (event) => {
+                        const next = (switcher.at + 1) % switcher.views.length;
+                        toolbar.window.show(switcher.views[next].key);
+                        event.accepted = true;
+                    }
+                    Rectangle {
+                        visible: part.activeFocus
+                        x: 2; y: 3; width: part.width - 4; height: part.height - 6
+                        radius: height / 2
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Theme.accent.bg
+                    }
                     Label {
                         anchors.centerIn: parent
                         text: part.modelData.name
@@ -398,6 +426,12 @@ Item {
                 Accessible.name: "Search"
                 onTextEdited: toolbar.window.query = text
                 Keys.onEscapePressed: toolbar.closeSearch()
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        toolbar.closeSearch();
+                        event.accepted = true;
+                    }
+                }
                 Keys.onReturnPressed: {
                     if (toolbar.window.results.length > 0)
                         toolbar.window.reveal(toolbar.window.results[0]);
