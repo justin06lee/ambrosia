@@ -22,6 +22,8 @@ Item {
 
     implicitWidth: Theme.size.hud.width
     implicitHeight: Theme.size.hud.height
+    Accessible.role: Accessible.ProgressBar
+    Accessible.name: panel.text !== "" ? panel.text : (panel.glyph + " " + Math.round(panel.level * 100) + "%")
 
     Glass {
         anchors.fill: parent

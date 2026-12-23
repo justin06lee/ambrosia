@@ -24,6 +24,8 @@ Item {
     implicitHeight: Math.round(shape > box ? Theme.size.screenshot.height : Theme.size.screenshot.width * shape)
     width: implicitWidth
     height: implicitHeight
+    Accessible.role: Accessible.Button
+    Accessible.name: "Screenshot Preview"
     scale: (!Settings.reduceMotion && hovered) ? 1.02 : 1.0
     Behavior on scale {
         NumberAnimation { duration: Settings.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic }
@@ -72,7 +74,7 @@ Item {
         anchors.fill: parent
         radius: Theme.size.screenshot.radius
         color: "transparent"
-        border.width: 0.5
-        border.color: Qt.rgba(0, 0, 0, 0.24)
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(0, 0, 0, 0.52) : Qt.rgba(0, 0, 0, 0.24)
     }
 }

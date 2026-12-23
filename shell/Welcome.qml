@@ -312,6 +312,9 @@ PanelWindow {
 
                             width: welcome.size.lookWidth + 2 * room
                             height: picture.height + 2 * room + Theme.space.s2 + name.height
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: look.modelData.name
+                            Accessible.checked: look.chosen
 
                             // The ring round the chosen one.
                             Rectangle {
