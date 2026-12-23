@@ -1254,7 +1254,7 @@ Window {
             id: quickEventPopover
             window: win
             defaultDuration: Prefs.duration
-            hour24: win.hour24
+            hour24: App.hour24
             onSubmitted: (parsed) => win.createQuickEvent(parsed)
         }
         CalendarSheet {
