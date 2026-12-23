@@ -4494,4 +4494,77 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("76. R2491–R2499 zero unsafe C calls & zero unbounded C++ .readAll() repo-wide, Kit/Gen/iCloud/Installer/Settings hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide C/C++ invariants across all 20 live source roots
+        const cppRoots = [
+            "kit", "style", "decoration", "glass", "input",
+            "files/src", "settings/src", "notes/src", "calendar/src", "reminders/src",
+            "photos/src", "preview-app/src", "textedit/src", "calculator/src",
+            "mail/src", "messages/src", "music/src", "activity-monitor/src",
+            "disk-utility/src", "fontbook/src",
+        ];
+        const unsafeC = /(?<![.\w>:])(?:strcpy|strcat|sprintf|gets|popen)\s*\(|(?<![.\w>:])(?:std::)?system\s*\(\s*[^)]/;
+        const unboundedReadAll = /\.readAll\s*\(/;
+        const walkCpp = (dir: string): string[] => {
+            const out: string[] = [];
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, entry.name);
+                if (entry.isDirectory()) out.push(...walkCpp(full));
+                else if (/\.(?:cpp|h|c)$/.test(entry.name)) out.push(full);
+            }
+            return out;
+        };
+        for (const r of cppRoots) {
+            const dir = join(ROOT, r);
+            if (!existsSync(dir)) continue;
+            for (const file of walkCpp(dir)) {
+                const lines = readFileSync(file, "utf8").split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const code = lines[i]!.split("//")[0]!;
+                    if (unsafeC.test(code))
+                        missing.push(`${relative(ROOT, file)}:${i + 1} has unsafe C call`);
+                    if (unboundedReadAll.test(code))
+                        missing.push(`${relative(ROOT, file)}:${i + 1} has unbounded .readAll()`);
+                }
+            }
+        }
+
+        // R2491–R2493: Kit typing/wallpaper/saving/printing hardening
+        if (!readFileSync(join(ROOT, "kit/typing.h"), "utf8").includes("to += now.size() - was.size();"))
+            missing.push("kit/typing.h missing applySubstitutions selection length delta");
+        if (!readFileSync(join(ROOT, "kit/wallpaper.h"), "utf8").includes("in.read(8 << 20)"))
+            missing.push("kit/wallpaper.h missing 8 MiB settings.json read cap");
+        if (!readFileSync(join(ROOT, "kit/saving.cpp"), "utf8").includes("lremovexattr(encoded.constData(), \"user.xdg.tags\")"))
+            missing.push("kit/saving.cpp missing lremovexattr on empty tags clear");
+        if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes("m_folder->isValid()"))
+            missing.push("kit/printing.cpp missing QTemporaryDir::isValid() guard");
+
+        // R2494–R2496: Plymouth/Xcursor/iCloud/Installer/gtk-appearance hardening
+        if (!readFileSync(join(ROOT, "tools/gen/targets/plymouth.ts"), "utf8").includes("bar.body_sprite.SetOpacity(0);"))
+            missing.push("tools/gen/targets/plymouth.ts missing progress bar opacity reset");
+        if (!readFileSync(join(ROOT, "tools/gen/xcursor.ts"), "utf8").includes("truncated Xcursor TOC"))
+            missing.push("tools/gen/xcursor.ts missing TOC bounds validation");
+        const icloud = readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8");
+        if (!icloud.includes("isinstance(payload, (dict, list))") || !icloud.includes("alarm_depth == 0"))
+            missing.push("icloud/ambrosia-icloud missing list JSON payload or VALARM UID isolation");
+        if (!readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install-system"), "utf8").includes("trap 'gpgconf --homedir /mnt/etc/pacman.d/gnupg --kill all"))
+            missing.push("ambrosia-install-system missing EXIT trap gpg-agent cleanup");
+
+        // R2497–R2499: Settings NightShift/Keyboard/Access, Kit alert/screencolor/resume & boot-picture
+        if (!readFileSync(join(ROOT, "settings/src/nightshift.cpp"), "utf8").includes('m_schedule == QLatin1String("custom") ? QStringLiteral("Times")'))
+            missing.push("settings/src/nightshift.cpp missing custom Times schedule preservation");
+        if (!readFileSync(join(ROOT, "settings/src/keyboard.cpp"), "utf8").includes("static const QStringList lines = []"))
+            missing.push("settings/src/keyboard.cpp missing cached evdev.lst lookup");
+        if (!readFileSync(join(ROOT, "kit/alert.h"), "utf8").includes("std::exchange(m_then, {})"))
+            missing.push("kit/alert.h missing once-only AlertAnswer::take guard");
+        if (!readFileSync(join(ROOT, "kit/screencolor.h"), "utf8").includes("first.canConvert<QDBusArgument>()"))
+            missing.push("kit/screencolor.h missing QDBusArgument type guard");
+        if (!readFileSync(join(ROOT, "kit/resume.h"), "utf8").includes("windows.size() >= 64"))
+            missing.push("kit/resume.h missing 64-window cap");
+
+        expect(missing).toEqual([]);
+    });
 });
