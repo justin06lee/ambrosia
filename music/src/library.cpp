@@ -15,13 +15,19 @@
 #include <QUrl>
 #include <QUuid>
 
+#include <taglib/aifffile.h>
 #include <taglib/attachedpictureframe.h>
 #include <taglib/fileref.h>
 #include <taglib/flacfile.h>
 #include <taglib/id3v2tag.h>
 #include <taglib/mp4file.h>
 #include <taglib/mpegfile.h>
+#include <taglib/opusfile.h>
 #include <taglib/tag.h>
+#include <taglib/unsynchronizedlyricsframe.h>
+#include <taglib/vorbisfile.h>
+#include <taglib/wavfile.h>
+#include <taglib/xiphcomment.h>
 
 #include <algorithm>
 
@@ -76,6 +82,141 @@ Library::Library(const QString &root, QObject *parent)
     rescan();
 }
 
+static QByteArray id3v2Picture(TagLib::ID3v2::Tag *tag)
+{
+    if (!tag)
+        return {};
+    const auto frames = tag->frameListMap()["APIC"];
+    if (!frames.isEmpty()) {
+        if (auto *pic = dynamic_cast<TagLib::ID3v2::AttachedPictureFrame *>(frames.front()))
+            return QByteArray(pic->picture().data(), int(pic->picture().size()));
+    }
+    return {};
+}
+
+static QByteArray xiphPicture(TagLib::Ogg::XiphComment *tag)
+{
+    if (!tag)
+        return {};
+    const auto pics = tag->pictureList();
+    if (!pics.isEmpty() && pics.front())
+        return QByteArray(pics.front()->data().data(), int(pics.front()->data().size()));
+    return {};
+}
+
+static QString id3v2Lyrics(TagLib::ID3v2::Tag *tag)
+{
+    if (!tag)
+        return {};
+    const auto frames = tag->frameListMap()["USLT"];
+    if (!frames.isEmpty()) {
+        if (auto *lf = dynamic_cast<TagLib::ID3v2::UnsynchronizedLyricsFrame *>(frames.front()))
+            return QString::fromStdString(lf->text().to8Bit(true));
+    }
+    return {};
+}
+
+static QString xiphLyrics(TagLib::Ogg::XiphComment *tag)
+{
+    if (!tag)
+        return {};
+    const auto &fields = tag->fieldListMap();
+    for (const char *key : {"LYRICS", "UNSYNCEDLYRICS"}) {
+        if (fields.contains(key) && !fields[key].isEmpty())
+            return QString::fromStdString(fields[key].front().to8Bit(true));
+    }
+    return {};
+}
+
+static QString copyIntoLibrary(const QString &src, const QString &root)
+{
+    const QString cleanSrc = QDir::cleanPath(src);
+    const QString cleanRoot = QDir::cleanPath(root);
+    if (cleanSrc.startsWith(cleanRoot + QLatin1Char('/')))
+        return cleanSrc;
+
+    const QFileInfo fi(cleanSrc);
+    QString dst = cleanRoot + QLatin1Char('/') + fi.fileName();
+    if (QFileInfo::exists(dst)) {
+        const QString base = fi.completeBaseName();
+        const QString suf = fi.suffix();
+        for (int n = 2; n < 1000; ++n) {
+            const QString cand = suf.isEmpty()
+                ? QStringLiteral("%1/%2 (%3)").arg(cleanRoot, base).arg(n)
+                : QStringLiteral("%1/%2 (%3).%4").arg(cleanRoot, base).arg(n).arg(suf);
+            if (!QFileInfo::exists(cand)) {
+                dst = cand;
+                break;
+            }
+        }
+    }
+    if (!QFileInfo::exists(dst) && QFile::copy(cleanSrc, dst))
+        return dst;
+    return cleanSrc;
+}
+
+static QVariantList parseLyricsText(const QString &rawContent)
+{
+    QVariantList out;
+    QString content = rawContent;
+    if (content.startsWith(QChar(0xFEFF)))
+        content.remove(0, 1);
+    if (content.trimmed().isEmpty())
+        return out;
+
+    struct Line { qint64 ms; QString text; };
+    QList<Line> synced;
+    qint64 offsetMs = 0;
+    const QRegularExpression offsetRe(QStringLiteral("^\\[offset:\\s*([+-]?\\d+)\\s*\\]$"), QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpression tagRe(QStringLiteral("\\[(\\d{1,2}):(\\d{2})(?:[.:](\\d{1,3}))?\\]"));
+    const QStringList lines = content.split(QRegularExpression(QStringLiteral("\\r?\\n")));
+
+    for (const QString &raw : lines) {
+        const QString line = raw.trimmed();
+        if (line.isEmpty())
+            continue;
+        const auto om = offsetRe.match(line);
+        if (om.hasMatch()) {
+            offsetMs = om.captured(1).toLongLong();
+            continue;
+        }
+        QList<qint64> times;
+        auto it = tagRe.globalMatch(line);
+        while (it.hasNext()) {
+            const auto m = it.next();
+            const qint64 mins = m.captured(1).toLongLong();
+            const qint64 secs = m.captured(2).toLongLong();
+            const QString frac = m.captured(3);
+            qint64 ms = 0;
+            if (frac.size() == 1) ms = frac.toLongLong() * 100;
+            else if (frac.size() == 2) ms = frac.toLongLong() * 10;
+            else if (frac.size() == 3) ms = frac.toLongLong();
+            times.append((mins * 60 + secs) * 1000 + ms);
+        }
+        if (times.isEmpty())
+            continue;
+        QString body = line;
+        body.remove(tagRe);
+        body = body.trimmed();
+        if (body.isEmpty())
+            continue;
+        for (qint64 t : times)
+            synced.append({std::max<qint64>(0, t - offsetMs), body});
+    }
+    if (!synced.isEmpty()) {
+        std::stable_sort(synced.begin(), synced.end(), [](const Line &a, const Line &b) {
+            return a.ms < b.ms;
+        });
+        for (const auto &l : synced)
+            out.append(QVariantMap{{QStringLiteral("timeMs"), l.ms}, {QStringLiteral("text"), l.text}});
+        return out;
+    }
+
+    for (const QString &raw : lines)
+        out.append(QVariantMap{{QStringLiteral("timeMs"), qint64(-1)}, {QStringLiteral("text"), raw.trimmed()}});
+    return out;
+}
+
 QString Library::extractArtwork(const QString &filePath, const QString &albumKey)
 {
     const QByteArray hash = QCryptographicHash::hash(albumKey.toUtf8(), QCryptographicHash::Sha1).toHex();
@@ -89,18 +230,17 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
 
     if (ext == QLatin1String("mp3")) {
         TagLib::MPEG::File f(native.constData());
-        if (f.isValid() && f.ID3v2Tag()) {
-            const auto frames = f.ID3v2Tag()->frameListMap()["APIC"];
-            if (!frames.isEmpty()) {
-                if (auto *pic = dynamic_cast<TagLib::ID3v2::AttachedPictureFrame *>(frames.front()))
-                    imgBytes = QByteArray(pic->picture().data(), int(pic->picture().size()));
-            }
-        }
+        if (f.isValid())
+            imgBytes = id3v2Picture(f.ID3v2Tag());
     } else if (ext == QLatin1String("flac")) {
         TagLib::FLAC::File f(native.constData());
-        if (f.isValid() && !f.pictureList().isEmpty()) {
-            const auto *pic = f.pictureList().front();
-            imgBytes = QByteArray(pic->data().data(), int(pic->data().size()));
+        if (f.isValid()) {
+            if (!f.pictureList().isEmpty()) {
+                const auto *pic = f.pictureList().front();
+                imgBytes = QByteArray(pic->data().data(), int(pic->data().size()));
+            } else if (f.hasID3v2Tag()) {
+                imgBytes = id3v2Picture(f.ID3v2Tag(false));
+            }
         }
     } else if (ext == QLatin1String("m4a") || ext == QLatin1String("aac") || ext == QLatin1String("m4b") || ext == QLatin1String("alac")) {
         TagLib::MP4::File f(native.constData());
@@ -109,6 +249,22 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
             if (!covers.isEmpty())
                 imgBytes = QByteArray(covers.front().data().data(), int(covers.front().data().size()));
         }
+    } else if (ext == QLatin1String("ogg") || ext == QLatin1String("oga")) {
+        TagLib::Vorbis::File f(native.constData());
+        if (f.isValid())
+            imgBytes = xiphPicture(f.tag());
+    } else if (ext == QLatin1String("opus")) {
+        TagLib::Ogg::Opus::File f(native.constData());
+        if (f.isValid())
+            imgBytes = xiphPicture(f.tag());
+    } else if (ext == QLatin1String("wav")) {
+        TagLib::RIFF::WAV::File f(native.constData());
+        if (f.isValid() && f.hasID3v2Tag())
+            imgBytes = id3v2Picture(f.ID3v2Tag());
+    } else if (ext == QLatin1String("aiff") || ext == QLatin1String("aif")) {
+        TagLib::RIFF::AIFF::File f(native.constData());
+        if (f.isValid() && f.hasID3v2Tag())
+            imgBytes = id3v2Picture(f.tag());
     }
 
     if (!imgBytes.isEmpty()) {
@@ -283,13 +439,9 @@ void Library::importFiles(const QStringList &paths)
             importPlaylistM3u(src);
             continue;
         }
-        if (!isAudioSuffix(fi.suffix()))
+        if (!isAudioSuffix(ext))
             continue;
-        QString dst = m_root + QLatin1Char('/') + fi.fileName();
-        if (QDir::cleanPath(src) != QDir::cleanPath(dst) && !QFileInfo::exists(dst))
-            QFile::copy(src, dst);
-        else
-            dst = src;
+        const QString dst = copyIntoLibrary(src, m_root);
         if (firstImported.isEmpty())
             firstImported = dst;
     }
@@ -673,8 +825,10 @@ QString Library::importPlaylistM3u(const QString &filePath)
         return {};
     const QFileInfo fi(filePath);
     const QDir baseDir = fi.absoluteDir();
-    QStringList paths;
-    const QString content = QString::fromUtf8(f.readAll());
+    QStringList importedPaths;
+    QString content = QString::fromUtf8(f.readAll());
+    if (content.startsWith(QChar(0xFEFF)))
+        content.remove(0, 1);
     for (const QString &raw : content.split(QRegularExpression(QStringLiteral("\\r?\\n")))) {
         const QString line = raw.trimmed();
         if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
@@ -685,17 +839,21 @@ QString Library::importPlaylistM3u(const QString &filePath)
         else if (!QFileInfo(candidate).isAbsolute())
             candidate = baseDir.absoluteFilePath(candidate);
         candidate = QDir::cleanPath(candidate);
-        if (QFileInfo::exists(candidate) && !paths.contains(candidate))
-            paths << candidate;
+        const QFileInfo cfi(candidate);
+        if (!cfi.exists() || !isAudioSuffix(cfi.suffix()))
+            continue;
+        const QString dst = copyIntoLibrary(candidate, m_root);
+        if (!importedPaths.contains(dst))
+            importedPaths << dst;
     }
-    if (paths.isEmpty())
+    if (importedPaths.isEmpty())
         return {};
-    importFiles(paths);
+    rescan();
     const QString name = fi.completeBaseName().trimmed().isEmpty()
         ? QStringLiteral("Imported Playlist")
         : fi.completeBaseName().trimmed();
     const QString pid = createPlaylist(name);
-    for (const QString &p : std::as_const(paths))
+    for (const QString &p : std::as_const(importedPaths))
         addToPlaylist(pid, p);
     return pid;
 }
@@ -832,58 +990,67 @@ QVariantList Library::favoriteTracks() const
 
 QVariantList Library::lyricsForTrack(const QString &trackPath) const
 {
-    QVariantList out;
     if (trackPath.isEmpty())
-        return out;
+        return {};
     const QFileInfo fi(trackPath);
     const QString base = fi.absolutePath() + QLatin1Char('/') + fi.completeBaseName();
+
+    // 1. External sidecar .lrc file (supports [mm:ss.xx] timestamps and [offset:±ms]).
     QFile lrc(base + QStringLiteral(".lrc"));
     if (lrc.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        struct Line { qint64 ms; QString text; };
-        QList<Line> synced;
-        const QRegularExpression tagRe(QStringLiteral("\\[(\\d{1,2}):(\\d{2})(?:[.:](\\d{1,3}))?\\]"));
-        const QString content = QString::fromUtf8(lrc.readAll());
-        for (const QString &raw : content.split(QLatin1Char('\n'))) {
-            const QString line = raw.trimmed();
-            if (line.isEmpty())
-                continue;
-            QList<qint64> times;
-            auto it = tagRe.globalMatch(line);
-            while (it.hasNext()) {
-                const auto m = it.next();
-                const qint64 mins = m.captured(1).toLongLong();
-                const qint64 secs = m.captured(2).toLongLong();
-                QString frac = m.captured(3);
-                qint64 ms = 0;
-                if (frac.size() == 1) ms = frac.toLongLong() * 100;
-                else if (frac.size() == 2) ms = frac.toLongLong() * 10;
-                else if (frac.size() == 3) ms = frac.toLongLong();
-                times.append((mins * 60 + secs) * 1000 + ms);
-            }
-            if (times.isEmpty())
-                continue;
-            QString body = line;
-            body.remove(tagRe);
-            body = body.trimmed();
-            if (body.isEmpty())
-                continue;
-            for (qint64 t : times)
-                synced.append({t, body});
-        }
-        std::stable_sort(synced.begin(), synced.end(), [](const Line &a, const Line &b) {
-            return a.ms < b.ms;
-        });
-        for (const auto &l : synced)
-            out.append(QVariantMap{{QStringLiteral("timeMs"), l.ms}, {QStringLiteral("text"), l.text}});
-        if (!out.isEmpty())
-            return out;
+        const QVariantList parsed = parseLyricsText(QString::fromUtf8(lrc.readAll()));
+        if (!parsed.isEmpty())
+            return parsed;
     }
+
+    // 2. External sidecar .txt lyrics file.
     QFile txt(base + QStringLiteral(".txt"));
     if (txt.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        const QString content = QString::fromUtf8(txt.readAll());
-        for (const QString &raw : content.split(QLatin1Char('\n'))) {
-            out.append(QVariantMap{{QStringLiteral("timeMs"), qint64(-1)}, {QStringLiteral("text"), raw.trimmed()}});
-        }
+        const QVariantList parsed = parseLyricsText(QString::fromUtf8(txt.readAll()));
+        if (!parsed.isEmpty())
+            return parsed;
     }
-    return out;
+
+    // 3. Embedded audio tag lyrics (ID3v2 USLT, MP4 ©lyr, Xiph LYRICS / UNSYNCEDLYRICS).
+    const QByteArray native = QFile::encodeName(trackPath);
+    const QString ext = fi.suffix().toLower();
+    QString embedded;
+    if (ext == QLatin1String("mp3")) {
+        TagLib::MPEG::File f(native.constData());
+        if (f.isValid())
+            embedded = id3v2Lyrics(f.ID3v2Tag());
+    } else if (ext == QLatin1String("m4a") || ext == QLatin1String("aac") || ext == QLatin1String("m4b") || ext == QLatin1String("alac")) {
+        TagLib::MP4::File f(native.constData());
+        if (f.isValid() && f.tag() && f.tag()->contains("\xa9lyr")) {
+            const auto sl = f.tag()->item("\xa9lyr").toStringList();
+            if (!sl.isEmpty())
+                embedded = QString::fromStdString(sl.toString("\n").to8Bit(true));
+        }
+    } else if (ext == QLatin1String("flac")) {
+        TagLib::FLAC::File f(native.constData());
+        if (f.isValid()) {
+            embedded = xiphLyrics(f.xiphComment(false));
+            if (embedded.isEmpty() && f.hasID3v2Tag())
+                embedded = id3v2Lyrics(f.ID3v2Tag(false));
+        }
+    } else if (ext == QLatin1String("ogg") || ext == QLatin1String("oga")) {
+        TagLib::Vorbis::File f(native.constData());
+        if (f.isValid())
+            embedded = xiphLyrics(f.tag());
+    } else if (ext == QLatin1String("opus")) {
+        TagLib::Ogg::Opus::File f(native.constData());
+        if (f.isValid())
+            embedded = xiphLyrics(f.tag());
+    } else if (ext == QLatin1String("wav")) {
+        TagLib::RIFF::WAV::File f(native.constData());
+        if (f.isValid() && f.hasID3v2Tag())
+            embedded = id3v2Lyrics(f.ID3v2Tag());
+    } else if (ext == QLatin1String("aiff") || ext == QLatin1String("aif")) {
+        TagLib::RIFF::AIFF::File f(native.constData());
+        if (f.isValid() && f.hasID3v2Tag())
+            embedded = id3v2Lyrics(f.tag());
+    }
+    if (!embedded.isEmpty())
+        return parseLyricsText(embedded);
+    return {};
 }
