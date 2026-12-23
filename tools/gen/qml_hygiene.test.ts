@@ -1195,4 +1195,60 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("every mounted modal sheet/card/dialog in native app windows defaults hidden and leaks no unguarded 'do not localize' strings", () => {
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        const hiddenRoots = new Set(["Window", "Popup", "Dialog", "Menu", "Platform.Menu", "Sheet", "SheetWindow", "SheetOverlay", "ModalSheet"]);
+        const bad: string[] = [];
+        for (const app of apps) {
+            const qmlDir = join(ROOT, app, "qml");
+            if (!existsSync(qmlDir)) continue;
+            const files = collectQml(qmlDir);
+            const mounted = new Map<string, string[]>();
+            for (const f of files) {
+                if (!f.endsWith("Window.qml")) continue;
+                const src = readFileSync(f, "utf8");
+                for (const m of src.matchAll(/^\s+([A-Z][A-Za-z0-9_]*(?:Sheet|Card|Dialog|Modal|Alert|Popover))\s*\{/gm)) {
+                    const comp = m[1] ?? "";
+                    const cand = join(qmlDir, `${comp}.qml`);
+                    if (existsSync(cand)) {
+                        const list = mounted.get(cand) ?? [];
+                        list.push(f);
+                        mounted.set(cand, list);
+                    }
+                }
+            }
+            for (const [cand, owners] of mounted) {
+                const rel = relative(ROOT, cand);
+                const src = readFileSync(cand, "utf8");
+                // 1) Guard against unguarded "do not localize" / "<DNL>" on mounted sheets
+                src.split("\n").forEach((line, idx) => {
+                    if (/do not localize|<DNL>/i.test(line) && !line.includes("matchNib") && !line.trim().startsWith("//"))
+                        bad.push(`${rel}:${idx + 1}: unguarded placeholder "${line.trim().slice(0, 80)}"`);
+                });
+                // 2) Guard against visual-root sheets accidentally visible on launch
+                const rm = src.match(/^([A-Za-z0-9_.]+)\s*\{/m);
+                const rtype = rm ? (rm[1] ?? "") : "";
+                if (hiddenRoots.has(rtype)) continue;
+                const hasRootVis = /^\s{2,4}visible\s*:/m.test(src);
+                const hasInnerPopup = /^\s{2,4}(?:Window|Popup|Dialog|SheetWindow|ModalSheet)\s*\{/m.test(src);
+                const comp = cand.split("/").pop()!.slice(0, -4);
+                const ownerControlsVis = owners.some(o => {
+                    const osrc = readFileSync(o, "utf8");
+                    const idx = osrc.indexOf(`${comp} {`);
+                    if (idx < 0) return false;
+                    // Either the mount itself sets visible: or an enclosing container within 40 lines sets visible:
+                    const before = osrc.slice(Math.max(0, idx - 1400), idx + 300);
+                    return /\bvisible\s*:/.test(before);
+                });
+                if (!hasRootVis && !hasInnerPopup && !ownerControlsVis)
+                    bad.push(`${rel}: root ${rtype} has no visible: binding and is mounted without hidden parent`);
+            }
+        }
+        expect(bad).toEqual([]);
+    });
 });
