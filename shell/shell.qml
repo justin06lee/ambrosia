@@ -181,6 +181,13 @@ ShellRoot {
         function emoji(): void {
             Popups.toggleEmoji(Quickshell.screens[0]);
         }
+        // Globe / Fn key (System Settings ▸ Keyboard ▸ "Press 🌐 key to").
+        function globe(): void {
+            const act = Settings.globeKeyAction;
+            if (act === "emoji") Popups.toggleEmoji(Quickshell.screens[0]);
+            else if (act === "input") InputSources.next();
+            else if (act === "dictation") Session.settings("keyboard");
+        }
         // The welcome a new account gets, again.
         function welcome(): void {
             Popups.welcomeOpen = true;
