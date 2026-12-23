@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Rename sheet (Folder / Attachment), pixel-matched to macOS 27.3 Notes'
@@ -19,7 +20,9 @@ Item {
     readonly property bool canSave: nameInput.text.trim().length > 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#444242" : "#dadada"
     readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
@@ -124,6 +127,24 @@ Item {
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            nameInput.forceActiveFocus();
+                            renCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: renCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: nameInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                }
             }
         }
 
@@ -131,6 +152,8 @@ Item {
         Rectangle {
             x: 254; y: 86; width: 66.5; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -149,6 +172,8 @@ Item {
             color: (!sheet.activeControls || sheet.matchNib) ? sheet.btnFace
                 : !sheet.canSave ? sheet.btnDisabled
                 : saveMa.pressed ? "#0066d6" : "#017aff"
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Save"
@@ -167,4 +192,6 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }

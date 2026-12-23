@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 
@@ -23,9 +24,13 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color boxRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#848280" : "#787878")
+        : (dark ? "#3a3a3a" : "#e8e8e8")
     readonly property color btnBg: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
 
@@ -52,6 +57,7 @@ Item {
             border.color: root.fieldRim
 
             TextInput {
+                id: descInput
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
@@ -59,10 +65,34 @@ Item {
                 text: root.description
                 onTextEdited: root.description = text
                 color: root.ink
+                selectionColor: Theme.textHighlight
+                selectedTextColor: root.ink
+                selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 renderType: Text.NativeRendering
                 clip: true
+                Keys.onReturnPressed: root.accepted(root.description, root.matchMode, root.conditions, root.actions)
+                Keys.onEnterPressed: root.accepted(root.description, root.matchMode, root.conditions, root.actions)
+                Keys.onEscapePressed: root.cancelled()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            descInput.forceActiveFocus();
+                            ruleDescCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: ruleDescCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: descInput.selectedText.length > 0; onTriggered: { descInput.cut(); root.description = descInput.text; } }
+                    Platform.MenuItem { text: "Copy"; enabled: descInput.selectedText.length > 0; onTriggered: descInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: { descInput.paste(); root.description = descInput.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: descInput.text.length > 0; onTriggered: descInput.selectAll() }
+                }
             }
         }
 
@@ -183,6 +213,8 @@ Item {
             width: 70; height: 20
             radius: 5
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -204,6 +236,8 @@ Item {
             width: 70; height: 20
             radius: 5
             color: okMa.pressed ? root.btnPressed : root.btnBg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "OK"
@@ -219,4 +253,6 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: root.cancelled()
 }

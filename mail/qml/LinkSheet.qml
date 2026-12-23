@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 
@@ -22,7 +23,9 @@ Item {
     readonly property bool canConfirm: urlInput.text.trim().length > 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
@@ -127,6 +130,24 @@ Item {
                 Keys.onReturnPressed: (ev) => { ev.accepted = true; sheet.submit(); }
                 Keys.onEnterPressed: (ev) => { ev.accepted = true; sheet.submit(); }
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            urlInput.forceActiveFocus();
+                            urlCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: urlCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: urlInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: urlInput.text.length > 0; onTriggered: urlInput.selectAll() }
+                }
             }
         }
 
@@ -136,6 +157,8 @@ Item {
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canRemove ? sheet.btnDisabled
                 : remMa.pressed ? sheet.btnPressed : sheet.btnFace
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Remove Link"
@@ -161,6 +184,8 @@ Item {
         Rectangle {
             x: 189; y: 108; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -183,6 +208,8 @@ Item {
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canConfirm ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "OK"
@@ -201,4 +228,6 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }
