@@ -50,8 +50,13 @@ Scope {
         const body = req.name && rawMsg
             ? `${rawMsg}\n\n${who ? `Enter the password for “${who}” to allow this.` : "Enter your password to allow this."}`
             : (who ? `Enter the password for “${who}” to allow this.` : "Enter your password to allow this.");
+        const targetScreen = (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null;
+        if (!targetScreen) {
+            flow.cancelAuthenticationRequest();
+            return;
+        }
         asking = true;
-        Popups.confirm(Quickshell.screens[0], {
+        Popups.confirm(targetScreen, {
             glyph: "lock",
             appIcon: req.icon,
             title: title,
@@ -59,7 +64,7 @@ Scope {
             account: who,
             accounts: names,
             selectAccount: idx => {
-                if (idx >= 0 && idx < ids.length)
+                if (idx >= 0 && idx < ids.length && ids[idx])
                     flow.selectedIdentity = ids[idx];
             },
             placeholder: "Password",

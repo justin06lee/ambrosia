@@ -157,12 +157,27 @@ Item {
         else if (rowY + rowH > list.contentY + list.height)
             list.contentY = Math.max(0, rowY + rowH - list.height);
     }
+    function resolveLiveRow(app) {
+        for (let row = 0; row < Apps.tasks.rowCount(); row++) {
+            if (Apps.windowsOf(row).length === 0) continue;
+            const index = Apps.tasks.makeModelIndex(row);
+            const appId = Apps.get(index, TaskManager.AbstractTasksModel.AppId) || "";
+            if (app.appId !== "" && appId === app.appId) return row;
+            if (app.appId === "") {
+                const name = Apps.get(index, TaskManager.AbstractTasksModel.AppName) || Apps.get(index, Qt.DisplayRole) || "";
+                const entry = Apps.entryFor(appId, name);
+                if ((entry?.name || name) === app.name) return row;
+            }
+        }
+        return -1;
+    }
     function performForceQuit(targets) {
         let relaunchFiles = false;
         for (let i = 0; i < targets.length; i++) {
             const app = targets[i];
             if (isFilesApp(app)) relaunchFiles = true;
-            Apps.forceQuit(app.row);
+            const liveRow = resolveLiveRow(app);
+            if (liveRow >= 0) Apps.forceQuit(liveRow);
         }
         if (relaunchFiles) {
             Quickshell.execDetached(["ambrosia-files"]);
@@ -183,7 +198,8 @@ Item {
         const title = targets.length === 1
             ? `Do you want to force “${targets[0].name}” to quit?`
             : `Do you want to force ${targets.length} apps to quit?`;
-        Popups.confirm(Popups.forceQuitScreen ?? Popups.screen ?? Quickshell.screens[0], {
+        const fallbackScreen = (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null;
+        Popups.confirm(Popups.forceQuitScreen ?? Popups.screen ?? fallbackScreen, {
             title: title,
             text: "You will lose any unsaved changes.",
             accept: "Force Quit",

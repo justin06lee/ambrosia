@@ -3783,7 +3783,7 @@ describe("QML runtime hygiene", () => {
         }
 
         // R2411–R2414: Shell process/prototype/symlink/XDG hardening
-        if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("out=$(mktemp /tmp/ambrosia-note-XXXXXX.txt) || exit 1"))
+        if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes('out=$(mktemp "$dir/ambrosia-note-XXXXXX.txt") || exit 1'))
             missing.push("shell/MenuBar.qml missing fixed mktemp template");
         if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes('tmp="$(dirname "$c")/.weather.$$.tmp"'))
             missing.push("shell/NotificationCenter.qml missing PID-scoped weather temp file");
