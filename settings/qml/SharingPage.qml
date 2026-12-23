@@ -18,7 +18,11 @@ Page {
         property string glyph
         property string tint: "gray"
         property bool defaultOn: false
-        readonly property bool checked: Preferences.all[key] ?? defaultOn
+        property bool useSystemState: false
+        property bool systemChecked: false
+        property string addressHint: ""
+        signal systemToggled(bool next)
+        readonly property bool checked: useSystemState ? systemChecked : (Preferences.all[key] ?? defaultOn)
 
         width: parent.width
         height: 52
@@ -42,11 +46,14 @@ Page {
             Switch {
                 anchors.verticalCenter: parent.verticalCenter
                 checked: row.checked
-                onToggled: Preferences.set(row.key, !row.checked)
+                onToggled: {
+                    if (row.useSystemState) row.systemToggled(!row.checked);
+                    else Preferences.set(row.key, !row.checked);
+                }
             }
             InfoButton {
                 anchors.verticalCenter: parent.verticalCenter
-                onClicked: infoSheet.openFor(row.label, row.key, row.checked)
+                onClicked: infoSheet.openFor(row.label, row.key, row.checked, row.useSystemState, row.addressHint)
             }
         }
     }
@@ -83,16 +90,28 @@ Page {
         text: qsTr("Content & Media")
     }
     Box {
-        ShareRow { key: "sharingFile"; label: qsTr("File Sharing"); glyph: "folder"; tint: "cyan" }
+        ShareRow { key: "sharingFile"; label: qsTr("File Sharing"); glyph: "folder"; tint: "cyan"; addressHint: "smb://" + Sharing.hostname + ".local" }
         ShareRow { key: "sharingMedia"; label: qsTr("Media Sharing"); glyph: "musicNote"; tint: "orange" }
-        ShareRow { key: "sharingScreen"; label: qsTr("Screen Sharing"); glyph: "screenSharing"; tint: "indigo" }
+        ShareRow {
+            key: "sharingScreen"; label: qsTr("Screen Sharing"); glyph: "screenSharing"; tint: "indigo"
+            useSystemState: Sharing.screenSharingAvailable
+            systemChecked: Sharing.screenSharing
+            onSystemToggled: (next) => Sharing.setScreenSharing(next)
+            addressHint: "rdp://" + Sharing.hostname + ".local"
+        }
         ShareRow { key: "sharingCaching"; label: qsTr("Content Caching"); glyph: "caching"; tint: "gray" }
     }
 
     SectionHeading { text: qsTr("Accessories & Internet") }
     Box {
         ShareRow { key: "sharingBluetooth"; label: qsTr("Bluetooth Sharing"); glyph: "bluetooth"; tint: "blue" }
-        ShareRow { key: "sharingPrinter"; label: qsTr("Printer Sharing"); glyph: "printer"; tint: "gray" }
+        ShareRow {
+            key: "sharingPrinter"; label: qsTr("Printer Sharing"); glyph: "printer"; tint: "gray"
+            useSystemState: Sharing.printerSharingAvailable
+            systemChecked: Sharing.printerSharing
+            onSystemToggled: (next) => Sharing.setPrinterSharing(next)
+            addressHint: "ipp://" + Sharing.hostname + ".local:631"
+        }
         ShareRow { key: "sharingInternet"; label: qsTr("Internet Sharing"); glyph: "network"; tint: "blue" }
     }
 
@@ -149,10 +168,14 @@ Page {
         property string titleText: ""
         property string prefKey: ""
         property bool prefOn: false
-        function openFor(t, k, on) {
+        property bool useSystem: false
+        property string addressHint: ""
+        function openFor(t, k, on, sys, addr) {
             titleText = t;
             prefKey = k;
             prefOn = on;
+            useSystem = !!sys;
+            addressHint = addr || "";
             open = true;
         }
         onAccepted: close()
@@ -161,8 +184,34 @@ Page {
             FormRow {
                 label: infoSheet.titleText
                 Switch {
-                    checked: Preferences.all[infoSheet.prefKey] ?? false
-                    onToggled: Preferences.set(infoSheet.prefKey, !(Preferences.all[infoSheet.prefKey] ?? false))
+                    checked: infoSheet.useSystem
+                        ? (infoSheet.prefKey === "sharingPrinter" ? Sharing.printerSharing : Sharing.screenSharing)
+                        : (Preferences.all[infoSheet.prefKey] ?? false)
+                    onToggled: {
+                        if (infoSheet.useSystem) {
+                            if (infoSheet.prefKey === "sharingPrinter") Sharing.setPrinterSharing(!Sharing.printerSharing);
+                            else Sharing.setScreenSharing(!Sharing.screenSharing);
+                        } else {
+                            Preferences.set(infoSheet.prefKey, !(Preferences.all[infoSheet.prefKey] ?? false));
+                        }
+                    }
+                }
+            }
+            FormRow {
+                visible: infoSheet.addressHint !== ""
+                label: qsTr("Address")
+                Row {
+                    spacing: 8
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: Theme.color.label.secondary
+                        text: infoSheet.addressHint
+                    }
+                    PushButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Copy")
+                        onClicked: Sharing.copyAddress(infoSheet.addressHint)
+                    }
                 }
             }
         }

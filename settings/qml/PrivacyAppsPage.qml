@@ -11,10 +11,18 @@ Page {
     readonly property string kind: settings.anchor
     readonly property var apps: Privacy.apps[kind] ?? []
     readonly property string lead: ({
+        calendars: qsTr("Allow the applications below to access your calendars."),
+        contacts: qsTr("Allow the applications below to access your contacts."),
+        files: qsTr("Allow the applications below to access files and folders in different locations."),
+        fulldisk: qsTr("Allow the applications below to administer your computer and access all files."),
+        home: qsTr("Allow the applications below to access your Home data."),
+        media: qsTr("Allow the applications below to access Music, your video and music activity, and your media library."),
+        passkeys: qsTr("Allow the web browsers below to use passkeys stored on this computer."),
+        photos: qsTr("Allow the applications below to access your photos."),
         camera: qsTr("Allow the applications below to access your camera."),
         microphone: qsTr("Allow the applications below to access your microphone."),
         screen: qsTr("Allow the applications below to record the content of your screen and audio, even while using other apps."),
-    })[kind] ?? ""
+    })[kind] ?? qsTr("Allow the applications below to access this resource.")
 
     Component.onCompleted: Privacy.read()
 
