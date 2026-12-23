@@ -15,18 +15,20 @@ function kindOf(nativePath, deviceType, model) {
     return "battery";
 }
 
+const DEFAULT_LABELS = Object.assign(Object.create(null), {
+    laptop: "This Computer",
+    mouse: "Mouse",
+    keyboard: "Keyboard",
+    headphones: "Headphones",
+    speaker: "Speaker",
+    gamepad: "Controller",
+    tablet: "Tablet",
+    watch: "Watch",
+    phone: "Phone",
+});
+
 function defaultLabel(kind) {
-    return ({
-        laptop: "This Computer",
-        mouse: "Mouse",
-        keyboard: "Keyboard",
-        headphones: "Headphones",
-        speaker: "Speaker",
-        gamepad: "Controller",
-        tablet: "Tablet",
-        watch: "Watch",
-        phone: "Phone",
-    })[kind] || "Battery";
+    return DEFAULT_LABELS[kind] || "Battery";
 }
 
 function formatUpowerTime(raw) {
@@ -59,7 +61,7 @@ export function parseUpowerDump(rawText) {
         };
         const pctStr = get("percentage");
         if (!pctStr) continue;
-        const pct = Math.max(0, Math.min(100, Math.round(parseFloat(pctStr))));
+        const pct = Math.max(0, Math.min(100, Math.round(parseFloat(pctStr.replace(",", ".")))));
         if (!Number.isFinite(pct)) continue;
         const nativePath = get("native-path");
         const model = get("model");
@@ -88,97 +90,100 @@ export function parseUpowerDump(rawText) {
     return out.slice(0, 4);
 }
 
+const FRIENDLY_PROCESS_MAP = Object.assign(Object.create(null), {
+    firefox: "Firefox",
+    "firefox-bin": "Firefox",
+    "Isolated Web Co": "Firefox",
+    "Web Content": "Firefox",
+    "WebExtensions": "Firefox",
+    "Privileged Cont": "Firefox",
+    "zen-bin": "Zen Browser",
+    zen: "Zen Browser",
+    chromium: "Chromium",
+    chrome: "Chrome",
+    brave: "Brave",
+    "vivaldi-bin": "Vivaldi",
+    msedge: "Microsoft Edge",
+    thunderbird: "Thunderbird",
+    "thunderbird-bin": "Thunderbird",
+    code: "VS Code",
+    "code-oss": "VS Code",
+    "zed-editor": "Zed",
+    zed: "Zed",
+    cursor: "Cursor",
+    ghostty: "Ghostty",
+    alacritty: "Alacritty",
+    kitty: "Kitty",
+    wezterm: "WezTerm",
+    "wezterm-gui": "WezTerm",
+    konsole: "Terminal",
+    nvim: "Neovim",
+    discord: "Discord",
+    "Discord": "Discord",
+    slack: "Slack",
+    "telegram-deskto": "Telegram",
+    "signal-desktop": "Signal",
+    "element-desktop": "Element",
+    zoom: "Zoom",
+    spotify: "Spotify",
+    obs: "OBS Studio",
+    vlc: "VLC",
+    mpv: "mpv",
+    steam: "Steam",
+    "steamwebhelper": "Steam",
+    lutris: "Lutris",
+    heroic: "Heroic",
+    files: "Files",
+    settings: "System Settings",
+    photos: "Photos",
+    music: "Music",
+    mail: "Mail",
+    messages: "Messages",
+    notes: "Notes",
+    calendar: "Calendar",
+    reminders: "Reminders",
+    preview: "Preview",
+    textedit: "TextEdit",
+    calculator: "Calculator",
+    "disk-utility": "Disk Utility",
+    fontbook: "Font Book",
+    "activity-monitor": "Activity Monitor",
+    blender: "Blender",
+    ffmpeg: "FFmpeg",
+    gimp: "GIMP",
+    "gimp-2.10": "GIMP",
+    "gimp-3.0": "GIMP",
+    inkscape: "Inkscape",
+    krita: "Krita",
+    kdenlive: "Kdenlive",
+    "ghb": "HandBrake",
+    "soffice.bin": "LibreOffice",
+    "qemu-system-x86": "QEMU",
+    "virt-manager": "Virtual Machines",
+    dockerd: "Docker",
+    "llama-server": "Llama Server",
+    ollama: "Ollama",
+    rustc: "Rust Compiler",
+    cargo: "Cargo",
+    clang: "Clang",
+    gcc: "GCC",
+    bun: "Bun",
+    node: "Node.js",
+    python3: "Python",
+    java: "Java",
+});
+
 // Parse `ps -eo comm=,pcpu= --sort=-pcpu` into macOS Battery popover's
 // "Using Significant Energy" list (aggregates helper processes by friendly name).
 export function parseSignificantEnergy(psOutput, thresholdPct = 12, limit = 3) {
     if (!psOutput || typeof psOutput !== "string")
         return [];
+    const minPct = Number.isFinite(thresholdPct) ? thresholdPct : 12;
+    const maxItems = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 3;
     const friendly = (comm) => {
         const clean = String(comm || "").trim().replace(/^ambrosia-/, "");
         if (!clean) return "";
-        const map = {
-            firefox: "Firefox",
-            "firefox-bin": "Firefox",
-            "Isolated Web Co": "Firefox",
-            "Web Content": "Firefox",
-            "WebExtensions": "Firefox",
-            "Privileged Cont": "Firefox",
-            "zen-bin": "Zen Browser",
-            zen: "Zen Browser",
-            chromium: "Chromium",
-            chrome: "Chrome",
-            brave: "Brave",
-            "vivaldi-bin": "Vivaldi",
-            msedge: "Microsoft Edge",
-            thunderbird: "Thunderbird",
-            "thunderbird-bin": "Thunderbird",
-            code: "VS Code",
-            "code-oss": "VS Code",
-            "zed-editor": "Zed",
-            zed: "Zed",
-            cursor: "Cursor",
-            ghostty: "Ghostty",
-            alacritty: "Alacritty",
-            kitty: "Kitty",
-            wezterm: "WezTerm",
-            "wezterm-gui": "WezTerm",
-            konsole: "Terminal",
-            nvim: "Neovim",
-            discord: "Discord",
-            "Discord": "Discord",
-            slack: "Slack",
-            "telegram-deskto": "Telegram",
-            "signal-desktop": "Signal",
-            "element-desktop": "Element",
-            zoom: "Zoom",
-            spotify: "Spotify",
-            obs: "OBS Studio",
-            vlc: "VLC",
-            mpv: "mpv",
-            steam: "Steam",
-            "steamwebhelper": "Steam",
-            lutris: "Lutris",
-            heroic: "Heroic",
-            files: "Files",
-            settings: "System Settings",
-            photos: "Photos",
-            music: "Music",
-            mail: "Mail",
-            messages: "Messages",
-            notes: "Notes",
-            calendar: "Calendar",
-            reminders: "Reminders",
-            preview: "Preview",
-            textedit: "TextEdit",
-            calculator: "Calculator",
-            "disk-utility": "Disk Utility",
-            fontbook: "Font Book",
-            "activity-monitor": "Activity Monitor",
-            blender: "Blender",
-            ffmpeg: "FFmpeg",
-            gimp: "GIMP",
-            "gimp-2.10": "GIMP",
-            "gimp-3.0": "GIMP",
-            inkscape: "Inkscape",
-            krita: "Krita",
-            kdenlive: "Kdenlive",
-            "ghb": "HandBrake",
-            "soffice.bin": "LibreOffice",
-            "qemu-system-x86": "QEMU",
-            "virt-manager": "Virtual Machines",
-            dockerd: "Docker",
-            "llama-server": "Llama Server",
-            ollama: "Ollama",
-            rustc: "Rust Compiler",
-            cargo: "Cargo",
-            clang: "Clang",
-            gcc: "GCC",
-            bun: "Bun",
-            node: "Node.js",
-            python3: "Python",
-            java: "Java",
-        };
-        if (map[clean]) return map[clean];
+        if (FRIENDLY_PROCESS_MAP[clean]) return FRIENDLY_PROCESS_MAP[clean];
         return clean.charAt(0).toUpperCase() + clean.slice(1);
     };
     const ignore = new Set([
@@ -205,9 +210,9 @@ export function parseSignificantEnergy(psOutput, thresholdPct = 12, limit = 3) {
     }
     const ranked = [];
     for (const [name, cpu] of totals.entries()) {
-        if (cpu >= thresholdPct)
+        if (cpu >= minPct)
             ranked.push({ name, cpu: Math.round(cpu) });
     }
     ranked.sort((a, b) => b.cpu - a.cpu || a.name.localeCompare(b.name));
-    return ranked.slice(0, Math.max(0, limit));
+    return ranked.slice(0, maxItems);
 }

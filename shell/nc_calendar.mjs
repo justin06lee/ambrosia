@@ -43,7 +43,7 @@ function weekdayIndexMon(iso) {
     return (sun0 + 6) % 7; // Mon=0 .. Sun=6 (RFC 5545 default WKST=MO)
 }
 
-const ICS_DOW_MON = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 };
+const ICS_DOW_MON = Object.assign(Object.create(null), { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 });
 
 function daysInMonthUtc(year, month) {
     return new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -79,7 +79,7 @@ function occursOnDate(startDate, rrule, targetDate) {
     if (!startDate || !targetDate) return false;
     if (startDate === targetDate) return true;
     if (!rrule || targetDate < startDate) return false;
-    const parts = {};
+    const parts = Object.create(null);
     for (const seg of rrule.split(";")) {
         const eq = seg.indexOf("=");
         if (eq > 0) parts[seg.slice(0, eq).toUpperCase()] = seg.slice(eq + 1).toUpperCase();
