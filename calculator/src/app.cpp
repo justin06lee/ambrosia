@@ -9,6 +9,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QPalette>
@@ -37,6 +38,16 @@ constexpr double patience = 60 * 1000.0; // between two tries that failed
 QString ratesFile()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/ambrosia/calculator-rates.json");
+}
+
+QJsonObject readAmbrosiaSettings()
+{
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/settings.json");
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    return QJsonDocument::fromJson(f.readAll()).object();
 }
 }
 
@@ -119,6 +130,33 @@ QString App::clipboard() const
     return QGuiApplication::clipboard()->text();
 }
 
+void App::saveText(const QString &suggestedName, const QString &content)
+{
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString base = docs.isEmpty() ? QDir::homePath() : docs;
+    const QString name = suggestedName.trimmed().isEmpty()
+        ? QStringLiteral("Calculator History.txt")
+        : suggestedName.trimmed();
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Save History"),
+        QDir(base).filePath(name),
+        QStringLiteral("Plain Text (*.txt);;All Files (*)"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setFileMode(QFileDialog::AnyFile);
+    dialog->setDefaultSuffix(QStringLiteral("txt"));
+    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Save"));
+    connect(dialog, &QFileDialog::fileSelected, this, [content](const QString &path) {
+        if (path.isEmpty())
+            return;
+        QSaveFile out(path);
+        if (out.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            out.write(content.toUtf8());
+            out.commit();
+        }
+    });
+    dialog->open();
+}
+
 void App::stopSpeaking()
 {
     m_speech.stop();
@@ -132,6 +170,31 @@ void App::speak(const QString &text)
 QString App::currency() const
 {
     return QLocale().currencySymbol(QLocale::CurrencyIsoCode);
+}
+
+QString App::regionTemperature() const
+{
+    const QString saved = readAmbrosiaSettings().value(QStringLiteral("regionTemperature")).toString().trimmed().toLower();
+    if (saved == QLatin1String("celsius") || saved == QLatin1String("fahrenheit"))
+        return saved;
+    return QLocale().measurementSystem() == QLocale::ImperialUSSystem
+        ? QStringLiteral("fahrenheit")
+        : QStringLiteral("celsius");
+}
+
+QString App::regionMeasurement() const
+{
+    const QString saved = readAmbrosiaSettings().value(QStringLiteral("regionMeasurement")).toString().trimmed().toLower();
+    if (saved == QLatin1String("metric") || saved == QLatin1String("us") || saved == QLatin1String("uk"))
+        return saved;
+    switch (QLocale().measurementSystem()) {
+    case QLocale::ImperialUSSystem:
+        return QStringLiteral("us");
+    case QLocale::ImperialUKSystem:
+        return QStringLiteral("uk");
+    default:
+        return QStringLiteral("metric");
+    }
 }
 
 void App::readRates()

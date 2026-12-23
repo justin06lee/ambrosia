@@ -284,9 +284,10 @@ Window {
         converting = on;
     }
     // A line's unit chosen in the picker: of another kind of measure,
-    // the other line takes its partner.
+    // the other line takes its partner (respecting region measurement).
     function setUnit(below, id) {
-        const pair = Units.chosen({ from: unitTop, to: unitBottom }, below ? "to" : "from", id);
+        const region = { temperature: App.regionTemperature, measurement: App.regionMeasurement };
+        const pair = Units.chosen({ from: unitTop, to: unitBottom }, below ? "to" : "from", id, region);
         unitTop = pair.from;
         unitBottom = pair.to;
         kept.recentUnitsJson = JSON.stringify(Units.pushRecentUnit(recentUnits, id, 8));
@@ -478,19 +479,19 @@ Window {
         else
             App.copy(programmer ? (rpn ? Prog.rpnCopied(sum) : Prog.copied(sum)) : rpn ? Rpn.copied(sum) : Calc.copied(sum));
     }
+    function historyFormatOpts() {
+        return {
+            places: places,
+            grouped: grouped,
+            format: Calc.format,
+            money: Calc.money,
+            ungrouped: Calc.ungrouped,
+        };
+    }
     function copyExpression() {
-        const fmt = (t) => grouped ? t : Calc.ungrouped(t);
+        const opts = historyFormatOpts();
         if (sidebar && chosen.length > 0) {
-            const lines = chosen.map(at => {
-                const e = history[at];
-                if (!e) return "";
-                if (e.unit) {
-                    const left = fmt(Calc.format(e.value, places)) + " " + e.unit;
-                    const right = fmt(e.money ? Calc.money(e.other) : Calc.format(e.other, places)) + " " + e.otherUnit;
-                    return left + " = " + right;
-                }
-                return fmt(e.asked) + " = " + fmt(Calc.format(e.value, places));
-            }).filter(s => s !== "");
+            const lines = chosen.map(at => History.formatEntry(history[at], opts)).filter(s => s !== "");
             if (lines.length > 0) {
                 App.copy(lines.join("\n"));
                 return;
@@ -501,6 +502,20 @@ Window {
             return;
         }
         App.copy(shown.top ? (shown.top + " = " + shown.main) : shown.main);
+    }
+    function copyAllHistory() {
+        if (programmer || rpn || history.length === 0)
+            return;
+        const tape = History.formatTape(history, Date.now(), historyFormatOpts());
+        if (tape.length > 0)
+            App.copy(tape);
+    }
+    function saveHistoryAs() {
+        if (programmer || rpn || history.length === 0)
+            return;
+        const tape = History.formatTape(history, Date.now(), historyFormatOpts());
+        if (tape.length > 0)
+            App.saveText("Calculator History.txt", tape);
     }
     function paste() {
         const next = programmer ? (rpn ? Prog.rpnPasted(sum, App.clipboard()) : Prog.pasted(sum, App.clipboard()))
@@ -622,6 +637,7 @@ Window {
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
     Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; onActivated: win.act("copyExpr", win.copyExpression); onActivatedAmbiguously: win.act("copyExpr", win.copyExpression) }
+    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; enabled: !win.programmer && !win.rpn && win.history.length > 0; onActivated: win.act("saveHistory", win.saveHistoryAs); onActivatedAmbiguously: win.act("saveHistory", win.saveHistoryAs) }
     Shortcut { sequences: ["Ctrl+V", "Meta+V"]; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: !win.programmer && !win.rpn; onActivated: win.act("find", win.openHistorySearch); onActivatedAmbiguously: win.act("find", win.openHistorySearch) }
     Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: win.sidebar && win.history.length > 0; onActivated: win.act("all", win.chooseAll); onActivatedAmbiguously: win.act("all", win.chooseAll) }

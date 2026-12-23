@@ -116,3 +116,15 @@ test("recent units deduplicate, cap length, and unclosedParens counts open brack
   expect(Units.unclosedParens("((2+3)×(4")).toBe(2);
   expect(Units.unclosedParens("(2+3)")).toBe(0);
 });
+
+test("region-aware partners and defaultPair honor temperature and measurement preferences", () => {
+  expect(Units.partnerOf("liter", { measurement: "uk" })).toBe("uk gallon");
+  expect(Units.partnerOf("milliliter", { measurement: "uk" })).toBe("uk fluid ounce");
+  expect(Units.partnerOf("liter", { measurement: "metric" })).toBe("gallon");
+  expect(Units.chosen({ from: "USD", to: "EUR" }, "from", "liter", { measurement: "uk" })).toEqual({ from: "liter", to: "uk gallon" });
+  expect(Units.defaultPair("Temperature", { temperature: "fahrenheit" })).toEqual({ from: "fahrenheit", to: "celsius" });
+  expect(Units.defaultPair("Temperature", { temperature: "celsius" })).toEqual({ from: "celsius", to: "fahrenheit" });
+  expect(Units.defaultPair("Length", { measurement: "us" })).toEqual({ from: "mile", to: "kilometer" });
+  expect(Units.defaultPair("Volume", { measurement: "uk" })).toEqual({ from: "uk gallon", to: "liter" });
+  expect(Units.defaultPair("Weight", { measurement: "metric" })).toEqual({ from: "kilogram", to: "pound" });
+});

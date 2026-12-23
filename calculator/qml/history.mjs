@@ -147,3 +147,40 @@ export function read(text) {
         return [];
     }
 }
+
+// Format a single history entry as a clean equation line ("7×6 = 42" or
+// "10 kg = 22.04622622 lb"). Callers pass Calc's formatters via `opts`.
+export function formatEntry(entry, opts = {}) {
+    if (!entry)
+        return "";
+    const places = opts.places !== undefined ? opts.places : 8;
+    const grouped = opts.grouped !== undefined ? opts.grouped : true;
+    const fmtNum = opts.format || ((v) => String(v));
+    const fmtMoney = opts.money || fmtNum;
+    const ungroup = opts.ungrouped || ((t) => String(t).replace(/,/g, ""));
+    const clean = (t) => grouped ? String(t) : ungroup(String(t));
+    if (entry.unit) {
+        const left = clean(fmtNum(entry.value, places)) + " " + entry.unit;
+        const right = clean(entry.money ? fmtMoney(entry.other) : fmtNum(entry.other, places)) + " " + entry.otherUnit;
+        return left + " = " + right;
+    }
+    return clean(entry.asked) + " = " + clean(fmtNum(entry.value, places));
+}
+
+// Export the calculation history as a readable plain-text paper tape grouped
+// under date headings (Today, Yesterday, Previous 7 Days, …).
+export function formatTape(list, now, opts = {}) {
+    const items = rows(list, now, opts.query ?? "");
+    if (items.length === 0)
+        return "";
+    const lines = ["Calculator History"];
+    for (const item of items) {
+        if (item.heading !== undefined) {
+            lines.push("");
+            lines.push(item.heading);
+        } else {
+            lines.push("  " + formatEntry(item.entry, opts));
+        }
+    }
+    return lines.join("\n") + "\n";
+}

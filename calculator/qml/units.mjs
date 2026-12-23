@@ -198,7 +198,19 @@ const partners = {
     stone: "kilogram", "metric ton": "short ton", "short ton": "metric ton", EUR: "USD", USD: "EUR",
 };
 
-export function partnerOf(id) {
+export function partnerOf(id, region) {
+    if (region && region.measurement === "uk") {
+        const ukPartners = {
+            liter: "uk gallon",
+            milliliter: "uk fluid ounce",
+            "uk gallon": "liter",
+            "uk pint": "liter",
+            "uk quart": "liter",
+            "uk fluid ounce": "milliliter",
+        };
+        if (ukPartners[id] !== undefined)
+            return ukPartners[id];
+    }
     if (partners[id] !== undefined)
         return partners[id];
     const one = byId[id];
@@ -208,6 +220,46 @@ export function partnerOf(id) {
         return "EUR";
     const others = unitsOf(one.category).filter((other) => other.id !== id);
     return others.length > 0 ? others[0].id : id;
+}
+
+// Region-aware opening pair for a given Convert category (respecting
+// Settings' regionTemperature & regionMeasurement preferences).
+export function defaultPair(category, region = {}) {
+    const temp = region?.temperature ?? "celsius";
+    const meas = region?.measurement ?? "metric";
+    switch (category) {
+    case "Currency":
+        return opening(region?.currency);
+    case "Temperature":
+        return temp === "fahrenheit"
+            ? { from: "fahrenheit", to: "celsius" }
+            : { from: "celsius", to: "fahrenheit" };
+    case "Length":
+        return (meas === "us" || meas === "uk")
+            ? { from: "mile", to: "kilometer" }
+            : { from: "kilometer", to: "mile" };
+    case "Speed":
+        return (meas === "us" || meas === "uk")
+            ? { from: "mile per hour", to: "kilometer per hour" }
+            : { from: "kilometer per hour", to: "mile per hour" };
+    case "Weight":
+        return meas === "us"
+            ? { from: "pound", to: "kilogram" }
+            : { from: "kilogram", to: "pound" };
+    case "Volume":
+        if (meas === "us")
+            return { from: "gallon", to: "liter" };
+        if (meas === "uk")
+            return { from: "uk gallon", to: "liter" };
+        return { from: "liter", to: "gallon" };
+    default: {
+        const list = unitsOf(category);
+        if (list.length === 0)
+            return opening(region?.currency);
+        const first = list[0].id;
+        return { from: first, to: partnerOf(first, region) };
+    }
+    }
 }
 
 // The two units Convert opens with: the money of where the machine says
@@ -241,11 +293,11 @@ export function found(text) {
 // One line's unit changed: the two lines' units after. Of another kind,
 // the other line takes that unit's partner; the same as the other
 // line's, the two change places.
-export function chosen(pair, line, id) {
+export function chosen(pair, line, id, region) {
     const other = line === "from" ? pair.to : pair.from;
     let next = other;
     if (categoryOf(id) !== categoryOf(other))
-        next = partnerOf(id);
+        next = partnerOf(id, region);
     else if (id === other)
         next = line === "from" ? pair.from : pair.to;
     return line === "from" ? { from: id, to: next } : { from: next, to: id };
