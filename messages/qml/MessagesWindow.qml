@@ -427,16 +427,30 @@ Window {
                         spacing: 6
 
                         Rectangle {
+                            id: cfgBtn
                             width: 30; height: 30; radius: 15
                             color: cfgMouse.containsMouse ? Look.pillFill : "transparent"
-                            border.width: 0.5; border.color: cfgMouse.containsMouse ? Look.pillRim : "transparent"
+                            border.width: cfgBtn.activeFocus ? 2 : 0.5
+                            border.color: cfgBtn.activeFocus ? Theme.accent.bg : (cfgMouse.containsMouse ? Look.pillRim : "transparent")
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Connection Settings"
+                            Keys.onSpacePressed: (event) => { win.openConnect(); event.accepted = true; }
+                            Keys.onReturnPressed: (event) => { win.openConnect(); event.accepted = true; }
                             Glyph { anchors.centerIn: parent; name: "settings"; width: 15; height: 15; color: MessagesClient.connected ? Look.imessageBlue : Look.secondary }
                             MouseArea { id: cfgMouse; anchors.fill: parent; hoverEnabled: true; onClicked: win.openConnect() }
                         }
                         Rectangle {
+                            id: newChatBtn
                             width: 30; height: 30; radius: 15
                             color: newMouse.containsMouse ? Look.pillFill : "transparent"
-                            border.width: 0.5; border.color: newMouse.containsMouse ? Look.pillRim : "transparent"
+                            border.width: newChatBtn.activeFocus ? 2 : 0.5
+                            border.color: newChatBtn.activeFocus ? Theme.accent.bg : (newMouse.containsMouse ? Look.pillRim : "transparent")
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "New Message"
+                            Keys.onSpacePressed: (event) => { win.openNewChat(); event.accepted = true; }
+                            Keys.onReturnPressed: (event) => { win.openNewChat(); event.accepted = true; }
                             Glyph { anchors.centerIn: parent; name: "compose"; width: 15; height: 15; color: Look.ink }
                             MouseArea { id: newMouse; anchors.fill: parent; hoverEnabled: true; onClicked: win.openNewChat() }
                         }
@@ -454,7 +468,10 @@ Window {
                         radius: 15
                         color: Look.dark ? "#1f1e1d" : "#e3e2e1"
                         border.width: 1
-                        border.color: searchInput.activeFocus ? "transparent" : Look.hairline
+                        border.color: searchInput.activeFocus ? "transparent"
+                            : ((Theme.increaseContrast || Theme.showBorders)
+                                ? (Look.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28))
+                                : Look.hairline)
 
                         Rectangle {
                             visible: searchInput.activeFocus
@@ -477,7 +494,17 @@ Window {
                                 font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
                                 selectByMouse: true
                                 selectionColor: Theme.textHighlight
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: "Search Messages"
                                 onTextChanged: win.searchQuery = text
+                                Keys.onEscapePressed: { text = ""; focus = false; }
+                                Keys.onPressed: (event) => {
+                                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                                        text = "";
+                                        focus = false;
+                                        event.accepted = true;
+                                    }
+                                }
                                 MouseArea {
                                     anchors.fill: parent
                                     acceptedButtons: Qt.RightButton
@@ -506,8 +533,18 @@ Window {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         width: 30; height: 30; radius: 15
                         color: win.unreadOnly ? Look.imessageBlue : (ufMouse.containsMouse ? Look.pillFill : (Look.dark ? "#1f1e1d" : "#e3e2e1"))
-                        border.width: 0.5
-                        border.color: win.unreadOnly ? Look.imessageBlue : Look.hairline
+                        border.width: unreadFilterBtn.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
+                        border.color: unreadFilterBtn.activeFocus ? Theme.accent.bg
+                            : (win.unreadOnly ? Look.imessageBlue
+                                : ((Theme.increaseContrast || Theme.showBorders)
+                                    ? (Look.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28))
+                                    : Look.hairline))
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Filter Unread Messages"
+                        Accessible.checked: win.unreadOnly
+                        Keys.onSpacePressed: (event) => { win.chatFilter = (win.chatFilter === "unread" ? "all" : "unread"); event.accepted = true; }
+                        Keys.onReturnPressed: (event) => { win.chatFilter = (win.chatFilter === "unread" ? "all" : "unread"); event.accepted = true; }
                         Rectangle {
                             anchors.centerIn: parent
                             width: 8; height: 8; radius: 4
