@@ -371,46 +371,110 @@ Item {
         width: parent.width
         height: parent.height - y
 
-        Rectangle {
-            x: 10
-            width: parent.width - 20
-            height: Math.max(120, kwCol.height + 16)
-            radius: 10
-            color: panel.cardFill
+        Flickable {
+            anchors.fill: parent
+            contentHeight: kwCard.height + 24
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Controls.ScrollBar.vertical: ScrollThumb {}
 
-            Text {
-                visible: panel.keywords.length === 0
-                anchors.centerIn: parent
-                text: "No Keywords"
-                font.family: Theme.uiFont
-                font.pixelSize: 12
-                color: panel.valueInk
-                renderType: Text.NativeRendering
-            }
-            Column {
-                id: kwCol
+            Rectangle {
+                id: kwCard
                 x: 10
-                y: 8
-                width: parent.width - 20
-                Repeater {
-                    model: panel.keywords
-                    Text {
-                        required property string modelData
-                        height: 26
-                        verticalAlignment: Text.AlignVCenter
-                        text: modelData
-                        font.family: Theme.uiFont
-                        font.pixelSize: 12
-                        color: panel.labelInk
-                        renderType: Text.NativeRendering
+                width: panel.width - 20
+                height: Math.max(120, kwCol.height + 16)
+                radius: 10
+                color: panel.cardFill
+
+                Text {
+                    visible: panel.keywords.length === 0
+                    anchors.centerIn: parent
+                    text: "No Keywords"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: panel.valueInk
+                    renderType: Text.NativeRendering
+                }
+                Column {
+                    id: kwCol
+                    x: 10
+                    y: 8
+                    width: parent.width - 20
+                    Repeater {
+                        model: panel.keywords
+                        Item {
+                            id: kwItem
+                            required property string modelData
+                            required property int index
+                            width: kwCol.width
+                            height: 26
+                            Rectangle {
+                                visible: kwItem.index > 0
+                                width: parent.width
+                                height: 1
+                                color: panel.rowRule
+                            }
+                            Text {
+                                anchors { left: parent.left; right: kwCopiedLbl.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                elide: Text.ElideRight
+                                text: kwItem.modelData
+                                font.family: Theme.uiFont
+                                font.pixelSize: 12
+                                color: panel.labelInk
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                id: kwCopiedLbl
+                                visible: panel.copiedRow === ("kw:" + kwItem.index)
+                                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                text: "Copied"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 11
+                                color: panel.segActive
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: panel.copyField("kw:" + kwItem.index, kwItem.modelData)
+                            }
+                        }
+                    }
+                    Item {
+                        visible: panel.keywords.length > 1
+                        width: kwCol.width
+                        height: 30
+                        Rectangle {
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            width: copyAllKwLbl.implicitWidth + 14
+                            height: 20
+                            radius: 5
+                            color: panel.segTrack
+                            Text {
+                                id: copyAllKwLbl
+                                anchors.centerIn: parent
+                                text: panel.copiedRow === "kw:all" ? "Copied" : "Copy All"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 11
+                                font.weight: 500
+                                color: panel.copiedRow === "kw:all" ? panel.segActive : panel.labelInk
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: panel.copyField("kw:all", panel.keywords.join(", "))
+                            }
+                        }
                     }
                 }
             }
         }
     }
 
-    // Annotations tab: lists Markup items on the active image/document (tab 4).
+    // Annotations tab: lists both PDF Highlights and Image Markup annotations (tab 4).
     Item {
+        id: annotationsTab
         visible: panel.tab === "annotations"
         x: 0
         y: 58
@@ -418,68 +482,193 @@ Item {
         height: parent.height - y
 
         readonly property var items: (panel.window.view && panel.window.view.marks) ? panel.window.view.marks : []
+        readonly property var highlights: panel.pdf ? (panel.window.currentHighlights ?? []) : []
+        readonly property int totalCount: items.length + highlights.length
+        function highlightDotColor(style) {
+            if (style === "green") return "#34c759";
+            if (style === "blue") return "#007aff";
+            if (style === "pink") return "#ff2d55";
+            if (style === "purple") return "#af52de";
+            if (style === "underline" || style === "strike") return "#ff3b30";
+            return "#ffcc00";
+        }
 
-        Rectangle {
-            x: 10
-            width: parent.width - 20
-            height: Math.max(120, annCol.height + 16)
-            radius: 10
-            color: panel.cardFill
+        Flickable {
+            anchors.fill: parent
+            contentHeight: annCard.height + 24
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Controls.ScrollBar.vertical: ScrollThumb {}
 
-            Text {
-                visible: parent.parent.items.length === 0
-                anchors.centerIn: parent
-                text: "No Annotations"
-                font.family: Theme.uiFont
-                font.pixelSize: 12
-                color: panel.valueInk
-                renderType: Text.NativeRendering
-            }
-            Column {
-                id: annCol
+            Rectangle {
+                id: annCard
                 x: 10
-                y: 8
-                width: parent.width - 20
-                Repeater {
-                    model: parent.parent.items
-                    Rectangle {
-                        id: annRow
-                        required property var modelData
-                        required property int index
-                        readonly property bool chosen: (panel.window.view?.chosen ?? -1) === index
-                        width: annCol.width
-                        height: 28
-                        radius: 6
-                        color: chosen ? panel.segActive : "transparent"
+                width: panel.width - 20
+                height: Math.max(120, annCol.height + 16)
+                radius: 10
+                color: panel.cardFill
 
-                        Text {
-                            anchors { left: parent.left; leftMargin: 6; right: delBtn.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
-                            text: (annRow.modelData.kind ?? "Annotation") + (annRow.modelData.text ? ": " + annRow.modelData.text : " #" + (annRow.index + 1))
-                            font.family: Theme.uiFont
-                            font.pixelSize: 12
-                            color: annRow.chosen ? "#ffffff" : panel.labelInk
-                            elide: Text.ElideRight
-                            renderType: Text.NativeRendering
-                        }
-                        MouseArea {
-                            anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: delBtn.left }
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: if (panel.window.view) panel.window.view.chosen = annRow.index
-                        }
-                        Text {
-                            id: delBtn
-                            anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                            text: "×"
-                            font.family: Theme.uiFont
-                            font.pixelSize: 14
-                            color: annRow.chosen ? "#ffffff" : panel.valueInk
+                Text {
+                    visible: annotationsTab.totalCount === 0
+                    anchors.centerIn: parent
+                    text: "No Annotations"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    color: panel.valueInk
+                    renderType: Text.NativeRendering
+                }
+                Column {
+                    id: annCol
+                    x: 10
+                    y: 8
+                    width: parent.width - 20
+                    spacing: 2
+
+                    // Persistent PDF Highlights & Notes
+                    Repeater {
+                        model: annotationsTab.highlights
+                        Rectangle {
+                            id: hlRow
+                            required property var modelData
+                            required property int index
+                            readonly property bool onPage: (panel.window.view?.currentPage ?? -1) === modelData.page
+                            width: annCol.width
+                            height: 44
+                            radius: 6
+                            color: onPage ? Qt.alpha(panel.segActive, Look.dark ? 0.25 : 0.14) : "transparent"
+
+                            Rectangle {
+                                x: 6
+                                y: 9
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: annotationsTab.highlightDotColor(hlRow.modelData.style)
+                            }
+                            Text {
+                                anchors { left: parent.left; leftMargin: 20; right: hlDelBtn.left; rightMargin: 6; top: parent.top; topMargin: 5 }
+                                text: hlRow.modelData.text || "Highlight"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 11
+                                font.weight: 500
+                                color: panel.labelInk
+                                elide: Text.ElideRight
+                                renderType: Text.NativeRendering
+                            }
+                            Text {
+                                anchors { left: parent.left; leftMargin: 20; right: hlDelBtn.left; rightMargin: 6; bottom: parent.bottom; bottomMargin: 5 }
+                                text: "Page " + (hlRow.modelData.page + 1) + (panel.copiedRow === ("hl:" + hlRow.modelData.id) ? " · Copied" : "")
+                                font.family: Theme.uiFont
+                                font.pixelSize: 10
+                                color: panel.copiedRow === ("hl:" + hlRow.modelData.id) ? panel.segActive : panel.valueInk
+                                elide: Text.ElideRight
+                                renderType: Text.NativeRendering
+                            }
                             MouseArea {
-                                anchors.fill: parent
-                                anchors.margins: -4
+                                anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: hlDelBtn.left }
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
-                                    if (panel.window.view && panel.window.view.deleteMark)
-                                        panel.window.view.deleteMark(annRow.index);
+                                    if (panel.window.view && panel.window.view.goToPage)
+                                        panel.window.view.goToPage(hlRow.modelData.page);
+                                }
+                                onDoubleClicked: {
+                                    if (hlRow.modelData.text)
+                                        panel.copyField("hl:" + hlRow.modelData.id, hlRow.modelData.text);
+                                }
+                            }
+                            Text {
+                                id: hlDelBtn
+                                anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                text: "×"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 14
+                                color: panel.valueInk
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: Prefs.removeHighlight(panel.window.activeFile, hlRow.modelData.id)
+                                }
+                            }
+                        }
+                    }
+
+                    // Copy All PDF Highlights summary button
+                    Item {
+                        visible: annotationsTab.highlights.length > 0
+                        width: annCol.width
+                        height: 30
+                        Rectangle {
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            width: copyAllHlLbl.implicitWidth + 14
+                            height: 20
+                            radius: 5
+                            color: panel.segTrack
+                            Text {
+                                id: copyAllHlLbl
+                                anchors.centerIn: parent
+                                text: panel.copiedRow === "hl:all" ? "Copied" : "Copy All Highlights"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 11
+                                font.weight: 500
+                                color: panel.copiedRow === "hl:all" ? panel.segActive : panel.labelInk
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    const text = annotationsTab.highlights
+                                        .map(h => "Page " + (h.page + 1) + ": " + (h.text || "Highlight"))
+                                        .join("\n");
+                                    panel.copyField("hl:all", text);
+                                }
+                            }
+                        }
+                    }
+
+                    // Image Markup annotations
+                    Repeater {
+                        model: annotationsTab.items
+                        Rectangle {
+                            id: annRow
+                            required property var modelData
+                            required property int index
+                            readonly property bool chosen: (panel.window.view?.chosen ?? -1) === index
+                            width: annCol.width
+                            height: 28
+                            radius: 6
+                            color: chosen ? panel.segActive : "transparent"
+
+                            Text {
+                                anchors { left: parent.left; leftMargin: 6; right: delBtn.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                                text: (annRow.modelData.kind ?? "Annotation") + (annRow.modelData.text ? ": " + annRow.modelData.text : " #" + (annRow.index + 1))
+                                font.family: Theme.uiFont
+                                font.pixelSize: 12
+                                color: annRow.chosen ? "#ffffff" : panel.labelInk
+                                elide: Text.ElideRight
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: delBtn.left }
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: if (panel.window.view) panel.window.view.chosen = annRow.index
+                            }
+                            Text {
+                                id: delBtn
+                                anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                text: "×"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 14
+                                color: annRow.chosen ? "#ffffff" : panel.valueInk
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (panel.window.view && panel.window.view.deleteMark)
+                                            panel.window.view.deleteMark(annRow.index);
+                                    }
                                 }
                             }
                         }
