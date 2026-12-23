@@ -260,6 +260,7 @@ Rectangle {
             onActiveChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.globalAlpha = active ? 1.0 : 0.72
                 // Back tab
@@ -302,6 +303,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
                 ctx.lineWidth = 1.45
@@ -357,6 +359,7 @@ Rectangle {
         onInkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = ink
             ctx.fillStyle = ink

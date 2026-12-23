@@ -153,6 +153,8 @@ Window {
     }
     // The typeface in use: the one of the weight and slant.
     readonly property string face: {
+        if (!source || family === "")
+            return "";
         for (const name of faces) {
             const is = source.style(family, name);
             if (is.weight === weight && is.italic === italic)
@@ -182,7 +184,7 @@ Window {
             names.positionViewAtIndex(at, ListView.Center);
     }
     function chooseFamily(name) {
-        if (name === family)
+        if (!source || name === family)
             return;
         family = name;
         noteRecentFamily(name);
@@ -197,6 +199,7 @@ Window {
         picked(family, weight, italic, size, "family");
     }
     function chooseFace(name) {
+        if (!source) return;
         const is = source.style(family, name);
         weight = is.weight;
         italic = is.italic;
@@ -591,7 +594,7 @@ Window {
                     maximumLength: 5
                     function commit() {
                         const typed = parseFloat(text);
-                        if (!isNaN(typed) && typed !== panel.size)
+                        if (Number.isFinite(typed) && typed !== panel.size)
                             panel.chooseSize(typed);
                         text = sizeField.shownSize;
                     }

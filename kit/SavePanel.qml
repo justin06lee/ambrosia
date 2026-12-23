@@ -122,14 +122,18 @@ Window {
     readonly property bool able: fileName() !== "" && folder !== ""
 
     function present() {
+        if (!job) return;
         places = Places.list();
         availableTags = Places.knownTags();
         const wanted = job.folder ?? "";
         folder = wanted !== "" && Places.isFolder(wanted) ? wanted
                : kept.folder !== "" && Places.isFolder(kept.folder) ? kept.folder : Places.documents();
-        const chosen = {};
-        for (const row of job.rows ?? [])
+        const chosen = Object.create(null);
+        for (const row of job.rows ?? []) {
+            if (!row || !row.key || row.key === "__proto__" || row.key === "constructor" || row.key === "prototype")
+                continue;
             chosen[row.key] = row.current;
+        }
         values = chosen;
         if (job.changed)
             job.changed(values, panel.set);
@@ -143,7 +147,7 @@ Window {
         const chosen = Object.assign(Object.create(null), values);
         chosen[key] = value;
         values = chosen;
-        if (job.changed)
+        if (job && job.changed)
             job.changed(values, panel.set);
     }
     // What the job itself says of a row (a size it worked out): no word
@@ -172,7 +176,7 @@ Window {
         if (Places.exists(path)) {
             // (A document that is itself a folder, `package`, replaces
             // one of its kind like a file.)
-            takenFolder = Places.isFolder(path) && !(job.package === true && extension !== "" && name.toLowerCase().endsWith(extension.toLowerCase()));
+            takenFolder = Places.isFolder(path) && !(job && job.package === true && extension !== "" && name.toLowerCase().endsWith(extension.toLowerCase()));
             taken = path;
             alertKeys.forceActiveFocus();
             return;
@@ -182,14 +186,16 @@ Window {
     function finish(path) {
         done = true;
         kept.folder = folder;
-        const then = job.save;
+        const then = job?.save;
         const chosen = Object.assign({}, values);
         const tagText = tagsInput.text.trim();
         const tagList = tagText !== "" ? tagText.split(",").map(s => s.trim()).filter(s => s !== "") : [];
         if (tagList.length > 0)
             chosen.tags = tagList;
+        values = Object.create(null);
         close();
-        then(path, chosen);
+        if (typeof then === "function")
+            then(path, chosen);
         if (tagList.length > 0)
             Places.applyTags(path, tagList);
     }
@@ -203,6 +209,10 @@ Window {
     }
     // Any other folder: Files' panel takes over, and the small one goes.
     function browse() {
+        if (!job) {
+            close();
+            return;
+        }
         done = true;
         const name = fileName() || ((job.name ?? "Untitled") + extension);
         const from = folder, held = job, chosen = values;
@@ -234,8 +244,12 @@ Window {
             Places.shade(panel, 20);
         }
         // Closed by anything but Save: nothing was chosen.
-        if (!visible && !done && job && job.cancel)
-            job.cancel();
+        if (!visible) {
+            if (!done)
+                values = Object.create(null);
+            if (!done && job && job.cancel)
+                job.cancel();
+        }
     }
 
     // ⌘W is the document's Close, and the panel belongs to its window: it
@@ -724,7 +738,10 @@ Window {
                             x: own.names + 6
                             width: 184
                             height: 31
-                            readonly property real at: Math.max(0, Math.min(1, Number(panel.values[line.row.key] ?? 0)))
+                            readonly property real at: {
+                                const v = Number(panel.values[line.row.key] ?? 0);
+                                return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
+                            }
                             Accessible.role: Accessible.Slider
                             Accessible.name: (line.row.label ?? "").replace(/:$/, "")
                             Rectangle {
@@ -826,8 +843,11 @@ Window {
                                 Accessible.name: (line.row.label ?? "").replace(/:$/, "")
                                 Component.onCompleted: text = String(panel.values[line.row.key] ?? "")
                                 onTextEdited: {
-                                    if (acceptableInput)
-                                        panel.choose(line.row.key, parseInt(text));
+                                    if (acceptableInput) {
+                                        const v = parseInt(text, 10);
+                                        if (!isNaN(v))
+                                            panel.choose(line.row.key, v);
+                                    }
                                 }
                                 Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                                 Keys.onPressed: (event) => panel.typed(event)
