@@ -7,6 +7,7 @@
 #include <KDecoration3/ScaleHelpers>
 
 #include <QDateTime>
+#include <QDir>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QFontMetricsF>
@@ -48,7 +49,8 @@ static QFileSystemWatcher *a11yWatcher()
 {
     static QFileSystemWatcher *watcher = []() {
         auto *w = new QFileSystemWatcher;
-        const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        const QString cfg = base.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : base;
         if (!cfg.isEmpty()) {
             const QString file = cfg + QStringLiteral("/kdeglobals");
             if (QFileInfo::exists(cfg))
@@ -116,13 +118,18 @@ static A11yFlags readA11yFlags()
     static QDateTime lastMtime;
     static qint64 lastSize = -1;
     static A11yFlags cached;
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    const QString cfg = base.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : base;
     if (cfg.isEmpty())
         return cached;
     const QString file = cfg + QStringLiteral("/kdeglobals");
     const QFileInfo info(file);
-    if (!info.exists())
-        return {};
+    if (!info.exists()) {
+        lastSize = -1;
+        lastMtime = {};
+        cached = {};
+        return cached;
+    }
     const QDateTime mtime = info.lastModified();
     const qint64 size = info.size();
     if (lastSize != size || lastMtime != mtime) {
