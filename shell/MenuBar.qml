@@ -84,7 +84,7 @@ PanelWindow {
         return Settings.menuBarAlways.includes(owner);
     }
     // ⌘-dragged status item reordering / dragging off the bar to hide (as on macOS).
-    readonly property var defaultStatusOrder: ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "focus", "search"]
+    readonly property var defaultStatusOrder: ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "hearing", "focus", "search"]
     readonly property var statusOrder: {
         const base = Array.from(Settings.menuBarOrder || []);
         const out = base.filter(k => defaultStatusOrder.includes(k));
@@ -410,8 +410,8 @@ PanelWindow {
           body: "Press ⇧⌘3 for the full screen, ⇧⌘4 for a selection, or ⇧⌘5 for the Screenshot & Recording toolbar. Click the floating thumbnail to open Markup in Preview." },
         { title: "Spotlight Search & Quick Keys", keywords: ["spotlight", "search", "convert", "math", "currency", "weather", "timezone", "quick key"],
           body: "Press ⌘Space to open Spotlight. Type math, currency or unit conversions, weather, timezone conversions (e.g. 3pm pst in kst), or Quick Keys like dm (Dark Mode), lk (Lock), sc (Screenshot), and fq (Force Quit)." },
-        { title: "Pin Folders & Stacks to the Dock", keywords: ["dock", "stack", "folder", "downloads", "pin", "fan", "grid"],
-          body: "Right-click any Desktop folder and choose Add to Dock, or right-click the Dock divider ▸ Pinned Folders. Right-click any stack to switch between Fan, Grid, and Automatic views." },
+        { title: "Pin Folders & Stacks to the Dock", keywords: ["dock", "stack", "folder", "downloads", "pin", "fan", "grid", "list"],
+          body: "Right-click any Desktop folder and choose Add to Dock, or right-click the Dock divider ▸ Pinned Folders. Right-click any stack to switch between Fan, Grid, List, and Automatic views." },
         { title: "Customize Appearance, Accent & Liquid Glass", keywords: ["dark", "light", "appearance", "accent", "glass", "tinted", "clear", "wallpaper"],
           body: "Open System Settings ▸ Appearance to choose Light, Dark, or Auto, Accent Color, and Clear or Tinted Liquid Glass. Right-click any image on the Desktop, Dock Stack, or Files to Set Desktop Picture.",
           settingsPane: "appearance" },
@@ -944,12 +944,13 @@ PanelWindow {
                     : modelData === "display" ? "display"
                     : modelData === "nowplaying" ? (bar.player?.isPlaying ? "pause" : "play")
                     : modelData === "sound" ? (Pipewire.defaultAudioSink?.audio?.muted ? "speakerOff" : "speaker")
+                    : modelData === "hearing" ? "headphones"
                     : modelData === "focus" ? "moon"
                     : "search"
                 readonly property string popoverKind: modelData === "mirror" ? "displays" : modelData
                 readonly property bool popoverItem: modelData === "wifi" || modelData === "bluetooth"
                     || modelData === "airdrop" || modelData === "mirror" || modelData === "display"
-                    || modelData === "sound" || modelData === "battery" || modelData === "focus"
+                    || modelData === "sound" || modelData === "hearing" || modelData === "battery" || modelData === "focus"
                     || modelData === "nowplaying"
                 menu: modelData === "input" ? bar.inputMenu : null
                 visible: {
@@ -963,12 +964,14 @@ PanelWindow {
                     if (modelData === "display") return bar.always("display") || Appearance.nightLight;
                     if (modelData === "nowplaying") return bar.always("nowplaying") || bar.player !== null;
                     if (modelData === "sound") return bar.always("sound") || Pipewire.nodes.values.some(node => node.isStream && node.audio);
+                    if (modelData === "hearing") return bar.always("hearing") || Settings.bgSoundsEnabled;
                     if (modelData === "focus") return bar.always("focus") || Settings.doNotDisturb;
                     return true;
                 }
                 iconOpacity: modelData === "wifi" ? (Networking.wifiEnabled && bar.wifiDevice?.connected ? 1 : 0.4)
                     : modelData === "bluetooth" ? (Bluetooth.defaultAdapter?.enabled ? 1 : 0.4)
-                    : modelData === "airdrop" ? (Settings.airdrop !== "off" ? 1 : 0.45) : 1
+                    : modelData === "airdrop" ? (Settings.airdrop !== "off" ? 1 : 0.45)
+                    : modelData === "hearing" ? (Settings.bgSoundsEnabled ? 1 : 0.45) : 1
                 active: modelData === "search" ? Popups.searchOpen
                     : ((Popups.menuOpen || Popups.kind === "statusPopover") && Popups.owner === popoverKind && Popups.screen === QsWindow.window?.screen)
                 onPressed: {
