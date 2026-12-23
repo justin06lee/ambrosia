@@ -66,7 +66,8 @@ QString baseName(const Device::Ptr &device)
     case Device::Wifi:
         return QStringLiteral("Wi‑Fi");
     case Device::Bluetooth: {
-        const QString name = device.objectCast<BluetoothDevice>()->name();
+        const auto bt = device.objectCast<BluetoothDevice>();
+        const QString name = bt ? bt->name() : QString();
         return name.isEmpty() ? QStringLiteral("Bluetooth PAN") : name;
     }
     default:
@@ -295,11 +296,18 @@ void Network::readFirewall()
     static const QStringList units = {QStringLiteral("firewalld"), QStringLiteral("ufw"), QStringLiteral("nftables")};
     QString backend;
     bool active = false;
-    for (const QString &unit : units) {
-        if (QProcess::execute(QStringLiteral("systemctl"), {QStringLiteral("is-active"), QStringLiteral("--quiet"), unit + QStringLiteral(".service")}) == 0) {
-            backend = unit;
-            active = true;
-            break;
+    QProcess probe;
+    probe.start(QStringLiteral("systemctl"),
+                {QStringLiteral("is-active"), QStringLiteral("firewalld.service"),
+                 QStringLiteral("ufw.service"), QStringLiteral("nftables.service")});
+    if (probe.waitForFinished(1000)) {
+        const QStringList states = QString::fromUtf8(probe.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        for (int i = 0; i < units.size() && i < states.size(); ++i) {
+            if (states.at(i).trimmed() == QLatin1String("active")) {
+                backend = units.at(i);
+                active = true;
+                break;
+            }
         }
     }
     if (backend.isEmpty()) {
@@ -332,6 +340,12 @@ void Network::setFirewallActive(bool on)
         return;
     }
     auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) {
+            proc->deleteLater();
+            readFirewall();
+        }
+    });
     connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc](int, QProcess::ExitStatus) {
         proc->deleteLater();
         readFirewall();
