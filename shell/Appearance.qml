@@ -52,7 +52,8 @@ Singleton {
     function applyContrastBorders() {
         Quickshell.execDetached(["sh", "-c",
             `kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast ${Settings.increaseContrast ? "true" : "false"} && ` +
-            `kwriteconfig6 --file kdeglobals --group Ambrosia --key ShowBorders ${Settings.showBorders ? "true" : "false"} --notify`]);
+            `kwriteconfig6 --file kdeglobals --group Ambrosia --key ShowBorders ${Settings.showBorders ? "true" : "false"} && ` +
+            `kwriteconfig6 --file kdeglobals --group Ambrosia --key ReduceTransparency ${Settings.reduceTransparency ? "true" : "false"} --notify`]);
     }
 
     Connections {
@@ -95,6 +96,11 @@ Singleton {
             appearance.applyContrastBorders();
         }
         function onShowBordersChanged() {
+            if (!Settings.loaded)
+                return;
+            appearance.applyContrastBorders();
+        }
+        function onReduceTransparencyChanged() {
             if (!Settings.loaded)
                 return;
             appearance.applyContrastBorders();
