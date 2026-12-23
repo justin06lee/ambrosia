@@ -440,43 +440,65 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
 
 void MessagesClient::sendText(const QString &text)
 {
+    sendTextTo(m_activeChatGuid, text);
+}
+
+void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
+{
     const QString trimmed = text.trimmed();
-    if (trimmed.isEmpty() || m_activeChatGuid.isEmpty())
+    if (trimmed.isEmpty() || chatGuid.isEmpty())
         return;
 
     const QString tempGuid = QStringLiteral("temp-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
-    const QVariantMap cur = activeChat();
+    QString service = QStringLiteral("iMessage");
+    for (const QVariant &v : std::as_const(m_chats)) {
+        const QVariantMap c = v.toMap();
+        if (c.value(QStringLiteral("guid")).toString() == chatGuid) {
+            service = c.value(QStringLiteral("service"), QStringLiteral("iMessage")).toString();
+            break;
+        }
+    }
     const QVariantMap optimistic{
         {QStringLiteral("guid"), tempGuid},
         {QStringLiteral("text"), trimmed},
         {QStringLiteral("isFromMe"), true},
-        {QStringLiteral("service"), cur.value(QStringLiteral("service"), QStringLiteral("iMessage")).toString()},
+        {QStringLiteral("service"), service},
         {QStringLiteral("timeLabel"), formatTimestamp(QDateTime::currentMSecsSinceEpoch())},
         {QStringLiteral("delivered"), true},
         {QStringLiteral("reactions"), QStringList{}},
     };
-    m_activeMessages.append(optimistic);
+    const bool isActive = (chatGuid == m_activeChatGuid);
+    if (isActive)
+        m_activeMessages.append(optimistic);
     QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("message-sent-email")});
     if (!m_connected) {
-        m_localMessages[m_activeChatGuid] = m_activeMessages;
+        if (isActive) {
+            m_localMessages[chatGuid] = m_activeMessages;
+        } else {
+            QVariantList list = m_localMessages.value(chatGuid);
+            list.append(optimistic);
+            m_localMessages[chatGuid] = list;
+        }
         for (int i = 0; i < m_chats.size(); ++i) {
             QVariantMap c = m_chats[i].toMap();
-            if (c.value(QStringLiteral("guid")).toString() == m_activeChatGuid) {
+            if (c.value(QStringLiteral("guid")).toString() == chatGuid) {
                 c[QStringLiteral("preview")] = trimmed;
                 c[QStringLiteral("timeLabel")] = QStringLiteral("Now");
                 m_chats[i] = c;
             }
         }
         Q_EMIT chatsChanged();
-        Q_EMIT messagesChanged();
+        if (isActive)
+            Q_EMIT messagesChanged();
         return;
     }
-    Q_EMIT messagesChanged();
+    if (isActive)
+        Q_EMIT messagesChanged();
 
     QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/message/text")));
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     QJsonObject body;
-    body[QStringLiteral("chatGuid")] = m_activeChatGuid;
+    body[QStringLiteral("chatGuid")] = chatGuid;
     body[QStringLiteral("tempGuid")] = tempGuid;
     body[QStringLiteral("message")] = trimmed;
     body[QStringLiteral("method")] = QStringLiteral("apple-script");
