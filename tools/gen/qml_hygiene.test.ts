@@ -4427,4 +4427,71 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("75. R2481–R2489 bounded QML XMLHttpRequest repo-wide, KWin/Input/Glass/Style/Calendar/Mail/MJS/Kit hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide invariant: EVERY QML XMLHttpRequest must enforce a responseText size cap (<< 20)
+        const qmlRoots = [
+            "shell", "kit", "session", "packaging",
+            "files/qml", "settings/qml", "notes/qml", "calendar/qml", "reminders/qml",
+            "photos/qml", "preview-app/qml", "textedit/qml", "calculator/qml",
+            "mail/qml", "messages/qml", "music/qml", "activity-monitor/qml",
+            "disk-utility/qml", "fontbook/qml",
+        ];
+        for (const r of qmlRoots) {
+            const dir = join(ROOT, r);
+            if (!existsSync(dir)) continue;
+            for (const file of collectQml(dir)) {
+                const src = readFileSync(file, "utf8");
+                if (src.includes("new XMLHttpRequest(") && !src.includes("<< 20"))
+                    missing.push(`${relative(ROOT, file)} has XMLHttpRequest without MiB response size cap`);
+            }
+        }
+
+        // R2481–R2483: Session/SDDM/LockScreen, WindowSwitcher, MissionScreen & KWin scripts/effects
+        if (!readFileSync(join(ROOT, "session/ambrosia"), "utf8").includes("set -eu"))
+            missing.push("session/ambrosia missing set -eu");
+        if (!readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8").includes('.split("/").map(encodeURIComponent).join("/")'))
+            missing.push("packaging/sddm-theme/Main.qml missing percent-encoded file:// icon path");
+        if (!readFileSync(join(ROOT, "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/WindowSwitcher.qml"), "utf8").includes('.replace(/\\.desktop$/, "")'))
+            missing.push("WindowSwitcher.qml missing .desktop strip in appName()");
+        if (!readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml"), "utf8").includes("if (window && !window.deleted)"))
+            missing.push("MissionScreen.qml missing deleted-window guard in pick()");
+        if (!readFileSync(join(ROOT, "session/kwin-effects/ambrosia_windows/contents/code/main.js"), "utf8").includes("if (!front || front.deleted)"))
+            missing.push("ambrosia_windows/main.js missing front.deleted guard");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_tiles/contents/code/main.js"), "utf8").includes("if (!Number.isFinite(x) || !Number.isFinite(y)"))
+            missing.push("ambrosia_tiles/main.js missing finite placeRect guard");
+
+        // R2484–R2485: Wayland input, GlassEffect, GlassPane, Decoration, QStyle 64-bit overflow & preview.js
+        if (!readFileSync(join(ROOT, "input/src/main.c"), "utf8").includes("if (context && context != c)"))
+            missing.push("input/src/main.c missing zombie-proxy null/duplicate guard");
+        if (!readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8").includes("if (scaledBackgroundRect.isEmpty())"))
+            missing.push("glass/effect/glass.cpp missing scaledBackgroundRect empty guard");
+        if (!readFileSync(join(ROOT, "style/src/style.cpp"), "utf8").includes("while (span / step > 200)"))
+            missing.push("style/src/style.cpp missing 64-bit bounded slider tick step");
+        if (!readFileSync(join(ROOT, "preview/preview.js"), "utf8").includes("if (e.metaKey || e.ctrlKey || e.altKey) return;"))
+            missing.push("preview/preview.js missing modifier guard on hotkeys");
+
+        // R2486–R2489: Calendar XHR allowlist/abort, Mail hex validation, Shell/App .mjs & Kit Alerts/Prefs FKA
+        const subSheet = readFileSync(join(ROOT, "calendar/qml/SubscribeSheet.qml"), "utf8");
+        if (!subSheet.includes("function abortPending()") || !subSheet.includes("function encodeBasicAuth("))
+            missing.push("calendar/qml/SubscribeSheet.qml missing abortPending or UTF-8 encodeBasicAuth");
+        if (!readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8").includes("!/^https?:\\/\\/[^\\s]+$/i.test(url)"))
+            missing.push("calendar/qml/CalendarWindow.qml missing http/https allowlist on refreshSubscriptions");
+        if (!readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8").includes("/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/"))
+            missing.push("mail/qml/MailWindow.qml missing strict hex quoteColorHex validation");
+        if (!readFileSync(join(ROOT, "shell/desktop_stacks.mjs"), "utf8").includes("Object.prototype.hasOwnProperty.call(TAG_COLORS, key)"))
+            missing.push("shell/desktop_stacks.mjs missing proto-safe TAG_COLORS lookup");
+        if (!readFileSync(join(ROOT, "notes/qml/notes.mjs"), "utf8").includes("/[\\x00-\\x1f\\x7f]/"))
+            missing.push("notes/qml/notes.mjs missing control-char rejection in isSafeExternalUrl");
+        if (!readFileSync(join(ROOT, "disk-utility/qml/disks.mjs"), "utf8").includes("Number.MAX_SAFE_INTEGER"))
+            missing.push("disk-utility/qml/disks.mjs missing MAX_SAFE_INTEGER size guard");
+        if (!readFileSync(join(ROOT, "kit/AlertWindow.qml"), "utf8").includes("encodeURIComponent(alert.icon)"))
+            missing.push("kit/AlertWindow.qml missing sanitized icon URL");
+        if (!readFileSync(join(ROOT, "kit/PreferencesWindow.qml"), "utf8").includes("Keys.onRightPressed: prefs.stepTab(1)"))
+            missing.push("kit/PreferencesWindow.qml missing tab strip FKA arrow navigation");
+
+        expect(missing).toEqual([]);
+    });
 });
