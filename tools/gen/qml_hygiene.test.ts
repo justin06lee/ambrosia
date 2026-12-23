@@ -243,4 +243,41 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("all native apps wire macOS window controls (offerWindowMenu, Printing, Speech) and Settings has zero empty HelpButton stubs", () => {
+        const zoomableApps = [
+            "activity-monitor", "calendar", "disk-utility", "files", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        for (const app of zoomableApps) {
+            expect(readFileSync(join(ROOT, app, "qml/TrafficLights.qml"), "utf8")).toContain("App.offerWindowMenu(");
+            expect(readFileSync(join(ROOT, app, "src/app.h"), "utf8")).toContain("offerWindowMenu(");
+        }
+        const kitPrintableApps = [
+            "calendar", "fontbook", "mail", "messages",
+            "notes", "photos", "preview-app", "reminders", "textedit",
+        ];
+        for (const app of kitPrintableApps) {
+            const cmake = readFileSync(join(ROOT, app, "CMakeLists.txt"), "utf8");
+            expect(cmake).toContain("PrintPanel.qml");
+            expect(cmake).toContain("Printing.qml");
+            expect(readFileSync(join(ROOT, app, "qml/MenuBar.qml"), "utf8")).toContain("Print…");
+        }
+        expect(readFileSync(join(ROOT, "music/CMakeLists.txt"), "utf8")).toContain("PrintSheet.qml");
+        expect(readFileSync(join(ROOT, "music/qml/MenuBar.qml"), "utf8")).toContain("Print…");
+        const speechApps = ["calendar", "mail", "messages", "notes", "preview-app", "reminders", "textedit"];
+        for (const app of speechApps) {
+            const mb = readFileSync(join(ROOT, app, "qml/MenuBar.qml"), "utf8");
+            expect(mb).toContain("Start Speaking");
+            expect(mb).toContain("Stop Speaking");
+        }
+        const emptyClicks: string[] = [];
+        for (const file of collectQml(join(ROOT, "settings/qml")).filter(f => f.endsWith("Page.qml"))) {
+            const src = readFileSync(file, "utf8");
+            if (/onClicked:\s*\{\s*\}/.test(src))
+                emptyClicks.push(relative(ROOT, file));
+        }
+        expect(emptyClicks).toEqual([]);
+    });
 });

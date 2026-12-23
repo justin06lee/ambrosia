@@ -8,6 +8,7 @@ import "nc_calendar.mjs" as NcCal
 import "nc_batteries.mjs" as NcBat
 import "nc_worldclock.mjs" as NcClock
 import "nc_notes.mjs" as NcNotes
+import "nc_weather.mjs" as NcWeather
 
 // Notification Center, which the clock opens as on macOS 26: a column down
 // the right of the screen, on the glass of its cards alone. At the top, the
@@ -49,6 +50,8 @@ Item {
     property var dueReminders: []
     property var batteries: []
     property var recentNotes: []
+    property string weatherRaw: ""
+    readonly property var weather: NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24)
     property bool editingWidgets: false
     property int focusGroup: -1
     readonly property string widgetStyle: Settings.iconStyle || "default"
@@ -64,6 +67,7 @@ Item {
 
     readonly property var widgetCatalog: [
         { id: "calendar",   name: "Calendar",    detail: "Today & Month",     accent: "#ff3b30" },
+        { id: "weather",    name: "Weather",     detail: "Current & Hourly",  accent: "#38a5ff" },
         { id: "reminders",  name: "Reminders",   detail: "Due & Overdue",     accent: "#007aff" },
         { id: "batteries",  name: "Batteries",   detail: "Mac & Accessories", accent: "#34c759" },
         { id: "worldclock", name: "World Clock", detail: "4 Cities",          accent: "#ff9500" },
@@ -105,6 +109,12 @@ Item {
             items.push({ text: "Date & Time Settings…", action: () => { Popups.close(); Session.settings("datetime"); } });
         else if (widgetId === "notes")
             items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
+        else if (widgetId === "weather") {
+            const isF = Settings.regionTemperature === "fahrenheit";
+            items.push({ text: isF ? "Switch to Celsius (°C)" : "Switch to Fahrenheit (°F)", action: () => { Settings.regionTemperature = isF ? "celsius" : "fahrenheit"; } });
+            items.push({ text: "Refresh Weather", action: () => { if (!weatherForceReader.running) weatherForceReader.running = true; } });
+            items.push({ text: "Language & Region Settings…", action: () => { Popups.close(); Session.settings("language"); } });
+        }
         items.push({ separator: true });
         items.push({ text: "Edit Widgets…", action: () => Popups.openEditWidgets(Popups.screen ?? Quickshell.screens[0]) });
         items.push({ text: "Remove “" + name + "”", action: () => nc.toggleWidget(widgetId) });
@@ -194,6 +204,7 @@ Item {
             if (!remReader.running) remReader.running = true;
             if (!batReader.running) batReader.running = true;
             if (!notesReader.running) notesReader.running = true;
+            if (!weatherReader.running && nc.widgetShown("weather")) weatherReader.running = true;
         }
     }
 
@@ -267,6 +278,25 @@ Item {
         }
     }
 
+    Process {
+        id: weatherReader
+        command: ["sh", "-c", 'c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if [ -s "$c" ] && [ -n "$(find "$c" -mmin -15 2>/dev/null)" ]; then cat "$c"; exit 0; fi; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 4 "https://wttr.in/?format=j1" -o "$c.tmp" 2>/dev/null; then mv -f "$c.tmp" "$c"; cat "$c"; elif [ -s "$c" ]; then cat "$c"; fi']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim() !== "") nc.weatherRaw = text;
+            }
+        }
+    }
+    Process {
+        id: weatherForceReader
+        command: ["sh", "-c", 'c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 5 "https://wttr.in/?format=j1" -o "$c.tmp" 2>/dev/null; then mv -f "$c.tmp" "$c"; cat "$c"; fi']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim() !== "") nc.weatherRaw = text;
+            }
+        }
+    }
+
     function cardAreas() {
         const list = [];
         for (let i = 0; i < groups.count; i++) {
@@ -274,6 +304,7 @@ Item {
             if (group) list.push(...group.areas);
         }
         if (calendar.visible) list.push(calendar.blurArea);
+        if (weatherWidget.visible) list.push(weatherWidget.blurArea);
         if (worldClockWidget.visible) list.push(worldClockWidget.blurArea);
         if (remindersWidget.visible) list.push(remindersWidget.blurArea);
         if (batteriesWidget.visible) list.push(batteriesWidget.blurArea);
@@ -394,6 +425,15 @@ Item {
                     readonly property Region blurArea: Region { item: calendar; radius: 22 }
                     TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("calendar", calendar.mapToItem(null, 0, pt.position.y).y) }
                     WidgetRemoveBadge { widgetId: "calendar" }
+                }
+
+                // Live macOS Weather medium widget (respects Language & Region °C/°F).
+                WeatherWidget {
+                    id: weatherWidget
+                    visible: nc.widgetShown("weather") && (nc.weather !== null || nc.editingWidgets)
+                    readonly property Region blurArea: Region { item: weatherWidget; radius: 22 }
+                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("weather", weatherWidget.mapToItem(null, 0, pt.position.y).y) }
+                    WidgetRemoveBadge { widgetId: "weather" }
                 }
 
                 // Live Reminders widget when incomplete due-today or overdue reminders exist.
@@ -760,6 +800,146 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // macOS 27 Weather medium widget: sky gradient, current temperature (°C/°F), High/Low, and 5 hourly slots.
+    component WeatherWidget: Item {
+        id: wWidget
+        readonly property var info: nc.weather
+        width: nc.width
+        height: 158
+        layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
+        layer.effect: MultiEffect {
+            saturation: nc.widgetStyle === "clear" ? -1.0 : 0.0
+            colorization: nc.widgetStyle === "tinted" ? 0.42 : 0.0
+            colorizationColor: Theme.accent.bg
+        }
+
+        Glass {
+            anchors.fill: parent
+            material: "clear"
+            tint: Qt.rgba(0, 0, 0, 0)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.72)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            radius: 22
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: 22
+            opacity: nc.widgetStyle === "clear" ? 0.46 : 0.90
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: (wWidget.info?.night ?? false) ? "#16213c" : "#1f6fd4" }
+                GradientStop { position: 1.0; color: (wWidget.info?.night ?? false) ? "#2b395e" : "#5aa4f5" }
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                if (!weatherForceReader.running) weatherForceReader.running = true;
+            }
+        }
+
+        Item {
+            anchors { fill: parent; margins: Theme.space.s4 }
+            visible: wWidget.info !== null
+
+            Column {
+                anchors { left: parent.left; top: parent.top }
+                width: parent.width * 0.56
+                spacing: 0
+                Label {
+                    width: parent.width
+                    text: wWidget.info?.city ?? ""
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    color: "#ffffff"
+                    elide: Text.ElideRight
+                }
+                Label {
+                    text: wWidget.info?.temp ?? "--"
+                    font.pixelSize: 38
+                    font.weight: Font.Light
+                    color: "#ffffff"
+                }
+            }
+            Column {
+                anchors { right: parent.right; top: parent.top }
+                width: parent.width * 0.44
+                spacing: 2
+                Label {
+                    anchors.right: parent.right
+                    text: wWidget.info?.glyph ?? "☀"
+                    font.pixelSize: 18
+                    color: (wWidget.info?.kind === "sun" && !(wWidget.info?.night ?? false)) ? "#ffd60a" : "#ffffff"
+                }
+                Label {
+                    anchors.right: parent.right
+                    width: parent.width
+                    horizontalAlignment: Text.AlignRight
+                    text: wWidget.info?.condition ?? ""
+                    font.pixelSize: 11.5
+                    font.weight: Font.Medium
+                    color: Qt.rgba(1, 1, 1, 0.92)
+                    elide: Text.ElideRight
+                }
+                Label {
+                    anchors.right: parent.right
+                    text: ((wWidget.info?.high ?? "") + "  " + (wWidget.info?.low ?? "")).trim()
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    color: Qt.rgba(1, 1, 1, 0.84)
+                }
+            }
+
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; bottom: hourlyRow.top; bottomMargin: 8 }
+                height: 0.5
+                color: Qt.rgba(1, 1, 1, 0.24)
+            }
+
+            Row {
+                id: hourlyRow
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                Repeater {
+                    model: wWidget.info?.hourly ?? []
+                    Column {
+                        required property var modelData
+                        width: hourlyRow.width / Math.max(1, (wWidget.info?.hourly ?? []).length)
+                        spacing: 3
+                        Label {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: modelData.label
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                            color: Qt.rgba(1, 1, 1, 0.80)
+                        }
+                        Label {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: modelData.glyph
+                            font.pixelSize: 13
+                            color: modelData.kind === "sun" ? "#ffd60a" : "#ffffff"
+                        }
+                        Label {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: modelData.temp
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: "#ffffff"
+                        }
+                    }
+                }
+            }
+        }
+
+        Label {
+            anchors.centerIn: parent
+            visible: wWidget.info === null
+            text: "Weather — click to refresh"
+            style: Theme.text.callout
+            color: Qt.rgba(1, 1, 1, 0.88)
         }
     }
 
