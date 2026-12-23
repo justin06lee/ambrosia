@@ -75,6 +75,10 @@ test("what each view keeps", () => {
     expect(pids(Monitor.kept(some, "inactive", 1000, []))).toEqual([1, 50, 60]);
     expect(pids(Monitor.kept(some, "selected", 1000, [60, 1]))).toEqual([1, 60]);
     expect(pids(Monitor.found(some, "  FiL "))).toEqual([40]);
+    expect(pids(Monitor.found(some, "41"))).toEqual([41]);
+    expect(pids(Monitor.found(some, "pid:50"))).toEqual([50]);
+    expect(pids(Monitor.found(some, "user:root"))).toEqual([1]);
+    expect(pids(Monitor.found(some, "user:mina ambrosia"))).toEqual([41]);
     expect(pids(Monitor.found(some, ""))).toEqual([1, 40, 41, 50, 60]);
     expect(Monitor.categoryTitle("mine")).toBe("My Processes");
 });

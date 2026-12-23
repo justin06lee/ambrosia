@@ -50,8 +50,10 @@ describe("what a place lists", () => {
     test("a collection lists its members", () => {
         expect(Book.listed(fonts, { section: "collection:Work", collections: { Work: ["Amiri", "Inter", "Gone"] } }).map(f => f.family)).toEqual(["Inter", "Amiri"]);
     });
-    test("search takes every word, in names and styles", () => {
+    test("search takes every word, in names, styles, scripts, and format", () => {
         expect(Book.listed(fonts, { section: "all", search: "noto arab" }).map(f => f.family)).toEqual(["Noto Naskh Arabic"]);
+        expect(Book.listed(fonts, { section: "all", search: "arabic" }).map(f => f.family)).toEqual(["Noto Naskh Arabic", "Amiri"]);
+        expect(Book.listed(fonts, { section: "all", search: "hangul" }).map(f => f.family)).toEqual(["Noto Sans CJK JP"]);
         expect(Book.listed(fonts, { section: "all", search: "ITALIC" }).map(f => f.family)).toEqual(["Inter"]);
         expect(Book.listed(fonts, { section: "mine", search: "inter" })).toEqual([]);
     });

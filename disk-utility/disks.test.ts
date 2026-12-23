@@ -105,6 +105,15 @@ describe("the model", () => {
             { key: B + "dm-3", level: 0, name: "data", glyph: "volume", dim: false, eject: false, children: false, shut: false }] }]);
         expect(Disks.page(lvm, Disks.find(lvm, B + "dm-3"), "").subtitle).toBe("Logical Volume • XFS");
     });
+    test("Thunderbolt external drives and ZFS/Bcachefs/RAID names are recognized", () => {
+        const tb = drive("tb_ssd", { vendor: "OWC", model: "Envoy Pro", size: 2e12, bus: "thunderbolt", canPowerOff: true });
+        const tbModel = Disks.model([block("nvme1n1", { drive: D + "tb_ssd", size: 2e12, usage: "filesystem", type: "bcachefs", label: "Scratch" })], [tb]);
+        expect(tbModel.disks[0].section).toBe("external");
+        expect(Disks.connection(tb, "/dev/nvme1n1")).toBe("Thunderbolt");
+        expect(Disks.connection(null, "/dev/md0")).toBe("RAID");
+        expect(Disks.fsName("zfs_member", "")).toBe("ZFS");
+        expect(Disks.fsName("bcachefs", "")).toBe("Bcachefs");
+    });
 });
 
 describe("the sidebar", () => {
