@@ -617,7 +617,7 @@ void Cups::preview(const QUrl &file, const QString &title, const QVariantMap &op
         ? composePrintPdf(file.toLocalFile(), copy, title, scalePercent, headerFooter)
         : QFile::copy(file.toLocalFile(), copy);
     if (ok)
-        QProcess::startDetached(u"ambrosia-preview"_s, {copy});
+        QProcess::startDetached(u"ambrosia-preview"_s, {u"--"_s, copy});
 }
 
 QUrl Cups::defaultPdfFolder() const

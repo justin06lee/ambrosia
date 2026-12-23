@@ -693,7 +693,7 @@ QVariantList App::shareWays(const QList<QUrl> &urls)
 void App::markup(const QUrl &url)
 {
     if (url.isLocalFile())
-        QProcess::startDetached(QStringLiteral("ambrosia-preview"), {QStringLiteral("--markup"), url.toLocalFile()});
+        QProcess::startDetached(QStringLiteral("ambrosia-preview"), {QStringLiteral("--markup"), QStringLiteral("--"), url.toLocalFile()});
 }
 
 void App::shareUrls(const QString &target, const QList<QUrl> &urls) const

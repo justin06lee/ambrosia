@@ -44,7 +44,7 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
     const QString kind = target.trimmed().toLower();
     if (kind == QLatin1String("photos")) {
         if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-photos")).isEmpty())
-            QProcess::startDetached(QStringLiteral("ambrosia-photos"), paths);
+            QProcess::startDetached(QStringLiteral("ambrosia-photos"), QStringList{QStringLiteral("--")} + paths);
         return;
     }
 
@@ -68,7 +68,7 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
 
     if (kind == QLatin1String("notes")) {
         if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-notes")).isEmpty())
-            QProcess::startDetached(QStringLiteral("ambrosia-notes"), paths);
+            QProcess::startDetached(QStringLiteral("ambrosia-notes"), QStringList{QStringLiteral("--")} + paths);
         return;
     }
 
@@ -147,7 +147,7 @@ inline void kitShareText(const QString &target, const QString &subject, const QS
                 const QString path = tmp.fileName();
                 tmp.close();
                 if (wroteAll) {
-                    QProcess::startDetached(exe, {path});
+                    QProcess::startDetached(exe, {QStringLiteral("--"), path});
                 } else {
                     QFile::remove(path);
                     QProcess::startDetached(exe, {QStringLiteral("--new")});

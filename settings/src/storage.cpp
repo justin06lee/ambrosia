@@ -208,9 +208,9 @@ void Storage::revealInFiles(const QString &path) const
         return;
     const QFileInfo fi(path);
     if (fi.isDir())
-        QProcess::startDetached(u"ambrosia-files"_s, {path});
+        QProcess::startDetached(u"ambrosia-files"_s, {u"--"_s, fi.absoluteFilePath()});
     else
-        QProcess::startDetached(u"ambrosia-files"_s, {u"--select"_s, path});
+        QProcess::startDetached(u"ambrosia-files"_s, {u"--select"_s, fi.fileName(), u"--"_s, fi.absolutePath()});
 }
 
 void Storage::trashItem(const QString &path, const QString &categoryName)
