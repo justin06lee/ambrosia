@@ -5,6 +5,6 @@ Comment=Play and organize your music library
 Icon=org.ambrosia.music
 Exec=ambrosia-music %U
 Categories=AudioVideo;Audio;Player;Music;
-MimeType=audio/mpeg;audio/flac;audio/mp4;audio/ogg;audio/opus;audio/x-wav;audio/aac;audio/x-m4a;
+MimeType=audio/mpeg;audio/flac;audio/mp4;audio/ogg;audio/opus;audio/wav;audio/x-wav;audio/aac;audio/x-m4a;audio/x-mpegurl;application/vnd.apple.mpegurl;audio/x-scpls;
 StartupNotify=true
 SingleMainWindow=true

@@ -351,4 +351,30 @@ describe("QML runtime hygiene", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("native app desktop entries declare complete MIME types and file-arg Exec lines", () => {
+        const checks: [string, string[]][] = [
+            ["mail/org.ambrosia.mail.desktop", ["Exec=ambrosia-mail %U", "message/rfc822;", "application/mbox;"]],
+            ["music/org.ambrosia.music.desktop", ["Exec=ambrosia-music %U", "audio/x-mpegurl;", "application/vnd.apple.mpegurl;"]],
+            ["reminders/org.ambrosia.reminders.desktop", ["Exec=ambrosia-reminders %F", "text/calendar;", "application/ics;"]],
+            ["calendar/org.ambrosia.calendar.desktop", ["Exec=ambrosia-calendar %F", "text/calendar;", "application/ics;"]],
+            ["fontbook/org.ambrosia.fontbook.desktop", ["Exec=ambrosia-fontbook %F", "font/woff;", "font/woff2;"]],
+            ["disk-utility/org.ambrosia.diskutility.desktop", ["Exec=ambrosia-disk-utility %F", "application/x-apple-diskimage;"]],
+        ];
+        for (const [file, tokens] of checks) {
+            const text = readFileSync(join(ROOT, file), "utf8");
+            for (const tok of tokens)
+                expect(text).toContain(tok);
+        }
+        const mimeapps = readFileSync(join(ROOT, "session/xdg/mimeapps.list"), "utf8");
+        for (const line of [
+            "application/mbox=org.ambrosia.mail.desktop;",
+            "audio/x-mpegurl=org.ambrosia.music.desktop;",
+            "application/vnd.apple.mpegurl=org.ambrosia.music.desktop;",
+            "font/woff2=org.ambrosia.fontbook.desktop;",
+            "application/x-apple-diskimage=org.ambrosia.diskutility.desktop;",
+        ]) {
+            expect(mimeapps).toContain(line);
+        }
+    });
 });
