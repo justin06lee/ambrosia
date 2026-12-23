@@ -278,13 +278,16 @@ Window {
             if (attachmentsOnly)
                 arr = arr.filter(m => Boolean(m.hasAttachment) || (Array.isArray(m.attachments) && m.attachments.length > 0));
         }
-        if (sortOrder === "oldest")
+        if (sortOrder === "oldest" && !Prefs.mostRecentTop)
             arr.reverse();
         else if (sortOrder === "sender")
             arr.sort((a, b) => String(a.sender || "").localeCompare(String(b.sender || "")));
         else if (sortOrder === "subject")
             arr.sort((a, b) => String(a.subject || "").localeCompare(String(b.subject || "")));
         return arr;
+    }
+    function baseSubject(raw) {
+        return String(raw || "").trim().replace(/^(?:(?:re|fwd|fw)\s*:\s*)+/i, "").trim().toLowerCase();
     }
     readonly property var currentMsg: (rev, selectedId !== "" ? MailStore.messageById(selectedId) : ({}))
     readonly property int unreadCount: {
@@ -460,19 +463,34 @@ Window {
         }
     }
     function selfAccountEmail() {
-        return MailStore.accounts.length > 0 ? String(MailStore.accounts[0].email || "").trim() : "";
+        const list = MailStore.accounts || [];
+        if (list.length === 0) return "";
+        const want = String(Prefs.sendFromAccount || "auto").trim().toLowerCase();
+        if (want !== "" && want !== "auto") {
+            const hit = list.find(a => String(a.email || "").trim().toLowerCase() === want
+                || String(a.name || "").trim().toLowerCase() === want);
+            if (hit && hit.email) return String(hit.email).trim();
+        }
+        return String(list[0].email || "").trim();
     }
-    function openCompose(toAddr, subj, bodyText, dId, ccAddr) {
+    function openCompose(toAddr, subj, bodyText, dId, ccAddr, bccAddr) {
         let cc = ccAddr || "";
+        let bcc = bccAddr || "";
         if (Prefs.autoCopySelf) {
             const me = selfAccountEmail();
             if (me !== "") {
-                const existing = cc.split(/[,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
-                if (!existing.includes(me.toLowerCase()))
-                    cc = cc ? (cc + ", " + me) : me;
+                if (Prefs.autoCopyKind === "bcc") {
+                    const existingBcc = bcc.split(/[,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+                    if (!existingBcc.includes(me.toLowerCase()))
+                        bcc = bcc ? (bcc + ", " + me) : me;
+                } else {
+                    const existing = cc.split(/[,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+                    if (!existing.includes(me.toLowerCase()))
+                        cc = cc ? (cc + ", " + me) : me;
+                }
             }
         }
-        composeSheet.openWith(toAddr, subj, bodyText, dId, cc);
+        composeSheet.openWith(toAddr, subj, bodyText, dId, cc, bcc);
     }
     function quoteColorHex(name) {
         const key = String(name || "").trim().toLowerCase();
@@ -639,8 +657,21 @@ Window {
     }
     function selectMessage(id) {
         selectedId = id;
-        if (id !== "")
-            MailStore.markRead(id, true);
+        if (id === "") return;
+        const mode = String(Prefs.markAsRead || "default").toLowerCase();
+        if (mode === "never" || mode === "manual") return;
+        MailStore.markRead(id, true);
+        if (mode === "all") {
+            const picked = MailStore.messageById(id);
+            const threadKey = picked && picked.subject ? baseSubject(picked.subject) : "";
+            if (threadKey !== "") {
+                const all = MailStore.messages || [];
+                for (let i = 0; i < all.length; ++i) {
+                    if (!all[i].read && baseSubject(all[i].subject) === threadKey)
+                        MailStore.markRead(all[i].id, true);
+                }
+            }
+        }
     }
     function replySelected(all) {
         if (!currentMsg.id) return;
@@ -648,7 +679,7 @@ Window {
         const primaryTo = currentMsg.from || currentMsg.sender;
         let cc = "";
         if (all) {
-            const selfEmail = MailStore.accounts.length > 0 ? String(MailStore.accounts[0].email || "").toLowerCase() : "me@ambrosia.local";
+            const selfEmail = selfAccountEmail().toLowerCase() || "me@ambrosia.local";
             const extras = [currentMsg.to || "", currentMsg.cc || ""].join(",")
                 .split(/[,;]+/)
                 .map(s => s.trim())
@@ -657,7 +688,10 @@ Window {
         }
         let replyBody = "";
         if (Prefs.quoteOriginal) {
-            const raw = String(currentMsg.body || "");
+            const selText = (Prefs.quoteScope === "selected" && bodyEdit && bodyEdit.selectedText)
+                ? String(bodyEdit.selectedText).trim()
+                : "";
+            const raw = selText !== "" ? selText : String(currentMsg.body || "");
             const quoted = Prefs.increaseQuoteLevel
                 ? raw.split(/\r?\n/).map(l => "> " + l).join("\n")
                 : raw;
@@ -1051,6 +1085,10 @@ Window {
                     required property var modelData
                     readonly property bool sel: win.selectedId === modelData.id
                     readonly property bool unread: !modelData.read
+                    readonly property bool relatedHighlight: !sel && Prefs.highlightUngrouped
+                        && Boolean(win.currentMsg && win.currentMsg.subject)
+                        && win.baseSubject(modelData.subject) !== ""
+                        && win.baseSubject(modelData.subject) === win.baseSubject(win.currentMsg.subject)
 
                     width: msgList.width
                     height: win.previewLines === 0 ? 52 : (50 + win.previewLines * 16)
@@ -1058,7 +1096,11 @@ Window {
                     Rectangle {
                         anchors { fill: parent; leftMargin: 8; rightMargin: 8; topMargin: 1; bottomMargin: 1 }
                         radius: 10
-                        color: mRow.sel ? Look.selectedMsg : (mHover.containsMouse ? Look.hoverRow : "transparent")
+                        color: mRow.sel
+                            ? Look.selectedMsg
+                            : mRow.relatedHighlight
+                                ? Qt.alpha(Prefs.highlightColor || "#1537ff", Look.dark ? 0.18 : 0.10)
+                                : (mHover.containsMouse ? Look.hoverRow : "transparent")
                     }
 
                     // Blue unread dot (8x8) matching macOS 26 Mail
@@ -1319,7 +1361,7 @@ Window {
                     id: searchCap
                     anchors { right: parent.right; rightMargin: 12; top: parent.top; topMargin: 10 }
                     width: win.searchOpen ? 180 : 36
-                    Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                    Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
 
                     Glyph {
                         x: 10; anchors.verticalCenter: parent.verticalCenter
