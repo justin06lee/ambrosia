@@ -811,7 +811,10 @@ Item {
             text: context.detected.kind === "email" ? ("New Email to “" + context.detected.text + "”")
                 : context.detected.kind === "phone" ? ("Call “" + context.detected.text + "”")
                 : ("Open “" + (context.detected.text ?? "") + "”")
-            onTriggered: Qt.openUrlExternally(context.detected.value)
+            onTriggered: {
+                if (Logic.isSafeExternalUrl(context.detected.value))
+                    Qt.openUrlExternally(context.detected.value);
+            }
         }
         Platform.MenuItem {
             visible: context.hasDetected

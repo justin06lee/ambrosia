@@ -53,15 +53,21 @@ QString localPath(const QUrl &url)
     return {};
 }
 
-// Opens a file to read without marking it read: what a preview reads
+// Opens a regular file to read without marking it read: what a preview reads
 // mustn't change when it was last opened (O_NOATIME, for one's own files).
+// O_NONBLOCK guarantees a FIFO/device raced between statx and open never hangs the UI thread.
 bool openQuietly(QFile &file, const QByteArray &native)
 {
-    int fd = ::open(native.constData(), O_RDONLY | O_CLOEXEC | O_NOATIME);
+    int fd = ::open(native.constData(), O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOATIME);
     if (fd < 0 && errno == EPERM)
-        fd = ::open(native.constData(), O_RDONLY | O_CLOEXEC);
+        fd = ::open(native.constData(), O_RDONLY | O_CLOEXEC | O_NONBLOCK);
     if (fd < 0)
         return false;
+    struct stat st;
+    if (::fstat(fd, &st) != 0 || !S_ISREG(st.st_mode)) {
+        ::close(fd);
+        return false;
+    }
     if (!file.open(fd, QIODevice::ReadOnly, QFileDevice::AutoCloseHandle)) {
         ::close(fd);
         return false;
@@ -273,7 +279,7 @@ void ItemInfo::read(bool recount)
         m_bytes = qint64(sx.stx_size);
         m_disk = qint64(sx.stx_blocks) * 512;
         QFile file;
-        const bool readable = openQuietly(file, native);
+        const bool readable = S_ISREG(sx.stx_mode) && openQuietly(file, native);
         static const QMimeDatabase mimes;
         const QMimeType mime = readable ? mimes.mimeTypeForFileNameAndData(path, &file)
                                         : mimes.mimeTypeForFile(path, QMimeDatabase::MatchExtension);
@@ -335,8 +341,17 @@ void ItemInfo::read(bool recount)
 
     char value[4096];
     const ssize_t got = getxattr(native.constData(), commentKey, value, sizeof value);
-    if (got > 0)
+    if (got > 0) {
         m_comment = QString::fromUtf8(value, got);
+    } else if (got < 0 && errno == ERANGE) {
+        const ssize_t need = getxattr(native.constData(), commentKey, nullptr, 0);
+        if (need > 0 && need <= 1024 * 1024) {
+            QByteArray big(need, Qt::Uninitialized);
+            const ssize_t again = getxattr(native.constData(), commentKey, big.data(), big.size());
+            if (again > 0)
+                m_comment = QString::fromUtf8(big.constData(), again);
+        }
+    }
     char statVal[8];
     const ssize_t statGot = getxattr(native.constData(), stationeryKey, statVal, sizeof statVal);
     m_stationery = statGot > 0 && statVal[0] == '1';
@@ -452,8 +467,10 @@ void ItemInfo::countFolder()
                 count->items += 1;
                 count->disk += qint64(st.st_blocks) * 512;
                 if (S_ISDIR(st.st_mode)) {
-                    if (st.st_dev == dev) // other disks mounted inside aren't counted
-                        folders.push_back(folder + '/' + e->d_name);
+                    if (st.st_dev == dev) { // other disks mounted inside aren't counted
+                        const std::string child = folder == "/" ? ('/' + std::string(e->d_name)) : (folder + '/' + e->d_name);
+                        folders.push_back(child);
+                    }
                 } else {
                     count->bytes += st.st_size;
                 }

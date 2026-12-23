@@ -595,4 +595,15 @@ describe("locked notes", () => {
         expect(Notes.replaceTagInNote(uni, "서울", "부산")).toBe(true);
         expect(Notes.tagsOf(uni)).toEqual(["café", "부산", "日本語"]);
     });
+
+    test("isSafeExternalUrl allows web/contact schemes and blocks file/javascript/smb", () => {
+        expect(Notes.isSafeExternalUrl("https://example.com")).toBe(true);
+        expect(Notes.isSafeExternalUrl("http://localhost:8080")).toBe(true);
+        expect(Notes.isSafeExternalUrl("mailto:hi@example.com")).toBe(true);
+        expect(Notes.isSafeExternalUrl("tel:+15551234567")).toBe(true);
+        expect(Notes.isSafeExternalUrl("file:///etc/passwd")).toBe(false);
+        expect(Notes.isSafeExternalUrl("javascript:alert(1)")).toBe(false);
+        expect(Notes.isSafeExternalUrl("smb://evil/share")).toBe(false);
+        expect(Notes.isSafeExternalUrl("")).toBe(false);
+    });
 });
