@@ -472,6 +472,15 @@ PanelWindow {
                                 items.push({ text: "New Reminder", action: () => Session.run(["ambrosia-reminders", "--new"]) });
                             } else if (id === "org.ambrosia.textedit") {
                                 items.push({ text: "New Document", action: () => Session.run(["ambrosia-textedit", "--new"]) });
+                            } else if (id === "org.ambrosia.preview") {
+                                items.push({
+                                    text: "Take Screenshot",
+                                    submenu: () => [
+                                        { text: "From Selection…", action: () => Session.run(["ambrosia", "screenshot", "region"]) },
+                                        { text: "From Window…", action: () => Session.run(["ambrosia", "screenshot", "window"]) },
+                                        { text: "From Entire Screen", action: () => Session.run(["ambrosia", "screenshot", "screen"]) },
+                                    ]
+                                });
                             } else if (id === "org.ambrosia.activitymonitor" && running) {
                                 const curMode = Badges.activityDock?.mode ?? "icon";
                                 const setMode = (mode) => Session.run(["busctl", "--user", "call", "org.ambrosia.activitymonitor", "/org/ambrosia/activitymonitor", "org.ambrosia.ActivityMonitor", "SetDockIcon", "s", mode]);
