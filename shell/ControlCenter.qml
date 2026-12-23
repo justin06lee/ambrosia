@@ -75,6 +75,48 @@ Item {
         if (sound.sink?.audio)
             sound.sink.audio.muted = !sound.sink.audio.muted;
     }
+    function openModuleMenu(menuBarKey, settingsPane, settingsTitle, gx, gy) {
+        const items = [];
+        if (menuBarKey !== "") {
+            const hidden = Array.from(Settings.menuBarHidden ?? []);
+            const isHidden = hidden.includes(menuBarKey);
+            items.push({
+                text: isHidden ? "Show in Menu Bar" : "Hide from Menu Bar",
+                action: () => {
+                    const cur = Array.from(Settings.menuBarHidden ?? []);
+                    Settings.menuBarHidden = cur.includes(menuBarKey)
+                        ? cur.filter(x => x !== menuBarKey)
+                        : cur.concat([menuBarKey]);
+                }
+            });
+            if (menuBarKey === "focus" || menuBarKey === "nowplaying" || menuBarKey === "sound") {
+                const always = Array.from(Settings.menuBarAlways ?? []);
+                const isAlways = always.includes(menuBarKey);
+                items.push({
+                    text: "Always Show in Menu Bar",
+                    checked: isAlways,
+                    action: () => {
+                        const cur = Array.from(Settings.menuBarAlways ?? []);
+                        Settings.menuBarAlways = cur.includes(menuBarKey)
+                            ? cur.filter(x => x !== menuBarKey)
+                            : cur.concat([menuBarKey]);
+                        if (!isAlways) {
+                            const h = Array.from(Settings.menuBarHidden ?? []);
+                            if (h.includes(menuBarKey))
+                                Settings.menuBarHidden = h.filter(x => x !== menuBarKey);
+                        }
+                    }
+                });
+            }
+            items.push({ separator: true });
+        }
+        if (settingsPane !== "")
+            items.push({ text: settingsTitle, action: () => { Popups.close(); Session.settings(settingsPane); } });
+        items.push({ text: "Menu Bar Settings…", action: () => { Popups.close(); Session.settings("menubar"); } });
+        const screen = QsWindow.window?.screen ?? Popups.screen ?? Quickshell.screens[0];
+        const x = Math.max(8, Math.min((screen?.width ?? 1440) - 220, gx));
+        Popups.openMenu(screen, "cc-mod-" + (menuBarKey || settingsPane), items, x, Math.max(8, gy));
+    }
 
     function stepHorizontal(delta) {
         if (focusIndex < 0) {
@@ -223,6 +265,7 @@ Item {
             onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "wifi", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("wifi"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("wifi", "wifi", "Wi‑Fi Settings…", gx, gy)
         }
 
         // Bluetooth
@@ -240,6 +283,7 @@ Item {
             onToggled: adapter.enabled = !adapter.enabled
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "bluetooth", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("bluetooth"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("bluetooth", "bluetooth", "Bluetooth Settings…", gx, gy)
         }
 
         // Now Playing
@@ -256,7 +300,13 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: {
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        const pt = nowPlaying.mapToItem(null, mouse.x, mouse.y);
+                        cc.openModuleMenu("nowplaying", "sound", "Sound Settings…", pt.x, pt.y);
+                        return;
+                    }
                     const pt = nowPlaying.mapToItem(null, nowPlaying.width / 2, 0);
                     Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "nowplaying", pt.x);
                 }
@@ -384,6 +434,7 @@ Item {
             onToggled: Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off"
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "airdrop", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("sharing"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("", "sharing", "AirDrop & Handoff Settings…", gx, gy)
         }
 
         // Stage Manager
@@ -453,6 +504,7 @@ Item {
             }
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "focus", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("focus"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("focus", "focus", "Focus Settings…", gx, gy)
         }
 
         // Display brightness: macOS 27.3 Golden Gate removed the right-end monitor
@@ -471,6 +523,7 @@ Item {
             onLowIconClicked: { if (Brightness.available) Brightness.set(Math.max(0.05, Brightness.value - 0.1)); }
             onHighIconClicked: { if (Brightness.available) Brightness.set(Math.min(1, Brightness.value + 0.1)); }
             onAltOpened: { Popups.close(); Session.settings("displays"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("", "displays", "Display Settings…", gx, gy)
         }
 
         // Sound, and its output at the end.
@@ -503,6 +556,7 @@ Item {
             }
             onEndClicked: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "sound", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("sound"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("sound", "sound", "Sound Settings…", gx, gy)
 
             PwObjectTracker { objects: [sound.sink] }
         }
@@ -520,7 +574,13 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        const pt = accentMod.mapToItem(null, mouse.x, mouse.y);
+                        cc.openModuleMenu("", "appearance", "Appearance Settings…", pt.x, pt.y);
+                        return;
+                    }
                     if (mouse.modifiers & Qt.AltModifier) {
                         Popups.close();
                         Session.settings("appearance");
@@ -674,6 +734,7 @@ Item {
         signal toggled
         signal opened
         signal altOpened
+        signal rightOpened(real gx, real gy)
 
         x: position.x
         y: position.y
@@ -683,7 +744,13 @@ Item {
 
         MouseArea {
             anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: mouse => {
+                if (mouse.button === Qt.RightButton) {
+                    const pt = pill.mapToItem(null, mouse.x, mouse.y);
+                    pill.rightOpened(pt.x, pt.y);
+                    return;
+                }
                 if (mouse.modifiers & Qt.AltModifier) pill.altOpened();
                 else pill.opened();
             }
@@ -845,6 +912,7 @@ Item {
         signal highIconClicked
         signal endClicked
         signal altOpened
+        signal rightOpened(real gx, real gy)
 
         x: position.x
         y: position.y
@@ -854,7 +922,13 @@ Item {
 
         MouseArea {
             anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: mouse => {
+                if (mouse.button === Qt.RightButton) {
+                    const pt = barModule.mapToItem(null, mouse.x, mouse.y);
+                    barModule.rightOpened(pt.x, pt.y);
+                    return;
+                }
                 if (mouse.modifiers & Qt.AltModifier) barModule.altOpened();
             }
         }
