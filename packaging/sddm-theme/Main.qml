@@ -194,7 +194,7 @@ Item {
             text: button.name
             color: Qt.rgba(1, 1, 1, 0.88)
             font.family: Theme.uiFont
-            font.pixelSize: Theme.text.caption.size * root.u
+            font.pixelSize: Math.max(1, Math.round(Theme.text.caption.size * root.u))
             font.weight: Font.Medium
             layer.enabled: true
             layer.effect: MultiEffect {
@@ -276,7 +276,7 @@ Item {
                 text: Qt.formatDate(root.now, "dddd, MMMM d")
                 color: Qt.rgba(1, 1, 1, 0.94)
                 font.family: Theme.uiFont
-                font.pixelSize: 21 * root.u
+                font.pixelSize: Math.max(1, Math.round(21 * root.u))
                 font.weight: Font.DemiBold
                 font.letterSpacing: -0.2 * root.u
             }
@@ -300,7 +300,7 @@ Item {
                 font.family: root.clockFontStyle === "mono" ? Theme.monoFont
                     : root.clockFontStyle === "serif" ? "Noto Serif"
                     : Theme.uiFont
-                font.pixelSize: 112 * root.u
+                font.pixelSize: Math.max(1, Math.round(112 * root.u))
                 font.weight: root.clockWeight === "light" ? Font.Light
                     : root.clockWeight === "regular" ? Font.Normal
                     : root.clockWeight === "semibold" ? Font.DemiBold
@@ -387,7 +387,7 @@ Item {
                                 text: person.shown.split(/\s+/).slice(0, 2).map(word => word.charAt(0).toUpperCase()).join("")
                                 color: root.ink
                                 font.family: Theme.uiFont
-                                font.pixelSize: parent.width * 0.38
+                                font.pixelSize: Math.max(1, Math.round(parent.width * 0.38))
                                 font.weight: Font.DemiBold
                             }
                             Image {
@@ -421,7 +421,7 @@ Item {
                             text: person.shown
                             color: root.ink
                             font.family: Theme.uiFont
-                            font.pixelSize: 15 * root.u
+                            font.pixelSize: Math.max(1, Math.round(15 * root.u))
                             font.weight: person.chosen ? Font.DemiBold : Font.Normal
                             layer.enabled: true
                             layer.effect: MultiEffect {
@@ -504,7 +504,7 @@ Item {
                     Accessible.name: "Password"
                     Accessible.passwordEdit: true
                     font.family: Theme.uiFont
-                    font.pixelSize: Theme.text.body.size * root.u
+                    font.pixelSize: Math.max(1, Math.round(Theme.text.body.size * root.u))
                     onAccepted: root.login()
                     Keys.onEscapePressed: {
                         if (text !== "") text = "";
@@ -568,7 +568,7 @@ Item {
                         text: "?"
                         color: root.ink
                         font.family: Theme.uiFont
-                        font.pixelSize: 12 * root.u
+                        font.pixelSize: Math.max(1, Math.round(12 * root.u))
                         font.weight: Font.Bold
                     }
                     MouseArea {
@@ -609,7 +609,7 @@ Item {
                 text: revealHint ? ("Hint: " + root.passwordHint.trim()) : "Your password is required to unlock"
                 color: revealHint ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(1, 1, 1, 0.72)
                 font.family: Theme.uiFont
-                font.pixelSize: 11 * root.u
+                font.pixelSize: Math.max(1, Math.round(11 * root.u))
                 font.weight: Font.Medium
                 layer.enabled: true
                 layer.effect: MultiEffect {
@@ -634,7 +634,7 @@ Item {
                 text: root.lockMessage.trim()
                 color: Qt.rgba(1, 1, 1, 0.88)
                 font.family: Theme.uiFont
-                font.pixelSize: 12 * root.u
+                font.pixelSize: Math.max(1, Math.round(12 * root.u))
                 font.weight: Font.Medium
                 layer.enabled: true
                 layer.effect: MultiEffect {
@@ -712,7 +712,7 @@ Item {
             readonly property var layouts: (typeof keyboard !== "undefined" && keyboard && keyboard.layouts) ? keyboard.layouts : []
             readonly property int layoutCount: layouts ? layouts.length : 0
             readonly property string layoutShort: {
-                if (layoutCount <= 1) return "";
+                if (layoutCount <= 1 || keyboard.currentLayout < 0 || keyboard.currentLayout >= layoutCount) return "";
                 const cur = layouts[keyboard.currentLayout];
                 const raw = cur ? String(cur.shortName || cur.longName || "") : "";
                 return raw.slice(0, 3).toUpperCase();
@@ -755,7 +755,7 @@ Item {
                 text: root.sessionName
                 color: root.faint
                 font.family: Theme.uiFont
-                font.pixelSize: Theme.text.body.size * root.u
+                font.pixelSize: Math.max(1, Math.round(Theme.text.body.size * root.u))
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -Theme.space.s2 * root.u

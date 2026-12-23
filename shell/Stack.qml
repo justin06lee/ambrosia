@@ -56,8 +56,12 @@ Item {
         if (!visible || !currentFolder) return;
         items = [];
         loading = true;
-        list.running = false;
-        list.running = true;
+        if (list.running) {
+            list.pendingReload = true;
+        } else {
+            list.requestFolder = currentFolder;
+            list.running = true;
+        }
     }
     function read() {
         navStack = [];
@@ -219,9 +223,9 @@ Item {
         if (!path) return;
         Quickshell.execDetached(["sh", "-c",
             'src="$1"; dir=$(dirname -- "$src"); base=$(basename -- "$src");'
-            + ' case "$base" in *.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac;'
+            + ' if [ ! -d "$src" ]; then case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac; else stem="$base"; ext=""; fi;'
             + ' dst="$dir/${stem} copy${ext}"; n=2;'
-            + ' while [ -e "$dst" ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
+            + ' while [ -e "$dst" ] || [ -L "$dst" ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
             + ' cp -a -- "$src" "$dst"',
             "sh", path]);
         rereadTimer.restart();
@@ -234,15 +238,27 @@ Item {
             + 'stem = os.path.splitext(b)[0] if os.path.isfile(p) else b\n'
             + 'base = stem or "Archive"; out = os.path.join(d, base + ".zip"); n = 2\n'
             + 'while os.path.exists(out): out = os.path.join(d, f"{base} {n}.zip"); n += 1\n'
-            + 'with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:\n'
-            + '    if os.path.isdir(p):\n'
-            + '        for dp, _, fns in os.walk(p):\n'
-            + '            rel = os.path.relpath(dp, d)\n'
-            + '            if not fns: zf.writestr(rel + "/", "")\n'
-            + '            for fn in fns: zf.write(os.path.join(dp, fn), os.path.join(rel, fn))\n'
-            + '    elif os.path.exists(p): zf.write(p, b)\n',
+            + 'tmp = out + ".tmp"\n'
+            + 'try:\n'
+            + '    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:\n'
+            + '        if os.path.isdir(p) and not os.path.islink(p):\n'
+            + '            for dp, _, fns in os.walk(p):\n'
+            + '                rel = os.path.relpath(dp, d)\n'
+            + '                added = False\n'
+            + '                for fn in fns:\n'
+            + '                    fp = os.path.join(dp, fn)\n'
+            + '                    if not os.path.islink(fp) and os.path.isfile(fp):\n'
+            + '                        zf.write(fp, os.path.join(rel, fn)); added = True\n'
+            + '                if not added: zf.writestr(rel + "/", "")\n'
+            + '        elif os.path.isfile(p): zf.write(p, b)\n'
+            + '    os.replace(tmp, out)\n'
+            + 'except Exception:\n'
+            + '    try:\n'
+            + '        if os.path.exists(tmp): os.remove(tmp)\n'
+            + '    except OSError: pass\n'
+            + '    raise\n',
             path]);
-        Session.sound("complete");
+        if (Settings.uiSoundEffects) Session.sound("complete");
         rereadTimer.restart();
     }
     function deleteItemImmediately(path, name) {
@@ -253,7 +269,7 @@ Item {
             accept: "Delete",
             action: () => {
                 Quickshell.execDetached(["rm", "-rf", "--", path]);
-                Session.sound("trash-empty");
+                if (Settings.uiSoundEffects) Session.sound("trash-empty");
                 rereadTimer.restart();
             }
         });
@@ -356,6 +372,8 @@ Item {
     // modified (mtime), created (btime with mtime fallback), and kind (MIME + name).
     Process {
         id: list
+        property string requestFolder: ""
+        property bool pendingReload: false
         command: ["sh", "-c",
             'cd "$1" 2>/dev/null || exit 0;'
             + ' case "$3" in'
@@ -369,10 +387,11 @@ Item {
             + ' esac'
             + ' | while IFS= read -r name; do [ -e "$name" ] || [ -L "$name" ] || continue;'
             + ' printf "%s\\t%s\\n" "$(file -b --mime-type -- "$name")" "$name"; done',
-            "sh", stack.currentFolder, String(Theme.size.stack.newest), Settings.stackSort]
+            "sh", requestFolder || stack.currentFolder, String(Theme.size.stack.newest), Settings.stackSort]
         stdout: StdioCollector {
             onStreamFinished: {
-                const folder = stack.currentFolder;
+                if (list.requestFolder !== stack.currentFolder) return;
+                const folder = list.requestFolder;
                 const parsed = text.split("\n").filter(line => line.includes("\t")).map(line => {
                     const tab = line.indexOf("\t");
                     const name = line.slice(tab + 1);
@@ -385,6 +404,15 @@ Item {
                     parsed.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
                 stack.items = parsed;
                 stack.loading = false;
+            }
+        }
+        onExited: {
+            if (pendingReload) {
+                pendingReload = false;
+                if (stack.visible && stack.currentFolder) {
+                    requestFolder = stack.currentFolder;
+                    running = true;
+                }
             }
         }
     }
