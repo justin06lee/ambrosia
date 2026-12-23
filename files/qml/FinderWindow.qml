@@ -67,9 +67,20 @@ Window {
     readonly property bool pathBarShown: (Prefs.pathBar && !isPanel) || searching
     readonly property bool statusBarShown: Prefs.statusBar && !isPanel
     readonly property int footer: (pathBarShown ? Finder.pathBar : 0) + (statusBarShown ? Finder.statusBar : 0)
-    // Icon view size controlled by the Status Bar slider (24..204 pt, default 64 pt).
+    // Icon view size controlled by the Status Bar slider & View Options (24..512 pt, default 64 pt).
     property int iconSize: Finder.iconSize
-    readonly property int iconCell: Math.max(88, iconSize + 48)
+    property int iconGridSpacing: 54
+    property int viewTextSize: 12
+    property bool iconShowItemInfo: false
+    property bool showIconPreview: true
+    property string iconBackgroundMode: "default"
+    property color iconBackgroundColor: "#ffffff"
+    property bool listShowDate: true
+    property bool listShowSize: true
+    property bool listShowKind: true
+    property int galleryThumbSize: 1 // 0 small, 1 medium (default), 2 large
+    property bool galleryShowFilename: false
+    readonly property int iconCell: Math.max(88, iconSize + 48 + Math.round((iconGridSpacing - 54) * 0.6))
     readonly property int tabStrip: tabBarShown ? Finder.tabStrip : 0
     readonly property var tabNames: tabs.map((each, at) => at === tabAt ? placeName : each.name)
     function tabState() {

@@ -16,9 +16,12 @@ FocusScope {
     property real dateW: Finder.dateColumn
     property real sizeW: Finder.sizeColumn
     property real kindW: Finder.kindColumn
-    readonly property real kindX: stripeRight - 1 - kindW
-    readonly property real sizeX: kindX - sizeW
-    readonly property real dateX: sizeX - dateW
+    readonly property real effKindW: (searchColumns || finder.listShowKind) ? kindW : 0
+    readonly property real effSizeW: (!searchColumns && finder.listShowSize) ? sizeW : 0
+    readonly property real effDateW: (searchColumns || finder.listShowDate) ? dateW : 0
+    readonly property real kindX: stripeRight - 1 - effKindW
+    readonly property real sizeX: kindX - effSizeW
+    readonly property real dateX: sizeX - effDateW
     // Search results take Finder's columns instead: Name, Kind and Date
     // Last Opened (the Date column's width, with what it shows changed).
     readonly property bool searchColumns: finder.searching
@@ -31,10 +34,11 @@ FocusScope {
         { column: "opened", title: "Date Last Opened", left: openedX, textX: openedX + 7, end: stripeRight - 1 },
     ] : [
         { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: dateX },
-        { column: "date", title: "Date Modified", left: dateX, textX: dateX + 7, end: sizeX },
-        { column: "size", title: "Size", left: sizeX, textX: sizeX + 6.5, end: kindX },
-        { column: "kind", title: "Kind", left: kindX, textX: kindX + 7, end: stripeRight - 1 },
-    ]
+    ].concat(
+        finder.listShowDate ? [{ column: "date", title: "Date Modified", left: dateX, textX: dateX + 7, end: sizeX }] : [],
+        finder.listShowSize ? [{ column: "size", title: "Size", left: sizeX, textX: sizeX + 6.5, end: kindX }] : [],
+        finder.listShowKind ? [{ column: "kind", title: "Kind", left: kindX, textX: kindX + 7, end: stripeRight - 1 }] : []
+    )
 
     // A divider trades width between the columns either side of it; the
     // first one, between Name and Date Modified, takes it from Name.
@@ -449,7 +453,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     size: Finder.listIcon
                     kind: rowItem.isDir ? "folder" : "document"
-                    thumb: rowItem.thumb
+                    thumb: pane.finder.showIconPreview ? rowItem.thumb : ""
                     tint: rowItem.isDir && rowItem.tags.length > 0 ? rowItem.tags[0] : ""
                 }
                 // Its tags, at the end of the Name column.
@@ -467,6 +471,7 @@ FocusScope {
                     x: Finder.nameText + rowItem.indent
                     width: pane.nameEnd - x - 8 - (dots.width > 0 ? dots.width + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: pane.finder.viewTextSize
                     text: rowItem.displayName
                     elide: Text.ElideMiddle
                     color: rowItem.ink
@@ -484,28 +489,33 @@ FocusScope {
                     }
                 }
                 Label {
+                    visible: pane.searchColumns || pane.finder.listShowDate
                     x: (pane.searchColumns ? pane.openedX : pane.dateX) + 8.5
                     width: pane.dateW - 12
                     anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: pane.finder.viewTextSize
                     text: pane.searchColumns ? rowItem.openedText : rowItem.dateText
                     elide: Text.ElideRight
                     color: rowItem.softInk
                 }
                 Label {
-                    visible: !pane.searchColumns
+                    visible: !pane.searchColumns && pane.finder.listShowSize
                     x: pane.sizeX
                     width: pane.sizeW - 6
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignRight
+                    font.pixelSize: pane.finder.viewTextSize
                     text: rowItem.sizeText
                     color: rowItem.softInk
                 }
                 // Finder cuts a kind in the middle, after trying its short name.
                 Label {
                     id: kindLabel
+                    visible: pane.searchColumns || pane.finder.listShowKind
                     x: (pane.searchColumns ? pane.kindSearchX : pane.kindX) + 9
                     width: pane.kindW - 12
                     anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: pane.finder.viewTextSize
                     text: kindFull.width > width ? rowItem.kindShort : rowItem.kind
                     elide: Text.ElideMiddle
                     color: rowItem.softInk

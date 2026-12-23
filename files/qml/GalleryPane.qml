@@ -12,6 +12,11 @@ FocusScope {
     readonly property var model: finder.model
     readonly property var info: finder.shownInfo
 
+    readonly property int stripHeight: finder.galleryThumbSize === 0 ? 52 : (finder.galleryThumbSize === 2 ? 84 : Finder.galleryStrip)
+    readonly property int stripCell: finder.galleryThumbSize === 0 ? 48 : (finder.galleryThumbSize === 2 ? 78 : Finder.galleryCell)
+    readonly property int stripSel: finder.galleryThumbSize === 0 ? 42 : (finder.galleryThumbSize === 2 ? 70 : Finder.gallerySelection)
+    readonly property int stripThumb: finder.galleryThumbSize === 0 ? 34 : (finder.galleryThumbSize === 2 ? 60 : Finder.galleryThumb)
+
     function positionAt(row) { strip.positionViewAtIndex(row, ListView.Contain); }
     Component.onCompleted: if (finder.current >= 0) Qt.callLater(positionAt, finder.current)
 
@@ -41,12 +46,26 @@ FocusScope {
             visible: pane.info.url !== undefined
             anchors.fill: parent
             anchors.margins: 24
+            anchors.bottomMargin: pane.finder.galleryShowFilename ? 36 : 24
             iconSize: Math.min(stage.width, stage.height) * Finder.galleryScale
             url: pane.info.url ?? ""
-            source: pane.info.thumb ?? ""
+            source: pane.finder.showIconPreview ? (pane.info.thumb ?? "") : ""
             isDir: pane.info.isDir ?? false
             badge: pane.info.badge ?? ""
             tint: pane.info.isDir && pane.info.tags?.length > 0 ? pane.info.tags[0] : ""
+        }
+        Label {
+            visible: pane.finder.galleryShowFilename && !pane.finder.renaming && pane.info.url !== undefined
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 8
+            width: Math.min(implicitWidth, stage.width - 32)
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideMiddle
+            font.pixelSize: 13
+            font.weight: 500
+            text: pane.info.displayName || pane.info.name || ""
+            color: Theme.color.label.primary
         }
 
         // Its name while it's being renamed, when the preview pane is hidden
@@ -83,9 +102,9 @@ FocusScope {
     // The filmstrip: every item, the ones selected on a rounded square.
     ListView {
         id: strip
-        y: parent.height - Finder.galleryStrip
+        y: parent.height - pane.stripHeight
         width: parent.width
-        height: Finder.galleryStrip
+        height: pane.stripHeight
         orientation: ListView.Horizontal
         leftMargin: Finder.galleryStripLeft
         rightMargin: Finder.galleryStripLeft
@@ -152,23 +171,23 @@ FocusScope {
             required property var tags
             required property string thumb
 
-            width: Finder.galleryCell
+            width: pane.stripCell
             height: strip.height
 
             Rectangle {
                 anchors.centerIn: parent
-                width: Finder.gallerySelection
-                height: Finder.gallerySelection
+                width: pane.stripSel
+                height: pane.stripSel
                 radius: Finder.gallerySelectionRadius
                 color: Finder.gallerySelected
                 visible: pane.finder.selected[cell.index] === true || drops.cell === cell.index
             }
             Thumbnail {
                 anchors.centerIn: parent
-                width: Finder.galleryThumb
-                height: Finder.galleryThumb
+                width: pane.stripThumb
+                height: pane.stripThumb
                 url: cell.url
-                source: cell.thumb
+                source: pane.finder.showIconPreview ? cell.thumb : ""
                 isDir: cell.isDir
                 badge: cell.badge
                 tint: cell.isDir && cell.tags.length > 0 ? cell.tags[0] : ""
