@@ -89,6 +89,7 @@ Singleton {
             if (!Settings.loaded)
                 return;
             appearance.applyDifferentiateWithoutColor();
+            appearance.tellGtk();
         }
         function onIncreaseContrastChanged() {
             if (!Settings.loaded)

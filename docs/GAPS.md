@@ -169,8 +169,11 @@ it is a copy.
    and list colors under our controls; libadwaita's bars, rows and cards
    keep GNOME's sizes (a 47-point bar, 15-point window corners where the
    app draws its own); a notebook's tabs sit at the left, not as a
-   centered segmented control; a switch's knob is a circle, Settings' a
-   capsule; steppers keep GTK's − and + side by side; Flatpak apps don't
+   centered segmented control; switches now draw macOS's oblong capsule knob
+   (`sw.knobWidth` × `sw.knob`) and `session/gtk-appearance` syncs live
+   Reduce Motion, Increase Contrast, Show Borders, Reduce Transparency, and
+   Differentiate Without Color (active traffic-light glyphs) into both GTK 3
+   and GTK 4; steppers keep GTK's − and + side by side; Flatpak apps don't
    read `~/.config/gtk-4.0` unless given it, and Firefox draws its own
    controls. Not seen: a tooltip (the pointer rested on a button and none
    came up in the picture), a file chooser of GTK's own, an info bar, a

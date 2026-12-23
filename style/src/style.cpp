@@ -62,6 +62,7 @@ struct A11yPrefs {
     bool increaseContrast = false;
     bool showBorders = false;
     bool reduceTransparency = false;
+    bool reduceMotion = false;
 };
 
 const A11yPrefs &a11yPrefs()
@@ -77,6 +78,9 @@ const A11yPrefs &a11yPrefs()
         s_prefs.increaseContrast = s.value(QStringLiteral("IncreaseContrast"), false).toBool();
         s_prefs.showBorders = s.value(QStringLiteral("ShowBorders"), false).toBool();
         s_prefs.reduceTransparency = s.value(QStringLiteral("ReduceTransparency"), false).toBool();
+        s.endGroup();
+        s.beginGroup(QStringLiteral("KDE"));
+        s_prefs.reduceMotion = s.value(QStringLiteral("AnimationDurationFactor"), 1.0).toDouble() == 0.0;
         s.endGroup();
     }
     return s_prefs;
@@ -1006,22 +1010,10 @@ int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *
     case SH_ItemView_ActivateItemOnSingleClick:
         // macOS always requires double-click to activate items in lists/views.
         return false;
-    case SH_Widget_Animation_Duration: {
-        const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
-        static qint64 s_animMtime = -1;
-        static bool s_reduceMotion = false;
-        const qint64 mt = QFileInfo(cfg).lastModified().toMSecsSinceEpoch();
-        if (mt != s_animMtime) {
-            s_animMtime = mt;
-            QSettings s(cfg, QSettings::IniFormat);
-            s.beginGroup(QStringLiteral("KDE"));
-            s_reduceMotion = s.value(QStringLiteral("AnimationDurationFactor"), 1.0).toDouble() == 0.0;
-            s.endGroup();
-        }
-        if (s_reduceMotion)
+    case SH_Widget_Animation_Duration:
+        if (a11yPrefs().reduceMotion)
             return 0;
         break;
-    }
     case SH_Menu_Scrollable:
         return true;
     case SH_Menu_SloppySubMenus:
@@ -1306,6 +1298,14 @@ void Style::drawPrimitive(PrimitiveElement element, const QStyleOption *option, 
             fill(painter, option->rect, T::toolRadius, color(m.facePressed));
         } else if ((option->state & State_MouseOver) && enabled(option)) {
             fill(painter, option->rect, T::toolRadius, color(m.face));
+        }
+        const A11yPrefs &a11y = a11yPrefs();
+        if (enabled(option) && (a11y.showBorders || a11y.increaseContrast)) {
+            const bool dark = isDark(option->palette);
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(a11yBorderColor(dark, a11y), 1.0));
+            painter->drawRoundedRect(QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5), T::toolRadius - 0.5, T::toolRadius - 0.5);
+            painter->setPen(Qt::NoPen);
         }
         return;
     }
@@ -1660,9 +1660,9 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         // With no end in sight, a third of the track is lit.
         qreal share = busy ? 1.0 / 3 : qBound(0.0, qreal(bar->progress - bar->minimum) / qMax(1, bar->maximum - bar->minimum), 1.0);
         qreal lit = share <= 0 ? 0 : qMax<qreal>(progressTrack, length * share);
-        // It runs up and down the track while a widget is there to redraw;
-        // drawn once, with none, it rests in the middle.
-        const bool moving = busy && qobject_cast<const QProgressBar *>(widget);
+        // It runs up and down the track while a widget is there to redraw
+        // (held centered under Reduce Motion); drawn once, with none, it rests in the middle.
+        const bool moving = busy && !a11yPrefs().reduceMotion && qobject_cast<const QProgressBar *>(widget);
         qreal from = moving ? (length - lit) * m_pulse->along() : busy ? (length - lit) / 2 : 0;
         const bool backwards = bar->invertedAppearance != (flatwise && bar->direction == Qt::RightToLeft);
         if (backwards) {
@@ -2321,9 +2321,13 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
             painter->setBrush(QColor(0, 0, 0, dark ? 52 : 26));
             painter->drawRoundedRect(knob.adjusted(-0.5, 0, 0.5, 1), round + 0.5, round + 0.5);
             fill(painter, knob, round, color(m.knob));
+            const A11yPrefs &a11y = a11yPrefs();
+            const bool a11yRim = a11y.increaseContrast || a11y.showBorders;
             painter->setBrush(Qt::NoBrush);
-            painter->setPen(QPen(QColor(0, 0, 0, dark ? 64 : 28), 0.5));
-            painter->drawRoundedRect(knob.adjusted(0.25, 0.25, -0.25, -0.25), round - 0.25, round - 0.25);
+            painter->setPen(a11yRim ? QPen(a11yBorderColor(dark, a11y), 1.0)
+                                    : QPen(QColor(0, 0, 0, dark ? 64 : 28), 0.5));
+            const qreal inset = a11yRim ? 0.5 : 0.25;
+            painter->drawRoundedRect(knob.adjusted(inset, inset, -inset, -inset), round - inset, round - inset);
             painter->setPen(Qt::NoPen);
             if (ringed(option)) {
                 ring(painter, knob, round, option);

@@ -61,6 +61,7 @@ amb_flag() {
 inc_contrast=false; amb_flag increaseContrast && inc_contrast=true
 show_borders=false; amb_flag showBorders && show_borders=true
 red_trans=false; amb_flag reduceTransparency && red_trans=true
+diff_color=false; amb_flag differentiateWithoutColor && diff_color=true
 red_motion=false
 if [ "$gtk_anim" = false ] || amb_flag reduceMotion; then
   red_motion=true
@@ -91,7 +92,7 @@ sync_a11y_css() {
     !skip { print }
   ' "$css" > "$css.tmp" && mv "$css.tmp" "$css"
 
-  if [ "$inc_contrast" = false ] && [ "$show_borders" = false ] && [ "$red_trans" = false ]; then
+  if [ "$inc_contrast" = false ] && [ "$show_borders" = false ] && [ "$red_trans" = false ] && [ "$diff_color" = false ]; then
     return 0
   fi
 
@@ -109,13 +110,28 @@ sync_a11y_css() {
   fi
   [ "$is_dark" = true ] && solid_bg="#2b2a29" || solid_bg="#f6f6f6"
 
+  is_gtk4=false
+  case $css in */gtk-4.0/*) is_gtk4=true ;; esac
+  [ "$is_gtk4" = true ] && asset_dir="/usr/share/ambrosia/gtk-4.0/assets" || asset_dir="/usr/share/ambrosia/gtk-3.0/assets"
+
   {
     printf '\n/* ambrosia-a11y-begin */\n'
     if [ "$inc_contrast" = true ] || [ "$show_borders" = true ]; then
-      printf 'button, entry, combobox > box, spinbutton, check, radio, menu, popover > contents, popover.background { border: 1px solid %s; }\n' "$border_col"
+      printf 'button, entry, combobox > box, spinbutton, check, radio, switch, scale slider, notebook > header > tabs > tab:checked, menu, popover > contents, popover.background { border: 1px solid %s; }\n' "$border_col"
     fi
     if [ "$red_trans" = true ]; then
       printf 'menu, popover > contents, popover.background, tooltip, tooltip.background { background-color: %s; }\n' "$solid_bg"
+    fi
+    if [ "$diff_color" = true ]; then
+      if [ "$is_gtk4" = true ]; then
+        printf 'windowcontrols > button.close:not(:backdrop):not(:disabled) > image { background-image: url("%s/close.svg"); }\n' "$asset_dir"
+        printf 'windowcontrols > button.minimize:not(:backdrop):not(:disabled) > image { background-image: url("%s/minimize.svg"); }\n' "$asset_dir"
+        printf 'windowcontrols > button.maximize:not(:backdrop):not(:disabled) > image { background-image: url("%s/maximize.svg"); }\n' "$asset_dir"
+      else
+        printf 'button.titlebutton:not(:backdrop):not(:disabled).close image { opacity: 1; -gtk-icon-source: url("%s/close.svg"); }\n' "$asset_dir"
+        printf 'button.titlebutton:not(:backdrop):not(:disabled).minimize image { opacity: 1; -gtk-icon-source: url("%s/minimize.svg"); }\n' "$asset_dir"
+        printf 'button.titlebutton:not(:backdrop):not(:disabled).maximize image { opacity: 1; -gtk-icon-source: url("%s/maximize.svg"); }\n' "$asset_dir"
+      fi
     fi
     printf '/* ambrosia-a11y-end */\n'
   } >> "$css"
