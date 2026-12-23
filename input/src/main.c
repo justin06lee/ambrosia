@@ -25,12 +25,14 @@
 #define _GNU_SOURCE
 #include <errno.h>
 #include <poll.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
@@ -77,7 +79,8 @@ static bool socket_path(struct sockaddr_un *address)
         return false;
     memset(address, 0, sizeof *address);
     address->sun_family = AF_UNIX;
-    return snprintf(address->sun_path, sizeof address->sun_path, "%s/ambrosia-input", runtime) < (int)sizeof address->sun_path;
+    const int n = snprintf(address->sun_path, sizeof address->sun_path, "%s/ambrosia-input", runtime);
+    return n > 0 && (size_t)n < sizeof address->sun_path;
 }
 
 static void answer(const char *word)
@@ -195,6 +198,8 @@ static int type(int count, char **words)
     }
     const int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (fd < 0 || connect(fd, (struct sockaddr *)&address, sizeof address) < 0) {
+        if (fd >= 0)
+            close(fd);
         fputs("ambrosia-input: the input method isn't running (KWin starts it: kwinrc, [Wayland] InputMethod)\n", stderr);
         return 2;
     }
@@ -212,6 +217,7 @@ static int type(int count, char **words)
 
 int main(int argc, char **argv)
 {
+    signal(SIGPIPE, SIG_IGN);
     if (argc >= 3 && strcmp(argv[1], "type") == 0)
         return type(argc - 2, argv + 2);
     if (argc > 1) {
@@ -227,6 +233,10 @@ int main(int argc, char **argv)
         return 1;
     }
     struct wl_registry *registry = wl_display_get_registry(display);
+    if (!registry) {
+        fputs("ambrosia-input: no Wayland registry\n", stderr);
+        return 1;
+    }
     wl_registry_add_listener(registry, &registry_listener, NULL);
     wl_display_roundtrip(display);
     if (!method) {
@@ -245,6 +255,7 @@ int main(int argc, char **argv)
         perror("ambrosia-input: socket");
         return 1;
     }
+    chmod(address.sun_path, 0600);
 
     for (;;) {
         while (wl_display_dispatch_pending(display) > 0) { }
@@ -291,8 +302,10 @@ int main(int argc, char **argv)
             const ssize_t got = read(asker, text + length, sizeof text - 1 - length);
             if (got > 0) {
                 length += (size_t)got;
+            } else if (got < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) {
+                // Wait for more bytes without blocking the Wayland loop.
             } else {
-                // All of it has arrived (or there is no room for more).
+                // All of it has arrived (or the peer closed / errored).
                 text[length] = '\0';
                 complete = true;
                 if (length == 0)
@@ -305,7 +318,7 @@ int main(int argc, char **argv)
         }
 
         if (fds[1].revents & POLLIN) {
-            const int fd = accept4(listener, NULL, NULL, SOCK_CLOEXEC);
+            const int fd = accept4(listener, NULL, NULL, SOCK_CLOEXEC | SOCK_NONBLOCK);
             if (fd >= 0 && asker >= 0) {
                 // One at a time: the picker makes one choice.
                 (void)!write(fd, "no\n", 3);
