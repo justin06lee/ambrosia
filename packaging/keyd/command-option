@@ -13,3 +13,6 @@ right = C-A-right
 # back and forward.
 leftbrace = C-A-leftbrace
 rightbrace = C-A-rightbrace
+# ⌥⌘M is the app's (Messages: Hide Alerts, taken as Ctrl+Alt+M); without this
+# line it fell to ⌘M (Minimize).
+m = C-A-m
