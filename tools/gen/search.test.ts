@@ -618,5 +618,13 @@ describe("Spotlight unit conversions and natural math", () => {
         const enc = evaluateQuickInfo("base64 encode 🍎", ref);
         expect(enc?.answer).toBe("8J+Njg==");
         expect(evaluateQuickInfo("base64 decode 8J+Njg==", ref)?.answer).toBe("🍎");
+        expect(evaluateQuickInfo("days between 2026-02-30 and 2026-03-01", ref)).toBeNull();
+        expect(evaluateQuickInfo("days between 2028-02-28 and 2028-03-01", ref)?.answer).toBe("2 days");
+        expect(evaluateQuickInfo("cron 99 99 * * *", ref)).toBeNull();
+        expect(evaluateQuickInfo("cron 0 25 * * *", ref)).toBeNull();
+        expect(evaluateQuickInfo("cron */0 * * * *", ref)).toBeNull();
+        expect(evaluateQuickInfo("cron 0 9 * * constructor", ref)).toBeNull();
+        expect(evaluateQuickInfo("cron */15 * * * *", ref)?.answer).toBe("Every 15 minutes");
+        expect(evaluateQuickInfo("cron 0 9 * * 1-5", ref)?.answer).toBe("At 09:00 · Mon–Fri");
     });
 });
