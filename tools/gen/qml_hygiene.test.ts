@@ -2927,4 +2927,103 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2331–R2339 Settings/Files/DiskUtility/ActivityMonitor/Mail/Photos/Preview/Spotlight backend safety & kdeglobals NoGlobals stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide guard: every openConfig("kdeglobals") in settings/src must pass KConfig::NoGlobals
+        const settingsSrcDir = join(ROOT, "settings/src");
+        for (const entry of readdirSync(settingsSrcDir)) {
+            if (!entry.endsWith(".cpp")) continue;
+            const lines = readFileSync(join(settingsSrcDir, entry), "utf8").split("\n");
+            lines.forEach((line, idx) => {
+                if (line.includes("openConfig") && line.includes("kdeglobals") && !line.includes("NoGlobals"))
+                    missing.push(`settings/src/${entry}:${idx + 1}: openConfig("kdeglobals") missing KConfig::NoGlobals`);
+            });
+        }
+
+        // R2331: DateTime D-Bus live updates/QProcess safety + LoginItems validation & async batched systemctl
+        const dtCpp = readFileSync(join(ROOT, "settings/src/datetime.cpp"), "utf8");
+        if (!dtCpp.includes("PropertiesChanged") || !dtCpp.includes("FailedToStart"))
+            missing.push("settings/src/datetime.cpp missing PropertiesChanged or FailedToStart cleanup");
+        const liCpp = readFileSync(join(ROOT, "settings/src/loginitems.cpp"), "utf8");
+        if (!liCpp.includes("isSafeDesktopFile") || !liCpp.includes("isSafeServiceUnit") || !liCpp.includes("batchQuery"))
+            missing.push("settings/src/loginitems.cpp missing path/unit guards or batched systemctl");
+
+        // R2332: Accounts getgrnam/zero-on-dtor/QProcess + WiFi async update & WEP/802.1X copyPassword + Network BT null guard
+        const accCpp = readFileSync(join(ROOT, "settings/src/accounts.cpp"), "utf8");
+        if (!accCpp.includes("getgrnam") || !accCpp.includes("m_old.fill('\\0')"))
+            missing.push("settings/src/accounts.cpp missing getgrnam or password zeroing");
+        const wifiCpp = readFileSync(join(ROOT, "settings/src/wifi.cpp"), "utf8");
+        if (!wifiCpp.includes("wep-key0") || !wifiCpp.includes("802-1x") || wifiCpp.includes("connection->update(map).waitForFinished()"))
+            missing.push("settings/src/wifi.cpp missing WEP/802.1X copyPassword or non-blocking update");
+        const netCpp = readFileSync(join(ROOT, "settings/src/network.cpp"), "utf8");
+        if (!netCpp.includes("bt ? bt->name()") || !netCpp.includes("FailedToStart"))
+            missing.push("settings/src/network.cpp missing BluetoothDevice null guard or FailedToStart cleanup");
+
+        // R2333: Disk Utility LUKS/FAT/ZFS/QProcess + Activity Monitor ARM64/EINTR/async pkexec + ConnectionDetails null guards
+        const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
+        if (!disksCpp.includes("LUKS\\xba\\xbe") || !disksCpp.includes("FAT32") || !disksCpp.includes("isZfs"))
+            missing.push("disk-utility/src/disks.cpp missing LUKS/FAT32 verify or ZFS dataset filter");
+        const sampCpp = readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8");
+        if (!sampCpp.includes("/proc/device-tree/model") || !sampCpp.includes("FailedToStart"))
+            missing.push("activity-monitor/src/sampler.cpp missing ARM64 sysdiagnose or async pkexec");
+        const cdCpp = readFileSync(join(ROOT, "settings/src/connectiondetails.cpp"), "utf8");
+        if (!cdCpp.includes("!ipv4 ?") || !cdCpp.includes("!ipv6 ?"))
+            missing.push("settings/src/connectiondetails.cpp missing IPv4/IPv6 null guards");
+
+        // R2334: Files deleteImmediately quotes, turnLeft EXIF splice, HEIF --no-exif, Tags lgetxattr, Contents pseudo-fs, Thumbnailer cap
+        const fopsCpp = readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8");
+        if (fopsCpp.includes("delete “%1”") || !fopsCpp.includes("--no-exif"))
+            missing.push("files/src/fileops.cpp regression in deleteImmediately quotes or HEIF --no-exif");
+        const tagsCpp = readFileSync(join(ROOT, "files/src/tags.cpp"), "utf8");
+        if (!tagsCpp.includes("lgetxattr") || !tagsCpp.includes("lsetxattr"))
+            missing.push("files/src/tags.cpp missing lgetxattr/lsetxattr");
+        const contCpp = readFileSync(join(ROOT, "files/src/contents.cpp"), "utf8");
+        if (!contCpp.includes('path == "/proc"'))
+            missing.push("files/src/contents.cpp missing pseudo-fs skip");
+        const thCpp = readFileSync(join(ROOT, "files/src/thumbnailer.cpp"), "utf8");
+        if (!thCpp.includes("m_failed.size() >= 4096"))
+            missing.push("files/src/thumbnailer.cpp missing m_failed size cap");
+
+        // R2335–R2336: Windowing sorted browsers, Keyboard live backlight & deletable replacements, AppleAccount errorOccurred, Region reparse
+        const winCpp = readFileSync(join(ROOT, "settings/src/windowing.cpp"), "utf8");
+        if (!winCpp.includes("KConfig::NoGlobals") || !winCpp.includes("chosen.split(u';'"))
+            missing.push("settings/src/windowing.cpp missing NoGlobals or semicolon mimeapps parsing");
+        const kbdCpp = readFileSync(join(ROOT, "settings/src/keyboard.cpp"), "utf8");
+        if (!kbdCpp.includes("BrightnessChanged") || !kbdCpp.includes("if (f.exists())"))
+            missing.push("settings/src/keyboard.cpp missing live backlight signal or empty-replacements fix");
+        const aaCpp = readFileSync(join(ROOT, "settings/src/appleaccount.cpp"), "utf8");
+        if (!aaCpp.includes("FailedToStart"))
+            missing.push("settings/src/appleaccount.cpp missing FailedToStart busy reset");
+        const regCpp = readFileSync(join(ROOT, "settings/src/region.cpp"), "utf8");
+        if (!regCpp.includes("reparseConfiguration()"))
+            missing.push("settings/src/region.cpp missing reparseConfiguration()");
+
+        // R2337: Mail curl config-file auth (no /proc --user password exposure) & KitSpeech FailedToStart guard
+        const mailCpp = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        if (mailCpp.includes('"--user"') || !mailCpp.includes('"--config"'))
+            missing.push("mail/src/store.cpp must use curl --config instead of --user");
+        const speechH = readFileSync(join(ROOT, "kit/speech.h"), "utf8");
+        if (!speechH.includes("FailedToStart"))
+            missing.push("kit/speech.h missing FailedToStart guard");
+
+        // R2338: Photos FFmpeg 9 display_rotation & turnWhole EXIF splice + Preview qpdf @argfile password security
+        const vidCpp = readFileSync(join(ROOT, "photos/src/video.cpp"), "utf8");
+        if (!vidCpp.includes("-display_rotation:v:0"))
+            missing.push("photos/src/video.cpp missing -display_rotation:v:0");
+        const prevApp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
+        if (!prevApp.includes('QStringLiteral("@") + argFile.fileName()'))
+            missing.push("preview-app/src/app.cpp missing qpdf @argfile password protection");
+
+        // R2339: Spotlight factorial/superscripts/implicit-mul/area + LiveText tesseract timeout reap
+        const scMjs = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        if (!scMjs.includes("function factorial") || !scMjs.includes('sqft: "m2"'))
+            missing.push("shell/search_convert.mjs missing factorial or implicit area conversion");
+        const ltH = readFileSync(join(ROOT, "kit/livetext.h"), "utf8");
+        if (!ltH.includes("listProc.kill()"))
+            missing.push("kit/livetext.h missing tesseract timeout kill+reap");
+
+        expect(missing).toEqual([]);
+    });
 });
