@@ -148,6 +148,19 @@ Window {
         App.chooseExportPlaylist(pl ? pl.name : "Playlist");
     }
     function openEQPresets() { eqPresetsSheet.open(); }
+    property bool visualizerOpen: false
+    property string visualizerStyle: "nebula"
+    function toggleVisualizer() {
+        if (miniPlayer && !visualizerOpen)
+            toggleMiniPlayer();
+        visualizerOpen = !visualizerOpen;
+        if (visualizerOpen)
+            visualizerOverlay.forceActiveFocus();
+    }
+    function cycleVisualizerStyle() {
+        const order = ["nebula", "spectrum", "waveform"];
+        visualizerStyle = order[(order.indexOf(visualizerStyle) + 1) % order.length];
+    }
     function openSmartPlaylist() { smartPlaylistSheet.open(); }
     function openOrganizeLibrary() { organizeLibrarySheet.open(); }
     function openPlaylistDescription() {
@@ -226,6 +239,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Shift+O", "Meta+Shift+O"]; onActivated: App.chooseImportPlaylist(); onActivatedAmbiguously: App.chooseImportPlaylist() }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: Library.rescan(); onActivatedAmbiguously: Library.rescan() }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.openPrint(); onActivatedAmbiguously: win.openPrint() }
+    Shortcut { sequences: ["Ctrl+T", "Meta+T"]; onActivated: win.toggleVisualizer(); onActivatedAmbiguously: win.toggleVisualizer() }
 
     Connections {
         target: App
@@ -1356,6 +1370,274 @@ Window {
                                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor
                                 onClicked: win.infoOpen = false
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        // macOS Music Visualizer overlay (Window ▸ Visualizer, ⌘T; 0 px when closed)
+        Rectangle {
+            id: visualizerOverlay
+            visible: win.visualizerOpen
+            anchors.fill: parent
+            z: 85
+            color: "#090a0f"
+            focus: visible
+            property real phase: 0
+
+            Keys.onPressed: event => {
+                if (!visible) return;
+                if (event.key === Qt.Key_Escape) { win.visualizerOpen = false; event.accepted = true; }
+                else if (event.key === Qt.Key_Space) { Library.togglePlay(); event.accepted = true; }
+                else if (event.key === Qt.Key_M) { win.cycleVisualizerStyle(); event.accepted = true; }
+                else if (event.key === Qt.Key_Right) { Library.next(); event.accepted = true; }
+                else if (event.key === Qt.Key_Left) { Library.previous(); event.accepted = true; }
+            }
+
+            Timer {
+                interval: 33
+                repeat: true
+                running: visualizerOverlay.visible
+                onTriggered: {
+                    visualizerOverlay.phase += Library.playing ? 0.055 : 0.014;
+                    vizCanvas.requestPaint();
+                }
+            }
+
+            Canvas {
+                id: vizCanvas
+                anchors.fill: parent
+                onPaint: {
+                    const ctx = getContext("2d");
+                    const w = width, h = height;
+                    if (w <= 0 || h <= 0) return;
+                    const t = visualizerOverlay.phase;
+                    const energy = Library.playing ? (0.65 + 0.35 * Math.sin(t * 2.3) * Math.cos(t * 1.1)) : 0.22;
+
+                    const bg = ctx.createRadialGradient(w * 0.5, h * 0.48, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+                    bg.addColorStop(0, "#181428");
+                    bg.addColorStop(0.55, "#0d0e18");
+                    bg.addColorStop(1, "#06070c");
+                    ctx.fillStyle = bg;
+                    ctx.fillRect(0, 0, w, h);
+
+                    if (win.visualizerStyle === "nebula") {
+                        const cx = w * 0.5, cy = h * 0.48;
+                        const maxR = Math.min(w, h) * 0.36;
+                        const palettes = [
+                            "rgba(250, 45, 72, 0.48)",
+                            "rgba(90, 200, 250, 0.42)",
+                            "rgba(175, 82, 222, 0.44)",
+                            "rgba(255, 159, 10, 0.36)"
+                        ];
+                        for (let k = 0; k < 4; ++k) {
+                            ctx.beginPath();
+                            const steps = 96;
+                            for (let i = 0; i <= steps; ++i) {
+                                const a = (i / steps) * Math.PI * 2;
+                                const wobble = Math.sin(a * (3 + k) + t * (1.1 + k * 0.35)) * (22 + 28 * energy)
+                                    + Math.cos(a * (5 - k) - t * 1.4) * (10 + 14 * energy);
+                                const r = maxR * (0.48 + k * 0.14) + wobble;
+                                const px = cx + Math.cos(a + t * 0.18 * (k % 2 === 0 ? 1 : -1)) * r;
+                                const py = cy + Math.sin(a + t * 0.18 * (k % 2 === 0 ? 1 : -1)) * r * 0.78;
+                                if (i === 0) ctx.moveTo(px, py);
+                                else ctx.lineTo(px, py);
+                            }
+                            ctx.closePath();
+                            ctx.strokeStyle = palettes[k];
+                            ctx.lineWidth = 2.5 + k * 0.6;
+                            ctx.stroke();
+                        }
+                        // Floating harmonic stardust particles
+                        for (let p = 0; p < 36; ++p) {
+                            const ang = p * 2.39996 + t * (0.25 + (p % 5) * 0.06);
+                            const dist = (0.15 + ((p * 0.073 + t * 0.04) % 0.85)) * Math.min(w, h) * 0.46;
+                            const px = cx + Math.cos(ang) * dist;
+                            const py = cy + Math.sin(ang) * dist * 0.72;
+                            const rad = 1.5 + (p % 3) * 1.1 * (0.6 + energy * 0.6);
+                            ctx.fillStyle = p % 3 === 0 ? "rgba(255, 80, 120, 0.72)"
+                                : (p % 3 === 1 ? "rgba(110, 215, 255, 0.68)" : "rgba(210, 140, 255, 0.66)");
+                            ctx.beginPath();
+                            ctx.arc(px, py, rad, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    } else if (win.visualizerStyle === "spectrum") {
+                        const bars = 36;
+                        const padX = Math.max(48, w * 0.10);
+                        const spanW = w - 2 * padX;
+                        const gap = 6;
+                        const bw = Math.max(4, (spanW - gap * (bars - 1)) / bars);
+                        const midY = h * 0.50;
+                        const maxH = h * 0.34;
+                        for (let i = 0; i < bars; ++i) {
+                            const norm = i / (bars - 1);
+                            const bell = Math.sin(norm * Math.PI);
+                            const wave = 0.5 + 0.5 * Math.sin(t * 2.6 + i * 0.48) * Math.cos(t * 1.4 - i * 0.22);
+                            const amp = Math.max(0.06, bell * (0.18 + 0.82 * wave) * energy);
+                            const bh = amp * maxH;
+                            const bx = padX + i * (bw + gap);
+                            const g = ctx.createLinearGradient(0, midY - bh, 0, midY + bh);
+                            g.addColorStop(0, "#5ac8fa");
+                            g.addColorStop(0.5, "#fa2d48");
+                            g.addColorStop(1, "#af52de");
+                            ctx.fillStyle = g;
+                            ctx.fillRect(bx, midY - bh, bw, bh * 2);
+                        }
+                    } else {
+                        const midY = h * 0.50;
+                        const ribbons = [
+                            { color: "rgba(250, 45, 72, 0.85)", freq: 0.011, speed: 1.8, amp: 0.20, width: 3.0 },
+                            { color: "rgba(90, 200, 250, 0.78)", freq: 0.016, speed: -1.3, amp: 0.16, width: 2.4 },
+                            { color: "rgba(175, 82, 222, 0.72)", freq: 0.008, speed: 1.1, amp: 0.24, width: 2.0 },
+                        ];
+                        for (let r = 0; r < ribbons.length; ++r) {
+                            const rb = ribbons[r];
+                            ctx.beginPath();
+                            for (let x = 0; x <= w; x += 6) {
+                                const env = Math.sin((x / w) * Math.PI);
+                                const y = midY + Math.sin(x * rb.freq + t * rb.speed) * Math.cos(x * rb.freq * 0.5 - t * 0.7) * h * rb.amp * energy * env;
+                                if (x === 0) ctx.moveTo(x, y);
+                                else ctx.lineTo(x, y);
+                            }
+                            ctx.strokeStyle = rb.color;
+                            ctx.lineWidth = rb.width;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            // Drag handle along top bar so the window stays movable while visualizing
+            MouseArea {
+                anchors { top: parent.top; left: parent.left; right: parent.right }
+                height: 44
+                onPressed: win.startSystemMove()
+                onDoubleClicked: win.visibility === Window.Maximized ? win.showNormal() : win.showMaximized()
+            }
+
+            // Translucent floating Now Playing card (bottom-left)
+            Rectangle {
+                anchors { left: parent.left; bottom: parent.bottom; margins: 24 }
+                width: Math.min(340, parent.width - 280)
+                height: 64
+                radius: 14
+                color: Qt.rgba(0.11, 0.11, 0.15, 0.72)
+                border.width: 0.5
+                border.color: Qt.rgba(1, 1, 1, 0.18)
+
+                Row {
+                    anchors { fill: parent; margins: 10 }
+                    spacing: 12
+                    Rectangle {
+                        width: 44; height: 44; radius: 8
+                        color: Qt.rgba(1, 1, 1, 0.10)
+                        clip: true
+                        Glyph {
+                            visible: vizArtImg.status !== Image.Ready
+                            anchors.centerIn: parent
+                            name: "music"; width: 20; height: 20; color: Qt.rgba(1, 1, 1, 0.55)
+                        }
+                        Image {
+                            id: vizArtImg
+                            anchors.fill: parent
+                            source: (Library.currentTrack && Library.currentTrack.art) ? Library.currentTrack.art : ""
+                            fillMode: Image.PreserveAspectCrop
+                        }
+                    }
+                    Column {
+                        width: parent.width - 56
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Text {
+                            width: parent.width
+                            text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : "Not Playing"
+                            elide: Text.ElideRight
+                            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
+                            color: "#ffffff"; renderType: Text.NativeRendering
+                        }
+                        Text {
+                            width: parent.width
+                            text: (Library.currentTrack && Library.currentTrack.artist) ? Library.currentTrack.artist : "Choose a song to begin"
+                            elide: Text.ElideRight
+                            font.family: Theme.uiFont; font.pixelSize: 11
+                            color: Qt.rgba(1, 1, 1, 0.68); renderType: Text.NativeRendering
+                        }
+                    }
+                }
+            }
+
+            // Translucent floating Visualizer Controls pill (bottom-right)
+            Rectangle {
+                anchors { right: parent.right; bottom: parent.bottom; margins: 24 }
+                height: 36
+                width: vizCtrlRow.implicitWidth + 20
+                radius: 18
+                color: Qt.rgba(0.11, 0.11, 0.15, 0.72)
+                border.width: 0.5
+                border.color: Qt.rgba(1, 1, 1, 0.18)
+
+                Row {
+                    id: vizCtrlRow
+                    anchors.centerIn: parent
+                    spacing: 10
+
+                    Repeater {
+                        model: [
+                            { key: "nebula", label: "Nebula" },
+                            { key: "spectrum", label: "Spectrum" },
+                            { key: "waveform", label: "Waveform" }
+                        ]
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool sel: win.visualizerStyle === modelData.key
+                            width: stTxt.implicitWidth + 14; height: 24; radius: 12
+                            color: sel ? Look.accent : Qt.rgba(1, 1, 1, 0.08)
+                            Text {
+                                id: stTxt
+                                anchors.centerIn: parent
+                                text: parent.modelData.label
+                                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                                color: "#ffffff"; renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                onClicked: win.visualizerStyle = parent.modelData.key
+                            }
+                        }
+                    }
+
+                    Rectangle { width: 1; height: 16; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.18) }
+
+                    Rectangle {
+                        width: ppTxt.implicitWidth + 14; height: 24; radius: 12
+                        color: Qt.rgba(1, 1, 1, 0.12)
+                        Text {
+                            id: ppTxt
+                            anchors.centerIn: parent
+                            text: Library.playing ? "Pause" : "Play"
+                            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                            color: "#ffffff"; renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                            onClicked: Library.togglePlay()
+                        }
+                    }
+
+                    Rectangle {
+                        width: doneTxt.implicitWidth + 14; height: 24; radius: 12
+                        color: Qt.rgba(1, 1, 1, 0.18)
+                        Text {
+                            id: doneTxt
+                            anchors.centerIn: parent
+                            text: "Done"
+                            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+                            color: "#ffffff"; renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                            onClicked: win.visualizerOpen = false
                         }
                     }
                 }
