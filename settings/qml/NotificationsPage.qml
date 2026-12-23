@@ -27,6 +27,9 @@ Page {
     }).sort((a, b) => a.name.localeCompare(b.name))
     readonly property var off: Preferences.all.notificationsOff ?? []
     readonly property var quietApps: Preferences.all.notificationsQuiet ?? []
+    readonly property var noBadgeApps: Preferences.all.notificationsNoBadge ?? []
+    readonly property var muteSoundApps: Preferences.all.notificationsMuteSound ?? []
+    readonly property var alertApps: Preferences.all.notificationsAlerts ?? []
 
     Box {
         Item {
@@ -238,7 +241,16 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     Label { text: row.modelData.name }
                     Label {
-                        text: !row.allowed ? qsTr("Off") : row.quiet ? qsTr("Deliver Quietly") : qsTr("Banners")
+                        readonly property bool isAlert: page.alertApps.includes(row.modelData.name)
+                        readonly property bool hasSound: !page.muteSoundApps.includes(row.modelData.name)
+                        readonly property bool hasBadge: !page.noBadgeApps.includes(row.modelData.name)
+                        text: {
+                            if (!row.allowed) return qsTr("Off");
+                            const parts = [row.quiet ? qsTr("None") : (isAlert ? qsTr("Alerts") : qsTr("Banners"))];
+                            if (!row.quiet && hasSound) parts.push(qsTr("Sounds"));
+                            if (hasBadge) parts.push(qsTr("Badges"));
+                            return parts.join(", ");
+                        }
                         style: Theme.text.caption
                         color: Theme.color.label.secondary
                     }
@@ -258,14 +270,28 @@ Page {
     Sheet {
         id: appNotifSheet
         settings: page.settings
-        sheetWidth: 400
+        sheetWidth: 420
         below: 24
         property string appName: ""
         readonly property bool appAllowed: appName !== "" && !page.off.includes(appName)
         readonly property bool appQuiet: appName !== "" && page.quietApps.includes(appName)
+        readonly property bool appAlert: appName !== "" && page.alertApps.includes(appName)
+        readonly property bool appBadge: appName !== "" && !page.noBadgeApps.includes(appName)
+        readonly property bool appSound: appName !== "" && !page.muteSoundApps.includes(appName)
+        readonly property string appStyle: appQuiet ? "none" : (appAlert ? "alerts" : "banners")
         function openFor(name) {
             appName = name;
             open = true;
+        }
+        function setStyle(style) {
+            const name = appName;
+            if (!name) return;
+            Preferences.set("notificationsQuiet", style === "none"
+                ? (page.quietApps.includes(name) ? page.quietApps : page.quietApps.concat([name]))
+                : page.quietApps.filter(each => each !== name));
+            Preferences.set("notificationsAlerts", style === "alerts"
+                ? (page.alertApps.includes(name) ? page.alertApps : page.alertApps.concat([name]))
+                : page.alertApps.filter(each => each !== name));
         }
         onAccepted: close()
         Box {
@@ -280,14 +306,37 @@ Page {
                 }
             }
             FormRow {
-                label: qsTr("Deliver Quietly")
-                description: qsTr("Send notifications directly to Notification Center without banners or sounds.")
+                label: qsTr("Alert style")
+                description: qsTr("Banners appear briefly; Alerts stay on screen until dismissed.")
+                PopUpButton {
+                    enabled: appNotifSheet.appAllowed
+                    items: [
+                        { text: qsTr("None"), value: "none" },
+                        { text: qsTr("Banners"), value: "banners" },
+                        { text: qsTr("Alerts"), value: "alerts" },
+                    ]
+                    current: appNotifSheet.appStyle
+                    onChosen: (v) => appNotifSheet.setStyle(v)
+                }
+            }
+            FormRow {
+                label: qsTr("Badge application icon")
                 Switch {
                     enabled: appNotifSheet.appAllowed
-                    checked: appNotifSheet.appQuiet
-                    onToggled: Preferences.set("notificationsQuiet", appNotifSheet.appQuiet
-                        ? page.quietApps.filter(each => each !== appNotifSheet.appName)
-                        : page.quietApps.concat([appNotifSheet.appName]))
+                    checked: appNotifSheet.appBadge
+                    onToggled: Preferences.set("notificationsNoBadge", appNotifSheet.appBadge
+                        ? page.noBadgeApps.concat([appNotifSheet.appName])
+                        : page.noBadgeApps.filter(each => each !== appNotifSheet.appName))
+                }
+            }
+            FormRow {
+                label: qsTr("Play sound for notification")
+                Switch {
+                    enabled: appNotifSheet.appAllowed && !appNotifSheet.appQuiet
+                    checked: appNotifSheet.appSound
+                    onToggled: Preferences.set("notificationsMuteSound", appNotifSheet.appSound
+                        ? page.muteSoundApps.concat([appNotifSheet.appName])
+                        : page.muteSoundApps.filter(each => each !== appNotifSheet.appName))
                 }
             }
         }

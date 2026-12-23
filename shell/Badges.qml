@@ -19,7 +19,18 @@ Singleton {
     property var entries: ({})
 
     // The count to show on an app's icon; 0: none.
+    function badgeBlocked(appId) {
+        const off = Settings.notificationsNoBadge ?? [];
+        if (!off || off.length === 0)
+            return false;
+        if (off.includes(appId))
+            return true;
+        const entry = DesktopEntries.byId(appId);
+        return !!(entry && entry.name && off.includes(entry.name));
+    }
     function count(appId) {
+        if (badgeBlocked(appId))
+            return 0;
         const said = entries[appId];
         return said !== undefined && said.countVisible && said.count > 0 ? said.count : 0;
     }
@@ -50,6 +61,10 @@ Singleton {
         file.setText(now);
     }
     onEntriesChanged: keep()
+    Connections {
+        target: Settings
+        function onNotificationsNoBadgeChanged() { badges.keep(); }
+    }
     // A file left by a shell that ended badly says nothing of this one.
     Component.onCompleted: keep()
     FileView {
