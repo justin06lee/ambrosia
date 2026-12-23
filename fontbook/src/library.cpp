@@ -635,7 +635,11 @@ bool Library::saveDisabled() const
         QSaveFile sf(store);
         if (!sf.open(QIODevice::WriteOnly))
             return false;
-        sf.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+        const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
+        if (sf.write(payload) != payload.size()) {
+            sf.cancelWriting();
+            return false;
+        }
         if (!sf.commit())
             return false;
     }
@@ -650,7 +654,11 @@ bool Library::saveDisabled() const
     QSaveFile cf(confPath);
     if (!cf.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    cf.write(buildRejectFontConfigXml(m_disabledFiles.keys(), m_disabledPaths).toUtf8());
+    const QByteArray xml = buildRejectFontConfigXml(m_disabledFiles.keys(), m_disabledPaths).toUtf8();
+    if (cf.write(xml) != xml.size()) {
+        cf.cancelWriting();
+        return false;
+    }
     return cf.commit();
 }
 

@@ -23,6 +23,7 @@
 #include <QStyleHints>
 #include <QTimer>
 #include <QUrl>
+#include <QWindow>
 
 #include <pwd.h>
 #include <unistd.h>
@@ -177,9 +178,12 @@ void App::activate(QQuickWindow *window)
 {
     if (!window)
         return;
+    if (window->visibility() == QWindow::Minimized)
+        window->showNormal();
     window->show();
     window->raise();
     window->requestActivate();
+    KWindowSystem::activateWindow(window);
 }
 
 void App::chooseFiles()
@@ -203,6 +207,11 @@ void App::chooseFiles()
                 Q_EMIT filesChosen(chosen);
         }
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -220,6 +229,11 @@ void App::chooseImportPlaylist()
         if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty())
             Q_EMIT importPlaylistChosen(dialog->selectedFiles().first());
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -240,6 +254,11 @@ void App::chooseExportPlaylist(const QString &suggestedName)
         if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty())
             Q_EMIT exportPlaylistChosen(dialog->selectedFiles().first());
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -283,7 +302,7 @@ void App::notifySong(const QString &title, const QString &artist, const QString 
     QProcess::startDetached(QStringLiteral("notify-send"),
                             {QStringLiteral("-a"), QStringLiteral("Music"),
                              QStringLiteral("-i"), QStringLiteral("org.ambrosia.music"),
-                             title.trimmed(), body});
+                             QStringLiteral("--"), title.trimmed(), body});
 }
 
 void App::Show(const QStringList &files, const QString &token)

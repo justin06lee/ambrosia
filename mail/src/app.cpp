@@ -145,9 +145,12 @@ void App::activate(QQuickWindow *window)
 {
     if (!window)
         return;
+    if (window->visibility() == QWindow::Minimized)
+        window->showNormal();
     window->show();
     window->raise();
     window->requestActivate();
+    KWindowSystem::activateWindow(window);
 }
 
 bool App::makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF &paper) const
@@ -320,8 +323,11 @@ void App::chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName
         QSaveFile out(path);
         if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
             return;
-        out.write(mboxContent.toUtf8());
-        out.commit();
+        const QByteArray payload = mboxContent.toUtf8();
+        if (out.write(payload) == payload.size())
+            out.commit();
+        else
+            out.cancelWriting();
     });
     dialog->open();
 }
@@ -334,7 +340,11 @@ bool App::saveTextFile(const QUrl &url, const QString &text) const
     QSaveFile out(path);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    out.write(text.toUtf8());
+    const QByteArray payload = text.toUtf8();
+    if (out.write(payload) != payload.size()) {
+        out.cancelWriting();
+        return false;
+    }
     return out.commit();
 }
 
@@ -371,8 +381,10 @@ bool App::scheduleReminder(const QString &subject, const QString &sender, const 
     vtodo += QStringLiteral("LAST-MODIFIED:") + nowUtc + QStringLiteral("\r\n");
     vtodo += QStringLiteral("SUMMARY:") + summary + QStringLiteral("\r\n");
     vtodo += QStringLiteral("DESCRIPTION:") + desc + QStringLiteral("\r\n");
-    if (!dueIso.trimmed().isEmpty())
-        vtodo += QStringLiteral("DUE:") + dueIso.trimmed() + QStringLiteral("\r\n");
+    QString cleanDue = dueIso.trimmed();
+    cleanDue.remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
+    if (!cleanDue.isEmpty())
+        vtodo += QStringLiteral("DUE:") + cleanDue + QStringLiteral("\r\n");
     vtodo += QStringLiteral("STATUS:NEEDS-ACTION\r\n");
     vtodo += QStringLiteral("END:VTODO\r\n");
 
@@ -389,7 +401,11 @@ bool App::scheduleReminder(const QString &subject, const QString &sender, const 
     QSaveFile out(icsPath);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    out.write(updated.toUtf8());
+    const QByteArray payload = updated.toUtf8();
+    if (out.write(payload) != payload.size()) {
+        out.cancelWriting();
+        return false;
+    }
     if (!out.commit())
         return false;
     QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
