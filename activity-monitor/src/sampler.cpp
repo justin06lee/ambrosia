@@ -46,7 +46,7 @@ constexpr quint64 KernelThread = 0x00200000;
 // A whole file of /proc, which never says how long it is beforehand.
 QByteArray slurp(const char *path)
 {
-    const int fd = ::open(path, O_RDONLY | O_CLOEXEC);
+    const int fd = ::open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK);
     if (fd < 0)
         return {};
     QByteArray all;
@@ -156,6 +156,8 @@ void connections(int family, const std::function<void(quint64, const tcp_info &,
                 continue;
             const auto *message = static_cast<const inet_diag_msg *>(NLMSG_DATA(header));
             int room = int(header->nlmsg_len) - int(NLMSG_LENGTH(sizeof *message));
+            if (room < 0)
+                continue;
             for (auto *attribute = reinterpret_cast<const rtattr *>(message + 1); RTA_OK(attribute, room); attribute = RTA_NEXT(attribute, room)) {
                 if (attribute->rta_type != INET_DIAG_INFO)
                     continue;
@@ -415,6 +417,8 @@ void Sampler::sample()
         if (entry->d_name[0] < '0' || entry->d_name[0] > '9')
             continue;
         const int pid = atoi(entry->d_name);
+        if (pid <= 0)
+            continue;
         snprintf(path, sizeof path, "/proc/%d/stat", pid);
         const QByteArray stat = slurp(path);
         const int open = stat.indexOf('('), close = stat.lastIndexOf(')');

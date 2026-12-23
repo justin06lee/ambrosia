@@ -76,7 +76,7 @@ QString osRelease(const QString &key)
 {
     for (const QString &path : {QStringLiteral("/etc/os-release"), QStringLiteral("/usr/lib/os-release")}) {
         QFile file(path);
-        if (!file.open(QIODevice::ReadOnly))
+        if (!QFileInfo(path).isFile() || !file.open(QIODevice::ReadOnly))
             continue;
         const QStringList lines = QString::fromUtf8(file.read(64 * 1024)).split(QLatin1Char('\n'));
         for (const QString &line : lines) {
@@ -261,7 +261,8 @@ void Disks::parsed(const QDBusMessage &reply)
                 // Another device stands on this one (a logical volume, a
                 // RAID, an opened encrypted volume): the kernel lists them.
                 const QString name = map.value(QStringLiteral("device")).toString().section(QLatin1Char('/'), -1);
-                map[QStringLiteral("held")] = !name.isEmpty() && !QDir(QStringLiteral("/sys/class/block/") + name + QStringLiteral("/holders")).isEmpty();
+                const bool safeDev = !name.isEmpty() && name != QLatin1String(".") && name != QLatin1String("..") && !name.contains(QChar(0));
+                map[QStringLiteral("held")] = safeDev && !QDir(QStringLiteral("/sys/class/block/") + name + QStringLiteral("/holders")).isEmpty();
                 blocks << map;
             }
             if (interfaces.contains(DriveI)) {
@@ -372,7 +373,8 @@ void Disks::call(const Step &step, std::function<void(const QDBusMessage &)> the
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message, 24 * 60 * 60 * 1000), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [then](QDBusPendingCallWatcher *finished) {
         finished->deleteLater();
-        then(finished->reply());
+        if (then)
+            then(finished->reply());
     });
 }
 
@@ -393,7 +395,8 @@ QString Disks::codeOf(const QDBusMessage &reply)
 void Disks::run(QList<Step> steps, Done done)
 {
     if (steps.isEmpty()) {
-        done(true, {}, {}, QDBusMessage());
+        if (done)
+            done(true, {}, {}, QDBusMessage());
         return;
     }
     const Step step = steps.takeFirst();
@@ -401,13 +404,16 @@ void Disks::run(QList<Step> steps, Done done)
         const bool error = reply.type() == QDBusMessage::ErrorMessage;
         const bool harmless = error && step.method == QLatin1String("Unmount") && reply.errorName().endsWith(QLatin1String("NotMounted"));
         if (error && !harmless) {
-            done(false, codeOf(reply), detailOf(reply), reply);
+            if (done)
+                done(false, codeOf(reply), detailOf(reply), reply);
             return;
         }
-        if (steps.isEmpty())
-            done(true, {}, {}, reply);
-        else
+        if (steps.isEmpty()) {
+            if (done)
+                done(true, {}, {}, reply);
+        } else {
             run(steps, done);
+        }
     });
 }
 

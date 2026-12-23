@@ -8,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -144,6 +145,8 @@ static QString copyIntoLibrary(const QString &src, const QString &root)
 
     QDir().mkpath(cleanRoot);
     const QFileInfo fi(cleanSrc);
+    if (!fi.isFile())
+        return cleanSrc;
     QString dst = cleanRoot + QLatin1Char('/') + fi.fileName();
     if (QFileInfo::exists(dst)) {
         const QString base = fi.completeBaseName();
@@ -233,6 +236,8 @@ static QVariantList parseLyricsText(const QString &rawContent)
 
 QString Library::extractArtwork(const QString &filePath, const QString &albumKey)
 {
+    if (!QFileInfo(filePath).isFile())
+        return {};
     const QByteArray hash = QCryptographicHash::hash(albumKey.toUtf8(), QCryptographicHash::Sha1).toHex();
     const QString cached = m_cacheDir + QLatin1Char('/') + QString::fromLatin1(hash) + QStringLiteral(".img");
     if (QFileInfo::exists(cached))
@@ -316,6 +321,7 @@ QVariantMap Library::readTrack(const QString &filePath)
     int channels = 0;
 
     const QByteArray native = QFile::encodeName(filePath);
+    if (fi.isFile()) {
     TagLib::FileRef ref(native.constData());
     if (!ref.isNull() && ref.tag()) {
         auto *t = ref.tag();
@@ -336,6 +342,7 @@ QVariantMap Library::readTrack(const QString &filePath)
         bitrate = ap->bitrate();
         sampleRate = ap->sampleRate();
         channels = ap->channels();
+    }
     }
 
     const QString albumKey = artist + QStringLiteral(" — ") + album;
@@ -718,10 +725,11 @@ QVariantList Library::searchTracks(const QString &query) const
 void Library::loadPlaylists()
 {
     QFile f(m_playlistFile);
-    if (!f.open(QIODevice::ReadOnly) || f.size() > (8 << 20))
+    if (!QFileInfo(m_playlistFile).isFile() || !f.open(QIODevice::ReadOnly) || f.size() > (8 << 20))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(8 << 20));
-    if (!doc.isArray())
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(8 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray())
         return;
     m_playlists.clear();
     for (const QJsonValue &v : doc.array()) {
@@ -825,7 +833,7 @@ void Library::removeFromPlaylist(const QString &id, const QString &trackPath)
 bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) const
 {
     const QUrl u(targetPath);
-    const QString localTarget = u.isLocalFile() ? u.toLocalFile() : targetPath;
+    const QString localTarget = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? targetPath : QString());
     if (id.isEmpty() || localTarget.isEmpty())
         return false;
     const QVariantList tracks = tracksForPlaylist(id);
@@ -864,9 +872,9 @@ bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) co
 QString Library::importPlaylistM3u(const QString &filePath)
 {
     const QUrl u(filePath);
-    const QString localFile = u.isLocalFile() ? u.toLocalFile() : filePath;
+    const QString localFile = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? filePath : QString());
     QFile f(localFile);
-    if (localFile.isEmpty() || !f.open(QIODevice::ReadOnly | QIODevice::Text) || f.size() > (4 << 20))
+    if (localFile.isEmpty() || !QFileInfo(localFile).isFile() || !f.open(QIODevice::ReadOnly | QIODevice::Text) || f.size() > (4 << 20))
         return {};
     const QFileInfo fi(localFile);
     const QDir baseDir = fi.absoluteDir();
@@ -896,7 +904,7 @@ QString Library::importPlaylistM3u(const QString &filePath)
             candidate = baseDir.absoluteFilePath(candidate);
         candidate = QDir::cleanPath(candidate);
         const QFileInfo cfi(candidate);
-        if (!cfi.exists() || !isAudioSuffix(cfi.suffix()))
+        if (!cfi.isFile() || !isAudioSuffix(cfi.suffix()))
             continue;
         const QString dst = copyIntoLibrary(candidate, m_root);
         if (!importedPaths.contains(dst))

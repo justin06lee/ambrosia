@@ -6,10 +6,12 @@
 #include <QDBusMessage>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -21,6 +23,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <cstring>
 
 MailStore *MailStore::s_instance = nullptr;
 
@@ -156,9 +159,13 @@ void MailStore::loadVips()
 {
     m_vips.clear();
     QFile f(m_vipsFile);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!QFileInfo(m_vipsFile).isFile() || !f.open(QIODevice::ReadOnly))
         return;
-    const QJsonArray arr = QJsonDocument::fromJson(f.read(4 << 20)).array();
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray())
+        return;
+    const QJsonArray arr = doc.array();
     for (const QJsonValue &v : arr) {
         const QString k = normalizeVipKey(v.toString());
         if (!k.isEmpty() && !m_vips.contains(k))
@@ -203,13 +210,14 @@ void MailStore::toggleVip(const QString &sender)
 void MailStore::load()
 {
     QFile f(m_msgFile);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!QFileInfo(m_msgFile).isFile() || !f.open(QIODevice::ReadOnly))
         return;
     const QByteArray raw = f.read(64 << 20);
     if (raw == m_lastMsgBytes && !m_messages.isEmpty())
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(raw);
-    if (!doc.isArray())
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray())
         return;
     m_lastMsgBytes = raw;
     m_messages.clear();
@@ -238,10 +246,11 @@ void MailStore::save() const
 void MailStore::loadAccounts()
 {
     QFile f(m_accFile);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!QFileInfo(m_accFile).isFile() || !f.open(QIODevice::ReadOnly))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20));
-    if (!doc.isArray())
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray())
         return;
     m_accounts.clear();
     for (const QJsonValue &v : doc.array()) {
@@ -269,10 +278,11 @@ void MailStore::saveAccounts() const
 void MailStore::loadContacts()
 {
     QFile f(m_contactsFile);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!QFileInfo(m_contactsFile).isFile() || !f.open(QIODevice::ReadOnly))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(16 << 20));
-    if (!doc.isArray())
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(16 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray())
         return;
     m_contacts.clear();
     for (const QJsonValue &v : doc.array()) {
@@ -739,7 +749,7 @@ void MailStore::syncAll()
         s.replace(QLatin1Char('"'), QStringLiteral("\\\""));
         return s;
     };
-    const QByteArray authCfg = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(email), escCurl(pass)).toUtf8();
+    QByteArray authCfg = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(email), escCurl(pass)).toUtf8();
 
     QString cleanImap = imap.trimmed();
     cleanImap.remove(QLatin1Char('\r'));
@@ -769,7 +779,7 @@ void MailStore::syncAll()
         Q_EMIT syncingChanged();
     });
     connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
-            [this, proc, baseUrl, email, authCfg, accName](int code, QProcess::ExitStatus status) {
+            [this, proc, baseUrl, email, authCfg, accName](int code, QProcess::ExitStatus status) mutable {
         const QString out = QString::fromUtf8(proc->read(4 << 20)).trimmed();
         proc->deleteLater();
         if (status == QProcess::NormalExit && code == 0 && out.contains(QStringLiteral("SEARCH"))) {
@@ -811,6 +821,8 @@ void MailStore::syncAll()
             save();
             Q_EMIT changed();
         }
+        if (!authCfg.isEmpty())
+            ::explicit_bzero(authCfg.data(), size_t(authCfg.size()));
         m_syncing = false;
         m_statusText.clear();
         Q_EMIT syncingChanged();
@@ -824,6 +836,8 @@ void MailStore::syncAll()
                                          QStringLiteral("-X"), QStringLiteral("SEARCH ALL")});
     proc->write(authCfg);
     proc->closeWriteChannel();
+    if (!authCfg.isEmpty())
+        ::explicit_bzero(authCfg.data(), size_t(authCfg.size()));
 }
 
 namespace {
@@ -1106,7 +1120,9 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
 QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
 {
     const QUrl u(path);
-    const QString local = u.isLocalFile() ? u.toLocalFile() : path;
+    const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? path : QString());
+    if (local.isEmpty() || !QFileInfo(local).isFile())
+        return {};
     QFile f(local);
     if (!f.open(QIODevice::ReadOnly))
         return {};
@@ -1128,7 +1144,9 @@ QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
 int MailStore::importMboxFile(const QString &path, const QString &mailbox)
 {
     const QUrl u(path);
-    const QString local = u.isLocalFile() ? u.toLocalFile() : path;
+    const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? path : QString());
+    if (local.isEmpty() || !QFileInfo(local).isFile())
+        return 0;
     QFile f(local);
     if (!f.open(QIODevice::ReadOnly))
         return 0;

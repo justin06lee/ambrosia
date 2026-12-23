@@ -6,9 +6,11 @@
 #include <QDBusMessage>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
@@ -123,9 +125,13 @@ void MessagesClient::publishBadge() const
 void MessagesClient::loadConfig()
 {
     QFile f(m_cfgFile);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!QFileInfo(m_cfgFile).isFile() || !f.open(QIODevice::ReadOnly))
         return;
-    const QJsonObject obj = QJsonDocument::fromJson(f.read(4 << 20)).object();
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return;
+    const QJsonObject obj = doc.object();
     m_serverUrl = obj.value(QStringLiteral("serverUrl")).toString().trimmed();
     m_password = obj.value(QStringLiteral("password")).toString();
     m_pinnedGuids.clear();
@@ -173,10 +179,11 @@ void MessagesClient::loadContacts()
         dataBase = QDir::homePath() + QStringLiteral("/.local/share");
     const QString path = dataBase + QStringLiteral("/ambrosia/contacts/index.json");
     QFile f(path);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!QFileInfo(path).isFile() || !f.open(QIODevice::ReadOnly))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(16 << 20));
-    if (!doc.isArray())
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(16 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray())
         return;
     m_contacts.clear();
     m_addrToName.clear();
