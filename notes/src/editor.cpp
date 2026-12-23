@@ -1016,9 +1016,9 @@ void Editor::toggleChecked(int position)
         sortCheckedAround(block.position());
 }
 
-void Editor::sortCheckedAround(int position)
+void Editor::sortCheckedAround(int position, bool force)
 {
-    if (!m_sortCheckedItems)
+    if (!force && !m_sortCheckedItems)
         return;
     QTextDocument *document = text_();
     if (!document)
@@ -1099,6 +1099,110 @@ void Editor::sortCheckedAround(int position)
         } else {
             for (const Run &r : std::as_const(ordered[i].runs))
                 cursor.insertText(r.text, r.format);
+        }
+    }
+    cursor.endEditBlock();
+    remark();
+}
+
+void Editor::moveCheckedToBottom()
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    const int pos = m_start != m_end ? m_start : m_cursor;
+    const QTextBlock at = document->findBlock(pos);
+    if (at.isValid() && kindOf(at.blockFormat()) == Check && tableAt(at.position()) == nullptr) {
+        sortCheckedAround(pos, true);
+        return;
+    }
+    // Outside a specific checklist: sort every checklist group in the note.
+    QList<int> starts;
+    bool inGroup = false;
+    for (QTextBlock b = document->begin(); b.isValid(); b = b.next()) {
+        const bool isChk = kindOf(b.blockFormat()) == Check && tableAt(b.position()) == nullptr;
+        if (isChk && !inGroup)
+            starts.append(b.position());
+        inGroup = isChk;
+    }
+    for (int i = starts.size() - 1; i >= 0; --i)
+        sortCheckedAround(starts[i], true);
+}
+
+void Editor::setAllChecked(bool on)
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    const int pos = m_start != m_end ? m_start : m_cursor;
+    const QTextBlock at = document->findBlock(pos);
+    QTextBlock first, last;
+    if (at.isValid() && kindOf(at.blockFormat()) == Check && tableAt(at.position()) == nullptr) {
+        first = at;
+        while (first.previous().isValid() && kindOf(first.previous().blockFormat()) == Check && tableAt(first.previous().position()) == nullptr)
+            first = first.previous();
+        last = at;
+        while (last.next().isValid() && kindOf(last.next().blockFormat()) == Check && tableAt(last.next().position()) == nullptr)
+            last = last.next();
+    }
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    for (QTextBlock b = first.isValid() ? first : document->begin(); b.isValid(); b = b.next()) {
+        if (kindOf(b.blockFormat()) == Check && tableAt(b.position()) == nullptr) {
+            const QTextBlockFormat fmt = b.blockFormat();
+            QTextCursor(b).setBlockFormat(shape(Check, levelOf(fmt), on, fmt.boolProperty(QuoteProperty)));
+        }
+        if (last.isValid() && b == last)
+            break;
+    }
+    cursor.endEditBlock();
+    remark();
+}
+
+void Editor::deleteChecked()
+{
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    const int pos = m_start != m_end ? m_start : m_cursor;
+    const QTextBlock at = document->findBlock(pos);
+    QTextBlock first, last;
+    if (at.isValid() && kindOf(at.blockFormat()) == Check && tableAt(at.position()) == nullptr) {
+        first = at;
+        while (first.previous().isValid() && kindOf(first.previous().blockFormat()) == Check && tableAt(first.previous().position()) == nullptr)
+            first = first.previous();
+        last = at;
+        while (last.next().isValid() && kindOf(last.next().blockFormat()) == Check && tableAt(last.next().position()) == nullptr)
+            last = last.next();
+    }
+    QList<int> blockNums;
+    for (QTextBlock b = first.isValid() ? first : document->begin(); b.isValid(); b = b.next()) {
+        if (kindOf(b.blockFormat()) == Check && b.blockFormat().boolProperty(CheckedProperty) && tableAt(b.position()) == nullptr)
+            blockNums.append(b.blockNumber());
+        if (last.isValid() && b == last)
+            break;
+    }
+    if (blockNums.isEmpty())
+        return;
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    for (int i = blockNums.size() - 1; i >= 0; --i) {
+        const QTextBlock b = document->findBlockByNumber(blockNums[i]);
+        if (!b.isValid())
+            continue;
+        QTextCursor c(b);
+        c.select(QTextCursor::BlockUnderCursor);
+        if (b.next().isValid()) {
+            c.setPosition(b.position());
+            c.setPosition(b.next().position(), QTextCursor::KeepAnchor);
+            c.removeSelectedText();
+        } else if (b.previous().isValid()) {
+            c.setPosition(b.previous().position() + qMax(0, b.previous().length() - 1));
+            c.setPosition(b.position() + qMax(0, b.length() - 1), QTextCursor::KeepAnchor);
+            c.removeSelectedText();
+        } else {
+            c.removeSelectedText();
+            c.setBlockFormat(shape(Body, 0, false, false));
         }
     }
     cursor.endEditBlock();

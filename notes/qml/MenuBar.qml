@@ -180,6 +180,16 @@ Platform.MenuBar {
             enabled: bar.can && bar.notes.currentKind === "check"
             onTriggered: bar.notes.act("checked", () => bar.notes.format("checked", false))
         }
+        Menu {
+            title: "More"
+            enabled: bar.can
+            Platform.MenuItem { text: "Move Checked to Bottom"; enabled: bar.can; onTriggered: bar.notes.format("moveChecked", false) }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Check All"; enabled: bar.can; onTriggered: bar.notes.format("checkAll", false) }
+            Platform.MenuItem { text: "Uncheck All"; enabled: bar.can; onTriggered: bar.notes.format("uncheckAll", false) }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Delete Checked"; enabled: bar.can; onTriggered: bar.notes.format("deleteChecked", false) }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Block Quote"
