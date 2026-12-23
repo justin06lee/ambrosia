@@ -21,7 +21,7 @@ Item {
     readonly property real gridTop: Look.monthHead + 1
     // The room the weeks' numbers take at the left.
     readonly property real lead: Prefs.weekNumbers ? 26 : 0
-    readonly property real rowHeight: (height - gridTop) / 6
+    readonly property real rowHeight: Math.max(1, (height - gridTop) / 6)
     // How many events a day has room for.
     readonly property int rows: Math.max(1, Math.floor((rowHeight - Look.monthEventsTop - 1) / Look.monthPitch))
     // Every week's bars and lines, and its "more".
@@ -53,9 +53,10 @@ Item {
         return Math.round(gridTop + row * rowHeight);
     }
     function dayAt(x, y) {
-        const column = Math.max(0, Math.min(6, Math.floor((x - lead) / ((width - lead) / 7))));
-        const row = Math.max(0, Math.min(5, Math.floor((y - gridTop) / rowHeight)));
-        return weeks[row][column];
+        const colW = Math.max(1, (width - lead) / 7);
+        const column = Math.max(0, Math.min(6, Math.floor((x - lead) / colW)));
+        const row = Math.max(0, Math.min(5, Math.floor((y - gridTop) / Math.max(1, rowHeight))));
+        return weeks[row]?.[column] ?? window.day;
     }
     function itemRect(item) {
         const x = columnX(item.column), right = columnX(item.column + item.span);
@@ -89,7 +90,7 @@ Item {
             required property int index
             readonly property int row: Math.floor(index / 7)
             readonly property int column: index % 7
-            readonly property string day: month.weeks[row][column]
+            readonly property string day: month.weeks[row]?.[column] ?? ""
             readonly property int weekday: (month.window.firstWeekday + column) % 7
             readonly property bool weekend: weekday === 0 || weekday === 6
             readonly property bool here: day.startsWith(month.prefix)
@@ -126,7 +127,11 @@ Item {
                 // (Today's stands in the middle of its disc.)
                 x: cell.today ? parent.width - Look.todayDiscEnd - Math.max(Look.todayDisc, width + 12) / 2 - width / 2 : parent.width - Look.dayNumberEnd - width
                 y: Look.dayNumberTop
-                text: (cell.day.endsWith("-01") ? Logic.months[Number(cell.day.slice(5, 7)) - 1].slice(0, 3) + " " : "") + Number(cell.day.slice(8))
+                text: {
+                    const m = Number(cell.day.slice(5, 7));
+                    const mon = cell.day.endsWith("-01") && m >= 1 && m <= 12 ? (Logic.months[m - 1].slice(0, 3) + " ") : "";
+                    return mon + (Number(cell.day.slice(8)) || "");
+                }
                 font.pixelSize: Look.dayNumberSize
                 font.weight: cell.today ? 600 : 400
                 color: cell.today ? Look.todayInk : !cell.here ? Look.otherMonth : cell.weekend ? Look.weekend : Look.text
@@ -148,7 +153,7 @@ Item {
             required property int index
             x: (month.lead - width) / 2
             y: month.rowY(index) + Look.dayNumberTop + 3
-            text: Logic.weekNumber(month.weeks[index][0], month.window.firstWeekday)
+            text: Logic.weekNumber(month.weeks[index]?.[0] ?? month.window.day, month.window.firstWeekday)
             font.pixelSize: 11
             color: Look.otherMonth
             Accessible.name: "Week " + text
@@ -355,7 +360,7 @@ Item {
                 tint: piece.tint
                 done: !!piece.shown?.done
                 chosen: piece.chosen
-                onToggled: month.window.tickReminder(piece.shown.key)
+                onToggled: if (piece.shown) month.window.tickReminder(piece.shown.key)
             }
         }
     }

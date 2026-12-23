@@ -96,7 +96,11 @@ Item {
     // each column and the table's right, the top of each row and the
     // table's foot.
     function gridOf(table) {
+        if (!table || !table.cells || table.columns <= 0 || table.rows <= 0)
+            return { xs: [0, 0], ys: [0, 0] };
         const pad = Look.cellPad, cells = table.cells, columns = table.columns, rows = table.rows;
+        if (cells.length < 2 * rows * columns)
+            return { xs: [0, 0], ys: [0, 0] };
         const xs = [], ys = [];
         for (let c = 0; c < columns; ++c)
             xs.push(Math.round(edit.x + edit.positionToRectangle(cells[2 * c]).x - pad));
@@ -113,7 +117,7 @@ Item {
     }
     // The selection where a deed of the Editor's says it goes.
     function go(to) {
-        if (to.start === undefined)
+        if (!to || to.start === undefined)
             return;
         if (to.start !== to.end)
             edit.select(to.start, to.end);
@@ -127,7 +131,7 @@ Item {
     // moves it without the TextEdit hearing: its caret stays where the
     // text was while it was being put in.)
     function redraw() {
-        if (edit.selectionStart !== edit.selectionEnd)
+        if (edit.selectionStart !== edit.selectionEnd || edit.length === 0)
             return;
         const at = edit.cursorPosition;
         picking = true;
@@ -145,15 +149,18 @@ Item {
     function pick(what) {
         const at = hands.cells;
         const table = at.table !== undefined ? hands.tables[at.table] : undefined;
-        if (!table)
+        if (!table || !table.cells || table.rows <= 0 || table.columns <= 0)
             return;
         const cells = table.cells, n = table.columns;
+        const startIdx = what === "column" ? (2 * at.column) : (2 * at.row * n);
+        const endIdx = what === "column"
+            ? (2 * ((table.rows - 1) * n + at.column + at.columns - 1) + 1)
+            : (2 * ((at.row + at.rows - 1) * n + n - 1) + 1);
+        if (startIdx < 0 || endIdx < 0 || startIdx >= cells.length || endIdx >= cells.length)
+            return;
         picking = true;
         edit.forceActiveFocus();
-        if (what === "column")
-            edit.select(cells[2 * at.column], cells[2 * ((table.rows - 1) * n + at.column + at.columns - 1) + 1]);
-        else
-            edit.select(cells[2 * at.row * n], cells[2 * ((at.row + at.rows - 1) * n + n - 1) + 1]);
+        edit.select(cells[startIdx], cells[endIdx]);
         picked = what;
         picking = false;
     }
@@ -215,7 +222,7 @@ Item {
 
     // What was found, chosen and brought in sight. False: it isn't there.
     function show(found) {
-        if (found.start === undefined)
+        if (!found || found.start === undefined)
             return false;
         edit.select(found.start, found.end);
         reveal(true);
@@ -797,12 +804,14 @@ Item {
         Platform.MenuItem {
             text: "Copy Link"
             visible: context.linked
-            onTriggered: pane.hands.copyLink(context.link.link, edit.getText(context.link.start, context.link.end))
+            onTriggered: if (context.linked && context.link.start !== undefined) pane.hands.copyLink(context.link.link, edit.getText(context.link.start, context.link.end))
         }
         Platform.MenuItem {
             text: "Edit Link…"
             visible: context.linked && pane.window.editable
             onTriggered: {
+                if (!context.linked || context.link.start === undefined)
+                    return;
                 edit.cursorPosition = context.link.start;
                 pane.window.addLink();
             }
@@ -846,13 +855,13 @@ Item {
             readonly property string sel: (edit.selectedText || "").trim()
             visible: sel !== ""
             text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel) + "”"
-            onTriggered: Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
+            onTriggered: if (sel !== "") Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
         }
         Platform.MenuItem {
             readonly property string sel: (edit.selectedText || "").trim()
             visible: sel !== ""
             text: "Search with DuckDuckGo"
-            onTriggered: Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
+            onTriggered: if (sel !== "") Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
         }
         Platform.MenuSeparator { visible: (edit.selectedText || "").trim() !== "" }
         Platform.MenuItem { text: "Cut"; enabled: pane.window.editable && edit.selectedText !== ""; onTriggered: pane.hands.cut() }

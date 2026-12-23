@@ -23,7 +23,7 @@ Item {
     readonly property bool front: window.looksActive
     readonly property bool single: days.length === 1
     readonly property real columnsRight: single ? Math.round(width * Look.dayColumn) : width
-    readonly property real columnWidth: (columnsRight - Look.gutter) / Math.max(1, days.length)
+    readonly property real columnWidth: Math.max(1, (columnsRight - Look.gutter) / Math.max(1, days.length))
     readonly property var allDays: visible ? Logic.weekLayout(days, window.events.filter(each => each.allDay), 1000).items : []
     readonly property real allDayHeight: Math.max(Look.allDay, allDays.reduce((most, item) => Math.max(most, item.slot + 1), 0) * Look.allDayPitch + 4)
     readonly property real hoursTop: Look.weekHead + 1 + allDayHeight + Look.allDayRule
@@ -55,9 +55,10 @@ Item {
         return Look.gutter + Math.round(column * columnWidth);
     }
     function blockRect(block) {
-        const x = columnX(block.column), wide = columnX(block.column + 1) - x - 3;
+        const x = columnX(block.column), wide = Math.max(1, columnX(block.column + 1) - x - 3);
+        const lanes = Math.max(1, block.lanes || 1);
         const tall = Math.max(block.to, block.from + 15) - block.from;
-        return Qt.rect(x + 1 + block.lane * wide / block.lanes, block.from / 60 * hourHeight + 1, wide / block.lanes - 1, Math.max(14, tall / 60 * hourHeight - 2));
+        return Qt.rect(x + 1 + block.lane * wide / lanes, block.from / 60 * hourHeight + 1, Math.max(1, wide / lanes - 1), Math.max(14, tall / 60 * hourHeight - 2));
     }
     function barRect(item) {
         const x = columnX(item.column);
@@ -78,10 +79,10 @@ Item {
     // would be out of sight.
     property bool scrolled: false
     function settle() {
-        if (scrolled || !visible || flick.height < 100)
+        if (scrolled || !visible || flick.height < 100 || hourHeight <= 0)
             return;
         scrolled = true;
-        const room = flick.height / hourHeight;
+        const room = flick.height / Math.max(1, hourHeight);
         let top = Prefs.dayStart;
         if (todayColumn >= 0 && nowMinutes / 60 > top + room - 1.5)
             top = nowMinutes / 60 + 1.5 - room;
@@ -204,7 +205,7 @@ Item {
         visible: week.single
         x: 14
         y: Look.dayNameY - Look.viewTop
-        text: week.single ? Logic.weekdays[Logic.weekdayOf(week.days[0])] : ""
+        text: week.single && week.days.length > 0 ? Logic.weekdays[Logic.weekdayOf(week.days[0])] : ""
         font.pixelSize: 20
         color: Look.title
     }
@@ -288,8 +289,14 @@ Item {
         y: Look.weekHead + 1
         width: week.columnsRight - x
         height: week.allDayHeight
-        onClicked: (mouse) => week.window.pick(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))])
-        onDoubleClicked: (mouse) => week.window.newEvent(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))], "")
+        onClicked: (mouse) => {
+            if (week.days.length === 0) return;
+            week.window.pick(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))]);
+        }
+        onDoubleClicked: (mouse) => {
+            if (week.days.length === 0) return;
+            week.window.newEvent(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))], "");
+        }
     }
     Repeater {
         model: week.allDays
@@ -370,6 +377,9 @@ Item {
                 }
                 onCanceled: {
                     week.dragging = "";
+                    week.dragDays = 0;
+                    week.dragMinutes = 0;
+                    week.stretching = false;
                     week.window.cancelSidebarDrop();
                 }
                 onDoubleClicked: week.window.openCard(bar.shown.key, false)
@@ -467,7 +477,7 @@ Item {
             property int to: 0
             property bool drawing: false
             function minutesAt(y, step) {
-                return Math.max(0, Math.min(1440, Math.round(y / week.hourHeight * 60 / step) * step));
+                return Math.max(0, Math.min(1440, Math.round(y / Math.max(1, week.hourHeight) * 60 / step) * step));
             }
             function time(minutes) {
                 const at = Math.min(1425, minutes);
@@ -479,10 +489,12 @@ Item {
             preventStealing: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onPressed: (mouse) => {
+                if (week.days.length === 0)
+                    return;
                 column = Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)));
                 if (mouse.button === Qt.RightButton) {
                     drawing = false;
-                    const at = Math.max(0, Math.min(47, Math.floor(mouse.y / week.hourHeight * 2))) * 30;
+                    const at = Math.max(0, Math.min(47, Math.floor(mouse.y / Math.max(1, week.hourHeight) * 2))) * 30;
                     week.window.openDayMenu(week.days[column], time(at));
                     return;
                 }
@@ -502,18 +514,18 @@ Item {
                     return;
                 drawing = false;
                 const first = Math.min(from, to), length = Math.abs(to - from);
-                if (length >= 15)
+                if (length >= 15 && column >= 0 && column < week.days.length)
                     week.window.newEvent(week.days[column], time(first), length);
             }
             onCanceled: drawing = false
             onClicked: (mouse) => {
-                if (mouse.button === Qt.LeftButton)
+                if (mouse.button === Qt.LeftButton && column >= 0 && column < week.days.length)
                     week.window.pick(week.days[column]);
             }
             onDoubleClicked: (mouse) => {
-                if (mouse.button !== Qt.LeftButton)
+                if (mouse.button !== Qt.LeftButton || column < 0 || column >= week.days.length)
                     return;
-                const at = Math.max(0, Math.min(47, Math.floor(mouse.y / week.hourHeight * 2))) * 30;
+                const at = Math.max(0, Math.min(47, Math.floor(mouse.y / Math.max(1, week.hourHeight) * 2))) * 30;
                 week.window.newEvent(week.days[column], time(at));
             }
         }
@@ -647,7 +659,7 @@ Item {
                         }
                         if (week.dragging === "")
                             return;
-                        week.dragMinutes = Math.round(byY / week.hourHeight * 4) * 15;
+                        week.dragMinutes = Math.round(byY / Math.max(1, week.hourHeight) * 4) * 15;
                         week.dragDays = foot || week.single ? 0 : Math.round(byX / week.columnWidth);
                         if (!foot && !block.reminder)
                             week.window.updateSidebarDrop(this, mouse.x, mouse.y);
