@@ -27,6 +27,9 @@
 #include <QSaveFile>
 #include <QStyleHints>
 #include <QTimer>
+#include <QUuid>
+
+#include <cstdio>
 
 App *App::s_instance = nullptr;
 
@@ -165,7 +168,9 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         return false;
 
     const QSizeF pagePts = (paper.width() > 72 && paper.height() > 72) ? paper : QSizeF(612.0, 792.0);
-    QPdfWriter writer(dest);
+    const QString tmpDest = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    {
+    QPdfWriter writer(tmpDest);
     writer.setResolution(72);
     const QString title = model.value(QStringLiteral("title"), QStringLiteral("Reminders")).toString();
     writer.setTitle(title);
@@ -174,8 +179,10 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
                                      QPageLayout::Portrait, QMarginsF(0, 0, 0, 0)));
 
     QPainter painter(&writer);
-    if (!painter.isActive())
+    if (!painter.isActive()) {
+        QFile::remove(tmpDest);
         return false;
+    }
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setRenderHint(QPainter::TextAntialiasing, true);
 
@@ -351,6 +358,12 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         painter.setPen(QColor(QStringLiteral("#888888")));
         painter.drawText(QRectF(body.left(), y + 10.0, body.width(), 24.0),
                          Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("No Reminders"));
+    }
+    painter.end();
+    }
+    if (std::rename(QFile::encodeName(tmpDest).constData(), QFile::encodeName(dest).constData()) != 0) {
+        QFile::remove(tmpDest);
+        return false;
     }
     return true;
 }
