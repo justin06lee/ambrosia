@@ -148,9 +148,14 @@ void connections(int family, const std::function<void(quint64, const tcp_info &,
                 inet_ntop(message->idiag_family, message->id.idiag_src, from, sizeof from);
                 inet_ntop(message->idiag_family, message->id.idiag_dst, to, sizeof to);
                 const int toPort = ntohs(message->id.idiag_dport);
-                QString ends = QStringLiteral("%1:%2").arg(QLatin1String(from)).arg(ntohs(message->id.idiag_sport));
+                auto formatHost = [&](const char *addr, int port) {
+                    if (message->idiag_family == AF_INET6)
+                        return QStringLiteral("[%1]:%2").arg(QLatin1String(addr)).arg(port);
+                    return QStringLiteral("%1:%2").arg(QLatin1String(addr)).arg(port);
+                };
+                QString ends = formatHost(from, ntohs(message->id.idiag_sport));
                 if (toPort != 0)
-                    ends += QStringLiteral("->%1:%2").arg(QLatin1String(to)).arg(toPort);
+                    ends += QStringLiteral("->") + formatHost(to, toPort);
                 each(message->idiag_inode, info, ends);
             }
         }

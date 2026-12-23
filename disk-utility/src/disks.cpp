@@ -1222,19 +1222,37 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
             QMetaObject::invokeMethod(this, [this, err] { Q_EMIT imageOpDone(false, err); }, Qt::QueuedConnection);
             return;
         }
-        // Inspect image header signature (ISO9660, GPT, MBR, SquashFS, gzip, zstd, ext).
+        // Inspect image header/trailer signatures (ISO9660, GPT, MBR, SquashFS, DMG, QCOW2, Btrfs, XFS, ext, NTFS/exFAT, zstd, xz, gzip).
         QString detected = QStringLiteral("Raw Disk Image");
-        const QByteArray head = file.read(65536);
-        if (head.size() >= 32774 && head.mid(32769, 5) == "CD001")
+        const QByteArray head = file.read(66048);
+        QByteArray tail;
+        if (totalBytes >= 512 && file.seek(totalBytes - 512))
+            tail = file.read(512);
+        file.seek(0);
+        if (tail.size() >= 4 && tail.startsWith("koly"))
+            detected = QStringLiteral("Apple Disk Image (UDIF DMG)");
+        else if (head.size() >= 32774 && head.mid(32769, 5) == "CD001")
             detected = QStringLiteral("ISO 9660 Optical Image");
+        else if (head.size() >= 4 && head.startsWith("QFI\xfb"))
+            detected = QStringLiteral("QEMU Copy-On-Write (QCOW2) Image");
         else if (head.size() >= 520 && head.mid(512, 8) == "EFI PART")
             detected = QStringLiteral("GUID Partition Table (GPT)");
         else if (head.size() >= 4 && head.mid(0, 4) == "hsqs")
             detected = QStringLiteral("SquashFS Compressed Image");
+        else if (head.size() >= 6 && head.startsWith("\xfd""7zXZ\x00"))
+            detected = QStringLiteral("XZ Compressed Image");
         else if (head.size() >= 4 && static_cast<unsigned char>(head[0]) == 0x28 && static_cast<unsigned char>(head[1]) == 0xB5 && static_cast<unsigned char>(head[2]) == 0x2F && static_cast<unsigned char>(head[3]) == 0xFD)
             detected = QStringLiteral("Zstandard Compressed Image");
         else if (head.size() >= 2 && static_cast<unsigned char>(head[0]) == 0x1F && static_cast<unsigned char>(head[1]) == 0x8B)
             detected = QStringLiteral("Gzip Compressed Image");
+        else if (head.size() >= 65608 && head.mid(65600, 8) == "_BHRfS_M")
+            detected = QStringLiteral("Btrfs Filesystem Image");
+        else if (head.size() >= 4 && head.startsWith("XFSB"))
+            detected = QStringLiteral("XFS Filesystem Image");
+        else if (head.size() >= 11 && head.mid(3, 8) == "EXFAT   ")
+            detected = QStringLiteral("exFAT Filesystem Image");
+        else if (head.size() >= 11 && head.mid(3, 8) == "NTFS    ")
+            detected = QStringLiteral("NTFS Filesystem Image");
         else if (head.size() >= 1082 && static_cast<unsigned char>(head[1080]) == 0x53 && static_cast<unsigned char>(head[1081]) == 0xEF)
             detected = QStringLiteral("Linux ext2/ext3/ext4 Filesystem Image");
         else if (head.size() >= 512 && static_cast<unsigned char>(head[510]) == 0x55 && static_cast<unsigned char>(head[511]) == 0xAA)
