@@ -1884,7 +1884,11 @@ Item {
             ring: true
         }
         MouseArea {
+            id: batMouse
             anchors.fill: parent
+            hoverEnabled: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Batteries"
             onClicked: { Popups.close(); Session.settings("battery"); }
         }
         Row {
@@ -1898,6 +1902,8 @@ Item {
                     required property var modelData
                     width: 64
                     spacing: 5
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: `${ringCol.modelData.name}: ${ringCol.modelData.percent}%${ringCol.modelData.charging ? ", charging" : ""}${ringCol.modelData.timeLeft ? (", " + ringCol.modelData.timeLeft) : ""}`
 
                     Item {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -1937,7 +1943,9 @@ Item {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
-                        text: ringCol.modelData.charging ? (ringCol.modelData.percent + "%") : ringCol.modelData.name
+                        text: batMouse.containsMouse && ringCol.modelData.timeLeft
+                            ? ringCol.modelData.timeLeft
+                            : (ringCol.modelData.charging ? (ringCol.modelData.percent + "%") : ringCol.modelData.name)
                         font.pixelSize: 10
                         font.weight: Font.Medium
                         color: Theme.color.label.secondary

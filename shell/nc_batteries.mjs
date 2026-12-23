@@ -3,10 +3,13 @@
 
 function kindOf(nativePath, deviceType, model) {
     const s = (String(deviceType) + " " + String(model) + " " + String(nativePath)).toLowerCase();
-    if (s.includes("mouse") || s.includes("trackpad")) return "mouse";
+    if (s.includes("mouse") || s.includes("trackpad") || s.includes("touchpad")) return "mouse";
     if (s.includes("keyboard")) return "keyboard";
     if (s.includes("headphone") || s.includes("headset") || s.includes("airpod") || s.includes("earbud") || s.includes("audio")) return "headphones";
+    if (s.includes("speaker") || s.includes("boombox") || s.includes("homepod") || s.includes("sonos")) return "speaker";
     if (s.includes("gaming") || s.includes("gamepad") || s.includes("controller") || s.includes("dualsense") || s.includes("xbox")) return "gamepad";
+    if (s.includes("tablet") || s.includes("ipad") || s.includes("wacom") || s.includes("stylus") || s.includes("pencil")) return "tablet";
+    if (s.includes("watch") || s.includes("wearable")) return "watch";
     if (s.includes("phone")) return "phone";
     if (s.includes("battery") || s.includes("bat")) return "laptop";
     return "battery";
@@ -18,9 +21,29 @@ function defaultLabel(kind) {
         mouse: "Mouse",
         keyboard: "Keyboard",
         headphones: "Headphones",
+        speaker: "Speaker",
         gamepad: "Controller",
+        tablet: "Tablet",
+        watch: "Watch",
         phone: "Phone",
     })[kind] || "Battery";
+}
+
+function formatUpowerTime(raw) {
+    if (!raw) return "";
+    const m = String(raw).trim().match(/^(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)/i);
+    if (!m) return "";
+    const v = parseFloat(m[1]);
+    if (!Number.isFinite(v) || v <= 0) return "";
+    const u = m[2].toLowerCase();
+    const totalMin = u.startsWith("h") ? Math.round(v * 60)
+        : u.startsWith("m") ? Math.round(v)
+        : Math.max(1, Math.round(v / 60));
+    const hrs = Math.floor(totalMin / 60);
+    const mins = totalMin % 60;
+    if (hrs > 0 && mins > 0) return `${hrs}h ${mins}m`;
+    if (hrs > 0) return `${hrs}h`;
+    return `${mins}m`;
 }
 
 export function parseUpowerDump(rawText) {
@@ -41,20 +64,24 @@ export function parseUpowerDump(rawText) {
         const nativePath = get("native-path");
         const model = get("model");
         const state = get("state").toLowerCase();
-        const typeMatch = block.match(/^\s*(battery|mouse|keyboard|headphones|headset|gaming-input|phone|tablet|touchpad)\s*$/mi);
+        const typeMatch = block.match(/^\s*(battery|mouse|keyboard|headphones|headset|speakers?|gaming-input|phone|tablet|touchpad|watch|wearable)\s*$/mi);
         const devType = typeMatch ? typeMatch[1] : "";
         if (!devType && !header.includes("battery_") && !nativePath.toLowerCase().includes("bat") && !block.includes("rechargeable:         yes") && !/rechargeable:\s*yes/i.test(block))
             continue;
         const kind = kindOf(nativePath, devType, model);
         const name = model || defaultLabel(kind);
         const charging = state === "charging" || state === "pending-charge";
-        out.push({
+        const timeLeft = formatUpowerTime(charging ? get("time to full") : get("time to empty"));
+        const entry = {
             name,
             kind,
             percent: pct,
             charging,
             low: !charging && pct <= 20,
-        });
+        };
+        if (timeLeft)
+            entry.timeLeft = timeLeft;
+        out.push(entry);
     }
     // Put the computer's own battery first, then peripherals.
     out.sort((a, b) => (a.kind === "laptop" ? 0 : 1) - (b.kind === "laptop" ? 0 : 1));
@@ -74,23 +101,44 @@ export function parseSignificantEnergy(psOutput, thresholdPct = 12, limit = 3) {
             "firefox-bin": "Firefox",
             "Isolated Web Co": "Firefox",
             "Web Content": "Firefox",
+            "WebExtensions": "Firefox",
+            "Privileged Cont": "Firefox",
             "zen-bin": "Zen Browser",
+            zen: "Zen Browser",
             chromium: "Chromium",
             chrome: "Chrome",
             brave: "Brave",
+            "vivaldi-bin": "Vivaldi",
+            msedge: "Microsoft Edge",
+            thunderbird: "Thunderbird",
+            "thunderbird-bin": "Thunderbird",
             code: "VS Code",
+            "code-oss": "VS Code",
+            "zed-editor": "Zed",
+            zed: "Zed",
+            cursor: "Cursor",
             ghostty: "Ghostty",
             alacritty: "Alacritty",
             kitty: "Kitty",
             wezterm: "WezTerm",
+            "wezterm-gui": "WezTerm",
             konsole: "Terminal",
+            nvim: "Neovim",
             discord: "Discord",
+            "Discord": "Discord",
             slack: "Slack",
+            "telegram-deskto": "Telegram",
+            "signal-desktop": "Signal",
+            "element-desktop": "Element",
+            zoom: "Zoom",
             spotify: "Spotify",
             obs: "OBS Studio",
             vlc: "VLC",
             mpv: "mpv",
             steam: "Steam",
+            "steamwebhelper": "Steam",
+            lutris: "Lutris",
+            heroic: "Heroic",
             files: "Files",
             settings: "System Settings",
             photos: "Photos",
@@ -108,11 +156,37 @@ export function parseSignificantEnergy(psOutput, thresholdPct = 12, limit = 3) {
             "activity-monitor": "Activity Monitor",
             blender: "Blender",
             ffmpeg: "FFmpeg",
+            gimp: "GIMP",
+            "gimp-2.10": "GIMP",
+            "gimp-3.0": "GIMP",
+            inkscape: "Inkscape",
+            krita: "Krita",
+            kdenlive: "Kdenlive",
+            "ghb": "HandBrake",
+            "soffice.bin": "LibreOffice",
+            "qemu-system-x86": "QEMU",
+            "virt-manager": "Virtual Machines",
+            dockerd: "Docker",
+            "llama-server": "Llama Server",
+            ollama: "Ollama",
+            rustc: "Rust Compiler",
+            cargo: "Cargo",
+            clang: "Clang",
+            gcc: "GCC",
+            bun: "Bun",
+            node: "Node.js",
+            python3: "Python",
+            java: "Java",
         };
         if (map[clean]) return map[clean];
         return clean.charAt(0).toUpperCase() + clean.slice(1);
     };
-    const ignore = new Set(["ps", "sh", "kwin_wayland", "quickshell", "systemd", "dbus-daemon", "pipewire", "wireplumber", "kworker", "ksoftirqd"]);
+    const ignore = new Set([
+        "ps", "sh", "kwin_wayland", "quickshell", "systemd", "dbus-daemon",
+        "pipewire", "wireplumber", "kworker", "ksoftirqd", "xwayland",
+        "xdg-desktop-por", "gvfsd", "upowerd", "bluetoothd", "networkmanager",
+        "wpa_supplicant", "polkitd", "udevd",
+    ]);
     const totals = new Map();
     for (const line of psOutput.split(/\r?\n/)) {
         const trimmed = line.trim();
