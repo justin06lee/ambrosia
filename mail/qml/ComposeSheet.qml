@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 import "mathnotes.mjs" as MathNotes
@@ -319,6 +320,64 @@ Rectangle {
                         selectByMouse: true
                         wrapMode: TextEdit.Wrap
                         Typing { id: composeTyping }
+                        function transformSel(kind) {
+                            const s = selectionStart, e = selectionEnd;
+                            if (e <= s) return;
+                            const raw = selectedText;
+                            const next = kind === "upper" ? raw.toUpperCase()
+                                : kind === "lower" ? raw.toLowerCase()
+                                : raw.replace(/\b\w/g, c => c.toUpperCase());
+                            remove(s, e);
+                            insert(s, next);
+                            select(s, s + next.length);
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onClicked: composeContextMenu.open()
+                        }
+                        Platform.Menu {
+                            id: composeContextMenu
+                            Platform.MenuItem {
+                                readonly property string sel: String(bodyEdit.selectedText || "").trim()
+                                visible: sel !== ""
+                                text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel) + "”"
+                                onTriggered: Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
+                            }
+                            Platform.MenuSeparator { visible: String(bodyEdit.selectedText || "").trim() !== "" }
+                            Platform.MenuItem { text: "Cut"; enabled: bodyEdit.selectedText.length > 0; onTriggered: bodyEdit.cut() }
+                            Platform.MenuItem { text: "Copy"; enabled: bodyEdit.selectedText.length > 0; onTriggered: bodyEdit.copy() }
+                            Platform.MenuItem { text: "Paste"; enabled: bodyEdit.canPaste; onTriggered: bodyEdit.paste() }
+                            Platform.MenuItem { text: "Select All"; onTriggered: bodyEdit.selectAll() }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Add Link…"; onTriggered: sheet.openAddLink() }
+                            Platform.Menu {
+                                title: "Substitutions"
+                                Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
+                                Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
+                                Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: Prefs.textReplacement; onTriggered: Prefs.textReplacement = !Prefs.textReplacement }
+                            }
+                            Platform.Menu {
+                                title: "Transformations"
+                                enabled: bodyEdit.selectedText.length > 0
+                                Platform.MenuItem { text: "Make Upper Case"; onTriggered: bodyEdit.transformSel("upper") }
+                                Platform.MenuItem { text: "Make Lower Case"; onTriggered: bodyEdit.transformSel("lower") }
+                                Platform.MenuItem { text: "Capitalize"; onTriggered: bodyEdit.transformSel("capitalize") }
+                            }
+                            Platform.Menu {
+                                title: "Speech"
+                                Platform.MenuItem {
+                                    text: "Start Speaking"
+                                    enabled: (bodyEdit.selectedText.trim() || bodyEdit.text.trim()) !== ""
+                                    onTriggered: App.speak(bodyEdit.selectedText.trim() || bodyEdit.text.trim())
+                                }
+                                Platform.MenuItem {
+                                    text: "Stop Speaking"
+                                    enabled: App.speaking
+                                    onTriggered: App.stopSpeaking()
+                                }
+                            }
+                        }
                         Keys.onPressed: (event) => {
                             if ((event.key === Qt.Key_Space || event.key === Qt.Key_Tab) && bodyArea.mathHint !== "") {
                                 if (bodyArea.acceptMathHint()) {
