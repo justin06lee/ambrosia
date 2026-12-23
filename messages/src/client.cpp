@@ -722,6 +722,45 @@ void MessagesClient::deleteChat(const QString &guid)
     Q_EMIT chatsChanged();
 }
 
+void MessagesClient::deleteMessage(const QString &messageGuid)
+{
+    if (messageGuid.isEmpty())
+        return;
+    bool removed = false;
+    for (int i = 0; i < m_activeMessages.size(); ++i) {
+        if (m_activeMessages[i].toMap().value(QStringLiteral("guid")).toString() == messageGuid) {
+            m_activeMessages.removeAt(i);
+            removed = true;
+            break;
+        }
+    }
+    if (!m_activeChatGuid.isEmpty() && m_localMessages.contains(m_activeChatGuid)) {
+        QVariantList &local = m_localMessages[m_activeChatGuid];
+        for (int i = 0; i < local.size(); ++i) {
+            if (local[i].toMap().value(QStringLiteral("guid")).toString() == messageGuid) {
+                local.removeAt(i);
+                removed = true;
+                break;
+            }
+        }
+    }
+    if (!removed)
+        return;
+    const QString lastText = m_activeMessages.isEmpty()
+        ? QString()
+        : m_activeMessages.last().toMap().value(QStringLiteral("text")).toString();
+    for (int i = 0; i < m_chats.size(); ++i) {
+        QVariantMap c = m_chats[i].toMap();
+        if (c.value(QStringLiteral("guid")).toString() == m_activeChatGuid) {
+            c[QStringLiteral("preview")] = lastText;
+            m_chats[i] = c;
+            Q_EMIT chatsChanged();
+            break;
+        }
+    }
+    Q_EMIT messagesChanged();
+}
+
 QVariantList MessagesClient::filteredChats(const QString &query) const
 {
     const QString q = query.trimmed().toLower();

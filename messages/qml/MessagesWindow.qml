@@ -704,6 +704,55 @@ Window {
                     }
                 }
 
+                Platform.Menu {
+                    id: bubbleContextMenu
+                    property var msg: ({})
+                    readonly property string guid: String(msg.guid || "")
+                    readonly property string bodyText: String(msg.text || "")
+                    onAboutToShow: win.menusOpen += 1
+                    onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+
+                    Platform.Menu {
+                        title: "Tapback"
+                        enabled: bubbleContextMenu.guid !== ""
+                        Platform.MenuItem { text: "Love ❤️"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "❤️") }
+                        Platform.MenuItem { text: "Like 👍"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "👍") }
+                        Platform.MenuItem { text: "Dislike 👎"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "👎") }
+                        Platform.MenuItem { text: "Laugh 😂"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "😂") }
+                        Platform.MenuItem { text: "Emphasize ‼️"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "‼️") }
+                        Platform.MenuItem { text: "Question ❓"; onTriggered: MessagesClient.sendTapback(bubbleContextMenu.guid, "❓") }
+                    }
+                    Platform.MenuItem {
+                        text: "Reply"
+                        enabled: bubbleContextMenu.bodyText !== ""
+                        onTriggered: {
+                            const snippet = bubbleContextMenu.bodyText.length > 60
+                                ? bubbleContextMenu.bodyText.slice(0, 60) + "…"
+                                : bubbleContextMenu.bodyText;
+                            composeInput.text = "“" + snippet + "” — " + composeInput.text;
+                            composeInput.forceActiveFocus();
+                            composeInput.cursorPosition = composeInput.text.length;
+                        }
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: "Copy"
+                        enabled: bubbleContextMenu.bodyText !== ""
+                        onTriggered: App.copyText(bubbleContextMenu.bodyText)
+                    }
+                    Platform.MenuItem {
+                        text: "Speak"
+                        enabled: bubbleContextMenu.bodyText !== ""
+                        onTriggered: App.speak(bubbleContextMenu.bodyText)
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: "Delete"
+                        enabled: bubbleContextMenu.guid !== ""
+                        onTriggered: MessagesClient.deleteMessage(bubbleContextMenu.guid)
+                    }
+                }
+
                 // Bottom relay status bar
                 Item {
                     id: relayFooter
@@ -1333,12 +1382,12 @@ Window {
                         }
                     }
 
-                    // Right-click Tapback picker & Copy pill
+                    // Right-click Tapback picker, Copy & More… pill
                     Rectangle {
                         visible: win.tapbackTargetGuid === modelData.guid
                         x: Math.max(16, Math.min(parent.width - width - 16, bubble.x))
                         y: bubble.y - 38
-                        width: 244; height: 34; radius: 17
+                        width: 274; height: 34; radius: 17
                         color: Look.dark ? "#323234" : "#ffffff"
                         border.width: 0.5; border.color: Look.pillRim
                         z: 20
@@ -1379,6 +1428,26 @@ Window {
                                     onClicked: {
                                         App.copyText(msgRow.modelData.text || "");
                                         win.tapbackTargetGuid = "";
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                width: 24; height: 24; radius: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: moreMa.containsMouse ? Look.pillFill : "transparent"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "⋯"
+                                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+                                    color: Look.ink; renderType: Text.NativeRendering
+                                }
+                                MouseArea {
+                                    id: moreMa
+                                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        win.tapbackTargetGuid = "";
+                                        bubbleContextMenu.msg = msgRow.modelData;
+                                        bubbleContextMenu.open();
                                     }
                                 }
                             }
