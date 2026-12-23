@@ -590,4 +590,24 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("shell/Screenshot.qml uses valid Spectacle --pointer flag (never --include-pointer) and all shell .mjs imports exist", () => {
+        const shot = readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8");
+        expect(shot).not.toContain("--include-pointer");
+        expect(shot).toContain("--pointer");
+
+        const missing: string[] = [];
+        for (const file of collectQml(join(ROOT, "shell"))) {
+            const src = readFileSync(file, "utf8");
+            for (const m of src.matchAll(/import\s+"([^"]+\.(?:mjs|js))"\s+as\s+\w+/g)) {
+                const target = join(ROOT, "shell", m[1] ?? "");
+                try {
+                    statSync(target);
+                } catch {
+                    missing.push(`${relative(ROOT, file)}: missing ${m[1]}`);
+                }
+            }
+        }
+        expect(missing).toEqual([]);
+    });
 });
