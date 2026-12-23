@@ -77,11 +77,20 @@ describe("Spotlight unit conversions and natural math", () => {
 
         const until = evaluateQuickInfo("days until 2027-01-01", refNow);
         expect(until?.answer).toBe("10 days");
+        expect(evaluateQuickInfo("days to dec 25", refNow)?.answer).toBe("3 days");
         expect(evaluateQuickInfo("days until dec 25", refNow)?.answer).toBe("3 days");
         expect(evaluateQuickInfo("days until christmas", refNow)?.answer).toBe("3 days");
         expect(evaluateQuickInfo("today + 30 days", refNow)?.copyValue).toBe("2027-01-21");
         expect(evaluateQuickInfo("today - 2 weeks", refNow)?.copyValue).toBe("2026-12-08");
+        expect(evaluateQuickInfo("100 days from now", refNow)?.copyValue).toBe("2027-04-01");
+        expect(evaluateQuickInfo("3 weeks ago", refNow)?.copyValue).toBe("2026-12-01");
+        expect(evaluateQuickInfo("what day is 2027-01-01", refNow)?.answer).toBe("Friday");
+        expect(evaluateQuickInfo("day of week dec 25", refNow)?.answer).toBe("Friday");
         expect(evaluateQuickInfo("week number", refNow)?.answer).toBe("Week 52");
+        expect(evaluateQuickInfo("day of year", refNow)?.answer).toBe("Day 356 of 365");
+        expect(evaluateQuickInfo("days left in year", refNow)?.answer).toBe("9 days left");
+        expect(evaluateQuickInfo("is 2028 a leap year", refNow)?.copyValue).toBe("Yes");
+        expect(evaluateQuickInfo("leap year 2026", refNow)?.copyValue).toBe("No");
         expect(evaluateQuickInfo("u+2318")?.answer).toBe("⌘");
         expect(evaluateQuickInfo("ascii A")?.answer).toBe("65");
         expect(evaluateQuickInfo("char 65")?.answer).toBe("A");
