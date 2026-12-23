@@ -363,9 +363,15 @@ Window {
         validationSheet.openDuplicates(Book.findDuplicates(families));
     }
     function resolveDuplicates(files) {
-        const gone = Library.removeFiles(files);
-        say(gone === 1 ? "1 duplicate font file was moved to the Trash."
-                       : gone + " duplicate font files were moved to the Trash.", "");
+        if (Prefs.trashDuplicates) {
+            const gone = Library.removeFiles(files);
+            say(gone === 1 ? "1 duplicate font file was moved to the Trash."
+                           : gone + " duplicate font files were moved to the Trash.", "");
+        } else {
+            const off = Library.disableFiles(files);
+            say(off === 1 ? "1 duplicate font file was deactivated."
+                          : off + " duplicate font files were deactivated.", "");
+        }
     }
 
     // A key that is also a menu item's shortcut is handed to one of the two

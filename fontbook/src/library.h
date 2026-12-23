@@ -56,6 +56,8 @@ public:
     Q_INVOKABLE int remove(const QString &family);
     // Moves specific user-owned font files to the Trash (used by Resolve Duplicates).
     Q_INVOKABLE int removeFiles(const QStringList &paths);
+    // Deactivates specific duplicate font files via fontconfig <rejectfont> without trashing.
+    Q_INVOKABLE int disableFiles(const QStringList &paths);
     // Runs FreeType structural/table/glyph/charmap validation on font files.
     Q_INVOKABLE QVariantMap validate(const QStringList &files) const;
     // Activate or deactivate a font family system-wide via fontconfig <rejectfont>.

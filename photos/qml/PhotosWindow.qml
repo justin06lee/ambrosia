@@ -561,7 +561,7 @@ Window {
     }
     function bringIn(files) {
         if (files.length > 0)
-            Library.bringIn(files);
+            Library.bringIn(files, Prefs.copyOnImport);
     }
     function importFiles() {
         importer.open();

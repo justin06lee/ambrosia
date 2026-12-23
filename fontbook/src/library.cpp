@@ -804,6 +804,25 @@ int Library::removeFiles(const QStringList &paths)
     return gone;
 }
 
+int Library::disableFiles(const QStringList &paths)
+{
+    QStringList list = m_disabledFiles.value(QStringLiteral("Duplicates"));
+    int added = 0;
+    for (const QString &path : paths) {
+        if (!path.isEmpty() && !list.contains(path)) {
+            list << path;
+            ++added;
+        }
+    }
+    if (added > 0) {
+        m_disabledFiles.insert(QStringLiteral("Duplicates"), list);
+        saveDisabled();
+        m_settle->stop();
+        refresh();
+    }
+    return added;
+}
+
 QVariantMap Library::validate(const QStringList &files) const
 {
     QVariantList results;
