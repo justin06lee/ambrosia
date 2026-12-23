@@ -361,10 +361,10 @@ Window {
                 win.flushPendingSend();
         }
     }
-    function queueSend(draftId, to, cc, subject, body) {
+    function queueSend(draftId, to, cc, subject, body, bcc) {
         if (pendingSend !== null)
             flushPendingSend();
-        pendingSend = { draftId: draftId, to: to, cc: cc, subject: subject, body: body };
+        pendingSend = { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body };
         pendingSendRemaining = Math.max(1, Prefs.undoSendDelay);
         undoSendTimer.restart();
     }
@@ -374,7 +374,7 @@ Window {
         pendingSend = null;
         pendingSendRemaining = 0;
         if (p)
-            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc);
+            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "");
     }
     function flushPendingSend() {
         undoSendTimer.stop();
@@ -382,9 +382,9 @@ Window {
         pendingSend = null;
         pendingSendRemaining = 0;
         if (!p) return;
-        const err = MailStore.sendMessage(p.draftId, p.to, p.cc, p.subject, p.body);
+        const err = MailStore.sendMessage(p.draftId, p.to, p.cc, p.subject, p.body, p.bcc || "");
         if (err !== "") {
-            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc);
+            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "");
             composeSheet.errorText = err;
         }
     }
@@ -401,12 +401,13 @@ Window {
     function saveScheduledEmails(list) {
         Prefs.scheduledEmailsJson = JSON.stringify(list);
     }
-    function scheduleEmail(draftId, to, cc, subject, body, sendAtMs) {
+    function scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc) {
         const next = scheduledEmails.concat([{
             id: "mail-sched-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
             draftId: draftId || "",
             to: to || "",
             cc: cc || "",
+            bcc: bcc || "",
             subject: subject || "",
             body: body || "",
             sendAt: sendAtMs
@@ -420,9 +421,9 @@ Window {
         const item = scheduledEmails.find(x => x.id === id);
         if (!item) return;
         saveScheduledEmails(scheduledEmails.filter(x => x.id !== id));
-        const err = MailStore.sendMessage(item.draftId, item.to, item.cc, item.subject, item.body);
+        const err = MailStore.sendMessage(item.draftId, item.to, item.cc, item.subject, item.body, item.bcc || "");
         if (err !== "") {
-            composeSheet.openWith(item.to, item.subject, item.body, item.draftId, item.cc);
+            composeSheet.openWith(item.to, item.subject, item.body, item.draftId, item.cc, item.bcc || "");
             composeSheet.errorText = err;
         } else {
             remindToastText = "Scheduled message sent";
@@ -445,7 +446,7 @@ Window {
             win.saveScheduledEmails(win.scheduledEmails.filter(x => x.sendAt > now));
             for (let i = 0; i < due.length; i++) {
                 const it = due[i];
-                MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body);
+                MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "");
             }
             win.remindToastText = due.length === 1 ? "Scheduled message sent" : (due.length + " scheduled messages sent");
             remindToastTimer.restart();
@@ -1222,7 +1223,7 @@ Window {
                         }
                         onDoubleClicked: mouse => {
                             if (mouse.button === Qt.LeftButton && win.mailbox === "drafts")
-                                win.openCompose(mRow.modelData.to, mRow.modelData.subject, mRow.modelData.body, mRow.modelData.id);
+                                win.openCompose(mRow.modelData.to, mRow.modelData.subject, mRow.modelData.body, mRow.modelData.id, mRow.modelData.cc || "", mRow.modelData.bcc || "");
                         }
                     }
                 }
@@ -1695,8 +1696,8 @@ Window {
         ComposeSheet {
             id: composeSheet
             visible: false
-            onSendRequested: (draftId, to, cc, subject, body) => win.queueSend(draftId, to, cc, subject, body)
-            onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs)
+            onSendRequested: (draftId, to, cc, subject, body, bcc) => win.queueSend(draftId, to, cc, subject, body, bcc)
+            onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc)
         }
         // macOS 27 Mail Send Later status pill (0 px when no emails scheduled).
         Rectangle {

@@ -42,8 +42,8 @@ public:
     Q_INVOKABLE void moveMessage(const QString &id, const QString &mailbox);
     Q_INVOKABLE void deleteMessage(const QString &id);
     Q_INVOKABLE void emptyTrash();
-    Q_INVOKABLE QString saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body);
-    Q_INVOKABLE QString sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body);
+    Q_INVOKABLE QString saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc = QString());
+    Q_INVOKABLE QString sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc = QString());
 
     Q_INVOKABLE void addAccount(const QString &name, const QString &email, const QString &imapHost, const QString &smtpHost, const QString &password);
     Q_INVOKABLE void removeAccount(const QString &id);

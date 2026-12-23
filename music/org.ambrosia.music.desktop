@@ -7,4 +7,5 @@ Exec=ambrosia-music %U
 Categories=AudioVideo;Audio;Player;Music;
 MimeType=audio/mpeg;audio/flac;audio/x-flac;audio/mp4;audio/x-m4a;audio/x-alac;audio/aiff;audio/x-aiff;audio/ogg;audio/opus;audio/webm;audio/wav;audio/x-wav;audio/aac;audio/x-mpegurl;application/vnd.apple.mpegurl;audio/x-scpls;
 StartupNotify=true
+StartupWMClass=org.ambrosia.music
 SingleMainWindow=true

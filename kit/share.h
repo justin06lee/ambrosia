@@ -86,8 +86,13 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
             cb->setMimeData(mime);
         else
             delete mime;
-        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-messages")).isEmpty())
-            QProcess::startDetached(QStringLiteral("ambrosia-messages"), {QStringLiteral("--new")});
+        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-messages")).isEmpty()) {
+            QUrl sms(QStringLiteral("sms:"));
+            QUrlQuery q;
+            q.addQueryItem(QStringLiteral("body"), paths.join(QLatin1Char('\n')));
+            sms.setQuery(q);
+            QProcess::startDetached(QStringLiteral("ambrosia-messages"), {sms.toString()});
+        }
     }
 }
 
@@ -150,7 +155,12 @@ inline void kitShareText(const QString &target, const QString &subject, const QS
         if (auto *cb = QGuiApplication::clipboard())
             cb->setText(combined);
         const QString exe = QStandardPaths::findExecutable(QStringLiteral("ambrosia-messages"));
-        if (!exe.isEmpty())
-            QProcess::startDetached(exe, {QStringLiteral("--new")});
+        if (!exe.isEmpty()) {
+            QUrl sms(QStringLiteral("sms:"));
+            QUrlQuery q;
+            q.addQueryItem(QStringLiteral("body"), combined);
+            sms.setQuery(q);
+            QProcess::startDetached(exe, {sms.toString()});
+        }
     }
 }
