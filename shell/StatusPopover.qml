@@ -129,8 +129,10 @@ Item {
     function eveningTargetMs() {
         const d = new Date();
         const target = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 19, 0, 0, 0);
-        if (target.getTime() <= d.getTime() + 60000)
-            target.setDate(target.getDate() + 1), target.setHours(7, 0, 0, 0);
+        if (target.getTime() <= d.getTime() + 60000) {
+            target.setDate(target.getDate() + 1);
+            target.setHours(7, 0, 0, 0);
+        }
         return target.getTime();
     }
 
@@ -309,7 +311,7 @@ Item {
         }
         if (kind === "wifi") {
             if (!Networking.wifiEnabled || !wifiDevice) return [];
-            const seen = {};
+            const seen = Object.create(null);
             const nets = wifiDevice.networks.values
                 .filter(n => n.name && !seen[n.name] && (seen[n.name] = true))
                 .sort((a, b) => (b.connected - a.connected) || (b.signalStrength - a.signalStrength))
@@ -343,7 +345,7 @@ Item {
             if (!btAdapter || !btAdapter.enabled) return [];
             const devs = btAdapter.devices.values
                 .filter(d => d.paired || d.connected)
-                .sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name))
+                .sort((a, b) => (b.connected - a.connected) || (a.name || a.address || "").localeCompare(b.name || b.address || ""))
                 .slice(0, 7);
             return devs.map(d => {
                 const pct = d.connected && d.batteryAvailable && typeof d.battery === "number" && d.battery >= 0

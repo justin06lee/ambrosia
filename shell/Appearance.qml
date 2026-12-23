@@ -165,8 +165,10 @@ Singleton {
                 } catch (error) {
                     return;
                 }
+                if (!Array.isArray(days))
+                    return;
                 const now = Date.now();
-                const day = days.find(d => now < (d[3] + d[4]) / 2);
+                const day = days.find(d => Array.isArray(d) && d.length >= 5 && now < (d[3] + d[4]) / 2);
                 if (day && Settings.appearance === "auto")
                     Settings.dark = now < (day[1] + day[2]) / 2;
             }
@@ -174,10 +176,12 @@ Singleton {
     }
     // On, it stays warm until turned off (KWin's constant mode).
     function setNightLight(on) {
-        nightLight = on;
+        const enabled = !!on;
+        nightLight = enabled;
         Quickshell.execDetached(["sh", "-c",
-            "kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant --notify && " +
-            `kwriteconfig6 --file kwinrc --group NightColor --key Active ${on} --notify`]);
+            'kwriteconfig6 --file kwinrc --group NightColor --key Mode Constant --notify && ' +
+            'kwriteconfig6 --file kwinrc --group NightColor --key Active "$1" --notify',
+            "sh", enabled ? "true" : "false"]);
     }
 
     Process {

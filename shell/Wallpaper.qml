@@ -25,12 +25,15 @@ PanelWindow {
             return nectar;
         return "file://" + choice.split("/").map(encodeURIComponent).join("/");
     }
-    readonly property int fill: ({
-        fit: Image.PreserveAspectFit,
-        stretch: Image.Stretch,
-        center: Image.Pad,
-        tile: Image.Tile,
-    })[Settings.wallpaperFit] ?? Image.PreserveAspectCrop
+    readonly property int fill: {
+        switch (Settings.wallpaperFit) {
+        case "fit": return Image.PreserveAspectFit;
+        case "stretch": return Image.Stretch;
+        case "center": return Image.Pad;
+        case "tile": return Image.Tile;
+        default: return Image.PreserveAspectCrop;
+        }
+    }
 
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
@@ -62,10 +65,9 @@ PanelWindow {
             : wanted;
         // Qt's numbers for how a picture fills, as KDE's image wallpaper stores them.
         Quickshell.execDetached(["sh", "-c",
-            'rc="--file kscreenlockerrc --group Greeter"; of="--group Wallpaper --group $1 --group General";'
-            + ' kwriteconfig6 $rc --key WallpaperPlugin "$1"'
-            + ' && kwriteconfig6 $rc $of --key "$2" "$3"'
-            + ' && { [ "$1" != org.kde.image ] || kwriteconfig6 $rc $of --key FillMode "$4"; }',
+            'kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin "$1"'
+            + ' && kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group "$1" --group General --key "$2" "$3"'
+            + ' && { [ "$1" != org.kde.image ] || kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group "$1" --group General --key FillMode "$4"; }',
             "sh", color ? "org.kde.color" : "org.kde.image", color ? "Color" : "Image", value, String(fill)]);
     }
     Connections {
@@ -146,8 +148,8 @@ PanelWindow {
     Process {
         id: newFolder
         command: ["sh", "-c",
-            'dir="$HOME/Desktop"; name="untitled folder"; n=2;'
-            + ' while [ -e "$dir/$name" ]; do name="untitled folder $n"; n=$((n + 1)); done;'
+            'dir="$HOME/Desktop"; mkdir -p "$dir" || exit 1; name="untitled folder"; n=2;'
+            + ' while { [ -e "$dir/$name" ] || [ -L "$dir/$name" ]; } && [ "$n" -lt 10000 ]; do name="untitled folder $n"; n=$((n + 1)); done;'
             + ' mkdir -p "$dir/$name" && printf %s "$dir/$name"']
         stdout: StdioCollector {
             onStreamFinished: {
