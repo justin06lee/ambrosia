@@ -20,6 +20,10 @@ Rectangle {
     color: !enabled ? Look.faceDisabled
          : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                    : (tap.pressed ? Look.facePressed : (onWindow ? Look.windowFace : Look.face))
+    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+    border.color: primary
+        ? (Look.dark ? "#ffffff" : "#1c1c1e")
+        : (Theme.increaseContrast ? (Look.dark ? "#8e8c8a" : "#636366") : (Look.dark ? "#5a5856" : "#b8b8bc"))
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: text

@@ -31,6 +31,8 @@ Rectangle {
     height: small ? 20 : 24
     radius: small ? 5 : 6
     color: dark ? "#3b3937" : "#efefef"
+    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+    border.color: Theme.increaseContrast ? (dark ? "#8e8c8a" : "#636366") : (dark ? "#5a5856" : "#b8b8bc")
     activeFocusOnTab: true
     Accessible.role: Accessible.ComboBox
     Accessible.name: text

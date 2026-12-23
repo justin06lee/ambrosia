@@ -47,6 +47,8 @@ Item {
         color: control.checked && control.front ? control.accent
              : control.checked ? (control.dark ? "#545250" : "#d8d8d8")
              : control.offFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.increaseContrast ? (control.dark ? "#9e9c9a" : "#48484a") : (control.dark ? "#636160" : "#a8a8ac")
 
         Shape {
             anchors.centerIn: parent

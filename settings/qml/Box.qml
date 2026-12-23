@@ -15,6 +15,8 @@ Rectangle {
     height: column.implicitHeight
     radius: Look.boxRadius
     color: Look.box
+    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+    border.color: Theme.increaseContrast ? (Look.dark ? "#7a7876" : "#6e6e73") : Look.hairline
 
     Column {
         id: column
@@ -30,7 +32,7 @@ Rectangle {
             y: box.shown[index].y + box.shown[index].height
             width: box.width - lead - Look.boxPadding
             height: 1
-            color: Look.hairline
+            color: Theme.increaseContrast ? (Look.dark ? "#6b6967" : "#8e8e93") : Look.hairline
         }
     }
 }
