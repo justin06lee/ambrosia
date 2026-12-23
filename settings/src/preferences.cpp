@@ -4,6 +4,7 @@
 #include <KSharedConfig>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -106,6 +107,7 @@ void Preferences::setJumpToClick(bool on)
     KConfigGroup group = desktop();
     group.writeEntry("ScrollbarLeftClickNavigatesByPage", !on, KConfig::Notify);
     group.sync();
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/gtk-appearance"), {QStringLiteral("sync")});
     Q_EMIT changed();
 }
 
