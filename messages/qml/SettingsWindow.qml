@@ -171,9 +171,15 @@ PreferencesWindow {
                 onToggled: Prefs.screenUnknown = !Prefs.screenUnknown
             }
             FlatButton {
+                id: msgNotifBtn
                 x: 387; y: 246
                 width: 111.5
+                property string notice: ""
                 text: "Notifications…"
+                onClicked: {
+                    msgNotifBtn.notice = "Manage Messages alerts, banners, and badges in System Settings ▸ Notifications.";
+                    msgNoticeTimer.restart();
+                }
             }
             Check {
                 x: 204.5; y: 280
@@ -227,6 +233,13 @@ PreferencesWindow {
                 x: 204.5; y: 484
                 width: 80.5
                 text: "Choose…"
+                onClicked: {
+                    Prefs.summarizeMessages = !Prefs.summarizeMessages;
+                    msgNotifBtn.notice = Prefs.summarizeMessages
+                        ? "Smart message summaries and contact suggestions enabled."
+                        : "Smart message summaries and contact suggestions paused.";
+                    msgNoticeTimer.restart();
+                }
             }
             Name { text: "Message received sound:"; topY: 517.5 }
             Popup {
@@ -316,11 +329,15 @@ PreferencesWindow {
                 x: 319; y: 597
                 width: 226.5
                 text: "Learn More About Online Safety…"
+                onClicked: {
+                    msgNotifBtn.notice = "Ambrosia Messages connects over your local Mac Relay or configured endpoint; no message contents leave your devices.";
+                    msgNoticeTimer.restart();
+                }
             }
             Rectangle {
                 x: 557.5; y: 597
                 width: 24; height: 24; radius: 12
-                color: settings.btnFace
+                color: msgHelpMa.pressed ? settings.btnPressed : settings.btnFace
                 Text {
                     anchors.centerIn: parent
                     text: "?"
@@ -330,6 +347,34 @@ PreferencesWindow {
                     font.weight: 500
                     renderType: Text.NativeRendering
                 }
+                MouseArea {
+                    id: msgHelpMa
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        msgNotifBtn.notice = msgNotifBtn.notice === ""
+                            ? "Configure Messages appearance, sounds, and unknown sender screening. Changes apply immediately."
+                            : "";
+                        if (msgNotifBtn.notice !== "")
+                            msgNoticeTimer.restart();
+                    }
+                }
+            }
+            Text {
+                visible: msgNotifBtn.notice !== ""
+                x: 20; y: 601
+                width: 292
+                elide: Text.ElideRight
+                text: msgNotifBtn.notice
+                color: settings.colors.label.secondary
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                renderType: Text.NativeRendering
+            }
+            Timer {
+                id: msgNoticeTimer
+                interval: 5000
+                onTriggered: msgNotifBtn.notice = ""
             }
         }
     }

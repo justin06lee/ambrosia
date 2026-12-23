@@ -378,12 +378,23 @@ describe("QML runtime hygiene", () => {
         }
     });
 
-    test("no native app SettingsWindow leaves disabled placeholder controls and shell HUDs are mounted", () => {
-        for (const app of ["calendar", "mail", "music", "photos", "reminders", "preview-app", "textedit", "notes"]) {
+    test("no native app SettingsWindow leaves disabled placeholder controls or unwired buttons and shell HUDs are mounted", () => {
+        const unwired: string[] = [];
+        for (const app of ["calendar", "fontbook", "mail", "messages", "music", "photos", "reminders", "preview-app", "textedit", "notes"]) {
             const path = join(ROOT, app, "qml/SettingsWindow.qml");
             const src = readFileSync(path, "utf8");
             expect(src).not.toMatch(/\benabled:\s*false\b/);
+            const lines = src.split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const ln = lines[i] ?? "";
+                if (/^\s*(?:FlatButton|SettingPush|PushButton)\s*\{/.test(ln) && !/^\s*component\s+/.test(ln)) {
+                    const snippet = lines.slice(i, Math.min(lines.length, i + 12)).join("\n");
+                    if (!/\bonClicked\s*:/.test(snippet))
+                        unwired.push(`${app}/qml/SettingsWindow.qml:${i + 1}: ${ln.trim()}`);
+                }
+            }
         }
+        expect(unwired).toEqual([]);
         expect(readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8")).toContain("DesktopViewOptions {");
         expect(readFileSync(join(ROOT, "shell/shell.qml"), "utf8")).toContain("StageStrip {");
     });
