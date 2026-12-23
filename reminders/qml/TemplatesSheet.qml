@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Reminders
 
@@ -44,6 +45,12 @@ Item {
     visible: false
     z: 65
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         anchors.fill: parent
         color: sheet.dark ? "#4a000000" : "#26000000"
@@ -62,8 +69,12 @@ Item {
         height: body.implicitHeight + 36
         radius: 14
         color: sheet.dark ? "#282726" : "#f6f6f6"
-        border.width: 0.5
-        border.color: sheet.dark ? "#464544" : "#d4d4d4"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#464544" : "#d4d4d4")
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -140,6 +151,8 @@ Item {
                             font.family: Theme.uiFont
                             font.pixelSize: 12
                             color: sheet.dark ? "#fbfbfb" : "#111111"
+                            selectionColor: Theme.textHighlight
+                            selectedTextColor: sheet.dark ? "#fbfbfb" : "#111111"
                             selectByMouse: true
                             renderType: Text.NativeRendering
                             onTextEdited: sheet.templateName = text
@@ -150,7 +163,27 @@ Item {
                                     sheet.saveRequested(chosen);
                                 }
                             }
+                            Keys.onEnterPressed: {
+                                if (sheet.templateName.trim() !== "") {
+                                    const chosen = sheet.templateName.trim();
+                                    sheet.dismiss();
+                                    sheet.saveRequested(chosen);
+                                }
+                            }
                             Keys.onEscapePressed: sheet.dismiss()
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.RightButton
+                                onPressed: (mouse) => { mouse.accepted = true; tmplNameMenu.open(); }
+                            }
+                            Platform.Menu {
+                                id: tmplNameMenu
+                                Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
+                                Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                                Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
+                                Platform.MenuSeparator {}
+                                Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                            }
                         }
                     }
                 }

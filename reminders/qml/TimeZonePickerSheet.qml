@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Reminders Time Zone Picker sheet, pixel-matched to macOS 27.3 Reminders'
@@ -64,6 +65,15 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: {
+            if (sheet.dropdownOpen) sheet.dropdownOpen = false;
+            else sheet.dismiss();
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: sheet.dark ? "#66000000" : "#33000000"
@@ -91,7 +101,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? "#3b3b3b" : "#d0d0d0")
         clip: !sheet.dropdownOpen
 
         // 64×64 icon slot (20, 15)
@@ -181,10 +195,28 @@ Item {
             color: sheet.fieldFill; border.width: 1; border.color: sheet.fieldRim
 
             TextInput {
+                id: remCityInput
                 x: 6; y: 1; width: parent.width - 34; height: parent.height - 2
                 text: sheet.selectedCity; onTextChanged: sheet.selectedCity = text
-                color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
+                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter; clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; remCityMenu.open(); }
+                }
+                Platform.Menu {
+                    id: remCityMenu
+                    Platform.MenuItem { text: "Cut"; enabled: remCityInput.selectedText.length > 0; onTriggered: remCityInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: remCityInput.selectedText.length > 0; onTriggered: remCityInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: remCityInput.canPaste; onTriggered: remCityInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: remCityInput.text.length > 0; onTriggered: remCityInput.selectAll() }
+                }
             }
 
             // Inner dropdown pill (212.5, 4, 23.5×17.5, radius=4)

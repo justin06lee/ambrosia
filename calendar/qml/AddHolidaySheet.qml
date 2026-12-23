@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Add Holiday Calendar sheet, pixel-matched to macOS 27.3 Calendar's
@@ -64,6 +65,15 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: {
+            if (sheet.dropdownOpen) sheet.dropdownOpen = false;
+            else sheet.dismiss();
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: sheet.dark ? "#66000000" : "#33000000"
@@ -94,7 +104,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: !sheet.dropdownOpen
 
         // Bold 14pt heading (NSTextField x=18 + 2pt = 20, y=20, w=499, h=17)
@@ -144,11 +158,29 @@ Item {
                 text: sheet.selectedRegion
                 onTextChanged: sheet.selectedRegion = text
                 color: sheet.labelInk
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; holidayRegMenu.open(); }
+                }
+                Platform.Menu {
+                    id: holidayRegMenu
+                    Platform.MenuItem { text: "Cut"; enabled: regionInput.selectedText.length > 0; onTriggered: regionInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: regionInput.selectedText.length > 0; onTriggered: regionInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: regionInput.canPaste; onTriggered: regionInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: regionInput.text.length > 0; onTriggered: regionInput.selectAll() }
+                }
             }
 
             // Right dropdown pill (491.5 - 73.5 = 418, y=4, w=23.5, h=17.5, radius=4)
