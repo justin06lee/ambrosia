@@ -194,7 +194,15 @@ Exif readExif(const QByteArray &head)
     if (n < 4 || p[0] != 0xFF || p[1] != 0xD8)
         return exif;
     for (qsizetype at = 2; at + 4 <= n && p[at] == 0xFF;) {
+        while (at + 1 < n && p[at + 1] == 0xFF)
+            ++at;
+        if (at + 4 > n)
+            break;
         const uchar marker = p[at + 1];
+        if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
+            at += 2;
+            continue;
+        }
         const qsizetype length = (qsizetype(p[at + 2]) << 8) | p[at + 3];
         if (marker == 0xDA || marker == 0xD9 || length < 2)
             break; // the image data
@@ -690,6 +698,8 @@ private:
             std::fprintf(stderr, "files: thumbnail %-5s %6.1f ms %s\n", qPrintable(how), clock.nsecsElapsed() / 1e6, qPrintable(job.path));
         if (image.isNull()) {
             QMutexLocker failures(&m_failedLock);
+            if (m_failed.size() >= 4096)
+                m_failed.clear();
             m_failed.insert(key);
             finish(job, {});
             return true;

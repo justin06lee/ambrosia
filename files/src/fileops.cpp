@@ -671,6 +671,8 @@ int FileOps::compress(const QList<QUrl> &urls)
     return id;
 }
 
+bool spliceJpegMetadata(const QString &srcPath, const QString &dstPath);
+
 namespace {
 
 // What a picture's file is written as, by its name; empty for a kind the
@@ -720,6 +722,8 @@ bool turnLeft(const QString &path, const QByteArray &format, QString *why)
             QFile::remove(made);
             return false;
         }
+        if (format == "jpeg")
+            spliceJpegMetadata(path, made);
     }
     // In the old one's place, with its permissions and its tags.
     const QStringList tags = Tags::read(path);
@@ -972,7 +976,7 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
                         if (pngWriter.write(picture)) {
                             QStringList args{QStringLiteral("-q"), QStringLiteral("85")};
                             if (!preserveMetadata)
-                                args << QStringLiteral("--no-alpha");
+                                args << QStringLiteral("--no-exif");
                             args << QStringLiteral("-o") << making << tmpPng;
                             wrote = (QProcess::execute(heifEnc, args) == 0 && QFileInfo(making).size() > 0);
                             if (!wrote)
@@ -1483,7 +1487,7 @@ void FileOps::deleteImmediately(const QList<QUrl> &urls)
     if (urls.isEmpty())
         return;
     const QString heading = urls.size() == 1
-        ? QStringLiteral("Are you sure you want to delete “%1”?").arg(itemsText(urls))
+        ? QStringLiteral("Are you sure you want to delete %1?").arg(itemsText(urls))
         : QStringLiteral("Are you sure you want to delete %1 items?").arg(urls.size());
     const QString detail = urls.size() == 1
         ? QStringLiteral("This item will be deleted immediately. You can’t undo this action.")
