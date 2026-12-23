@@ -576,4 +576,13 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateMath("(".repeat(200) + "1" + ")".repeat(200))).toBeUndefined();
         expect(evaluateMath("-".repeat(200) + "1")).toBeUndefined();
     });
+
+    test("handles overflowing compound interest, mortgage, and huge date offsets without NaN/Infinity/RangeError", () => {
+        expect(evaluateQuickInfo("compound $10000 at 50000% for 200 years")).toBeNull();
+        expect(evaluateQuickInfo("mortgage $400000 at 1000% for 100 years")).toBeNull();
+        expect(evaluateQuickInfo("999999999999999 days from now")).toBeNull();
+        expect(evaluateQuickInfo("999999999999999 weeks ago")).toBeNull();
+        expect(evaluateQuickInfo("999999999999999 months from now")).toBeNull();
+        expect(evaluateQuickInfo("999999999999999 years ago")).toBeNull();
+    });
 });
