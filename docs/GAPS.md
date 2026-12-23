@@ -612,7 +612,8 @@ it is a copy.
     (its dimmed screen and handles, Return to take it),
     since round 1673 `⇧⌘5` Screenshot options (`Save to`, `Timer`, `Show Floating
     Thumbnail`, `Remember Last Selection`, `Show Mouse Pointer`, and last capture
-    mode) persist in `settings.json`, `Space` toggles Region ↔ Window inside the
+    mode) persist in `settings.json` (plus `Downloads` and custom `Other Location…`
+    folder chooser since round 1937), `Space` toggles Region ↔ Window inside the
     bar (`1`–`6` select capture/record modes), and `*-clipboard` IPC targets copy
     straight to the clipboard without changing `Save to`;
     ⇧⌘4 then Space outside the bar isn't there, and the picture is taken a
@@ -642,8 +643,13 @@ it is a copy.
     `⌘D` Duplicate, `⌘⌫` Move to Trash, and middle-ellided 2-line names. Since
     round 1657 the Desktop also supports **Use Stacks** (`shell/desktop_stacks.mjs`,
     grouping files by Kind into fanned clickable stacks with item-count badges
-    while keeping folders & drives flat) and **mounted external drives** (polled
-    via `lsblk` at the top of the right column with Open & `Eject` via `udisksctl`).
+    while keeping folders & drives flat), **mounted external drives** (polled
+    via `lsblk` at the top of the right column with Open & `Eject` via `udisksctl`),
+    since round 1927 a floating Liquid Glass **Desktop View Options** HUD (`⌘J`,
+    `shell/DesktopViewOptions.qml`: live Stack By, Sort By, Icon Size, Grid Spacing,
+    Text Size, Show item info, Show icon preview), and since round 1928 a live
+    **Stage Manager** side strip (`shell/StageStrip.qml`, left/right edge cards with
+    click-to-switch, Shift-click grouping, and context menu).
     Short of a Mac's: no desktop widgets, sizes by eye.
 15. **Trackpad gestures: a Mac's four, seen in the test VM by a made-up
     trackpad.** Since round 34: three or four fingers sideways go to the
