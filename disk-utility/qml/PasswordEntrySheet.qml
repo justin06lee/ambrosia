@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // File ▸ Encrypt… / Choose Password modal sheet, pixel-matched to macOS 27.3
@@ -78,6 +79,21 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && sheet.cardRadius > 0
+        onActivated: sheet.dismiss()
+    }
+    Platform.Menu {
+        id: pwEntryMenu
+        property var targetField: null
+        Platform.MenuItem { text: "Cut"; enabled: pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password; onTriggered: pwEntryMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password; onTriggered: pwEntryMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: pwEntryMenu.targetField && pwEntryMenu.targetField.canPaste; onTriggered: pwEntryMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: pwEntryMenu.targetField && pwEntryMenu.targetField.text.length > 0; onTriggered: pwEntryMenu.targetField.selectAll() }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: Theme.dark ? "#40000000" : "#26000000"
@@ -97,7 +113,11 @@ Item {
         radius: sheet.cardRadius
         color: sheet.ground
         border.width: sheet.cardRadius > 0 ? 1 : 0
-        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? "#3e3e3e" : "#e0e0e0")
         layer.enabled: sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -140,9 +160,15 @@ Item {
                 selectByMouse: true
                 clip: true
                 onTextChanged: sheet.errorText = ""
+                KeyNavigation.tab: verInput
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; pwEntryMenu.targetField = pwInput; pwEntryMenu.open(); }
+                }
             }
         }
 
@@ -173,9 +199,15 @@ Item {
                 selectByMouse: true
                 clip: true
                 onTextChanged: sheet.errorText = ""
+                KeyNavigation.tab: hintInput
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; pwEntryMenu.targetField = verInput; pwEntryMenu.open(); }
+                }
             }
         }
 
@@ -266,6 +298,11 @@ Item {
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                     selectByMouse: true
                     Keys.onEscapePressed: sheet.dismiss()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; pwEntryMenu.targetField = hintInput; pwEntryMenu.open(); }
+                    }
                 }
             }
         }

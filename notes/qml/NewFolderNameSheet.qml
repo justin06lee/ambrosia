@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // New Folder sheet, pixel-matched to macOS 27.3 Notes'
@@ -49,6 +50,12 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         visible: !sheet.matchNib
         anchors.fill: parent
@@ -79,7 +86,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? "#3b3b3b" : "#d0d0d0")
         clip: true
 
         // Bold 13pt heading "New Folder" (20, 20, 77×16)
@@ -129,6 +140,9 @@ Item {
                 text: sheet.folderName
                 onTextEdited: sheet.folderName = text
                 color: sheet.labelInk
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter
@@ -136,6 +150,19 @@ Item {
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; newFolderMenu.open(); }
+                }
+                Platform.Menu {
+                    id: newFolderMenu
+                    Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                }
             }
         }
 

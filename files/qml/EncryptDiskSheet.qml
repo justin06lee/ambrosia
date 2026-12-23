@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Encrypt Disk password sheet, pixel-matched to macOS 27.3 Finder's
@@ -74,6 +75,21 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+    Platform.Menu {
+        id: encDiskMenu
+        property var targetField: null
+        Platform.MenuItem { text: "Cut"; enabled: encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password; onTriggered: encDiskMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password; onTriggered: encDiskMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: encDiskMenu.targetField && encDiskMenu.targetField.canPaste; onTriggered: encDiskMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: encDiskMenu.targetField && encDiskMenu.targetField.text.length > 0; onTriggered: encDiskMenu.targetField.selectAll() }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: sheet.dark ? "#40000000" : "#26000000"
@@ -94,7 +110,11 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -189,9 +209,16 @@ Item {
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 clip: true
+                KeyNavigation.tab: verifyInput
                 Keys.onReturnPressed: verifyInput.forceActiveFocus()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; encDiskMenu.targetField = pwInput; encDiskMenu.open(); }
+                }
             }
         }
 
@@ -279,8 +306,14 @@ Item {
                 selectedTextColor: sheet.labelInk
                 selectByMouse: true
                 clip: true
+                KeyNavigation.tab: hintInput
                 Keys.onReturnPressed: hintInput.forceActiveFocus()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; encDiskMenu.targetField = verifyInput; encDiskMenu.open(); }
+                }
             }
         }
 
@@ -340,7 +373,13 @@ Item {
                 selectByMouse: true
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; encDiskMenu.targetField = hintInput; encDiskMenu.open(); }
+                }
             }
         }
 
