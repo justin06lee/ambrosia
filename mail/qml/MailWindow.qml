@@ -124,8 +124,67 @@ Window {
         return names[category] || "All";
     }
     readonly property bool composing: composeSheet.visible
+    function selfAccountEmail() {
+        return MailStore.accounts.length > 0 ? String(MailStore.accounts[0].email || "").trim() : "";
+    }
     function openCompose(toAddr, subj, bodyText, dId, ccAddr) {
-        composeSheet.openWith(toAddr, subj, bodyText, dId, ccAddr || "");
+        let cc = ccAddr || "";
+        if (Prefs.autoCopySelf) {
+            const me = selfAccountEmail();
+            if (me !== "") {
+                const existing = cc.split(/[,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+                if (!existing.includes(me.toLowerCase()))
+                    cc = cc ? (cc + ", " + me) : me;
+            }
+        }
+        composeSheet.openWith(toAddr, subj, bodyText, dId, cc);
+    }
+    function quoteColorHex(name) {
+        const key = String(name || "").trim().toLowerCase();
+        if (key.startsWith("#")) return key;
+        const map = {
+            blue: Look.dark ? "#5ac8fa" : "#0066cc",
+            green: Look.dark ? "#30d158" : "#1f8a36",
+            red: Look.dark ? "#ff6961" : "#cc2920",
+            orange: Look.dark ? "#ff9f0a" : "#c76800",
+            purple: Look.dark ? "#bf5af2" : "#7d3ac1",
+            magenta: Look.dark ? "#ff375f" : "#b81d6a",
+            brown: Look.dark ? "#c89b6e" : "#7c5128",
+            gray: Look.dark ? "#98989d" : "#6e6e73",
+        };
+        return map[key] || map.blue;
+    }
+    function formatQuotedHtml(raw) {
+        const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const lines = String(raw || "").split(/\r?\n/);
+        const colors = [quoteColorHex(Prefs.quoteColor1), quoteColorHex(Prefs.quoteColor2), quoteColorHex(Prefs.quoteColor3)];
+        const out = [];
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const m = line.match(/^((?:>\s*)+)(.*)$/);
+            if (m) {
+                const depth = Math.min(3, (m[1].match(/>/g) || []).length);
+                const col = colors[Math.max(0, depth - 1)];
+                const pad = depth * 10;
+                out.push(`<div style="color:${col}; margin-left:${pad}px;">${esc(m[2] || " ")}</div>`);
+            } else {
+                out.push(`<div>${esc(line || " ")}</div>`);
+            }
+        }
+        return out.join("");
+    }
+    readonly property int checkIntervalMs: {
+        const v = String(Prefs.checkInterval || "auto").toLowerCase();
+        if (v === "manual" || v === "off" || v === "0") return 0;
+        if (v === "auto") return 300000;
+        const mins = parseInt(v, 10);
+        return (!isNaN(mins) && mins > 0) ? (mins * 60000) : 300000;
+    }
+    Timer {
+        interval: Math.max(60000, win.checkIntervalMs)
+        repeat: true
+        running: win.checkIntervalMs > 0 && MailStore.accounts.length > 0
+        onTriggered: MailStore.syncAll()
     }
     function openAddAccount() { accountSheet.visible = true; }
     function openNewMailbox() { newMailboxSheet.open(); }
@@ -252,7 +311,15 @@ Window {
                 .filter(s => s !== "" && s.toLowerCase() !== selfEmail && s.toLowerCase() !== String(primaryTo).toLowerCase());
             cc = Array.from(new Set(extras)).join(", ");
         }
-        openCompose(primaryTo, subj, "\n\nOn " + currentMsg.dateLabel + ", " + currentMsg.sender + " wrote:\n> " + currentMsg.body, "", cc);
+        let replyBody = "";
+        if (Prefs.quoteOriginal) {
+            const raw = String(currentMsg.body || "");
+            const quoted = Prefs.increaseQuoteLevel
+                ? raw.split(/\r?\n/).map(l => "> " + l).join("\n")
+                : raw;
+            replyBody = "\n\nOn " + currentMsg.dateLabel + ", " + currentMsg.sender + " wrote:\n" + quoted;
+        }
+        openCompose(primaryTo, subj, replyBody, "", cc);
     }
     function forwardSelected() {
         if (!currentMsg.id) return;
@@ -970,7 +1037,9 @@ Window {
                             readOnly: true
                             selectByMouse: true
                             wrapMode: TextEdit.Wrap
-                            text: win.showRawSource ? win.rawSourceFor(win.currentMsg) : (win.currentMsg.body || "")
+                            textFormat: (!win.showRawSource && Prefs.colorQuoted) ? TextEdit.RichText : TextEdit.PlainText
+                            text: win.showRawSource ? win.rawSourceFor(win.currentMsg)
+                                : (Prefs.colorQuoted ? win.formatQuotedHtml(win.currentMsg.body || "") : (win.currentMsg.body || ""))
                             font.family: win.showRawSource ? Theme.monoFont : win.parsedMessageFont.family
                             font.pixelSize: win.showRawSource ? Math.max(11, win.bodyFontSize - 2) : win.bodyFontSize
                             color: win.lightPaperBody ? "#1c1c1e" : Look.ink
