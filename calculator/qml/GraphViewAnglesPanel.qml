@@ -15,12 +15,19 @@ Rectangle {
 
     property var presets: []
     property string deltaX: ""
+    onDeltaXChanged: if (deltaXField.text !== deltaX) deltaXField.text = deltaX
     property string deltaY: ""
+    onDeltaYChanged: if (deltaYField.text !== deltaY) deltaYField.text = deltaY
     property string deltaZ: ""
+    onDeltaZChanged: if (deltaZField.text !== deltaZ) deltaZField.text = deltaZ
     property string phi: ""
+    onPhiChanged: if (phiField.text !== phi) phiField.text = phi
     property string theta: ""
+    onThetaChanged: if (thetaField.text !== theta) thetaField.text = theta
     property string psi: ""
+    onPsiChanged: if (psiField.text !== psi) psiField.text = psi
     property string zoom: ""
+    onZoomChanged: if (zoomField.text !== zoom) zoomField.text = zoom
 
     signal newPresetClicked()
     signal modifyPresetClicked()
@@ -94,25 +101,25 @@ Rectangle {
 
     // Left column: ∆x, ∆y, ∆z
     Text { x: 7; y: 153; width: 19; height: 14; text: "∆x:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 29; y: 148; width: 72.5; text: root.deltaX; onTextChanged: root.deltaX = text }
+    SmallField { id: deltaXField; x: 29; y: 148; width: 72.5; text: root.deltaX; onTextChanged: root.deltaX = text }
 
     Text { x: 7; y: 175; width: 19; height: 14; text: "∆y:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 29; y: 170; width: 72.5; text: root.deltaY; onTextChanged: root.deltaY = text }
+    SmallField { id: deltaYField; x: 29; y: 170; width: 72.5; text: root.deltaY; onTextChanged: root.deltaY = text }
 
     Text { x: 7; y: 197; width: 19; height: 14; text: "∆z:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 29; y: 192; width: 72.5; text: root.deltaZ; onTextChanged: root.deltaZ = text }
+    SmallField { id: deltaZField; x: 29; y: 192; width: 72.5; text: root.deltaZ; onTextChanged: root.deltaZ = text }
 
     // Right column: φ, θ, ψ
     Text { x: 114; y: 153; width: 15; height: 14; text: "φ:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 132; y: 148; width: 77; text: root.phi; onTextChanged: root.phi = text }
+    SmallField { id: phiField; x: 132; y: 148; width: 77; text: root.phi; onTextChanged: root.phi = text }
 
     Text { x: 114; y: 175; width: 15; height: 14; text: "θ:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 132; y: 170; width: 77; text: root.theta; onTextChanged: root.theta = text }
+    SmallField { id: thetaField; x: 132; y: 170; width: 77; text: root.theta; onTextChanged: root.theta = text }
 
     Text { x: 114; y: 197; width: 15; height: 14; text: "ψ:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 132; y: 192; width: 77; text: root.psi; onTextChanged: root.psi = text }
+    SmallField { id: psiField; x: 132; y: 192; width: 77; text: root.psi; onTextChanged: root.psi = text }
 
     // Bottom Zoom row
     Text { x: 58; y: 223; width: 35.5; height: 14; horizontalAlignment: Text.AlignRight; text: "Zoom:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 100.5; y: 218; width: 55; text: root.zoom; onTextChanged: root.zoom = text }
+    SmallField { id: zoomField; x: 100.5; y: 218; width: 55; text: root.zoom; onTextChanged: root.zoom = text }
 }

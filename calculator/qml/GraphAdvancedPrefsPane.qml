@@ -21,15 +21,20 @@ Rectangle {
     property int methodIndex: 0
     readonly property var methods: ["Romberg", "Trapezoidal", "Simpson's Rule", "Boole's Rule"]
     property string tolerance: "1e-20"
+    onToleranceChanged: if (toleranceField.text !== tolerance) toleranceField.text = tolerance
     property string rombergMaxIter: "20"
+    onRombergMaxIterChanged: if (rombergMaxIterField.text !== rombergMaxIter) rombergMaxIterField.text = rombergMaxIter
     property string rombergOrder: "5"
+    onRombergOrderChanged: if (rombergOrderField.text !== rombergOrder) rombergOrderField.text = rombergOrder
     property string otherSteps: "20"
+    onOtherStepsChanged: if (otherStepsField.text !== otherSteps) otherStepsField.text = otherSteps
 
     property int polarRangeIndex: 0
     readonly property var polarRanges: ["-π … π", "0 … 2π"]
     property int trigModeIndex: 0
     readonly property var trigModes: ["Gradians", "Degrees", "Radians"]
     property string specialMaxIter: "100"
+    onSpecialMaxIterChanged: if (specialMaxIterInput.text !== specialMaxIter) specialMaxIterInput.text = specialMaxIter
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color popFill: dark ? "#353333" : "#ebebeb"
@@ -141,17 +146,17 @@ Rectangle {
 
     Text { x: 367; y: 102; height: 14; text: "Romberg Method"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
     Text { x: 367; y: 124; width: 107; height: 14; horizontalAlignment: Text.AlignRight; text: "Tolerance:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 480; y: 119; width: 76; text: root.tolerance; onTextChanged: root.tolerance = text }
+    SmallField { id: toleranceField; x: 480; y: 119; width: 76; text: root.tolerance; onTextChanged: root.tolerance = text }
 
     Text { x: 367; y: 152; width: 107; height: 14; horizontalAlignment: Text.AlignRight; text: "Max. # of Iterations:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 480; y: 147; width: 47; text: root.rombergMaxIter; onTextChanged: root.rombergMaxIter = text }
+    SmallField { id: rombergMaxIterField; x: 480; y: 147; width: 47; text: root.rombergMaxIter; onTextChanged: root.rombergMaxIter = text }
 
     Text { x: 367; y: 180; width: 107; height: 14; horizontalAlignment: Text.AlignRight; text: "Order:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 480; y: 175; width: 47; text: root.rombergOrder; onTextChanged: root.rombergOrder = text }
+    SmallField { id: rombergOrderField; x: 480; y: 175; width: 47; text: root.rombergOrder; onTextChanged: root.rombergOrder = text }
 
     Text { x: 575; y: 102; height: 14; text: "Other Methods"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
     Text { x: 573; y: 124; width: 94.5; height: 14; horizontalAlignment: Text.AlignRight; text: "Number of Steps:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    SmallField { x: 672.5; y: 119; width: 46; text: root.otherSteps; onTextChanged: root.otherSteps = text }
+    SmallField { id: otherStepsField; x: 672.5; y: 119; width: 46; text: root.otherSteps; onTextChanged: root.otherSteps = text }
 
     // Horizontal separator (12,203.5 713.5×1)
     Rectangle { x: 12; y: 203.5; width: 713.5; height: 1; color: root.sepColor }
@@ -171,6 +176,7 @@ Rectangle {
         x: 169.5; y: 298; width: 50; height: 26; radius: 7
         color: root.fieldBg; border.width: 1; border.color: root.fieldBdr
         TextInput {
+            id: specialMaxIterInput
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             text: root.specialMaxIter; onTextChanged: root.specialMaxIter = text
             verticalAlignment: TextInput.AlignVCenter

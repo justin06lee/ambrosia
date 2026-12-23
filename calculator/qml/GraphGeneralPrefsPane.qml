@@ -16,14 +16,18 @@ Rectangle {
     property int lengthUnitIndex: 0
     readonly property var lengthUnits: ["inch", "cm", "mm", "pt"]
     property string adjustMargins: "100%"
+    onAdjustMarginsChanged: if (adjustMarginsField.text !== adjustMargins) adjustMarginsField.text = adjustMargins
     property string zoomFactor: "100%"
+    onZoomFactorChanged: if (zoomFactorField.text !== zoomFactor) zoomFactorField.text = zoomFactor
     property string tiffResolution: "360"
+    onTiffResolutionChanged: if (tiffResolutionField.text !== tiffResolution) tiffResolutionField.text = tiffResolution
     property int docUndoIndex: 0
     property int eqUndoIndex: 0
     readonly property var undoLimits: ["No Limit", "10", "25", "50", "100"]
     property bool autoDisplaySyntaxError: false
     property bool markSelectedCurves: false
     property string warningGraphCount: ""
+    onWarningGraphCountChanged: if (warningGraphCountField.text !== warningGraphCount) warningGraphCountField.text = warningGraphCount
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color boxBg: dark ? "#2b2929" : "#f7f7f7"
@@ -88,10 +92,10 @@ Rectangle {
         CardPopup { x: 136; y: 10; width: 82; label: root.lengthUnits[root.lengthUnitIndex]; onClicked: root.lengthUnitIndex = (root.lengthUnitIndex + 1) % root.lengthUnits.length }
 
         Text { x: 34; y: 42; width: 96; height: 16; horizontalAlignment: Text.AlignRight; text: "Adjust Margins:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
-        CardField { x: 135; y: 37; width: 58; text: root.adjustMargins; onTextChanged: root.adjustMargins = text }
+        CardField { id: adjustMarginsField; x: 135; y: 37; width: 58; text: root.adjustMargins; onTextChanged: root.adjustMargins = text }
 
         Text { x: 47; y: 70; width: 83; height: 16; horizontalAlignment: Text.AlignRight; text: "Zoom Factor:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
-        CardField { x: 135; y: 65; width: 58; text: root.zoomFactor; onTextChanged: root.zoomFactor = text }
+        CardField { id: zoomFactorField; x: 135; y: 65; width: 58; text: root.zoomFactor; onTextChanged: root.zoomFactor = text }
     }
 
     // 2. Levels of Undo box (332,22 372×83)
@@ -112,7 +116,7 @@ Rectangle {
         x: 20; y: 144; width: 294; height: 85; radius: 10; color: root.boxBg
 
         Text { x: 12; y: 14; width: 120; height: 16; horizontalAlignment: Text.AlignRight; text: "Resolution for TIFF:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
-        CardField { x: 137; y: 9; width: 48; text: root.tiffResolution; onTextChanged: root.tiffResolution = text }
+        CardField { id: tiffResolutionField; x: 137; y: 9; width: 48; text: root.tiffResolution; onTextChanged: root.tiffResolution = text }
         Text { x: 190; y: 14; width: 24; height: 16; text: "dpi"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
     }
 
@@ -156,7 +160,7 @@ Rectangle {
         Text { x: 36; y: 42; height: 16; text: "Mark selected curves with handles"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
 
         Text { x: 14; y: 72; width: 252; height: 16; text: "Display warning when creating more than"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
-        CardField { x: 269; y: 67; width: 42; hAlign: TextInput.AlignLeft; text: root.warningGraphCount; onTextChanged: root.warningGraphCount = text }
+        CardField { id: warningGraphCountField; x: 269; y: 67; width: 42; hAlign: TextInput.AlignLeft; text: root.warningGraphCount; onTextChanged: root.warningGraphCount = text }
         Text { x: 316; y: 72; width: 46; height: 16; text: "graphs"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
     }
 }

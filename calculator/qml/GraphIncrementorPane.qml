@@ -14,6 +14,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property string exponent: "0"
+    onExponentChanged: if (exponentInput.text !== exponent) exponentInput.text = exponent
 
     signal stepApplied(real delta)
 
@@ -103,6 +104,7 @@ Rectangle {
         color: root.fieldFill
         border.width: 1; border.color: root.fieldBorder
         TextInput {
+            id: exponentInput
             x: 5; y: 0; width: parent.width - 10; height: parent.height
             text: root.exponent; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11

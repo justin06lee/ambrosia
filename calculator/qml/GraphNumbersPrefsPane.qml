@@ -20,10 +20,12 @@ Rectangle {
     property int useIndex: 0
     readonly property var useOptions: ["Never", "When >=", "Always"]
     property string thresholdExp: "10"
+    onThresholdExpChanged: if (thresholdExpInput.text !== thresholdExp) thresholdExpInput.text = thresholdExp
     property int imagIndex: 0
     readonly property var imagSymbols: ["i", "j"]
     property bool imagAtEnd: false
     property string customValue: "3.1415926"
+    onCustomValueChanged: if (customValueInput.text !== customValue) customValueInput.text = customValue
     property string exampleValue: "3.1415926"
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
@@ -142,6 +144,7 @@ Rectangle {
             x: 229; y: 24.5; width: 31; height: 24; radius: 6
             color: root.fieldBg; border.width: 1; border.color: root.cardFieldBdr
             TextInput {
+                id: thresholdExpInput
                 anchors.fill: parent; anchors.leftMargin: 4; anchors.rightMargin: 5
                 text: root.thresholdExp; onTextChanged: root.thresholdExp = text
                 horizontalAlignment: TextInput.AlignRight; verticalAlignment: TextInput.AlignVCenter
@@ -181,6 +184,7 @@ Rectangle {
         x: 445.5; y: 149; width: 273.5; height: 24; radius: 6
         color: root.fieldBg; border.width: 1; border.color: root.winFieldBdr
         TextInput {
+            id: customValueInput
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             text: root.customValue; onTextChanged: root.customValue = text
             verticalAlignment: TextInput.AlignVCenter
