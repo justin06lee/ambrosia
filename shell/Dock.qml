@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Mpris
 import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
@@ -435,7 +436,29 @@ PanelWindow {
                             } else {
                                 items.push({ text: "Open", action: () => Apps.activate(row) });
                             }
-                            if (id === "org.ambrosia.notes") {
+                            if (id === "org.ambrosia.files") {
+                                const home = Quickshell.env("HOME") || "";
+                                items.push({
+                                    text: "Go to Folder",
+                                    submenu: () => [
+                                        { text: "Desktop", action: () => Session.run(["ambrosia-files", home + "/Desktop"]) },
+                                        { text: "Documents", action: () => Session.run(["ambrosia-files", home + "/Documents"]) },
+                                        { text: "Downloads", action: () => Session.run(["ambrosia-files", home + "/Downloads"]) },
+                                        { text: "Pictures", action: () => Session.run(["ambrosia-files", home + "/Pictures"]) },
+                                        { text: "Home", action: () => Session.run(["ambrosia-files", home]) },
+                                    ]
+                                });
+                            } else if (id === "org.ambrosia.music") {
+                                const player = Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null;
+                                if (player) {
+                                    items.push({ separator: true });
+                                    items.push({ text: player.isPlaying ? "Pause" : "Play", action: () => player.togglePlaying() });
+                                    if (player.canGoNext)
+                                        items.push({ text: "Next Track", action: () => player.next() });
+                                    if (player.canGoPrevious)
+                                        items.push({ text: "Previous Track", action: () => player.previous() });
+                                }
+                            } else if (id === "org.ambrosia.notes") {
                                 items.push({ text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) });
                             } else if (id === "org.ambrosia.mail") {
                                 items.push({ text: "New Message", action: () => Session.run(["ambrosia-mail", "mailto:"]) });
@@ -489,7 +512,11 @@ PanelWindow {
                                 items.push({ text: "Show All Windows", action: () => Apps.showWindows(row) });
                                 if (showAlt) {
                                     items.push({ text: "Hide Others", action: () => Apps.hideOthersFor(row) });
-                                    items.push({ text: "Force Quit", action: () => Apps.forceQuit(row) });
+                                    if (id === "org.ambrosia.files") {
+                                        items.push({ text: "Relaunch", action: () => { Apps.forceQuit(row); Quickshell.execDetached(["ambrosia-files"]); } });
+                                    } else {
+                                        items.push({ text: "Force Quit", action: () => Apps.forceQuit(row) });
+                                    }
                                 } else {
                                     items.push({ text: dimmed ? "Show" : "Hide", action: () => Apps.hideRow(row) });
                                     items.push({ text: "Quit", action: () => Apps.quit(row) });
@@ -588,6 +615,7 @@ PanelWindow {
                                     ];
                                 } },
                                 { separator: true },
+                                { text: Settings.stageManager ? "Turn Stage Manager Off" : "Turn Stage Manager On", action: () => Settings.stageManager = !Settings.stageManager },
                                 { text: "Dock Settings…", action: () => Session.settings("dock") },
                             ]);
                             return;
