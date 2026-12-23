@@ -280,3 +280,16 @@ test("money has two places; Convert's other line follows the sum as it stands", 
   expect(Calc.valueNow(typed("1234.5+1="))).toBe(1235.5);
   expect(Calc.valueNow(Calc.start())).toBe(0);
 });
+
+test("pasted accepts currency symbols, leading +, Unicode minus, and grouped spaces/underscores", () => {
+  expect(Calc.display(Calc.pasted(Calc.start(), "$1,234.56")!).main).toBe("1,234.56");
+  expect(Calc.display(Calc.pasted(Calc.start(), "-$50.25")!).main).toBe("−50.25");
+  expect(Calc.display(Calc.pasted(Calc.start(), "$-50.25")!).main).toBe("−50.25");
+  expect(Calc.display(Calc.pasted(Calc.start(), "−€1 234.50")!).main).toBe("−1,234.5");
+  expect(Calc.display(Calc.pasted(Calc.start(), "₩10,000")!).main).toBe("10,000");
+  expect(Calc.display(Calc.pasted(Calc.start(), "+42.5")!).main).toBe("42.5");
+  expect(Calc.display(Calc.pasted(Calc.start(), "1_000_000")!).main).toBe("1,000,000");
+  expect(Calc.display(Calc.pasted(Calc.start(), "3.33e−4")!).main).toBe("0.000333");
+  expect(Calc.pasted(Calc.start(), "1 + 2")).toBeNull();
+  expect(Calc.pasted(Calc.start(), "--5")).toBeNull();
+});

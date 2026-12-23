@@ -107,8 +107,10 @@ export function copied(state) {
 
 // A pasted number goes on the stack as a typed one would.
 export function pasted(state, text) {
-    const cleaned = text.trim().replace(/,/g, "").replace(/−/g, "-");
-    if (!/^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(cleaned))
+    let cleaned = String(text ?? "").trim().replace(/[−–]/g, "-");
+    cleaned = cleaned.replace(/^([+-]?)\s*[$€£¥₩]\s*([+-]?)/, (_, a, b) => (a && b ? a + b : a || b));
+    cleaned = cleaned.replace(/[,_\s\u00a0\u202f]+/g, "");
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(cleaned))
         return null;
     const v = Number(cleaned);
     return Number.isFinite(v) ? put(state, { value: tidy(v) }) : null;

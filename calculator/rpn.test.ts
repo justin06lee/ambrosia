@@ -154,4 +154,9 @@ test("RPN topValue supports live View ▸ Convert and Programmer RPN supports 64
   expect(pasted).toBeNull(); // base 10 rejects 0x1A
   const hexPasted = Prog.rpnPasted(Prog.rpnWithBase(s, 16), "0x1A");
   expect(Prog.rpnRows(hexPasted)).toEqual(["29", "1A"]);
+  expect(Prog.rpnRows(Prog.rpnPasted(Prog.rpnStart(8), "0o755"))).toEqual(["755"]);
+  expect(Prog.rpnRows(Prog.rpnPasted(Prog.rpnStart(16), "DEAD₁₆"))).toEqual(["DEAD"]);
+  expect(Rpn.rows(Rpn.pasted(Rpn.start(), "$1,234.56")!)).toEqual(["1,234.56"]);
+  expect(Rpn.rows(Rpn.pasted(Rpn.start(), "−€99.50")!)).toEqual(["−99.5"]);
+  expect(Rpn.pasted(Rpn.start(), "1 + 2")).toBeNull();
 });

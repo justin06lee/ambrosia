@@ -320,8 +320,10 @@ export function copied(state) {
 
 // The text of a paste as a state to go on from, or null when it is no number.
 export function pasted(state, text) {
-    const cleaned = text.trim().replace(/,/g, "").replace(/−/g, "-");
-    if (!/^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(cleaned))
+    let cleaned = String(text ?? "").trim().replace(/[−–]/g, "-");
+    cleaned = cleaned.replace(/^([+-]?)\s*[$€£¥₩]\s*([+-]?)/, (_, a, b) => (a && b ? a + b : a || b));
+    cleaned = cleaned.replace(/[,_\s\u00a0\u202f]+/g, "");
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(cleaned))
         return null;
     const v = Number(cleaned);
     if (!Number.isFinite(v))
