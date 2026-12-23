@@ -121,10 +121,17 @@ export function kdeglobals(r: Resolved): string {
     // The sounds KDE plays (notifications, KWin's bell, the volume keys) are
     // ours (targets/sounds.ts).
     Sounds: { Theme: SOUND_THEME },
-    // KDE apps open their settings on Ctrl+Shift+, and a Mac's on ⌘, (which
-    // keyd hands apps as Ctrl+,). Every KDE app reads its standard shortcuts
-    // from here; Konsole's, a terminal's, stays as it was (session/xdg/konsolerc).
-    Shortcuts: { Preferences: "Ctrl+," },
+    // KDE apps read their KStandardShortcut bindings from [Shortcuts]:
+    // Preferences on ⌘, (Ctrl+, from keyd), Find Next/Prev on ⌘G / ⇧⌘G
+    // (Ctrl+G / Ctrl+Shift+G, keeping F3/Shift+F3 as secondary), and
+    // Find & Replace on ⌥⌘F (Ctrl+Alt+F, keeping Ctrl+R as secondary).
+    // Konsole overrides Preferences in session/xdg/konsolerc.
+    Shortcuts: {
+      Preferences: "Ctrl+,",
+      FindNext: "Ctrl+G; F3",
+      FindPrev: "Ctrl+Shift+G; Shift+F3",
+      Replace: "Ctrl+Alt+F; Ctrl+R",
+    },
     WM: { activeFont: qfont(ui, headline.size, headline.weight) },
   });
 }

@@ -110,3 +110,10 @@ VirtualKeyboardEnabled=true
 # default opens plasmashell's launcher, which isn't running here.)
 [ModifierOnlyShortcuts]
 Meta=
+
+# macOS windowing defaults: Spaces do not wrap around from first to last,
+# and double-clicking a titlebar fills/maximizes the window (matching
+# System Settings ▸ Desktop & Dock).
+[Windows]
+RollOverDesktops=false
+TitlebarDoubleClickCommand=Maximize
