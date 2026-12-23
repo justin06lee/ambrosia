@@ -215,7 +215,7 @@ QUrl App::packageFor(const QUrl &file) const
     const QFileInfo info(file.toLocalFile());
     const QString stem = info.completeBaseName();
     QString path = info.dir().filePath(stem + QStringLiteral(".rtfd"));
-    for (int n = 2; QFileInfo::exists(path); ++n)
+    for (int n = 2; QFileInfo::exists(path) && n < 10000; ++n)
         path = info.dir().filePath(QStringLiteral("%1 %2.rtfd").arg(stem).arg(n));
     return QUrl::fromLocalFile(path);
 }
@@ -409,7 +409,7 @@ QVariantMap App::pictures(const QStringList &sources) const
                 name = QStringLiteral("unknown.") + QString::fromLatin1(format == "jpeg" ? QByteArray("jpg") : format);
             const QFileInfo info(name);
             QString free = name;
-            for (int n = 2; taken.contains(free, Qt::CaseInsensitive); ++n)
+            for (int n = 2; taken.contains(free, Qt::CaseInsensitive) && n < 10000; ++n)
                 free = info.completeBaseName() + QLatin1Char(' ') + QString::number(n) + (info.suffix().isEmpty() ? QString() : QLatin1Char('.') + info.suffix());
             QFile out(folder + QLatin1Char('/') + free);
             if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size()) {

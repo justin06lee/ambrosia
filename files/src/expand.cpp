@@ -70,11 +70,12 @@ QString freeName(const QDir &dir, const QString &name, bool isDir)
             ext = name.mid(dot);
         }
     }
-    for (int n = 2;; ++n) {
+    for (int n = 2; n < 10000; ++n) {
         const QString candidate = QStringLiteral("%1 %2%3").arg(base).arg(n).arg(ext);
         if (!QFileInfo::exists(dir.filePath(candidate)) && !QFileInfo(dir.filePath(candidate)).isSymLink())
             return candidate;
     }
+    return QStringLiteral("%1 %2%3").arg(base, QString::number(QDateTime::currentMSecsSinceEpoch()), ext);
 }
 
 // The archive's name without what makes it an archive: "site" for
