@@ -98,8 +98,8 @@ export function toMarkdown(titles: Map<string, string>): string {
   const label: Record<Verdict, string> = { approve: "looks right", change: "change it", discuss: "discuss" };
   const lines = ["# ambrosia design review", ""];
   for (const [id, title] of titles) {
-    const item = state.items[id];
-    if (!item || (!item.verdict && item.thread.length === 0)) continue;
+    const item = getItem(id);
+    if (!item.verdict && item.thread.length === 0) continue;
     lines.push(`## ${title}${item.verdict ? ` (${label[item.verdict]})` : ""}`, "");
     for (const m of item.thread) lines.push(`- **${m.author}:** ${m.text.replace(/\n+/g, " ")}`);
     lines.push("");
