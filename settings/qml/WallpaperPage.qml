@@ -344,6 +344,31 @@ Item {
                     onChosen: (v) => Preferences.set("largeClock", v)
                 }
             }
+            FormRow {
+                label: qsTr("Clock style")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Default"), value: "default" },
+                        { text: qsTr("Serif"), value: "serif" },
+                        { text: qsTr("Monospaced"), value: "mono" },
+                    ]
+                    current: Preferences.all.lockClockFont ?? "default"
+                    onChosen: (v) => Preferences.set("lockClockFont", v)
+                }
+            }
+            FormRow {
+                label: qsTr("Clock weight")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Light"), value: "light" },
+                        { text: qsTr("Regular"), value: "regular" },
+                        { text: qsTr("Semibold"), value: "semibold" },
+                        { text: qsTr("Bold"), value: "bold" },
+                    ]
+                    current: Preferences.all.lockClockWeight ?? "bold"
+                    onChosen: (v) => Preferences.set("lockClockWeight", v)
+                }
+            }
         }
         trailing: [
             PushButton {
