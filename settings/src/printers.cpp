@@ -5,6 +5,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QLocale>
 #include <QPointer>
 #include <QProcess>
@@ -187,12 +188,34 @@ Snapshot snapshot()
 // Edited here and not through lpoptions, which saves nothing while CUPS has
 // no queue of its own (cupsSetDests gives up when the server lists no
 // printers), which is whenever every printer is one found on the network.
+bool validPrinterName(const QString &name)
+{
+    if (name.isEmpty() || name.startsWith(u'-') || name.size() > 128)
+        return false;
+    for (const QChar c : name) {
+        if (c.isSpace() || c == u'/' || c == u'\\' || c == QChar(0))
+            return false;
+    }
+    return true;
+}
+
+bool validPaperKey(const QString &paper)
+{
+    if (paper.isEmpty() || paper.size() > 96)
+        return false;
+    for (const QChar c : paper) {
+        if (!c.isLetterOrNumber() && c != u'_' && c != u'-' && c != u'.')
+            return false;
+    }
+    return true;
+}
+
 void editOptions(const std::function<void(QList<QByteArrayList> &)> &edit)
 {
     const QString path = QDir::homePath() + u"/.cups/lpoptions"_s;
     QList<QByteArrayList> lines;
     QFile file(path);
-    if (file.open(QIODevice::ReadOnly)) {
+    if (QFileInfo(path).isFile() && file.open(QIODevice::ReadOnly)) {
         const QByteArrayList text = file.read(1 << 20).split('\n');
         for (const QByteArray &each : text) {
             QByteArrayList words = each.simplified().split(' ');
@@ -285,7 +308,7 @@ void Printers::run(const QString &program, const QStringList &arguments, const c
 
 void Printers::setDefaultPrinter(const QString &name)
 {
-    if (name == m_default || dryRun("set the default printer (~/.cups/lpoptions)"))
+    if (name == m_default || (!name.isEmpty() && !validPrinterName(name)) || dryRun("set the default printer (~/.cups/lpoptions)"))
         return;
     // "" is none: every line a Dest.
     editOptions([&name](QList<QByteArrayList> &lines) {
@@ -303,7 +326,7 @@ void Printers::setDefaultPrinter(const QString &name)
 
 void Printers::setPaper(const QString &paper)
 {
-    if (paper == m_paper || paper.isEmpty() || m_printers.isEmpty() || dryRun("set every printer's default paper size (~/.cups/lpoptions)"))
+    if (paper == m_paper || !validPaperKey(paper) || m_printers.isEmpty() || dryRun("set every printer's default paper size (~/.cups/lpoptions)"))
         return;
     QByteArrayList names;
     for (const QVariant &each : std::as_const(m_printers))
@@ -380,7 +403,8 @@ void Printers::add(const QString &address, const QString &title, const QString &
         read();
     };
     connect(process, &QProcess::finished, this, [process, done](int code, QProcess::ExitStatus status) {
-        QString message = QString::fromLocal8Bit(process->readAllStandardError()).trimmed();
+        process->setReadChannel(QProcess::StandardError);
+        QString message = QString::fromLocal8Bit(process->read(8192)).trimmed();
         if (message.startsWith(u"lpadmin: "))
             message.remove(0, 9);
         const bool ok = status == QProcess::NormalExit && code == 0;
@@ -404,17 +428,6 @@ void Printers::remove(const QString &name)
         lines.removeIf([&gone](const QByteArrayList &line) { return line.at(1) == gone || line.at(1).startsWith(gone + '/'); });
     });
     run(u"lpadmin"_s, {u"-x"_s, clean}, "remove a printer (lpadmin)");
-}
-
-static bool validPrinterName(const QString &name)
-{
-    if (name.isEmpty() || name.startsWith(u'-') || name.size() > 128)
-        return false;
-    for (const QChar c : name) {
-        if (c.isSpace() || c == u'/' || c == u'\\')
-            return false;
-    }
-    return true;
 }
 
 void Printers::printTestPage(const QString &name)

@@ -236,10 +236,10 @@ void WiFi::findDevice()
     };
     WirelessDevice::Ptr found;
     for (const Device::Ptr &device : networkInterfaces()) {
-        if (device->type() != Device::Wifi)
+        if (!device || device->type() != Device::Wifi)
             continue;
         const auto wireless = device.objectCast<WirelessDevice>();
-        if (!found || rank(wireless) > rank(found))
+        if (wireless && (!found || rank(wireless) > rank(found)))
             found = wireless;
     }
     // A test radio, by its interface's name.
@@ -550,6 +550,8 @@ QString WiFi::privateAddressFor(const QString &ssid) const
 
 void WiFi::setPrivateAddressFor(const QString &ssid, const QString &mode)
 {
+    if (ssid.isEmpty() || (mode != QLatin1String("off") && mode != QLatin1String("fixed") && mode != QLatin1String("rotating")))
+        return;
     KConfigGroup kept = privateAddresses();
     if (mode == QLatin1String("off"))
         kept.deleteEntry(ssid);

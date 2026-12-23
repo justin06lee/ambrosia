@@ -78,8 +78,10 @@ Accounts::~Accounts()
     }
     if (m_pty >= 0)
         ::close(m_pty);
-    m_old.fill('\0');
-    m_new.fill('\0');
+    if (!m_old.isEmpty())
+        ::explicit_bzero(m_old.data(), size_t(m_old.size()));
+    if (!m_new.isEmpty())
+        ::explicit_bzero(m_new.data(), size_t(m_new.size()));
     m_old.clear();
     m_new.clear();
 }
@@ -213,6 +215,12 @@ void Accounts::deleteUser(qlonglong uid, bool removeHome)
 // answer between them.
 void Accounts::createUser(const QString &fullName, const QString &name, const QString &password, bool admin)
 {
+    if (name.isEmpty() || !nameProblem(name).isEmpty()) {
+        Q_EMIT createDone(false, tr("That account name can't be used."));
+        return;
+    }
+    QString cleanFull = fullName.trimmed();
+    cleanFull.remove(u':').remove(u'\r').remove(u'\n');
     const QString hash = hashed(password);
     if (hash.isEmpty()) {
         Q_EMIT createDone(false, tr("The password couldn't be stored."));
@@ -223,7 +231,7 @@ void Accounts::createUser(const QString &fullName, const QString &name, const QS
         return;
     }
     QDBusMessage message = QDBusMessage::createMethodCall(accounts, accountsPath, accounts, u"CreateUser"_s);
-    message.setArguments({name, fullName, admin ? 1 : 0});
+    message.setArguments({name, cleanFull, admin ? 1 : 0});
     message.setInteractiveAuthorizationAllowed(true);
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message, 120000), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, hash] {
