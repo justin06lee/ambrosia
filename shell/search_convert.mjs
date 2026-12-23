@@ -1361,3 +1361,103 @@ export function parseWeatherQuery(raw) {
         return "";
     return city.replace(/\s+/g, " ");
 }
+
+// Parse key=value system status lines from Search.qml's fast sysStatusReader.
+export function parseSystemStatus(raw) {
+    const out = {
+        host: "",
+        ip: "",
+        uptime: "",
+        memSummary: "",
+        memDetail: "",
+        diskSummary: "",
+        diskDetail: "",
+    };
+    const kv = {};
+    for (const line of String(raw ?? "").split(/\r?\n/)) {
+        const eq = line.indexOf("=");
+        if (eq <= 0) continue;
+        kv[line.slice(0, eq).trim()] = line.slice(eq + 1).trim();
+    }
+    if (kv.host) out.host = kv.host;
+    if (kv.ip) out.ip = kv.ip;
+    const up = Number(kv.uptimeSec);
+    if (Number.isFinite(up) && up >= 0 && kv.uptimeSec !== undefined && kv.uptimeSec !== "") {
+        const totalMin = Math.floor(up / 60);
+        const days = Math.floor(totalMin / 1440);
+        const hrs = Math.floor((totalMin % 1440) / 60);
+        const mins = totalMin % 60;
+        const parts = [];
+        if (days > 0) parts.push(`${days}d`);
+        if (hrs > 0 || days > 0) parts.push(`${hrs}h`);
+        parts.push(`${mins}m`);
+        out.uptime = parts.join(" ");
+    }
+    const usedMb = Number(kv.memUsedMb);
+    const totalMb = Number(kv.memTotalMb);
+    if (Number.isFinite(usedMb) && Number.isFinite(totalMb) && totalMb > 0) {
+        const usedGb = (usedMb / 1024).toFixed(1);
+        const totalGb = (totalMb / 1024).toFixed(1);
+        const pct = Math.round((usedMb / totalMb) * 100);
+        out.memSummary = `${usedGb} GB / ${totalGb} GB (${pct}%)`;
+        const freeGb = Math.max(0, (totalMb - usedMb) / 1024).toFixed(1);
+        out.memDetail = `${freeGb} GB available · Open Activity Monitor`;
+    }
+    const availGb = Number(kv.diskAvailGb);
+    const diskTotalGb = Number(kv.diskTotalGb);
+    if (Number.isFinite(availGb) && Number.isFinite(diskTotalGb) && diskTotalGb > 0) {
+        const usedGb = Math.max(0, diskTotalGb - availGb);
+        const pct = Math.round((usedGb / diskTotalGb) * 100);
+        out.diskSummary = `${availGb} GB available of ${diskTotalGb} GB`;
+        out.diskDetail = `${usedGb} GB used (${pct}%) · Open Storage Settings`;
+    }
+    return out;
+}
+
+// Match live Spotlight system status queries: ip, uptime, ram/memory, disk/storage.
+export function matchSystemStatusQuery(raw, status) {
+    if (!status) return null;
+    const q = String(raw ?? "").trim().toLowerCase();
+    if (!q) return null;
+    if ((q === "ip" || q === "my ip" || q === "local ip" || q === "ip address") && status.ip) {
+        return {
+            kind: "ip",
+            answer: status.ip,
+            copyValue: status.ip,
+            detail: status.host ? `Local IP · ${status.host} · Click to copy` : "Local IP Address · Click to copy",
+            category: "System",
+            icon: "network-wired",
+        };
+    }
+    if ((q === "uptime" || q === "system uptime") && status.uptime) {
+        return {
+            kind: "uptime",
+            answer: status.uptime,
+            copyValue: status.uptime,
+            detail: status.host ? `System Uptime · ${status.host}` : "System Uptime",
+            category: "System",
+            icon: "preferences-system-time",
+        };
+    }
+    if ((q === "ram" || q === "memory" || q === "memory usage" || q === "ram usage") && status.memSummary) {
+        return {
+            kind: "memory",
+            answer: status.memSummary,
+            copyValue: status.memSummary,
+            detail: status.memDetail || "Memory Usage",
+            category: "System",
+            icon: "org.ambrosia.activitymonitor",
+        };
+    }
+    if ((q === "disk" || q === "disk space" || q === "storage" || q === "free space") && status.diskSummary) {
+        return {
+            kind: "disk",
+            answer: status.diskSummary,
+            copyValue: status.diskSummary,
+            detail: status.diskDetail || "Disk Space",
+            category: "System",
+            icon: "drive-harddisk",
+        };
+    }
+    return null;
+}
