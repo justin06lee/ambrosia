@@ -159,4 +159,6 @@ test("RPN topValue supports live View ▸ Convert and Programmer RPN supports 64
   expect(Rpn.rows(Rpn.pasted(Rpn.start(), "$1,234.56")!)).toEqual(["1,234.56"]);
   expect(Rpn.rows(Rpn.pasted(Rpn.start(), "−€99.50")!)).toEqual(["−99.5"]);
   expect(Rpn.pasted(Rpn.start(), "1 + 2")).toBeNull();
+  expect(Rpn.copied({})).toBe("0");
+  expect(Rpn.copied(null)).toBe("0");
 });

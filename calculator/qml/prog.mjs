@@ -133,7 +133,7 @@ function flipped(a, bits) {
 const figures = "0123456789ABCDEF";
 // A value's digits in a base.
 export function digits(a, base) {
-    if (isZero(a))
+    if (!a || !Number.isInteger(base) || base < 2 || base > 16 || isZero(a))
         return "0";
     let out = "";
     const by = [0, base];
@@ -146,7 +146,7 @@ export function digits(a, base) {
 }
 // Digits in a base as a value, or null when they are none, or too many.
 export function parsed(text, base) {
-    if (text === "")
+    if (typeof text !== "string" || text === "" || !Number.isInteger(base) || base < 2 || base > 16)
         return null;
     let out = zero;
     const by = [0, base];
@@ -166,11 +166,11 @@ const tight = ["+", "−", "×", "÷"];
 const worded = ["mod", "AND", "OR", "XOR", "NOR", "<<", ">>", "RoL", "RoR"];
 // From the loosest to the tightest.
 const levels = [["OR", "NOR"], ["XOR"], ["<<", ">>", "RoL", "RoR"], ["+", "−"], ["AND"], ["×", "÷", "mod"]];
-const prefixes = { NOT: "NOT ", NEG: "NEG " };
-const functions = { "": "(", flip8: "flip₈(", flip16: "flip₁₆(" };
+const prefixes = Object.assign(Object.create(null), { NOT: "NOT ", NEG: "NEG " });
+const functions = Object.assign(Object.create(null), { "": "(", flip8: "flip₈(", flip16: "flip₁₆(" });
 // A key that puts in an operator and the 1 it goes by.
-const byOne = { "<<": "<<", ">>": ">>", RoL: "RoL", RoR: "RoR" };
-const keyOps = { "X<<Y": "<<", "X>>Y": ">>" };
+const byOne = Object.assign(Object.create(null), { "<<": "<<", ">>": ">>", RoL: "RoL", RoR: "RoR" });
+const keyOps = Object.assign(Object.create(null), { "X<<Y": "<<", "X>>Y": ">>" });
 
 export function start(base = 16) {
     return { tokens: [], result: null, asked: "", base: base, cleared: false };
@@ -221,19 +221,37 @@ export function evaluate(tokens) {
     if (list.length === 0)
         return zero;
     let at = 0;
+    let recDepth = 0;
+    const MAX_DEPTH = 64;
     function value() {
         const token = list[at++];
         if (token === undefined)
             return zero;
         if (token.pre !== undefined) {
-            const v = value();
-            return token.pre === "NOT" ? not(v) : negated(v);
+            if (++recDepth > MAX_DEPTH) {
+                --recDepth;
+                return zero;
+            }
+            try {
+                const v = value();
+                return token.pre === "NOT" ? not(v) : negated(v);
+            } finally {
+                --recDepth;
+            }
         }
         if (token.open !== undefined) {
-            const v = level(0);
-            if (list[at] !== undefined && list[at].close)
-                ++at;
-            return token.open === "flip8" ? flipped(v, 8) : token.open === "flip16" ? flipped(v, 16) : v;
+            if (++recDepth > MAX_DEPTH) {
+                --recDepth;
+                return zero;
+            }
+            try {
+                const v = level(0);
+                if (list[at] !== undefined && list[at].close)
+                    ++at;
+                return token.open === "flip8" ? flipped(v, 8) : token.open === "flip16" ? flipped(v, 16) : v;
+            } finally {
+                --recDepth;
+            }
         }
         return token.n !== undefined ? token.n : zero;
     }

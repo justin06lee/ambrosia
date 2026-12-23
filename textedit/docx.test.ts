@@ -429,3 +429,14 @@ test("DOCX w:caps uppercase runs, physical indent units (in/cm/mm/pc), and 3-dig
     expect(parsed.paragraphs[0].runs[0].text).toBe("HEADING ONE");
     expect(parsed.paragraphs[0].runs[0].color).toBe("#ff00aa");
 });
+
+test("XML reader guards prototype entity/namespace keys, null source, and deep find()", async () => {
+    // @ts-ignore
+    const Xml = await import("./qml/xml.mjs");
+    const root = Xml.xml(`<a xmlns:x="constructor" __proto__="bad">&constructor; &toString;</a>`, {});
+    expect(root.c[0].t).toBe("&constructor; &toString;");
+    expect(Object.prototype.hasOwnProperty.call(root.c[0].a, "__proto__")).toBe(false);
+    expect(Xml.xml(null as any).c).toEqual([]);
+    expect(Xml.find(undefined, "x")).toBeUndefined();
+    expect(Xml.escaped(null as any)).toBe("");
+});

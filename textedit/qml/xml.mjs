@@ -1,7 +1,7 @@
 // XML, read: the tree docx.mjs and odt.mjs take their documents' parts
 // as. (Kept to the JavaScript QML's engine runs, as rtf.mjs is.)
 
-const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" };
+const entities = Object.assign(Object.create(null), { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" });
 
 function unescaped(text) {
     if (text.indexOf("&") < 0)
@@ -27,10 +27,12 @@ function unescaped(text) {
 export function xml(source, namespaces, mixed) {
     namespaces = namespaces ?? {};
     const root = { n: "", a: {}, c: [], t: "" };
+    if (typeof source !== "string" || source.length === 0)
+        return root;
     const open = [root];
     // What each prefix in use stands for where the reading is ("" for
     // names without one), for those that aren't ours already.
-    const scopes = [{}];
+    const scopes = [Object.create(null)];
     const named = (name, scope, attribute) => {
         const colon = name.indexOf(":");
         if (colon < 0 && attribute)
@@ -110,18 +112,23 @@ export function xml(source, namespaces, mixed) {
         let scope = scopes[scopes.length - 1];
         if (space >= 0) {
             attribute.lastIndex = 0;
-            for (let found = attribute.exec(inner); found; found = attribute.exec(inner))
+            for (let found = attribute.exec(inner); found; found = attribute.exec(inner)) {
+                if (found[1] === "__proto__")
+                    continue;
                 node.a[found[1]] = unescaped(found[2] ?? found[3]);
+            }
             // A namespace named here, for this element and those in it.
             if (inner.indexOf("xmlns") >= 0) {
                 let fresh = null;
                 for (const key in node.a) {
                     if (key !== "xmlns" && !key.startsWith("xmlns:"))
                         continue;
-                    const prefix = key.slice(6), to = namespaces[node.a[key]];
+                    const prefix = key.slice(6);
+                    const uri = node.a[key];
+                    const to = Object.prototype.hasOwnProperty.call(namespaces, uri) ? namespaces[uri] : undefined;
                     if ((to === undefined || to === prefix) && scope[prefix] === undefined)
                         continue;
-                    fresh = fresh ?? Object.assign({}, scope);
+                    fresh = fresh ?? Object.assign(Object.create(null), scope);
                     if (to === undefined || to === prefix)
                         delete fresh[prefix];
                     else
@@ -139,8 +146,12 @@ export function xml(source, namespaces, mixed) {
         if (any) {
             node.n = named(node.n, scope, false);
             const renamed = {};
-            for (const key in node.a)
-                renamed[key.startsWith("xmlns") ? key : named(key, scope, true)] = node.a[key];
+            for (const key in node.a) {
+                const target = key.startsWith("xmlns") ? key : named(key, scope, true);
+                if (target === "__proto__")
+                    continue;
+                renamed[target] = node.a[key];
+            }
             node.a = renamed;
         }
         top.c.push(node);
@@ -157,11 +168,14 @@ export const child = (node, name) => node ? node.c.find(c => c.n === name) : und
 export const children = (node, name) => node ? node.c.filter(c => c.n === name) : [];
 
 /** The first element of a name anywhere inside an element. */
-export function find(node, name) {
+export function find(node, name, depth) {
+    const level = depth ?? 0;
+    if (!node || !node.c || level > 256)
+        return undefined;
     for (const c of node.c) {
         if (c.n === name)
             return c;
-        const deeper = find(c, name);
+        const deeper = find(c, name, level + 1);
         if (deeper)
             return deeper;
     }
@@ -214,6 +228,8 @@ export function sideOf(cell, i) {
 
 /** Text as an XML file holds it (what XML has no way to say is left out). */
 export function escaped(text) {
+    if (!text)
+        return "";
     let out = "";
     for (const ch of text) {
         const code = ch.codePointAt(0);

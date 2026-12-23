@@ -137,7 +137,7 @@ export const categories = [
     ] },
 ];
 
-const byId = {};
+const byId = Object.create(null);
 for (const category of categories)
     for (const one of category.units)
         byId[one.id] = Object.assign(one, { category: category.name });
@@ -155,16 +155,24 @@ export function unitsOf(category) {
 }
 
 function toBase(one, value, rates) {
-    if (one.currency)
-        return one.id === "EUR" ? value : value / (rates?.[one.id] ?? NaN);
+    if (one.currency) {
+        if (one.id === "EUR")
+            return value;
+        const rate = rates && Object.prototype.hasOwnProperty.call(rates, one.id) ? rates[one.id] : NaN;
+        return rate > 0 ? value / rate : NaN;
+    }
     if (one.per !== undefined)
         return one.per / value;
     return (value + (one.shift ?? 0)) * one.factor + (one.offset ?? 0);
 }
 
 function fromBase(one, value, rates) {
-    if (one.currency)
-        return one.id === "EUR" ? value : value * (rates?.[one.id] ?? NaN);
+    if (one.currency) {
+        if (one.id === "EUR")
+            return value;
+        const rate = rates && Object.prototype.hasOwnProperty.call(rates, one.id) ? rates[one.id] : NaN;
+        return rate > 0 ? value * rate : NaN;
+    }
     if (one.per !== undefined)
         return one.per / value;
     return (value - (one.offset ?? 0)) / one.factor - (one.shift ?? 0);
@@ -184,7 +192,7 @@ export function converted(value, from, to, rates) {
 
 // What a unit is usually wanted in: the one the other line takes when a
 // unit of another kind is chosen (a Mac's gives pounds for kilograms).
-const partners = {
+const partners = Object.assign(Object.create(null), {
     degree: "radian", radian: "degree", "square meter": "square foot", "square foot": "square meter", "square kilometer": "square mile",
     "square mile": "square kilometer", hectare: "acre", acre: "hectare", megabyte: "gigabyte", gigabyte: "megabyte", byte: "bit", bit: "byte",
     joule: "calorie", calorie: "joule", kilocalorie: "kilojoule", kilojoule: "kilocalorie", newton: "pound-force", "pound-force": "newton",
@@ -196,18 +204,19 @@ const partners = {
     hour: "minute", minute: "second", second: "minute", day: "hour", week: "day", year: "day", liter: "gallon", gallon: "liter",
     milliliter: "fluid ounce", "fluid ounce": "milliliter", cup: "milliliter", kilogram: "pound", pound: "kilogram", gram: "ounce", ounce: "gram",
     stone: "kilogram", "metric ton": "short ton", "short ton": "metric ton", EUR: "USD", USD: "EUR",
-};
+});
+
+const ukPartners = Object.assign(Object.create(null), {
+    liter: "uk gallon",
+    milliliter: "uk fluid ounce",
+    "uk gallon": "liter",
+    "uk pint": "liter",
+    "uk quart": "liter",
+    "uk fluid ounce": "milliliter",
+});
 
 export function partnerOf(id, region) {
     if (region && region.measurement === "uk") {
-        const ukPartners = {
-            liter: "uk gallon",
-            milliliter: "uk fluid ounce",
-            "uk gallon": "liter",
-            "uk pint": "liter",
-            "uk quart": "liter",
-            "uk fluid ounce": "milliliter",
-        };
         if (ukPartners[id] !== undefined)
             return ukPartners[id];
     }
@@ -310,7 +319,7 @@ export function chosen(pair, line, id, region) {
 
 // How long ago the rates were fetched, as the picker's foot says it.
 export function updated(at, now) {
-    if (!(at > 0))
+    if (!(at > 0) || !Number.isFinite(at) || !Number.isFinite(now))
         return "No rates yet";
     const minutes = Math.floor((now - at) / 60000);
     if (minutes < 1)

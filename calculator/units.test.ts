@@ -118,6 +118,17 @@ test("recent units deduplicate, cap length, and unclosedParens counts open brack
   expect(Units.unclosedParens("(2+3)")).toBe(0);
 });
 
+test("prototype keys, invalid rates, and non-finite timestamps are safely handled", () => {
+  expect(Units.unitOf("constructor")).toBeUndefined();
+  expect(Units.categoryOf("toString")).toBe("");
+  expect(Units.partnerOf("toString")).toBe("");
+  expect(Units.partnerOf("constructor", { measurement: "uk" })).toBe("");
+  expect(Number.isNaN(Units.converted(10, "USD", "EUR", { USD: 0 }))).toBe(true);
+  expect(Number.isNaN(Units.converted(10, "USD", "EUR", { USD: -1.5 }))).toBe(true);
+  expect(Units.updated(1_800_000_000_000, NaN)).toBe("No rates yet");
+  expect(Units.updated(Infinity, 1_800_000_000_000)).toBe("No rates yet");
+});
+
 test("region-aware partners and defaultPair honor temperature and measurement preferences", () => {
   expect(Units.partnerOf("liter", { measurement: "uk" })).toBe("uk gallon");
   expect(Units.partnerOf("milliliter", { measurement: "uk" })).toBe("uk fluid ounce");
