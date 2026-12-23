@@ -579,6 +579,45 @@ Window {
         if (minutes !== 0)
             alter(key, (each) => Logic.stretch(each, minutes));
     }
+    // Drag-to-Sidebar calendar target & Option-drag duplication.
+    property string dragEventKey: ""
+    property string dragHoverCalId: ""
+    function updateSidebarDrop(fromItem, x, y) {
+        if (!sidebar.visible || !fromItem) {
+            dragHoverCalId = "";
+            return;
+        }
+        const pt = fromItem.mapToItem(sidebar, x, y);
+        dragHoverCalId = sidebar.calendarAt(pt.x, pt.y);
+    }
+    function finishSidebarDrop(key) {
+        const target = dragHoverCalId;
+        dragEventKey = "";
+        dragHoverCalId = "";
+        if (target === "" || key === "" || Logic.isReminder(key))
+            return false;
+        setCalendar(key, target);
+        return true;
+    }
+    function cancelSidebarDrop() {
+        dragEventKey = "";
+        dragHoverCalId = "";
+    }
+    function duplicateBy(key, days, minutes) {
+        if (days === 0 && minutes === 0)
+            return;
+        const at = find(key);
+        if (at === null)
+            return;
+        let copy = null;
+        change([at.calendar.id], () => {
+            copy = Logic.duplicate(at.calendar, at.event, at.day, Date.now());
+            Logic.shift(copy, days, minutes);
+        });
+        card = "";
+        if (copy !== null)
+            chosen = Logic.keyOf(at.calendar, copy, copy.start.date);
+    }
     function deleteChosen() {
         if (Logic.isReminder(chosen)) {
             deleteReminder(chosen);

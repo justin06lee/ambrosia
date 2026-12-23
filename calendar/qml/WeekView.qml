@@ -338,25 +338,40 @@ Item {
                     week.window.takeKeys();
                 }
                 onPositionChanged: (mouse) => {
-                    if (!pressed || week.single || !(mouse.buttons & Qt.LeftButton))
+                    if (!pressed || !(mouse.buttons & Qt.LeftButton))
                         return;
                     const by = mapToItem(week, mouse.x, mouse.y).x - from;
                     if (week.dragging === "" && Math.abs(by) > 6) {
                         week.stretching = false;
                         week.dragMinutes = 0;
                         week.dragging = bar.shown.key;
+                        if (!bar.reminder)
+                            week.window.dragEventKey = bar.shown.key;
                     }
-                    if (week.dragging !== "")
-                        week.dragDays = Math.round(by / week.columnWidth);
+                    if (week.dragging !== "") {
+                        week.dragDays = week.single ? 0 : Math.round(by / week.columnWidth);
+                        if (!bar.reminder)
+                            week.window.updateSidebarDrop(this, mouse.x, mouse.y);
+                    }
                 }
-                onReleased: {
+                onReleased: (mouse) => {
                     const key = week.dragging, by = week.dragDays;
                     week.dragging = "";
                     week.dragDays = 0;
-                    if (key !== "" && by !== 0)
-                        Qt.callLater(week.window.moveBy, key, by, 0);
+                    if (key !== "" && !bar.reminder && week.window.finishSidebarDrop(key))
+                        return;
+                    week.window.cancelSidebarDrop();
+                    if (key !== "" && by !== 0) {
+                        if (!bar.reminder && (mouse.modifiers & Qt.AltModifier))
+                            Qt.callLater(week.window.duplicateBy, key, by, 0);
+                        else
+                            Qt.callLater(week.window.moveBy, key, by, 0);
+                    }
                 }
-                onCanceled: week.dragging = ""
+                onCanceled: {
+                    week.dragging = "";
+                    week.window.cancelSidebarDrop();
+                }
                 onDoubleClicked: week.window.openCard(bar.shown.key, false)
             }
             Tick {
@@ -627,25 +642,37 @@ Item {
                         if (week.dragging === "" && Math.abs(byX) + Math.abs(byY) > 6) {
                             week.stretching = foot;
                             week.dragging = block.shown.key;
+                            if (!foot && !block.reminder)
+                                week.window.dragEventKey = block.shown.key;
                         }
                         if (week.dragging === "")
                             return;
                         week.dragMinutes = Math.round(byY / week.hourHeight * 4) * 15;
                         week.dragDays = foot || week.single ? 0 : Math.round(byX / week.columnWidth);
+                        if (!foot && !block.reminder)
+                            week.window.updateSidebarDrop(this, mouse.x, mouse.y);
                     }
-                    onReleased: {
+                    onReleased: (mouse) => {
                         const key = week.dragging, days = week.dragDays, minutes = week.dragMinutes, foot = week.stretching;
                         week.dragging = "";
                         week.dragDays = 0;
                         week.dragMinutes = 0;
                         if (key === "")
                             return;
+                        if (!foot && !block.reminder && week.window.finishSidebarDrop(key))
+                            return;
+                        week.window.cancelSidebarDrop();
                         if (foot)
                             Qt.callLater(week.window.resizeBy, key, minutes);
+                        else if (!block.reminder && (mouse.modifiers & Qt.AltModifier))
+                            Qt.callLater(week.window.duplicateBy, key, days, minutes);
                         else
                             Qt.callLater(week.window.moveBy, key, days, minutes);
                     }
-                    onCanceled: week.dragging = ""
+                    onCanceled: {
+                        week.dragging = "";
+                        week.window.cancelSidebarDrop();
+                    }
                     onDoubleClicked: week.window.openCard(block.shown.key, false)
                 }
                 Tick {

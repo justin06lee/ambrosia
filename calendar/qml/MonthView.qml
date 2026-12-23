@@ -310,18 +310,34 @@ Item {
                 onPositionChanged: (mouse) => {
                     if (piece.shown === null || !pressed || !(mouse.buttons & Qt.LeftButton))
                         return;
-                    if (month.dragging === "" && Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) > 6)
+                    if (month.dragging === "" && Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) > 6) {
                         month.dragging = piece.shown.key;
-                    if (month.dragging !== "")
+                        if (!piece.reminder)
+                            month.window.dragEventKey = piece.shown.key;
+                    }
+                    if (month.dragging !== "") {
                         month.dragTo = over(mouse);
+                        if (!piece.reminder)
+                            month.window.updateSidebarDrop(this, mouse.x, mouse.y);
+                    }
                 }
-                onReleased: {
+                onReleased: (mouse) => {
                     const key = month.dragging, by = key === "" ? 0 : Logic.daysBetween(month.dragFrom, month.dragTo);
                     month.dragging = "";
-                    if (key !== "" && by !== 0)
-                        Qt.callLater(month.window.moveBy, key, by, 0);
+                    if (key !== "" && !piece.reminder && month.window.finishSidebarDrop(key))
+                        return;
+                    month.window.cancelSidebarDrop();
+                    if (key !== "" && by !== 0) {
+                        if (!piece.reminder && (mouse.modifiers & Qt.AltModifier))
+                            Qt.callLater(month.window.duplicateBy, key, by, 0);
+                        else
+                            Qt.callLater(month.window.moveBy, key, by, 0);
+                    }
                 }
-                onCanceled: month.dragging = ""
+                onCanceled: {
+                    month.dragging = "";
+                    month.window.cancelSidebarDrop();
+                }
                 onClicked: {
                     if (piece.modelData.more > 0)
                         month.window.goTo(piece.modelData.day, "day");
