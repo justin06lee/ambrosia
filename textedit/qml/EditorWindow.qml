@@ -1481,7 +1481,14 @@ Window {
             onWidthChanged: win.laid += 1
             onTextChanged: { win.laid += 1; win.refreshMathSuggestion(); }
             onCursorPositionChanged: win.refreshMathSuggestion()
-            Keys.onPressed: (event) => event.accepted = win.smartKey(event)
+            Keys.onPressed: (event) => {
+                const bare = !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier));
+                if (event.key === Qt.Key_Tab && bare && win.mathSuggestion !== "") {
+                    event.accepted = win.acceptMathSuggestion();
+                    return;
+                }
+                event.accepted = win.smartKey(event);
+            }
         }
     }
 

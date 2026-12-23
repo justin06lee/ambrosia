@@ -534,7 +534,19 @@ Window {
             view.findNext(direction);
     }
     function keyPressed(event) {
-        if (!view || !showsDocument || (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)))
+        if (!view || !showsDocument)
+            return;
+        const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        if (cmd && !(event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Period) {
+            if (slideshowActive) stopSlideshow();
+            else if (contactSheet) exitContactSheet();
+            else if (magnifierOn) magnifierOn = false;
+            else if (toolbar.search.text !== "") toolbar.search.text = "";
+            else view.clearSelection();
+            event.accepted = true;
+            return;
+        }
+        if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))
             return;
         if (slideshowActive) {
             switch (event.key) {
@@ -558,6 +570,8 @@ Window {
             case Qt.Key_Right: contactSheetView.step(1, 0); event.accepted = true; return;
             case Qt.Key_Up: contactSheetView.step(0, -1); event.accepted = true; return;
             case Qt.Key_Down: contactSheetView.step(0, 1); event.accepted = true; return;
+            case Qt.Key_Home: contactSheetView.step(-100000, 0); event.accepted = true; return;
+            case Qt.Key_End: contactSheetView.step(100000, 0); event.accepted = true; return;
             case Qt.Key_Return:
             case Qt.Key_Enter: contactSheetView.openSelected(); event.accepted = true; return;
             case Qt.Key_Escape: exitContactSheet(); event.accepted = true; return;

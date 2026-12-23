@@ -578,18 +578,27 @@ Window {
     function keyPressed(event) {
         if (mathNotes)
             return;
-        // The sheet takes the keys while it asks: Escape is Cancel.
+        // The sheet takes the keys while it asks: Escape/⌘. is Cancel, Return deletes.
+        const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
         if (deleting) {
-            if (event.key === Qt.Key_Escape)
+            if (event.key === Qt.Key_Escape || (cmd && event.key === Qt.Key_Period))
                 deleting = false;
+            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                deleteEntry();
             event.accepted = true;
             return;
         }
-        if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+        if (cmd && !(event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Period) {
+            event.accepted = true;
+            typed("ac");
             return;
-        // ↑ and ↓ go through the list's sums while one is chosen.
-        if ((event.key === Qt.Key_Up || event.key === Qt.Key_Down) && !(event.modifiers & Qt.AltModifier)) {
-            event.accepted = stepEntry(event.key === Qt.Key_Up ? -1 : 1, !!(event.modifiers & Qt.ShiftModifier));
+        }
+        if (cmd)
+            return;
+        // ↑/↓/Home/End go through the list's sums while one is chosen.
+        if ((event.key === Qt.Key_Up || event.key === Qt.Key_Down || event.key === Qt.Key_Home || event.key === Qt.Key_End) && !(event.modifiers & Qt.AltModifier)) {
+            const delta = event.key === Qt.Key_Up ? -1 : event.key === Qt.Key_Down ? 1 : (event.key === Qt.Key_Home ? -100000 : 100000);
+            event.accepted = stepEntry(delta, !!(event.modifiers & Qt.ShiftModifier));
             return;
         }
         const text = event.text;
