@@ -388,6 +388,7 @@ export function info(family, details) {
         ]),
         details: rows([
             said("Format", styles.map(style => style.format), true),
+            said("Variation Axes", styles.map(style => style.axes), true),
             said("System Font", [family.user ? "No" : "Yes"], false),
             said("Designer", styles.map(style => style.designer), true),
             said("Manufacturer", styles.map(style => style.manufacturer), true),

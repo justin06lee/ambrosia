@@ -12,18 +12,21 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
 #include <QTimer>
 
 #include <algorithm>
+#include <cmath>
 
 #include <fontconfig/fontconfig.h>
 #include <fontconfig/fcfreetype.h>
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
+#include FT_MULTIPLE_MASTERS_H
 #include FT_SFNT_NAMES_H
 #include FT_TRUETYPE_IDS_H
 #include FT_TRUETYPE_TABLES_H
@@ -298,11 +301,63 @@ QString xmlEscape(const QString &in)
     return out;
 }
 
-QString buildRejectFontConfigXml(const QStringList &disabledFamilies)
+QString formatAxisBound(FT_Fixed value)
+{
+    const double d = double(value) / 65536.0;
+    const double rounded = std::round(d * 100.0) / 100.0;
+    if (std::abs(rounded - std::round(rounded)) < 0.005)
+        return QString::number(qint64(std::llround(rounded)));
+    return QString::number(rounded, 'f', 2).remove(QRegularExpression(QStringLiteral("\\.?0+$")));
+}
+
+QString variationAxes(FT_Face face)
+{
+    if (!face || !FT_HAS_MULTIPLE_MASTERS(face))
+        return {};
+    FT_MM_Var *mm = nullptr;
+    if (FT_Get_MM_Var(face, &mm) != 0 || !mm)
+        return {};
+    QStringList out;
+    for (FT_UInt i = 0; i < mm->num_axis; ++i) {
+        const FT_Var_Axis &ax = mm->axis[i];
+        const unsigned long t = ax.tag;
+        const char tagChars[5] = {
+            char((t >> 24) & 0xFF), char((t >> 16) & 0xFF),
+            char((t >> 8) & 0xFF), char(t & 0xFF), '\0'
+        };
+        const QString tag = QString::fromLatin1(tagChars).trimmed();
+        const QString name = ax.name ? QString::fromUtf8(ax.name).trimmed() : tag;
+        const QString lo = formatAxisBound(ax.minimum);
+        const QString hi = formatAxisBound(ax.maximum);
+        out << (tag.isEmpty() || name.compare(tag, Qt::CaseInsensitive) == 0
+                    ? QStringLiteral("%1: %2–%3").arg(name, lo, hi)
+                    : QStringLiteral("%1 (%2): %3–%4").arg(name, tag, lo, hi));
+    }
+    FT_Done_MM_Var(freetype(), mm);
+    return out.join(QStringLiteral(", "));
+}
+
+QString globEscape(const QString &path)
+{
+    QString out;
+    out.reserve(path.size());
+    for (const QChar c : path) {
+        if (c == QLatin1Char('*') || c == QLatin1Char('?') || c == QLatin1Char('['))
+            out += QStringLiteral("[%1]").arg(c);
+        else
+            out += c;
+    }
+    return out;
+}
+
+QString buildRejectFontConfigXml(const QStringList &disabledFamilies, const QStringList &disabledPaths)
 {
     QStringList sorted = disabledFamilies;
     sorted.removeDuplicates();
     std::sort(sorted.begin(), sorted.end());
+    QStringList sortedPaths = disabledPaths;
+    sortedPaths.removeDuplicates();
+    std::sort(sortedPaths.begin(), sortedPaths.end());
     QStringList lines;
     lines << QStringLiteral("<?xml version=\"1.0\"?>");
     lines << QStringLiteral("<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">");
@@ -316,6 +371,11 @@ QString buildRejectFontConfigXml(const QStringList &disabledFamilies)
         lines << QStringLiteral("      <pattern>");
         lines << QStringLiteral("        <patelt name=\"family\"><string>%1</string></patelt>").arg(xmlEscape(fam));
         lines << QStringLiteral("      </pattern>");
+    }
+    for (const QString &path : std::as_const(sortedPaths)) {
+        if (path.trimmed().isEmpty())
+            continue;
+        lines << QStringLiteral("      <glob>%1</glob>").arg(xmlEscape(globEscape(path)));
     }
     lines << QStringLiteral("    </rejectfont>");
     lines << QStringLiteral("  </selectfont>");
@@ -524,6 +584,7 @@ QString Library::disabledStorePath() const
 void Library::loadDisabled()
 {
     m_disabledFiles.clear();
+    m_disabledPaths.clear();
     QFile f(disabledStorePath());
     if (!f.open(QIODevice::ReadOnly))
         return;
@@ -535,11 +596,21 @@ void Library::loadDisabled()
         QStringList files;
         for (const QJsonValue &v : it.value().toArray()) {
             const QString s = v.toString();
-            if (!s.isEmpty())
+            if (!s.isEmpty() && !files.contains(s))
                 files << s;
         }
-        if (!it.key().isEmpty() && !files.isEmpty())
+        if (files.isEmpty())
+            continue;
+        // "_files" (and legacy "Duplicates") stores individually deactivated font file paths
+        // rejected via fontconfig <glob>, rather than whole-family <pattern> rejections.
+        if (it.key() == QLatin1String("_files") || it.key() == QLatin1String("Duplicates")) {
+            for (const QString &p : std::as_const(files)) {
+                if (!m_disabledPaths.contains(p))
+                    m_disabledPaths << p;
+            }
+        } else if (!it.key().isEmpty()) {
             m_disabledFiles.insert(it.key(), files);
+        }
     }
 }
 
@@ -554,6 +625,12 @@ bool Library::saveDisabled() const
             arr.append(p);
         obj.insert(it.key(), arr);
     }
+    if (!m_disabledPaths.isEmpty()) {
+        QJsonArray arr;
+        for (const QString &p : m_disabledPaths)
+            arr.append(p);
+        obj.insert(QStringLiteral("_files"), arr);
+    }
     {
         QSaveFile sf(store);
         if (!sf.open(QIODevice::WriteOnly))
@@ -564,7 +641,7 @@ bool Library::saveDisabled() const
     }
 
     const QString confPath = disabledConfigPath();
-    if (m_disabledFiles.isEmpty()) {
+    if (m_disabledFiles.isEmpty() && m_disabledPaths.isEmpty()) {
         if (QFile::exists(confPath))
             QFile::remove(confPath);
         return true;
@@ -573,7 +650,7 @@ bool Library::saveDisabled() const
     QSaveFile cf(confPath);
     if (!cf.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    cf.write(buildRejectFontConfigXml(m_disabledFiles.keys()).toUtf8());
+    cf.write(buildRejectFontConfigXml(m_disabledFiles.keys(), m_disabledPaths).toUtf8());
     return cf.commit();
 }
 
@@ -640,6 +717,9 @@ QVariantMap Library::details(const QString &family) const
                 style.insert(QStringLiteral("designer"), sfntName(face, TT_NAME_ID_DESIGNER));
                 style.insert(QStringLiteral("license"), sfntName(face, TT_NAME_ID_LICENSE));
                 style.insert(QStringLiteral("embedding"), embedding(face));
+                const QString axes = variationAxes(face);
+                if (!axes.isEmpty())
+                    style.insert(QStringLiteral("axes"), axes);
                 FT_Done_Face(face);
             }
             styles << style;
@@ -806,16 +886,14 @@ int Library::removeFiles(const QStringList &paths)
 
 int Library::disableFiles(const QStringList &paths)
 {
-    QStringList list = m_disabledFiles.value(QStringLiteral("Duplicates"));
     int added = 0;
     for (const QString &path : paths) {
-        if (!path.isEmpty() && !list.contains(path)) {
-            list << path;
+        if (!path.isEmpty() && !m_disabledPaths.contains(path)) {
+            m_disabledPaths << path;
             ++added;
         }
     }
     if (added > 0) {
-        m_disabledFiles.insert(QStringLiteral("Duplicates"), list);
         saveDisabled();
         m_settle->stop();
         refresh();
@@ -836,53 +914,62 @@ QVariantMap Library::validate(const QStringList &files) const
         QStringList issues;
         QString status = QStringLiteral("pass");
         QString family, style;
-        if (!fi.exists() || !fi.isReadable() || fi.size() == 0) {
+        const auto addWarning = [&](const QString &msg) {
+            if (status == QLatin1String("pass"))
+                status = QStringLiteral("warning");
+            if (!issues.contains(msg))
+                issues << msg;
+        };
+        const auto addError = [&](const QString &msg) {
             status = QStringLiteral("error");
-            issues << QStringLiteral("Font file is missing, unreadable, or empty.");
+            if (!issues.contains(msg))
+                issues << msg;
+        };
+        if (!fi.exists() || !fi.isReadable() || fi.size() == 0) {
+            addError(QStringLiteral("Font file is missing, unreadable, or empty."));
         } else {
-            FT_Face face = nullptr;
-            const FT_Error err = FT_New_Face(freetype(), QFile::encodeName(path).constData(), 0, &face);
-            if (err != 0 || !face) {
-                status = QStringLiteral("error");
-                issues << QStringLiteral("Font table structure is unreadable or corrupt (FreeType error %1).").arg(err);
+            FT_Face face0 = nullptr;
+            const FT_Error err0 = FT_New_Face(freetype(), QFile::encodeName(path).constData(), 0, &face0);
+            if (err0 != 0 || !face0) {
+                addError(QStringLiteral("Font table structure is unreadable or corrupt (FreeType error %1).").arg(err0));
             } else {
-                family = QString::fromUtf8(face->family_name ? face->family_name : "");
-                style = QString::fromUtf8(face->style_name ? face->style_name : "");
-                if (face->num_glyphs <= 0) {
-                    status = QStringLiteral("error");
-                    issues << QStringLiteral("Font contains no glyphs.");
-                }
-                if (FT_IS_SCALABLE(face) && face->units_per_EM == 0) {
-                    status = QStringLiteral("error");
-                    issues << QStringLiteral("Invalid units-per-EM in font header.");
-                }
-                if (FT_IS_SFNT(face)) {
-                    if (!FT_Get_Sfnt_Table(face, FT_SFNT_HEAD)) {
-                        status = QStringLiteral("error");
-                        issues << QStringLiteral("Missing required 'head' SFNT table.");
+                const FT_Long numFaces = std::max<FT_Long>(1, std::min<FT_Long>(face0->num_faces, 64));
+                family = QString::fromUtf8(face0->family_name ? face0->family_name : "");
+                style = QString::fromUtf8(face0->style_name ? face0->style_name : "");
+                for (FT_Long fiIdx = 0; fiIdx < numFaces; ++fiIdx) {
+                    FT_Face face = face0;
+                    if (fiIdx > 0) {
+                        face = nullptr;
+                        const FT_Error subErr = FT_New_Face(freetype(), QFile::encodeName(path).constData(), fiIdx, &face);
+                        if (subErr != 0 || !face) {
+                            addError(QStringLiteral("Collection face %1 is unreadable (FreeType error %2).").arg(fiIdx).arg(subErr));
+                            continue;
+                        }
                     }
-                    if (!FT_Get_Sfnt_Table(face, FT_SFNT_HHEA)) {
-                        if (status == QLatin1String("pass"))
-                            status = QStringLiteral("warning");
-                        issues << QStringLiteral("Missing horizontal header ('hhea') table.");
+                    if (face->num_glyphs <= 0)
+                        addError(QStringLiteral("Font contains no glyphs."));
+                    if (FT_IS_SCALABLE(face) && face->units_per_EM == 0)
+                        addError(QStringLiteral("Invalid units-per-EM in font header."));
+                    if (FT_IS_SFNT(face)) {
+                        if (!FT_Get_Sfnt_Table(face, FT_SFNT_HEAD))
+                            addError(QStringLiteral("Missing required 'head' SFNT table."));
+                        if (!FT_Get_Sfnt_Table(face, FT_SFNT_MAXP))
+                            addError(QStringLiteral("Missing required 'maxp' SFNT table."));
+                        if (!FT_Get_Sfnt_Table(face, FT_SFNT_HHEA))
+                            addWarning(QStringLiteral("Missing horizontal header ('hhea') table."));
+                        if (!FT_Get_Sfnt_Table(face, FT_SFNT_POST))
+                            addWarning(QStringLiteral("Missing PostScript ('post') table."));
+                        if (FT_Get_Sfnt_Name_Count(face) == 0)
+                            addWarning(QStringLiteral("Missing 'name' table entries."));
                     }
-                    if (FT_Get_Sfnt_Name_Count(face) == 0) {
-                        if (status == QLatin1String("pass"))
-                            status = QStringLiteral("warning");
-                        issues << QStringLiteral("Missing 'name' table entries.");
-                    }
+                    if (!face->family_name || face->family_name[0] == '\0')
+                        addWarning(QStringLiteral("Font does not declare a family name."));
+                    if (FT_Select_Charmap(face, FT_ENCODING_UNICODE) != 0)
+                        addWarning(QStringLiteral("No Unicode character map (cmap) found."));
+                    if (fiIdx > 0)
+                        FT_Done_Face(face);
                 }
-                if (family.isEmpty()) {
-                    if (status == QLatin1String("pass"))
-                        status = QStringLiteral("warning");
-                    issues << QStringLiteral("Font does not declare a family name.");
-                }
-                if (FT_Select_Charmap(face, FT_ENCODING_UNICODE) != 0) {
-                    if (status == QLatin1String("pass"))
-                        status = QStringLiteral("warning");
-                    issues << QStringLiteral("No Unicode character map (cmap) found.");
-                }
-                FT_Done_Face(face);
+                FT_Done_Face(face0);
             }
         }
         if (status == QLatin1String("pass"))

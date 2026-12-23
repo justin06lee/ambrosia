@@ -78,6 +78,7 @@ private:
 
     QVariantList m_families;
     QHash<QString, QStringList> m_disabledFiles;
+    QStringList m_disabledPaths;
     QFileSystemWatcher *m_watcher = nullptr;
     QTimer *m_settle = nullptr;
 };
