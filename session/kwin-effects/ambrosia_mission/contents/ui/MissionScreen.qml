@@ -27,8 +27,44 @@ Item {
     }
     // The window the arrows are on, as a row of the layout, or -1.
     property int chosen: -1
-    // A window is being carried, perhaps to another desktop.
+    // A window is being carried, perhaps to another desktop or onto another window for Split View.
     property bool carrying: false
+    property int splitTargetIndex: -1
+
+    function cellIndexAtScene(sx, sy, excludeIndex) {
+        for (let i = 0; i < cells.count; i++) {
+            if (i === excludeIndex) continue;
+            const c = cells.itemAt(i);
+            if (!c || !c.wanted || !c.contentItem) continue;
+            const p = c.contentItem.mapFromItem(view, sx, sy);
+            if (p.x >= 0 && p.x <= c.contentItem.width && p.y >= 0 && p.y <= c.contentItem.height)
+                return i;
+        }
+        return -1;
+    }
+
+    function enterSplitView(leftWin, rightWin) {
+        if (!leftWin || !rightWin || leftWin === rightWin) return;
+        KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "");
+        const created = KWin.Workspace.desktops[KWin.Workspace.desktops.length - 1];
+        if (!created) return;
+        leftWin.desktops = [created];
+        rightWin.desktops = [created];
+        KWin.Workspace.currentDesktop = created;
+        const m = 8;
+        const area = KWin.Workspace.clientArea(KWin.Workspace.MaximizeArea ?? 2, view.screen, created);
+        const x0 = area.x + m;
+        const y0 = area.y + m;
+        const W = Math.max(200, area.width - 2 * m);
+        const H = Math.max(200, area.height - 2 * m);
+        const halfW = Math.floor((W - m) / 2);
+        if (leftWin.setMaximize) leftWin.setMaximize(false, false);
+        if (rightWin.setMaximize) rightWin.setMaximize(false, false);
+        leftWin.frameGeometry = Qt.rect(Math.round(x0), Math.round(y0), halfW, Math.round(H));
+        rightWin.frameGeometry = Qt.rect(Math.round(x0 + halfW + m), Math.round(y0), Math.round(W - halfW - m), Math.round(H));
+        KWin.Workspace.activeWindow = rightWin;
+        leave();
+    }
 
     function leave() {
         mission.hide();
@@ -334,7 +370,7 @@ Item {
                             wId: cell.window.internalId
                         }
 
-                        // The window the pointer or the arrows are on.
+                        // The window the pointer or the arrows are on (or targeted for Split View).
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: -Theme.size.mission.ring
@@ -342,7 +378,29 @@ Item {
                             color: "transparent"
                             border.width: Theme.size.mission.ring
                             border.color: Theme.accent.bg
-                            visible: face.lit
+                            visible: face.lit || (view.carrying && view.splitTargetIndex === cell.index)
+                        }
+
+                        // Frosted Split View badge when dragging another window over this one.
+                        Rectangle {
+                            visible: view.carrying && view.splitTargetIndex === cell.index
+                            anchors.centerIn: parent
+                            width: splitBadgeText.implicitWidth + 24
+                            height: 30
+                            radius: 15
+                            color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.86) : Qt.rgba(1, 1, 1, 0.88)
+                            border.width: 1
+                            border.color: Theme.accent.bg
+                            z: 5
+                            Text {
+                                id: splitBadgeText
+                                anchors.centerIn: parent
+                                text: "Split View"
+                                color: Theme.color.label.primary
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                font.weight: Font.DemiBold
+                            }
                         }
 
                         WindowLabel {
@@ -370,8 +428,8 @@ Item {
                         }
 
                         // Carried onto a desktop in the strip (or onto + to create a
-                        // new desktop), the window moves there; let go anywhere else
-                        // it comes back.
+                        // new desktop, or onto another window for Split View), the
+                        // window moves there; let go anywhere else it comes back.
                         DragHandler {
                             id: carry
                             target: null
@@ -380,12 +438,16 @@ Item {
                             onActiveTranslationChanged: {
                                 if (!active) return;
                                 const at = centroid.scenePosition;
-                                bar.plusDropHighlight = bar.isOverPlus(at.x - bar.x, at.y - bar.y);
+                                const overBar = at.y >= bar.y && at.y <= bar.y + bar.height;
+                                bar.plusDropHighlight = overBar && bar.isOverPlus(at.x - bar.x, at.y - bar.y);
+                                view.splitTargetIndex = overBar ? -1 : view.cellIndexAtScene(at.x, at.y, cell.index);
                             }
                             onActiveChanged: {
                                 view.carrying = active;
                                 if (active) return;
                                 bar.plusDropHighlight = false;
+                                const targetIdx = view.splitTargetIndex;
+                                view.splitTargetIndex = -1;
                                 const at = centroid.scenePosition;
                                 if (bar.isOverPlus(at.x - bar.x, at.y - bar.y)) {
                                     KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "");
@@ -396,7 +458,15 @@ Item {
                                 }
                                 const row = bar.indexAt(at.x - bar.x, at.y - bar.y);
                                 const desktop = row >= 0 ? KWin.Workspace.desktops[row] : null;
-                                if (desktop && desktop !== KWin.Workspace.currentDesktop) cell.window.desktops = [desktop];
+                                if (desktop && desktop !== KWin.Workspace.currentDesktop) {
+                                    cell.window.desktops = [desktop];
+                                    return;
+                                }
+                                if (targetIdx >= 0) {
+                                    const other = cells.itemAt(targetIdx);
+                                    if (other && other.wanted && other.window)
+                                        view.enterSplitView(other.window, cell.window);
+                                }
                             }
                         }
                     }
