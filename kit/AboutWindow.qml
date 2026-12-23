@@ -27,12 +27,20 @@ Window {
     readonly property color ground: dark ? "#292626" : "#ffffff"
     readonly property color ink: dark ? "#e1e1e1" : "#2c2c2c"
 
+    property bool copiedVersion: false
+    Timer {
+        id: copiedTimer
+        interval: 1100
+        onTriggered: about.copiedVersion = false
+    }
     TextEdit { id: aboutClip; visible: false }
     function copyVersion() {
         const text = (name ? name + " " : "") + "Version " + version;
         aboutClip.text = text.trim();
         aboutClip.selectAll();
         aboutClip.copy();
+        copiedVersion = true;
+        copiedTimer.restart();
     }
 
     title: name ? "About " + name : "About"
@@ -146,7 +154,7 @@ Window {
         }
         Line { line: 126.0; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
         Line {
-            line: 148.5; text: "Version " + about.version; font.pixelSize: 11
+            line: 148.5; text: about.copiedVersion ? "Copied" : ("Version " + about.version); font.pixelSize: 11
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
         }
         Line { line: 169.5; text: "Part of Ambrosia."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
