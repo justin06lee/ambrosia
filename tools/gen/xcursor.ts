@@ -51,18 +51,30 @@ export function xcursor(images: CursorImage[]): Uint8Array {
 
 /** The images in a file, as libXcursor would find them. */
 export function readXcursor(bytes: Uint8Array): CursorImage[] {
+  if (bytes.byteLength < FILE_HEADER) throw new Error("truncated Xcursor header");
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const word = (at: number) => view.getUint32(at, true);
   if (word(0) !== MAGIC) throw new Error("not an Xcursor file");
 
+  const tocStart = word(4);
+  const ntoc = word(12);
+  if (tocStart < FILE_HEADER || tocStart + ntoc * TOC_ENTRY > bytes.byteLength)
+    throw new Error("truncated Xcursor TOC");
+
   const images: CursorImage[] = [];
-  for (let entry = 0; entry < word(12); entry++) {
-    const toc = word(4) + entry * TOC_ENTRY;
+  for (let entry = 0; entry < ntoc; entry++) {
+    const toc = tocStart + entry * TOC_ENTRY;
     if (word(toc) !== IMAGE) continue;
     const at = word(toc + 8);
+    if (at + IMAGE_HEADER > bytes.byteLength) throw new Error("truncated Xcursor image header");
+    const hdr = word(at);
     const [width, height] = [word(at + 16), word(at + 20)];
-    const pixels = new Uint8Array(width * height * 4);
-    for (let p = 0, from = at + word(at); p < pixels.length; p += 4, from += 4) {
+    if (hdr < IMAGE_HEADER || width === 0 || height === 0 || width > 4096 || height > 4096)
+      throw new Error("invalid Xcursor image dimensions");
+    const pixelBytes = width * height * 4;
+    if (at + hdr + pixelBytes > bytes.byteLength) throw new Error("truncated Xcursor image pixels");
+    const pixels = new Uint8Array(pixelBytes);
+    for (let p = 0, from = at + hdr; p < pixels.length; p += 4, from += 4) {
       pixels[p] = bytes[from + 2]!;
       pixels[p + 1] = bytes[from + 1]!;
       pixels[p + 2] = bytes[from]!;
