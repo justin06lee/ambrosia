@@ -51,9 +51,14 @@ Library::Library(const QString &root, QObject *parent)
     , m_root(root)
 {
     s_instance = this;
-    m_cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/art");
+    QString cacheBase = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    if (cacheBase.isEmpty())
+        cacheBase = QDir::homePath() + QStringLiteral("/.cache/ambrosia-music");
+    m_cacheDir = cacheBase + QStringLiteral("/art");
     QDir().mkpath(m_cacheDir);
-    const QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (dataDir.isEmpty())
+        dataDir = QDir::homePath() + QStringLiteral("/.local/share/ambrosia-music");
     QDir().mkpath(dataDir);
     m_playlistFile = dataDir + QStringLiteral("/playlists.json");
     m_favoritesFile = dataDir + QStringLiteral("/favorites.json");
@@ -132,9 +137,12 @@ static QString copyIntoLibrary(const QString &src, const QString &root)
 {
     const QString cleanSrc = QDir::cleanPath(src);
     const QString cleanRoot = QDir::cleanPath(root);
+    if (cleanSrc.isEmpty() || cleanRoot.isEmpty())
+        return cleanSrc;
     if (cleanSrc.startsWith(cleanRoot + QLatin1Char('/')))
         return cleanSrc;
 
+    QDir().mkpath(cleanRoot);
     const QFileInfo fi(cleanSrc);
     QString dst = cleanRoot + QLatin1Char('/') + fi.fileName();
     if (QFileInfo::exists(dst)) {
@@ -150,8 +158,14 @@ static QString copyIntoLibrary(const QString &src, const QString &root)
             }
         }
     }
-    if (!QFileInfo::exists(dst) && QFile::copy(cleanSrc, dst))
-        return dst;
+    if (!QFileInfo::exists(dst)) {
+        const QString tmp = dst + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+        if (QFile::copy(cleanSrc, tmp)) {
+            if (QFile::rename(tmp, dst))
+                return dst;
+            QFile::remove(tmp);
+        }
+    }
     return cleanSrc;
 }
 
@@ -267,7 +281,7 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
             imgBytes = id3v2Picture(f.tag());
     }
 
-    if (!imgBytes.isEmpty()) {
+    if (!imgBytes.isEmpty() && imgBytes.size() <= (32 << 20)) {
         QSaveFile out(cached);
         if (out.open(QIODevice::WriteOnly)) {
             if (out.write(imgBytes) == imgBytes.size() && out.commit())
@@ -689,9 +703,9 @@ QVariantList Library::searchTracks(const QString &query) const
 void Library::loadPlaylists()
 {
     QFile f(m_playlistFile);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!f.open(QIODevice::ReadOnly) || f.size() > (8 << 20))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(8 << 20));
     if (!doc.isArray())
         return;
     m_playlists.clear();
@@ -828,12 +842,12 @@ bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) co
 QString Library::importPlaylistM3u(const QString &filePath)
 {
     QFile f(filePath);
-    if (filePath.isEmpty() || !f.open(QIODevice::ReadOnly | QIODevice::Text))
+    if (filePath.isEmpty() || !f.open(QIODevice::ReadOnly | QIODevice::Text) || f.size() > (4 << 20))
         return {};
     const QFileInfo fi(filePath);
     const QDir baseDir = fi.absoluteDir();
     QStringList importedPaths;
-    QString content = QString::fromUtf8(f.readAll());
+    QString content = QString::fromUtf8(f.read(4 << 20));
     if (content.startsWith(QChar(0xFEFF)))
         content.remove(0, 1);
     for (const QString &raw : content.split(QRegularExpression(QStringLiteral("\\r?\\n")))) {
@@ -943,9 +957,9 @@ void Library::clearQueue()
 void Library::loadFavorites()
 {
     QFile f(m_favoritesFile);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!f.open(QIODevice::ReadOnly) || f.size() > (8 << 20))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(8 << 20));
     if (!doc.isArray())
         return;
     m_favorites.clear();
@@ -1007,16 +1021,16 @@ QVariantList Library::lyricsForTrack(const QString &trackPath) const
 
     // 1. External sidecar .lrc file (supports [mm:ss.xx] timestamps and [offset:±ms]).
     QFile lrc(base + QStringLiteral(".lrc"));
-    if (lrc.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        const QVariantList parsed = parseLyricsText(QString::fromUtf8(lrc.readAll()));
+    if (lrc.open(QIODevice::ReadOnly | QIODevice::Text) && lrc.size() <= (512 << 10)) {
+        const QVariantList parsed = parseLyricsText(QString::fromUtf8(lrc.read(512 << 10)));
         if (!parsed.isEmpty())
             return parsed;
     }
 
     // 2. External sidecar .txt lyrics file.
     QFile txt(base + QStringLiteral(".txt"));
-    if (txt.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        const QVariantList parsed = parseLyricsText(QString::fromUtf8(txt.readAll()));
+    if (txt.open(QIODevice::ReadOnly | QIODevice::Text) && txt.size() <= (512 << 10)) {
+        const QVariantList parsed = parseLyricsText(QString::fromUtf8(txt.read(512 << 10)));
         if (!parsed.isEmpty())
             return parsed;
     }

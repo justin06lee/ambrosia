@@ -25,7 +25,7 @@ const qint64 largest = 8 * 1024 * 1024;
 // A name that stays inside the directory it is put in.
 bool plain(const QString &name)
 {
-    return !name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QChar(0)) && name != QLatin1String(".") && name != QLatin1String("..");
+    return !name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QLatin1Char('\\')) && !name.contains(QChar(0)) && name != QLatin1String(".") && name != QLatin1String("..");
 }
 
 bool folderName(const QString &name)
@@ -43,12 +43,19 @@ bool folderName(const QString &name)
     }
     return true;
 }
+QString defaultDataRoot()
+{
+    QString base = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (base.isEmpty())
+        base = QDir::homePath() + QStringLiteral("/.local/share");
+    return base + QStringLiteral("/ambrosia/notes");
+}
 }
 
 Store *Store::s_instance = nullptr;
 
 Store::Store(const QString &root)
-    : m_root(root.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/ambrosia/notes") : root)
+    : m_root(root.isEmpty() ? defaultDataRoot() : root)
 {
     s_instance = this;
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
@@ -272,9 +279,9 @@ bool Store::removeFolder(const QString &name)
 QVariantList Store::smartFolders() const
 {
     QFile f(m_root + QStringLiteral("/.smart-folders.json"));
-    if (!f.open(QIODevice::ReadOnly))
+    if (!f.open(QIODevice::ReadOnly) || f.size() > (4 << 20))
         return {};
-    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20));
     return doc.isArray() ? doc.array().toVariantList() : QVariantList{};
 }
 
