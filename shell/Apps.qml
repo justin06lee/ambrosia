@@ -168,14 +168,18 @@ Singleton {
     }
 
     function update() {
-        refreshMinimized();
-        if (frozen) return;
+        if (frozen) {
+            refreshMinimized();
+            return;
+        }
         const index = tasksModel.activeTask;
         if (!index.valid) {
             activeName = activeId = menuService = menuPath = "";
             activeRow = activeChild = -1;
             activeFullScreen = false;
             activeMaximized = false;
+            activeFullScreenOn = "";
+            refreshMinimized();
             return;
         }
         activeFullScreen = get(index, TaskManager.AbstractTasksModel.IsFullScreen) === true;
@@ -201,6 +205,8 @@ Singleton {
                 break;
             }
         }
+        // Update minimized list & Stage Manager strip after activeRow is current.
+        refreshMinimized();
     }
 
     // The windows of an app's row: its children when grouped, else itself.
@@ -377,7 +383,7 @@ Singleton {
     }
     function toggleLoginItem(id) {
         const clean = String(id || "").replace(/\.desktop$/, "");
-        if (!clean) return;
+        if (!clean || clean.includes("/") || clean === "." || clean === "..") return;
         const on = isLoginItem(clean);
         if (on) {
             loginItems = loginItems.filter(x => x !== clean);

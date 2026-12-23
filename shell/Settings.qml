@@ -151,6 +151,10 @@ Singleton {
     property alias welcome: adapter.welcome
     // Read once: from here on, a change is one somebody made.
     property bool loaded: false
+    // Blocks spurious savePreservingExtras() write-backs while FileView is
+    // populating JsonAdapter on startup or external file reload, preventing
+    // stale extraKeys from clobbering keys written by System Settings.
+    property bool reloading: true
     // Extra keys written by Settings (Preferences.set) that aren't shell-owned.
     property var extraKeys: ({})
     property string lastWritten: ""
@@ -194,13 +198,17 @@ Singleton {
             extraKeys = kept;
         } catch (_) {}
     }
-    function savePreservingExtras() {
+    function buildJson() {
         const merged = Object.assign({}, extraKeys);
         for (let i = 0; i < managedKeys.length; i++) {
             const key = managedKeys[i];
             merged[key] = toPlain(adapter[key]);
         }
-        const json = JSON.stringify(merged, null, 4) + "\n";
+        return JSON.stringify(merged, null, 4) + "\n";
+    }
+    function savePreservingExtras() {
+        if (reloading) return;
+        const json = buildJson();
         if (json === lastWritten) return;
         lastWritten = json;
         file.setText(json);
@@ -218,19 +226,26 @@ Singleton {
         id: file
         path: Quickshell.env("HOME") + "/.config/ambrosia/settings.json"
         watchChanges: true
-        onFileChanged: reload()
+        onFileChanged: {
+            settings.reloading = true;
+            reload();
+        }
         onLoaded: {
             settings.absorbExtras(text());
+            settings.lastWritten = settings.buildJson();
+            settings.reloading = false;
             settings.migrate();
             Qt.callLater(() => settings.loaded = true);
         }
         onAdapterUpdated: settings.savePreservingExtras()
         onLoadFailed: error => {
+            settings.reloading = false;
             if (error !== FileViewError.FileNotFound)
                 return;
             const old = before.text();
             if (old) {
                 settings.absorbExtras(old);
+                settings.lastWritten = old;
                 setText(old);
             } else {
                 // No settings at all: an account's first login. Nothing is

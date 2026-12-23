@@ -56,8 +56,9 @@ PanelWindow {
         if (!first) return;
         const useBlack = !Settings.wallpaperAsScreenSaver;
         const color = useBlack || wanted.startsWith("#");
+        const validHex = /^#[0-9a-fA-F]{6}$/.test(wanted);
         const value = useBlack ? "0,0,0"
-            : color ? [1, 3, 5].map(at => parseInt(wanted.slice(at, at + 2), 16)).join(",")
+            : color ? (validHex ? [1, 3, 5].map(at => parseInt(wanted.slice(at, at + 2), 16)).join(",") : "0,0,0")
             : wanted;
         // Qt's numbers for how a picture fills, as KDE's image wallpaper stores them.
         Quickshell.execDetached(["sh", "-c",
@@ -187,8 +188,14 @@ PanelWindow {
             smooth: true
             mipmap: true
             onStatusChanged: {
-                if (status === Image.Error && source.toString() !== window.nectar)
-                    window.failed = decodeURIComponent(source.toString().replace("file://", ""));
+                if (status === Image.Error && source.toString() !== window.nectar) {
+                    const raw = source.toString().replace("file://", "");
+                    try {
+                        window.failed = decodeURIComponent(raw);
+                    } catch (e) {
+                        window.failed = raw;
+                    }
+                }
             }
         }
     }
@@ -266,7 +273,7 @@ PanelWindow {
             target: layers.coming
             property: "opacity"
             to: 1
-            duration: 400
+            duration: Settings.reduceMotion ? 0 : 400
             easing.type: Easing.InOutQuad
             onFinished: layers.settle()
         }

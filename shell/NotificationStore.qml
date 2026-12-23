@@ -146,7 +146,7 @@ Singleton {
 
     // The notification's own picture, else its app's icon, as a source URL.
     function iconOf(notification, entry) {
-        const icon = notification.appIcon;
+        const icon = String(notification.appIcon ?? "");
         if (notification.image) return notification.image;
         if (icon.startsWith("/")) return "file://" + icon;
         if (icon.includes("://")) return icon;
@@ -157,7 +157,7 @@ Singleton {
     // Whether that is an icon by name with no tile of its own, to be set on
     // a plain one (AppTile). A picture, the notification's or a file, is not.
     function plainOf(notification, entry) {
-        const icon = notification.appIcon;
+        const icon = String(notification.appIcon ?? "");
         // notify-send hands an icon's name over as the picture.
         if (notification.image) return plainSource(notification.image);
         if (icon.startsWith("/") || icon.includes("://")) return false;
@@ -169,8 +169,9 @@ Singleton {
     // kept: Quickshell's source for an icon by name is image://icon/<name>.
     function plainSource(source) {
         const themed = "image://icon/";
-        if (!source.startsWith(themed)) return false;
-        const name = source.slice(themed.length).split("?")[0].replace(/^(org\.ambrosia\.calendar)-\d+$/, "$1");
+        const str = String(source ?? "");
+        if (!str.startsWith(themed)) return false;
+        const name = str.slice(themed.length).split("?")[0].replace(/^(org\.ambrosia\.calendar)-\d+$/, "$1");
         // A file's path comes the same way: a picture.
         return !name.startsWith("/") && !Theme.tileIcons.includes(name);
     }
@@ -184,15 +185,16 @@ Singleton {
     // came, ten before KWin would go ahead, and its last line says so.
     function stillOpen(notification) {
         return (notification.hints ?? {})["x-kde-eventId"] === "cancellogout"
-            || notification.actions.some(action => action.text === "Cancel Logout");
+            || (notification.actions ?? []).some(action => action.text === "Cancel Logout");
     }
     function summaryOf(notification) {
-        return stillOpen(notification) ? "Log out is waiting" : notification.summary;
+        return stillOpen(notification) ? "Log out is waiting" : String(notification.summary ?? "");
     }
     function bodyOf(notification) {
+        const body = String(notification.body ?? "");
         return stillOpen(notification)
-            ? notification.body.replace(/Logging out anyway in 2 minutes\.?/, "Log out is called off in 2 minutes if they stay open.")
-            : notification.body;
+            ? body.replace(/Logging out anyway in 2 minutes\.?/, "Log out is called off in 2 minutes if they stay open.")
+            : body;
     }
     property int waitingNid: -1
     readonly property Timer callOff: Timer {
@@ -311,7 +313,7 @@ Singleton {
     // listens, else its app brought forward (or started), as a Mac opens it.
     function open(record) {
         const notification = live(record.nid);
-        const action = notification?.actions.find(a => a.identifier === "default") ?? null;
+        const action = (notification?.actions ?? []).find(a => a.identifier === "default") ?? null;
         if (action) {
             action.invoke();
             if (notification.resident) dismissOne(record);
@@ -330,7 +332,7 @@ Singleton {
             return;
         }
         const notification = live(nid);
-        const action = notification?.actions.find(a => a.identifier === "default") ?? null;
+        const action = (notification?.actions ?? []).find(a => a.identifier === "default") ?? null;
         if (action) action.invoke();
         else if (notification) notification.dismiss();
     }
@@ -364,7 +366,9 @@ Singleton {
         if (!centerOpen) return;
         for (let i = banners.count - 1; i >= 0; i--) {
             const notification = live(banners.get(i).nid);
-            const waits = notification && (notification.urgency === NotificationUrgency.Critical || notification.expireTimeout === 0);
+            const app = notification ? (notification.appName || entryOf(notification)?.name || "") : "";
+            const isAlert = app !== "" && (Settings.notificationsAlerts ?? []).includes(app);
+            const waits = notification && (notification.urgency === NotificationUrgency.Critical || isAlert || notification.expireTimeout === 0);
             if (!waits) banners.remove(i);
         }
     }
@@ -382,7 +386,9 @@ Singleton {
                 saved = [];
             }
             if (!Array.isArray(saved)) return;
-            const restored = saved.map(r => Object.assign({}, r, { nid: -1, key: store.nextKey++ }));
+            const restored = saved
+                .filter(r => r && typeof r === "object")
+                .map(r => Object.assign({}, r, { nid: -1, key: store.nextKey++ }));
             store.history = store.history.concat(restored).slice(0, store.keepRecords);
         }
     }
