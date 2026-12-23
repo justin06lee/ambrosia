@@ -107,23 +107,29 @@ Item {
     // Qt names keys as they print ("[", "Up"); others use X keysym names.
     readonly property var keyGlyphs: ({
         Up: "↑", Down: "↓", Left: "←", Right: "→", Return: "↩", Enter: "⌤", KP_Enter: "⌤", Tab: "⇥",
-        Backtab: "⇤", Backspace: "⌫", BackSpace: "⌫", Del: "⌦", Delete: "⌦", Esc: "⎋", Escape: "⎋",
-        PgUp: "⇞", PgDown: "⇟", Page_Up: "⇞", Page_Down: "⇟", Home: "↖", End: "↘", space: "Space",
-        plus: "+", minus: "-", equal: "=", bracketleft: "[", bracketright: "]", period: ".", comma: ",",
-        slash: "/", backslash: "\\", semicolon: ";", apostrophe: "'", grave: "`"
+        Backtab: "⇤", ISO_Left_Tab: "⇤", Backspace: "⌫", BackSpace: "⌫", Del: "⌦", Delete: "⌦",
+        Esc: "⎋", Escape: "⎋", PgUp: "⇞", PgDown: "⇟", Page_Up: "⇞", Page_Down: "⇟", Home: "↖", End: "↘",
+        space: "Space", Space: "Space", plus: "+", KP_Add: "+", minus: "-", KP_Subtract: "-",
+        KP_Multiply: "*", KP_Divide: "/", equal: "=", bracketleft: "[", bracketright: "]",
+        period: ".", comma: ",", slash: "/", backslash: "\\", semicolon: ";", apostrophe: "'",
+        grave: "`", bar: "|"
     })
     function shortcutText(shortcut) {
         if (!shortcut || typeof shortcut === "string") return shortcut ?? "";
+        const hasMod = name => Object.prototype.hasOwnProperty.call(modifierGlyphs, name);
         const keys = [];
         for (let i = 0; i < shortcut.length; i++) {
-            const names = Array.from(shortcut[i]);
-            const key = names.filter(name => !(name in modifierGlyphs) && name !== "Num").pop() ?? "";
-            let mods = ["⌃", "⌥", "⇧", "⌘"].filter(glyph => names.some(name => modifierGlyphs[name] === glyph));
+            const names = Array.from(shortcut[i] ?? []);
+            const key = names.filter(name => !hasMod(name) && name !== "Num").pop() ?? "";
+            let mods = ["⌃", "⌥", "⇧", "⌘"].filter(glyph => names.some(name => hasMod(name) && modifierGlyphs[name] === glyph));
             if (terminal && mods.includes("⌘")) {
                 if (mods.includes("⇧")) mods = mods.filter(glyph => glyph !== "⇧");
                 else if (key !== "minus" && key !== "-") mods = ["⌃"].concat(mods.filter(glyph => glyph !== "⌘" && glyph !== "⌃"));
             }
-            keys.push(mods.join("") + (keyGlyphs[key] ?? (key.length === 1 ? key.toUpperCase() : key)));
+            const glyph = Object.prototype.hasOwnProperty.call(keyGlyphs, key)
+                ? keyGlyphs[key]
+                : (key.length === 1 ? key.toUpperCase() : key);
+            keys.push(mods.join("") + glyph);
         }
         return keys.join(" ");
     }
@@ -131,8 +137,10 @@ Item {
     // Keyboard: the Overlay forwards keys to the innermost menu.
     function move(step) {
         const count = repeater.count;
+        if (count <= 0) return;
+        const base = current < 0 ? (step > 0 ? -1 : count) : current;
         for (let i = 1; i <= count; i++) {
-            const next = (current + step * i + count * 2) % count;
+            const next = (base + step * i + count * 2) % count;
             const row = repeater.itemAt(next);
             if (row && !row.separator && !row.heading && !row.lifted && row.enabled) {
                 current = next;

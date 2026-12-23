@@ -39,7 +39,9 @@ Controls.Popup {
         chosen(item.value);
     }
     function step(by) {
-        let i = lit;
+        if (items.length <= 0)
+            return;
+        let i = lit < 0 ? (by > 0 ? -1 : items.length) : lit;
         for (let k = 0; k < items.length; ++k) {
             i = (i + by + items.length) % items.length;
             if (items[i].value !== undefined && items[i].enabled !== false) {
