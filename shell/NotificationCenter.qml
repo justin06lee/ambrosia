@@ -27,6 +27,8 @@ Item {
     id: nc
 
     property bool open: false
+    Accessible.role: Accessible.Pane
+    Accessible.name: "Notification Center"
     // Up while open and while sliding out.
     readonly property bool shown: open || slide.running || panel.x < width
     // The cards' glass, for the window's blur: only what's in view.

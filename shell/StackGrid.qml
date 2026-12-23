@@ -7,6 +7,9 @@ import Ambrosia
 Item {
     id: grid
 
+    Accessible.role: Accessible.PopupMenu
+    Accessible.name: grid.folderName + " Stack"
+
     // Rows of { name, path, url, icon, spare }.
     property var items: []
     property bool loading: false

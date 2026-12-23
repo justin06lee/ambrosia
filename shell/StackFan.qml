@@ -10,6 +10,9 @@ import Ambrosia
 Item {
     id: fan
 
+    Accessible.role: Accessible.PopupMenu
+    Accessible.name: fan.folderName + " Stack"
+
     // Rows of { name, path, url, icon, spare }.
     property var items: []
     property bool loading: false
