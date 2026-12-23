@@ -12,6 +12,24 @@ Item {
 
     width: parent ? parent.width : Look.boxWidth
     height: Look.navRow
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: row.pane.name
+    Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            row.settings.choose(row.pane.id);
+            event.accepted = true;
+        }
+    }
+    Rectangle {
+        visible: row.activeFocus && row.focusReason === Qt.TabFocusReason
+        anchors.fill: parent
+        anchors.margins: 2
+        radius: 6
+        color: "transparent"
+        border.width: 2
+        border.color: Look.focusRing
+    }
 
     PaneIcon {
         x: Look.navIconX
