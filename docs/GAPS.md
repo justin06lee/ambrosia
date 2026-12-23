@@ -34,7 +34,7 @@ it is a copy.
    live macOS 27.3 on `charizard` (Dark & Light, true sRGB) and `pixeq`-diffed against live `tenet`. Only reopen
    and fix components that empirically differ on 27.3; do not redo work that still matches.
    Sweep order (one component per round):
-   - [x] **Menu Bar** (verified unchanged on macOS 27.3 Golden Gate build 26C62 at native 2× Retina `3840×96 px`: transparent bar, exact 0–0.5 pt match on bar height, app title, menu gap `21.5 pt`, Wi-Fi/Search/Control Center/Clock; since rounds 1957–2024 also includes Battery popover **Using Significant Energy** live app breakdown, live **Analog Menu Bar Clock**, **Flash Time Separators**, full **AirDrop / Display (live Brightness popover) / Screen Mirroring / Hearing (live Background Sounds EQ/Timer/Idle-off popover)** Menu Bar items, **On Desktop Only** autohide, live **Countdown Timer** pill, **Screen Recording Stop** pill, and live PipeWire **Camera (green) / Microphone (orange) / Screen Recording (purple)** privacy indicator dot + Control Center top Privacy capsule; `out/ref/sweep27-menubar/s27-menubar-{dark,light}-{left,right}-quad.png`)
+   - [x] **Menu Bar** (verified unchanged on macOS 27.3 Golden Gate build 26C62 at native 2× Retina `3840×96 px`: transparent bar, exact 0–0.5 pt match on bar height, app title, menu gap `21.5 pt`, Wi-Fi/Search/Control Center/Clock; since rounds 1957–2268 also includes Battery popover **Using Significant Energy** live app breakdown, live **Analog Menu Bar Clock**, **Flash Time Separators**, full **AirDrop / Display (live Brightness popover) / Screen Mirroring / Hearing (live Background Sounds EQ/Timer/Idle-off popover)** Menu Bar items, **On Desktop Only** autohide, live **Countdown Timer** pill, **Screen Recording Stop** pill, live PipeWire **Camera (green) / Microphone (orange) / Screen Recording (purple)** privacy indicator dot + Control Center top Privacy capsule, and expanded Services menu with **Extract Text from Screen (OCR)**, **Pick Screen Color** & **Search Web for Clipboard** [R2268]; `out/ref/sweep27-menubar/s27-menubar-{dark,light}-{left,right}-quad.png`)
    - [x] **The Dock** (re-matched to macOS 27.3 Golden Gate build 26C62 at native 2× Retina `3840×280 px`: 27.3 Clear Liquid Glass Light optical law `lift 0.281→0.176, gain 0.672→0.738, saturate 1.38→1.74` [neutral RMS `0.19/255`], Dark `gain 0.84→0.92, knee 0.236, lift 0.045, saturate 1.38` [neutral RMS `0.93/255`], vibrant wallpaper-tinted Light specular rim `rim.y 0.42→0.26`, `endPad 18 pt`, `corner 26 pt`, `margin 5 pt`; since rounds 1976–2088 also includes macOS Dock Stack **List view** [`shell/StackList.qml`], all 5 Stack sort modes (`Name`, `Date Added`, `Date Modified`, `Date Created`, `Kind`) + `New Terminal at Folder` inside Stacks [R2088], **Quick Note** Dock action, Stage Manager smart edge auto-tuck, **Activity Monitor live Dock Icon graph** [CPU Usage / CPU History / Network / Disk via `View ▸ Dock Icon` & Dock submenu], and native Finder **Quick Actions** in Desktop, Dock Stacks & Spotlight; `out/ref/sweep27-dock/s27-v2-dock-{dark,light}-{left,right}-end-quad.png`)
    - [x] **Control Center** (matched to macOS 27.3 Golden Gate build 26C62 at native 2× Retina `760×1160 px`: removed `Display` right-end monitor button so brightness track runs full width between `sunMin` and `sunMax`; added Light-mode contrast-preserving dark capsule scrim `rgba(0.05,0.06,0.09,0.17)` over R740 Clear Liquid Glass matching 27.3 `Display (-37,-16,-11)` / `Sound (-37,-18,-18)` within `0–3` RGB; since rounds 1652–1964 Control Center & Menu Bar Liquid Glass status popovers also support interactive **AirDrop** mode selection (`Receiving Off` / `Contacts Only` / `Everyone`), multi-mode **Focus & Schedules** (`Do Not Disturb`, `Reduce Interruptions`, `Sleep`, custom Focuses, timed durations, automatic daily schedules), **Display** brightness & **Screen Mirroring** popovers, and **Battery Low Power Mode** (`powerprofilesctl` toggle + live UPower remaining/charging time); `out/ref/sweep27-control-center/s27-cc-dark-quad.png`, `s27-cc-v2-light-quad.png`)
    - [x] **Window Chrome / KDecoration3** (verified unchanged on macOS 27.3 Golden Gate build 26C62 at 2× Retina `2400×944 px`: Light titlebar `98.11%` bit-exact `MAE 0.037/255`, exact `0,0,0` sRGB traffic lights Dark & Light, `0–2` RGB Dark bar/rim/hairline; `out/ref/sweep27-window/mac26-vs-mac27-win-{dark,light}-quad.png`)
@@ -97,20 +97,22 @@ it is a copy.
    packages `.deb`/`.rpm`/`.flatpak`, `.torrent`, PGP keys, subtitles `.srt`/`.vtt`,
    3D models `.obj`/`.stl`/`.gltf`, system configs `.desktop`/`.service`, WebAssembly/JAR
    bytecode, GeoJSON/GPX/KML geographic data, Jupyter notebooks `.ipynb`, packet captures
-   `.pcap`/`.pcapng`, KiCad circuit boards, 31 additional utility/productivity/dev/media
+   `.pcap`/`.pcapng`, KiCad circuit boards, 39 additional utility/productivity/dev/media
    app tiles (Dictionary, Character Map, Clock, Weather, Contacts, Passwords, Voice Memos,
    Maps, Books, Podcasts, Video Player, Screen Sharing, Video Editor, Browser, IDE,
    Spreadsheet, Word Processor, Presentation, Drawing, Package Manager, Virtualization,
    Gaming, Audio Editor, BitTorrent, Team Chat, Time Machine Backup, Document Scanner,
-   Live Broadcast/OBS, Database Client, Diff & Git Merge, News/RSS Reader), and 26 core hardware device icons — internal/encrypted/USB removable
+   Live Broadcast/OBS, Database Client, Diff & Git Merge, News/RSS Reader, VPN, FTP/SFTP,
+   Markdown/Obsidian, 3D/CAD/Blender, RAW Photo/Darktable, API/Wireshark, Digital Color Meter,
+   and Hex Editor), and 26 core hardware device icons — internal/encrypted/USB removable
    drives, optical discs, SD cards, laptops, displays, printers, headphones, speakers,
    network servers, cameras, phones, tablets, scanners, studio microphones, gamepads,
    webcams, audio interfaces, multi-drive RAID arrays, routers/modems, drawing tablets,
    UPS power supplies, portable media players, tape drives, and Thunderbolt/FireWire drives in
    `devices/scalable` & `devices/small`, plus 8 special folder place icons (Cloud,
    Development/Git, Applications, Templates, Favorites, Locked/Private, Books/Library,
-   Recent) [R2211–R2254] — are now drawn in `design/icons.ts`
-   (410 SVG/cursor files, 971 links, zero Breeze shadowing; 100% of Spotlight quick-info
+   Recent) [R2211–R2266] — are now drawn in `design/icons.ts`
+   (418 SVG/cursor files, 997 links, zero Breeze shadowing; 100% of Spotlight quick-info
    tiles now use native Ambrosia icons [R2249]);
    a whole type's fallback can't be drawn without taking Breeze's action icons
    with it, see `tools/gen/lookup.ts`),
