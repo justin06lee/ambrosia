@@ -101,10 +101,12 @@ Scope {
     function mailShot(path) {
         if (!path) return;
         screenshot.up = false;
+        const fileUri = "file://" + path.split("/").map(encodeURIComponent).join("/");
+        const mailto = "mailto:?subject=Screenshot&body=" + encodeURIComponent(fileUri);
         Quickshell.execDetached(["sh", "-c",
-            'p="$1"; if command -v ambrosia-mail >/dev/null 2>&1; then ambrosia-mail "mailto:?subject=Screenshot&body=file://$p" >/dev/null 2>&1 & '
+            'p="$1"; m="$2"; if command -v ambrosia-mail >/dev/null 2>&1; then ambrosia-mail "$m" >/dev/null 2>&1 & '
             + 'elif command -v xdg-email >/dev/null 2>&1; then xdg-email --attach "$p" >/dev/null 2>&1 & fi',
-            "sh", path]);
+            "sh", path, mailto]);
     }
 
     function messagesShot(path) {
@@ -149,23 +151,24 @@ Scope {
     function show(path) {
         // The shutter, once there is a picture.
         Session.sound("screen-capture");
-        if (saveTo === "preview" && path) {
+        const dest = shoot.dest;
+        if (dest === "preview" && path) {
             Session.run(["ambrosia-preview", path]);
             return;
         }
-        if (saveTo === "mail" && path) {
+        if (dest === "mail" && path) {
             mailShot(path);
             return;
         }
-        if (saveTo === "messages" && path) {
+        if (dest === "messages" && path) {
             messagesShot(path);
             return;
         }
-        if (saveTo === "notes" && path) {
+        if (dest === "notes" && path) {
             notesShot(path);
             return;
         }
-        if (saveTo === "photos" && path) {
+        if (dest === "photos" && path) {
             photosShot(path);
             return;
         }
@@ -260,10 +263,10 @@ Scope {
             { text: "Copy Text (Live Text)", action: () => {
                 screenshot.up = false;
                 Quickshell.execDetached(["sh", "-c",
-                    'txt=$(tesseract "$1" stdout --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//");'
-                    + ' if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; /usr/lib/ambrosia/sound complete; notify-send -a "Screenshot" "Copied Live Text" "$(printf "%s" "$txt" | head -c 120)";'
-                    + ' else notify-send -a "Screenshot" "Live Text" "No text found in screenshot."; fi',
-                    "sh", p]);
+                    'sfx="$2"; txt=$(tesseract "$1" stdout --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//");'
+                    + ' if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; notify-send -a "Screenshot" -- "Copied Live Text" "$(printf "%s" "$txt" | head -c 120)";'
+                    + ' else notify-send -a "Screenshot" -- "Live Text" "No text found in screenshot."; fi',
+                    "sh", p, Settings.uiSoundEffects ? "1" : "0"]);
             } },
             { text: "Copy Subject", action: () => { screenshot.up = false; FileKinds.runFilesQuickAction("copySubject", [p]); } },
             { text: "Remove Background", action: () => { screenshot.up = false; FileKinds.runFilesQuickAction("removeBackground", [p]); } },

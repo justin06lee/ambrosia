@@ -51,7 +51,7 @@ Singleton {
     // Resolves an app's .desktop file across user, system, and Flatpak dirs and reveals it in Files.
     function revealDesktop(appId) {
         const clean = String(appId || "").replace(/\.desktop$/, "");
-        if (!clean) return;
+        if (!clean || clean.includes("/") || clean.includes("..")) return;
         Quickshell.execDetached(["sh", "-c",
             'for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications /var/lib/flatpak/exports/share/applications; do'
             + ' if [ -f "$d/$1.desktop" ]; then'
@@ -97,9 +97,9 @@ Singleton {
         Quickshell.execDetached(["sh", "-c",
             'op="$1"; dest="$2"; sfx="$3"; uris=$(wl-paste --type text/uri-list 2>/dev/null || true);'
             + ' [ -n "$uris" ] || exit 0;'
-            + ' set --; IFS=$(printf "\\r\\n");'
+            + ' set --; set -f; IFS=$(printf "\\r\\n");'
             + ' for u in $uris; do case "$u" in file://*) set -- "$@" "$u" ;; esac; done;'
-            + ' [ "$#" -gt 0 ] && kioclient "$op" "$@" "$dest" && { [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete-copy || true; }',
+            + ' [ "$#" -gt 0 ] && kioclient "$op" "$@" "$dest" && { [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; }',
             "sh", op, dest, Settings.uiSoundEffects ? "1" : "0"]);
     }
     // Moves files (URLs) to the trash. While Files runs it does the moving,
@@ -108,8 +108,10 @@ Singleton {
     // plays it itself.
     function trash(urls) {
         Quickshell.execDetached(["sh", "-c",
-            'busctl --user --auto-start=no call org.ambrosia.files /org/ambrosia/files org.ambrosia.Files Trash as "$#" "$@" >/dev/null 2>&1'
-            + ' || { kioclient move "$@" trash:/ && exec /usr/lib/ambrosia/sound trash-fill; }', "sh"].concat(urls));
+            'sfx="$1"; shift;'
+            + ' busctl --user --auto-start=no call org.ambrosia.files /org/ambrosia/files org.ambrosia.Files Trash as "$#" "$@" >/dev/null 2>&1'
+            + ' || { kioclient move "$@" trash:/ && { [ "$sfx" = "1" ] && exec /usr/lib/ambrosia/sound trash-fill || true; }; }',
+            "sh", Settings.uiSoundEffects ? "1" : "0"].concat(urls));
     }
     // System Settings (ambrosia-settings), on one of its panes: general,
     // about, wifi, network, bluetooth, sound, battery, datetime…
