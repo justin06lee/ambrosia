@@ -122,6 +122,14 @@ test("the theme takes nothing from Breeze it doesn't mean to", async () => {
     ([name, found]) => ![...context.get(name)!].every((where) => loose.has(where)) && found !== name.replace(/-symbolic$/, "") && !accepted.has(name),
   );
   expect(wrong).toEqual([]);
+
+  // No Breeze -symbolic icon may be shadowed by a colored app tile in apps/scalable
+  // (e.g. kate-symbolic, utilities-terminal-symbolic, system-file-manager-symbolic).
+  const tiles = new Set(tileIconNames());
+  const symShadowedByTile = shadowed(names, context.keys()).filter(
+    ([name, found]) => name.endsWith("-symbolic") && tiles.has(found),
+  );
+  expect(symShadowedByTile).toEqual([]);
 });
 
 test("a folder's color moves its blues and leaves its paper", () => {
