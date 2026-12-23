@@ -320,4 +320,35 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("every Ambrosia KWin shortcut invoked in shell/ or decoration/ is registered in session/", () => {
+        const registered = new Set<string>();
+        const walkDir = (dir: string, exts: RegExp, fn: (path: string, text: string) => void) => {
+            for (const entry of readdirSync(dir)) {
+                if (entry === "build" || entry === "node_modules" || entry.startsWith(".")) continue;
+                const full = join(dir, entry);
+                const st = statSync(full);
+                if (st.isDirectory()) walkDir(full, exts, fn);
+                else if (exts.test(entry)) fn(full, readFileSync(full, "utf8"));
+            }
+        };
+        walkDir(join(ROOT, "session"), /\.(js|qml)$/, (_p, src) => {
+            for (const m of src.matchAll(/registerShortcut\(\s*"(Ambrosia [^"]+)"/g))
+                registered.add(m[1] ?? "");
+            for (const m of src.matchAll(/\bname:\s*"(Ambrosia [^"]+)"/g))
+                registered.add(m[1] ?? "");
+        });
+        expect(registered.size).toBeGreaterThan(15);
+        const missing: string[] = [];
+        for (const root of ["shell", "decoration", "session/kwin-effects"]) {
+            walkDir(join(ROOT, root), /\.(qml|js|cpp)$/, (file, src) => {
+                for (const m of src.matchAll(/(?:kwin|invokeKWin|placeWindow)\([^)]*"(Ambrosia [^"]+)"|where:\s*"(Ambrosia [^"]+)"|arguments:\s*\["(Ambrosia [^"]+)"\]/g)) {
+                    const name = m[1] || m[2] || m[3] || "";
+                    if (name && !registered.has(name))
+                        missing.push(`${relative(ROOT, file)}: unregistered KWin shortcut "${name}"`);
+                }
+            });
+        }
+        expect(missing).toEqual([]);
+    });
 });
