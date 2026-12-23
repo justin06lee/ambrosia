@@ -4,6 +4,7 @@
 #include "format.h"
 #include "prefs.h"
 #include "tags.h"
+#include "../../kit/livetext.h"
 
 #include <KIO/AskUserActionInterface>
 #include <KConfig>
@@ -1090,6 +1091,23 @@ QImage removeImageBackground(const QImage &src)
     return img;
 }
 } // namespace
+
+QString FileOps::copyLiveText(const QUrl &url) const
+{
+    if (!url.isLocalFile())
+        return {};
+    QImageReader reader(url.toLocalFile());
+    reader.setAutoTransform(true);
+    const QImage src = reader.read();
+    if (src.isNull())
+        return {};
+    const QString text = kitExtractLiveText(src);
+    if (!text.isEmpty()) {
+        QGuiApplication::clipboard()->setText(text);
+        QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+    }
+    return text;
+}
 
 int FileOps::removeBackground(const QList<QUrl> &urls)
 {
