@@ -589,7 +589,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                     copyValue: ansTime + dayTag,
                     detail: `${srcLabel} ${srcCity.name} → ${dstCity.name}`,
                     category: "World Clock",
-                    icon: "preferences-system-time",
+                    icon: "org.kde.kclock",
                 };
             } catch (e) {}
         }
@@ -608,7 +608,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 const dStr = new Intl.DateTimeFormat("en-US", {
                     timeZone: city.tz, weekday: "short", month: "short", day: "numeric",
                 }).format(d);
-                return { answer: `${tStr} · ${dStr}`, copyValue: tStr, detail: `${city.name} (${city.tz})`, category: "World Clock", icon: "preferences-system-time" };
+                return { answer: `${tStr} · ${dStr}`, copyValue: tStr, detail: `${city.name} (${city.tz})`, category: "World Clock", icon: "org.kde.kclock" };
             } catch (e) {}
         }
     }
@@ -647,14 +647,14 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const b = parseInt(h6.slice(4, 6), 16);
         const rgb = `rgb(${r}, ${g}, ${b})`;
         const swatch = "#" + h6.toLowerCase();
-        return { answer: rgb, copyValue: rgb, detail: `${swatch} · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "color-management", swatch };
+        return { answer: rgb, copyValue: rgb, detail: `${swatch} · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "org.kde.krita", swatch };
     }
     const rgbColor = low.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
     if (rgbColor) {
         const r = Number(rgbColor[1]), g = Number(rgbColor[2]), b = Number(rgbColor[3]);
         if (r <= 255 && g <= 255 && b <= 255) {
             const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
-            return { answer: hex, copyValue: hex, detail: `rgb(${r}, ${g}, ${b}) · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "color-management", swatch: hex };
+            return { answer: hex, copyValue: hex, detail: `rgb(${r}, ${g}, ${b}) · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "org.kde.krita", swatch: hex };
         }
     }
     const hslColor = low.match(/^hsl\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/);
@@ -663,7 +663,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         if (sat <= 100 && lig <= 100) {
             const [r, g, b] = hslToRgb(h, sat, lig);
             const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
-            return { answer: hex, copyValue: hex, detail: `rgb(${r}, ${g}, ${b}) · hsl(${h}, ${sat}%, ${lig}%)`, category: "Color", icon: "color-management", swatch: hex };
+            return { answer: hex, copyValue: hex, detail: `rgb(${r}, ${g}, ${b}) · hsl(${h}, ${sat}%, ${lig}%)`, category: "Color", icon: "org.kde.krita", swatch: hex };
         }
     }
 
@@ -775,7 +775,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     if (low === "epoch" || low === "unix" || low === "unix time" || low === "timestamp") {
         const d = now instanceof Date ? now : new Date(now);
         const secs = Math.floor(d.getTime() / 1000);
-        return { answer: String(secs), copyValue: String(secs), detail: d.toISOString(), category: "Date", icon: "preferences-system-time" };
+        return { answer: String(secs), copyValue: String(secs), detail: d.toISOString(), category: "Date", icon: "org.kde.kclock" };
     }
     const epochM = low.match(/^(?:epoch|unix|timestamp)\s+(-?\d{1,13})$/);
     if (epochM) {
@@ -788,7 +788,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric",
                 hour: "numeric", minute: "2-digit", second: "2-digit", hour12: false,
             }).format(d) + " UTC";
-            return { answer: fmt, copyValue: iso, detail: iso, category: "Date", icon: "preferences-system-time" };
+            return { answer: fmt, copyValue: iso, detail: iso, category: "Date", icon: "org.kde.kclock" };
         }
     }
     const epochDateM = low.match(/^(?:epoch|unix|timestamp)\s+(\d{4}-\d{2}-\d{2})$/);
@@ -796,7 +796,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const ms = Date.parse(epochDateM[1] + "T00:00:00Z");
         if (Number.isFinite(ms)) {
             const secs = Math.floor(ms / 1000);
-            return { answer: String(secs), copyValue: String(secs), detail: new Date(ms).toISOString(), category: "Date", icon: "preferences-system-time" };
+            return { answer: String(secs), copyValue: String(secs), detail: new Date(ms).toISOString(), category: "Date", icon: "org.kde.kclock" };
         }
     }
 
@@ -941,7 +941,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 copyValue: `${toIp(net)}/${prefix} (${first} - ${last})`,
                 detail: `${first} – ${last} · mask ${toIp(mask)} · bcast ${toIp(bcast)}`,
                 category: "Network",
-                icon: "preferences-system-network",
+                icon: "network-server",
             };
         }
     }
@@ -1047,7 +1047,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         };
         const info = HTTP_STATUS[httpM[1]];
         if (info) {
-            return { answer: `${httpM[1]} ${info[0]}`, copyValue: `${httpM[1]} ${info[0]}`, detail: `HTTP ${info[1]}`, category: "Reference", icon: "preferences-system-network" };
+            return { answer: `${httpM[1]} ${info[0]}`, copyValue: `${httpM[1]} ${info[0]}`, detail: `HTTP ${info[1]}`, category: "Reference", icon: "network-server" };
         }
     }
 
@@ -1071,7 +1071,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         };
         const pInfo = WELL_KNOWN_PORTS[portM[1]];
         if (pInfo) {
-            return { answer: `${portM[1]} · ${pInfo[0]}`, copyValue: `${portM[1]} ${pInfo[0]}`, detail: `${pInfo[1]} port ${portM[1]}`, category: "Network", icon: "preferences-system-network" };
+            return { answer: `${portM[1]} · ${pInfo[0]}`, copyValue: `${portM[1]} ${pInfo[0]}`, detail: `${pInfo[1]} port ${portM[1]}`, category: "Network", icon: "network-server" };
         }
     }
 
@@ -1115,7 +1115,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 const hr = Math.floor(secs / 3600), m = Math.round((secs % 3600) / 60);
                 ans = m > 0 ? `${hr}h ${m}m` : `${hr}h`;
             }
-            return { answer: ans, copyValue: ans, detail: `${xferM[1]} ${sizeUnit} at ${xferM[3]} ${rateUnit}`, category: "Network", icon: "preferences-system-network" };
+            return { answer: ans, copyValue: ans, detail: `${xferM[1]} ${sizeUnit} at ${xferM[3]} ${rateUnit}`, category: "Network", icon: "network-server" };
         }
     }
 
@@ -1140,7 +1140,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const ms = Date.parse(iso);
         if (Number.isFinite(ms)) {
             const sec = String(Math.floor(ms / 1000));
-            return { answer: sec, copyValue: sec, detail: `${iso} -> Unix timestamp`, category: "Date", icon: "preferences-system-time" };
+            return { answer: sec, copyValue: sec, detail: `${iso} -> Unix timestamp`, category: "Date", icon: "org.kde.kclock" };
         }
     }
 
@@ -1178,7 +1178,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const dStr = fmtDow(dow);
         if (dStr) extras.push(dStr);
         const ans = extras.length > 0 ? `${timeStr} · ${extras.join(", ")}` : timeStr;
-        return { answer: ans, copyValue: ans, detail: `Cron: ${min} ${hr} ${dom} ${mon} ${dow}`, category: "Reference", icon: "preferences-system-time" };
+        return { answer: ans, copyValue: ans, detail: `Cron: ${min} ${hr} ${dom} ${mon} ${dow}`, category: "Reference", icon: "org.kde.kclock" };
     }
 
     // Random password generator: "password" or "pass 20"
@@ -1189,7 +1189,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         let out = "";
         for (let i = 0; i < len; i++)
             out += chars[Math.floor(Math.random() * chars.length)];
-        return { answer: out, copyValue: out, detail: `Generated ${len}-character password (Return to copy)`, category: "Conversion", icon: "dialog-password" };
+        return { answer: out, copyValue: out, detail: `Generated ${len}-character password (Return to copy)`, category: "Conversion", icon: "org.kde.kwalletmanager" };
     }
 
     // Quick UUID v4 generator
@@ -1286,7 +1286,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 copyValue: ppi.toFixed(1),
                 detail: `${w}×${h} on ${diag}" (${mp.toFixed(2)} MP · 2× logical ${Math.round(w / 2)}×${Math.round(h / 2)})`,
                 category: "Conversion",
-                icon: "preferences-desktop-display",
+                icon: "video-display",
             };
         }
     }
@@ -1316,7 +1316,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 copyValue: hit,
                 detail: `MIME type for .${ext} (Return to copy)`,
                 category: "Reference",
-                icon: "text-x-generic",
+                icon: "text-plain",
             };
         }
     }
@@ -1348,7 +1348,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             copyValue: ans,
             detail: `${grade} (#${contrastM[1].toUpperCase()} vs #${contrastM[2].toUpperCase()})`,
             category: "Color",
-            icon: "color-management",
+            icon: "org.kde.krita",
             swatch: `#${contrastM[1].length === 3 ? contrastM[1][0] + contrastM[1][0] + contrastM[1][1] + contrastM[1][1] + contrastM[1][2] + contrastM[1][2] : contrastM[1]}`,
         };
     }
@@ -1420,7 +1420,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             copyValue: digest,
             detail: `SHA-256 (${digest.slice(0, 32)}… · Return to copy full 64 hex)`,
             category: "Conversion",
-            icon: "dialog-password",
+            icon: "org.kde.kwalletmanager",
         };
     }
 
@@ -1460,7 +1460,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                     copyValue: JSON.stringify(payload, null, 2),
                     detail: "JWT payload decoded offline (Return to copy JSON)",
                     category: "Reference",
-                    icon: "dialog-password",
+                    icon: "org.kde.kwalletmanager",
                 };
             }
         } catch (e) {}
@@ -1533,7 +1533,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 copyValue: `${outW}x${outH}`,
                 detail: `${pct}% scale of ${w}×${h} (aspect preserved)`,
                 category: "Conversion",
-                icon: "preferences-desktop-display",
+                icon: "video-display",
             };
         }
     }
@@ -1856,7 +1856,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 copyValue: String(val),
                 detail: `IPv4 ${octs.join(".")} · ${hex}`,
                 category: "Network",
-                icon: "preferences-system-network",
+                icon: "network-server",
             };
         }
     }
@@ -1871,7 +1871,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 copyValue: ip,
                 detail: `Decimal ${val} · ${hex}`,
                 category: "Network",
-                icon: "preferences-system-network",
+                icon: "network-server",
             };
         }
     }
@@ -2361,7 +2361,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 copyValue: hex,
                 detail: `${k} K · rgb(${r}, ${g}, ${b})`,
                 category: "Color",
-                icon: "color-management",
+                icon: "org.kde.krita",
                 swatch: hex,
             };
         }
@@ -2716,7 +2716,7 @@ export function matchSystemStatusQuery(raw, status) {
             copyValue: status.ip,
             detail: status.host ? `Local IP · ${status.host} · Click to copy` : "Local IP Address · Click to copy",
             category: "System",
-            icon: "network-wired",
+            icon: "network-server",
         };
     }
     if ((q === "uptime" || q === "system uptime") && status.uptime) {
@@ -2726,7 +2726,7 @@ export function matchSystemStatusQuery(raw, status) {
             copyValue: status.uptime,
             detail: status.host ? `System Uptime · ${status.host}` : "System Uptime",
             category: "System",
-            icon: "preferences-system-time",
+            icon: "org.kde.kclock",
         };
     }
     if ((q === "ram" || q === "memory" || q === "memory usage" || q === "ram usage") && status.memSummary) {
