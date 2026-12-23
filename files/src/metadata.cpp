@@ -185,7 +185,7 @@ QString iccName(const QByteArray &icc)
                 text.truncate(end);
             return QString::fromLatin1(text).trimmed();
         }
-        if (std::memcmp(tag, "mluc", 4) == 0 && be32(tag + 8) > 0) {
+        if (size >= 28 && std::memcmp(tag, "mluc", 4) == 0 && be32(tag + 8) > 0) {
             const uchar *record = tag + 16; // the first language's
             const quint32 length = be32(record + 4), from = be32(record + 8);
             if (qint64(from) + length > size)
@@ -203,6 +203,8 @@ void readJpeg(QIODevice &file, Picture &pic)
     const QByteArray head = file.read(256 * 1024);
     const auto *p = reinterpret_cast<const uchar *>(head.constData());
     const qsizetype n = head.size();
+    if (n < 4 || p[0] != 0xFF || p[1] != 0xD8)
+        return;
     QMap<int, QByteArray> icc; // its pieces by number, from 1
     qsizetype at = 2;
     while (at + 4 <= n && p[at] == 0xFF) {
@@ -217,7 +219,10 @@ void readJpeg(QIODevice &file, Picture &pic)
         }
         if (marker == 0xDA || marker == 0xD9) // the picture itself
             break;
-        const qsizetype segment = at + 4, end = std::min(n, at + 2 + (p[at + 2] << 8 | p[at + 3]));
+        const qsizetype segLen = (p[at + 2] << 8) | p[at + 3];
+        if (segLen < 2)
+            break;
+        const qsizetype segment = at + 4, end = std::min(n, at + 2 + segLen);
         if (marker == 0xE0 && segment + 12 <= end && std::memcmp(p + segment, "JFIF\0", 5) == 0) {
             const int units = p[segment + 7];
             const double x = p[segment + 8] << 8 | p[segment + 9], y = p[segment + 10] << 8 | p[segment + 11];
@@ -254,10 +259,13 @@ void readPng(QIODevice &file, Picture &pic)
             return;
         const bool wanted = type == "IHDR" || type == "pHYs" || type == "iCCP" || type == "sRGB" || type == "eXIf";
         if (!wanted) {
-            file.seek(file.pos() + length + 4);
+            if (!file.seek(file.pos() + qint64(length) + 4))
+                return;
             continue;
         }
         const QByteArray data = file.read(length);
+        if (data.size() < qsizetype(length))
+            return;
         file.read(4); // its CRC
         const auto *d = reinterpret_cast<const uchar *>(data.constData());
         if (type == "IHDR" && data.size() >= 13) {
@@ -487,9 +495,9 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
         rows.append({QStringLiteral("F number"), QStringLiteral("f/") + number(pic.fNumber, 2), true});
     if (pic.aperture >= 0)
         rows.append({QStringLiteral("Aperture value"), number(pic.aperture, 4), true});
-    if (pic.exposure > 0)
+    if (pic.exposure >= 1e-6)
         rows.append({QStringLiteral("Exposure time"),
-                     pic.exposure < 1 ? QStringLiteral("1/") + QLocale(QLocale::English).toString(qRound(1 / pic.exposure)) : number(pic.exposure, 1), true});
+                     pic.exposure < 1 ? QStringLiteral("1/") + QLocale(QLocale::English).toString(qRound64(1.0 / pic.exposure)) : number(pic.exposure, 1), true});
     if (pic.iso > 0)
         rows.append({QStringLiteral("ISO speed"), QLocale(QLocale::English).toString(pic.iso), true});
     if (pic.focal > 0)
