@@ -66,13 +66,13 @@ QtObject {
     readonly property color markupDivider: dark ? "#4b4a49" : "#f3f3f3"
     readonly property color markupLit: Theme.accentName === "blue" ? (dark ? "#007aff" : "#0170f5") : Theme.accent.bg
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
-    readonly property color sidebarRule: dark ? "#5a5554" : "#dbdad9"
+    readonly property color sidebarRule: Theme.increaseContrast ? (dark ? "#948f8e" : "#8c8b8a") : (dark ? "#5a5554" : "#dbdad9")
     readonly property color ground: dark ? "#292624" : "#ffffff"
-    readonly property color hairline: dark ? "#3a3838" : "#e8e8e8"
-    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color hairline: Theme.increaseContrast ? (dark ? "#7c7a7a" : "#9c9c9c") : (dark ? "#3a3838" : "#e8e8e8")
+    readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color capsule: dark ? "#53514f" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#817d7b" : "#ededed"
-    readonly property color capsuleDivider: dark ? "#888583" : "#cfcfcf"
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2aeac" : "#8c8c8c") : (dark ? "#817d7b" : "#ededed")
+    readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#b0adab" : "#8a8a8a") : (dark ? "#888583" : "#cfcfcf")
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph and the title: in the window in front, behind, and
     // when what it does can't be done.
@@ -84,8 +84,8 @@ QtObject {
     readonly property color subtitle: dark ? "#9e9e9c" : "#808080"
     readonly property color thumbLabelColor: dark ? "#827e7c" : "#959595"
     readonly property color menu: dark ? "#31302e" : "#f5f5f5"
-    readonly property color menuRim: dark ? "#3affffff" : "#22000000"
-    readonly property color menuRule: dark ? "#1fffffff" : "#1a000000"
+    readonly property color menuRim: Theme.increaseContrast ? (dark ? "#70ffffff" : "#55000000") : (dark ? "#3affffff" : "#22000000")
+    readonly property color menuRule: Theme.increaseContrast ? (dark ? "#4cffffff" : "#44000000") : (dark ? "#1fffffff" : "#1a000000")
     readonly property int menuRow: 24
     // Text found in a page, and the one the search is at.
     readonly property color found: "#66ffe100"

@@ -11,6 +11,8 @@ import Ambrosia
 // in a Mac's manner. Light is ours throughout.
 QtObject {
     readonly property bool dark: Theme.dark
+    readonly property bool hiContrast: Theme.increaseContrast
+    readonly property bool borders: Theme.increaseContrast || Theme.showBorders
 
     readonly property int windowRadius: 26
     readonly property int width: 935
@@ -129,19 +131,19 @@ QtObject {
     readonly property color allDayWeekend: dark ? "#302e2d" : "#ffffff"
     // The day clicked on (where a paste goes): ours.
     readonly property color cellPicked: dark ? "#383533" : "#e9eef6"
-    readonly property color line: dark ? "#404040" : "#e6e6e6"
-    readonly property color allDayRuleColor: dark ? "#404040" : "#d8d8d8"
-    readonly property color headRule: dark ? "#4c4c4c" : "#c7c6cc"
+    readonly property color line: hiContrast ? (dark ? "#787878" : "#9e9e9e") : (dark ? "#404040" : "#e6e6e6")
+    readonly property color allDayRuleColor: hiContrast ? (dark ? "#828282" : "#8e8e8e") : (dark ? "#404040" : "#d8d8d8")
+    readonly property color headRule: hiContrast ? (dark ? "#8a8a8a" : "#85848a") : (dark ? "#4c4c4c" : "#c7c6cc")
     readonly property color panel: dark ? "#312b28" : "#f0efee"
     readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
-    readonly property color sidebarEdge: dark ? "#383635" : "#d8d7d6"
+    readonly property color sidebarEdge: hiContrast ? (dark ? "#82807f" : "#8a8988") : (dark ? "#383635" : "#d8d7d6")
     readonly property color sidebarChosen: dark ? "#444241" : "#d8d7d6"
-    readonly property color rim: dark ? "#28ffffff" : "#20000000"
-    readonly property color divider: dark ? "#363635" : "#e5e5e5"
+    readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
+    readonly property color divider: hiContrast ? (dark ? "#787877" : "#9a9a9a") : (dark ? "#363635" : "#e5e5e5")
 
     readonly property color capsule: dark ? "#504f4c" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#6d6b69" : "#18000000"
-    readonly property color capsuleDivider: dark ? "#83827f" : "#cfcfcf"
+    readonly property color capsuleRim: borders ? (dark ? "#a09e9c" : "#66000000") : (dark ? "#6d6b69" : "#18000000")
+    readonly property color capsuleDivider: hiContrast ? (dark ? "#a8a7a4" : "#8a8a8a") : (dark ? "#83827f" : "#cfcfcf")
     readonly property color pill: dark ? "#656461" : "#ebebeb"
     readonly property color navFill: dark ? "#424140" : "#efefef"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
@@ -170,9 +172,9 @@ QtObject {
     readonly property color boxOff: dark ? "#414141" : "#c9c9c9"
 
     readonly property color cardFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color formRim: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color formRim: hiContrast ? (dark ? "#7e7e7e" : "#8e8e8e") : (dark ? "#3a3a3a" : "#e0e0e0")
     readonly property color field: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color fieldRim: hiContrast ? (dark ? "#7e7e7e" : "#8e8e8e") : (dark ? "#3a3a3a" : "#e0e0e0")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color dim: dark ? "#20000000" : "#2d000000"
 

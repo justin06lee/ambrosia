@@ -10,6 +10,8 @@ import Ambrosia
 // read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
+    readonly property bool hiContrast: Theme.increaseContrast
+    readonly property bool borders: Theme.increaseContrast || Theme.showBorders
 
     // The window (measured live at 2x Retina on macOS 27.2.1)
     readonly property int windowRadius: 16
@@ -218,13 +220,13 @@ QtObject {
     readonly property color sidebar: dark ? "#302c2b" : "#efefef"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
-    readonly property color sidebarGlass: Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)
-    readonly property color sidebarRim: dark ? "#4e4a49" : "#dad9d9"
+    readonly property color sidebarGlass: Theme.reduceTransparency ? sidebar : Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)
+    readonly property color sidebarRim: hiContrast ? (dark ? "#8a8684" : "#8c8b8b") : (dark ? "#4e4a49" : "#dad9d9")
     readonly property color listGround: dark ? "#262423" : "#ffffff"
     readonly property color listHeaderFill: dark ? "#302e2c" : "#ffffff"
-    readonly property color listHeaderRule: dark ? "#4c4b49" : "#e5e5e5"
+    readonly property color listHeaderRule: hiContrast ? (dark ? "#858482" : "#969696") : (dark ? "#4c4b49" : "#e5e5e5")
     readonly property color listHeaderRuleLip: dark ? "#383837" : "#e8e8e8"
-    readonly property color listHeaderDivider: dark ? "#555352" : "#e5e5e5"
+    readonly property color listHeaderDivider: hiContrast ? (dark ? "#8b8987" : "#9c9c9c") : (dark ? "#555352" : "#e5e5e5")
     readonly property color listHeaderSortedInk: dark ? "#ffffff" : "#575757"
     readonly property color listHeaderInk: dark ? "#a6a4a3" : "#808080"
     readonly property color listSelection: Theme.accentName === "blue" ? (dark ? "#0059d1" : "#0064e1") : Theme.accent.bg
@@ -232,9 +234,9 @@ QtObject {
     readonly property color listPrimaryInk: dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color listSecondaryInk: dark ? "#a6a5a4" : "#8b8b8b"
     readonly property color stripe: dark ? "#32312f" : "#f4f5f5"
-    readonly property color separator: dark ? "#7f7d7c" : "#cfcfcf"
+    readonly property color separator: hiContrast ? (dark ? "#a5a3a2" : "#8c8c8c") : (dark ? "#7f7d7c" : "#cfcfcf")
     readonly property color capsule: dark ? "#494845" : "#fcfcfb"
-    readonly property color capsuleRim: dark ? "#686765" : "#ffffff"
+    readonly property color capsuleRim: borders ? (dark ? "#9c9b99" : "#8c8c8c") : (dark ? "#686765" : "#ffffff")
     readonly property color segmentSelected: dark ? "#5e5c5b" : "#e8e8e8"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     readonly property color selectionInactive: dark ? "#464646" : "#dcdcdc"
@@ -243,10 +245,10 @@ QtObject {
     readonly property color galleryTopRule: dark ? "#393837" : "#e8e8e8"
     readonly property color previewPaneFill: dark ? "#302b28" : "#f0efee"
     readonly property color previewPaneFootFill: dark ? "#262423" : "#ffffff"
-    readonly property color previewPaneBorder: dark ? "#4e4945" : "#dbdad9"
+    readonly property color previewPaneBorder: hiContrast ? (dark ? "#888380" : "#8f8e8d") : (dark ? "#4e4945" : "#dbdad9")
     readonly property color previewDetailsRule: dark ? "#514d4b" : "#dcdbd9"
     readonly property color previewLink: Theme.accentName === "blue" ? (dark ? "#429cff" : "#0068da") : Theme.accent.bg // Show More
-    readonly property color previewPaneRule: dark ? "#464443" : "#e8e8e8"
+    readonly property color previewPaneRule: hiContrast ? (dark ? "#807e7d" : "#9c9c9c") : (dark ? "#464443" : "#e8e8e8")
     // Quick Look panel colors: measured live at 2x Retina on active macOS 27.3 Golden Gate.
     readonly property color lookFill: dark ? "#3f3f3f" : "#f9fafb"
     readonly property color lookRim: dark ? "#656565" : "#ffffff"
@@ -257,7 +259,7 @@ QtObject {
     readonly property color lookPage: dark ? "#1c1c1c" : "#ffffff"
     readonly property color infoTitleBar: dark ? "#312e2d" : "#ffffff"
     readonly property color infoBarHairline: dark ? "#3a3837" : "#e8e8e8"
-    readonly property color infoRule: dark ? "#474643" : "#e8e8e8"
+    readonly property color infoRule: hiContrast ? (dark ? "#82817e" : "#9c9c9c") : (dark ? "#474643" : "#e8e8e8")
     readonly property color infoPage: dark ? "#292623" : "#ffffff"
     readonly property color progressTitleFill: dark ? "#272321" : "#ffffff"
     readonly property color progressTitleRule: "transparent"
@@ -279,8 +281,8 @@ QtObject {
     readonly property color scopeRule: dark ? "#545250" : "#dddddd"
     readonly property color popupFill: dark ? "#4f4c4b" : "#ececec"
     readonly property color menu: dark ? "#312d29" : "#f7f7f7"
-    readonly property color menuRim: dark ? "#4a4846" : "#d8d8d8"
-    readonly property color menuRule: dark ? "#3f3d3c" : "#e0e0e0"
+    readonly property color menuRim: hiContrast ? (dark ? "#8c8a88" : "#8c8c8c") : (dark ? "#4a4846" : "#d8d8d8")
+    readonly property color menuRule: hiContrast ? (dark ? "#787675" : "#a0a0a0") : (dark ? "#3f3d3c" : "#e0e0e0")
     // Tab bar, column ground/gutter/grip/scroll thumb: measured live at 2x
     // Retina on active macOS 27.3 Golden Gate Finder (Dark + Light).
     readonly property color columnGround: dark ? "#262423" : "#ffffff"
@@ -289,7 +291,7 @@ QtObject {
     readonly property color columnScrollThumb: dark ? "#aaa9a9" : "#858585"
     // Path bar: calibrated against true-sRGB macOS 27.3 Finder.
     readonly property color pathBarFill: dark ? "#262423" : "#ffffff"
-    readonly property color pathBarRule: dark ? "#4b4948" : "#e1e1e1"
+    readonly property color pathBarRule: hiContrast ? (dark ? "#858382" : "#969696") : (dark ? "#4b4948" : "#e1e1e1")
     readonly property color pathBarInk: dark ? "#a6a5a4" : "#8a8a8a"
     // Status bar & Icon-Size Slider: calibrated against true-sRGB macOS 26 Finder (Round 186).
     readonly property color statusBarFill: dark ? "#242323" : "#ffffff"

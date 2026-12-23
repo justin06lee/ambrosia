@@ -10,6 +10,8 @@ import Ambrosia
 // throughout. To be measured again when the window can be seen bare.
 QtObject {
     readonly property bool dark: Theme.dark
+    readonly property bool hiContrast: Theme.increaseContrast
+    readonly property bool borders: Theme.increaseContrast || Theme.showBorders
 
     readonly property int windowRadius: 26
     readonly property int width: 1000
@@ -95,11 +97,11 @@ QtObject {
 
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color pageFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hairline: dark ? "#454343" : "#e8e8e8"
-    readonly property color divider: dark ? "#4e4a48" : "#dbdad9"
-    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color hairline: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#454343" : "#e8e8e8")
+    readonly property color divider: hiContrast ? (dark ? "#8a8684" : "#8d8c8b") : (dark ? "#4e4a48" : "#dbdad9")
+    readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color capsule: dark ? "#4f4d4c" : "#fdfdfd"
-    readonly property color capsuleRim: dark ? "#6e6d6b" : "#18000000"
+    readonly property color capsuleRim: borders ? (dark ? "#a4a3a1" : "#66000000") : (dark ? "#6e6d6b" : "#18000000")
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"
@@ -109,7 +111,7 @@ QtObject {
     readonly property color textInactive: dark ? "#9f9e9c" : "#757575"
     readonly property color second: dark ? "#a2a2a2" : "#898989"
     readonly property color faint: dark ? "#797979" : "#aaaaaa"
-    readonly property color ring: dark ? "#6f6f6f" : "#c2c2c2"
+    readonly property color ring: hiContrast ? (dark ? "#a8a8a8" : "#7a7a7a") : (dark ? "#6f6f6f" : "#c2c2c2")
     readonly property color red: dark ? "#ff453a" : "#ff3b30"
     readonly property color orange: dark ? "#ff9f0a" : "#ff9500"
     readonly property color rowChosen: dark ? "#454343" : "#e8e8e8"

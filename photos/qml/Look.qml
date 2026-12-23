@@ -84,10 +84,10 @@ QtObject {
     readonly property color sidebarChosen: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color sidebarChosenInactive: dark ? "#3a3634" : "#e7e7e7"
     readonly property color sidebarHead: dark ? "#959190" : "#909090"
-    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
 
     readonly property color capsule: dark ? "#4f4d4c" : "#fdfdfd"
-    readonly property color capsuleRim: dark ? "#6e6d6b" : "#18000000"
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a1" : "#66000000") : (dark ? "#6e6d6b" : "#18000000")
     readonly property color pill: dark ? "#646362" : "#ececec"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color glyph: dark ? "#f0f0ef" : "#1d1d1d"
@@ -114,9 +114,9 @@ QtObject {
 
     // The Info window: a card's ground, a well in it, its lines.
     readonly property color cardFill: dark ? "#2c2823" : "#ffffff"
-    readonly property color infoRim: dark ? "#3c3833" : "#e8e8e8"
+    readonly property color infoRim: Theme.increaseContrast ? (dark ? "#7e7a75" : "#9c9c9c") : (dark ? "#3c3833" : "#e8e8e8")
     readonly property color well: dark ? "#343231" : "#f4f4f4"
-    readonly property color wellLine: dark ? "#464443" : "#e5e5e5"
+    readonly property color wellLine: Theme.increaseContrast ? (dark ? "#82807f" : "#9c9c9c") : (dark ? "#464443" : "#e5e5e5")
     readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#7c7b7b" : "#8c8c8c") : (dark ? "#313030" : "#eeeeee")
 }

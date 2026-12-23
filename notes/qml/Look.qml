@@ -12,6 +12,8 @@ import Ambrosia
 // read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
+    readonly property bool hiContrast: Theme.increaseContrast
+    readonly property bool borders: Theme.increaseContrast || Theme.showBorders
     // Notes Settings: "Use dark backgrounds for note content" (only affects Dark mode).
     readonly property bool noteDark: dark && Prefs.darkBackgrounds
     // Notes Settings: 5-step Default text size scale (step 1 = 1.0x default).
@@ -100,12 +102,12 @@ QtObject {
     readonly property color listBar: dark ? "#2e2d2c" : "#ffffff"
     readonly property color noteFill: noteDark ? "#1e1e1e" : "#ffffff"
     readonly property color noteBar: noteDark ? "#212121" : "#ffffff"
-    readonly property color hairline: dark ? "#4c4c49" : "#dadad9"
-    readonly property color divider: dark ? "#454343" : "#e8e8e8"
-    readonly property color rule: dark ? "#454343" : "#e8e8e8"
-    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color hairline: hiContrast ? (dark ? "#888885" : "#8c8c8b") : (dark ? "#4c4c49" : "#dadad9")
+    readonly property color divider: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#454343" : "#e8e8e8")
+    readonly property color rule: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#454343" : "#e8e8e8")
+    readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color capsule: dark ? "#464443" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#646363" : "#f0f0f0"
+    readonly property color capsuleRim: borders ? (dark ? "#9c9b9b" : "#8c8c8c") : (dark ? "#646363" : "#f0f0f0")
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#b8b8b8"
