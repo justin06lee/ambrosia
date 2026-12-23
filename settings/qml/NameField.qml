@@ -40,6 +40,12 @@ TextInput {
         focus = false;
     }
     Keys.onEscapePressed: revert()
+    Keys.onPressed: (event) => {
+        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+            revert();
+            event.accepted = true;
+        }
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -48,8 +54,8 @@ TextInput {
     }
     Platform.Menu {
         id: fieldMenu
-        Platform.MenuItem { text: "Cut"; enabled: field.selectedText.length > 0; onTriggered: field.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: field.selectedText.length > 0; onTriggered: field.copy() }
+        Platform.MenuItem { text: "Cut"; enabled: field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.copy() }
         Platform.MenuItem { text: "Paste"; enabled: field.canPaste; onTriggered: field.paste() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Select All"; enabled: field.text.length > 0; onTriggered: field.selectAll() }

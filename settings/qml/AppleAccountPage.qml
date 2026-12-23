@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Settings
 
@@ -348,6 +349,7 @@ Page {
         id: twoFactorSheet
         settings: page.settings
         sheetWidth: 400
+        onOpenChanged: if (open) { twoFactorCode.text = ""; twoFactorCode.forceActiveFocus(); }
         onAccepted: {
             if (twoFactorCode.text.trim().length === 6)
                 AppleAccount.verifyTwoFactor(twoFactorCode.text.trim());
@@ -396,7 +398,7 @@ Page {
                         radius: 8
                         color: Look.dark ? "#181818" : "#ffffff"
                         border.width: 1
-                        border.color: focusedCell ? "transparent" : (Look.dark ? "#313030" : "#eeeeee")
+                        border.color: focusedCell ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#313030" : "#eeeeee"))
 
                         Rectangle {
                             visible: parent.focusedCell
@@ -422,7 +424,17 @@ Page {
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: twoFactorCode.forceActiveFocus()
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: (mouse) => {
+                    twoFactorCode.forceActiveFocus();
+                    if (mouse.button === Qt.RightButton)
+                        twoFactorMenu.open();
+                }
+            }
+            Platform.Menu {
+                id: twoFactorMenu
+                Platform.MenuItem { text: qsTr("Paste"); enabled: twoFactorCode.canPaste; onTriggered: twoFactorCode.paste() }
+                Platform.MenuItem { text: qsTr("Clear"); enabled: twoFactorCode.text.length > 0; onTriggered: twoFactorCode.text = "" }
             }
         }
 

@@ -83,6 +83,7 @@ Page {
                     width: 240
                     ring: false
                     activeFocusOnTab: true
+                    KeyNavigation.tab: newField
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     Accessible.name: qsTr("Old password")
@@ -95,6 +96,8 @@ Page {
                     width: 240
                     ring: false
                     activeFocusOnTab: true
+                    KeyNavigation.backtab: oldField
+                    KeyNavigation.tab: verifyField
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     Accessible.name: qsTr("New password")
@@ -107,6 +110,7 @@ Page {
                     width: 240
                     ring: false
                     activeFocusOnTab: true
+                    KeyNavigation.backtab: newField
                     echoMode: TextInput.Password
                     passwordCharacter: "•"
                     Accessible.name: qsTr("Verify")

@@ -77,6 +77,7 @@ Sheet {
                 width: 236
                 ring: false
                 activeFocusOnTab: true
+                KeyNavigation.tab: sheet.enterprise ? userField : passwordField
                 Accessible.name: qsTr("Network Name")
             }
         }
@@ -119,6 +120,8 @@ Sheet {
                 width: 260
                 ring: false
                 activeFocusOnTab: true
+                KeyNavigation.backtab: nameField
+                KeyNavigation.tab: passwordField
                 Accessible.name: qsTr("Username")
             }
         }
@@ -131,6 +134,7 @@ Sheet {
                 width: 268
                 ring: false
                 activeFocusOnTab: true
+                KeyNavigation.backtab: sheet.enterprise ? userField : nameField
                 echoMode: sheet.showPassword && !sheet.enterprise ? TextInput.Normal : TextInput.Password
                 passwordCharacter: "•"
                 Accessible.name: qsTr("Password")
