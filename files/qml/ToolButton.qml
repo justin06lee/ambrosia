@@ -6,6 +6,7 @@ Item {
     id: button
 
     property string glyph
+    property string label: ""
     property real glyphSize: Finder.toolbarGlyph
     property bool enabled_: true
     property bool selected: false
@@ -14,6 +15,23 @@ Item {
 
     implicitWidth: Finder.segment
     implicitHeight: Finder.control
+    activeFocusOnTab: enabled_
+    Accessible.role: Accessible.Button
+    Accessible.name: label !== "" ? label : glyph
+    Keys.onSpacePressed: if (enabled_) button.clicked()
+    Keys.onReturnPressed: if (enabled_) button.clicked()
+    Keys.onEnterPressed: if (enabled_) button.clicked()
+
+    Rectangle {
+        visible: button.activeFocus
+        anchors.centerIn: parent
+        width: button.pillWidth + 2
+        height: Finder.segmentPill + 2
+        radius: height / 2
+        color: "transparent"
+        border.width: 2.5
+        border.color: Qt.alpha(Theme.accent.bg, 0.65)
+    }
 
     Rectangle {
         anchors.centerIn: parent
