@@ -775,7 +775,8 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
         auto *proc = new QProcess(this);
         proc->setProcessChannelMode(QProcess::MergedChannels);
         connect(proc, &QProcess::readyReadStandardOutput, this, [this, proc] {
-            const QString chunk = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+            proc->setReadChannel(QProcess::StandardOutput);
+            const QString chunk = QString::fromUtf8(proc->read(64 * 1024)).trimmed();
             if (!chunk.isEmpty())
                 Q_EMIT imageOpLine(chunk);
         });
@@ -789,7 +790,8 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
         });
         connect(proc, &QProcess::finished, this, [this, proc, onFinish](int code, QProcess::ExitStatus status) {
             const bool ok = (status == QProcess::NormalExit && code == 0);
-            const QString tail = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+            proc->setReadChannel(QProcess::StandardOutput);
+            const QString tail = QString::fromUtf8(proc->read(64 * 1024)).trimmed();
             if (!tail.isEmpty())
                 Q_EMIT imageOpLine(tail);
             if (onFinish) onFinish(ok);
@@ -903,7 +905,8 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
             Q_EMIT imageOpDone(true, {});
         });
         connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
-            const QString out = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+            proc->setReadChannel(QProcess::StandardOutput);
+            const QString out = QString::fromUtf8(proc->read(64 * 1024)).trimmed();
             if (!out.isEmpty())
                 Q_EMIT imageOpLine(out);
             proc->deleteLater();
@@ -945,7 +948,8 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
         });
         connect(proc, &QProcess::finished, this, [this, proc, targetPath, fmt](int code, QProcess::ExitStatus status) {
             const bool ok = (status == QProcess::NormalExit && code == 0);
-            const QString out = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+            proc->setReadChannel(QProcess::StandardOutput);
+            const QString out = QString::fromUtf8(proc->read(64 * 1024)).trimmed();
             if (!out.isEmpty())
                 Q_EMIT imageOpLine(out);
             if (!ok)

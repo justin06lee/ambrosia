@@ -66,7 +66,8 @@ inline QString kitTesseractLangs(const QString &bin)
     if (listProc.exitStatus() != QProcess::NormalExit || listProc.exitCode() != 0)
         return s_cached;
     QSet<QString> installed;
-    const QStringList lines = QString::fromUtf8(listProc.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    listProc.setReadChannel(QProcess::StandardOutput);
+    const QStringList lines = QString::fromUtf8(listProc.read(64 * 1024)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     for (const QString &raw : lines) {
         const QString code = raw.trimmed();
         if (!code.isEmpty() && !code.contains(QLatin1Char(' ')) && !code.contains(QLatin1Char(':')))
@@ -121,10 +122,14 @@ inline QString kitExtractLiveText(const QImage &image)
     const QString bin = QStandardPaths::findExecutable(QStringLiteral("tesseract"));
     if (bin.isEmpty())
         return {};
-    QTemporaryFile tmp(QDir::tempPath() + QStringLiteral("/ambrosia-livetext-XXXXXX.png"));
+    QString tmpBase = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (tmpBase.isEmpty())
+        tmpBase = QDir::tempPath();
+    QTemporaryFile tmp(tmpBase + QStringLiteral("/ambrosia-livetext-XXXXXX.png"));
     tmp.setAutoRemove(true);
     if (!tmp.open())
         return {};
+    tmp.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     const QString path = tmp.fileName();
     tmp.close();
     if (!image.save(path, "PNG"))
@@ -144,5 +149,6 @@ inline QString kitExtractLiveText(const QImage &image)
     }
     if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0)
         return {};
-    return QString::fromUtf8(proc.readAllStandardOutput()).trimmed();
+    proc.setReadChannel(QProcess::StandardOutput);
+    return QString::fromUtf8(proc.read(4 << 20)).trimmed();
 }
