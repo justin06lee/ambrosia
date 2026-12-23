@@ -339,7 +339,8 @@ QVariantMap Library::readTrack(const QString &filePath)
     }
 
     const QString albumKey = artist + QStringLiteral(" — ") + album;
-    const QString art = extractArtwork(filePath, albumKey);
+    const bool untagged = (artist == QLatin1String("Unknown Artist") && album == QLatin1String("Unknown Album"));
+    const QString art = extractArtwork(filePath, untagged ? filePath : albumKey);
 
     QVariantMap m;
     m[QStringLiteral("path")] = filePath;
@@ -444,20 +445,34 @@ void Library::rebuildAggregates()
 void Library::importFiles(const QStringList &paths)
 {
     QString firstImported;
-    for (const QString &src : paths) {
-        const QFileInfo fi(src);
+    auto ingestOne = [&](const QString &local) {
+        const QFileInfo fi(local);
         if (!fi.exists())
-            continue;
+            return;
         const QString ext = fi.suffix().toLower();
-        if (ext == QLatin1String("m3u") || ext == QLatin1String("m3u8")) {
-            importPlaylistM3u(src);
-            continue;
+        if (ext == QLatin1String("m3u") || ext == QLatin1String("m3u8") || ext == QLatin1String("pls")) {
+            importPlaylistM3u(local);
+            return;
         }
         if (!isAudioSuffix(ext))
-            continue;
-        const QString dst = copyIntoLibrary(src, m_root);
+            return;
+        const QString dst = copyIntoLibrary(local, m_root);
         if (firstImported.isEmpty())
             firstImported = dst;
+    };
+    for (const QString &src : paths) {
+        const QUrl u(src);
+        const QString local = u.isLocalFile() ? u.toLocalFile() : src;
+        const QFileInfo fi(local);
+        if (!fi.exists())
+            continue;
+        if (fi.isDir()) {
+            QDirIterator it(local, QDir::Files, QDirIterator::Subdirectories);
+            while (it.hasNext())
+                ingestOne(it.next());
+            continue;
+        }
+        ingestOne(local);
     }
     rescan();
     if (!firstImported.isEmpty())
@@ -809,7 +824,9 @@ void Library::removeFromPlaylist(const QString &id, const QString &trackPath)
 
 bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) const
 {
-    if (id.isEmpty() || targetPath.isEmpty())
+    const QUrl u(targetPath);
+    const QString localTarget = u.isLocalFile() ? u.toLocalFile() : targetPath;
+    if (id.isEmpty() || localTarget.isEmpty())
         return false;
     const QVariantList tracks = tracksForPlaylist(id);
     auto cleanM3uLine = [](QString s) {
@@ -833,7 +850,7 @@ bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) co
         lines << QStringLiteral("#EXTINF:%1,%2").arg(secs).arg(label);
         lines << path;
     }
-    QSaveFile out(targetPath);
+    QSaveFile out(localTarget);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
     const QByteArray payload = (lines.join(QLatin1Char('\n')) + QLatin1Char('\n')).toUtf8();
@@ -846,11 +863,16 @@ bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) co
 
 QString Library::importPlaylistM3u(const QString &filePath)
 {
-    QFile f(filePath);
-    if (filePath.isEmpty() || !f.open(QIODevice::ReadOnly | QIODevice::Text) || f.size() > (4 << 20))
+    const QUrl u(filePath);
+    const QString localFile = u.isLocalFile() ? u.toLocalFile() : filePath;
+    QFile f(localFile);
+    if (localFile.isEmpty() || !f.open(QIODevice::ReadOnly | QIODevice::Text) || f.size() > (4 << 20))
         return {};
-    const QFileInfo fi(filePath);
+    const QFileInfo fi(localFile);
     const QDir baseDir = fi.absoluteDir();
+    const bool isPls = (fi.suffix().compare(QLatin1String("pls"), Qt::CaseInsensitive) == 0);
+    static const QRegularExpression plsFileRe(QStringLiteral("^File\\d+\\s*=\\s*(.+)$"),
+                                              QRegularExpression::CaseInsensitiveOption);
     QStringList importedPaths;
     QString content = QString::fromUtf8(f.read(4 << 20));
     if (content.startsWith(QChar(0xFEFF)))
@@ -859,7 +881,15 @@ QString Library::importPlaylistM3u(const QString &filePath)
         const QString line = raw.trimmed();
         if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
             continue;
-        QString candidate = line;
+        QString candidate;
+        if (isPls) {
+            const auto pm = plsFileRe.match(line);
+            if (!pm.hasMatch())
+                continue;
+            candidate = pm.captured(1).trimmed();
+        } else {
+            candidate = line;
+        }
         if (candidate.startsWith(QLatin1String("file://"), Qt::CaseInsensitive))
             candidate = QUrl(candidate).toLocalFile();
         else if (!QFileInfo(candidate).isAbsolute())

@@ -273,7 +273,7 @@ int Store::prune(const QStringList &used)
 bool Store::removeFolder(const QString &name)
 {
     const QString path = dir(name);
-    if (path.isEmpty() || name == home)
+    if (path.isEmpty() || name == home || name == deleted)
         return false;
     // rmdir: it goes only if nothing is in it.
     const bool ok = QDir().rmdir(path);
