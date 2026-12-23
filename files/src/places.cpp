@@ -34,7 +34,8 @@ QVariantMap section(const QString &title, const QVariantList &items)
 
 QUrl standard(QStandardPaths::StandardLocation location)
 {
-    return QUrl::fromLocalFile(QStandardPaths::writableLocation(location));
+    const QString path = QStandardPaths::writableLocation(location);
+    return QUrl::fromLocalFile(path.isEmpty() ? QDir::homePath() : path);
 }
 
 // Whether a volume mounted here is the system's own: the disk it starts
@@ -231,7 +232,7 @@ QVariantList Places::sections() const
         if (cfgBase.isEmpty())
             cfgBase = QDir::homePath() + QStringLiteral("/.config");
         QFile f(cfgBase + QStringLiteral("/ambrosia/icloud.json"));
-        if (f.open(QIODevice::ReadOnly)) {
+        if (f.open(QIODevice::ReadOnly) && f.size() <= (1024 * 1024)) {
             const QJsonObject obj = QJsonDocument::fromJson(f.read(1024 * 1024)).object();
             if (obj.value(QStringLiteral("signedIn")).toBool(false)
                 && obj.value(QStringLiteral("services")).toObject().value(QStringLiteral("drive")).toBool(true)) {

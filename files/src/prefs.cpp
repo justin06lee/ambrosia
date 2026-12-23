@@ -289,7 +289,8 @@ QString Prefs::archiveDestinationDir(const QString &archivePath) const
         if (!dt.isEmpty())
             return dt;
     }
-    return QFileInfo(archivePath).canonicalPath();
+    const QString canon = QFileInfo(archivePath).canonicalPath();
+    return canon.isEmpty() ? QFileInfo(archivePath).absolutePath() : canon;
 }
 
 QStringList Prefs::quickActionsDisabled() const

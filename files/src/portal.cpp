@@ -110,7 +110,10 @@ QVariantMap Portal::panelFor(const QString &kind, const QString &title, const QV
     panel.insert(QStringLiteral("multiple"), kind != QLatin1String("save") && options.value(QStringLiteral("multiple")).toBool());
     QString name = options.value(QStringLiteral("current_name")).toString();
     if (name.isEmpty() && options.contains(QStringLiteral("current_file")))
-        name = QFileInfo(pathOf(options.value(QStringLiteral("current_file")))).fileName();
+        name = pathOf(options.value(QStringLiteral("current_file")));
+    name = QFileInfo(name).fileName();
+    if (name == QLatin1String(".") || name == QLatin1String(".."))
+        name.clear();
     panel.insert(QStringLiteral("name"), kind == QLatin1String("save") ? name : QString());
 
     QVariantList filters;
@@ -241,13 +244,15 @@ void PanelRequest::accepted(const QVariant &urls, int filter)
     QString folder = first.toLocalFile();
     // SaveFiles chooses a folder: the answer is each file's place in it.
     if (m_options.contains(QStringLiteral("files"))) {
+        if (!first.isLocalFile() || folder.isEmpty())
+            return;
         const QList<QByteArray> names = qdbus_cast<QList<QByteArray>>(m_options.value(QStringLiteral("files")));
         uris.clear();
         for (const QByteArray &name : names) {
             const QString base = QFileInfo(pathOf(name)).fileName();
             if (base.isEmpty() || base == QLatin1String(".") || base == QLatin1String(".."))
                 continue;
-            uris << QUrl::fromLocalFile(folder + QLatin1Char('/') + base).toString(QUrl::FullyEncoded);
+            uris << QUrl::fromLocalFile(QDir(folder).filePath(base)).toString(QUrl::FullyEncoded);
         }
         if (uris.isEmpty())
             return;
