@@ -1,4 +1,5 @@
 import QtQuick
+import QtMultimedia
 import Ambrosia
 
 // The preview pane on the right of the gallery view (View > Show Preview,
@@ -35,6 +36,18 @@ Item {
     ItemInfo {
         id: fileInfo
         url: preview.one ? preview.info.url ?? "" : ""
+    }
+    readonly property bool isVideo: preview.one && fileInfo.preview === "video"
+    readonly property bool isAudio: preview.one && fileInfo.preview === "audio"
+    readonly property bool isMedia: isVideo || isAudio
+    readonly property bool mediaPlaying: previewPlayer.playbackState === MediaPlayer.PlayingState
+    onVisibleChanged: if (!visible) previewPlayer.stop()
+    MediaPlayer {
+        id: previewPlayer
+        source: preview.visible && preview.isMedia ? (preview.info.url ?? "") : ""
+        audioOutput: AudioOutput {}
+        videoOutput: previewVideoOut
+        onSourceChanged: stop()
     }
 
     // The pane's tinted fill above, and macOS 26's subtle contrasted Quick Actions
@@ -116,16 +129,77 @@ Item {
             contentWidth: width
             contentHeight: Math.max(height, detailsBlock.visible ? detailsBlock.implicitHeight : (Finder.previewPaneKindBase + preview.heroShift + 24))
 
-            Thumbnail {
+            Item {
+                id: heroFrame
                 x: preview.largeHero ? Math.round((preview.width - width) / 2) : Finder.previewPaneIconX
                 y: preview.largeHero ? 68 : Finder.previewPaneIconY
                 width: preview.largeHero ? 148 : Finder.previewPaneIcon
                 height: preview.largeHero ? 116 : Finder.previewPaneIcon
-                url: preview.info.url ?? ""
-                source: preview.info.thumb ?? ""
-                isDir: preview.info.isDir ?? false
-                badge: preview.info.badge ?? ""
-                tint: preview.info.isDir && preview.info.tags?.length > 0 ? preview.info.tags[0] : ""
+
+                Thumbnail {
+                    anchors.fill: parent
+                    visible: !(preview.isVideo && preview.mediaPlaying)
+                    url: preview.info.url ?? ""
+                    source: preview.info.thumb ?? ""
+                    isDir: preview.info.isDir ?? false
+                    badge: preview.info.badge ?? ""
+                    tint: preview.info.isDir && preview.info.tags?.length > 0 ? preview.info.tags[0] : ""
+                }
+                Rectangle {
+                    visible: preview.isVideo && preview.mediaPlaying
+                    anchors.fill: parent
+                    radius: 6
+                    color: "#000000"
+                    clip: true
+                    VideoOutput {
+                        id: previewVideoOut
+                        anchors.fill: parent
+                        fillMode: VideoOutput.PreserveAspectFit
+                    }
+                }
+                Rectangle {
+                    visible: preview.isMedia && (heroHover.containsMouse || !preview.mediaPlaying)
+                    anchors.centerIn: parent
+                    width: preview.largeHero ? 38 : 26
+                    height: width
+                    radius: width / 2
+                    color: Qt.rgba(0, 0, 0, 0.58)
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.28)
+                    Label {
+                        anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: preview.mediaPlaying ? 0 : 1
+                        text: preview.mediaPlaying ? "❚❚" : "▶"
+                        font.pixelSize: preview.largeHero ? 14 : 10
+                        color: "#ffffff"
+                    }
+                }
+                Rectangle {
+                    visible: preview.isMedia && previewPlayer.duration > 0 && (preview.mediaPlaying || previewPlayer.position > 0)
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 4 }
+                    height: 3
+                    radius: 2
+                    color: Qt.rgba(1, 1, 1, 0.28)
+                    Rectangle {
+                        width: Math.max(0, Math.min(parent.width, parent.width * (previewPlayer.position / Math.max(1, previewPlayer.duration))))
+                        height: parent.height
+                        radius: 2
+                        color: "#ffffff"
+                    }
+                }
+                MouseArea {
+                    id: heroHover
+                    anchors.fill: parent
+                    enabled: preview.isMedia
+                    hoverEnabled: true
+                    cursorShape: preview.isMedia ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (preview.mediaPlaying)
+                            previewPlayer.pause();
+                        else
+                            previewPlayer.play();
+                    }
+                }
             }
             Label {
                 id: name

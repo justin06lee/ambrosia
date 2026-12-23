@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
+import QtMultimedia
 import Ambrosia
 
 // Finder's column view: the folders from the columns' root down to the
@@ -581,6 +582,18 @@ FocusScope {
         readonly property var times: (revision, one ? owner.model.timesAt(owner.finder.current) : ({}))
         readonly property bool picture: fileInfo.preview === "image"
         readonly property bool text: fileInfo.preview === "text"
+        readonly property bool isVideo: fileInfo.preview === "video"
+        readonly property bool isAudio: fileInfo.preview === "audio"
+        readonly property bool isMedia: isVideo || isAudio
+        readonly property bool mediaPlaying: colPlayer.playbackState === MediaPlayer.PlayingState
+        onVisibleChanged: if (!visible) colPlayer.stop()
+        MediaPlayer {
+            id: colPlayer
+            source: preview.visible && preview.isMedia ? (preview.info.url ?? "") : ""
+            audioOutput: AudioOutput {}
+            videoOutput: colVideoOut
+            onSourceChanged: stop()
+        }
         // An application shows as its icon, which nothing frames.
         readonly property bool app: (info.thumb ?? "").startsWith("image://icon/")
         // A document's page (a PDF, an SVG, an office file) is ruled at its
@@ -651,7 +664,7 @@ FocusScope {
                 // ruled at its edge), or its icon until there is one.
                 Thumbnail {
                     id: big
-                    visible: !preview.text
+                    visible: !preview.text && !(preview.isVideo && preview.mediaPlaying)
                     readonly property real fitWidth: Math.min(slot.width, slot.height * aspect)
                     anchors.centerIn: parent
                     width: shown ? fitWidth : Finder.previewIcon
@@ -662,6 +675,61 @@ FocusScope {
                     source: preview.info.thumb ?? ""
                     isDir: preview.info.isDir ?? false
                     badge: preview.info.badge ?? ""
+                }
+                Rectangle {
+                    visible: preview.isVideo && preview.mediaPlaying
+                    anchors.fill: parent
+                    radius: 6
+                    color: "#000000"
+                    clip: true
+                    VideoOutput {
+                        id: colVideoOut
+                        anchors.fill: parent
+                        fillMode: VideoOutput.PreserveAspectFit
+                    }
+                }
+                Rectangle {
+                    visible: preview.isMedia && (colMediaHover.containsMouse || !preview.mediaPlaying)
+                    anchors.centerIn: parent
+                    width: 44
+                    height: 44
+                    radius: 22
+                    color: Qt.rgba(0, 0, 0, 0.58)
+                    border.width: 1
+                    border.color: Qt.rgba(1, 1, 1, 0.28)
+                    Label {
+                        anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: preview.mediaPlaying ? 0 : 1
+                        text: preview.mediaPlaying ? "❚❚" : "▶"
+                        font.pixelSize: 16
+                        color: "#ffffff"
+                    }
+                }
+                Rectangle {
+                    visible: preview.isMedia && colPlayer.duration > 0 && (preview.mediaPlaying || colPlayer.position > 0)
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
+                    height: 4
+                    radius: 2
+                    color: Qt.rgba(1, 1, 1, 0.28)
+                    Rectangle {
+                        width: Math.max(0, Math.min(parent.width, parent.width * (colPlayer.position / Math.max(1, colPlayer.duration))))
+                        height: parent.height
+                        radius: 2
+                        color: "#ffffff"
+                    }
+                }
+                MouseArea {
+                    id: colMediaHover
+                    anchors.fill: parent
+                    enabled: preview.isMedia
+                    hoverEnabled: true
+                    cursorShape: preview.isMedia ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        if (preview.mediaPlaying)
+                            colPlayer.pause();
+                        else
+                            colPlayer.play();
+                    }
                 }
                 // A picture's corners rounded in the column's color; a
                 // page's edge ruled.
