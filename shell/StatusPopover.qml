@@ -227,6 +227,7 @@ Item {
         : kind === "battery" ? "Battery"
         : kind === "focus" ? "Focus"
         : kind === "airdrop" ? "AirDrop"
+        : kind === "displays" ? "Screen Mirroring"
         : "Sound"
 
     readonly property string sectionHeading:
@@ -235,6 +236,7 @@ Item {
         : kind === "focus" ? ""
         : kind === "battery" ? ""
         : kind === "airdrop" ? ""
+        : kind === "displays" ? (Quickshell.screens.length > 1 ? "Connected Displays" : "Display")
         : "Output"
 
     readonly property string settingsText:
@@ -243,6 +245,7 @@ Item {
         : kind === "battery" ? "Battery Settings…"
         : kind === "focus" ? "Focus Settings…"
         : kind === "airdrop" ? "AirDrop & Handoff Settings…"
+        : kind === "displays" ? "Display Settings…"
         : "Sound Settings…"
 
     readonly property string settingsPage:
@@ -251,6 +254,7 @@ Item {
         : kind === "battery" ? "battery"
         : kind === "focus" ? "focus"
         : kind === "airdrop" ? "sharing"
+        : kind === "displays" ? "displays"
         : "sound"
 
     readonly property var rows: {
@@ -393,6 +397,58 @@ Item {
                     setPowerProfile.running = true;
                 }
             }];
+        }
+        if (kind === "displays") {
+            const screens = Quickshell.screens;
+            const out = [];
+            for (let i = 0; i < screens.length; i++) {
+                const s = screens[i];
+                const dpr = s.devicePixelRatio || 1;
+                const scaleTxt = dpr !== 1 ? (" · " + Math.round(dpr * 100) + "%") : "";
+                out.push({
+                    label: s.name || ("Display " + (i + 1)),
+                    icon: "display",
+                    active: i === 0,
+                    detail: Math.round(s.width) + "×" + Math.round(s.height) + scaleTxt,
+                    action: () => { Popups.close(); Session.settings("displays"); }
+                });
+            }
+            if (screens.length > 1) {
+                const primary = screens[0];
+                const second = screens[1];
+                out.push({
+                    label: "Mirror Displays",
+                    icon: "screenMirroring",
+                    active: false,
+                    detail: "",
+                    action: () => {
+                        Quickshell.execDetached(["kscreen-doctor",
+                            "output." + second.name + ".position.0,0",
+                            "output." + primary.name + ".position.0,0"]);
+                        Popups.close();
+                    }
+                });
+                out.push({
+                    label: "Extend Displays",
+                    icon: "display",
+                    active: false,
+                    detail: "",
+                    action: () => {
+                        Quickshell.execDetached(["kscreen-doctor",
+                            "output." + primary.name + ".position.0,0",
+                            "output." + second.name + ".position." + Math.round(primary.width) + ",0"]);
+                        Popups.close();
+                    }
+                });
+            }
+            out.push({
+                label: "Night Shift",
+                icon: "nightlight",
+                active: Appearance.nightLight,
+                detail: Appearance.nightLight ? "On" : "Off",
+                action: () => Appearance.setNightLight(!Appearance.nightLight)
+            });
+            return out;
         }
         return [];
     }

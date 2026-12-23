@@ -447,6 +447,8 @@ Item {
             on: Settings.stageManager
             monochromeOn: true
             onToggled: Settings.stageManager = !Settings.stageManager
+            onAltOpened: { Popups.close(); Session.settings("dock"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("", "dock", "Desktop & Dock Settings…", gx, gy)
         }
 
         // Screen Mirroring
@@ -456,11 +458,10 @@ Item {
             position: cc.cell(3, 2)
             icon: "screenMirroring"
             iconSize: 36
-            on: false
-            onToggled: {
-                Popups.close();
-                Session.settings("displays");
-            }
+            on: Quickshell.screens.length > 1
+            onToggled: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "displays", (QsWindow.window?.width ?? 1440) - 160)
+            onAltOpened: { Popups.close(); Session.settings("displays"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("", "displays", "Display Settings…", gx, gy)
         }
 
         // Appearance (Dark / Light)
@@ -473,6 +474,8 @@ Item {
             on: Settings.dark
             monochromeOn: true
             onToggled: Appearance.setDark(!Settings.dark)
+            onAltOpened: { Popups.close(); Session.settings("appearance"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("", "appearance", "Appearance Settings…", gx, gy)
         }
 
         // Night Shift
@@ -483,6 +486,8 @@ Item {
             icon: "nightlight"
             on: Appearance.nightLight
             onToggled: Appearance.setNightLight(!Appearance.nightLight)
+            onAltOpened: { Popups.close(); Session.settings("displays"); }
+            onRightOpened: (gx, gy) => cc.openModuleMenu("", "displays", "Night Shift Settings…", gx, gy)
         }
 
         // Focus: Do Not Disturb holds notification banners back.
@@ -798,6 +803,8 @@ Item {
         property bool monochromeOn: false
         property bool focused: false
         signal toggled
+        signal altOpened
+        signal rightOpened(real gx, real gy)
 
         readonly property bool showOn: on && cc.lit
         readonly property Region blurArea: Region { item: circ; radius: circ.width / 2 }
@@ -865,7 +872,16 @@ Item {
         MouseArea {
             id: circArea
             anchors.fill: parent
-            onClicked: circ.toggled()
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton) {
+                    const pt = circ.mapToItem(null, mouse.x, mouse.y);
+                    circ.rightOpened(pt.x, pt.y);
+                    return;
+                }
+                if (mouse.modifiers & Qt.AltModifier) circ.altOpened();
+                else circ.toggled();
+            }
         }
     }
 
