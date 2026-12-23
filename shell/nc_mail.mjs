@@ -21,6 +21,11 @@ function formatWhen(tsSec, fallbackLabel, nowDate, clock24) {
         const h12 = h % 12 === 0 ? 12 : h % 12;
         return `${h12}:${m} ${h < 12 ? "AM" : "PM"}`;
     }
+    const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (d.getFullYear() === yest.getFullYear()
+        && d.getMonth() === yest.getMonth()
+        && d.getDate() === yest.getDate())
+        return "Yesterday";
     return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
 }
 

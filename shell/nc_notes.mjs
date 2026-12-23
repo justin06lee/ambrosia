@@ -17,6 +17,11 @@ export function formatShortWhen(mtimeSec, nowMs, clock24 = false) {
         const h12 = ((hh + 11) % 12) + 1;
         return `${h12}:${mm} ${hh >= 12 ? "PM" : "AM"}`;
     }
+    const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (d.getFullYear() === yest.getFullYear()
+        && d.getMonth() === yest.getMonth()
+        && d.getDate() === yest.getDate())
+        return "Yesterday";
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     return `${months[d.getMonth()]} ${d.getDate()}`;
 }
