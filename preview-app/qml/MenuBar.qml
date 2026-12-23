@@ -77,6 +77,23 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.view?.canSelectAll ?? false; onTriggered: bar.preview.act("selectAll", bar.preview.selectAll) }
         Platform.MenuItem { text: "Invert Selection"; shortcut: "Ctrl+Shift+I"; enabled: bar.preview.editable && (bar.view?.selected ?? false); onTriggered: bar.preview.act("invertSelection", () => bar.view.invertSelection()) }
         Platform.MenuSeparator {}
+        Menu {
+            title: "Speech"
+            Platform.MenuItem {
+                text: "Start Speaking"
+                enabled: bar.preview.pdf && ((bar.view?.selectedText ?? "") !== "" || (bar.view?.allSelected ?? false))
+                onTriggered: {
+                    const text = (bar.view?.selectedText ?? "") !== "" ? bar.view.selectedText : (bar.view?.doc ? bar.view.doc.allText() : "");
+                    if (text !== "") App.speak(text);
+                }
+            }
+            Platform.MenuItem {
+                text: "Stop Speaking"
+                enabled: App.speaking
+                onTriggered: App.stopSpeaking()
+            }
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Find…"; shortcut: "Ctrl+F"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("find", bar.preview.find) }
         Platform.MenuItem { text: "Find Next"; shortcut: "Ctrl+G"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("findNext", () => bar.preview.findNext(1)) }
         Platform.MenuItem { text: "Find Previous"; shortcut: "Ctrl+Shift+G"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("findPrevious", () => bar.preview.findNext(-1)) }
