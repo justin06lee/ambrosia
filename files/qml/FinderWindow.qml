@@ -2125,13 +2125,15 @@ Window {
                             color: Finder.dark ? "#1b1a19" : "#f5f5f5"
                             border.width: 1
                             border.color: saveSearchName.activeFocus ? Theme.accent.bg : (Finder.dark ? "#454342" : "#cccccc")
-                            TextInput {
+                                TextInput {
                                 id: saveSearchName
                                 anchors.fill: parent
                                 anchors.leftMargin: 8
                                 anchors.rightMargin: 8
                                 verticalAlignment: TextInput.AlignVCenter
                                 clip: true
+                                Accessible.role: Accessible.EditableText
+                                Accessible.name: "Save Smart Folder Name"
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12
                                 color: Theme.color.label.primary
@@ -2142,6 +2144,12 @@ Window {
                                 Keys.onReturnPressed: win.commitSaveSearch()
                                 Keys.onEnterPressed: win.commitSaveSearch()
                                 Keys.onEscapePressed: win.saveSearchOpen = false
+                                Keys.onPressed: (event) => {
+                                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                                        win.saveSearchOpen = false;
+                                        event.accepted = true;
+                                    }
+                                }
                             }
                         }
                     }
@@ -2223,20 +2231,26 @@ Window {
         switch (event.key) {
         case Qt.Key_Down:
             if (ctrl) win.openSelection();
-            else win.select(win.current < 0 ? 0 : Math.min(folder.count - 1, win.current + columns), shift, false);
+            else if (folder.count > 0) win.select(alt ? folder.count - 1 : (win.current < 0 ? 0 : Math.min(folder.count - 1, win.current + columns)), shift, false);
             break;
         case Qt.Key_Up:
             if (ctrl) win.act("up", win.up);
-            else win.select(win.current < 0 ? folder.count - 1 : Math.max(0, win.current - columns), shift, false);
+            else if (folder.count > 0) win.select(alt ? 0 : (win.current < 0 ? folder.count - 1 : Math.max(0, win.current - columns)), shift, false);
+            break;
+        case Qt.Key_Home:
+            if (folder.count > 0) win.select(0, shift, false);
+            break;
+        case Qt.Key_End:
+            if (folder.count > 0) win.select(folder.count - 1, shift, false);
             break;
         case Qt.Key_Right:
             if (win.view === "column") win.columnInto();
-            else if (win.view === "icon" || win.view === "gallery") win.select(Math.min(folder.count - 1, win.current + 1), shift, false);
+            else if ((win.view === "icon" || win.view === "gallery") && folder.count > 0) win.select(win.current < 0 ? 0 : Math.min(folder.count - 1, win.current + 1), shift, false);
             else if (win.current >= 0) folder.setExpanded(win.current, true, event.modifiers & Qt.AltModifier);
             break;
         case Qt.Key_Left:
             if (win.view === "column") win.columnOut();
-            else if (win.view === "icon" || win.view === "gallery") win.select(Math.max(0, win.current - 1), shift, false);
+            else if ((win.view === "icon" || win.view === "gallery") && folder.count > 0) win.select(win.current < 0 ? folder.count - 1 : Math.max(0, win.current - 1), shift, false);
             else if (win.current >= 0 && folder.isExpanded(win.current)) folder.setExpanded(win.current, false, event.modifiers & Qt.AltModifier);
             else if (folder.parentRow(win.current) >= 0) win.select(folder.parentRow(win.current), false, false);
             break;
@@ -2390,13 +2404,24 @@ Window {
             else if (ctrl && !shift && !alt) win.act("info", win.getInfo);
             else return;
             break;
+        case Qt.Key_M:
+            if (ctrl && !shift && !alt) win.act("minimize", win.showMinimized);
+            else return;
+            break;
         case Qt.Key_A:
             if (ctrl && shift) win.act("applications", () => win.goPlace("applications"));
+            else if (ctrl && alt) win.act("deselectAll", win.clearSelection);
             else if (ctrl) win.act("all", win.selectAll);
             break;
         case Qt.Key_Period:
         case Qt.Key_Greater:
             if (ctrl && shift) win.act("hidden", () => folder.showHidden = !folder.showHidden);
+            else if (ctrl && !shift && !alt && event.key === Qt.Key_Period) {
+                if (win.lookOpen) win.closeLook();
+                else if (win.searchOpen && (!win.hasSelection || win.view === "gallery")) win.closeSearch();
+                else if (win.isPanel) win.close();
+                else if (win.view !== "gallery") win.clearSelection();
+            } else return;
             break;
         case Qt.Key_Escape:
             if (win.lookOpen) win.closeLook();
