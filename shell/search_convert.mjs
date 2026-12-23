@@ -978,7 +978,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const fromRomanM = low.match(/^(?:from\s+roman\s+([ivxlcdm]+)|([ivxlcdm]+)\s+(?:to|in)\s+(?:dec|decimal|number))$/);
     if (fromRomanM) {
         const r = (fromRomanM[1] || fromRomanM[2]).toUpperCase();
-        const vals = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+        const vals = nullMap({ I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 });
         let sum = 0, valid = true;
         for (let i = 0; i < r.length; i++) {
             const cur = vals[r[i]], nxt = vals[r[i + 1]] ?? 0;
@@ -1203,7 +1203,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     // HTTP status code quick lookup (e.g. "http 418", "http 429", "http 502")
     const httpM = s.match(/^http\s+(\d{3})$/i);
     if (httpM) {
-        const HTTP_STATUS = {
+        const HTTP_STATUS = nullMap({
             "100": ["Continue", "Informational"], "101": ["Switching Protocols", "Informational"],
             "200": ["OK", "Success"], "201": ["Created", "Success"], "202": ["Accepted", "Success"], "204": ["No Content", "Success"], "206": ["Partial Content", "Success"],
             "301": ["Moved Permanently", "Redirection"], "302": ["Found", "Redirection"], "304": ["Not Modified", "Redirection"], "307": ["Temporary Redirect", "Redirection"], "308": ["Permanent Redirect", "Redirection"],
@@ -1211,7 +1211,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             "405": ["Method Not Allowed", "Client Error"], "408": ["Request Timeout", "Client Error"], "409": ["Conflict", "Client Error"], "410": ["Gone", "Client Error"],
             "413": ["Payload Too Large", "Client Error"], "415": ["Unsupported Media Type", "Client Error"], "418": ["I'm a Teapot", "Client Error"], "422": ["Unprocessable Content", "Client Error"], "429": ["Too Many Requests", "Client Error"],
             "500": ["Internal Server Error", "Server Error"], "501": ["Not Implemented", "Server Error"], "502": ["Bad Gateway", "Server Error"], "503": ["Service Unavailable", "Server Error"], "504": ["Gateway Timeout", "Server Error"],
-        };
+        });
         const info = HTTP_STATUS[httpM[1]];
         if (info) {
             return { answer: `${httpM[1]} ${info[0]}`, copyValue: `${httpM[1]} ${info[0]}`, detail: `HTTP ${info[1]}`, category: "Reference", icon: "network-server" };
@@ -1276,11 +1276,11 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const sizeUnit = xferM[2];
         const rateVal = parseFloat(xferM[3]);
         const rateUnit = xferM[4];
-        const sizeMap = { b: 1, kb: 1e3, mb: 1e6, gb: 1e9, tb: 1e12, kib: 1024, mib: 1024 ** 2, gib: 1024 ** 3, tib: 1024 ** 4 };
-        const rateBytesPerSecMap = {
+        const sizeMap = nullMap({ b: 1, kb: 1e3, mb: 1e6, gb: 1e9, tb: 1e12, kib: 1024, mib: 1024 ** 2, gib: 1024 ** 3, tib: 1024 ** 4 });
+        const rateBytesPerSecMap = nullMap({
             bps: 1 / 8, kbps: 1e3 / 8, mbps: 1e6 / 8, gbps: 1e9 / 8,
             "b/s": 1, "kb/s": 1e3, "mb/s": 1e6, "gb/s": 1e9,
-        };
+        });
         const totalBytes = sizeVal * sizeMap[sizeUnit.toLowerCase()];
         const bps = rateVal * rateBytesPerSecMap[rateUnit.toLowerCase()];
         if (totalBytes > 0 && bps > 0) {
@@ -1300,16 +1300,18 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     }
 
     // Days between two ISO dates: "days between 2026-01-01 and 2026-12-23"
-    const betweenM = low.match(/^days?\s+between\s+(\d{4}-\d{2}-\d{2})\s+(?:and|to|-)\s+(\d{4}-\d{2}-\d{2})$/);
+    const betweenM = low.match(/^days?\s+between\s+(\d{4})-(\d{2})-(\d{2})\s+(?:and|to|-)\s+(\d{4})-(\d{2})-(\d{2})$/);
     if (betweenM) {
-        const d1 = Date.parse(betweenM[1] + "T00:00:00Z");
-        const d2 = Date.parse(betweenM[2] + "T00:00:00Z");
+        const d1 = validUtcDate(Number(betweenM[1]), Number(betweenM[2]), Number(betweenM[3]));
+        const d2 = validUtcDate(Number(betweenM[4]), Number(betweenM[5]), Number(betweenM[6]));
         if (Number.isFinite(d1) && Number.isFinite(d2)) {
             const diff = Math.abs(Math.round((d2 - d1) / 86400000));
             const weeks = Math.floor(diff / 7), rem = diff % 7;
             const wk = weeks > 0 ? (rem > 0 ? ` · ${weeks}w ${rem}d` : ` · ${weeks} weeks`) : "";
             const ans = `${diff} ${diff === 1 ? "day" : "days"}`;
-            return { answer: ans, copyValue: String(diff), detail: `${betweenM[1]} to ${betweenM[2]}${wk}`, category: "Date", icon: "org.ambrosia.calendar" };
+            const s1 = `${betweenM[1]}-${betweenM[2]}-${betweenM[3]}`;
+            const s2 = `${betweenM[4]}-${betweenM[5]}-${betweenM[6]}`;
+            return { answer: ans, copyValue: String(diff), detail: `${s1} to ${s2}${wk}`, category: "Date", icon: "org.ambrosia.calendar" };
         }
     }
 
@@ -1332,37 +1334,71 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const cronM = s.match(/^cron\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)$/i);
     if (cronM) {
         const [, min, hr, dom, mon, dow] = cronM;
-        const DOW = nullMap({ "0": "Sun", "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" });
-        const fmtDow = (v) => {
-            if (v === "*") return "";
-            if (v === "1-5") return "Mon–Fri";
-            if (v === "0,6" || v === "6,0" || v === "6-7") return "Weekends";
-            if (v.includes("-")) {
-                const [a, b] = v.split("-");
-                if (DOW[a] && DOW[b]) return `${DOW[a]}–${DOW[b]}`;
+        const validCronField = (tok, lo, hi) => {
+            if (!tok) return false;
+            for (const part of tok.split(",")) {
+                if (part === "*") continue;
+                const stepM = part.match(/^(\*|(\d+)(?:-(\d+))?)\/(\d+)$/);
+                if (stepM) {
+                    const step = Number(stepM[4]);
+                    if (!(step >= 1 && step <= Math.max(1, hi - lo + 1))) return false;
+                    if (stepM[2] !== undefined) {
+                        const a = Number(stepM[2]);
+                        const b = stepM[3] !== undefined ? Number(stepM[3]) : hi;
+                        if (a < lo || a > hi || b < a || b > hi) return false;
+                    }
+                    continue;
+                }
+                const rangeM = part.match(/^(\d+)-(\d+)$/);
+                if (rangeM) {
+                    const a = Number(rangeM[1]), b = Number(rangeM[2]);
+                    if (a < lo || a > hi || b < a || b > hi) return false;
+                    continue;
+                }
+                if (/^\d+$/.test(part)) {
+                    const n = Number(part);
+                    if (n < lo || n > hi) return false;
+                    continue;
+                }
+                return false;
             }
-            if (DOW[v]) return DOW[v];
-            return `DOW ${v}`;
+            return true;
         };
-        let timeStr = "";
-        if (min.startsWith("*/") && hr === "*") {
-            timeStr = `Every ${min.slice(2)} minutes`;
-        } else if (min === "0" && hr.startsWith("*/")) {
-            timeStr = `Every ${hr.slice(2)} hours`;
-        } else if (/^\d+$/.test(min) && /^\d+$/.test(hr)) {
-            timeStr = `At ${hr.padStart(2, "0")}:${min.padStart(2, "0")}`;
-        } else if (min === "*" && hr === "*") {
-            timeStr = "Every minute";
-        } else {
-            timeStr = `min ${min}, hr ${hr}`;
+        if (validCronField(min, 0, 59) && validCronField(hr, 0, 23) && validCronField(dom, 1, 31) && validCronField(mon, 1, 12) && validCronField(dow, 0, 7)) {
+            const DOW = nullMap({ "0": "Sun", "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" });
+            const fmtDow = (v) => {
+                if (v === "*") return "";
+                if (v === "1-5") return "Mon–Fri";
+                if (v === "0,6" || v === "6,0" || v === "6-7") return "Weekends";
+                if (v.includes("-")) {
+                    const [a, b] = v.split("-");
+                    if (DOW[a] && DOW[b]) return `${DOW[a]}–${DOW[b]}`;
+                }
+                if (DOW[v]) return DOW[v];
+                return `DOW ${v}`;
+            };
+            let timeStr = "";
+            if (min.startsWith("*/") && hr === "*") {
+                const n = Number(min.slice(2));
+                timeStr = n === 1 ? "Every minute" : `Every ${n} minutes`;
+            } else if (min === "0" && hr.startsWith("*/")) {
+                const n = Number(hr.slice(2));
+                timeStr = n === 1 ? "Every hour" : `Every ${n} hours`;
+            } else if (/^\d+$/.test(min) && /^\d+$/.test(hr)) {
+                timeStr = `At ${hr.padStart(2, "0")}:${min.padStart(2, "0")}`;
+            } else if (min === "*" && hr === "*") {
+                timeStr = "Every minute";
+            } else {
+                timeStr = `min ${min}, hr ${hr}`;
+            }
+            const extras = [];
+            if (dom !== "*") extras.push(`day ${dom}`);
+            if (mon !== "*") extras.push(`month ${mon}`);
+            const dStr = fmtDow(dow);
+            if (dStr) extras.push(dStr);
+            const ans = extras.length > 0 ? `${timeStr} · ${extras.join(", ")}` : timeStr;
+            return { answer: ans, copyValue: ans, detail: `Cron: ${min} ${hr} ${dom} ${mon} ${dow}`, category: "Reference", icon: "org.kde.kclock" };
         }
-        const extras = [];
-        if (dom !== "*") extras.push(`day ${dom}`);
-        if (mon !== "*") extras.push(`month ${mon}`);
-        const dStr = fmtDow(dow);
-        if (dStr) extras.push(dStr);
-        const ans = extras.length > 0 ? `${timeStr} · ${extras.join(", ")}` : timeStr;
-        return { answer: ans, copyValue: ans, detail: `Cron: ${min} ${hr} ${dom} ${mon} ${dow}`, category: "Reference", icon: "org.kde.kclock" };
     }
 
     // Random password generator: "password" or "pass 20"
@@ -1479,7 +1515,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const mimeM = low.match(/^mime\s+\.?([a-z0-9]{1,8})$/);
     if (mimeM) {
         const ext = mimeM[1];
-        const mimes = {
+        const mimes = nullMap({
             pdf: "application/pdf", json: "application/json", xml: "application/xml",
             zip: "application/zip", gz: "application/gzip", tar: "application/x-tar",
             wasm: "application/wasm", js: "text/javascript", mjs: "text/javascript",
@@ -1492,7 +1528,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             m4a: "audio/mp4", aac: "audio/aac", opus: "audio/opus",
             mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", mkv: "video/x-matroska",
             woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf",
-        };
+        });
         const hit = mimes[ext];
         if (hit) {
             return {
@@ -1971,7 +2007,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const romanStrM = s.match(/^roman\s+([IVXLCDM]+)$/i);
     if (romanStrM) {
         const str = romanStrM[1].toUpperCase();
-        const vals = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+        const vals = nullMap({ I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 });
         let sum = 0;
         for (let i = 0; i < str.length; i++) {
             const cur = vals[str[i]];
@@ -2297,7 +2333,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
     const noteToMidiM = s.match(/^note\s+([A-Ga-g])([#b]?)(-?\d)$/i);
     if (noteToMidiM) {
-        const baseMap = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+        const baseMap = nullMap({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
         let semi = baseMap[noteToMidiM[1].toUpperCase()];
         if (noteToMidiM[2] === "#") semi += 1;
         else if (noteToMidiM[2] === "b") semi -= 1;
@@ -2415,7 +2451,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     // Major world airport IATA lookup: "iata SFO", "airport ICN"
     const iataM = s.match(/^(?:iata|airport)\s+([a-z]{3})$/i);
     if (iataM) {
-        const airports = {
+        const airports = nullMap({
             SFO: ["San Francisco International", "San Francisco, CA, US"],
             SJC: ["San Jose Mineta International", "San Jose, CA, US"],
             LAX: ["Los Angeles International", "Los Angeles, CA, US"],
@@ -2443,7 +2479,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             SIN: ["Singapore Changi", "Singapore, SG"],
             SYD: ["Sydney Kingsford Smith", "Sydney, AU"],
             DXB: ["Dubai International", "Dubai, AE"],
-        };
+        });
         const code = iataM[1].toUpperCase();
         const hit = airports[code];
         if (hit) {
@@ -2460,14 +2496,14 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     // Standard paper dimensions: "paper A4", "paper Letter", "paper B5", "paper Legal"
     const paperM = s.match(/^paper\s+([a-z0-9]+)$/i);
     if (paperM) {
-        const papers = {
+        const papers = nullMap({
             A0: ["A0", 841, 1189], A1: ["A1", 594, 841], A2: ["A2", 420, 594],
             A3: ["A3", 297, 420], A4: ["A4", 210, 297], A5: ["A5", 148, 210], A6: ["A6", 105, 148],
             B4: ["B4 (ISO)", 250, 353], B5: ["B5 (ISO)", 176, 250],
             LETTER: ["US Letter", 215.9, 279.4], LEGAL: ["US Legal", 215.9, 355.6],
             TABLOID: ["US Tabloid", 279.4, 431.8], LEDGER: ["US Ledger", 431.8, 279.4],
             EXECUTIVE: ["US Executive", 184.15, 266.7],
-        };
+        });
         const hit = papers[paperM[1].toUpperCase()];
         if (hit) {
             const [name, wMm, hMm] = hit;
@@ -2596,7 +2632,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     // NATO phonetic alphabet spelling: "nato SFO", "phonetic ambrosia"
     const natoM = s.match(/^(?:nato|phonetic)\s+([a-z0-9\- ]{1,24})$/i);
     if (natoM) {
-        const table = {
+        const table = nullMap({
             A: "Alfa", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot",
             G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima",
             M: "Mike", N: "November", O: "Oscar", P: "Papa", Q: "Quebec", R: "Romeo",
@@ -2604,7 +2640,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             Y: "Yankee", Z: "Zulu",
             0: "Zero", 1: "One", 2: "Two", 3: "Three", 4: "Four",
             5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Niner",
-        };
+        });
         const chars = natoM[1].toUpperCase().replace(/[^A-Z0-9]/g, "").split("");
         if (chars.length > 0) {
             const words = chars.map(ch => table[ch]).filter(Boolean);
