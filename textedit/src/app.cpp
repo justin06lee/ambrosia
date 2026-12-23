@@ -40,6 +40,8 @@
 #include <QStyleHints>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QUuid>
+#include <QWindow>
 
 App *App::s_instance = nullptr;
 
@@ -395,13 +397,19 @@ QString App::write(const QUrl &file, const QString &text, bool bytes, const QStr
     QSaveFile target(file.toLocalFile());
     if (!target.open(QIODevice::WriteOnly))
         return target.errorString();
+    QByteArray payload;
     if (bytes) {
-        target.write(text.toLatin1());
+        payload = text.toLatin1();
     } else {
         // UTF-16 carries its mark, so it is read back as what it is.
         const auto to = named(encoding).value_or(QStringConverter::Utf8);
         QStringEncoder encoder(to, to == QStringConverter::Utf16 ? QStringConverter::Flag::WriteBom : QStringConverter::Flag::Default);
-        target.write(encoder.encode(text));
+        payload = encoder.encode(text);
+    }
+    if (target.write(payload) != payload.size()) {
+        const QString err = target.errorString();
+        target.cancelWriting();
+        return err.isEmpty() ? QStringLiteral("Could not write all bytes to file.") : err;
     }
     if (!target.commit())
         return target.errorString();
@@ -513,6 +521,11 @@ void App::chooseFiles()
         if (!chosen.isEmpty())
             Q_EMIT openRequested(chosen);
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -540,6 +553,12 @@ void App::chooseAttachments(QQuickWindow *asker)
         if (!chosen.isEmpty() && asked)
             Q_EMIT attachmentsChosen(chosen, asked);
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        QWindow *parent = asker ? static_cast<QWindow *>(asker) : QGuiApplication::focusWindow();
+        if (parent)
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -549,27 +568,48 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
     const QString dst = to.isLocalFile() ? to.toLocalFile() : to.toString();
     if (src.isEmpty() || dst.isEmpty())
         return QStringLiteral("Invalid path.");
-    if (QDir::cleanPath(src) == QDir::cleanPath(dst))
-        return {};
     const QFileInfo srcInfo(src);
+    const QFileInfo dstInfo(dst);
+    if (QDir::cleanPath(srcInfo.absoluteFilePath()) == QDir::cleanPath(dstInfo.absoluteFilePath()))
+        return {};
     if (!srcInfo.exists())
         return QStringLiteral("The original file could not be found.");
-    const QFileInfo dstInfo(dst);
+
+    // Stage any existing destination aside before moving so cross-device copy
+    // or permission failure can never destroy the existing file/package.
+    QString backup;
+    const bool dstWasDir = dstInfo.exists() && dstInfo.isDir();
     if (dstInfo.exists()) {
-        if (dstInfo.isDir()) {
-            if (!QDir(dst).removeRecursively())
-                return QStringLiteral("Could not replace existing package.");
-        } else if (!QFile::remove(dst)) {
-            return QStringLiteral("Could not replace existing file.");
-        }
+        backup = dst + QStringLiteral(".ambrosia-replace-") + QUuid::createUuid().toString(QUuid::Id128);
+        if (!QFile::rename(dst, backup))
+            return dstWasDir ? QStringLiteral("Could not replace existing package.")
+                             : QStringLiteral("Could not replace existing file.");
     }
-    if (QFile::rename(src, dst))
+
+    auto cleanupBackup = [&]() {
+        if (backup.isEmpty())
+            return;
+        if (dstWasDir)
+            QDir(backup).removeRecursively();
+        else
+            QFile::remove(backup);
+    };
+    auto restoreBackup = [&]() {
+        if (!backup.isEmpty() && !QFileInfo::exists(dst))
+            QFile::rename(backup, dst);
+    };
+
+    if (QFile::rename(src, dst)) {
+        cleanupBackup();
         return {};
+    }
     // Fallback across filesystems for regular files.
     if (srcInfo.isFile() && QFile::copy(src, dst)) {
         QFile::remove(src);
+        cleanupBackup();
         return {};
     }
+    restoreBackup();
     return QStringLiteral("The document could not be moved or renamed.");
 }
 

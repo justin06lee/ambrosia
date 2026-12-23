@@ -195,5 +195,8 @@ void AppleAccount::signOut()
 
 void AppleAccount::openUrl(const QString &url) const
 {
-    QDesktopServices::openUrl(QUrl(url));
+    const QUrl parsed(url.trimmed());
+    const QString scheme = parsed.scheme().toLower();
+    if (parsed.isValid() && (scheme == QLatin1String("https") || scheme == QLatin1String("http")))
+        QDesktopServices::openUrl(parsed);
 }
