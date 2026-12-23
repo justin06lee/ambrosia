@@ -1320,6 +1320,173 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             };
         }
     }
+
+    // WCAG 2.1 color contrast ratio: "contrast #ffffff #007aff" / "wcag #1d1d1f #f5f5f7"
+    const contrastM = low.match(/^(?:contrast|wcag)\s+#?([0-9a-f]{3}|[0-9a-f]{6})\s+(?:on|vs|and|against)?\s*#?([0-9a-f]{3}|[0-9a-f]{6})$/);
+    if (contrastM) {
+        const parseHex = (h) => {
+            const full = h.length === 3 ? h[0] + h[0] + h[1] + h[1] + h[2] + h[2] : h;
+            return [parseInt(full.slice(0, 2), 16), parseInt(full.slice(2, 4), 16), parseInt(full.slice(4, 6), 16)];
+        };
+        const lum = (rgb) => {
+            const lin = rgb.map((c) => {
+                const v = c / 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+        };
+        const l1 = lum(parseHex(contrastM[1]));
+        const l2 = lum(parseHex(contrastM[2]));
+        const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        const grade = ratio >= 7 ? "AAA Normal & Large"
+            : ratio >= 4.5 ? "AA Normal · AAA Large"
+            : ratio >= 3 ? "AA Large Only"
+            : "Fail WCAG AA";
+        const ans = `${ratio.toFixed(2)}:1`;
+        return {
+            answer: ans,
+            copyValue: ans,
+            detail: `${grade} (#${contrastM[1].toUpperCase()} vs #${contrastM[2].toUpperCase()})`,
+            category: "Color",
+            icon: "color-management",
+            swatch: `#${contrastM[1].length === 3 ? contrastM[1][0] + contrastM[1][0] + contrastM[1][1] + contrastM[1][1] + contrastM[1][2] + contrastM[1][2] : contrastM[1]}`,
+        };
+    }
+
+    // Pure-JS FIPS 180-4 SHA-256 digest: "sha256 hello world"
+    const shaM = s.match(/^sha-?256\s+(.+)$/i);
+    if (shaM) {
+        const msg = shaM[1];
+        const utf8 = [];
+        for (let i = 0; i < msg.length; i++) {
+            let cp = msg.charCodeAt(i);
+            if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < msg.length) {
+                const lo = msg.charCodeAt(++i);
+                cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
+            }
+            if (cp < 0x80) utf8.push(cp);
+            else if (cp < 0x800) utf8.push(0xC0 | (cp >> 6), 0x80 | (cp & 0x3F));
+            else if (cp < 0x10000) utf8.push(0xE0 | (cp >> 12), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+            else utf8.push(0xF0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3F), 0x80 | ((cp >> 6) & 0x3F), 0x80 | (cp & 0x3F));
+        }
+        const bitLen = utf8.length * 8;
+        utf8.push(0x80);
+        while ((utf8.length % 64) !== 56) utf8.push(0);
+        const hi = Math.floor(bitLen / 0x100000000);
+        const lo = bitLen >>> 0;
+        utf8.push((hi >>> 24) & 0xFF, (hi >>> 16) & 0xFF, (hi >>> 8) & 0xFF, hi & 0xFF,
+                  (lo >>> 24) & 0xFF, (lo >>> 16) & 0xFF, (lo >>> 8) & 0xFF, lo & 0xFF);
+        const K = [
+            0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+            0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+            0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+            0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+            0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+            0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+            0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+            0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+        ];
+        let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        const W = new Array(64);
+        const rotr = (v, n) => (v >>> n) | (v << (32 - n));
+        for (let off = 0; off < utf8.length; off += 64) {
+            for (let i = 0; i < 16; i++) {
+                W[i] = ((utf8[off + i * 4] << 24) | (utf8[off + i * 4 + 1] << 16) | (utf8[off + i * 4 + 2] << 8) | utf8[off + i * 4 + 3]) >>> 0;
+            }
+            for (let i = 16; i < 64; i++) {
+                const s0 = (rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3)) >>> 0;
+                const s1 = (rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10)) >>> 0;
+                W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+            }
+            let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+            for (let i = 0; i < 64; i++) {
+                const S1 = (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) >>> 0;
+                const ch = ((e & f) ^ ((~e) & g)) >>> 0;
+                const temp1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+                const S0 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) >>> 0;
+                const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+                const temp2 = (S0 + maj) >>> 0;
+                h = g; g = f; f = e; e = (d + temp1) >>> 0;
+                d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+            }
+            h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+            h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+        }
+        const hex32 = (n) => n.toString(16).padStart(8, "0");
+        const digest = hex32(h0) + hex32(h1) + hex32(h2) + hex32(h3) + hex32(h4) + hex32(h5) + hex32(h6) + hex32(h7);
+        return {
+            answer: digest.slice(0, 16) + "…",
+            copyValue: digest,
+            detail: `SHA-256 (${digest.slice(0, 32)}… · Return to copy full 64 hex)`,
+            category: "Conversion",
+            icon: "dialog-password",
+        };
+    }
+
+    // Offline JWT payload inspector: "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.sig"
+    const jwtM = s.match(/^jwt\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]*)?)$/i);
+    if (jwtM) {
+        try {
+            const parts = jwtM[1].split(".");
+            const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+            const pad = b64 + "===".slice((b64.length + 3) % 4);
+            const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+            const bytes = [];
+            for (let i = 0; i < pad.length; i += 4) {
+                const c0 = alpha.indexOf(pad[i]);
+                const c1 = alpha.indexOf(pad[i + 1]);
+                const c2 = pad[i + 2] === "=" ? -1 : alpha.indexOf(pad[i + 2]);
+                const c3 = pad[i + 3] === "=" ? -1 : alpha.indexOf(pad[i + 3]);
+                if (c0 < 0 || c1 < 0) break;
+                bytes.push((c0 << 2) | (c1 >> 4));
+                if (c2 >= 0) bytes.push(((c1 & 15) << 4) | (c2 >> 2));
+                if (c3 >= 0) bytes.push(((c2 & 3) << 6) | c3);
+            }
+            const jsonText = decodeURIComponent(bytes.map((b) => "%" + b.toString(16).padStart(2, "0")).join(""));
+            const payload = JSON.parse(jsonText);
+            if (payload && typeof payload === "object") {
+                const bits = [];
+                if (payload.sub !== undefined) bits.push(`sub=${payload.sub}`);
+                if (payload.iss !== undefined) bits.push(`iss=${payload.iss}`);
+                if (typeof payload.exp === "number") {
+                    const expMs = payload.exp * 1000;
+                    const diffSec = Math.round((expMs - now.getTime()) / 1000);
+                    bits.push(diffSec < 0 ? "expired" : `exp ${new Date(expMs).toISOString().slice(0, 10)}`);
+                }
+                const summary = bits.length > 0 ? bits.join(" · ") : `${Object.keys(payload).length} claims`;
+                return {
+                    answer: summary,
+                    copyValue: JSON.stringify(payload, null, 2),
+                    detail: "JWT payload decoded offline (Return to copy JSON)",
+                    category: "Reference",
+                    icon: "dialog-password",
+                };
+            }
+        } catch (e) {}
+    }
+
+    // Compound interest / savings quick calculator: "compound $10000 at 7% for 10 years"
+    const compM = low.match(/^compound\s+(\$|€|£)?\s*(\d+(?:\.\d+)?)\s+(?:at\s+)?(\d+(?:\.\d+)?)\s*%\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(?:y|yr|yrs|year|years)$/);
+    if (compM) {
+        const cur = compM[1] || "";
+        const principal = parseFloat(compM[2]);
+        const rate = parseFloat(compM[3]) / 100;
+        const years = parseFloat(compM[4]);
+        if (principal > 0 && rate >= 0 && years > 0 && years <= 200) {
+            const total = principal * Math.pow(1 + rate, years);
+            const gain = total - principal;
+            const fmtVal = (n) => cur ? `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : formatNum(n);
+            const ans = fmtVal(total);
+            return {
+                answer: ans,
+                copyValue: ans,
+                detail: `+${fmtVal(gain)} interest (${compM[3]}% compounded annually for ${compM[4]}y)`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
     return null;
 }
 
