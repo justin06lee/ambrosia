@@ -539,6 +539,7 @@ const WORLD_CITIES = nullMap({
     nyc: { name: "New York", tz: "America/New_York" },
     "new york": { name: "New York", tz: "America/New_York" },
     toronto: { name: "Toronto", tz: "America/Toronto" },
+    montreal: { name: "Montréal", tz: "America/Toronto" },
     london: { name: "London", tz: "Europe/London" },
     paris: { name: "Paris", tz: "Europe/Paris" },
     amsterdam: { name: "Amsterdam", tz: "Europe/Amsterdam" },
@@ -661,10 +662,23 @@ const MONTH_MAP = nullMap({
     oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
 });
 
+function validUtcDate(year, month, day) {
+    if (month < 1 || month > 12 || day < 1 || day > 31) return NaN;
+    const ms = Date.UTC(year, month - 1, day);
+    const dt = new Date(ms);
+    if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day)
+        return NaN;
+    return ms;
+}
+
+function stripLatinAccents(s) {
+    return String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
 function parseNaturalDateUtc(expr, mode, todayDate) {
     const iso = expr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (iso)
-        return Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+        return validUtcDate(Number(iso[1]), Number(iso[2]), Number(iso[3]));
     const todayUtc = Date.UTC(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
     let month = 0, day = 0, year = todayDate.getFullYear();
     if (expr === "christmas" || expr === "xmas") { month = 12; day = 25; }
@@ -675,11 +689,28 @@ function parseNaturalDateUtc(expr, mode, todayDate) {
         if (!md || !MONTH_MAP[md[1]]) return NaN;
         month = MONTH_MAP[md[1]];
         day = Number(md[2]);
-        if (md[3]) return Date.UTC(Number(md[3]), month - 1, day);
+        if (md[3]) return validUtcDate(Number(md[3]), month, day);
     }
-    let cand = Date.UTC(year, month - 1, day);
-    if (mode === "until" && cand < todayUtc) cand = Date.UTC(year + 1, month - 1, day);
-    if (mode === "since" && cand > todayUtc) cand = Date.UTC(year - 1, month - 1, day);
+    let cand = validUtcDate(year, month, day);
+    if (!Number.isFinite(cand)) {
+        // Allow Feb 29 to resolve to the next/previous leap year when no year was given
+        if (month === 2 && day === 29) {
+            const step = mode === "since" ? -1 : 1;
+            for (let k = 1; k <= 8; k++) {
+                cand = validUtcDate(year + k * step, 2, 29);
+                if (Number.isFinite(cand)) return cand;
+            }
+        }
+        return NaN;
+    }
+    if (mode === "until" && cand < todayUtc) {
+        const next = validUtcDate(year + 1, month, day);
+        if (Number.isFinite(next)) cand = next;
+    }
+    if (mode === "since" && cand > todayUtc) {
+        const prev = validUtcDate(year - 1, month, day);
+        if (Number.isFinite(prev)) cand = prev;
+    }
     return cand;
 }
 
@@ -687,10 +718,11 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const s = String(raw ?? "").trim();
     if (!s) return null;
     const low = s.toLowerCase();
+    const lowAscii = stripLatinAccents(low);
     const clock24 = !!(prefs && prefs.clock24 === true);
 
-    // Timezone conversion: "3pm pst in kst", "9:30 am est to tokyo", "14:00 utc in london"
-    const tzConvM = low.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s+([a-z][a-z\s]*?)\s+(?:to|in)\s+([a-z][a-z\s]*)$/);
+    // Timezone conversion: "3pm pst in kst", "9:30 am est to tokyo", "14:00 utc in zürich"
+    const tzConvM = lowAscii.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s+([a-z][a-z\s]*?)\s+(?:to|in)\s+([a-z][a-z\s]*)$/);
     if (tzConvM) {
         const rawH = parseInt(tzConvM[1], 10);
         const rawMin = tzConvM[2] ? parseInt(tzConvM[2], 10) : 0;
@@ -723,8 +755,8 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         }
     }
 
-    // World clock queries: "time in tokyo", "what time in london", "time seoul", "tokyo time"
-    const timeM = low.match(/^(?:what\s+)?time(?:\s+(?:in|at))?\s+([a-z\s]+)$/) || low.match(/^([a-z\s]+)\s+time$/);
+    // World clock queries: "time in tokyo", "what time in london", "time são paulo", "zürich time"
+    const timeM = lowAscii.match(/^(?:what\s+)?time(?:\s+(?:in|at))?\s+([a-z\s]+)$/) || lowAscii.match(/^([a-z\s]+)\s+time$/);
     if (timeM) {
         const city = WORLD_CITIES[timeM[1].trim()];
         if (city) {
@@ -882,7 +914,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const uniM = low.match(/^u\+([0-9a-f]{4,6})$/);
     if (uniM) {
         const cp = parseInt(uniM[1], 16);
-        if (cp >= 0x20 && cp <= 0x10FFFF) {
+        if (cp >= 0x20 && cp <= 0x10FFFF && (cp < 0xD800 || cp > 0xDFFF)) {
             const ch = String.fromCodePoint(cp);
             return { answer: ch, copyValue: ch, detail: `U+${cp.toString(16).toUpperCase().padStart(4, "0")} · decimal ${cp}`, category: "Character", icon: "accessories-character-map" };
         }
@@ -895,7 +927,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const charM = low.match(/^char\s+(\d{2,7})$/);
     if (charM) {
         const cp = Number(charM[1]);
-        if (cp >= 32 && cp <= 0x10FFFF) {
+        if (cp >= 32 && cp <= 0x10FFFF && (cp < 0xD800 || cp > 0xDFFF)) {
             const ch = String.fromCodePoint(cp);
             return { answer: ch, copyValue: ch, detail: `Code point ${cp} · U+${cp.toString(16).toUpperCase().padStart(4, "0")}`, category: "Character", icon: "accessories-character-map" };
         }
@@ -921,9 +953,9 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return { answer: fmt, copyValue: iso, detail: iso, category: "Date", icon: "org.kde.kclock" };
         }
     }
-    const epochDateM = low.match(/^(?:epoch|unix|timestamp)\s+(\d{4}-\d{2}-\d{2})$/);
+    const epochDateM = low.match(/^(?:epoch|unix|timestamp)\s+(\d{4})-(\d{2})-(\d{2})$/);
     if (epochDateM) {
-        const ms = Date.parse(epochDateM[1] + "T00:00:00Z");
+        const ms = validUtcDate(Number(epochDateM[1]), Number(epochDateM[2]), Number(epochDateM[3]));
         if (Number.isFinite(ms)) {
             const secs = Math.floor(ms / 1000);
             return { answer: String(secs), copyValue: String(secs), detail: new Date(ms).toISOString(), category: "Date", icon: "org.kde.kclock" };
@@ -1085,10 +1117,12 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         if (mode === "encode") {
             const bytes = [];
             for (let i = 0; i < payload.length; i++) {
-                let c = payload.charCodeAt(i);
+                const c = payload.codePointAt(i);
+                if (c > 0xFFFF) i++;
                 if (c < 0x80) bytes.push(c);
                 else if (c < 0x800) bytes.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F));
-                else bytes.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
+                else if (c < 0x10000) bytes.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
+                else bytes.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 0x3F), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
             }
             let out = "";
             for (let i = 0; i < bytes.length; i += 3) {
@@ -1118,7 +1152,10 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                     if (b0 < 0x80) out += String.fromCharCode(b0);
                     else if ((b0 & 0xE0) === 0xC0 && i < bytes.length) out += String.fromCharCode(((b0 & 0x1F) << 6) | (bytes[i++] & 0x3F));
                     else if ((b0 & 0xF0) === 0xE0 && i + 1 < bytes.length) out += String.fromCharCode(((b0 & 0x0F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F));
-                    else out += "?";
+                    else if ((b0 & 0xF8) === 0xF0 && i + 2 < bytes.length) {
+                        const cp = ((b0 & 0x07) << 18) | ((bytes[i++] & 0x3F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F);
+                        out += (cp >= 0x10000 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : "?";
+                    } else out += "?";
                 }
                 return { answer: out, copyValue: out, detail: `Base64 decoded (${bytes.length} bytes)`, category: "Conversion", icon: "accessories-calculator" };
             }
@@ -1276,13 +1313,17 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         }
     }
 
-    // ISO date to Unix epoch timestamp: "unix 2026-12-25" or "timestamp 2026-12-25"
-    const toEpochM = low.match(/^(?:unix|timestamp|epoch)\s+(\d{4}-\d{2}-\d{2})(?:[t\s](\d{2}:\d{2}(?::\d{2})?))?$/);
+    // ISO date to Unix epoch timestamp: "unix 2026-12-25" or "timestamp 2026-12-25 14:30"
+    const toEpochM = low.match(/^(?:unix|timestamp|epoch)\s+(\d{4})-(\d{2})-(\d{2})(?:[t\s](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
     if (toEpochM) {
-        const iso = `${toEpochM[1]}T${toEpochM[2] ? (toEpochM[2].length === 5 ? toEpochM[2] + ":00" : toEpochM[2]) : "00:00:00"}Z`;
-        const ms = Date.parse(iso);
-        if (Number.isFinite(ms)) {
+        const dayMs = validUtcDate(Number(toEpochM[1]), Number(toEpochM[2]), Number(toEpochM[3]));
+        const hh = toEpochM[4] ? Number(toEpochM[4]) : 0;
+        const mm = toEpochM[5] ? Number(toEpochM[5]) : 0;
+        const ss = toEpochM[6] ? Number(toEpochM[6]) : 0;
+        if (Number.isFinite(dayMs) && hh <= 23 && mm <= 59 && ss <= 59) {
+            const ms = dayMs + ((hh * 3600 + mm * 60 + ss) * 1000);
             const sec = String(Math.floor(ms / 1000));
+            const iso = new Date(ms).toISOString().replace(".000Z", "Z");
             return { answer: sec, copyValue: sec, detail: `${iso} -> Unix timestamp`, category: "Date", icon: "org.kde.kclock" };
         }
     }
