@@ -1,13 +1,17 @@
 #include "region.h"
+#include "../../kit/clock.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
 #include <QDateTime>
 #include <QDir>
+#include <QHash>
 #include <QLocale>
 #include <QProcess>
 #include <QSet>
 #include <QVariantMap>
+
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -115,17 +119,36 @@ QVariantList Region::regions() const
         const QLocale each = locale();
         list.append(QVariantMap{{u"text"_s, QLocale::territoryToString(each.territory())}, {u"value"_s, currentRegion()}});
     }
+    // Disambiguate territories with multiple locales (e.g. en_US vs es_US) and sort alphabetically.
+    QHash<QString, int> counts;
+    for (const QVariant &v : std::as_const(list))
+        ++counts[v.toMap().value(u"text"_s).toString()];
+    for (QVariant &v : list) {
+        QVariantMap map = v.toMap();
+        const QString text = map.value(u"text"_s).toString();
+        if (counts.value(text) > 1) {
+            const QLocale each(map.value(u"value"_s).toString().section(u'.', 0, 0));
+            map.insert(u"text"_s, text + u" ("_s + QLocale::languageToString(each.language()) + u")"_s);
+            v = map;
+        }
+    }
+    std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
+        return QString::compare(a.toMap().value(u"text"_s).toString(),
+                                b.toMap().value(u"text"_s).toString(), Qt::CaseInsensitive) < 0;
+    });
     return list;
 }
 
 QString Region::sampleLong() const
 {
-    return locale().toString(QDateTime::currentDateTime(), QLocale::LongFormat);
+    const QDateTime now = QDateTime::currentDateTime();
+    const QLocale here = locale();
+    return here.toString(now.date(), QLocale::LongFormat) + u" at "_s + kitFormatTimeShort(now.time(), here);
 }
 
 QString Region::sampleShort() const
 {
-    return locale().toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
+    return kitFormatShortDateTime(QDateTime::currentDateTime(), locale());
 }
 
 QString Region::sampleNumbers() const
@@ -141,7 +164,7 @@ QString Region::firstDay() const
 
 QString Region::dateFormat() const
 {
-    return locale().toString(QDate(2026, 8, 19), QLocale::ShortFormat);
+    return kitFormatShortDate(QDate(2026, 8, 19), locale());
 }
 
 QString Region::numberFormat() const
