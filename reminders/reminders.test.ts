@@ -21,12 +21,18 @@ describe("an iCalendar file", () => {
         const [calendar] = Cal.parse("BEGIN:VCALENDAR\nX-A:one\n  two\n\tthree\nEND:VCALENDAR\n");
         expect(calendar.props[0].value).toBe("one twothree");
     });
-    test("parameters, quoted where they hold a colon", () => {
+    test("parameters, quoted where they hold a colon, and RFC 6868 caret escaping", () => {
         const [calendar] = Cal.parse("BEGIN:VCALENDAR\r\nDUE;TZID=\"Europe/Rome:x\";VALUE=DATE-TIME:20261210T090000\r\nEND:VCALENDAR\r\n");
         const due = calendar.props[0];
         expect(due.params).toEqual([["TZID", "Europe/Rome:x"], ["VALUE", "DATE-TIME"]]);
         expect(due.value).toBe("20261210T090000");
         expect(Cal.write([calendar])).toContain("DUE;TZID=\"Europe/Rome:x\";VALUE=DATE-TIME:20261210T090000\r\n");
+        // Verify RFC 6868 round-trip for double quotes, carets, and newlines in parameter values
+        const [rt] = Cal.parse("BEGIN:VCALENDAR\r\nATTENDEE;CN=\"Dr. ^'Al^'^^2^nRoom 4\":mailto:al@example.com\r\nEND:VCALENDAR\r\n");
+        expect(rt.props[0].params[0]).toEqual(["CN", "Dr. \"Al\"^2\nRoom 4"]);
+        const serialized = Cal.write([rt]);
+        expect(serialized).toContain("CN=Dr. ^'Al^'^^2^nRoom 4:");
+        expect(Cal.parse(serialized)[0].props[0].params[0]).toEqual(["CN", "Dr. \"Al\"^2\nRoom 4"]);
     });
     test("a long line is folded at 75 octets and never inside a character", () => {
         const text = "SUMMARY:" + "é".repeat(60);

@@ -164,8 +164,36 @@ describe("an event that repeats", () => {
         expect(C.occurrences(each, "2026-12-09", "2026-12-12")).toEqual([]);
         expect(C.occurrences(each, "2026-12-15", "2026-12-20")).toEqual(["2026-12-13", "2026-12-20"]);
     });
+    test("monthly & yearly BYSETPOS (last/first weekday), yearly positive BYMONTHDAY, and RDATE", () => {
+        // Last business day (MO..FR) of each month in Q1 2027: Jan 29 (Fri), Feb 26 (Fri), Mar 31 (Wed)
+        expect(on("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", "2027-01-29", "2027-01-01", "2027-03-31"))
+            .toEqual(["2027-01-29", "2027-02-26", "2027-03-31"]);
+        // First Mon/Tue of each month
+        const setRule = C.readRule("FREQ=MONTHLY;BYDAY=MO,TU;BYSETPOS=1");
+        expect(setRule.odd).toBe(false);
+        expect(setRule.setPos).toBe(1);
+        expect(C.writeRule(setRule, true)).toBe("FREQ=MONTHLY;BYDAY=MO,TU;BYSETPOS=1");
+        expect(on("FREQ=MONTHLY;BYDAY=MO,TU;BYSETPOS=1", "2027-01-01", "2027-01-01", "2027-03-31"))
+            .toEqual(["2027-01-04", "2027-02-01", "2027-03-01"]);
+        // Last business day of December each year
+        expect(on("FREQ=YEARLY;BYMONTH=12;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", "2026-12-31", "2026-01-01", "2028-12-31"))
+            .toEqual(["2026-12-31", "2027-12-31", "2028-12-29"]);
+        // YEARLY with positive BYMONTHDAY differing from DTSTART day
+        expect(on("FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=4", "2026-07-01", "2026-01-01", "2027-12-31"))
+            .toEqual(["2026-07-04", "2027-07-04"]);
+        // RDATE explicit additional occurrence dates (preserving round-trip)
+        const rdateIcs = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", "UID:rd1", "SUMMARY:Board Review",
+            "DTSTART:20261210T090000", "DTEND:20261210T100000",
+            "RDATE:20261215T090000,20261222T090000",
+            "END:VEVENT", "END:VCALENDAR", "",
+        ].join("\r\n");
+        const cal = C.parseCalendar(rdateIcs, "rd", now);
+        expect(C.occurrences(cal.events[0], "2026-12-01", "2026-12-31")).toEqual(["2026-12-10", "2026-12-15", "2026-12-22"]);
+        expect(C.writeCalendar(cal)).toContain("RDATE:20261215T090000,20261222T090000\r\n");
+    });
     test("a rule with more to it than is followed says so", () => {
-        expect(C.readRule("FREQ=MONTHLY;BYDAY=MO,TU;BYSETPOS=1").odd).toBe(true);
+        expect(C.readRule("FREQ=YEARLY;BYWEEKNO=10").odd).toBe(true);
         expect(C.repeatValue(C.readRule("FREQ=WEEKLY;INTERVAL=2"))).toBe("biweekly");
         expect(C.repeatValue(C.readRule("FREQ=WEEKLY;BYDAY=MO,WE"))).toBe("custom");
         expect(C.writeRule(C.repeatRule("biweekly", "2027-01-31"), false)).toBe("FREQ=WEEKLY;INTERVAL=2;UNTIL=20270131T235959");

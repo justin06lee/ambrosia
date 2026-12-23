@@ -18,6 +18,35 @@ export function prop(name, value, params) {
     return { name: name, params: params ?? [], value: value };
 }
 
+// RFC 6868 caret decoding for parameter values (^n -> LF, ^' -> ", ^^ -> ^).
+function unescapeParam(text) {
+    if (!text.includes("^"))
+        return text;
+    let out = "";
+    for (let i = 0; i < text.length; ++i) {
+        if (text[i] === "^" && i + 1 < text.length) {
+            const next = text[i + 1];
+            if (next === "n") {
+                out += "\n";
+                ++i;
+                continue;
+            }
+            if (next === "'") {
+                out += "\"";
+                ++i;
+                continue;
+            }
+            if (next === "^") {
+                out += "^";
+                ++i;
+                continue;
+            }
+        }
+        out += text[i];
+    }
+    return out;
+}
+
 // One content line: NAME;PARAM=value;PARAM="quoted: value":the value.
 function line(text) {
     let at = 0;
@@ -41,10 +70,10 @@ function line(text) {
                 if (text[at] === "\"") {
                     const close = text.indexOf("\"", at + 1);
                     const to = close < 0 ? end : close;
-                    value += text.slice(at + 1, to);
+                    value += unescapeParam(text.slice(at + 1, to));
                     at = Math.min(end, to + 1);
                 } else {
-                    value += stop(",;:");
+                    value += unescapeParam(stop(",;:"));
                 }
                 if (text[at] !== ",")
                     break;
@@ -118,8 +147,9 @@ export function fold(text) {
 }
 
 function parameter(value) {
-    // Quoted when it holds what would end it; a quote can't be written.
-    const clean = value.split("\"").join("'");
+    // RFC 6868 caret-encoding preserves double quotes, carets and newlines;
+    // values containing delimiters are wrapped in double quotes.
+    const clean = String(value).replace(/\^/g, "^^").replace(/"/g, "^'").replace(/\r\n|\r|\n/g, "^n");
     return [":", ";", ","].some(char => clean.includes(char)) ? "\"" + clean + "\"" : clean;
 }
 
