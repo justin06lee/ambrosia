@@ -11,7 +11,7 @@ Scope {
 
     readonly property bool want: Settings.bgSoundsEnabled
     readonly property string kind: Settings.bgSoundKind || "Rain"
-    readonly property real volume: Math.max(0, Math.min(1, Settings.bgSoundVolume))
+    readonly property real volume: Math.max(0, Math.min(1, Number.isFinite(Settings.bgSoundVolume) ? Settings.bgSoundVolume : 0.5))
     readonly property string eq: Settings.bgSoundEq || "Off"
     readonly property string timerLabel: Settings.bgSoundTimer || "Off"
     readonly property bool offWhenIdle: Settings.bgSoundOffWhenIdle

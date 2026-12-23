@@ -176,7 +176,7 @@ PanelWindow {
     }
     Process {
         running: true
-        command: ["mkdir", "-p", dock.trashDir]
+        command: ["mkdir", "-p", "--", dock.trashDir]
         onExited: {
             trashFiles.folder = FileKinds.url(dock.trashDir);
             dock.trashWatched = true;
@@ -271,12 +271,15 @@ PanelWindow {
         for (let i = 0; i < urls.length; i++) {
             const raw = String(urls[i] || "");
             if (raw.startsWith("file://")) {
-                const stripped = raw.replace(/^file:\/\/(?:localhost)?/, "");
+                const stripped = raw.replace(/^file:\/\/(?:localhost)?/, "").replace(/[?#].*$/, "");
+                let decoded = stripped;
                 try {
-                    paths.push(decodeURIComponent(stripped));
+                    decoded = decodeURIComponent(stripped);
                 } catch (e) {
-                    paths.push(stripped);
+                    decoded = stripped;
                 }
+                if (decoded.startsWith("/") && !decoded.includes("\0"))
+                    paths.push(decoded);
             }
         }
         if (paths.length === 0 || pinFolderProbe.running) return;
