@@ -19,11 +19,15 @@
 #include <functional>
 #include <memory>
 
-inline QJsonObject kitAmbrosiaSettings()
+inline QString kitConfigDir()
 {
     const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    if (cfg.isEmpty())
-        return {};
+    return cfg.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : cfg;
+}
+
+inline QJsonObject kitAmbrosiaSettings()
+{
+    const QString cfg = kitConfigDir();
     QFile f(cfg + QStringLiteral("/ambrosia/settings.json"));
     if (!f.open(QIODevice::ReadOnly))
         return {};
@@ -45,7 +49,8 @@ inline bool kitSpringLoading()
 inline int kitSpringLoadingDelayMs(const QJsonObject &obj)
 {
     const auto v = obj.value(QStringLiteral("springLoadingSpeed"));
-    const double speed = v.isDouble() ? std::clamp(v.toDouble(), 0.0, 1.0) : 0.5;
+    const double raw = v.isDouble() ? v.toDouble() : 0.5;
+    const double speed = std::isfinite(raw) ? std::clamp(raw, 0.0, 1.0) : 0.5;
     // Maps Accessibility slider 0.0 (Short, 350 ms) .. 0.5 (default, 750 ms) .. 1.0 (Long, 1550 ms).
     return static_cast<int>(std::lround(350.0 + speed * speed * 1200.0 + (speed * 200.0)));
 }
@@ -112,9 +117,7 @@ inline bool kitReduceTransparency()
 
 inline QString kitHighlightColor()
 {
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    if (cfg.isEmpty())
-        return QStringLiteral("auto");
+    const QString cfg = kitConfigDir();
     QSettings ini(cfg + QStringLiteral("/kdeglobals"), QSettings::IniFormat);
     ini.beginGroup(QStringLiteral("Ambrosia"));
     const QString v = ini.value(QStringLiteral("HighlightColor"), QStringLiteral("auto")).toString().trimmed();
@@ -124,9 +127,7 @@ inline QString kitHighlightColor()
 
 inline bool kitDifferentiateWithoutColor()
 {
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    if (cfg.isEmpty())
-        return false;
+    const QString cfg = kitConfigDir();
     QSettings ini(cfg + QStringLiteral("/kdeglobals"), QSettings::IniFormat);
     ini.beginGroup(QStringLiteral("Ambrosia"));
     const bool v = ini.value(QStringLiteral("DifferentiateWithoutColor"), false).toBool();
@@ -138,9 +139,7 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
 {
     if (!owner || !onChanged)
         return;
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    if (cfg.isEmpty())
-        return;
+    const QString cfg = kitConfigDir();
     const QString file = cfg + QStringLiteral("/kdeglobals");
     const QString ambDir = cfg + QStringLiteral("/ambrosia");
     const QString ambFile = ambDir + QStringLiteral("/settings.json");

@@ -32,15 +32,18 @@ inline const CachedSettings &read()
         cfgDir = QDir::homePath() + QStringLiteral("/.config");
     const QString cfg = cfgDir + QStringLiteral("/ambrosia/settings.json");
     static qint64 s_mtime = -2;
+    static qint64 s_size = -2;
     static CachedSettings s_cache;
     const QFileInfo fi(cfg);
     const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
-    if (mt != s_mtime) {
+    const qint64 sz = fi.exists() ? fi.size() : -1;
+    if (mt != s_mtime || sz != s_size) {
         s_mtime = mt;
+        s_size = sz;
         s_cache = CachedSettings{};
         QFile f(cfg);
-        if (f.size() <= 1024 * 1024 && f.open(QIODevice::ReadOnly)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonObject obj = QJsonDocument::fromJson(f.read(1024 * 1024)).object();
             if (obj.contains(QLatin1String("clock24")))
                 s_cache.clock24 = obj.value(QLatin1String("clock24")).toBool(false) ? 1 : 0;
             const QString fd = obj.value(QLatin1String("regionFirstDay")).toString().trimmed().toLower();
