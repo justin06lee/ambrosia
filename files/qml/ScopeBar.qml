@@ -32,7 +32,7 @@ Item {
     Rectangle {
         y: 2 * Finder.scopeRow - 0.5
         width: bar.width
-        height: 1 / Screen.devicePixelRatio
+        height: 1 / Math.max(0.5, Screen.devicePixelRatio || 1)
         color: Finder.scopeRule
     }
 

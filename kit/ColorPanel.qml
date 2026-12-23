@@ -1299,8 +1299,8 @@ Window {
                                     } catch (e) {}
                                 }
                             }
-                            const fx = Math.max(0, Math.min(1, mouse.x / width));
-                            const fy = Math.max(0, Math.min(1, mouse.y / height));
+                            const fx = Math.max(0, Math.min(1, mouse.x / Math.max(1, width)));
+                            const fy = Math.max(0, Math.min(1, mouse.y / Math.max(1, height)));
                             if (fy <= 0.5) panel.set(fx, fy * 2, 1);
                             else panel.set(fx, 1, (1 - fy) * 2);
                         }

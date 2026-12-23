@@ -29,7 +29,7 @@ FocusScope {
     Rectangle {
         y: Finder.galleryTop
         width: parent.width
-        height: 1 / Screen.devicePixelRatio
+        height: 1 / Math.max(0.5, Screen.devicePixelRatio || 1)
         color: Finder.galleryTopRule
         z: 1
     }
