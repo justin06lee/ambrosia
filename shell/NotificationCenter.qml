@@ -47,7 +47,7 @@ Item {
         }
     }
     // Which apps' stacks are spread.
-    property var spread: ({})
+    property var spread: Object.create(null)
     // Bumped when anything moves, for the blur regions: they follow an
     // item's own geometry only, not its parents' moving or scrolling.
     property int revision: 0
@@ -60,7 +60,10 @@ Item {
     property var mailSummary: ({ unreadCount: 0, totalCount: 0, items: [] })
     property var featuredPhotos: []
     property int photoIndex: 0
-    readonly property var activePlayer: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property var activePlayer: {
+        const list = Mpris.players?.values ?? [];
+        return list.find(p => p && p.isPlaying) ?? list[0] ?? null;
+    }
     property string weatherRaw: ""
     readonly property var weather: NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24)
     property bool editingWidgets: false
@@ -119,7 +122,7 @@ Item {
         nc.moved();
     }
     function widgetShown(id) {
-        return !Settings.ncHiddenWidgets.includes(id);
+        return !(Settings.ncHiddenWidgets ?? []).includes(id);
     }
     function toggleWidget(id) {
         const cur = Array.from(Settings.ncHiddenWidgets ?? []);
@@ -247,7 +250,8 @@ Item {
         items.push({ separator: true });
         items.push({ text: "Edit Widgets…", action: () => Popups.openEditWidgets(Popups.screen ?? Quickshell.screens[0]) });
         items.push({ text: "Remove “" + name + "”", action: () => nc.toggleWidget(widgetId) });
-        const screen = Popups.screen ?? Quickshell.screens[0];
+        const screen = Popups.screen ?? (Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
+        if (!screen) return;
         Popups.openMenu(screen, "nc-widget-" + widgetId, items, Math.max(8, screen.width - 240), Math.max(8, globalY));
     }
 
@@ -285,7 +289,7 @@ Item {
     }
     function expandFocused(expand) {
         const g = NotificationStore.groups[focusGroup];
-        if (!g || g.records.length < 2) return;
+        if (!g || g.records.length < 2 || !g.app || g.app === "__proto__" || g.app === "constructor" || g.app === "prototype") return;
         const next = Object.assign(Object.create(null), spread);
         if (expand) next[g.app] = true;
         else delete next[g.app];
@@ -294,7 +298,7 @@ Item {
     function activateFocused() {
         const g = NotificationStore.groups[focusGroup];
         if (!g || g.records.length === 0) return;
-        if (g.records.length > 1 && !spread[g.app]) {
+        if (g.records.length > 1 && !(g.app && Object.prototype.hasOwnProperty.call(spread, g.app) && spread[g.app])) {
             expandFocused(true);
             return;
         }

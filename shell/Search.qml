@@ -82,7 +82,7 @@ PanelWindow {
     // thumbnail cache already has of it.
     property var files: []
     readonly property string wanted: fold(query.trim())
-    readonly property bool wantsFiles: wanted.length >= 2 && !(Settings.searchOff.includes("files") && Settings.searchOff.includes("folders"))
+    readonly property bool wantsFiles: wanted.length >= 2 && !((Settings.searchOff ?? []).includes("files") && (Settings.searchOff ?? []).includes("folders"))
     onWantedChanged: {
         if (wantsFiles) pause.restart();
         else files = [];
@@ -139,9 +139,13 @@ PanelWindow {
                 let found = [];
                 try {
                     // Two strings each: the path (a folder's ends in a slash), its thumbnail.
-                    const items = JSON.parse(text).data[0];
-                    for (let i = 0; i + 1 < items.length; i += 2)
-                        found.push({ path: items[i].replace(/\/$/, ""), dir: items[i].endsWith("/"), thumb: items[i + 1] });
+                    const items = JSON.parse(text)?.data?.[0];
+                    if (Array.isArray(items)) {
+                        for (let i = 0; i + 1 < items.length; i += 2) {
+                            if (typeof items[i] !== "string" || typeof items[i + 1] !== "string") continue;
+                            found.push({ path: items[i].replace(/\/$/, ""), dir: items[i].endsWith("/"), thumb: items[i + 1] });
+                        }
+                    }
                 } catch (error) {
                     // Files isn't running, or is an older one: no files then.
                 }
@@ -187,7 +191,7 @@ PanelWindow {
             if (!w || search.hasOwn(search.dictCache, w) || dictFetcher.running)
                 return;
             dictFetcher.word = w;
-            dictFetcher.allowWeb = !Settings.searchOff.includes("web");
+            dictFetcher.allowWeb = !(Settings.searchOff ?? []).includes("web");
             dictFetcher.running = true;
         }
     }
@@ -215,7 +219,7 @@ PanelWindow {
         stdout: StdioCollector {
             onStreamFinished: {
                 const w = dictFetcher.word;
-                if (!w) return;
+                if (!w || w === "__proto__" || w === "constructor" || w === "prototype") return;
                 const raw = String(text ?? "");
                 let parsed = null;
                 if (raw.startsWith("WN\n"))
@@ -251,9 +255,9 @@ PanelWindow {
         onTriggered: {
             const c = search.weatherCity;
             const key = c.toLowerCase();
-            if (!c || search.hasOwn(search.weatherCityCache, key) || weatherCityFetcher.running)
+            if (!c || c.length > 100 || /[\r\n\0]/.test(c) || search.hasOwn(search.weatherCityCache, key) || weatherCityFetcher.running)
                 return;
-            if (Settings.searchOff.includes("web"))
+            if ((Settings.searchOff ?? []).includes("web"))
                 return;
             weatherCityFetcher.city = c;
             weatherCityFetcher.running = true;
@@ -271,7 +275,7 @@ PanelWindow {
         stdout: StdioCollector {
             onStreamFinished: {
                 const key = weatherCityFetcher.city.toLowerCase();
-                if (!key) return;
+                if (!key || key === "__proto__" || key === "constructor" || key === "prototype") return;
                 const raw = String(text ?? "").trim();
                 const next = Object.assign(Object.create(null), search.weatherCityCache);
                 const keys = Object.keys(next);
