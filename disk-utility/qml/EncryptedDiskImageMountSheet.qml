@@ -14,6 +14,7 @@ Item {
     property string promptText: "This disk image is encrypted. Please enter the password to unlock it:"
     property string placeholderText: "password"
     property string password: ""
+    onPasswordChanged: if (pwdInput.text !== password) pwdInput.text = password
     property string cancelText: "Cancel"
     property string unlockText: "Unlock"
 
@@ -141,6 +142,7 @@ Item {
         }
 
         TextInput {
+            id: pwdInput
             anchors.fill: parent
             anchors.leftMargin: 7
             anchors.rightMargin: 7
@@ -154,6 +156,7 @@ Item {
             clip: true
             onTextChanged: root.password = text
             onAccepted: root.unlocked(root.password)
+            Keys.onEscapePressed: root.cancelled()
         }
     }
 
