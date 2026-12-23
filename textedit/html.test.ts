@@ -244,3 +244,19 @@ test("round 140 in a page: a line's height as Cocoa writes it, a highlight as it
     const back = Html.parse(page, "");
     expect([back.paragraphs[0].lineMin, back.paragraphs[0].lineMax, back.paragraphs[0].spacing]).toEqual([20, 20, 1]);
 });
+
+test("CSS Color 4 named colors, hsl/hsla, transparent hex, Greek/math entities, and Windows-1252 numeric refs", () => {
+    expect(Html.colorOf("cornflowerblue")).toBe("#6495ed");
+    expect(Html.colorOf("darkslategray")).toBe("#2f4f4f");
+    expect(Html.colorOf("papayawhip")).toBe("#ffefd5");
+    expect(Html.colorOf("hsl(120, 100%, 50%)")).toBe("#00ff00");
+    expect(Html.colorOf("hsl(240 100% 50% / 50%)")).toBe("#0000ff");
+    expect(Html.colorOf("hsla(0, 100%, 50%, 0)")).toBe("");
+    expect(Html.colorOf("hsl(0.5turn, 100%, 50%)")).toBe("#00ffff");
+    expect(Html.colorOf("#ff000000")).toBe("");
+    expect(Html.colorOf("#f000")).toBe("");
+    expect(Html.colorOf("#f00f")).toBe("#ff0000");
+
+    const model = Html.parse("<p>Don&#146;t&#151;&#128;5 &theta;&psi;&Gamma; &forall;x &isin; S &check;</p>", "");
+    expect(text(model.paragraphs[0])).toBe("Don’t—€5 θψΓ ∀x ∈ S ✓");
+});
