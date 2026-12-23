@@ -976,21 +976,25 @@ void FolderModel::load(bool reread)
         if (before) {
             auto listing = listLocal(path, hidden, column, ascending, [](std::shared_ptr<Listing>) {}, group);
             auto from = matchListings(*before, *listing);
-            QMetaObject::invokeMethod(
-                qApp, [self, listing, generation, before, from] {
-                    if (self)
-                        self->reapply(listing, generation, before, from);
-                },
-                Qt::QueuedConnection);
+            if (QCoreApplication *app = QCoreApplication::instance()) {
+                QMetaObject::invokeMethod(
+                    app, [self, listing, generation, before, from] {
+                        if (self)
+                            self->reapply(listing, generation, before, from);
+                    },
+                    Qt::QueuedConnection);
+            }
             return;
         }
         auto deliver = [self, generation](std::shared_ptr<Listing> listing, bool partial) {
-            QMetaObject::invokeMethod(
-                qApp, [self, listing, generation, partial] {
-                    if (self)
-                        self->apply(listing, generation, partial);
-                },
-                Qt::QueuedConnection);
+            if (QCoreApplication *app = QCoreApplication::instance()) {
+                QMetaObject::invokeMethod(
+                    app, [self, listing, generation, partial] {
+                        if (self)
+                            self->apply(listing, generation, partial);
+                    },
+                    Qt::QueuedConnection);
+            }
         };
         auto listing = listLocal(path, hidden, column, ascending, [&](std::shared_ptr<Listing> top) { deliver(top, true); }, group);
         deliver(listing, false);
@@ -1013,16 +1017,18 @@ void FolderModel::listRemote(bool reread)
         QThreadPool::globalInstance()->start([self, listing, generation, column, group, ascending, before] {
             sortListing(*listing, column, ascending, group);
             const auto from = before ? matchListings(*before, *listing) : std::vector<qint32>();
-            QMetaObject::invokeMethod(
-                qApp, [self, listing, generation, before, from] {
-                    if (!self)
-                        return;
-                    if (before)
-                        self->reapply(listing, generation, before, from);
-                    else
-                        self->apply(listing, generation, false);
-                },
-                Qt::QueuedConnection);
+            if (QCoreApplication *app = QCoreApplication::instance()) {
+                QMetaObject::invokeMethod(
+                    app, [self, listing, generation, before, from] {
+                        if (!self)
+                            return;
+                        if (before)
+                            self->reapply(listing, generation, before, from);
+                        else
+                            self->apply(listing, generation, false);
+                    },
+                    Qt::QueuedConnection);
+            }
         });
     });
 }
@@ -1040,16 +1046,18 @@ void FolderModel::listApps(bool reread)
         auto listing = listApplications();
         sortListing(*listing, column, ascending, group);
         const auto from = before ? matchListings(*before, *listing) : std::vector<qint32>();
-        QMetaObject::invokeMethod(
-            qApp, [self, listing, generation, before, from] {
-                if (!self)
-                    return;
-                if (before)
-                    self->reapply(listing, generation, before, from);
-                else
-                    self->apply(listing, generation, false);
-            },
-            Qt::QueuedConnection);
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(
+                app, [self, listing, generation, before, from] {
+                    if (!self)
+                        return;
+                    if (before)
+                        self->reapply(listing, generation, before, from);
+                    else
+                        self->apply(listing, generation, false);
+                },
+                Qt::QueuedConnection);
+        }
     });
 }
 
@@ -1110,19 +1118,21 @@ void FolderModel::listSearch(bool reread)
         sortListing(*listing, column, ascending, group);
         const auto from = before ? matchListings(*before, *listing) : std::vector<qint32>();
         const double ms = found.ms;
-        QMetaObject::invokeMethod(
-            qApp, [self, listing, generation, before, from, ms, later] {
-                if (!self)
-                    return;
-                self->m_searchMs = ms;
-                if (before)
-                    self->reapply(listing, generation, before, from);
-                else
-                    self->apply(listing, generation, false);
-                if (later)
-                    self->statResults(generation);
-            },
-            Qt::QueuedConnection);
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(
+                app, [self, listing, generation, before, from, ms, later] {
+                    if (!self)
+                        return;
+                    self->m_searchMs = ms;
+                    if (before)
+                        self->reapply(listing, generation, before, from);
+                    else
+                        self->apply(listing, generation, false);
+                    if (later)
+                        self->statResults(generation);
+                },
+                Qt::QueuedConnection);
+        }
     });
 }
 
@@ -1138,20 +1148,22 @@ void FolderModel::statResults(quint64 generation)
         auto listing = std::make_shared<Listing>(*shown);
         const bool gone = statPaths(*listing);
         const auto from = gone ? matchListings(*shown, *listing) : std::vector<qint32>();
-        QMetaObject::invokeMethod(
-            qApp, [self, listing, shown, generation, gone, from] {
-                if (!self || generation != self->m_generation || self->m_listing != shown)
-                    return;
-                if (gone) {
-                    self->reapply(listing, generation, shown, from);
-                    return;
-                }
-                self->m_listing = listing;
-                self->share();
-                if (const int n = self->rowCount(); n > 0)
-                    Q_EMIT self->dataChanged(self->index(0), self->index(n - 1));
-            },
-            Qt::QueuedConnection);
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(
+                app, [self, listing, shown, generation, gone, from] {
+                    if (!self || generation != self->m_generation || self->m_listing != shown)
+                        return;
+                    if (gone) {
+                        self->reapply(listing, generation, shown, from);
+                        return;
+                    }
+                    self->m_listing = listing;
+                    self->share();
+                    if (const int n = self->rowCount(); n > 0)
+                        Q_EMIT self->dataChanged(self->index(0), self->index(n - 1));
+                },
+                Qt::QueuedConnection);
+        }
     });
 }
 
@@ -1192,27 +1204,31 @@ void FolderModel::startContents()
     const int seconds = qEnvironmentVariableIntValue("FILES_CONTENTS_LIMIT");
     std::thread([self, stop, run, text, dirs, seconds] {
         Contents::search(text, dirs, *stop, (seconds > 0 ? seconds : 20) * 1000, 2000, [&](std::vector<std::string> &&paths) {
+            if (QCoreApplication *app = QCoreApplication::instance()) {
+                QMetaObject::invokeMethod(
+                    app, [self, run, paths = std::move(paths)] {
+                        if (!self || run != self->m_contentRun || !self->m_contentRunning)
+                            return;
+                        for (const std::string &path : paths)
+                            if (self->m_contentHits.size() < 5000 && self->m_contentSeen.insert(path).second)
+                                self->m_contentHits.push_back(path);
+                        self->m_rootChanged = true;
+                        if (!self->m_reload->isActive())
+                            self->m_reload->start();
+                    },
+                    Qt::QueuedConnection);
+            }
+        });
+        if (QCoreApplication *app = QCoreApplication::instance()) {
             QMetaObject::invokeMethod(
-                qApp, [self, run, paths = std::move(paths)] {
-                    if (!self || run != self->m_contentRun || !self->m_contentRunning)
-                        return;
-                    for (const std::string &path : paths)
-                        if (self->m_contentSeen.insert(path).second)
-                            self->m_contentHits.push_back(path);
-                    self->m_rootChanged = true;
-                    if (!self->m_reload->isActive())
-                        self->m_reload->start();
+                app, [self, run] {
+                    if (self && run == self->m_contentRun && self->m_contentRunning) {
+                        self->m_contentRunning = false;
+                        Q_EMIT self->searchingContentsChanged();
+                    }
                 },
                 Qt::QueuedConnection);
-        });
-        QMetaObject::invokeMethod(
-            qApp, [self, run] {
-                if (self && run == self->m_contentRun && self->m_contentRunning) {
-                    self->m_contentRunning = false;
-                    Q_EMIT self->searchingContentsChanged();
-                }
-            },
-            Qt::QueuedConnection);
+        }
     }).detach();
     Q_EMIT searchingContentsChanged();
 }
@@ -1254,16 +1270,18 @@ void FolderModel::resort()
         sortListing(*copy, column, ascending, group);
         for (const auto &[id, listing] : open)
             sortListing(*listing, column, ascending);
-        QMetaObject::invokeMethod(
-            qApp, [self, copy, open, generation] {
-                if (!self || generation != self->m_generation)
-                    return;
-                for (const auto &[id, listing] : open)
-                    if (Node *node = self->m_nodes.value(id); node && node->listing)
-                        node->listing = listing;
-                self->apply(copy, generation, false);
-            },
-            Qt::QueuedConnection);
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(
+                app, [self, copy, open, generation] {
+                    if (!self || generation != self->m_generation)
+                        return;
+                    for (const auto &[id, listing] : open)
+                        if (Node *node = self->m_nodes.value(id); node && node->listing)
+                            node->listing = listing;
+                    self->apply(copy, generation, false);
+                },
+                Qt::QueuedConnection);
+        }
     });
 }
 
@@ -1435,8 +1453,11 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const
         const QString name = displayOf(r);
         const QString ext = dir ? QString() : name.section(QLatin1Char('.'), -1).toLower();
         auto it = m_kinds.find(ext);
-        if (it == m_kinds.end())
+        if (it == m_kinds.end()) {
+            if (m_kinds.size() >= 2048)
+                m_kinds.clear();
             it = m_kinds.insert(ext, Format::kind(name, dir));
+        }
         return role == KindRole ? *it : Format::shortKind(*it);
     }
     case IconRole:
@@ -1470,8 +1491,11 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const
             else {
                 const QString ext = dir ? QString() : name.section(QLatin1Char('.'), -1).toLower();
                 auto it = m_kinds.find(ext);
-                if (it == m_kinds.end())
+                if (it == m_kinds.end()) {
+                    if (m_kinds.size() >= 2048)
+                        m_kinds.clear();
                     it = m_kinds.insert(ext, Format::kind(name, dir));
+                }
                 kind = *it;
             }
         }
@@ -1743,12 +1767,14 @@ void FolderModel::loadNode(Node *node)
     const bool hidden = m_showHidden;
     QThreadPool::globalInstance()->start([self, id, generation, path, column, ascending, hidden] {
         auto listing = listLocal(path, hidden, column, ascending, [](std::shared_ptr<Listing>) {});
-        QMetaObject::invokeMethod(
-            qApp, [self, id, generation, listing, column, ascending] {
-                if (self)
-                    self->nodeLoaded(id, generation, listing, column, ascending);
-            },
-            Qt::QueuedConnection);
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(
+                app, [self, id, generation, listing, column, ascending] {
+                    if (self)
+                        self->nodeLoaded(id, generation, listing, column, ascending);
+                },
+                Qt::QueuedConnection);
+        }
     });
 }
 
@@ -1956,6 +1982,10 @@ void FolderModel::dropGone(Node *node)
 // Opens every folder in an open node, and every folder in those as they come.
 void FolderModel::openAllIn(Node *node)
 {
+    int depth = 0;
+    for (const Node *p = node; p; p = p->parent)
+        if (++depth > 32)
+            return;
     const Listing &l = *node->listing;
     for (quint32 i = 0; i < l.entries.size(); ++i) {
         if (!(l.entries[i].flags & Dir))

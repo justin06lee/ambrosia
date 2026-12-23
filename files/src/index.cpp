@@ -99,7 +99,9 @@ std::string tagsAt(int dirfd, const char *name)
     }
 #endif
     char path[64 + NAME_MAX];
-    std::snprintf(path, sizeof path, "/proc/self/fd/%d/%s", dirfd, name);
+    const int written = std::snprintf(path, sizeof path, "/proc/self/fd/%d/%s", dirfd, name);
+    if (written < 0 || size_t(written) >= sizeof path)
+        return {};
     n = lgetxattr(path, TagsAttr, buf, sizeof buf);
     return n > 0 ? std::string(buf, size_t(n)) : std::string();
 }
@@ -460,8 +462,10 @@ struct Walk {
                     continue;
                 break;
             }
-            for (long offset = 0; offset < n;) {
+            for (long offset = 0; offset + long(offsetof(Dirent64, name)) <= n;) {
                 const auto *d = reinterpret_cast<const Dirent64 *>(buffer + offset);
+                if (d->reclen < offsetof(Dirent64, name) || offset + long(d->reclen) > n)
+                    break;
                 offset += d->reclen;
                 if (hidden(d->name))
                     continue;
@@ -470,7 +474,7 @@ struct Walk {
                     struct stat s;
                     dir = fstatat(fd, d->name, &s, AT_SYMLINK_NOFOLLOW) == 0 && S_ISDIR(s.st_mode);
                 }
-                const size_t len = std::strlen(d->name);
+                const size_t len = strnlen(d->name, d->reclen - offsetof(Dirent64, name));
                 items.push_back({quint32(names.size()), quint32(len), dir, readTags ? tagsAt(fd, d->name) : std::string()});
                 names.append(d->name, len + 1);
             }
@@ -577,7 +581,7 @@ Index::Result search(const Tree &t, const Index::Query &q, quint32 scope)
     auto inScope = [&](quint32 e) {
         if (scope == 0)
             return true;
-        for (quint32 i = t.parent[e]; i != None; i = t.parent[i])
+        for (quint32 i = t.parent[e], steps = 0; i != None && i < t.parent.size() && steps < 512; i = t.parent[i], ++steps)
             if (i == scope)
                 return true;
         return false;
@@ -803,12 +807,18 @@ void Index::Core::events()
     alignas(inotify_event) char buffer[64 * 1024];
     for (;;) {
         const ssize_t n = ::read(tree.inotify, buffer, sizeof buffer);
+        if (n < 0 && errno == EINTR)
+            continue;
         if (n <= 0)
             break;
-        for (char *p = buffer; p < buffer + n;) {
+        for (char *p = buffer; p + ssize_t(sizeof(inotify_event)) <= buffer + n;) {
             const auto *ev = reinterpret_cast<const inotify_event *>(p);
-            list.push_back({ev->wd, ev->mask, ev->cookie, ev->len ? std::string(ev->name) : std::string()});
-            p += sizeof(inotify_event) + ev->len;
+            const size_t step = sizeof(inotify_event) + ev->len;
+            if (p + step > buffer + n)
+                break;
+            const size_t nameLen = ev->len ? strnlen(ev->name, ev->len) : 0;
+            list.push_back({ev->wd, ev->mask, ev->cookie, nameLen ? std::string(ev->name, nameLen) : std::string()});
+            p += step;
         }
     }
     if (list.empty())
@@ -963,7 +973,8 @@ void Index::Core::rescan()
     Walk walk{fresh, nullptr, fresh.inotify, stop};
     walk.run({{0, fresh.root}}, threads());
     if (stop) {
-        ::close(fresh.inotify);
+        if (fresh.inotify >= 0)
+            ::close(fresh.inotify);
         return;
     }
     delete notifier;
@@ -993,10 +1004,14 @@ void Index::Core::reread(quint32 e, const std::string &path, qint64 stamp, std::
     alignas(8) char buffer[32 * 1024];
     for (;;) {
         const long n = syscall(SYS_getdents64, fd, buffer, sizeof buffer);
+        if (n < 0 && errno == EINTR)
+            continue;
         if (n <= 0)
             break;
-        for (long offset = 0; offset < n;) {
+        for (long offset = 0; offset + long(offsetof(Dirent64, name)) <= n;) {
             const auto *d = reinterpret_cast<const Dirent64 *>(buffer + offset);
+            if (d->reclen < offsetof(Dirent64, name) || offset + long(d->reclen) > n)
+                break;
             offset += d->reclen;
             if (hidden(d->name))
                 continue;
@@ -1005,7 +1020,8 @@ void Index::Core::reread(quint32 e, const std::string &path, qint64 stamp, std::
                 struct stat s;
                 dir = fstatat(fd, d->name, &s, AT_SYMLINK_NOFOLLOW) == 0 && S_ISDIR(s.st_mode);
             }
-            items.push_back({d->name, dir, readTags ? tagsAt(fd, d->name) : std::string()});
+            const size_t len = strnlen(d->name, d->reclen - offsetof(Dirent64, name));
+            items.push_back({std::string(d->name, len), dir, readTags ? tagsAt(fd, d->name) : std::string()});
         }
     }
     ::close(fd);
