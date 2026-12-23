@@ -241,12 +241,14 @@ Singleton {
             letGoOldest();
             saveSoon.restart();
         }
-        // In the center already when it's open, unless it needs an answer.
-        const waits = urgent || notification.expireTimeout === 0;
+        // In the center already when it's open, unless it needs an answer or uses persistent Alerts style.
+        const isAlert = (Settings.notificationsAlerts ?? []).includes(app);
+        const waits = urgent || isAlert || notification.expireTimeout === 0;
         if (!quiet && (!centerOpen || waits))
             banners.insert(0, { nid: nid });
         const hints = notification.hints ?? {};
-        if (!quiet && !hints["suppress-sound"]) {
+        const soundMuted = (Settings.notificationsMuteSound ?? []).includes(app);
+        if (!quiet && !soundMuted && !hints["suppress-sound"]) {
             const now = Date.now();
             if (now - lastChimeMs >= 900) {
                 lastChimeMs = now;

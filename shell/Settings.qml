@@ -78,6 +78,9 @@ Singleton {
     property alias notificationApps: adapter.notificationApps
     property alias notificationsOff: adapter.notificationsOff
     property alias notificationsQuiet: adapter.notificationsQuiet
+    property alias notificationsNoBadge: adapter.notificationsNoBadge
+    property alias notificationsMuteSound: adapter.notificationsMuteSound
+    property alias notificationsAlerts: adapter.notificationsAlerts
     property alias notificationsWhenMirroring: adapter.notificationsWhenMirroring
     property alias notificationsWhenLocked: adapter.notificationsWhenLocked
     property alias notificationsWhenSleeping: adapter.notificationsWhenSleeping
@@ -158,7 +161,7 @@ Singleton {
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds", "clockAnalog", "clockFlash",
-        "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "notificationsWhenMirroring", "notificationsWhenLocked", "notificationsWhenSleeping", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
+        "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "notificationsNoBadge", "notificationsMuteSound", "notificationsAlerts", "notificationsWhenMirroring", "notificationsWhenLocked", "notificationsWhenSleeping", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
         "regionTemperature", "regionMeasurement", "regionFirstDay", "liveText",
         "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
@@ -293,6 +296,9 @@ Singleton {
             property list<string> notificationApps: []
             property list<string> notificationsOff: []
             property list<string> notificationsQuiet: []
+            property list<string> notificationsNoBadge: []
+            property list<string> notificationsMuteSound: []
+            property list<string> notificationsAlerts: []
             property string notificationsWhenMirroring: "off"
             property bool notificationsWhenLocked: true
             property bool notificationsWhenSleeping: false
