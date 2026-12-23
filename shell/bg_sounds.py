@@ -138,14 +138,17 @@ def main() -> int:
         nonlocal stop
         stop = True
         if proc is not None and proc.poll() is None:
-            proc.terminate()
+            try:
+                proc.terminate()
+            except OSError:
+                pass
 
     signal.signal(signal.SIGTERM, handle_stop)
     signal.signal(signal.SIGINT, handle_stop)
 
-    remaining = args.frames
+    remaining = max(0, args.frames)
     try:
-        while not stop:
+        while not stop and out is not None:
             n = min(CHUNK, remaining) if remaining > 0 else CHUNK
             out.write(gen(n))
             out.flush()

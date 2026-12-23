@@ -11,7 +11,8 @@ apart two are, which color a row took. Reads 8-bit RGB or RGBA PNGs with
 nothing but Python's own library."""
 import sys, zlib, struct
 def load(path):
-    d = open(path, 'rb').read()
+    with open(path, 'rb') as fh:
+        d = fh.read()
     assert d[:8] == b'\x89PNG\r\n\x1a\n'
     i = 8; idat = b''
     while i < len(d):
@@ -36,11 +37,15 @@ def load(path):
                 cur[x] = (cur[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         rows.append(cur); prev = cur
     return w, h, bpp, rows
+if len(sys.argv) < 6 or sys.argv[2] not in ('row', 'col'):
+    sys.exit(__doc__)
 w, h, bpp, rows = load(sys.argv[1])
 px = lambda x, y: tuple(rows[y][x*bpp:x*bpp+3])
 kind, a, b, c = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
 tol = int(sys.argv[6]) if len(sys.argv) > 6 else 10
 pts = [(x, a) for x in range(b, c)] if kind == 'row' else [(a, y) for y in range(b, c)]
+if not pts:
+    sys.exit("px.py: empty pixel range")
 out = []; start = 0; ref = px(*pts[0])
 for i, pt in enumerate(pts[1:], 1):
     v = px(*pt)

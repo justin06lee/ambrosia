@@ -10,7 +10,8 @@ whole picture; `sips -c` only cuts from the middle. Reads 8-bit RGB or RGBA
 PNGs with nothing but Python's own library."""
 import sys, zlib, struct
 def load(path):
-    d = open(path, 'rb').read()
+    with open(path, 'rb') as fh:
+        d = fh.read()
     assert d[:8] == b'\x89PNG\r\n\x1a\n'
     i = 8; idat = b''
     while i < len(d):
@@ -35,8 +36,12 @@ def load(path):
                 cur[x] = (cur[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         rows.append(cur); prev = cur
     return w, h, bpp, rows
+if len(sys.argv) < 7:
+    sys.exit(__doc__)
 src, out, x, y, cw, ch = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:7])
 k = int(sys.argv[7]) if len(sys.argv) > 7 else 1
+if cw <= 0 or ch <= 0 or k < 1:
+    sys.exit("crop.py: width, height and scale must be positive")
 w, h, bpp, rows = load(src)
 x = max(0, min(x, w - 1)); y = max(0, min(y, h - 1)); cw = min(cw, w - x); ch = min(ch, h - y)
 body = bytearray()
@@ -46,5 +51,6 @@ for r in range(y, y + ch):
         line += bytes(rows[r][c*bpp:c*bpp+3]) * k
     body += (b'\x00' + line) * k
 def chunk(t, b): return struct.pack('>I', len(b)) + t + b + struct.pack('>I', zlib.crc32(t + b) & 0xffffffff)
-open(out, 'wb').write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', cw * k, ch * k, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(bytes(body), 9)) + chunk(b'IEND', b''))
+with open(out, 'wb') as fh:
+    fh.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', cw * k, ch * k, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(bytes(body), 9)) + chunk(b'IEND', b''))
 print(f"{out}: {cw * k}x{ch * k}")

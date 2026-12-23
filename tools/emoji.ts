@@ -46,7 +46,7 @@ const groups: [string, string[]][] = [
 // CLDR names an emoji without its variation selector.
 const bare = (emoji: string) => emoji.replaceAll("️", "");
 const unescape = (text: string) =>
-  text.replaceAll("&amp;", "&").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&apos;", "'");
+  text.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&apos;", "'").replaceAll("&amp;", "&");
 
 const words = new Map<string, string[]>();
 for (const name of ["en.xml", "en-derived.xml"] as const) {
