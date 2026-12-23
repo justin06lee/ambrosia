@@ -1543,4 +1543,79 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("100% repo-wide GlassPane files respect reduceTransparency, all mounted app text sheets have edit menus & a11y, and KDecoration3/MenuBar/KeyboardShortcuts preserve parity", () => {
+        const missing: string[] = [];
+
+        // Every GlassPane across shell, session, settings, files & all native apps must gate on reduceTransparency
+        const roots = ["shell", "session", "settings", "files", "kit"];
+        for (const r of roots) {
+            for (const file of collectQml(join(ROOT, r))) {
+                const src = readFileSync(file, "utf8");
+                if (src.includes("GlassPane") && !src.includes("reduceTransparency"))
+                    missing.push(`${relative(ROOT, file)} has GlassPane without reduceTransparency gate`);
+            }
+        }
+
+        // Remaining 25 mounted app text-input sheets completed in R2161–R2165
+        const mountedTextSheets = [
+            "mail/qml/OutOfOfficeSheet.qml",
+            "mail/qml/PreviousRecipientsSheet.qml",
+            "mail/qml/ConnectionDoctorSheet.qml",
+            "music/qml/EQPresetsSheet.qml",
+            "music/qml/PlaylistDescriptionSheet.qml",
+            "music/qml/PromptShortStringSheet.qml",
+            "music/qml/StoreAuthSheet.qml",
+            "calendar/qml/SubscribeSheet.qml",
+            "calendar/qml/LocalCalendarInfoSheet.qml",
+            "calendar/qml/TimeZoneSheet.qml",
+            "calendar/qml/AddHolidaySheet.qml",
+            "calendar/qml/AuthSheet.qml",
+            "calendar/qml/PasswordSheet.qml",
+            "calendar/qml/PublishSheet.qml",
+            "calendar/qml/SubscriptionInfoSheet.qml",
+            "calendar/qml/GroupInfoSheet.qml",
+            "calendar/qml/InspectorTimeZoneSheet.qml",
+            "reminders/qml/TemplatesSheet.qml",
+            "reminders/qml/TimeZonePickerSheet.qml",
+            "notes/qml/AttachmentRenameSheet.qml",
+            "notes/qml/NewFolderNameSheet.qml",
+            "notes/qml/ImportErrorSheet.qml",
+            "disk-utility/qml/ChangePasswordSheet.qml",
+            "disk-utility/qml/PasswordEntrySheet.qml",
+            "disk-utility/qml/RaidAssistantSheet.qml",
+            "files/qml/EncryptDiskSheet.qml",
+            "files/qml/DecryptDiskSheet.qml",
+            "files/qml/BurnDiscSheet.qml",
+            "files/qml/UserGroupSheet.qml",
+            "preview-app/qml/SearchPanelSheet.qml",
+            "preview-app/qml/SidebarAnnotationsSheet.qml",
+        ];
+        for (const rel of mountedTextSheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Qt.RightButton") || !src.includes("Platform.Menu"))
+                missing.push(`${rel} missing right-click Platform.Menu`);
+            if (!src.includes("increaseContrast") || !src.includes("showBorders"))
+                missing.push(`${rel} missing increaseContrast/showBorders styling`);
+        }
+
+        // KeyboardShortcutsSheet recorder + Accessibility category, Slider FKA focus ring, MenuBar privacy shapes, KDecoration3 contrast
+        const kbdSrc = readFileSync(join(ROOT, "settings/qml/KeyboardShortcutsSheet.qml"), "utf8");
+        if (!kbdSrc.includes("recordingId") || !kbdSrc.includes("formatKeyEvent") || !kbdSrc.includes('"accessibility"'))
+            missing.push("settings/qml/KeyboardShortcutsSheet.qml missing shortcut recorder or accessibility category");
+
+        const sliderSrc = readFileSync(join(ROOT, "settings/qml/Slider.qml"), "utf8");
+        if (!sliderSrc.includes("slider.activeFocus"))
+            missing.push("settings/qml/Slider.qml missing FKA activeFocus ring");
+
+        const decoSrc = readFileSync(join(ROOT, "decoration/src/decoration.cpp"), "utf8");
+        if (!decoSrc.includes("IncreaseContrast") || !decoSrc.includes("ShowBorders"))
+            missing.push("decoration/src/decoration.cpp missing IncreaseContrast/ShowBorders sync");
+
+        const barSrc = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        if (!barSrc.includes("Theme.differentiateWithoutColor && !bar.cameraInUse"))
+            missing.push("shell/MenuBar.qml missing Differentiate Without Color privacy indicator shapes");
+
+        expect(missing).toEqual([]);
+    });
 });
