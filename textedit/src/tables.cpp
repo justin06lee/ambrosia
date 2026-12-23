@@ -12,6 +12,8 @@
 #include <QTextLayout>
 #include <QTextTable>
 
+#include <cmath>
+
 namespace Tables
 {
 QString uprightName(int upright)
@@ -41,7 +43,8 @@ QString edgesText(const QVariantList &edges)
     bool alike = true;
     for (const QVariant &edge : edges) {
         const QVariantMap one = edge.toMap();
-        const qreal w = qBound(0.0, one.value(QStringLiteral("w")).toDouble(), 100.0);
+        const qreal rawW = one.value(QStringLiteral("w")).toDouble();
+        const qreal w = std::isfinite(rawW) ? qBound(0.0, rawW, 100.0) : 0.0;
         const QColor color(one.value(QStringLiteral("color")).toString());
         sides << QString::number(w) + QLatin1Char(' ') + (w > 0 && color.isValid() ? color.name() : QStringLiteral("#000000"));
         alike = alike && sides.last() == sides.first();
@@ -88,7 +91,7 @@ QTextCharFormat dressed(QTextCharFormat base, qreal border, const QColor &border
         for (const QVariant &side : sides)
             border = qMax(border, side.toMap().value(QStringLiteral("w")).toDouble());
     }
-    border = qBound(0.0, border, 100.0);
+    border = std::isfinite(border) ? qBound(0.0, border, 100.0) : 0.0;
     base.setProperty(QTextFormat::TableCellTopPadding, border / 2);
     base.setProperty(QTextFormat::TableCellBottomPadding, border / 2);
     base.setProperty(QTextFormat::TableCellLeftPadding, border / 2 + pad);
@@ -279,7 +282,7 @@ QList<Box> lay(QTextDocument *document, bool *moved)
             if (lefts.at(c) >= 0)
                 continue;
             int next = c + 1;
-            while (lefts.at(next) < 0)
+            while (next < columns && lefts.at(next) < 0)
                 ++next;
             lefts[c] = lefts.at(c - 1) + (lefts.at(next) - lefts.at(c - 1)) / (next - c + 1);
         }

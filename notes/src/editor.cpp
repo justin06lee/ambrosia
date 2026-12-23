@@ -2417,8 +2417,8 @@ QString Editor::adopt(const QString &path)
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
         return {};
-    const QByteArray bytes = file.readAll();
-    if (bytes.isEmpty())
+    const QByteArray bytes = file.read(largestFile + 1);
+    if (bytes.isEmpty() || bytes.size() > largestFile)
         return {};
     QImageReader reader(path);
     reader.setDecideFormatFromContent(true);
@@ -2584,17 +2584,12 @@ bool Editor::savePicture(const QString &file, const QUrl &to) const
     const QString dstCanon = QFileInfo(target).canonicalFilePath();
     if (!srcCanon.isEmpty() && srcCanon == dstCanon)
         return true;
-    const QString tmp = target + QStringLiteral(".ambrosia-tmp");
-    QFile::remove(tmp);
+    const QString tmp = target + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
     if (!QFile::copy(file, tmp)) {
         QFile::remove(tmp);
         return false;
     }
-    if (QFile::exists(target) && !QFile::remove(target)) {
-        QFile::remove(tmp);
-        return false;
-    }
-    if (!QFile::rename(tmp, target)) {
+    if (std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(target).constData()) != 0) {
         QFile::remove(tmp);
         return false;
     }
