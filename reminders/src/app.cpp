@@ -10,6 +10,8 @@
 #include <QDate>
 #include <QDateTime>
 #include <QDesktopServices>
+#include <QFile>
+#include <QFileInfo>
 #include <QFont>
 #include <QFontMetricsF>
 #include <QGuiApplication>
@@ -20,6 +22,7 @@
 #include <QPalette>
 #include <QPdfWriter>
 #include <QQmlEngine>
+#include <QSaveFile>
 #include <QStyleHints>
 #include <QTimer>
 
@@ -356,4 +359,28 @@ void App::Show(const QString &token)
     if (!token.isEmpty())
         KWindowSystem::setCurrentXdgActivationToken(token);
     Q_EMIT showRequested();
+}
+
+QVariantMap App::readIcsFile(const QUrl &url) const
+{
+    const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    QFile file(path);
+    if (path.isEmpty() || !file.open(QIODevice::ReadOnly))
+        return {};
+    return {
+        {QStringLiteral("name"), QFileInfo(path).completeBaseName()},
+        {QStringLiteral("text"), QString::fromUtf8(file.readAll())},
+    };
+}
+
+bool App::writeIcsFile(const QUrl &url, const QString &text) const
+{
+    const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    if (path.isEmpty())
+        return false;
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    file.write(text.toUtf8());
+    return file.commit();
 }

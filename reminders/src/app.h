@@ -73,6 +73,9 @@ public:
     // Render the active Reminders view/list to a crisp vector PDF sized to
     // `paper` (points) for kit/Printing.qml & CUPS.
     Q_INVOKABLE bool makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const;
+    // File ▸ Import… / Export List… (.ics VTODO files).
+    Q_INVOKABLE QVariantMap readIcsFile(const QUrl &url) const;
+    Q_INVOKABLE bool writeIcsFile(const QUrl &url, const QString &text) const;
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }

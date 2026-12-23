@@ -1697,3 +1697,22 @@ export function parsePastedReminders(text, now) {
     }
     return out;
 }
+
+// Parse an external .ics VTODO file into a fresh Reminders list ready to add
+// to the store (generating a unique list id and preserving subtasks, sections,
+// repeats, tags, and early reminders). Returns null if the file has no VTODOs.
+export function importIcsList(text, fallbackName, existingIds, nextOrder, now) {
+    if (!text || typeof text !== "string")
+        return null;
+    const probe = parseList(text, "__import__", now);
+    if (!probe || probe.reminders.length === 0)
+        return null;
+    const cleanFallback = String(fallbackName ?? "").trim() || "Imported";
+    const name = (probe.name && probe.name !== "__import__") ? probe.name : cleanFallback;
+    const id = listId(name, existingIds ?? []);
+    const made = parseList(text, id, now);
+    made.name = name;
+    made.order = nextOrder ?? 0;
+    made.group = "";
+    return made;
+}
