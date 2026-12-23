@@ -109,7 +109,7 @@ private:
         }
         QDir().mkpath(folder);
         const QString making = kept + QStringLiteral(".") + QString::number(quintptr(QThread::currentThreadId())) + QStringLiteral(".tmp");
-        if (m_picture.save(making, "JPEG", 86) && !QFile::rename(making, kept))
+        if (!m_picture.save(making, "JPEG", 86) || !QFile::rename(making, kept))
             QFile::remove(making);
         fit();
     }
@@ -143,7 +143,13 @@ Thumbs::Thumbs(const QString &cache)
 
 QString Thumbs::nameOf(const QString &path, const QString &time)
 {
-    return QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex()) + QLatin1Char('-') + time
+    QString safeTime;
+    safeTime.reserve(time.size());
+    for (const QChar c : time) {
+        if (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_'))
+            safeTime.append(c);
+    }
+    return QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha1).toHex()) + QLatin1Char('-') + safeTime
         + QStringLiteral(".jpg");
 }
 

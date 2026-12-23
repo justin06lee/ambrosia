@@ -31,13 +31,16 @@ void Pages::remove(const QString &id)
 QImage Pages::requestImage(const QString &id, QSize *size, const QSize &requested)
 {
     const qsizetype slash = id.lastIndexOf(QLatin1Char('/'));
+    if (slash <= 0)
+        return {};
     std::shared_ptr<QPdfDocument> document;
     {
         QMutexLocker locker(&s_lock);
         document = s_documents.value(id.left(slash));
     }
-    const int page = id.mid(slash + 1).toInt();
-    if (!document || page < 0 || page >= document->pageCount())
+    bool ok = false;
+    const int page = id.mid(slash + 1).toInt(&ok);
+    if (!ok || !document || page < 0 || page >= document->pageCount())
         return {};
     const QSizeF points = document->pagePointSize(page);
     if (points.isEmpty())
@@ -48,9 +51,10 @@ QImage Pages::requestImage(const QString &id, QSize *size, const QSize &requeste
     if (want.width() <= 0 && want.height() <= 0)
         want = points.toSize();
     else if (want.height() <= 0)
-        want.setHeight(qRound(want.width() * points.height() / points.width()));
+        want.setHeight(qMax(1, qRound(want.width() * points.height() / points.width())));
     else if (want.width() <= 0)
-        want.setWidth(qRound(want.height() * points.width() / points.height()));
+        want.setWidth(qMax(1, qRound(want.height() * points.width() / points.height())));
+    want = QSize(qMax(1, want.width()), qMax(1, want.height()));
     const int longer = qMax(want.width(), want.height());
     if (longer > longest)
         want = QSize(qMax(1, want.width() * longest / longer), qMax(1, want.height() * longest / longer));

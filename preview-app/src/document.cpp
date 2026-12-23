@@ -374,7 +374,10 @@ QPointF Document::onText(int page, QPointF point) const
     }
     if (!nearest)
         return point;
-    return QPointF(qBound(nearest->left() + 0.5, point.x(), nearest->right() - 0.5), nearest->center().y());
+    const qreal x = nearest->width() > 1.0
+        ? qBound(nearest->left() + 0.5, point.x(), nearest->right() - 0.5)
+        : nearest->center().x();
+    return QPointF(x, nearest->center().y());
 }
 
 QVariantMap Document::select(int page, QPointF from, QPointF to) const
@@ -400,7 +403,15 @@ QVariantList Document::linksOn(int page) const
     for (int row = 0; row < model.rowCount({}); ++row) {
         const QModelIndex index = model.index(row, 0);
         const QRectF where = model.data(index, int(QPdfLinkModel::Role::Rectangle)).toRectF();
-        const QUrl url = model.data(index, int(QPdfLinkModel::Role::Url)).toUrl();
+        QUrl url = model.data(index, int(QPdfLinkModel::Role::Url)).toUrl();
+        if (!url.isEmpty()) {
+            const QString scheme = url.scheme().toLower();
+            if (scheme != QLatin1String("http") && scheme != QLatin1String("https")
+                && scheme != QLatin1String("mailto") && scheme != QLatin1String("tel")
+                && scheme != QLatin1String("geo")) {
+                url = QUrl();
+            }
+        }
         const int to = url.isEmpty() ? model.data(index, int(QPdfLinkModel::Role::Page)).toInt() : -1;
         if (where.isEmpty() || (to < 0 && url.isEmpty()))
             continue;
