@@ -57,6 +57,8 @@ public:
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE bool makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF &paper) const;
     Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text) const;
+    // Message ▸ Remind Me: writes a real VTODO into Ambrosia Reminders (.ics).
+    Q_INVOKABLE bool scheduleReminder(const QString &subject, const QString &sender, const QString &dueIso) const;
     Q_INVOKABLE void chooseImportMail(QQuickWindow *parent);
     Q_INVOKABLE void chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName, const QString &mboxContent);
     Q_INVOKABLE bool isMailFileArg(const QString &arg) const;

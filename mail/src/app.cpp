@@ -7,6 +7,9 @@
 #include <KWindowSystem>
 
 #include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFont>
@@ -18,10 +21,12 @@
 #include <QPainter>
 #include <QPalette>
 #include <QPdfWriter>
+#include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
+#include <QUuid>
 
 App *App::s_instance = nullptr;
 
@@ -302,4 +307,62 @@ bool App::saveTextFile(const QUrl &url, const QString &text) const
         return false;
     out.write(text.toUtf8());
     return out.commit();
+}
+
+static QString escapeIcsText(QString s)
+{
+    s.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
+    s.replace(QLatin1Char(';'), QStringLiteral("\\;"));
+    s.replace(QLatin1Char(','), QStringLiteral("\\,"));
+    s.replace(QLatin1Char('\r'), QString());
+    s.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
+    return s;
+}
+
+bool App::scheduleReminder(const QString &subject, const QString &sender, const QString &dueIso) const
+{
+    const QString dirPath = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/ambrosia/reminders");
+    if (!QDir().mkpath(dirPath))
+        return false;
+    const QString icsPath = dirPath + QStringLiteral("/reminders.ics");
+    QString existing;
+    if (QFile in(icsPath); in.open(QIODevice::ReadOnly | QIODevice::Text))
+        existing = QString::fromUtf8(in.readAll());
+
+    const QString nowUtc = QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMdd'T'HHmmss'Z'"));
+    const QString uid = QUuid::createUuid().toString(QUuid::WithoutBraces) + QStringLiteral("@ambrosia-mail");
+    const QString summary = escapeIcsText(subject.trimmed().isEmpty() ? QStringLiteral("Follow up on email") : subject.trimmed());
+    const QString desc = escapeIcsText(sender.trimmed().isEmpty() ? QStringLiteral("Mail reminder") : (QStringLiteral("Mail from ") + sender.trimmed()));
+
+    QString vtodo;
+    vtodo += QStringLiteral("BEGIN:VTODO\r\n");
+    vtodo += QStringLiteral("UID:") + uid + QStringLiteral("\r\n");
+    vtodo += QStringLiteral("DTSTAMP:") + nowUtc + QStringLiteral("\r\n");
+    vtodo += QStringLiteral("CREATED:") + nowUtc + QStringLiteral("\r\n");
+    vtodo += QStringLiteral("LAST-MODIFIED:") + nowUtc + QStringLiteral("\r\n");
+    vtodo += QStringLiteral("SUMMARY:") + summary + QStringLiteral("\r\n");
+    vtodo += QStringLiteral("DESCRIPTION:") + desc + QStringLiteral("\r\n");
+    if (!dueIso.trimmed().isEmpty())
+        vtodo += QStringLiteral("DUE:") + dueIso.trimmed() + QStringLiteral("\r\n");
+    vtodo += QStringLiteral("STATUS:NEEDS-ACTION\r\n");
+    vtodo += QStringLiteral("END:VTODO\r\n");
+
+    QString updated;
+    const qsizetype endIdx = existing.lastIndexOf(QStringLiteral("END:VCALENDAR"));
+    if (endIdx >= 0) {
+        updated = existing.left(endIdx) + vtodo + existing.mid(endIdx);
+    } else {
+        updated = QStringLiteral("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ambrosia//Mail//EN\r\nX-WR-CALNAME:Reminders\r\nX-APPLE-CALENDAR-COLOR:#007AFF\r\n")
+            + vtodo
+            + QStringLiteral("END:VCALENDAR\r\n");
+    }
+
+    QSaveFile out(icsPath);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    out.write(updated.toUtf8());
+    if (!out.commit())
+        return false;
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+    return true;
 }

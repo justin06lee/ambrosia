@@ -127,6 +127,14 @@ Platform.MenuBar {
             enabled: bar.win.selectedId !== ""
             onTriggered: bar.win.toggleVipSelected()
         }
+        Platform.Menu {
+            title: "Remind Me"
+            enabled: bar.win.selectedId !== ""
+            Platform.MenuItem { text: "Remind Me in 1 Hour"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.remindSelected("1h") }
+            Platform.MenuItem { text: "Remind Me Tonight"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.remindSelected("tonight") }
+            Platform.MenuItem { text: "Remind Me Tomorrow"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.remindSelected("tomorrow") }
+            Platform.MenuItem { text: "Remind Me Next Week"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.remindSelected("nextWeek") }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Archive"; shortcut: "Meta+Ctrl+A"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.archiveSelected() }
         Platform.MenuItem { text: "Move to Junk"; shortcut: "Ctrl+Shift+J"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.junkSelected() }
