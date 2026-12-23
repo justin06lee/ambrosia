@@ -51,6 +51,37 @@ QString option(const cups_dest_t &dest, const char *name)
     return QString::fromUtf8(cupsGetOption(name, dest.num_options, dest.options));
 }
 
+QVariantList markersOf(const cups_dest_t &dest)
+{
+    const QString rawNames = option(dest, "marker-names");
+    const QString rawLevels = option(dest, "marker-levels");
+    if (rawNames.isEmpty() || rawLevels.isEmpty())
+        return {};
+    const QStringList names = rawNames.split(u',');
+    const QStringList levels = rawLevels.split(u',');
+    const QStringList colors = option(dest, "marker-colors").split(u',');
+    const int n = std::min(names.size(), levels.size());
+    QVariantList out;
+    for (int i = 0; i < n; ++i) {
+        bool ok = false;
+        const int lvl = levels.at(i).trimmed().toInt(&ok);
+        if (!ok || lvl < 0 || lvl > 100)
+            continue;
+        QString color = i < colors.size() ? colors.at(i).trimmed() : QString();
+        if (!color.startsWith(u'#') || (color.size() != 7 && color.size() != 4))
+            color = u"#8e8e93"_s;
+        QString label = names.at(i).trimmed();
+        if (label.isEmpty())
+            label = u"Ink"_s;
+        out.append(QVariantMap{
+            {u"name"_s, label},
+            {u"color"_s, color},
+            {u"level"_s, lvl},
+        });
+    }
+    return out;
+}
+
 // Where a printer is, from its device address: a host name, or "" for a
 // DNS-SD name (which says nothing a person can use) and local devices.
 QString hostOf(const QString &uri)
@@ -90,12 +121,21 @@ Snapshot snapshot()
         const bool added = !(type & CUPS_PRINTER_DISCOVERED);
         const int state = option(dest, "printer-state").toInt();
         int jobs = 0;
+        QVariantList activeJobs;
         if (added) {
             cups_job_t *list = nullptr;
             jobs = std::max(0, cupsGetJobs2(CUPS_HTTP_DEFAULT, &list, dest.name, 0, CUPS_WHICHJOBS_ACTIVE));
+            for (int j = 0; j < jobs; ++j) {
+                activeJobs.append(QVariantMap{
+                    {u"id"_s, list[j].id},
+                    {u"title"_s, list[j].title ? QString::fromUtf8(list[j].title) : QObject::tr("Untitled Document")},
+                    {u"sizeKb"_s, list[j].size},
+                });
+            }
             cupsFreeJobs(jobs, list);
         }
         const QString title = option(dest, "printer-info");
+        const bool shared = option(dest, "printer-is-shared").compare(u"true"_s, Qt::CaseInsensitive) == 0;
         QVariantMap printer{
             {u"name"_s, name},
             {u"title"_s, title.isEmpty() ? name : title},
@@ -104,6 +144,9 @@ Snapshot snapshot()
             {u"address"_s, hostOf(option(dest, "device-uri"))},
             {u"state"_s, !added ? u"nearby"_s : state == IPP_PSTATE_STOPPED ? u"stopped"_s : state == IPP_PSTATE_PROCESSING || jobs > 0 ? u"printing"_s : u"idle"_s},
             {u"jobs"_s, jobs},
+            {u"activeJobs"_s, activeJobs},
+            {u"markers"_s, markersOf(dest)},
+            {u"shared"_s, shared},
             {u"isDefault"_s, dest.is_default != 0},
             {u"added"_s, added},
         };
@@ -335,4 +378,32 @@ void Printers::remove(const QString &name)
 void Printers::printTestPage(const QString &name)
 {
     run(u"lp"_s, {u"-d"_s, name, u"-t"_s, tr("Test Page"), u"/usr/share/cups/data/testprint"_s}, "print a test page (lp)");
+}
+
+void Printers::setPaused(const QString &name, bool paused)
+{
+    if (name.isEmpty())
+        return;
+    run(paused ? u"cupsdisable"_s : u"cupsenable"_s, {name}, paused ? "pause printer (cupsdisable)" : "resume printer (cupsenable)");
+}
+
+void Printers::setShared(const QString &name, bool shared)
+{
+    if (name.isEmpty())
+        return;
+    run(u"lpadmin"_s, {u"-p"_s, name, u"-o"_s, shared ? u"printer-is-shared=true"_s : u"printer-is-shared=false"_s}, "toggle printer sharing (lpadmin)");
+}
+
+void Printers::cancelJob(const QString &name, int jobId)
+{
+    if (name.isEmpty() || jobId <= 0)
+        return;
+    run(u"cancel"_s, {u"%1-%2"_s.arg(name).arg(jobId)}, "cancel print job (cancel)");
+}
+
+void Printers::cancelAllJobs(const QString &name)
+{
+    if (name.isEmpty())
+        return;
+    run(u"cancel"_s, {u"-a"_s, name}, "cancel all print jobs (cancel -a)");
 }

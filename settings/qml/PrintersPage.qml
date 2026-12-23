@@ -172,12 +172,100 @@ Page {
                 label: qsTr("Queue name")
                 value: page.shown?.name ?? ""
             }
+            FormRow {
+                visible: page.shown?.added ?? false
+                label: qsTr("Share this printer on the network")
+                Switch {
+                    checked: page.shown?.shared ?? false
+                    onToggled: Printers.setShared(page.shownName, !checked)
+                }
+            }
+        }
+        // macOS Options & Supplies ▸ live CUPS ink/toner Supply Levels (hidden when unreported).
+        Box {
+            visible: (page.shown?.markers?.length ?? 0) > 0
+            width: parent.width
+            FormRow {
+                label: qsTr("Supply Levels")
+                Item { width: 1; height: 1 }
+            }
+            Repeater {
+                model: page.shown?.markers ?? []
+                Item {
+                    required property var modelData
+                    width: parent ? parent.width : 400
+                    height: 30
+                    Row {
+                        anchors.fill: parent
+                        anchors.leftMargin: Look.boxPadding
+                        anchors.rightMargin: Look.boxPadding
+                        spacing: 10
+                        Label {
+                            width: 112
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.name
+                            style: Theme.text.caption
+                            color: Theme.color.label.secondary
+                            elide: Text.ElideRight
+                        }
+                        Rectangle {
+                            width: parent.width - 112 - 36 - 20
+                            height: 8
+                            radius: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+                            Rectangle {
+                                width: Math.max(4, Math.round(parent.width * Math.max(0, Math.min(100, Number(modelData.level) || 0)) / 100))
+                                height: parent.height
+                                radius: 4
+                                color: modelData.color
+                            }
+                        }
+                        Label {
+                            width: 36
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignRight
+                            text: modelData.level + "%"
+                            style: Theme.text.caption
+                            color: Theme.color.label.secondary
+                        }
+                    }
+                }
+            }
+        }
+        // Live Print Queue jobs with per-job cancel and Cancel All (hidden when queue is idle).
+        Box {
+            visible: (page.shown?.activeJobs?.length ?? 0) > 0
+            width: parent.width
+            FormRow {
+                label: qsTr("Print Queue (%1)").arg(page.shown?.activeJobs?.length ?? 0)
+                PushButton {
+                    text: qsTr("Cancel All")
+                    onClicked: Printers.cancelAllJobs(page.shownName)
+                }
+            }
+            Repeater {
+                model: page.shown?.activeJobs ?? []
+                FormRow {
+                    required property var modelData
+                    label: modelData.title
+                    PushButton {
+                        text: qsTr("Cancel")
+                        onClicked: Printers.cancelJob(page.shownName, modelData.id)
+                    }
+                }
+            }
         }
         leading: [
             PushButton {
                 visible: page.shown?.added ?? false
                 text: qsTr("Remove Printer…")
                 onClicked: removeSheet.open = true
+            },
+            PushButton {
+                visible: page.shown?.added ?? false
+                text: page.shown?.state === "stopped" ? qsTr("Resume") : qsTr("Pause")
+                onClicked: Printers.setPaused(page.shownName, page.shown?.state !== "stopped")
             }
         ]
         trailing: [
