@@ -115,11 +115,12 @@ Singleton {
         const base = target.slice(target.lastIndexOf("/") + 1);
         const isImg = String(mime || "").startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp|heic|heif|tiff?)$/i.test(target);
         const onCopy = typeof copyAction === "function" ? copyAction : (() => Session.copyText(target));
+        const fileUri = "file://" + target.split("/").map(encodeURIComponent).join("/");
         return [
-            { text: "Mail", action: () => Session.run(["ambrosia-mail", "mailto:?subject=" + encodeURIComponent(base) + "&body=file://" + encodeURI(target)]) },
+            { text: "Mail", action: () => Session.run(["ambrosia-mail", "mailto:?subject=" + encodeURIComponent(base) + "&body=" + encodeURIComponent(fileUri)]) },
             { text: "Messages", action: () => {
                 if (isImg)
-                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-messages --new >/dev/null 2>&1 &', "sh", target]);
+                    Quickshell.execDetached(["sh", "-c", 'm=$(file --brief --mime-type -- "$1" 2>/dev/null); case "$m" in image/*) ;; *) m="image/png" ;; esac; wl-copy --type "$m" < "$1" 2>/dev/null || true; ambrosia-messages --new >/dev/null 2>&1 &', "sh", target]);
                 else {
                     Session.copyText(target);
                     Session.run(["ambrosia-messages", "--new"]);
