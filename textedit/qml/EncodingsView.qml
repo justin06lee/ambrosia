@@ -95,6 +95,8 @@ Rectangle {
     height: implicitHeight
     radius: matchNib ? 0 : 14
     color: view.ground
+    border.width: (!matchNib && (Theme.increaseContrast || Theme.showBorders)) ? 1 : 0
+    border.color: dark ? "#9a9a9a" : "#444444"
     clip: true
 
     // 24 pt utility title bar

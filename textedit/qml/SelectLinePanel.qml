@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Shapes
+import Qt.labs.platform as Platform
 import Ambrosia
 import TextEditor
 
@@ -52,13 +53,14 @@ Window {
                 panel.close();
         }
     }
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: panel.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: panel.close() }
 
     Rectangle {
         anchors.fill: parent
         radius: 14
         color: panel.dark ? "#242222" : "#ffffff"
-        border.width: 0
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: panel.dark ? "#9a9a9a" : "#444444"
         clip: true
 
         PanelBar {
@@ -87,7 +89,7 @@ Window {
                 readonly property bool lit: (input.activeFocus && panel.active) || panel.forceActive
                 color: panel.dark ? "#181818" : "#ffffff"
                 border.width: 1
-                border.color: lit ? (panel.dark ? "#2c709f" : "#8daef2") : (panel.dark ? "#383636" : "#d9d9d9")
+                border.color: lit ? (panel.dark ? "#2c709f" : "#8daef2") : ((Theme.increaseContrast || Theme.showBorders) ? (panel.dark ? "#9a9a9a" : "#444444") : (panel.dark ? "#383636" : "#d9d9d9"))
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: -2
@@ -131,6 +133,20 @@ Window {
                     selectByMouse: true
                     Accessible.name: "Line"
                     onAccepted: panel.select()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; lineEditMenu.open(); }
+                    }
+                    Platform.Menu {
+                        id: lineEditMenu
+                        Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                        Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                        Platform.MenuItem { text: "Clear"; enabled: input.text.length > 0; onTriggered: input.text = "" }
+                    }
                 }
             }
             Rectangle {
@@ -143,6 +159,14 @@ Window {
                 readonly property bool isPrimary: panel.active || panel.forceActive
                 color: isPrimary ? (selectTap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                                  : (selectTap.pressed ? (panel.dark ? "#454343" : "#dcdcdc") : (panel.dark ? "#353333" : "#ebebeb"))
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: isPrimary ? (panel.dark ? "#ffffff" : "#1c1c1e") : (panel.dark ? "#9a9a9a" : "#444444")
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "Select"
+                Keys.onSpacePressed: panel.select()
+                Keys.onReturnPressed: panel.select()
+                Keys.onEnterPressed: panel.select()
                 Text {
                     anchors.centerIn: parent
                     text: "Select"

@@ -52,7 +52,7 @@ Rectangle {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.dark ? "#242222" : "#ffffff"
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#9a9a9a" : "#444444") : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -115,6 +115,12 @@ Rectangle {
                 Keys.onReturnPressed: sheet.answer(field.text)
                 Keys.onEnterPressed: sheet.answer(field.text)
                 Keys.onEscapePressed: sheet.answer(null)
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        sheet.answer(null);
+                        event.accepted = true;
+                    }
+                }
                 Keys.onTabPressed: (event) => event.accepted = true
                 MouseArea {
                     anchors.fill: parent

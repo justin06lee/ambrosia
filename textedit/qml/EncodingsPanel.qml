@@ -25,6 +25,8 @@ Window {
     maximumHeight: 211
     color: "transparent"
 
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: panel.close() }
+
     EncodingsView {
         id: content
         anchors.fill: parent
