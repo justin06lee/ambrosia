@@ -15,16 +15,53 @@ Scope {
     // For a sheet to reach (tools/qmlshot/sheets/desktop-password.qml).
     readonly property alias agent: agent
 
+    function requesterFor(flow) {
+        const actionId = String(flow?.actionId ?? "").toLowerCase();
+        if (actionId.startsWith("org.freedesktop.timedate1.")
+            || actionId.startsWith("org.freedesktop.hostname1.")
+            || actionId.startsWith("org.freedesktop.systemd1.")
+            || actionId.startsWith("org.opensuse.cupspkhelper.")
+            || actionId.startsWith("org.freedesktop.networkmanager.")
+            || actionId.startsWith("org.freedesktop.accounts."))
+            return { name: "System Settings", icon: Quickshell.iconPath("org.ambrosia.settings", "") };
+        if (actionId.startsWith("org.freedesktop.packagekit.") || actionId.startsWith("org.kde.discover."))
+            return { name: "Software Update", icon: Quickshell.iconPath("org.ambrosia.settings", "") };
+        if (actionId.startsWith("org.freedesktop.udisks2."))
+            return { name: "Disk Utility", icon: Quickshell.iconPath("org.ambrosia.disk-utility", "") };
+        const iconFromFlow = flow?.iconName ? Quickshell.iconPath(flow.iconName, "") : "";
+        if (Apps.activeName) {
+            const entry = Apps.entryFor(Apps.activeId, Apps.activeName);
+            const iconName = entry?.icon ? Apps.iconName(entry.icon) : "";
+            const appIcon = iconFromFlow || (iconName ? Quickshell.iconPath(iconName, "") : "");
+            return { name: Apps.activeName, icon: appIcon };
+        }
+        return { name: "", icon: iconFromFlow };
+    }
+
     function ask() {
         const flow = agent.flow;
         if (asking || !agent.isActive || !flow || !flow.isResponseRequired) return;
         const who = flow.selectedIdentity?.displayName ?? "";
+        const req = requesterFor(flow);
+        const ids = Array.from(flow.identities ?? []);
+        const names = ids.map(id => id?.displayName || "").filter(Boolean);
+        const rawMsg = String(flow.message ?? "").trim();
+        const title = req.name ? `${req.name} wants to make changes.` : (rawMsg || "Authentication is required.");
+        const body = req.name && rawMsg
+            ? `${rawMsg}\n\n${who ? `Enter the password for “${who}” to allow this.` : "Enter your password to allow this."}`
+            : (who ? `Enter the password for “${who}” to allow this.` : "Enter your password to allow this.");
         asking = true;
         Popups.confirm(Quickshell.screens[0], {
             glyph: "lock",
-            title: flow.message,
-            text: who ? `Enter the password for “${who}” to allow this.` : "Enter your password to allow this.",
+            appIcon: req.icon,
+            title: title,
+            text: body,
             account: who,
+            accounts: names,
+            selectAccount: idx => {
+                if (idx >= 0 && idx < ids.length)
+                    flow.selectedIdentity = ids[idx];
+            },
             placeholder: "Password",
             password: true,
             // An answer that isn't a secret (a code read off a device) is shown.

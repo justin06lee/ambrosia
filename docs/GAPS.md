@@ -785,11 +785,12 @@ it is a copy.
     for, the account's name and a password field. A wrong password shakes
     it and asks again; Cancel, Escape or a click beside it refuses. Seen on
     tenet (2026-11-23) for `pkexec` up to the refusal, and in the test VM
-    with the password. Short of a Mac's: the wording is polkit's
-    ("Authentication is needed to run …"), not "X wants to make changes";
-    the lock is a line drawing with no app icon on it; one account only
-    (the first polkit offers: no User Name field); no Touch ID; KWallet's
-    prompt and `sudo` in a terminal are still their own.
+    with the password. Since round 1871 `Authorization.qml` formats polkit
+    prompts in macOS SecurityAgent wording ("<App> wants to make changes."),
+    renders the requesting app's icon with a corner lock badge, and supports
+    cycling admin accounts when polkit offers multiple identities. Short of a
+    Mac's: no Touch ID; KWallet's prompt and `sudo` in a terminal are still
+    their own.
 20. **Open and Save: Files' own panels, seen on KWin.** Since round 30 an
     app that asks the desktop portal for a file gets a Files window as a
     panel (`files/src/portal.cpp` answers the portal's file chooser;
