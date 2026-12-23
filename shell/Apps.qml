@@ -148,7 +148,7 @@ Singleton {
     }
 
     function switchStage(row, addToCurrent) {
-        if (row < 0)
+        if (row < 0 || row >= tasksModel.rowCount())
             return;
         activate(row);
         if (!addToCurrent && Settings.stageManager)
@@ -156,14 +156,16 @@ Singleton {
     }
 
     function restoreWindow(row, child) {
-        if (row < 0) return;
-        const idx = child >= 0 ? tasksModel.makeModelIndex(row, child) : tasksModel.makeModelIndex(row);
+        if (row < 0 || row >= tasksModel.rowCount()) return;
+        const top = tasksModel.makeModelIndex(row);
+        const idx = (child >= 0 && child < tasksModel.rowCount(top)) ? tasksModel.makeModelIndex(row, child) : top;
         tasksModel.requestActivate(idx);
     }
 
     function closeChildWindow(row, child) {
-        if (row < 0) return;
-        const idx = child >= 0 ? tasksModel.makeModelIndex(row, child) : tasksModel.makeModelIndex(row);
+        if (row < 0 || row >= tasksModel.rowCount()) return;
+        const top = tasksModel.makeModelIndex(row);
+        const idx = (child >= 0 && child < tasksModel.rowCount(top)) ? tasksModel.makeModelIndex(row, child) : top;
         tasksModel.requestClose(idx);
     }
 
@@ -211,6 +213,7 @@ Singleton {
 
     // The windows of an app's row: its children when grouped, else itself.
     function windowsOf(row) {
+        if (row < 0 || row >= tasksModel.rowCount()) return [];
         const top = tasksModel.makeModelIndex(row);
         const count = tasksModel.rowCount(top);
         if (count === 0) return get(top, TaskManager.AbstractTasksModel.IsWindow) ? [top] : [];
@@ -239,7 +242,7 @@ Singleton {
         raise(windows);
     }
     function raise(windows) {
-        windows.sort((a, b) => get(a, TaskManager.AbstractTasksModel.LastActivated) - get(b, TaskManager.AbstractTasksModel.LastActivated));
+        windows.sort((a, b) => Number(get(a, TaskManager.AbstractTasksModel.LastActivated) || 0) - Number(get(b, TaskManager.AbstractTasksModel.LastActivated) || 0));
         for (const window of windows) tasksModel.requestActivate(window);
     }
     Timer {

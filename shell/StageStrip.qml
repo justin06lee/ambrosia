@@ -223,7 +223,12 @@ PanelWindow {
                                 { separator: true },
                                 { text: "Turn Off Stage Manager", action: () => Settings.stageManager = false }
                             );
-                            Popups.openMenu(strip.screen, "stage-" + card.modelData.appId, items, pt.x, pt.y + Settings.menuBarHeight);
+                            const sx = strip.onRight
+                                ? (strip.screen.width - strip.implicitWidth - 12 + pt.x)
+                                : (12 + pt.x);
+                            const sy = Settings.menuBarHeight + 18 + pt.y;
+                            Popups.openMenu(strip.screen, "stage-" + card.modelData.appId, items,
+                                Math.max(8, Math.min(sx, strip.screen.width - 210)), Math.max(8, sy));
                             return;
                         }
                         const add = (mouse.modifiers & Qt.ShiftModifier) !== 0;
