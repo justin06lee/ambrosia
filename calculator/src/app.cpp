@@ -16,6 +16,7 @@
 #include <QStyleHints>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
 #include <QLocale>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -51,9 +52,11 @@ QJsonObject readAmbrosiaSettings()
         cfg = QDir::homePath() + QStringLiteral("/.config");
     const QString path = cfg + QStringLiteral("/ambrosia/settings.json");
     QFile f(path);
-    if (!f.open(QIODevice::ReadOnly))
+    if (!QFileInfo(path).isFile() || !f.open(QIODevice::ReadOnly))
         return {};
-    return QJsonDocument::fromJson(f.read(1 << 20)).object();
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20), &err);
+    return (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
 }
 }
 
@@ -240,10 +243,15 @@ void App::readRates()
     // AMBROSIA_RATES=/some/file.json: rates to use as they are, for trying
     // Convert where there is no network.
     const QString given = qEnvironmentVariable("AMBROSIA_RATES");
-    QFile file(given.isEmpty() ? ratesFile() : given);
-    if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
+    const QString path = given.isEmpty() ? ratesFile() : given;
+    QFile file(path);
+    if (!QFileInfo(path).isFile() || !file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
         return;
-    const QJsonObject kept = QJsonDocument::fromJson(file.read(4 << 20)).object();
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(file.read(4 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return;
+    const QJsonObject kept = doc.object();
     m_rates = kept.value(QStringLiteral("rates")).toObject().toVariantMap();
     const double at = kept.value(QStringLiteral("at")).toDouble(0.0);
     m_ratesAt = (!m_rates.isEmpty() && std::isfinite(at) && at > 0.0) ? at : 0.0;

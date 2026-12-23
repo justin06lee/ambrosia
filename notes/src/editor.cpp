@@ -259,7 +259,8 @@ void Editor::setDocument(QQuickTextDocument *document)
     if (m_connected) {
         connect(m_connected, &QTextDocument::contentsChange, this, &Editor::contentsChanged);
         // Pictures in it are ours to size and draw.
-        m_connected->documentLayout()->registerHandler(PictureObject, this);
+        if (auto *layout = m_connected->documentLayout())
+            layout->registerHandler(PictureObject, this);
     }
     Q_EMIT documentChanged();
     remark();
@@ -355,6 +356,8 @@ void Editor::setDark(bool dark)
 
 void Editor::setTextScale(qreal scale)
 {
+    if (!std::isfinite(scale))
+        return;
     const qreal clamped = qBound<qreal>(0.75, scale, 1.8);
     if (qFuzzyCompare(m_textScale, clamped))
         return;

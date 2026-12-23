@@ -129,6 +129,8 @@ QTextTable *at(const QTextDocument *document, int position)
 QList<QTextTable *> all(const QTextDocument *document)
 {
     QList<QTextTable *> tables;
+    if (!document || !document->rootFrame())
+        return tables;
     const QList<QTextFrame *> frames = document->rootFrame()->childFrames();
     for (QTextFrame *frame : frames) {
         if (auto *table = qobject_cast<QTextTable *>(frame))
@@ -149,7 +151,11 @@ qreal room(const QTextDocument *document)
 
 void shape(QTextTable *table, qreal room)
 {
+    if (!table)
+        return;
     const int columns = table->columns(), rows = table->rows();
+    if (columns < 1 || rows < 1)
+        return;
     // A column's whole width, where its cells say how wide their text is.
     QList<qreal> fixed(columns, 0.0);
     for (int c = 0; c < columns; ++c) {
@@ -206,7 +212,11 @@ bool isHelper(const QTextBlock &block)
 QList<Box> lay(QTextDocument *document, bool *moved)
 {
     QList<Box> boxes;
+    if (!document)
+        return boxes;
     QAbstractTextDocumentLayout *layout = document->documentLayout();
+    if (!layout)
+        return boxes;
     const qreal pageHeight = document->pageSize().height();
     const auto pageOf = [pageHeight](qreal y) { return pageHeight > 0 && pageHeight < 1e7 ? int(y / pageHeight) : 0; };
     const QList<QTextTable *> tables = all(document);
@@ -839,7 +849,7 @@ void Editor::setCellUpright(const QString &upright)
 
 void Editor::setCellBorder(qreal width)
 {
-    if (m_readOnly)
+    if (m_readOnly || !std::isfinite(width))
         return;
     width = qBound(0.0, width, 100.0);
     // (All four sides, as the panel's on a Mac sets them.)
@@ -918,7 +928,7 @@ QVariantMap Editor::tableKey(const QString &key)
 // the drag goes on, and is one step to undo with what it did before.
 void Editor::setColumnWidth(int tableAt, int column, qreal width, bool more)
 {
-    if (m_readOnly)
+    if (m_readOnly || !std::isfinite(width))
         return;
     QTextDocument *document = text_();
     QTextTable *table = at(document, tableAt);

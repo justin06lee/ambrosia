@@ -9,6 +9,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTextDocument>
@@ -190,7 +191,7 @@ QVariantMap Store::one(const QString &folder, const QString &id) const
     const QString path = file(folder, id);
     const QFileInfo info(path);
     QFile source(path);
-    if (path.isEmpty() || info.size() > largest || !source.open(QIODevice::ReadOnly))
+    if (path.isEmpty() || !info.isFile() || info.size() > largest || !source.open(QIODevice::ReadOnly))
         return {};
     const QByteArray raw = source.read(largest + 1);
     if (raw.size() > largest)
@@ -284,11 +285,13 @@ bool Store::removeFolder(const QString &name)
 
 QVariantList Store::smartFolders() const
 {
-    QFile f(m_root + QStringLiteral("/.smart-folders.json"));
-    if (!f.open(QIODevice::ReadOnly) || f.size() > (4 << 20))
+    const QString path = m_root + QStringLiteral("/.smart-folders.json");
+    QFile f(path);
+    if (!QFileInfo(path).isFile() || !f.open(QIODevice::ReadOnly) || f.size() > (4 << 20))
         return {};
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20));
-    return doc.isArray() ? doc.array().toVariantList() : QVariantList{};
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
+    return (err.error == QJsonParseError::NoError && doc.isArray()) ? doc.array().toVariantList() : QVariantList{};
 }
 
 bool Store::saveSmartFolders(const QVariantList &list)
@@ -319,7 +322,8 @@ QVariantMap Store::decryptNote(const QString &payload, const QString &password) 
 
 bool Store::writeExternalFile(const QUrl &target, const QString &text) const
 {
-    const QString path = target.isLocalFile() ? target.toLocalFile() : target.toString();
+    const QString path = target.isLocalFile() ? target.toLocalFile()
+        : (target.scheme().isEmpty() ? target.toString() : QString());
     if (path.isEmpty())
         return false;
     QDir().mkpath(QFileInfo(path).absolutePath());

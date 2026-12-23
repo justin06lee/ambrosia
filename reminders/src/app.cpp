@@ -164,7 +164,8 @@ void App::openUrl(const QString &url) const
 
 bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const
 {
-    const QString dest = target.isLocalFile() ? target.toLocalFile() : target.toString();
+    const QString dest = target.isLocalFile() ? target.toLocalFile()
+        : (target.scheme().isEmpty() ? target.toString() : QString());
     if (dest.isEmpty())
         return false;
 
