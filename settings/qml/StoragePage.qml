@@ -270,6 +270,7 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     onClicked: {
                         page.shownCategory = catRow.modelData;
+                        Storage.loadCategory(catRow.modelData.name);
                         categorySheet.open = true;
                     }
                 }
@@ -313,20 +314,117 @@ Page {
     Sheet {
         id: categorySheet
         settings: page.settings
-        sheetWidth: 380
+        sheetWidth: 460
         below: 20
         onAccepted: close()
-        Label {
-            font.weight: 600
-            text: page.shownCategory?.name ?? ""
+        readonly property bool isTrash: (page.shownCategory?.name ?? "") === qsTr("Trash")
+        readonly property bool isDocuments: (page.shownCategory?.name ?? "") === qsTr("Documents")
+        Row {
+            width: parent.width
+            spacing: 8
+            Label {
+                font.weight: 600
+                text: page.shownCategory?.name ?? ""
+            }
+            Label {
+                color: Theme.color.label.secondary
+                text: "— " + (page.shownCategory?.text ?? "")
+            }
+            Spinner {
+                visible: Storage.detailsLoading
+                anchors.verticalCenter: parent.verticalCenter
+            }
         }
         Box {
             width: parent.width
-            FormRow {
-                label: qsTr("Size")
-                value: page.shownCategory?.text ?? ""
+            Item {
+                visible: !Storage.detailsLoading && Storage.details.length === 0
+                width: parent.width
+                height: 44
+                Label {
+                    anchors.centerIn: parent
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: categorySheet.isTrash ? qsTr("Trash is empty.") : qsTr("No large items found in this category.")
+                }
+            }
+            Flickable {
+                visible: Storage.details.length > 0
+                width: parent.width
+                height: Math.min(260, Storage.details.length * 44)
+                contentHeight: detailsCol.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: detailsCol
+                    width: parent.width
+                    Repeater {
+                        model: Storage.details
+                        Item {
+                            id: detRow
+                            required property var modelData
+                            required property int index
+                            width: detailsCol.width
+                            height: 44
+                            Rectangle {
+                                visible: detRow.index > 0
+                                x: Look.boxPadding
+                                width: parent.width - 2 * Look.boxPadding
+                                height: 0.5
+                                color: Look.hairline
+                            }
+                            Column {
+                                x: Look.boxPadding
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: detActions.x - x - 10
+                                spacing: 1
+                                Label {
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    text: detRow.modelData.name
+                                }
+                                Label {
+                                    width: parent.width
+                                    elide: Text.ElideMiddle
+                                    style: Theme.text.caption
+                                    color: Theme.color.label.secondary
+                                    text: detRow.modelData.displayPath
+                                }
+                            }
+                            Row {
+                                id: detActions
+                                anchors.right: parent.right
+                                anchors.rightMargin: Look.boxPadding
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 6
+                                Label {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    style: Theme.text.caption
+                                    color: Theme.color.label.secondary
+                                    text: detRow.modelData.text
+                                }
+                                PushButton {
+                                    text: qsTr("Show")
+                                    onClicked: Storage.revealInFiles(detRow.modelData.path)
+                                }
+                                PushButton {
+                                    visible: categorySheet.isDocuments
+                                    text: qsTr("Trash")
+                                    onClicked: Storage.trashItem(detRow.modelData.path, page.shownCategory?.name ?? "")
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
+        leading: [
+            PushButton {
+                visible: categorySheet.isTrash && Storage.details.length > 0
+                text: qsTr("Empty Trash")
+                onClicked: Storage.emptyTrashNow()
+            }
+        ]
         trailing: [
             PushButton {
                 primary: true
