@@ -10,15 +10,17 @@ Sheet {
     id: sheet
 
     property string category: "dock"
+    property string recordingId: ""
 
     readonly property var categories: [
-        { id: "dock",        name: qsTr("Launchpad & Dock") },
-        { id: "mission",     name: qsTr("Mission Control") },
-        { id: "screenshots", name: qsTr("Screenshots") },
-        { id: "spotlight",   name: qsTr("Spotlight") },
-        { id: "windows",     name: qsTr("Windows") },
-        { id: "system",      name: qsTr("System") },
-        { id: "modifiers",   name: qsTr("Modifier Keys") },
+        { id: "dock",          name: qsTr("Launchpad & Dock") },
+        { id: "mission",       name: qsTr("Mission Control") },
+        { id: "screenshots",   name: qsTr("Screenshots") },
+        { id: "spotlight",     name: qsTr("Spotlight") },
+        { id: "accessibility", name: qsTr("Accessibility") },
+        { id: "windows",       name: qsTr("Windows") },
+        { id: "system",        name: qsTr("System") },
+        { id: "modifiers",     name: qsTr("Modifier Keys") },
     ]
 
     readonly property var shortcutsByCategory: ({
@@ -46,6 +48,12 @@ Sheet {
         spotlight: [
             { id: "spot.search", name: qsTr("Show Spotlight search"), keys: "⌘Space" },
             { id: "spot.finder", name: qsTr("Show Finder search window"), keys: "⌥⌘Space" },
+        ],
+        accessibility: [
+            { id: "a11y.zoom", name: qsTr("Turn zoom on or off"), keys: "⌥⌘8" },
+            { id: "a11y.invert", name: qsTr("Invert colors"), keys: "⌃⌥⌘8" },
+            { id: "a11y.contrast", name: qsTr("Increase contrast"), keys: "⌃⌥⌘." },
+            { id: "a11y.voiceover", name: qsTr("Turn VoiceOver on or off"), keys: "⌘F5" },
         ],
         windows: [
             { id: "win.left", name: qsTr("Tile Window to Left of Screen"), keys: "⌃⌥←" },
@@ -86,6 +94,50 @@ Sheet {
             : cur.concat([shortcutId]);
         Preferences.set("disabledShortcuts", next);
     }
+    function customShortcutsMap() {
+        const raw = Preferences.all.customShortcuts;
+        return (raw && typeof raw === "object") ? Object.assign({}, raw) : {};
+    }
+    function keysFor(item) {
+        const custom = customShortcutsMap()[item.id];
+        return (typeof custom === "string" && custom.length > 0) ? custom : item.keys;
+    }
+    function setCustomShortcut(shortcutId, combo) {
+        const next = customShortcutsMap();
+        if (!combo) delete next[shortcutId];
+        else next[shortcutId] = combo;
+        Preferences.set("customShortcuts", next);
+    }
+    function formatKeyEvent(event) {
+        const k = event.key;
+        if (k === Qt.Key_Control || k === Qt.Key_Shift || k === Qt.Key_Alt || k === Qt.Key_Meta || k === Qt.Key_AltGr)
+            return "";
+        let prefix = "";
+        if (event.modifiers & Qt.ControlModifier) prefix += "⌃";
+        if (event.modifiers & Qt.AltModifier) prefix += "⌥";
+        if (event.modifiers & Qt.ShiftModifier) prefix += "⇧";
+        if (event.modifiers & Qt.MetaModifier) prefix += "⌘";
+        const specials = {};
+        specials[Qt.Key_Space] = "Space";
+        specials[Qt.Key_Tab] = "⇥";
+        specials[Qt.Key_Backtab] = "⇥";
+        specials[Qt.Key_Return] = "↩";
+        specials[Qt.Key_Enter] = "↩";
+        specials[Qt.Key_Left] = "←";
+        specials[Qt.Key_Right] = "→";
+        specials[Qt.Key_Up] = "↑";
+        specials[Qt.Key_Down] = "↓";
+        specials[Qt.Key_Backspace] = "⌫";
+        specials[Qt.Key_Delete] = "⌦";
+        let keyLabel = specials[k] || "";
+        if (!keyLabel && k >= Qt.Key_F1 && k <= Qt.Key_F12)
+            keyLabel = "F" + (k - Qt.Key_F1 + 1);
+        if (!keyLabel && event.text && event.text.trim().length === 1)
+            keyLabel = event.text.toUpperCase();
+        if (!keyLabel) return "";
+        if (!prefix && !(k >= Qt.Key_F1 && k <= Qt.Key_F12)) return "";
+        return prefix + keyLabel;
+    }
     function modifierMap() {
         return Object.assign({ caps: "caps", ctrl: "ctrl", alt: "alt", meta: "meta" }, Preferences.all.modifierKeyMap ?? {});
     }
@@ -95,14 +147,24 @@ Sheet {
         Preferences.set("modifierKeyMap", next);
     }
     function restoreDefaults() {
+        recordingId = "";
         Preferences.set("disabledShortcuts", []);
+        Preferences.set("customShortcuts", {});
         Preferences.set("modifierKeyMap", { caps: "caps", ctrl: "ctrl", alt: "alt", meta: "meta" });
     }
 
     sheetWidth: 640
     pageX: 200
     bodyHeight: 370
-    onAccepted: close()
+    onOpenChanged: if (!open) recordingId = ""
+    onCategoryChanged: recordingId = ""
+    onAccepted: {
+        if (recordingId !== "") {
+            recordingId = "";
+            return;
+        }
+        close();
+    }
 
     side: Column {
         x: 10
@@ -156,11 +218,61 @@ Sheet {
                     text: scRow.modelData.name
                     onToggled: sheet.toggleShortcut(scRow.modelData.id)
                 }
-                Label {
+                Rectangle {
+                    id: keyPill
+                    readonly property bool recording: sheet.recordingId === scRow.modelData.id
                     anchors { right: parent.right; rightMargin: Look.boxPadding; verticalCenter: parent.verticalCenter }
-                    text: scRow.modelData.keys
-                    font.features: ({ "tnum": 1 })
-                    color: sheet.isEnabled(scRow.modelData.id) ? Theme.color.label.secondary : Theme.color.label.tertiary
+                    width: Math.max(44, keyLabel.implicitWidth + 14)
+                    height: 22
+                    radius: 5
+                    color: recording
+                        ? Look.accentBlue
+                        : keyMa.containsMouse ? (Theme.dark ? "#3b3a39" : "#e8e8e8") : "transparent"
+                    border.width: recording ? 1 : (keyMa.containsMouse ? 0.5 : 0)
+                    border.color: recording ? Look.accentBlue : (Theme.dark ? "#545352" : "#d0d0d0")
+                    focus: recording
+                    Keys.onPressed: (event) => {
+                        if (!keyPill.recording) return;
+                        event.accepted = true;
+                        if (event.key === Qt.Key_Escape) {
+                            sheet.recordingId = "";
+                            return;
+                        }
+                        if ((event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) && event.modifiers === Qt.NoModifier) {
+                            sheet.setCustomShortcut(scRow.modelData.id, "");
+                            sheet.recordingId = "";
+                            return;
+                        }
+                        const combo = sheet.formatKeyEvent(event);
+                        if (combo !== "") {
+                            sheet.setCustomShortcut(scRow.modelData.id, combo);
+                            sheet.recordingId = "";
+                        }
+                    }
+
+                    Label {
+                        id: keyLabel
+                        anchors.centerIn: parent
+                        text: keyPill.recording ? qsTr("Type shortcut…") : sheet.keysFor(scRow.modelData)
+                        font.features: ({ "tnum": 1 })
+                        color: keyPill.recording
+                            ? "#ffffff"
+                            : sheet.isEnabled(scRow.modelData.id) ? Theme.color.label.secondary : Theme.color.label.tertiary
+                    }
+                    MouseArea {
+                        id: keyMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (keyPill.recording) {
+                                sheet.recordingId = "";
+                            } else {
+                                sheet.recordingId = scRow.modelData.id;
+                                keyPill.forceActiveFocus();
+                            }
+                        }
+                    }
                 }
             }
         }
