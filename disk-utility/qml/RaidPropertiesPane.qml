@@ -7,11 +7,12 @@ Item {
     id: root
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property string volumeName: ""
-    property string formatLabel: "DNL"
-    property string raidTypeLabel: "<DNL>"
-    property string capacityLabel: "<DNL>"
-    property string chunkSizeLabel: "DNL"
+    property string formatLabel: matchNib ? "DNL" : "APFS"
+    property string raidTypeLabel: matchNib ? "<DNL>" : "Striped (RAID 0)"
+    property string capacityLabel: matchNib ? "<DNL>" : "0 bytes"
+    property string chunkSizeLabel: matchNib ? "DNL" : "32 KB"
     property bool autoRebuild: true
     property bool activeControls: false
 
