@@ -143,12 +143,14 @@ void App::shown(QQuickWindow *window)
 
 void App::copy(const QString &text)
 {
-    QGuiApplication::clipboard()->setText(text);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(text);
 }
 
 QString App::clipboard() const
 {
-    return QGuiApplication::clipboard()->text();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    return cb ? cb->text() : QString();
 }
 
 void App::saveText(const QString &suggestedName, const QString &content)

@@ -1892,7 +1892,10 @@ void Library::copy(const QStringList &paths)
         if (!picture.isNull())
             mime->setImageData(picture);
     }
-    QGuiApplication::clipboard()->setMimeData(mime);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setMimeData(mime);
+    else
+        delete mime;
 }
 
 QStringList Library::addresses(const QStringList &paths) const

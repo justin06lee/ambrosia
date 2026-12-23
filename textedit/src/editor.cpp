@@ -673,7 +673,8 @@ Editor::Editor(QObject *parent)
     m_changed.setSingleShot(true);
     m_changed.setInterval(0);
     connect(&m_changed, &QTimer::timeout, this, &Editor::formatChanged);
-    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &Editor::pasteableChanged);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        connect(cb, &QClipboard::dataChanged, this, &Editor::pasteableChanged);
 }
 
 QTextDocument *Editor::text_() const

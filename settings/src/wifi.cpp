@@ -589,7 +589,7 @@ void WiFi::copyPassword(const QString &uuid)
         const QString password = reply.value().value(section).value(key).toString();
         if (password.isEmpty())
             qWarning("Settings: no password saved for %s", qPrintable(uuid));
-        else
-            QGuiApplication::clipboard()->setText(password);
+        else if (QClipboard *cb = QGuiApplication::clipboard())
+            cb->setText(password);
     });
 }

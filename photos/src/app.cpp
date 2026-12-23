@@ -292,8 +292,10 @@ void App::share(const QString &target, const QStringList &paths) const
 
 void App::copyText(const QString &text) const
 {
-    if (!text.isEmpty() && QGuiApplication::clipboard())
-        QGuiApplication::clipboard()->setText(text);
+    if (!text.isEmpty()) {
+        if (QClipboard *cb = QGuiApplication::clipboard())
+            cb->setText(text);
+    }
 }
 
 bool App::copySubject(const QString &path) const
