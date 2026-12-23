@@ -52,6 +52,9 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
     for (const QString &name : names) {
         if (++reading.entries > 4096)
             return;
+        if (name.isEmpty() || name == QLatin1String(".") || name == QLatin1String("..")
+            || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || name.contains(QChar(0)))
+            continue;
         const KArchiveEntry *entry = directory->entry(name);
         if (!entry)
             continue;
@@ -100,6 +103,8 @@ bool Docx::isZip(const QByteArray &data)
 
 bool Docx::read(const QByteArray &data, QVariantMap *parts, QString *media, QString *kind)
 {
+    if (!parts || !media || !kind)
+        return false;
     QBuffer buffer;
     buffer.setData(data);
     KZip zip(&buffer);

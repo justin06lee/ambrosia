@@ -199,7 +199,10 @@ void App::activate(QQuickWindow *window)
 
 QVariantMap App::readFile(const QUrl &file) const
 {
-    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    const QString path = file.isLocalFile() ? file.toLocalFile()
+        : (file.scheme().isEmpty() ? file.toString() : QString());
+    if (path.isEmpty())
+        return {};
     const QFileInfo info(path);
     QFile source(path);
     constexpr qint64 maxBytes = 16 * 1024 * 1024;
@@ -315,6 +318,7 @@ bool App::writeArchive(const QString &path, const QVariantList &calendars) const
     for (int i = 0; i < calendars.size(); ++i) {
         const QVariantMap entry = calendars.at(i).toMap();
         QString id = entry.value(QStringLiteral("id")).toString().trimmed();
+        id.remove(QChar(0));
         id.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
         if (id.isEmpty() || id.startsWith(QLatin1Char('.')))
             id = QStringLiteral("calendar-%1").arg(i + 1);
