@@ -42,10 +42,13 @@ def profile(capture, folder):
     if not capture:
         capture = os.path.join(folder, "corner.png")
         subprocess.run(["screencapture", "-x", "-R", "0,0,4,4", capture], check=True)
-    for kind, body in chunks(open(capture, "rb").read()):
+    with open(capture, "rb") as fh:
+        raw = fh.read()
+    for kind, body in chunks(raw):
         if kind == b"iCCP":
             path = os.path.join(folder, "display.icc")
-            open(path, "wb").write(zlib.decompress(body[body.index(b"\0") + 2:]))
+            with open(path, "wb") as out:
+                out.write(zlib.decompress(body[body.index(b"\0") + 2:]))
             return path
     raise SystemExit("no profile in " + capture)
 
@@ -53,14 +56,17 @@ def profile(capture, folder):
 def picture(colors, icc):
     """Each color an 8 by 8 square in a row, tagged with a profile."""
     row = b"\0" + b"".join(bytes(c) * 8 for c in colors)
+    with open(icc, "rb") as fh:
+        icc_bytes = fh.read()
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", len(colors) * 8, 8, 8, 2, 0, 0, 0))
-            + chunk(b"iCCP", b"profile\0\0" + zlib.compress(open(icc, "rb").read()))
+            + chunk(b"iCCP", b"profile\0\0" + zlib.compress(icc_bytes))
             + chunk(b"IDAT", zlib.compress(row * 8)) + chunk(b"IEND", b""))
 
 
 def squares(path, count):
     """The colors back out of such a picture's first row."""
-    data = open(path, "rb").read()
+    with open(path, "rb") as fh:
+        data = fh.read()
     packed = b""
     for kind, body in chunks(data):
         if kind == b"IHDR":
@@ -82,13 +88,16 @@ def convert(colors, back=False, capture=None):
     with tempfile.TemporaryDirectory() as folder:
         display = profile(capture, folder)
         before, after = os.path.join(folder, "in.png"), os.path.join(folder, "out.png")
-        open(before, "wb").write(picture(colors, SRGB if back else display))
+        with open(before, "wb") as fh:
+            fh.write(picture(colors, SRGB if back else display))
         subprocess.run(["sips", "-m", display if back else SRGB, before, "--out", after], check=True, capture_output=True)
         return squares(after, len(colors))
 
 
 def parse(text):
     text = text.lstrip("#")
+    if len(text) != 6 or any(c not in "0123456789abcdefABCDEF" for c in text):
+        raise SystemExit(f"invalid hex color: {text}")
     return tuple(int(text[i:i + 2], 16) for i in (0, 2, 4))
 
 
@@ -97,6 +106,8 @@ if __name__ == "__main__":
     capture = None
     if "--capture" in args:
         at = args.index("--capture")
+        if at + 1 >= len(args):
+            raise SystemExit("tosrgb.py: --capture requires a file path")
         capture = args[at + 1]
         del args[at:at + 2]
     back = "--back" in args

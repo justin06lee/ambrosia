@@ -32,7 +32,8 @@ def picture(path, x, w=1920, h=1200):
 
 
 def load(path):
-    d = open(path, 'rb').read()
+    with open(path, 'rb') as fh:
+        d = fh.read()
     assert d[:8] == b'\x89PNG\r\n\x1a\n'
     i = 8
     idat = b''
@@ -83,6 +84,8 @@ def measure(path, kind, at, start, end):
         return sum(rows[y][x * bpp:x * bpp + 3]) / 3
 
     line = [light(i, at) if kind == 'row' else light(at, i) for i in range(start, end)]
+    if len(line) < 5:
+        sys.exit("need at least 5 pixels along the line to measure")
     if line[0] > line[-1]:
         line.reverse()
     low = sum(line[:5]) / 5
