@@ -1779,6 +1779,59 @@ Window {
                     selectByMouse: true
                     selectionColor: Theme.textHighlight
                     Typing { id: msgTyping }
+                    function transformSel(kind) {
+                        const s = selectionStart, e = selectionEnd;
+                        if (e <= s) return;
+                        const raw = selectedText;
+                        const next = kind === "upper" ? raw.toUpperCase()
+                            : kind === "lower" ? raw.toLowerCase()
+                            : raw.replace(/\b\w/g, c => c.toUpperCase());
+                        remove(s, e);
+                        insert(s, next);
+                        select(s, s + next.length);
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onClicked: msgComposeMenu.open()
+                    }
+                    Platform.Menu {
+                        id: msgComposeMenu
+                        onAboutToShow: win.menusOpen += 1
+                        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+                        Platform.MenuItem { text: "Cut"; enabled: composeInput.selectedText.length > 0; onTriggered: composeInput.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: composeInput.selectedText.length > 0; onTriggered: composeInput.copy() }
+                        Platform.MenuItem { text: "Paste"; enabled: composeInput.canPaste; onTriggered: composeInput.paste() }
+                        Platform.MenuItem { text: "Select All"; enabled: composeInput.text.length > 0; onTriggered: composeInput.selectAll() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Send Later…"; enabled: MessagesClient.activeChatGuid !== ""; onTriggered: win.openSendLater() }
+                        Platform.Menu {
+                            title: "Substitutions"
+                            Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
+                            Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
+                            Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: Prefs.textReplacement; onTriggered: Prefs.textReplacement = !Prefs.textReplacement }
+                        }
+                        Platform.Menu {
+                            title: "Transformations"
+                            enabled: composeInput.selectedText.length > 0
+                            Platform.MenuItem { text: "Make Upper Case"; onTriggered: composeInput.transformSel("upper") }
+                            Platform.MenuItem { text: "Make Lower Case"; onTriggered: composeInput.transformSel("lower") }
+                            Platform.MenuItem { text: "Capitalize"; onTriggered: composeInput.transformSel("capitalize") }
+                        }
+                        Platform.Menu {
+                            title: "Speech"
+                            Platform.MenuItem {
+                                text: "Start Speaking"
+                                enabled: (composeInput.selectedText.trim() || composeInput.text.trim()) !== ""
+                                onTriggered: App.speak(composeInput.selectedText.trim() || composeInput.text.trim())
+                            }
+                            Platform.MenuItem {
+                                text: "Stop Speaking"
+                                enabled: App.speaking
+                                onTriggered: App.stopSpeaking()
+                            }
+                        }
+                    }
                     Keys.onPressed: event => {
                         if (event.key === Qt.Key_Tab && composeMathPill.answer !== "") {
                             if (composeMathPill.accept()) {
