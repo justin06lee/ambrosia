@@ -25,7 +25,7 @@ Item {
     // The picture open: { path, key, stamp, width, height, favorite, … }.
     // Kept while the view fades out.
     property var photo: ({})
-    readonly property real ratio: Screen.devicePixelRatio
+    readonly property real ratio: Math.max(0.5, Screen.devicePixelRatio || 1)
     readonly property real wide: (photo.width ?? 0) > 0 ? photo.width : quick.implicitWidth * ratio
     readonly property real tall: (photo.height ?? 0) > 0 ? photo.height : quick.implicitHeight * ratio
     // Fitted, in the screen's pixels; shown in the window's points.
@@ -62,7 +62,9 @@ Item {
     function enterPip() {
         if (!film || !photo.path)
             return;
-        const url = Library.addresses([photo.path])[0];
+        const url = Library.addresses([photo.path])[0] ?? "";
+        if (!url)
+            return;
         const pos = player !== null ? player.position : 0;
         const wasPlaying = playing;
         if (player !== null && wasPlaying)
@@ -128,11 +130,15 @@ Item {
 
     // Zooms about a point of the view (its middle, unless said).
     function zoomTo(next, px, py) {
+        if (!Number.isFinite(next))
+            return;
         const to = Math.max(1, Math.min(most, next));
-        if (fitWidth <= 0 || to === zoom || film)
+        if (fitWidth <= 0 || fitHeight <= 0 || to === zoom || film)
             return;
         const x = px ?? flick.width / 2, y = py ?? flick.height / 2;
         const w0 = fitWidth * zoom, h0 = fitHeight * zoom;
+        if (w0 <= 0 || h0 <= 0)
+            return;
         const fx = (flick.contentX + x - Math.max(0, (flick.width - w0) / 2)) / w0;
         const fy = (flick.contentY + y - Math.max(0, (flick.height - h0) / 2)) / h0;
         zoom = to;
@@ -200,7 +206,7 @@ Item {
                 active: viewer.animated && viewer.visible && (viewer.photo.path ?? "") !== ""
                 sourceComponent: AnimatedImage {
                     anchors.fill: parent
-                    source: viewer.photo.path !== undefined ? Library.addresses([viewer.photo.path])[0] : ""
+                    source: (viewer.photo.path ?? "") !== "" ? (Library.addresses([viewer.photo.path])[0] ?? "") : ""
                     playing: viewer.visible
                     fillMode: Image.PreserveAspectFit
                     mipmap: true
@@ -216,7 +222,7 @@ Item {
                     property alias player: player
                     MediaPlayer {
                         id: player
-                        source: viewer.photo.path !== undefined ? Library.addresses([viewer.photo.path])[0] : ""
+                        source: (viewer.photo.path ?? "") !== "" ? (Library.addresses([viewer.photo.path])[0] ?? "") : ""
                         loops: viewer.looping ? MediaPlayer.Infinite : 1
                         playbackRate: viewer.playbackRate
                         videoOutput: output
@@ -368,7 +374,7 @@ Item {
                     onPositionChanged: (mouse) => {
                         if (!pressed) return;
                         const pt = mapToItem(trimTrack, mouse.x, 0).x;
-                        const ms = Math.round(Math.max(0, Math.min(1, pt / trimTrack.width)) * trimTrack.dur);
+                        const ms = Math.round(Math.max(0, Math.min(1, pt / Math.max(1, trimTrack.width))) * trimTrack.dur);
                         const clamped = Logic.clampTrimRange(ms, viewer.trimEnd, trimTrack.dur);
                         viewer.trimStart = clamped.start;
                         if (viewer.player) viewer.player.position = clamped.start;
@@ -389,7 +395,7 @@ Item {
                     onPositionChanged: (mouse) => {
                         if (!pressed) return;
                         const pt = mapToItem(trimTrack, mouse.x, 0).x;
-                        const ms = Math.round(Math.max(0, Math.min(1, pt / trimTrack.width)) * trimTrack.dur);
+                        const ms = Math.round(Math.max(0, Math.min(1, pt / Math.max(1, trimTrack.width))) * trimTrack.dur);
                         const clamped = Logic.clampTrimRange(viewer.trimStart, ms, trimTrack.dur);
                         viewer.trimEnd = clamped.end;
                         if (viewer.player) viewer.player.position = clamped.end;
@@ -519,7 +525,7 @@ Item {
                 anchors.margins: -4
                 function seek(x) {
                     if (viewer.player !== null && bar.length > 0)
-                        viewer.player.position = Math.round(Math.max(0, Math.min(1, (x - 4) / track.width)) * bar.length);
+                        viewer.player.position = Math.round(Math.max(0, Math.min(1, (x - 4) / Math.max(1, track.width))) * bar.length);
                 }
                 onPressed: (mouse) => seek(mouse.x)
                 onPositionChanged: (mouse) => { if (pressed) seek(mouse.x); }
@@ -649,7 +655,7 @@ Item {
                 anchors.fill: parent
                 anchors.margins: -4
                 function setVol(mx) {
-                    const v = Math.max(0, Math.min(1, (mx - 4) / volTrack.width));
+                    const v = Math.max(0, Math.min(1, (mx - 4) / Math.max(1, volTrack.width)));
                     viewer.volume = v;
                     viewer.muted = (v <= 0.001);
                     viewer.stir();
@@ -678,7 +684,10 @@ Item {
 
     PinchHandler {
         target: null
-        onScaleChanged: (delta) => viewer.zoomTo(viewer.zoom * delta, centroid.position.x, centroid.position.y - Look.toolbar)
+        onScaleChanged: (delta) => {
+            if (Number.isFinite(delta) && delta > 0)
+                viewer.zoomTo(viewer.zoom * delta, centroid.position.x, centroid.position.y - Look.toolbar);
+        }
     }
     WheelHandler {
         acceptedModifiers: Qt.ControlModifier
@@ -791,6 +800,8 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
+                    if (!viewer.photo.path)
+                        return;
                     const ok = App.copySubject(viewer.photo.path);
                     viewer.flashToast(ok ? "Copied Subject" : "Could Not Extract Subject");
                 }
@@ -817,6 +828,8 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
+                    if (!viewer.photo.path)
+                        return;
                     const txt = App.copyLiveText(viewer.photo.path);
                     viewer.flashToast(txt !== "" ? ("Copied Text (" + txt.length + " chars)") : "No Text Found");
                 }

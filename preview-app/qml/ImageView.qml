@@ -91,6 +91,8 @@ Item {
             setZoom(fitted());
     }
     function setZoom(next, px, py) {
+        if (!Number.isFinite(next))
+            return;
         next = View.clamp(next, least, most);
         if (Math.abs(next - zoom) < 1e-6)
             return;
@@ -113,7 +115,8 @@ Item {
     // A picture pixel for each of the screen's (or physical printout scale when Prefs.imagePrintout is set).
     function actualSize() {
         fitting = "";
-        setZoom(Prefs.imagePrintout ? View.printScale(Screen.pixelDensity / Screen.devicePixelRatio) : (1 / Screen.devicePixelRatio));
+        const dpr = Math.max(0.5, Screen.devicePixelRatio || 1);
+        setZoom(Prefs.imagePrintout ? View.printScale(Screen.pixelDensity / dpr) : (1 / dpr));
     }
     function zoomToFit() {
         fitting = "window";
@@ -291,7 +294,7 @@ Item {
     // screen's pixels as the picture now shows (`unit` of the picture's
     // to one of them), so a mark on a large photograph is not a hair.
     property var style: ({ color: "#e0312f", width: 3, fill: "", size: 18, dash: "solid", ends: "none", bold: false, italic: false, underline: false, align: "left", font: "sans" })
-    readonly property real unit: Math.max(1, Math.round(1 / zoom))
+    readonly property real unit: Math.max(1, Math.round(1 / Math.max(0.01, zoom)))
 
     function setMarksAt(at, next) {
         const all = Object.assign({}, marksBy);
@@ -310,6 +313,8 @@ Item {
         setMarksAt(index, next);
     }
     function replaceMark(at, mark) {
+        if (at < 0 || at >= marks.length)
+            return;
         const next = marks.slice();
         next[at] = mark;
         setMarksAt(index, next);
@@ -322,9 +327,10 @@ Item {
         window.markupShown = true;
         endEdit();
         tool = "";
-        const left = Math.max(0, (flick.contentX - slot.x) / zoom), top = Math.max(0, (flick.contentY - slot.y) / zoom);
-        const right = Math.min(shown.width, (flick.contentX + flick.width - slot.x) / zoom);
-        const bottom = Math.min(shown.height, (flick.contentY + flick.height - slot.y) / zoom);
+        const z = Math.max(0.01, zoom);
+        const left = Math.max(0, (flick.contentX - slot.x) / z), top = Math.max(0, (flick.contentY - slot.y) / z);
+        const right = Math.min(shown.width, (flick.contentX + flick.width - slot.x) / z);
+        const bottom = Math.min(shown.height, (flick.contentY + flick.height - slot.y) / z);
         const span = Math.max(8, Math.min(right - left, bottom - top) / 3);
         const mark = Markup.made(kind, (left + right) / 2, (top + bottom) / 2, span, {
             color: style.color,
@@ -355,9 +361,10 @@ Item {
         window.markupShown = true;
         endEdit();
         tool = "";
-        const left = Math.max(0, (flick.contentX - slot.x) / zoom), top = Math.max(0, (flick.contentY - slot.y) / zoom);
-        const right = Math.min(shown.width, (flick.contentX + flick.width - slot.x) / zoom);
-        const bottom = Math.min(shown.height, (flick.contentY + flick.height - slot.y) / zoom);
+        const z = Math.max(0.01, zoom);
+        const left = Math.max(0, (flick.contentX - slot.x) / z), top = Math.max(0, (flick.contentY - slot.y) / z);
+        const right = Math.min(shown.width, (flick.contentX + flick.width - slot.x) / z);
+        const bottom = Math.min(shown.height, (flick.contentY + flick.height - slot.y) / z);
         const span = Math.max(40, Math.min(right - left, bottom - top) / 3);
         const mark = Markup.madeSignature((left + right) / 2, (top + bottom) / 2, span, strokes,
                                           { color: style.color, width: Math.max(2, style.width * unit) });
@@ -368,6 +375,8 @@ Item {
     // A look chosen in the Markup bar: new marks take it, and the chosen
     // one does now.
     function setStyle(key, value) {
+        if (!key || key === "__proto__" || key === "constructor" || key === "prototype")
+            return;
         const looks = Object.assign({}, style);
         looks[key] = value;
         style = looks;
@@ -452,8 +461,11 @@ Item {
             chosen = -1;
     }
     function burnAll() {
-        for (const key of Object.keys(marksBy))
-            burn(Number(key));
+        for (const key of Object.keys(marksBy)) {
+            const idx = Number(key);
+            if (Number.isInteger(idx) && idx >= 0 && idx < files.length)
+                burn(idx);
+        }
     }
     // Revert to Saved: the marks go with the other changes.
     function dropMarks() {
@@ -640,7 +652,8 @@ Item {
                 sourceSize: {
                     const longer = Math.max(view.natural.width, view.natural.height);
                     if (view.drawing) {
-                        const scale = Math.min(Math.max(1, view.renderZoom) * Screen.devicePixelRatio, 8192 / Math.max(1, longer));
+                        const dpr = Math.max(0.5, Screen.devicePixelRatio || 1);
+                        const scale = Math.min(Math.max(1, view.renderZoom) * dpr, 8192 / Math.max(1, longer));
                         return Qt.size(Math.round(view.natural.width * scale), Math.round(view.natural.height * scale));
                     }
                     if (longer > 8192)
@@ -843,12 +856,14 @@ Item {
 
             // The place in the picture's pixels, outside it too.
             function raw(x, y) {
-                return Qt.point((x - slot.x) / view.zoom, (y - slot.y) / view.zoom);
+                const z = Math.max(0.01, view.zoom);
+                return Qt.point((x - slot.x) / z, (y - slot.y) / z);
             }
 
             // The place in the picture's pixels, kept inside it.
             function at(x, y) {
-                return Qt.point(View.clamp((x - slot.x) / view.zoom, 0, view.shown.width), View.clamp((y - slot.y) / view.zoom, 0, view.shown.height));
+                const z = Math.max(0.01, view.zoom);
+                return Qt.point(View.clamp((x - slot.x) / z, 0, view.shown.width), View.clamp((y - slot.y) / z, 0, view.shown.height));
             }
             function onPicture(x, y) {
                 return x >= slot.x && y >= slot.y && x <= slot.x + slot.width && y <= slot.y + slot.height;
@@ -873,7 +888,7 @@ Item {
                         }
                     }
                     const place = raw(x, y);
-                    overMark = Markup.hit(view.marks, place.x, place.y, 4 / view.zoom);
+                    overMark = Markup.hit(view.marks, place.x, place.y, 4 / Math.max(0.01, view.zoom));
                     if (overMark >= 0)
                         return "mark";
                 }
@@ -899,7 +914,8 @@ Item {
                 if (doing === "lasso") {
                     const point = at(x, y);
                     const pts = view.selectionPoints;
-                    if (pts.length < 2 || Math.hypot(point.x - pts[pts.length - 2], point.y - pts[pts.length - 1]) >= 2 / view.zoom) {
+                    const z = Math.max(0.01, view.zoom);
+                    if (pts.length < 2 || Math.hypot(point.x - pts[pts.length - 2], point.y - pts[pts.length - 1]) >= 2 / z) {
                         view.selectionPoints = pts.concat([point.x, point.y]);
                     }
                     return;
@@ -911,10 +927,12 @@ Item {
                     return;
                 }
                 if (doing.startsWith("mark")) {
+                    if (!hadMark)
+                        return;
                     const place = raw(x, y);
                     const dx = Math.round(place.x - from.x), dy = Math.round(place.y - from.y);
                     if (!markMoved) {
-                        if (Math.abs(dx) + Math.abs(dy) < 2 / view.zoom)
+                        if (Math.abs(dx) + Math.abs(dy) < 2 / Math.max(0.01, view.zoom))
                             return;
                         view.rememberMarks();
                         markMoved = true;
@@ -1079,6 +1097,8 @@ Item {
             }
             onCanceled: {
                 doing = "";
+                alphaTol = 0;
+                strokePoints = [];
                 sheet.stroke = null;
             }
             onExited: over = ""
@@ -1203,6 +1223,8 @@ Item {
     PinchHandler {
         target: null
         onScaleChanged: (delta) => {
+            if (!Number.isFinite(delta) || delta <= 0)
+                return;
             view.fitting = "";
             view.setZoom(view.zoom * delta, centroid.position.x, centroid.position.y);
         }
