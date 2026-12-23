@@ -1323,10 +1323,13 @@ bool App::isPdf(const QUrl &file) const
 
 bool App::picturesPdf(const QVariantList &files, const QUrl &target, const QSizeF &paper) const
 {
-    if (files.isEmpty() || paper.isEmpty())
+    const QString dest = target.toLocalFile();
+    if (files.isEmpty() || paper.isEmpty() || dest.isEmpty())
         return false;
     const bool sideways = paper.width() > paper.height();
-    QPdfWriter writer(target.toLocalFile());
+    const QString tmpDest = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    {
+    QPdfWriter writer(tmpDest);
     writer.setCreator(QStringLiteral("Preview"));
     writer.setResolution(300);
     writer.setPageSize(QPageSize(sideways ? paper.transposed() : paper, QPageSize::Point, QString(), QPageSize::ExactMatch));
@@ -1339,8 +1342,10 @@ bool App::picturesPdf(const QVariantList &files, const QUrl &target, const QSize
         if (picture.isNull())
             continue;
         if (first) {
-            if (!painter.begin(&writer))
+            if (!painter.begin(&writer)) {
+                QFile::remove(tmpDest);
                 return false;
+            }
             painter.setRenderHint(QPainter::SmoothPixmapTransform);
         } else {
             writer.newPage();
@@ -1350,9 +1355,16 @@ bool App::picturesPdf(const QVariantList &files, const QUrl &target, const QSize
         const QSizeF fitted = QSizeF(picture.size()).scaled(page.size(), Qt::KeepAspectRatio);
         painter.drawImage(QRectF(QPointF((page.width() - fitted.width()) / 2, (page.height() - fitted.height()) / 2), fitted), picture);
     }
-    if (first)
+    if (first) {
+        QFile::remove(tmpDest);
         return false;
+    }
     painter.end();
+    }
+    if (std::rename(QFile::encodeName(tmpDest).constData(), QFile::encodeName(dest).constData()) != 0) {
+        QFile::remove(tmpDest);
+        return false;
+    }
     return true;
 }
 
@@ -1603,7 +1615,9 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         if (doc.load(from) != QPdfDocument::Error::None || doc.pageCount() < 1)
             return fail(QStringLiteral("The PDF couldn’t be read."));
         const int renderDpi = filter == QLatin1String("reduce") ? 110 : 180;
-        QPdfWriter writer(to);
+        const QString tmpPdf = to + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+        {
+        QPdfWriter writer(tmpPdf);
         writer.setCreator(QStringLiteral("Preview"));
         writer.setResolution(renderDpi);
         QPainter painter;
@@ -1612,8 +1626,10 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
             writer.setPageSize(QPageSize(pts, QPageSize::Point, QString(), QPageSize::ExactMatch));
             writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
             if (i == 0) {
-                if (!painter.begin(&writer))
+                if (!painter.begin(&writer)) {
+                    QFile::remove(tmpPdf);
                     return fail(QStringLiteral("The file couldn’t be written there."));
+                }
                 painter.setRenderHint(QPainter::SmoothPixmapTransform);
             } else {
                 writer.newPage();
@@ -1633,6 +1649,12 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         }
         if (painter.isActive())
             painter.end();
+        }
+        doc.close();
+        if (std::rename(QFile::encodeName(tmpPdf).constData(), QFile::encodeName(to).constData()) != 0) {
+            QFile::remove(tmpPdf);
+            return fail(QStringLiteral("The file couldn’t be written there."));
+        }
         return maybeEncrypt();
     }
     QString why;
@@ -1647,17 +1669,26 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         const qreal dpi = filtered.dotsPerMeterX() > 0 ? filtered.dotsPerMeterX() * 0.0254 : 72.0;
         const qreal scale = dpi > 20 && dpi < 2400 ? 72.0 / dpi : 1.0;
         const QSizeF points = QSizeF(filtered.size()) * scale;
-        QPdfWriter writer(to);
+        const QString tmpPdf = to + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+        {
+        QPdfWriter writer(tmpPdf);
         writer.setCreator(QStringLiteral("Preview"));
         writer.setResolution(300);
         writer.setPageSize(QPageSize(points, QPageSize::Point, QString(), QPageSize::ExactMatch));
         writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
         QPainter painter;
-        if (!painter.begin(&writer))
+        if (!painter.begin(&writer)) {
+            QFile::remove(tmpPdf);
             return fail(QStringLiteral("The file couldn’t be written there."));
+        }
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
         painter.drawImage(QRectF(0, 0, writer.width(), writer.height()), filtered);
         painter.end();
+        }
+        if (std::rename(QFile::encodeName(tmpPdf).constData(), QFile::encodeName(to).constData()) != 0) {
+            QFile::remove(tmpPdf);
+            return fail(QStringLiteral("The file couldn’t be written there."));
+        }
         return maybeEncrypt();
     }
     const QByteArray preservedMeta = (!fromPdf && format == QLatin1String("jpeg"))

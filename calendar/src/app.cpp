@@ -36,6 +36,9 @@
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
+#include <QUuid>
+
+#include <cstdio>
 
 App *App::s_instance = nullptr;
 
@@ -400,7 +403,9 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         return false;
 
     const QSizeF pagePts = (paper.width() > 72 && paper.height() > 72) ? paper : QSizeF(612.0, 792.0);
-    QPdfWriter writer(dest);
+    const QString tmpDest = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    {
+    QPdfWriter writer(tmpDest);
     // 72 DPI gives an exact 1:1 typographic point coordinate system where both
     // geometry and QFont point sizes match 1:1 with sharp vector PDF output.
     writer.setResolution(72);
@@ -410,8 +415,10 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
                                      QPageLayout::Portrait, QMarginsF(0, 0, 0, 0)));
 
     QPainter painter(&writer);
-    if (!painter.isActive())
+    if (!painter.isActive()) {
+        QFile::remove(tmpDest);
         return false;
+    }
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setRenderHint(QPainter::TextAntialiasing, true);
 
@@ -567,10 +574,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
                 }
             }
         }
-        return true;
-    }
-
-    if (view == QLatin1String("year")) {
+    } else if (view == QLatin1String("year")) {
         drawHeaderFooter(1);
         const int year = model.value(QStringLiteral("year")).toInt();
         const int firstWd = model.value(QStringLiteral("firstWeekday")).toInt();
@@ -635,8 +639,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
                 painter.drawText(cr, Qt::AlignCenter, QString::number(d));
             }
         }
-        return true;
-    }
+    } else {
 
     // Day or Week schedule/agenda view with automatic pagination
     int pageNum = 1;
@@ -648,8 +651,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         painter.setPen(QColor(QStringLiteral("#777777")));
         painter.drawText(QRectF(body.left(), y + 12.0, body.width(), 24.0),
                          Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("No events in this period."));
-        return true;
-    }
+    } else {
 
     auto ensureSpace = [&](qreal needed) {
         if (y + needed > body.bottom() - 10.0) {
@@ -718,6 +720,14 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
             y += rowH + 4.0;
         }
         y += 8.0;
+    }
+    }
+    }
+    painter.end();
+    }
+    if (std::rename(QFile::encodeName(tmpDest).constData(), QFile::encodeName(dest).constData()) != 0) {
+        QFile::remove(tmpDest);
+        return false;
     }
     return true;
 }
@@ -820,7 +830,9 @@ QString App::pasteText() const
 QStringList App::contactVcards() const
 {
     QStringList out;
-    const QString dataRoot = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    QString dataRoot = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (dataRoot.isEmpty())
+        dataRoot = QDir::homePath() + QStringLiteral("/.local/share");
     const QStringList singleFiles = {
         dataRoot + QStringLiteral("/ambrosia/birthdays.vcf"),
         dataRoot + QStringLiteral("/ambrosia/contacts.vcf"),

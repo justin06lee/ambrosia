@@ -26,7 +26,10 @@
 #include <QStyleHints>
 #include <QTimer>
 #include <QUrl>
+#include <QUuid>
 #include <QVariantMap>
+
+#include <cstdio>
 
 App *App::s_instance = nullptr;
 
@@ -216,8 +219,10 @@ bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, c
 
     const qreal pw = paper.width() > 72 ? paper.width() : 612.0;
     const qreal ph = paper.height() > 72 ? paper.height() : 792.0;
+    const QString tmpPath = path + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
 
-    QPdfWriter pdf(path);
+    {
+    QPdfWriter pdf(tmpPath);
     pdf.setResolution(72);
     pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
     pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
@@ -225,8 +230,10 @@ bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, c
     pdf.setTitle(title);
 
     QPainter painter(&pdf);
-    if (!painter.isActive())
+    if (!painter.isActive()) {
+        QFile::remove(tmpPath);
         return false;
+    }
     painter.setRenderHint(QPainter::Antialiasing, true);
 
     const qreal margin = 44.0;
@@ -285,6 +292,12 @@ bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, c
         painter.setPen(fromMe ? Qt::white : QColor(QStringLiteral("#111111")));
         painter.drawText(bubble.adjusted(padX, padY, -padX, -padY), Qt::AlignLeft | Qt::TextWordWrap, text);
         y += bh + 6.0;
+    }
+    painter.end();
+    }
+    if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(path).constData()) != 0) {
+        QFile::remove(tmpPath);
+        return false;
     }
     return true;
 }

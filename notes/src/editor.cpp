@@ -34,7 +34,9 @@
 #include <QTextFrame>
 #include <QTextList>
 #include <QTextTable>
+#include <QUuid>
 
+#include <cstdio>
 #include <memory>
 
 namespace
@@ -2686,9 +2688,12 @@ int Editor::replaceAll(const QString &what, const QString &with)
 bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &size) const
 {
     const QTextDocument *document = text_();
-    if (!document)
+    const QString dest = file.toLocalFile();
+    if (!document || dest.isEmpty())
         return false;
-    QPdfWriter writer(file.toLocalFile());
+    const QString tmpDest = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    {
+    QPdfWriter writer(tmpDest);
     writer.setTitle(title);
     writer.setCreator(QStringLiteral("Notes"));
     if (size.isEmpty())
@@ -2824,5 +2829,10 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &siz
     }
     paper.setPageSize(page);
     paper.print(&writer);
+    }
+    if (std::rename(QFile::encodeName(tmpDest).constData(), QFile::encodeName(dest).constData()) != 0) {
+        QFile::remove(tmpDest);
+        return false;
+    }
     return true;
 }

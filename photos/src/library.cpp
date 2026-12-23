@@ -2513,7 +2513,9 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
     if (outPath.isEmpty())
         return false;
     const bool sideways = paper.width() > paper.height();
-    QPdfWriter writer(outPath);
+    const QString tmpOut = outPath + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    {
+    QPdfWriter writer(tmpOut);
     writer.setCreator(QStringLiteral("Photos"));
     writer.setResolution(300);
     writer.setPageSize(QPageSize(sideways ? paper.transposed() : paper, QPageSize::Point, QString(), QPageSize::ExactMatch));
@@ -2532,8 +2534,10 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
         if (picture.isNull())
             continue;
         if (first) {
-            if (!painter.begin(&writer))
+            if (!painter.begin(&writer)) {
+                QFile::remove(tmpOut);
                 return false;
+            }
             painter.setRenderHint(QPainter::SmoothPixmapTransform);
         } else {
             writer.newPage();
@@ -2543,9 +2547,16 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
         const QSizeF fitted = QSizeF(picture.size()).scaled(page.size(), Qt::KeepAspectRatio);
         painter.drawImage(QRectF(QPointF((page.width() - fitted.width()) / 2.0, (page.height() - fitted.height()) / 2.0), fitted), picture);
     }
-    if (first)
+    if (first) {
+        QFile::remove(tmpOut);
         return false;
+    }
     painter.end();
+    }
+    if (std::rename(QFile::encodeName(tmpOut).constData(), QFile::encodeName(outPath).constData()) != 0) {
+        QFile::remove(tmpOut);
+        return false;
+    }
     return true;
 }
 
