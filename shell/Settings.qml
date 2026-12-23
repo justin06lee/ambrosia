@@ -228,6 +228,7 @@ Singleton {
         id: file
         path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/settings.json"
         watchChanges: true
+        printErrors: false
         onFileChanged: {
             settings.reloading = true;
             reload();
