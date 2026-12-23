@@ -159,4 +159,45 @@ KWin.SceneEffect {
             }
         }
     }
+
+    // Hot Corners configured in Settings ▸ Desktop & Dock ▸ Hot Corners…
+    // ("desktop" and "lock" are handled natively by KWin [ElectricBorders]).
+    readonly property string cornerTopLeft: String(configuration.CornerTopLeft ?? "none")
+    readonly property string cornerTopRight: String(configuration.CornerTopRight ?? "none")
+    readonly property string cornerBottomLeft: String(configuration.CornerBottomLeft ?? "none")
+    readonly property string cornerBottomRight: String(configuration.CornerBottomRight ?? "none")
+
+    function isMissionCorner(action) {
+        return action === "overview" || action === "windows" || action === "search";
+    }
+    function runHotCorner(action) {
+        if (action === "overview") effect.show("all");
+        else if (action === "windows") effect.show("app");
+        else if (action === "search") search.call();
+    }
+
+    KWin.ScreenEdgeHandler {
+        edge: KWin.ScreenEdgeHandler.TopLeftEdge
+        mode: KWin.ScreenEdgeHandler.Pointer
+        enabled: effect.isMissionCorner(effect.cornerTopLeft)
+        onActivated: effect.runHotCorner(effect.cornerTopLeft)
+    }
+    KWin.ScreenEdgeHandler {
+        edge: KWin.ScreenEdgeHandler.TopRightEdge
+        mode: KWin.ScreenEdgeHandler.Pointer
+        enabled: effect.isMissionCorner(effect.cornerTopRight)
+        onActivated: effect.runHotCorner(effect.cornerTopRight)
+    }
+    KWin.ScreenEdgeHandler {
+        edge: KWin.ScreenEdgeHandler.BottomLeftEdge
+        mode: KWin.ScreenEdgeHandler.Pointer
+        enabled: effect.isMissionCorner(effect.cornerBottomLeft)
+        onActivated: effect.runHotCorner(effect.cornerBottomLeft)
+    }
+    KWin.ScreenEdgeHandler {
+        edge: KWin.ScreenEdgeHandler.BottomRightEdge
+        mode: KWin.ScreenEdgeHandler.Pointer
+        enabled: effect.isMissionCorner(effect.cornerBottomRight)
+        onActivated: effect.runHotCorner(effect.cornerBottomRight)
+    }
 }
