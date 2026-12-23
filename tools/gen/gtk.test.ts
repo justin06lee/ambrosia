@@ -89,3 +89,13 @@ test("GTK 4's traffic lights outrank the controls' rules for a button", () => {
   expect(four).toContain("windowcontrols > button.close, windowcontrols > button.close:hover");
   expect(four).toContain(`windowcontrols { border-spacing: ${t.size.windowControls.gap}px; }`);
 });
+
+test("GTK 3 and GTK 4 style infobars, calendars, and semantic levelbars from tokens", () => {
+  for (const css of [four, three.light, three.dark]) {
+    expect(css).toContain("infobar.warning");
+    expect(css).toContain("infobar.error");
+    expect(css).toContain("calendar");
+    expect(css).toContain("levelbar block.filled.low");
+    expect(css).toContain("levelbar block.filled.full");
+  }
+});
