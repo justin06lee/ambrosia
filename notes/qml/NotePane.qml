@@ -855,6 +855,36 @@ Item {
         Platform.MenuItem { text: "Paste and Match Style"; enabled: pane.window.editable; onTriggered: pane.window.clip("pastePlain") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Add Link…"; visible: !context.linked && pane.window.editable; onTriggered: pane.window.addLink() }
+        Platform.Menu {
+            title: "Font"
+            visible: pane.window.editable
+            Platform.MenuItem { text: "Bold"; onTriggered: pane.window.format("bold", false) }
+            Platform.MenuItem { text: "Italic"; onTriggered: pane.window.format("italic", false) }
+            Platform.MenuItem { text: "Underline"; onTriggered: pane.window.format("underline", false) }
+            Platform.MenuItem { text: "Strikethrough"; onTriggered: pane.window.format("strike", false) }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Highlight Purple"; onTriggered: pane.window.format("highlight:purple", false) }
+            Platform.MenuItem { text: "Highlight Pink"; onTriggered: pane.window.format("highlight:pink", false) }
+            Platform.MenuItem { text: "Highlight Orange"; onTriggered: pane.window.format("highlight:orange", false) }
+            Platform.MenuItem { text: "Highlight Mint"; onTriggered: pane.window.format("highlight:mint", false) }
+            Platform.MenuItem { text: "Highlight Blue"; onTriggered: pane.window.format("highlight:blue", false) }
+            Platform.MenuItem { text: "Remove Highlight"; onTriggered: pane.window.format("highlight:", false) }
+        }
+        Platform.Menu {
+            title: "Substitutions"
+            visible: pane.window.editable
+            Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
+            Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
+            Platform.MenuItem { text: "Smart Links"; checkable: true; checked: Prefs.smartLinks; onTriggered: Prefs.smartLinks = !Prefs.smartLinks }
+            Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: Prefs.textReplacement; onTriggered: Prefs.textReplacement = !Prefs.textReplacement }
+        }
+        Platform.Menu {
+            title: "Transformations"
+            visible: pane.window.editable
+            Platform.MenuItem { text: "Make Upper Case"; onTriggered: pane.changeCase("upper") }
+            Platform.MenuItem { text: "Make Lower Case"; onTriggered: pane.changeCase("lower") }
+            Platform.MenuItem { text: "Capitalize"; onTriggered: pane.changeCase("capitalize") }
+        }
         Platform.MenuItem {
             text: App.speaking ? "Stop Speaking" : "Start Speaking"
             enabled: App.speaking || pane.window.open !== null
