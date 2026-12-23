@@ -58,7 +58,7 @@ const QSet<QString> &kinds()
             readable.insert(QString::fromLatin1(format).toLower());
         QSet<QString> set;
         for (const char *each : {"jpg", "jpeg", "png", "heic", "heif", "webp", "gif", "tif", "tiff", "bmp", "avif", "jxl",
-                                 "dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2"}) {
+                                 "dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2", "pef", "srw", "3fr", "rwl"}) {
             if (readable.contains(QLatin1String(each)))
                 set.insert(QLatin1String(each));
         }
@@ -143,6 +143,8 @@ QString kindName(const QString &suffix)
 {
     static const QHash<QString, QString> names = {
         {QStringLiteral("jpg"), QStringLiteral("JPEG")}, {QStringLiteral("jpeg"), QStringLiteral("JPEG")},
+        {QStringLiteral("png"), QStringLiteral("PNG")}, {QStringLiteral("gif"), QStringLiteral("GIF")},
+        {QStringLiteral("bmp"), QStringLiteral("BMP")}, {QStringLiteral("avif"), QStringLiteral("AVIF")},
         {QStringLiteral("heic"), QStringLiteral("HEIF")}, {QStringLiteral("heif"), QStringLiteral("HEIF")},
         {QStringLiteral("tif"), QStringLiteral("TIFF")}, {QStringLiteral("tiff"), QStringLiteral("TIFF")},
         {QStringLiteral("webp"), QStringLiteral("WebP")}, {QStringLiteral("jxl"), QStringLiteral("JPEG XL")},
@@ -150,9 +152,13 @@ QString kindName(const QString &suffix)
         {QStringLiteral("cr3"), QStringLiteral("RAW")}, {QStringLiteral("nef"), QStringLiteral("RAW")},
         {QStringLiteral("arw"), QStringLiteral("RAW")}, {QStringLiteral("raf"), QStringLiteral("RAW")},
         {QStringLiteral("orf"), QStringLiteral("RAW")}, {QStringLiteral("rw2"), QStringLiteral("RAW")},
+        {QStringLiteral("pef"), QStringLiteral("RAW")}, {QStringLiteral("srw"), QStringLiteral("RAW")},
+        {QStringLiteral("3fr"), QStringLiteral("RAW")}, {QStringLiteral("rwl"), QStringLiteral("RAW")},
         {QStringLiteral("mp4"), QStringLiteral("MPEG-4")}, {QStringLiteral("m4v"), QStringLiteral("MPEG-4")},
         {QStringLiteral("mov"), QStringLiteral("QuickTime")}, {QStringLiteral("mkv"), QStringLiteral("Matroska")},
-        {QStringLiteral("webm"), QStringLiteral("WebM")}, {QStringLiteral("mpg"), QStringLiteral("MPEG")},
+        {QStringLiteral("webm"), QStringLiteral("WebM")}, {QStringLiteral("avi"), QStringLiteral("AVI")},
+        {QStringLiteral("3gp"), QStringLiteral("3GPP")}, {QStringLiteral("mts"), QStringLiteral("AVCHD")},
+        {QStringLiteral("m2ts"), QStringLiteral("AVCHD")}, {QStringLiteral("mpg"), QStringLiteral("MPEG")},
         {QStringLiteral("mpeg"), QStringLiteral("MPEG")}, {QStringLiteral("ogv"), QStringLiteral("Ogg")},
     };
     const QString lower = suffix.toLower();
@@ -657,8 +663,16 @@ bool Library::matchesRule(const SmartRule &rule, const Photo &photo) const
         else if (val == QLatin1String("video")) hit = photo.duration > 0;
         else if (val == QLatin1String("photo")) hit = photo.duration == 0;
         else if (val == QLatin1String("screenshot")) {
-            hit = photo.path.section(QLatin1Char('/'), -1).startsWith(QLatin1String("screenshot"), Qt::CaseInsensitive)
+            const QString fname = photo.path.section(QLatin1Char('/'), -1);
+            hit = fname.startsWith(QLatin1String("screenshot"), Qt::CaseInsensitive)
+                || fname.startsWith(QLatin1String("screen shot"), Qt::CaseInsensitive)
                 || photo.path.contains(QLatin1String("/Screenshots/"), Qt::CaseInsensitive);
+        } else if (val == QLatin1String("raw")) {
+            hit = kindName(QFileInfo(photo.path).suffix()) == QLatin1String("RAW");
+        } else if (val == QLatin1String("edited")) {
+            hit = !m_edits.value(photo.path).isEmpty();
+        } else if (val == QLatin1String("panorama")) {
+            hit = photo.duration == 0 && photo.width > 0 && photo.height > 0 && photo.width >= photo.height * 2;
         } else if (val == QLatin1String("hidden")) hit = m_hidden.contains(photo.path);
         else hit = true;
         return (op == QLatin1String("is not") || op == QLatin1String("does not contain")) ? !hit : hit;
