@@ -39,6 +39,16 @@ Item {
             } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) {
                 gallery.window.step(1);
                 event.accepted = true;
+            } else if (event.key === Qt.Key_Home) {
+                gallery.window.step(-100000);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_End) {
+                gallery.window.step(100000);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) {
+                if (gallery.window.chosen !== "")
+                    gallery.window.deleteNote(gallery.window.chosen);
+                event.accepted = true;
             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 if (gallery.window.chosen !== "")
                     gallery.window.openFromGallery(gallery.window.chosen);
