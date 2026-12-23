@@ -15,11 +15,54 @@ Rectangle {
     // The list it is about; none: one to be made.
     property string about: ""
     property string tint: Logic.blue
+    property bool smartMode: false
+    property string editingSmartId: ""
+    property string matchMode: "all"
+    property string dateFilter: "any"
+    property string priorityFilter: "any"
+    property bool flaggedOnly: false
+
+    readonly property var dateChoices: [
+        { key: "any", label: "Any Date" },
+        { key: "today", label: "Today" },
+        { key: "scheduled", label: "Scheduled" },
+        { key: "overdue", label: "Overdue" },
+        { key: "noDate", label: "No Date" },
+    ]
+    readonly property var priorityChoices: [
+        { key: "any", label: "Any Priority" },
+        { key: "high", label: "High" },
+        { key: "medium", label: "Medium" },
+        { key: "low", label: "Low" },
+        { key: "none", label: "None" },
+    ]
+    function labelOf(list, key) {
+        const hit = list.find(e => e.key === key);
+        return hit ? hit.label : list[0].label;
+    }
+    function cycleChoice(list, current) {
+        const i = list.findIndex(e => e.key === current);
+        return list[(i + 1) % list.length].key;
+    }
 
     function make() {
         about = "";
+        editingSmartId = "";
+        smartMode = false;
         tint = Logic.blue;
+        matchMode = "all";
+        dateFilter = "any";
+        priorityFilter = "any";
+        flaggedOnly = false;
         name.text = "New List";
+        tagsField.text = "";
+        textField.text = "";
+        open();
+    }
+    function makeSmart() {
+        make();
+        smartMode = true;
+        name.text = "New Smart List";
         open();
     }
     function edit(id) {
@@ -27,8 +70,27 @@ Rectangle {
         if (list === null)
             return;
         about = id;
+        editingSmartId = "";
+        smartMode = false;
         tint = list.color;
         name.text = list.name;
+        tagsField.text = "";
+        textField.text = "";
+        open();
+    }
+    function editSmart(def) {
+        if (!def) return;
+        about = "";
+        editingSmartId = def.id;
+        smartMode = true;
+        tint = def.color || Logic.blue;
+        matchMode = def.matchMode === "any" ? "any" : "all";
+        dateFilter = def.dateFilter || "any";
+        priorityFilter = def.priority || "any";
+        flaggedOnly = Boolean(def.flaggedOnly);
+        name.text = def.name || "Smart List";
+        tagsField.text = (def.tags ?? []).map(t => "#" + t).join(" ");
+        textField.text = def.text || "";
         open();
     }
     function open() {
@@ -42,10 +104,26 @@ Rectangle {
         visible = false;
         const wanted = name.text.trim();
         if (keep && wanted !== "") {
-            if (about === "")
+            if (smartMode) {
+                const spec = {
+                    name: wanted,
+                    color: tint,
+                    matchMode: matchMode,
+                    tags: Logic.readTags(tagsField.text),
+                    dateFilter: dateFilter,
+                    priority: priorityFilter,
+                    flaggedOnly: flaggedOnly,
+                    text: textField.text.trim(),
+                };
+                if (editingSmartId !== "")
+                    window.updateCustomSmartList(editingSmartId, spec);
+                else
+                    window.addCustomSmartList(spec);
+            } else if (about === "") {
                 window.addList(wanted, tint);
-            else
+            } else {
                 window.updateList(about, wanted, tint);
+            }
         }
         window.takeKeys();
     }
@@ -59,8 +137,8 @@ Rectangle {
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 400
-        height: 176
+        width: 420
+        height: sheet.smartMode ? 364 : (sheet.about === "" ? 204 : 176)
         radius: 16
         color: Look.cardFill
         border.width: 1
@@ -83,7 +161,9 @@ Rectangle {
             y: 18
             width: parent.width - 44
             elide: Text.ElideRight
-            text: sheet.about === "" ? "New List" : "“" + (sheet.window.listOf(sheet.about)?.name ?? "") + "” Info"
+            text: sheet.editingSmartId !== "" ? "Edit Smart List"
+                : sheet.smartMode ? "New Smart List"
+                : sheet.about === "" ? "New List" : "“" + (sheet.window.listOf(sheet.about)?.name ?? "") + "” Info"
             style: Theme.text.headline
         }
         Label {
@@ -164,6 +244,110 @@ Rectangle {
                         color: Look.shown(dot.modelData.value)
                     }
                     MouseArea { anchors.fill: parent; onClicked: sheet.tint = dot.modelData.value }
+                }
+            }
+        }
+        // "Make into Smart List" toggle (shown when creating a new list).
+        Row {
+            visible: sheet.about === "" && sheet.editingSmartId === ""
+            x: 92
+            y: 118
+            spacing: 7
+            Rectangle {
+                width: 16; height: 16; radius: 4
+                anchors.verticalCenter: parent.verticalCenter
+                color: sheet.smartMode ? Theme.accent.bg : Look.field
+                border.width: sheet.smartMode ? 0 : 1
+                border.color: Look.fieldRim
+                Glyph { visible: sheet.smartMode; anchors.centerIn: parent; name: "check"; size: 11; color: "#ffffff" }
+            }
+            Label { anchors.verticalCenter: parent.verticalCenter; text: "Make into Smart List" }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: sheet.smartMode = !sheet.smartMode
+            }
+        }
+        // Smart List filter rules section
+        Column {
+            visible: sheet.smartMode
+            x: 22
+            y: sheet.editingSmartId !== "" ? 120 : 146
+            width: parent.width - 44
+            spacing: 10
+
+            Row {
+                spacing: 8
+                Label { anchors.verticalCenter: parent.verticalCenter; text: "Match:" }
+                Rectangle {
+                    width: 68; height: 24; radius: 6
+                    color: Look.pill
+                    border.width: 0.5; border.color: Look.fieldRim
+                    Label { anchors.centerIn: parent; text: sheet.matchMode === "any" ? "Any" : "All"; font.weight: 500 }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.matchMode = sheet.matchMode === "any" ? "all" : "any" }
+                }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: "of the following filters" }
+            }
+            Row {
+                width: parent.width; spacing: 8
+                Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: "Tags:" }
+                Rectangle {
+                    width: parent.width - 70; height: 24; radius: 6
+                    color: Look.field; border.width: 1; border.color: tagsField.activeFocus ? Theme.accent.bg : Look.fieldRim
+                    TextInput {
+                        id: tagsField
+                        anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
+                        verticalAlignment: Text.AlignVCenter; clip: true
+                        font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
+                        selectionColor: Look.selection; selectedTextColor: Look.text; selectByMouse: true
+                        renderType: Text.NativeRendering
+                    }
+                    Label { visible: tagsField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "#work #urgent"; color: Look.second; opacity: 0.6 }
+                }
+            }
+            Row {
+                width: parent.width; spacing: 8
+                Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: "Date:" }
+                Rectangle {
+                    width: 132; height: 24; radius: 6
+                    color: Look.pill; border.width: 0.5; border.color: Look.fieldRim
+                    Label { anchors.centerIn: parent; text: sheet.labelOf(sheet.dateChoices, sheet.dateFilter) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.dateFilter = sheet.cycleChoice(sheet.dateChoices, sheet.dateFilter) }
+                }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: "Priority:" }
+                Rectangle {
+                    width: 108; height: 24; radius: 6
+                    color: Look.pill; border.width: 0.5; border.color: Look.fieldRim
+                    Label { anchors.centerIn: parent; text: sheet.labelOf(sheet.priorityChoices, sheet.priorityFilter) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.priorityFilter = sheet.cycleChoice(sheet.priorityChoices, sheet.priorityFilter) }
+                }
+            }
+            Row {
+                width: parent.width; spacing: 8
+                Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: "Keyword:" }
+                Rectangle {
+                    width: parent.width - 156; height: 24; radius: 6
+                    color: Look.field; border.width: 1; border.color: textField.activeFocus ? Theme.accent.bg : Look.fieldRim
+                    TextInput {
+                        id: textField
+                        anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
+                        verticalAlignment: Text.AlignVCenter; clip: true
+                        font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
+                        selectionColor: Look.selection; selectedTextColor: Look.text; selectByMouse: true
+                        renderType: Text.NativeRendering
+                    }
+                    Label { visible: textField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "Optional text"; color: Look.second; opacity: 0.6 }
+                }
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter; spacing: 5
+                    Rectangle {
+                        width: 15; height: 15; radius: 3.5; anchors.verticalCenter: parent.verticalCenter
+                        color: sheet.flaggedOnly ? "#ff9500" : Look.field
+                        border.width: sheet.flaggedOnly ? 0 : 1; border.color: Look.fieldRim
+                        Glyph { visible: sheet.flaggedOnly; anchors.centerIn: parent; name: "check"; size: 10; color: "#ffffff" }
+                    }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Flagged" }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.flaggedOnly = !sheet.flaggedOnly }
                 }
             }
         }

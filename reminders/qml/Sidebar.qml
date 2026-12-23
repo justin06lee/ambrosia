@@ -380,6 +380,75 @@ Item {
                 }
             }
 
+            // Custom Smart Lists (0 px when empty)
+            Repeater {
+                model: sidebar.window.customSmartLists
+                Item {
+                    id: smartRow
+                    required property var modelData
+                    readonly property string key: "smart:" + modelData.id
+                    readonly property bool chosen: !sidebar.window.searching && sidebar.window.view === key
+                    width: column.width
+                    height: Look.listRow
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: modelData.name
+
+                    Rectangle {
+                        visible: smartRow.chosen
+                        x: Look.sidebarInset
+                        y: 1
+                        width: parent.width - 2 * Look.sidebarInset
+                        height: parent.height - 2
+                        radius: 10
+                        color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
+                    }
+                    Rectangle {
+                        x: Look.listDiscX
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Look.listDisc
+                        height: Look.listDisc
+                        radius: Look.listDisc / 2
+                        color: Look.shown(smartRow.modelData.color)
+                        opacity: sidebar.front ? 1 : 0.75
+                        Glyph {
+                            anchors.centerIn: parent
+                            name: "smart"
+                            size: 14
+                            color: "white"
+                        }
+                    }
+                    Label {
+                        x: Look.listTextX
+                        width: smartCnt.x - x - 6
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: smartRow.modelData.name
+                        color: sidebar.front ? Look.text : Look.textInactive
+                    }
+                    Label {
+                        id: smartCnt
+                        x: parent.width - Look.listCountEnd - width
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: sidebar.window.customSmartCount(smartRow.modelData)
+                        color: Look.second
+                        opacity: sidebar.front ? 1 : 0.7
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (mouse) => {
+                            sidebar.window.show(smartRow.key);
+                            sidebar.window.takeKeys();
+                            if (mouse.button === Qt.RightButton) {
+                                customSmartMenu.about = smartRow.modelData.id;
+                                customSmartMenu.open();
+                            }
+                        }
+                        onDoubleClicked: sidebar.window.editSmartList(smartRow.modelData.id)
+                    }
+                }
+            }
+
             // The tags: a button each, as many to a line as fit.
             Item {
                 visible: sidebar.window.tags.length > 0
@@ -591,6 +660,16 @@ Item {
         Platform.MenuItem { visible: listMenu.about !== ""; text: "Delete"; enabled: sidebar.window.lists.length > 1; onTriggered: sidebar.window.deleteList(listMenu.about) }
         Platform.MenuSeparator { visible: listMenu.about !== "" }
         Platform.MenuItem { text: "Add List"; onTriggered: sidebar.window.newList() }
+        Platform.MenuItem { text: "New Smart List…"; onTriggered: sidebar.window.newSmartList() }
         Platform.MenuItem { text: "New Group"; onTriggered: sidebar.window.newGroup() }
+    }
+    Platform.Menu {
+        id: customSmartMenu
+        property string about: ""
+        Platform.MenuItem { text: "Edit Smart List…"; enabled: customSmartMenu.about !== ""; onTriggered: sidebar.window.editSmartList(customSmartMenu.about) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Delete Smart List"; enabled: customSmartMenu.about !== ""; onTriggered: sidebar.window.deleteCustomSmartList(customSmartMenu.about) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "New Smart List…"; onTriggered: sidebar.window.newSmartList() }
     }
 }

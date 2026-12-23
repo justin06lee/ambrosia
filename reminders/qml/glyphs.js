@@ -50,4 +50,6 @@ var glyphs = {
     chevronDown: { stroke: "M6.5 9.5L12 15l5.5-5.5", width: 2.2 },
     // A calendar's leaf and a clock, small, beside a date and a time.
     clock: { stroke: circle(12, 12, 8.6) + "M12 7.2V12l3.2 2", width: 1.6 },
+    // A gear for Custom Smart Lists.
+    smart: { stroke: circle(12, 12, 3.6) + "M12 3.8v2.4M12 17.8v2.4M3.8 12h2.4M17.8 12h2.4M6.2 6.2l1.7 1.7M16.1 16.1l1.7 1.7M17.8 6.2l-1.7 1.7M7.9 16.1l-1.7 1.7", width: 1.8 },
 };

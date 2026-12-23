@@ -900,3 +900,29 @@ describe("rich copy/paste and repeating subtask reset", () => {
         expect(reread.sections.map(s => s.name)).toEqual(["Dairy, Eggs & Cheese", "Produce", "Pantry"]);
     });
 });
+
+describe("custom smart lists", () => {
+    test("persists and evaluates custom smart list rules (match all/any, tags, date, priority, flagged, keyword)", () => {
+        const work = list("work", "Work", [
+            reminder("Ship v1", { tags: ["work", "urgent"], priority: 1, flagged: true, due: { date: "2026-12-10", time: "" } }),
+            reminder("Read paper", { tags: ["work"], priority: 9, flagged: false }),
+            reminder("Buy coffee", { tags: ["errands"], flagged: true, due: { date: "2026-12-15", time: "" } }),
+            reminder("Finished item", { tags: ["work", "urgent"], priority: 1, flagged: true, completed: now - 10 }),
+        ]);
+
+        const defs = R.parseSmartLists(R.saveSmartLists([
+            { id: "sm-1", name: "Urgent Work", color: R.red, matchMode: "all", tags: ["work", "urgent"], dateFilter: "today", priority: "high", flaggedOnly: true, text: "ship" },
+            { id: "sm-2", name: "Flagged or Low", color: R.orange, matchMode: "any", tags: [], dateFilter: "any", priority: "low", flaggedOnly: true, text: "" },
+        ]));
+        expect(defs.length).toBe(2);
+        expect(R.countCustomSmartList([work], defs[0], now)).toBe(1);
+        expect(R.countCustomSmartList([work], defs[1], now)).toBe(3);
+
+        const secs = R.sections([work], "smart:sm-1", now, { customSmartLists: defs });
+        expect(secs.length).toBe(1);
+        expect(secs[0].rows.map(r => r.title)).toEqual(["Ship v1"]);
+
+        const anySecs = R.sections([work], "smart:sm-2", now, { customSmartLists: defs });
+        expect(anySecs[0].rows.map(r => r.title)).toEqual(["Ship v1", "Read paper", "Buy coffee"]);
+    });
+});
