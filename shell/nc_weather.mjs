@@ -27,7 +27,7 @@ export function weatherGlyph(kind, night = false) {
 }
 
 function formatHour(hhmm, clock24) {
-    const h = Math.floor((parseInt(hhmm, 10) || 0) / 100) % 24;
+    const h = ((Math.floor((parseInt(hhmm, 10) || 0) / 100) % 24) + 24) % 24;
     if (clock24) return String(h).padStart(2, "0");
     if (h === 0) return "12AM";
     if (h < 12) return `${h}AM`;
@@ -40,6 +40,7 @@ function formatWeekday(dateStr, index) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
     if (!m) return `Day ${index + 1}`;
     const d = new Date(Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)));
+    if (!Number.isFinite(d.getTime())) return `Day ${index + 1}`;
     const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     return names[d.getUTCDay()] || `Day ${index + 1}`;
 }

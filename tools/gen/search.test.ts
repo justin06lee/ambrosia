@@ -564,4 +564,16 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(convertUnits("500 us to ms")?.answer).toBe("0.5 ms");
         expect(convertUnits("0.5 turn to deg")?.answer).toBe("180 °");
     });
+
+    test("blocks prototype property lookups and deep recursion in conversions, math, and world clock", () => {
+        expect(convertUnits("10 constructor to m")).toBeNull();
+        expect(convertUnits("10 m to constructor")).toBeNull();
+        expect(convertUnits("100 constructor")).toBeNull();
+        expect(convertUnits("10 toString to kg")).toBeNull();
+        expect(evaluateQuickInfo("time in constructor")).toBeNull();
+        expect(evaluateQuickInfo("time in toString")).toBeNull();
+        expect(evaluateMath("constructor(1)")).toBeUndefined();
+        expect(evaluateMath("(".repeat(200) + "1" + ")".repeat(200))).toBeUndefined();
+        expect(evaluateMath("-".repeat(200) + "1")).toBeUndefined();
+    });
 });
