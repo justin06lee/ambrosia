@@ -190,6 +190,140 @@ Item {
         }
     }
 
+    // Highlights and Notes list (View ▸ Highlights and Notes, ⌥⌘4).
+    Item {
+        id: highlightsPanel
+        anchors.fill: parent
+        visible: !sidebar.window.showingSearch && sidebar.window.sidebarMode === "highlights"
+
+        function swatchFor(style) {
+            if (style === "green") return "#34c759";
+            if (style === "blue") return "#007aff";
+            if (style === "pink") return "#ff2d55";
+            if (style === "purple") return "#af52de";
+            if (style === "underline" || style === "strike") return "#ff3b30";
+            return "#ffcc00";
+        }
+
+        Column {
+            visible: sidebar.window.currentHighlights.length === 0
+            anchors.centerIn: parent
+            width: parent.width - 24
+            spacing: 4
+            Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: "No Highlights"
+                style: Theme.text.headline
+                color: Theme.color.label.secondary
+            }
+            Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.Wrap
+                text: "Select text and right-click or press ⌃⌘H to highlight."
+                style: Theme.text.footnote
+                color: Theme.color.label.tertiary
+            }
+        }
+
+        ListView {
+            id: highlightsList
+            anchors.fill: parent
+            anchors.topMargin: 6
+            bottomMargin: 10
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: highlightsPanel.visible ? sidebar.window.currentHighlights : []
+            Controls.ScrollBar.vertical: ScrollThumb {}
+
+            delegate: Item {
+                id: hlRow
+                required property var modelData
+                required property int index
+                readonly property bool current: (sidebar.view?.currentPage ?? -1) === modelData.page
+                readonly property bool lit: current && sidebar.window.looksActive
+                width: highlightsList.width
+                height: 54
+
+                Rectangle {
+                    x: 8
+                    width: parent.width - 16
+                    height: parent.height - 4
+                    radius: 8
+                    color: hlRow.current ? Look.highlight(sidebar.window.looksActive)
+                        : (hlArea.containsMouse ? (Look.dark ? "#16ffffff" : "#0c000000") : "transparent")
+                }
+
+                Rectangle {
+                    x: 16
+                    y: 10
+                    width: 4
+                    height: 30
+                    radius: 2
+                    color: hlRow.lit ? "#ffffff" : highlightsPanel.swatchFor(hlRow.modelData.style)
+                }
+
+                Column {
+                    x: 28
+                    y: 7
+                    width: parent.width - 54
+                    spacing: 2
+                    Label {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: "Page " + (hlRow.modelData.page + 1) + (hlRow.modelData.style === "underline" ? " · Underline" : hlRow.modelData.style === "strike" ? " · Strikethrough" : "")
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        color: hlRow.lit ? "#e6ffffff" : Theme.color.label.secondary
+                    }
+                    Label {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: hlRow.modelData.text || "Highlighted Text"
+                        font.pixelSize: 12
+                        color: hlRow.lit ? "#ffffff" : Theme.color.label.primary
+                    }
+                }
+
+                MouseArea {
+                    id: hlArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: {
+                        if (sidebar.view)
+                            sidebar.view.goToPage(hlRow.modelData.page);
+                        sidebar.window.takeKeys();
+                    }
+                }
+
+                Rectangle {
+                    visible: hlArea.containsMouse || rmHlArea.containsMouse
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 18
+                    height: 18
+                    radius: 9
+                    color: rmHlArea.containsMouse ? (hlRow.lit ? "#44ffffff" : "#22ff3b30") : "transparent"
+                    Label {
+                        anchors.centerIn: parent
+                        text: "×"
+                        font.pixelSize: 13
+                        color: hlRow.lit ? "#ffffff" : Theme.color.label.secondary
+                    }
+                    MouseArea {
+                        id: rmHlArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Prefs.removeHighlight(sidebar.window.activeFile, hlRow.modelData.id)
+                    }
+                }
+            }
+        }
+    }
+
     // Bookmarks list (View ▸ Bookmarks, ⌥⌘5; Tools ▸ Add Bookmark, ⌘D).
     Item {
         id: bookmarksPanel

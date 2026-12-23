@@ -79,6 +79,7 @@ Item {
         items: [{ text: "Hide Sidebar", value: "none" }, { text: "Thumbnails", value: "thumbnails" }]
             .concat(toolbar.window.pdf ? [
                 { text: "Table of Contents", value: "outline", enabled: toolbar.window.doc.outline.length > 0 },
+                { text: "Highlights and Notes", value: "highlights" },
                 { text: "Bookmarks", value: "bookmarks" },
             ] : [])
             .concat([{ text: "Contact Sheet", value: "contact" }])

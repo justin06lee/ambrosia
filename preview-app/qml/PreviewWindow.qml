@@ -131,6 +131,7 @@ Window {
     readonly property bool canFind: pdf && document.pageCount > 0
     readonly property string activeFile: files[pdf ? 0 : index] ?? ""
     readonly property var currentBookmarks: pdf ? (Prefs.bookmarks, Prefs.bookmarksFor(activeFile)) : []
+    readonly property var currentHighlights: pdf ? (Prefs.highlights, Prefs.highlightsFor(activeFile)) : []
     readonly property bool currentPageBookmarked: pdf && view ? (Prefs.bookmarks, Prefs.isBookmarked(activeFile, view.currentPage)) : false
     function toggleBookmark() {
         if (!pdf || !showsDocument || !view)
@@ -777,6 +778,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+1", "Meta+Alt+1"]; enabled: win.showsDocument; onActivated: win.act("sidebarNone", () => win.sidebarMode = "none"); onActivatedAmbiguously: win.act("sidebarNone", () => win.sidebarMode = "none") }
     Shortcut { sequences: ["Ctrl+Alt+2", "Meta+Alt+2"]; enabled: win.showsDocument; onActivated: win.act("sidebarThumbnails", () => win.sidebarMode = "thumbnails"); onActivatedAmbiguously: win.act("sidebarThumbnails", () => win.sidebarMode = "thumbnails") }
     Shortcut { sequences: ["Ctrl+Alt+3", "Meta+Alt+3"]; enabled: win.hasOutline; onActivated: win.act("sidebarOutline", () => win.sidebarMode = "outline"); onActivatedAmbiguously: win.act("sidebarOutline", () => win.sidebarMode = "outline") }
+    Shortcut { sequences: ["Ctrl+Alt+4", "Meta+Alt+4"]; enabled: win.canFind; onActivated: win.act("sidebarHighlights", () => win.sidebarMode = "highlights"); onActivatedAmbiguously: win.act("sidebarHighlights", () => win.sidebarMode = "highlights") }
     Shortcut { sequences: ["Ctrl+Alt+5", "Meta+Alt+5"]; enabled: win.canFind; onActivated: win.act("sidebarBookmarks", () => win.sidebarMode = "bookmarks"); onActivatedAmbiguously: win.act("sidebarBookmarks", () => win.sidebarMode = "bookmarks") }
     Shortcut { sequences: ["Ctrl+D", "Meta+D"]; enabled: win.canFind; onActivated: win.act("bookmark", win.toggleBookmark); onActivatedAmbiguously: win.act("bookmark", win.toggleBookmark) }
     Shortcut { sequences: ["Ctrl+Alt+6", "Meta+Alt+6"]; enabled: win.showsDocument; onActivated: win.act("contactSheet", win.toggleContactSheet); onActivatedAmbiguously: win.act("contactSheet", win.toggleContactSheet) }
