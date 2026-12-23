@@ -5133,4 +5133,110 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("84. R2571–R2579 100% repo-wide QJsonParseError, bounded QProcess reads, Command (Ctrl|Meta) parity, reduceMotion infinite loops, private temps & shellcheck fixes stay wired", () => {
+        const missing: string[] = [];
+
+        // 1. 100% repo-wide C/C++ invariants: zero unchecked QJsonDocument::fromJson & zero readAllStandardOutput/Error
+        const cppRoots = [
+            "kit", "style", "decoration", "glass", "input", "files", "settings", "photos",
+            "preview-app", "textedit", "notes", "calendar", "reminders", "mail", "messages",
+            "music", "activity-monitor", "disk-utility", "fontbook", "calculator",
+        ];
+        const walkCpp = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, entry.name);
+                if (entry.isDirectory()) {
+                    walkCpp(full);
+                    continue;
+                }
+                if (!/\.(cpp|h|hpp|cc)$/.test(entry.name)) continue;
+                const rel = full.slice(ROOT.length + 1);
+                const txt = readFileSync(full, "utf8");
+                if (txt.includes("readAllStandardOutput(") || txt.includes("readAllStandardError("))
+                    missing.push(`${rel}: unbounded readAllStandardOutput/Error`);
+                let idx = 0;
+                while (true) {
+                    const pos = txt.indexOf("QJsonDocument::fromJson(", idx);
+                    if (pos < 0) break;
+                    idx = pos + "QJsonDocument::fromJson(".length;
+                    let depth = 1;
+                    let commas = 0;
+                    for (let j = idx; j < txt.length && depth > 0; j++) {
+                        const c = txt[j];
+                        if (c === "(") depth++;
+                        else if (c === ")") depth--;
+                        else if (c === "," && depth === 1) commas++;
+                    }
+                    if (commas === 0) {
+                        const line = txt.slice(0, pos).split("\n").length;
+                        missing.push(`${rel}:${line}: QJsonDocument::fromJson missing QJsonParseError`);
+                    }
+                }
+            }
+        };
+        for (const root of cppRoots) walkCpp(join(ROOT, root));
+
+        // 2. 100% repo-wide QML invariants: Command (Ctrl|Meta) parity & reduceMotion-gated Animation.Infinite UI loops
+        const qmlRoots = [
+            "shell", "kit", "files", "settings", "photos", "preview-app", "textedit", "notes",
+            "calendar", "reminders", "mail", "messages", "music", "activity-monitor",
+            "disk-utility", "fontbook", "calculator", "session", "packaging",
+        ];
+        const caretAllow = new Set(["textedit/qml/EditorWindow.qml", "notes/qml/NotePane.qml"]);
+        const walkQml = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, entry.name);
+                if (entry.isDirectory()) {
+                    walkQml(full);
+                    continue;
+                }
+                if (!entry.name.endsWith(".qml")) continue;
+                const rel = full.slice(ROOT.length + 1);
+                const lines = readFileSync(full, "utf8").split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const s = (lines[i] ?? "").trim();
+                    if (s.startsWith("//")) continue;
+                    if (s.includes("Qt.ControlModifier") && !s.includes("Qt.MetaModifier")
+                        && !s.includes("acceptedModifiers")
+                        && rel !== "settings/qml/KeyboardShortcutsSheet.qml"
+                        && rel !== "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml") {
+                        missing.push(`${rel}:${i + 1}: Qt.ControlModifier without Qt.MetaModifier`);
+                    }
+                    if (s.includes("Animation.Infinite") && !caretAllow.has(rel)) {
+                        const ctx = lines.slice(Math.max(0, i - 4), i + 5).join("\n");
+                        if (!ctx.includes("reduceMotion"))
+                            missing.push(`${rel}:${i + 1}: Animation.Infinite missing reduceMotion gate`);
+                    }
+                }
+            }
+        };
+        for (const root of qmlRoots) walkQml(join(ROOT, root));
+
+        // 3. R2574–R2579 targeted markers
+        if (!readFileSync(join(ROOT, "settings/src/app.cpp"), "utf8").includes("QSaveFile script(path);"))
+            missing.push("settings/src/app.cpp missing atomic QSaveFile KWin zoom script");
+        if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes("privatePrintTempBase()"))
+            missing.push("kit/printing.cpp missing RuntimeLocation privatePrintTempBase()");
+        if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes('ambrosia-mail \\"$3\\"'))
+            missing.push("kit/printing.cpp missing mailto: URI fallback for ambrosia-mail");
+        if (!readFileSync(join(ROOT, "kit/placing.h"), "utf8").includes("id.left(128)"))
+            missing.push("kit/placing.h missing sanitized sessionId path guard");
+        if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes("QStandardPaths::RuntimeLocation"))
+            missing.push("kit/share.h missing RuntimeLocation private temp base");
+        if (!readFileSync(join(ROOT, "kit/livetext.h"), "utf8").includes("QStandardPaths::RuntimeLocation"))
+            missing.push("kit/livetext.h missing RuntimeLocation private OCR temp");
+        if (!readFileSync(join(ROOT, "disk-utility/qml/Sheets.qml"), "utf8").includes("input.Accessible.passwordEdit: true"))
+            missing.push("disk-utility/qml/Sheets.qml missing Accessible.passwordEdit on unlock field");
+        if (!readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install"), "utf8").includes("grep -qx wifi < <(nmcli -t -f TYPE device)"))
+            missing.push("ambrosia-install missing pipefail-safe wifi check");
+        if (!readFileSync(join(ROOT, "tools/shot.sh"), "utf8").includes('trap \'rm -f -- "$inner"\' EXIT INT TERM'))
+            missing.push("tools/shot.sh missing mktemp cleanup trap");
+        if (!readFileSync(join(ROOT, "shell/nc_photos.mjs"), "utf8").includes("Number.isFinite(now.getTime())"))
+            missing.push("shell/nc_photos.mjs missing invalid Date guard in dailyFeaturedIndex");
+
+        expect(missing).toEqual([]);
+    });
 });
