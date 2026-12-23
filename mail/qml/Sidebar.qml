@@ -15,6 +15,7 @@ Item {
     property var smartMailboxes: []
     property var smartCountFn: null
     property var customMailboxes: []
+    property var extraFavorites: []
     signal selectMailbox(string key)
     signal addAccountRequested()
     signal exportMailboxRequested()
@@ -23,6 +24,7 @@ Item {
     signal newSmartMailboxRequested()
     signal editSmartMailboxRequested(string smartId)
     signal deleteSmartMailboxRequested(string smartId)
+    signal removeFavoriteRequested(string favKey)
 
     width: Look.sidebarWidth
     clip: true
@@ -181,6 +183,16 @@ Item {
                 BoxRow { key: "archive"; iconName: "archive"; label: "Archive";    badgeCount: 0 }
                 BoxRow { key: "junk";    iconName: "junk";    label: "Junk";       badgeCount: 0 }
                 BoxRow { key: "trash";   iconName: "trash";   label: "Trash";      badgeCount: 0 }
+                Repeater {
+                    model: sidebar.extraFavorites
+                    BoxRow {
+                        required property var modelData
+                        key: modelData.key || ""
+                        iconName: modelData.icon || "folder"
+                        label: modelData.label || "Favorite"
+                        badgeCount: (sidebar.rev, modelData.key && !modelData.key.startsWith("smart:") ? MailStore.countFor(modelData.key, true) : 0)
+                    }
+                }
 
                 SectionHead { text: "Smart Mailboxes" }
                 BoxRow { key: "unread";  iconName: "inbox";   label: "Unread";     badgeCount: (sidebar.rev, MailStore.countFor("unread", true)) }
@@ -249,6 +261,13 @@ Item {
         readonly property string smartId: isSmart ? targetBox.slice(6) : ""
         readonly property bool isCustom: targetBox.startsWith("custom:")
         readonly property string customId: isCustom ? targetBox.slice(7) : ""
+        readonly property bool isExtraFav: (sidebar.extraFavorites || []).some(f => f.key === targetBox)
+
+        Platform.MenuItem {
+            visible: boxMenu.isExtraFav
+            text: "Remove from Favorites"
+            onTriggered: sidebar.removeFavoriteRequested(boxMenu.targetBox)
+        }
 
         Platform.MenuItem {
             visible: boxMenu.isSmart

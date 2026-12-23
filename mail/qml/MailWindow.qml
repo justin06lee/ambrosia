@@ -174,6 +174,47 @@ Window {
             selectedId = "";
         }
     }
+    readonly property var extraFavorites: {
+        try {
+            const parsed = JSON.parse(Prefs.extraFavoritesJson || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    function addFavoriteByName(name) {
+        const n = String(name || "").trim();
+        if (n === "") return;
+        const map = {
+            "All Inboxes": { key: "inbox", icon: "inbox", label: "All Inboxes" },
+            "All Sent": { key: "sent", icon: "sent", label: "All Sent" },
+            "All Drafts": { key: "drafts", icon: "drafts", label: "All Drafts" },
+            "Flagged": { key: "flagged", icon: "flag", label: "Flagged" },
+            "Unread": { key: "unread", icon: "inbox", label: "Unread" },
+            "VIP": { key: "vip", icon: "flag", label: "VIPs" },
+            "Today": { key: "inbox", icon: "inbox", label: "Today" },
+            "Trash": { key: "trash", icon: "trash", label: "Trash" },
+            "Archive": { key: "archive", icon: "archive", label: "Archive" },
+            "Junk": { key: "junk", icon: "junk", label: "Junk" },
+        };
+        let entry = map[n];
+        if (!entry) {
+            const cmb = customMailboxes.find(m => m.name === n);
+            if (cmb) entry = { key: "custom:" + cmb.id, icon: "folder", label: cmb.name };
+            else entry = { key: "account:" + n, icon: "folder", label: n };
+        }
+        const builtin = ["inbox", "vip", "drafts", "sent", "flagged", "archive", "junk", "trash"];
+        if (builtin.indexOf(entry.key) >= 0 && entry.label !== "Today") {
+            selectMailbox(entry.key);
+            return;
+        }
+        if (!extraFavorites.some(f => f.key === entry.key && f.label === entry.label))
+            Prefs.extraFavoritesJson = JSON.stringify(extraFavorites.concat([entry]));
+        selectMailbox(entry.key);
+    }
+    function removeExtraFavorite(key) {
+        Prefs.extraFavoritesJson = JSON.stringify(extraFavorites.filter(f => f.key !== key));
+    }
     function matchesSmartRule(m, r) {
         const val = String(r.value || "").trim().toLowerCase();
         if (val === "") return true;
@@ -815,6 +856,7 @@ Window {
             smartMailboxes: win.smartMailboxes
             smartCountFn: win.smartMailboxCount
             customMailboxes: win.customMailboxes
+            extraFavorites: win.extraFavorites
             onSelectMailbox: key => { win.mailbox = key; win.selectedId = ""; }
             onAddAccountRequested: win.openAddAccount()
             onExportMailboxRequested: win.exportCurrentMailbox()
@@ -823,6 +865,7 @@ Window {
             onNewSmartMailboxRequested: win.openNewSmartMailbox()
             onEditSmartMailboxRequested: id => win.editSmartMailbox(id)
             onDeleteSmartMailboxRequested: id => win.deleteSmartMailbox(id)
+            onRemoveFavoriteRequested: key => win.removeExtraFavorite(key)
         }
 
         // Pane 2: Message List (392 pt wide, matching macOS 26.6.2 Mail hairline at x=608 pt!)
@@ -1612,7 +1655,11 @@ Window {
         }
         ConnectionDoctorSheet { id: connectionDoctorSheet; visible: false }
         PreviousRecipientsSheet { id: previousRecipientsSheet; visible: false }
-        NewFavoriteSheet { id: newFavoriteSheet; visible: false }
+        NewFavoriteSheet {
+            id: newFavoriteSheet
+            visible: false
+            onAdded: mailboxName => win.addFavoriteByName(mailboxName)
+        }
         DeliveryFallbackSheet {
             id: deliveryFallbackSheet
             visible: false

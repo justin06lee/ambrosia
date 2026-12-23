@@ -48,12 +48,20 @@ Item {
         const fmt = (d) => (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear() + ",   9:00 AM";
         startText = fmt(now);
         endText = fmt(later);
+        oofEnabled = Prefs.oofEnabled;
+        scheduleMode = Prefs.oofScheduleMode || "Until disabled";
+        internalEdit.text = Prefs.oofInternalReply || "";
+        externalEdit.text = Prefs.oofExternalReply || "";
         menuOpen = false;
         showSpinner = false;
         visible = true;
     }
 
     function dismiss() {
+        Prefs.oofEnabled = oofEnabled;
+        Prefs.oofScheduleMode = scheduleMode;
+        Prefs.oofInternalReply = internalEdit.text;
+        Prefs.oofExternalReply = externalEdit.text;
         menuOpen = false;
         visible = false;
     }
