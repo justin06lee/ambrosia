@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "focus_schedule.mjs" as FocusSched
 
 // The shell's settings, kept in ~/.config/ambrosia/settings.json, which the
 // Settings app reads and writes too: a change from either reaches the other.
@@ -25,6 +26,11 @@ Singleton {
     property alias scrollBarVisibility: adapter.scrollBarVisibility
     property alias doNotDisturb: adapter.doNotDisturb
     property alias dndUntil: adapter.dndUntil
+    property alias focusMode: adapter.focusMode
+    property alias focusSchedules: adapter.focusSchedules
+    property alias focusCustomList: adapter.focusCustomList
+    property string focusAutoActive: ""
+    property string focusDismissedSchedule: ""
     property alias airdrop: adapter.airdrop
     property alias stageManager: adapter.stageManager
     // The desktop picture: "nectar" (ours, day or night with the appearance),
@@ -135,7 +141,7 @@ Singleton {
     property string lastWritten: ""
     readonly property var managedKeys: [
         "dock", "dockFolders", "appearance", "dark", "accent", "accentMode", "glassTint",
-        "highlightColor", "iconStyle", "scrollBarVisibility", "doNotDisturb", "dndUntil", "airdrop",
+        "highlightColor", "iconStyle", "scrollBarVisibility", "doNotDisturb", "dndUntil", "focusMode", "focusSchedules", "focusCustomList", "airdrop",
         "stageManager", "wallpaper", "wallpaperFit", "wallpaperRecent",
         "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
@@ -239,6 +245,9 @@ Singleton {
             property string scrollBarVisibility: "auto"
             property bool doNotDisturb: false
             property double dndUntil: 0
+            property string focusMode: ""
+            property string focusSchedules: ""
+            property string focusCustomList: ""
             property string airdrop: "contacts"
             property bool stageManager: false
             property string wallpaper: "nectar"
@@ -322,15 +331,39 @@ Singleton {
         }
     }
 
-    // Automatically turns off timed Do Not Disturb when dndUntil expires.
+    // Automatically turns off timed Focus when dndUntil expires and applies
+    // enabled Focus schedules (e.g. Sleep 22:00–07:00), respecting manual off.
     Timer {
         interval: 15000
         repeat: true
-        running: settings.doNotDisturb && settings.dndUntil > 0
+        running: (settings.doNotDisturb && settings.dndUntil > 0) || FocusSched.hasEnabledSchedule(settings.focusSchedules)
         onTriggered: {
-            if (Date.now() >= settings.dndUntil) {
+            if (settings.doNotDisturb && settings.dndUntil > 0 && Date.now() >= settings.dndUntil) {
                 settings.doNotDisturb = false;
                 settings.dndUntil = 0;
+                settings.focusMode = "";
+            }
+            const want = FocusSched.scheduledFocus(new Date(), settings.focusSchedules);
+            if (want !== "") {
+                if (!settings.doNotDisturb) {
+                    if (settings.focusAutoActive === want) {
+                        // User manually turned off this scheduled focus; don't re-enable until window ends.
+                        settings.focusDismissedSchedule = want;
+                        settings.focusAutoActive = "";
+                    } else if (settings.focusDismissedSchedule !== want) {
+                        settings.focusMode = want;
+                        settings.dndUntil = 0;
+                        settings.doNotDisturb = true;
+                        settings.focusAutoActive = want;
+                    }
+                }
+            } else {
+                settings.focusDismissedSchedule = "";
+                if (settings.focusAutoActive !== "" && settings.doNotDisturb && settings.focusMode === settings.focusAutoActive && settings.dndUntil <= 0) {
+                    settings.doNotDisturb = false;
+                    settings.focusMode = "";
+                }
+                settings.focusAutoActive = "";
             }
         }
     }
