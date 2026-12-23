@@ -819,4 +819,20 @@ describe("rich copy/paste and repeating subtask reset", () => {
         expect(archivedKids[0].title).toBe("Clear inbox");
         expect(archivedKids[0].completed).not.toBe(0);
     });
+
+    test("importIcsList imports VTODO files into unique list ids and ignores empty calendars", () => {
+        const src = list("errands", "Errands", [
+            reminder("Pick up dry cleaning", { flagged: true, tags: ["home"] }),
+            reminder("Bring ticket", { parent: "pick-up-dry-cleaning" }),
+        ]);
+        const ics = R.writeList(src);
+        const imported = R.importIcsList(ics, "Fallback", ["errands"], 4, now);
+        expect(imported).not.toBeNull();
+        expect(imported.name).toBe("Errands");
+        expect(imported.id).not.toBe("errands");
+        expect(imported.order).toBe(4);
+        expect(imported.reminders.length).toBe(2);
+        expect(imported.reminders[0].tags).toEqual(["home"]);
+        expect(R.importIcsList("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n", "Empty", [], 0, now)).toBeNull();
+    });
 });

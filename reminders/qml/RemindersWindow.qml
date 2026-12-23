@@ -743,6 +743,38 @@ Window {
         Store.removeTemplate(id);
         templatesSheet.templates = loadTemplates();
     }
+    function importIcsFiles(files) {
+        if (!files || files.length === 0)
+            return;
+        commitEdit();
+        const taken = lists.map(l => l.id);
+        let nextOrder = lists.reduce((top, l) => Math.max(top, l.order + 1), 0);
+        const imported = [];
+        const nowMs = Date.now();
+        for (const item of files) {
+            if (!item || !item.text)
+                continue;
+            const made = Logic.importIcsList(item.text, item.name, taken, nextOrder, nowMs);
+            if (!made)
+                continue;
+            taken.push(made.id);
+            nextOrder += 1;
+            imported.push(made);
+        }
+        if (imported.length === 0)
+            return;
+        change(imported.map(l => l.id), () => {
+            for (const l of imported)
+                lists.push(l);
+        });
+        view = "list:" + imported[imported.length - 1].id;
+    }
+    function exportCurrentListTo(url) {
+        if (currentList === null)
+            return false;
+        commitEdit();
+        return App.writeIcsFile(url, Logic.writeList(currentList));
+    }
     // These chosen, those of them that are listed; `lead` the one the
     // keys go from.
     function rechoose(keys, lead) {

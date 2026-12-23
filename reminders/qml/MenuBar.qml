@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import Qt.labs.platform as Platform
 import Reminders
@@ -60,6 +61,29 @@ Platform.MenuBar {
         onTriggered: bar.reminders.setSmart(key, !Prefs.shows(key))
     }
 
+    Platform.FileDialog {
+        id: importer
+        title: "Import Reminders"
+        fileMode: Platform.FileDialog.OpenFiles
+        nameFilters: ["Calendar files (*.ics)", "All files (*)"]
+        onAccepted: bar.reminders.importIcsFiles(files.map(file => App.readIcsFile(file)).filter(file => file && file.text))
+    }
+    Platform.FileDialog {
+        id: exporter
+        title: "Export List"
+        fileMode: Platform.FileDialog.SaveFile
+        nameFilters: ["Calendar files (*.ics)", "All files (*)"]
+        onAccepted: bar.reminders.exportCurrentListTo(file)
+    }
+    function exportCurrentList() {
+        const list = bar.reminders.currentList;
+        if (list === null)
+            return;
+        const safe = String(list.name || "Reminders").replace(/[\/\\:]/g, "-");
+        exporter.currentFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + safe + ".ics";
+        exporter.open();
+    }
+
     Menu {
         title: "File"
         Platform.MenuItem { text: "New Reminder"; shortcut: "Ctrl+N"; enabled: bar.reminders.canAdd; onTriggered: bar.reminders.act("new", bar.reminders.newReminder) }
@@ -69,6 +93,9 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Save as Template…"; enabled: bar.reminders.currentList !== null; onTriggered: bar.reminders.saveAsTemplate() }
         Platform.MenuItem { text: "View Templates…"; onTriggered: bar.reminders.showTemplates() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Import…"; onTriggered: importer.open() }
+        Platform.MenuItem { text: "Export List…"; enabled: bar.reminders.currentList !== null; onTriggered: bar.exportCurrentList() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Show Info"
