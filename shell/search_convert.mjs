@@ -240,6 +240,9 @@ const IMPLICIT_TARGET = {
     "km/h": "mph", kph: "mph", kmh: "mph",
     mph: "km/h",
     pyeong: "m2", "평": "m2",
+    m2: "ft2", sqm: "ft2", ft2: "m2", sqft: "m2",
+    ha: "acres", hectare: "acres", hectares: "acres",
+    acre: "ha", acres: "ha",
     mach: "km/h",
     gbps: "mb/s",
     mbps: "mb/s",
@@ -282,8 +285,8 @@ export function convertUnits(raw, rates = null, prefs = null) {
 
     const m = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*([$€£¥₩]|sq\s+[a-z]{1,2}|[a-zA-Zµ°/²2평근]+(?:\s+oz)?)\s+(?:to|in|as|->)\s+([$€£¥₩]|sq\s+[a-z]{1,2}|[a-zA-Zµ°/²2평근]+(?:\s+oz)?)$/i);
     if (!m) {
-        // Implicit single-unit Spotlight conversion (e.g. "72 f", "22 c", "300 k", "10 km", "150 lb", "60 mph", "32 pyeong").
-        const single = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*(°?[cfk]|celsius|fahrenheit|kelvin|[a-zA-Z/평근]+(?:\s+oz)?)$/i);
+        // Implicit single-unit Spotlight conversion (e.g. "72 f", "22 c", "300 k", "10 km", "150 lb", "60 mph", "32 pyeong", "100 m2").
+        const single = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*(°?[cfk]|celsius|fahrenheit|kelvin|[a-zA-Z/²2평근]+(?:\s+oz)?)$/i);
         if (!single) return null;
         const value = parseFloat(single[1].replace(/,/g, ""));
         if (!Number.isFinite(value)) return null;
@@ -397,18 +400,31 @@ export function evaluateMath(raw) {
     }
 
     const src = trimmed
+        .replace(/[−–]/g, "-")
         .replace(/[×]/g, "*")
         .replace(/÷/g, "/")
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
         .replace(/(\d)\s*[xX]\s*(\d)/g, "$1*$2")
-        .replace(/[\s,]/g, "");
+        .replace(/[\s,]/g, "")
+        .replace(/\)(?=\(|\d)/g, ")*")
+        .replace(/(^|[^a-zA-Z0-9_])(\d+(?:\.\d+)?)(?=\()/g, "$1$2*")
+        .replace(/(^|[^a-zA-Z0-9_])(\d+(?:\.\d+)?)(?=(?:pi|tau|sqrt|cbrt|abs|sin|cos|tan|asin|acos|atan|ln|log|log10|log2|floor|ceil|round|exp)\b)/gi, "$1$2*");
 
-    // Must contain an operator or math function/constant so plain numbers ("42") don't trigger Calculator.
-    const hasOp = /[-+*/%^]/.test(src.replace(/^[-+]/, "")) || /^[a-z]+\(/i.test(src) || /\b(pi|tau)\b/i.test(src);
-    if (!hasOp || /[^a-zA-Z0-9.+\-*/%^()]/.test(src)) return undefined;
+    // Must contain an operator, factorial, or math function/constant so plain numbers ("42") don't trigger Calculator.
+    const hasOp = /[-+*/%^!]/.test(src.replace(/^[-+]/, "")) || /^[a-z]+\(/i.test(src) || /\b(pi|tau)\b/i.test(src);
+    if (!hasOp || /[^a-zA-Z0-9.+\-*/%^!()]/.test(src)) return undefined;
+
+    function factorial(n) {
+        if (!Number.isInteger(n) || n < 0 || n > 170) throw 0;
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+    }
 
     let at = 0;
     const peek = () => src[at];
-    function primary() {
+    function atom() {
         if (peek() === "(") {
             at++;
             const val = sum();
@@ -436,6 +452,14 @@ export function evaluateMath(raw) {
         if (!num) throw 0;
         at += num[0].length;
         return parseFloat(num[0]);
+    }
+    function primary() {
+        let val = atom();
+        while (peek() === "!") {
+            at++;
+            val = factorial(val);
+        }
+        return val;
     }
     function unary() {
         if (peek() === "-") { at++; return -unary(); }

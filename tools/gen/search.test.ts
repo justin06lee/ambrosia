@@ -32,6 +32,9 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(convertUnits("10 km")?.answer).toBe("6.2137 mi");
         expect(convertUnits("150 lb")?.answer).toBe("68.0389 kg");
         expect(convertUnits("60 mph")?.answer).toBe("96.5606 km/h");
+        expect(convertUnits("100 m2")?.answer).toBe("1076.39 ft²");
+        expect(convertUnits("500 sqft")?.answer).toBe("46.4515 m²");
+        expect(convertUnits("2 acres")?.answer).toBe("0.809371 ha");
     });
 
     test("converts currencies using live or default rates, detects web targets, and parses local index lines", () => {
@@ -55,6 +58,14 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateMath("log10(1000) * 4")).toBe("12");
         expect(evaluateMath("2 * pi")).toBe(String(parseFloat((2 * Math.PI).toPrecision(12))));
         expect(evaluateMath("12 x 8")).toBe("96");
+        expect(evaluateMath("10 − 3")).toBe("7");
+        expect(evaluateMath("5!")).toBe("120");
+        expect(evaluateMath("(2 + 3)!")).toBe("120");
+        expect(evaluateMath("3² + 2³")).toBe("17");
+        expect(evaluateMath("2(3 + 4)")).toBe("14");
+        expect(evaluateMath("(2 + 3)(4 + 5)")).toBe("45");
+        expect(evaluateMath("2pi")).toBe(String(parseFloat((2 * Math.PI).toPrecision(12))));
+        expect(evaluateMath("2sqrt(9)")).toBe("6");
         expect(evaluateMath("42")).toBeUndefined();
     });
 

@@ -48,10 +48,13 @@ inline QString kitTesseractLangs(const QString &bin)
 
     QProcess listProc;
     listProc.start(bin, {QStringLiteral("--list-langs")});
-    if (!listProc.waitForStarted(2000) || !listProc.waitForFinished(3000)
-        || listProc.exitStatus() != QProcess::NormalExit || listProc.exitCode() != 0) {
+    if (!listProc.waitForStarted(2000) || !listProc.waitForFinished(3000)) {
+        listProc.kill();
+        listProc.waitForFinished(1000);
         return s_cached;
     }
+    if (listProc.exitStatus() != QProcess::NormalExit || listProc.exitCode() != 0)
+        return s_cached;
     QSet<QString> installed;
     const QStringList lines = QString::fromUtf8(listProc.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     for (const QString &raw : lines) {
@@ -126,6 +129,7 @@ inline QString kitExtractLiveText(const QImage &image)
     proc.start(bin, args);
     if (!proc.waitForStarted(3000) || !proc.waitForFinished(12000)) {
         proc.kill();
+        proc.waitForFinished(1000);
         return {};
     }
     if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0)
