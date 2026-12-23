@@ -143,6 +143,37 @@ Window {
             selectedId = "";
         }
     }
+    readonly property var customMailboxes: {
+        try {
+            const parsed = JSON.parse(Prefs.customMailboxesJson || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    function saveCustomMailboxes(list) {
+        Prefs.customMailboxesJson = JSON.stringify(list);
+        rev += 1;
+    }
+    function createCustomMailbox(location, name) {
+        const trimmed = String(name || "").trim();
+        if (trimmed === "") return;
+        const id = "mb-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+        saveCustomMailboxes(customMailboxes.concat([{ id: id, name: trimmed, location: String(location || "On My Mac") }]));
+        mailbox = "custom:" + id;
+        selectedId = "";
+    }
+    function deleteCustomMailbox(id) {
+        const key = "custom:" + id;
+        const msgs = MailStore.filtered(key, "all", "", false);
+        for (let i = 0; i < msgs.length; ++i)
+            MailStore.moveMessage(msgs[i].id, "trash");
+        saveCustomMailboxes(customMailboxes.filter(m => m.id !== id));
+        if (mailbox === key) {
+            mailbox = "inbox";
+            selectedId = "";
+        }
+    }
     function matchesSmartRule(m, r) {
         const val = String(r.value || "").trim().toLowerCase();
         if (val === "") return true;
@@ -233,6 +264,11 @@ Window {
             const sid = mailbox.slice(6);
             const smb = smartMailboxes.find(s => s.id === sid);
             return smb ? smb.name : "Smart Mailbox";
+        }
+        if (mailbox.startsWith("custom:")) {
+            const cid = mailbox.slice(7);
+            const cmb = customMailboxes.find(m => m.id === cid);
+            return cmb ? cmb.name : "Mailbox";
         }
         return names[mailbox] || "Mail";
     }
@@ -445,7 +481,16 @@ Window {
         onTriggered: MailStore.syncAll()
     }
     function openAddAccount() { accountSheet.visible = true; }
-    function openNewMailbox() { newMailboxSheet.open(); }
+    function openNewMailbox() {
+        const locs = ["On My Mac"];
+        for (const a of (MailStore.accounts || [])) {
+            const n = String(a.name || "").trim();
+            if (n !== "" && locs.indexOf(n) < 0) locs.push(n);
+        }
+        newMailboxSheet.locations = locs;
+        newMailboxSheet.location = locs[0];
+        newMailboxSheet.open();
+    }
     function openNewSmartMailbox() { smartMailboxSheet.open(); }
     function openNewFavorite() { newFavoriteSheet.open(); }
     function openDeliveryFallback(reason) { deliveryFallbackSheet.open(reason); }
@@ -769,9 +814,12 @@ Window {
             rev: win.rev
             smartMailboxes: win.smartMailboxes
             smartCountFn: win.smartMailboxCount
+            customMailboxes: win.customMailboxes
             onSelectMailbox: key => { win.mailbox = key; win.selectedId = ""; }
             onAddAccountRequested: win.openAddAccount()
             onExportMailboxRequested: win.exportCurrentMailbox()
+            onNewMailboxRequested: win.openNewMailbox()
+            onDeleteCustomMailboxRequested: id => win.deleteCustomMailbox(id)
             onNewSmartMailboxRequested: win.openNewSmartMailbox()
             onEditSmartMailboxRequested: id => win.editSmartMailbox(id)
             onDeleteSmartMailboxRequested: id => win.deleteSmartMailbox(id)
@@ -1095,12 +1143,30 @@ Window {
                 }
                 Platform.MenuSeparator {}
                 Platform.Menu {
+                    id: moveMsgMenu
                     title: "Move to"
                     enabled: win.selectedId !== ""
                     Platform.MenuItem { text: "Inbox"; enabled: win.mailbox !== "inbox"; onTriggered: { const next = win.nextAfterRemoving(win.selectedId); MailStore.moveMessage(win.selectedId, "inbox"); win.selectedId = next; } }
                     Platform.MenuItem { text: "Archive"; enabled: win.mailbox !== "archive"; onTriggered: win.archiveSelected() }
                     Platform.MenuItem { text: "Junk"; enabled: win.mailbox !== "junk"; onTriggered: win.junkSelected() }
                     Platform.MenuItem { text: "Trash"; enabled: win.mailbox !== "trash"; onTriggered: win.deleteSelected() }
+                    Platform.MenuSeparator { visible: win.customMailboxes.length > 0 }
+                    Instantiator {
+                        model: win.customMailboxes
+                        delegate: Platform.MenuItem {
+                            required property var modelData
+                            readonly property string targetKey: "custom:" + modelData.id
+                            text: modelData.name || "Mailbox"
+                            enabled: win.mailbox !== targetKey
+                            onTriggered: {
+                                const next = win.nextAfterRemoving(win.selectedId);
+                                MailStore.moveMessage(win.selectedId, targetKey);
+                                win.selectedId = next;
+                            }
+                        }
+                        onObjectAdded: (idx, item) => moveMsgMenu.addItem(item)
+                        onObjectRemoved: (idx, item) => moveMsgMenu.removeItem(item)
+                    }
                 }
                 Platform.MenuItem { text: "Archive"; enabled: win.selectedId !== ""; onTriggered: win.archiveSelected() }
                 Platform.MenuItem { text: "Move to Junk"; enabled: win.selectedId !== ""; onTriggered: win.junkSelected() }
@@ -1533,7 +1599,11 @@ Window {
             }
         }
         AccountSheet { id: accountSheet; visible: false }
-        NewMailboxSheet { id: newMailboxSheet; visible: false }
+        NewMailboxSheet {
+            id: newMailboxSheet
+            visible: false
+            onCreated: (loc, name) => win.createCustomMailbox(loc, name)
+        }
         SmartMailboxSheet {
             id: smartMailboxSheet
             visible: false

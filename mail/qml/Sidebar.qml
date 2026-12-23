@@ -14,9 +14,12 @@ Item {
     property int rev: 0
     property var smartMailboxes: []
     property var smartCountFn: null
+    property var customMailboxes: []
     signal selectMailbox(string key)
     signal addAccountRequested()
     signal exportMailboxRequested()
+    signal newMailboxRequested()
+    signal deleteCustomMailboxRequested(string customId)
     signal newSmartMailboxRequested()
     signal editSmartMailboxRequested(string smartId)
     signal deleteSmartMailboxRequested(string smartId)
@@ -196,6 +199,17 @@ Item {
                 BoxRow { key: "account:On My Mac"; iconName: "folder"; label: "On My Mac"; badgeCount: (sidebar.rev, MailStore.countFor("account:On My Mac", false)) }
 
                 Repeater {
+                    model: sidebar.customMailboxes
+                    BoxRow {
+                        required property var modelData
+                        key: "custom:" + modelData.id
+                        iconName: "folder"
+                        label: modelData.name || "Mailbox"
+                        badgeCount: (sidebar.rev, MailStore.countFor("custom:" + modelData.id, true))
+                    }
+                }
+
+                Repeater {
                     model: MailStore.accounts
                     BoxRow {
                         required property var modelData
@@ -233,6 +247,8 @@ Item {
         property string targetBox: "inbox"
         readonly property bool isSmart: targetBox.startsWith("smart:")
         readonly property string smartId: isSmart ? targetBox.slice(6) : ""
+        readonly property bool isCustom: targetBox.startsWith("custom:")
+        readonly property string customId: isCustom ? targetBox.slice(7) : ""
 
         Platform.MenuItem {
             visible: boxMenu.isSmart
@@ -244,7 +260,13 @@ Item {
             text: "Delete Smart Mailbox"
             onTriggered: sidebar.deleteSmartMailboxRequested(boxMenu.smartId)
         }
-        Platform.MenuSeparator { visible: boxMenu.isSmart }
+        Platform.MenuItem {
+            visible: boxMenu.isCustom
+            text: "Delete Mailbox"
+            onTriggered: sidebar.deleteCustomMailboxRequested(boxMenu.customId)
+        }
+        Platform.MenuSeparator { visible: boxMenu.isSmart || boxMenu.isCustom }
+        Platform.MenuItem { text: "New Mailbox…"; onTriggered: sidebar.newMailboxRequested() }
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: sidebar.newSmartMailboxRequested() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get New Mail"; onTriggered: MailStore.syncAll() }
