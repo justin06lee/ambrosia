@@ -77,6 +77,8 @@ Item {
         color: pop.bgColor
         border.width: 1
         border.color: pop.rimColor
+        Accessible.role: Accessible.Dialog
+        Accessible.name: "Create Quick Event"
 
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -138,9 +140,17 @@ Item {
                     selectionColor: Theme.textHighlight
                     selectedTextColor: pop.inkPrimary
                     selectByMouse: true
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Quick Event"
                     Keys.onReturnPressed: pop.commit()
                     Keys.onEnterPressed: pop.commit()
                     Keys.onEscapePressed: pop.dismiss()
+                    Keys.onPressed: (event) => {
+                        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+                            pop.dismiss();
+                            event.accepted = true;
+                        }
+                    }
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.RightButton
