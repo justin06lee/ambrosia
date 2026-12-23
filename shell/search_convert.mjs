@@ -413,29 +413,73 @@ export function evaluateMath(raw) {
 
 const WORLD_CITIES = {
     utc: { name: "UTC", tz: "UTC" }, gmt: { name: "GMT", tz: "UTC" },
+    pst: { name: "Pacific Time", tz: "America/Los_Angeles" }, pdt: { name: "Pacific Time", tz: "America/Los_Angeles" }, pt: { name: "Pacific Time", tz: "America/Los_Angeles" },
+    mst: { name: "Mountain Time", tz: "America/Denver" }, mdt: { name: "Mountain Time", tz: "America/Denver" }, mt: { name: "Mountain Time", tz: "America/Denver" },
+    cst: { name: "Central Time", tz: "America/Chicago" }, cdt: { name: "Central Time", tz: "America/Chicago" }, ct: { name: "Central Time", tz: "America/Chicago" },
+    est: { name: "Eastern Time", tz: "America/New_York" }, edt: { name: "Eastern Time", tz: "America/New_York" }, et: { name: "Eastern Time", tz: "America/New_York" },
+    bst: { name: "London", tz: "Europe/London" },
+    cet: { name: "Central European Time", tz: "Europe/Paris" }, cest: { name: "Central European Time", tz: "Europe/Paris" },
+    ist: { name: "India Standard Time", tz: "Asia/Kolkata" },
+    kst: { name: "Korea Standard Time", tz: "Asia/Seoul" },
+    jst: { name: "Japan Standard Time", tz: "Asia/Tokyo" },
+    sgt: { name: "Singapore", tz: "Asia/Singapore" },
+    hkt: { name: "Hong Kong", tz: "Asia/Hong_Kong" },
+    aest: { name: "Sydney", tz: "Australia/Sydney" }, aedt: { name: "Sydney", tz: "Australia/Sydney" },
     sf: { name: "San Francisco", tz: "America/Los_Angeles" },
     "san francisco": { name: "San Francisco", tz: "America/Los_Angeles" },
     cupertino: { name: "Cupertino", tz: "America/Los_Angeles" },
     la: { name: "Los Angeles", tz: "America/Los_Angeles" },
     "los angeles": { name: "Los Angeles", tz: "America/Los_Angeles" },
     seattle: { name: "Seattle", tz: "America/Los_Angeles" },
+    vancouver: { name: "Vancouver", tz: "America/Vancouver" },
+    denver: { name: "Denver", tz: "America/Denver" },
+    austin: { name: "Austin", tz: "America/Chicago" },
     chicago: { name: "Chicago", tz: "America/Chicago" },
+    boston: { name: "Boston", tz: "America/New_York" },
     nyc: { name: "New York", tz: "America/New_York" },
     "new york": { name: "New York", tz: "America/New_York" },
     toronto: { name: "Toronto", tz: "America/Toronto" },
     london: { name: "London", tz: "Europe/London" },
     paris: { name: "Paris", tz: "Europe/Paris" },
+    amsterdam: { name: "Amsterdam", tz: "Europe/Amsterdam" },
     berlin: { name: "Berlin", tz: "Europe/Berlin" },
+    madrid: { name: "Madrid", tz: "Europe/Madrid" },
+    rome: { name: "Rome", tz: "Europe/Rome" },
+    stockholm: { name: "Stockholm", tz: "Europe/Stockholm" },
     zurich: { name: "Zurich", tz: "Europe/Zurich" },
     dubai: { name: "Dubai", tz: "Asia/Dubai" },
+    mumbai: { name: "Mumbai", tz: "Asia/Kolkata" },
+    bangalore: { name: "Bangalore", tz: "Asia/Kolkata" },
     singapore: { name: "Singapore", tz: "Asia/Singapore" },
     "hong kong": { name: "Hong Kong", tz: "Asia/Hong_Kong" },
     taipei: { name: "Taipei", tz: "Asia/Taipei" },
+    beijing: { name: "Beijing", tz: "Asia/Shanghai" },
     shanghai: { name: "Shanghai", tz: "Asia/Shanghai" },
     seoul: { name: "Seoul", tz: "Asia/Seoul" },
     tokyo: { name: "Tokyo", tz: "Asia/Tokyo" },
     sydney: { name: "Sydney", tz: "Australia/Sydney" },
 };
+
+function tzOffsetMinutes(date, timeZone) {
+    const parts = {};
+    for (const p of new Intl.DateTimeFormat("en-US", {
+        timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false,
+    }).formatToParts(date)) {
+        if (p.type !== "literal") parts[p.type] = Number(p.value);
+    }
+    const h = parts.hour === 24 ? 0 : (parts.hour || 0);
+    const asUtc = Date.UTC(parts.year || 1970, (parts.month || 1) - 1, parts.day || 1, h, parts.minute || 0);
+    return Math.round((asUtc - Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes())) / 60000);
+}
+
+function formatClockTime(hour, minute, clock24) {
+    const mm = String(minute).padStart(2, "0");
+    if (clock24) return `${String(hour).padStart(2, "0")}:${mm}`;
+    const ap = hour >= 12 ? "PM" : "AM";
+    const h12 = hour % 12 === 0 ? 12 : hour % 12;
+    return `${h12}:${mm} ${ap}`;
+}
 
 function rgbToHsl(r, g, b) {
     const rn = r / 255, gn = g / 255, bn = b / 255;
@@ -511,26 +555,61 @@ function parseNaturalDateUtc(expr, mode, todayDate) {
     return cand;
 }
 
-export function evaluateQuickInfo(raw, now = new Date()) {
+export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const s = String(raw ?? "").trim();
     if (!s) return null;
     const low = s.toLowerCase();
+    const clock24 = !!(prefs && prefs.clock24 === true);
 
-    // World clock queries: "time in tokyo", "what time in london"
-    const timeM = low.match(/^(?:what\s+)?time\s+(?:in|at)\s+([a-z\s]+)$/);
+    // Timezone conversion: "3pm pst in kst", "9:30 am est to tokyo", "14:00 utc in london"
+    const tzConvM = low.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s+([a-z][a-z\s]*?)\s+(?:to|in)\s+([a-z][a-z\s]*)$/);
+    if (tzConvM) {
+        const rawH = parseInt(tzConvM[1], 10);
+        const rawMin = tzConvM[2] ? parseInt(tzConvM[2], 10) : 0;
+        const ap = tzConvM[3] || "";
+        const srcCity = WORLD_CITIES[tzConvM[4].trim()];
+        const dstCity = WORLD_CITIES[tzConvM[5].trim()];
+        if (srcCity && dstCity && rawMin >= 0 && rawMin < 60 && (ap ? (rawH >= 1 && rawH <= 12) : (rawH >= 0 && rawH <= 23))) {
+            let srcH = rawH;
+            if (ap === "am") srcH = rawH === 12 ? 0 : rawH;
+            else if (ap === "pm") srcH = rawH === 12 ? 12 : rawH + 12;
+            try {
+                const ref = now instanceof Date ? now : new Date(now);
+                const diffMin = tzOffsetMinutes(ref, dstCity.tz) - tzOffsetMinutes(ref, srcCity.tz);
+                const total = srcH * 60 + rawMin + diffMin;
+                const dayDelta = Math.floor(total / 1440);
+                const mod = ((total % 1440) + 1440) % 1440;
+                const dstH = Math.floor(mod / 60);
+                const dstM = mod % 60;
+                const ansTime = formatClockTime(dstH, dstM, clock24);
+                const dayTag = dayDelta > 0 ? ` (+${dayDelta}d)` : dayDelta < 0 ? ` (${dayDelta}d)` : "";
+                const srcLabel = formatClockTime(srcH, rawMin, clock24);
+                return {
+                    answer: ansTime + dayTag,
+                    copyValue: ansTime + dayTag,
+                    detail: `${srcLabel} ${srcCity.name} → ${dstCity.name}`,
+                    category: "World Clock",
+                    icon: "preferences-system-time",
+                };
+            } catch (e) {}
+        }
+    }
+
+    // World clock queries: "time in tokyo", "what time in london", "time seoul", "tokyo time"
+    const timeM = low.match(/^(?:what\s+)?time(?:\s+(?:in|at))?\s+([a-z\s]+)$/) || low.match(/^([a-z\s]+)\s+time$/);
     if (timeM) {
         const city = WORLD_CITIES[timeM[1].trim()];
         if (city) {
             try {
                 const d = now instanceof Date ? now : new Date(now);
                 const tStr = new Intl.DateTimeFormat("en-US", {
-                    timeZone: city.tz, hour: "numeric", minute: "2-digit", hour12: true,
+                    timeZone: city.tz, hour: clock24 ? "2-digit" : "numeric", minute: "2-digit", hour12: !clock24,
                 }).format(d);
                 const dStr = new Intl.DateTimeFormat("en-US", {
                     timeZone: city.tz, weekday: "short", month: "short", day: "numeric",
                 }).format(d);
                 return { answer: `${tStr} · ${dStr}`, copyValue: tStr, detail: `${city.name} (${city.tz})`, category: "World Clock", icon: "preferences-system-time" };
-            } catch (_) {}
+            } catch (e) {}
         }
     }
 
