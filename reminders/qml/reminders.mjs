@@ -151,7 +151,9 @@ const rules = {
 };
 const dayCodes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 
-function parseIntervalRule(rule) {
+const dayShortNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function parseCustomRule(rule) {
     if (!rule)
         return null;
     const said = {};
@@ -163,22 +165,64 @@ function parseIntervalRule(rule) {
     const freq = said.FREQ ?? "";
     if (!["HOURLY", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"].includes(freq))
         return null;
-    for (const k of Object.keys(said)) {
-        if (k !== "FREQ" && k !== "INTERVAL" && k !== "WKST")
-            return null;
-    }
     const interval = said.INTERVAL !== undefined ? Number(said.INTERVAL) : 1;
     if (!Number.isInteger(interval) || interval < 1 || interval > 999)
         return null;
-    return { freq, interval };
+    let days = [], nth = null, monthDay = 0;
+    for (const k of Object.keys(said)) {
+        if (k === "FREQ" || k === "INTERVAL" || k === "WKST")
+            continue;
+        if (k === "BYDAY" && freq === "WEEKLY") {
+            const parsed = said[k].split(",").map(d => dayCodes.indexOf(d.trim()));
+            if (parsed.some(d => d < 0))
+                return null;
+            days = parsed;
+        } else if (k === "BYDAY" && freq === "MONTHLY") {
+            const m = /^([+-]?\d+)(SU|MO|TU|WE|TH|FR|SA)$/.exec(said[k]);
+            if (!m)
+                return null;
+            const n = parseInt(m[1]);
+            if (!n || n < -5 || n > 5)
+                return null;
+            nth = { n, day: dayCodes.indexOf(m[2]) };
+        } else if (k === "BYMONTHDAY" && freq === "MONTHLY" && /^-?\d+$/.test(said[k])) {
+            const md = parseInt(said[k]);
+            if (md === 0 || md < -31 || md > 31)
+                return null;
+            monthDay = md;
+        } else {
+            return null;
+        }
+    }
+    return { freq, interval, days, nth, monthDay };
+}
+
+function nthWeekdayOfMonth(year, month, n, weekday) {
+    const length = new Date(year, month, 0).getDate();
+    if (n > 0) {
+        const first = weekdayOf(String(year).padStart(4, "0") + "-" + two(month) + "-01");
+        const date = 1 + ((weekday - first + 7) % 7) + (n - 1) * 7;
+        return date <= length ? String(year).padStart(4, "0") + "-" + two(month) + "-" + two(date) : null;
+    }
+    const last = weekdayOf(String(year).padStart(4, "0") + "-" + two(month) + "-" + two(length));
+    const date = length - ((last - weekday + 7) % 7) + (n + 1) * 7;
+    return date >= 1 ? String(year).padStart(4, "0") + "-" + two(month) + "-" + two(date) : null;
 }
 
 export function repeatName(value, rule = "") {
     if (value === "custom") {
-        const parsed = parseIntervalRule(rule);
-        if (parsed !== null && parsed.interval > 1) {
-            const units = { HOURLY: "Hours", DAILY: "Days", WEEKLY: "Weeks", MONTHLY: "Months", YEARLY: "Years" };
-            return "Every " + parsed.interval + " " + units[parsed.freq];
+        const parsed = parseCustomRule(rule);
+        if (parsed !== null) {
+            if (parsed.freq === "WEEKLY" && parsed.days.length > 0 && parsed.interval === 1) {
+                const ordered = [1, 2, 3, 4, 5, 6, 0].filter(d => parsed.days.includes(d));
+                return "Every " + ordered.map(d => dayShortNames[d]).join(", ");
+            }
+            if (parsed.freq === "MONTHLY" && parsed.monthDay === -1 && parsed.interval === 1)
+                return "Monthly (Last Day)";
+            if (parsed.interval > 1 && parsed.days.length === 0 && parsed.nth === null && parsed.monthDay === 0) {
+                const units = { HOURLY: "Hours", DAILY: "Days", WEEKLY: "Weeks", MONTHLY: "Months", YEARLY: "Years" };
+                return "Every " + parsed.interval + " " + units[parsed.freq];
+            }
         }
         return "Custom";
     }
@@ -273,17 +317,56 @@ export function stepDue(due, repeat, rule) {
     if (repeat === "hourly")
         return addHoursDue(due, 1);
     if (repeat === "custom") {
-        const parsed = parseIntervalRule(rule);
+        const parsed = parseCustomRule(rule);
         if (parsed === null)
             return null;
         if (parsed.freq === "HOURLY")
             return addHoursDue(due, parsed.interval);
         if (parsed.freq === "DAILY")
             return { date: addDays(due.date, parsed.interval), time: due.time };
-        if (parsed.freq === "WEEKLY")
+        if (parsed.freq === "WEEKLY") {
+            if (parsed.days.length > 0) {
+                // Find the next matching weekday in the current Mon..Sun week, else jump `interval` weeks.
+                const curWd = weekdayOf(due.date);
+                const monIdx = (wd) => (wd + 6) % 7;
+                const curMon = monIdx(curWd);
+                const weekStart = addDays(due.date, -curMon);
+                for (let offset = curMon + 1; offset < 7; ++offset) {
+                    const cand = addDays(weekStart, offset);
+                    if (parsed.days.includes(weekdayOf(cand)))
+                        return { date: cand, time: due.time };
+                }
+                const nextWeekStart = addDays(weekStart, parsed.interval * 7);
+                for (let offset = 0; offset < 7; ++offset) {
+                    const cand = addDays(nextWeekStart, offset);
+                    if (parsed.days.includes(weekdayOf(cand)))
+                        return { date: cand, time: due.time };
+                }
+                return null;
+            }
             return { date: addDays(due.date, parsed.interval * 7), time: due.time };
-        if (parsed.freq === "MONTHLY")
+        }
+        if (parsed.freq === "MONTHLY") {
+            if (parsed.nth !== null || parsed.monthDay !== 0) {
+                const [year, month] = parts(due.date);
+                for (let step = 1; step <= 12; ++step) {
+                    const index = month - 1 + step * parsed.interval;
+                    const inYear = year + Math.floor(index / 12), inMonth = index % 12 + 1;
+                    if (parsed.nth !== null) {
+                        const hit = nthWeekdayOfMonth(inYear, inMonth, parsed.nth.n, parsed.nth.day);
+                        if (hit !== null)
+                            return { date: hit, time: due.time };
+                    } else {
+                        const dim = new Date(inYear, inMonth, 0).getDate();
+                        const d = parsed.monthDay < 0 ? (dim + 1 + parsed.monthDay) : parsed.monthDay;
+                        if (d >= 1 && d <= dim)
+                            return { date: String(inYear).padStart(4, "0") + "-" + two(inMonth) + "-" + two(d), time: due.time };
+                    }
+                }
+                return null;
+            }
             return { date: addMonths(due.date, parsed.interval), time: due.time };
+        }
         if (parsed.freq === "YEARLY")
             return { date: addMonths(due.date, parsed.interval * 12), time: due.time };
         return null;
@@ -499,15 +582,16 @@ export function colorOf(value) {
     return Days.colorOf(value, blue);
 }
 
-// A due date as this computer's day and time: one written in UTC is
-// turned to here; one in a named zone is taken as said there.
+// A due date as this computer's day and time: one written in UTC or for
+// another known zone (when Cal.useZones is wired) is turned to here.
 function dueOf(each) {
     const read = Cal.readDate(each.value);
     if (read === null)
         return null;
-    if (!read.utc)
+    const zone = Cal.zoneOf(each);
+    if (!read.utc && zone === "")
         return { date: read.date, time: read.time };
-    const at = Cal.moment(each.value);
+    const at = zone === "" ? Cal.moment(each.value) : Cal.momentIn(each.value, zone);
     return { date: dayOf(at), time: timeOf(at) };
 }
 
@@ -580,8 +664,11 @@ export function takeDate(raw, now) {
         let h = Number(hStr);
         const m = mStr ? Number(mStr) : 0;
         const ap = (apStr ?? "").toLowerCase();
-        if (ap === "pm" && h < 12) h += 12;
-        else if (ap === "am" && h === 12) h = 0;
+        if (ap === "am" || ap === "pm") {
+            if (h < 1 || h > 12) return "";
+            if (ap === "pm" && h < 12) h += 12;
+            else if (ap === "am" && h === 12) h = 0;
+        }
         if (h < 0 || h > 23 || m < 0 || m > 59) return "";
         return two(h) + ":" + two(m);
     };
@@ -650,11 +737,11 @@ export function takeDate(raw, now) {
         }
     }
 
-    // 1. Relative offset in hours / minutes ("in 2 hours", "in 30 mins")
-    const inTimeRe = /\bin\s+(\d+)\s+(hours?|hrs?|minutes?|mins?)\b/i;
+    // 1. Relative offset in hours / minutes ("in 2 hours", "in an hour", "in 30 mins")
+    const inTimeRe = /\bin\s+(\d+|an?)\s+(hours?|hrs?|minutes?|mins?)\b/i;
     const inTimeM = text.match(inTimeRe);
     if (inTimeM) {
-        const amt = Number(inTimeM[1]);
+        const amt = /^an?$/i.test(inTimeM[1]) ? 1 : Number(inTimeM[1]);
         if (amt > 0 && amt <= 1000) {
             const isHr = inTimeM[2].toLowerCase().startsWith("h");
             const targetMs = baseNow + amt * (isHr ? 3600000 : 60000);
@@ -684,11 +771,21 @@ export function takeDate(raw, now) {
         }
     }
 
-    // 3. Relative day ("today", "tomorrow", "tonight", "next week", "this weekend", "in N days/weeks", weekday)
+    // 3. Relative day ("day after tomorrow", "today", "tomorrow", "tonight", "end of month", "next week", "this weekend", "in N days/weeks/months", weekday)
     if (date === "") {
+        const datRe = /\b(?:the\s+)?day\s+after\s+tomorrow\b/i;
+        const eomRe = /\b(?:at\s+)?(?:the\s+)?end\s+of\s+(?:the\s+)?month\b/i;
         const relRe = /\b(today|tomorrow|tonight)\b/i;
         const relM = text.match(relRe);
-        if (relM) {
+        if (datRe.test(text)) {
+            date = addDays(todayStr, 2);
+            text = text.replace(datRe, " ");
+        } else if (eomRe.test(text)) {
+            const [y, mo] = parts(todayStr);
+            const lastDay = new Date(y, mo, 0).getDate();
+            date = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(lastDay);
+            text = text.replace(eomRe, " ");
+        } else if (relM) {
             const w = relM[1].toLowerCase();
             date = w === "tomorrow" ? addDays(todayStr, 1) : todayStr;
             if (w === "tonight" && time === "")
@@ -703,12 +800,18 @@ export function takeDate(raw, now) {
             date = addDays(todayStr, cur === 6 ? 1 : 6 - cur);
             text = text.replace(/\bthis\s+weekend\b/i, " ");
         } else {
-            const inDaysRe = /\bin\s+(\d+)\s+(days?|weeks?)\b/i;
+            const inDaysRe = /\bin\s+(\d+|an?)\s+(days?|weeks?|months?)\b/i;
             const inM = text.match(inDaysRe);
             if (inM) {
-                const mult = inM[2].toLowerCase().startsWith("w") ? 7 : 1;
-                date = addDays(todayStr, Number(inM[1]) * mult);
-                text = text.replace(inDaysRe, " ");
+                const amt = /^an?$/i.test(inM[1]) ? 1 : Number(inM[1]);
+                const unit = inM[2].toLowerCase();
+                if (amt > 0 && amt <= 1000) {
+                    if (unit.startsWith("m"))
+                        date = addMonths(todayStr, amt);
+                    else
+                        date = addDays(todayStr, amt * (unit.startsWith("w") ? 7 : 1));
+                    text = text.replace(inDaysRe, " ");
+                }
             } else {
                 const wdRe = /\b(?:(on|next|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|wed|thu|fri|sat)\b/i;
                 const wdM = text.match(wdRe);
@@ -731,8 +834,11 @@ export function takeDate(raw, now) {
         const isoRe = /\b(\d{4})-(\d{2})-(\d{2})\b/;
         const isoM = text.match(isoRe);
         if (isoM) {
-            date = isoM[1] + "-" + isoM[2] + "-" + isoM[3];
-            text = text.replace(isoRe, " ");
+            const y = Number(isoM[1]), mo = Number(isoM[2]), d = Number(isoM[3]);
+            if (mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(y, mo, 0).getDate()) {
+                date = isoM[1] + "-" + isoM[2] + "-" + isoM[3];
+                text = text.replace(isoRe, " ");
+            }
         } else {
             const monthMap = {
                 jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
