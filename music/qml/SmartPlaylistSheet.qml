@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // File ▸ New Smart Playlist… (⌥⌘N), pixel-matched to macOS 27.3 Music's
@@ -34,9 +35,13 @@ Item {
 
     readonly property int rulesHeight: showRules ? (rules.length * 28 + 8) : 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color dividerColor: Theme.increaseContrast
+        ? (dark ? "#787676" : "#8e8e8e")
+        : (dark ? "#3f3d3d" : "#e5e5e5")
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color chkUnchecked: dark ? "#393838" : "#e6e6e6"
     readonly property color chkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
@@ -395,18 +400,44 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         color: sheet.fieldFill
                         border.width: 1
-                        border.color: sheet.fieldRim
+                        border.color: splValInput.activeFocus ? "#017aff" : sheet.fieldRim
                         TextInput {
+                            id: splValInput
                             anchors.fill: parent
                             anchors.leftMargin: 6; anchors.rightMargin: 6
                             verticalAlignment: Text.AlignVCenter
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: sheet.ink
+                            selectionColor: Theme.textHighlight
+                            selectedTextColor: sheet.ink
+                            selectByMouse: true
+                            clip: true
                             text: modelData.value
                             onTextEdited: {
                                 const next = sheet.rules.slice();
                                 next[index] = Object.assign({}, next[index], { value: text });
                                 sheet.rules = next;
+                            }
+                            Keys.onReturnPressed: sheet.submit()
+                            Keys.onEnterPressed: sheet.submit()
+                            Keys.onEscapePressed: sheet.dismiss()
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.RightButton
+                                onPressed: (mouse) => {
+                                    if (mouse.button === Qt.RightButton) {
+                                        splValInput.forceActiveFocus();
+                                        splValCtxMenu.open();
+                                    }
+                                }
+                            }
+                            Platform.Menu {
+                                id: splValCtxMenu
+                                Platform.MenuItem { text: "Cut"; enabled: splValInput.selectedText.length > 0; onTriggered: { splValInput.cut(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: splValInput.text }); sheet.rules = next; } }
+                                Platform.MenuItem { text: "Copy"; enabled: splValInput.selectedText.length > 0; onTriggered: splValInput.copy() }
+                                Platform.MenuItem { text: "Paste"; onTriggered: { splValInput.paste(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: splValInput.text }); sheet.rules = next; } }
+                                Platform.MenuSeparator {}
+                                Platform.MenuItem { text: "Select All"; enabled: splValInput.text.length > 0; onTriggered: splValInput.selectAll() }
                             }
                         }
                     }
@@ -464,6 +495,32 @@ Item {
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                Keys.onUpPressed: {
+                    const n = parseInt(text, 10) || 0;
+                    text = String(Math.min(9999, n + 1));
+                }
+                Keys.onDownPressed: {
+                    const n = parseInt(text, 10) || 1;
+                    text = String(Math.max(1, n - 1));
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            limitInput.forceActiveFocus();
+                            limitCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: limitCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: limitInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: limitInput.text.length > 0; onTriggered: limitInput.selectAll() }
+                }
             }
         }
         PopBtn {
@@ -538,6 +595,8 @@ Item {
         Rectangle {
             x: 576; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -553,6 +612,8 @@ Item {
             x: 654; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : "#017aff"
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "OK"
@@ -623,4 +684,6 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }

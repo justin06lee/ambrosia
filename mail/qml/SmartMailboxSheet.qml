@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 
@@ -30,8 +31,12 @@ Item {
     readonly property int extraRowsHeight: showRules ? Math.max(0, (rules.length - 1) * 28) : 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
+    readonly property color boxBorder: Theme.increaseContrast
+        ? (dark ? "#767676" : "#8c8c8c")
+        : (dark ? "#3a3a3a" : "#e8e8e8")
     readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
@@ -192,6 +197,24 @@ Item {
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            nameInput.forceActiveFocus();
+                            smbNameCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: smbNameCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: nameInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                }
             }
         }
 
@@ -366,18 +389,44 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             color: sheet.fieldFill
                             border.width: 1
-                            border.color: sheet.fieldRim
+                            border.color: ruleValInput.activeFocus ? "#017aff" : sheet.fieldRim
                             TextInput {
+                                id: ruleValInput
                                 anchors.fill: parent
                                 anchors.leftMargin: 6; anchors.rightMargin: 6
                                 verticalAlignment: Text.AlignVCenter
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: sheet.ink
+                                selectionColor: Theme.textHighlight
+                                selectedTextColor: sheet.ink
+                                selectByMouse: true
+                                clip: true
                                 text: modelData.value
                                 onTextEdited: {
                                     const next = sheet.rules.slice();
                                     next[index] = Object.assign({}, next[index], { value: text });
                                     sheet.rules = next;
+                                }
+                                Keys.onReturnPressed: sheet.submit()
+                                Keys.onEnterPressed: sheet.submit()
+                                Keys.onEscapePressed: sheet.dismiss()
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.RightButton
+                                    onPressed: (mouse) => {
+                                        if (mouse.button === Qt.RightButton) {
+                                            ruleValInput.forceActiveFocus();
+                                            ruleValCtxMenu.open();
+                                        }
+                                    }
+                                }
+                                Platform.Menu {
+                                    id: ruleValCtxMenu
+                                    Platform.MenuItem { text: "Cut"; enabled: ruleValInput.selectedText.length > 0; onTriggered: { ruleValInput.cut(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: ruleValInput.text }); sheet.rules = next; } }
+                                    Platform.MenuItem { text: "Copy"; enabled: ruleValInput.selectedText.length > 0; onTriggered: ruleValInput.copy() }
+                                    Platform.MenuItem { text: "Paste"; onTriggered: { ruleValInput.paste(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: ruleValInput.text }); sheet.rules = next; } }
+                                    Platform.MenuSeparator {}
+                                    Platform.MenuItem { text: "Select All"; enabled: ruleValInput.text.length > 0; onTriggered: ruleValInput.selectAll() }
                                 }
                             }
                         }
@@ -485,6 +534,8 @@ Item {
         Rectangle {
             x: 475; y: 150 + sheet.extraRowsHeight; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -507,6 +558,8 @@ Item {
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canConfirm ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "OK"
@@ -525,4 +578,6 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }
