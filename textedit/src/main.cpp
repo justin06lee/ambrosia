@@ -44,7 +44,8 @@ int main(int argc, char *argv[])
     const QCommandLineOption plain(QStringLiteral("plain"), QStringLiteral("A new document is plain text."));
     const QCommandLineOption find(QStringLiteral("find"), QStringLiteral("Open with the Find bar looking for this (for grabs)."), QStringLiteral("text"));
     const QCommandLineOption settings(QStringLiteral("settings"), QStringLiteral("Open Settings on tab new or opensave (for grabs)."), QStringLiteral("tab"));
-    parser.addOptions({appearance, grab, active, plain, find, settings});
+    const QCommandLineOption newDoc(QStringList{QStringLiteral("n"), QStringLiteral("new")}, QStringLiteral("Open a new untitled document."));
+    parser.addOptions({appearance, grab, active, plain, find, settings, newDoc});
     parser.process(app);
 
     App::Options options;
@@ -55,11 +56,19 @@ int main(int argc, char *argv[])
     options.plain = parser.isSet(plain);
     options.find = parser.value(find);
     options.settings = parser.value(settings);
+    const bool askNew = parser.isSet(newDoc);
 
     // One TextEdit, as on a Mac: a second launch hands its files (and its
     // activation token) to the first and leaves.
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (options.grab.isEmpty() && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.textedit"))) {
+        if (askNew && options.files.isEmpty()) {
+            QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.textedit"), QStringLiteral("/org/ambrosia/textedit"),
+                                                               QStringLiteral("org.ambrosia.TextEdit"), QStringLiteral("OpenNew"));
+            call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+            return 0;
+        }
         QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.textedit"), QStringLiteral("/org/ambrosia/textedit"),
                                                            QStringLiteral("org.ambrosia.TextEdit"), QStringLiteral("Open"));
         call << options.files << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");

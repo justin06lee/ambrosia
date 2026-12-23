@@ -587,6 +587,13 @@ void App::Open(const QStringList &files, const QString &token)
         Q_EMIT openRequested(files);
 }
 
+void App::OpenNew(const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT newDocumentRequested();
+}
+
 App::~App()
 {
     stopSpeaking();

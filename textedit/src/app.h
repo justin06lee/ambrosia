@@ -161,10 +161,12 @@ public:
 public Q_SLOTS:
     // A second launch hands its files (and its activation token) over.
     Q_SCRIPTABLE void Open(const QStringList &files, const QString &token);
+    Q_SCRIPTABLE void OpenNew(const QString &token);
 
 Q_SIGNALS:
     void appearanceChanged();
     void openRequested(const QStringList &files);
+    void newDocumentRequested();
     void attachmentsChosen(const QStringList &files, QQuickWindow *asker);
     // A second launch with nothing to open: come to the front.
     void raiseRequested();

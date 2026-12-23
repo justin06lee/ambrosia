@@ -293,7 +293,7 @@ PanelWindow {
     function servicesMenu() {
         return [
             { text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) },
-            { text: "New TextEdit Document", action: () => Session.launch("org.ambrosia.textedit") },
+            { text: "New TextEdit Document", action: () => Session.run(["ambrosia-textedit", "--new"]) },
             { text: "New Email from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
                 'body=$(wl-paste --no-newline 2>/dev/null | head -c 4000); '
                 + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1]))" "$body" 2>/dev/null || printf "%s" "$body"); '
