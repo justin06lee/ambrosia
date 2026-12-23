@@ -434,6 +434,7 @@ Item {
                         onHistChanged: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
+                            if (!ctx || width <= 0 || height <= 0) return;
                             ctx.clearRect(0, 0, width, height);
                             if (hist && hist.r && hist.r.length > 0) {
                                 const sets = [
@@ -442,6 +443,7 @@ Item {
                                     { color: "rgba(58, 72, 168, 0.85)", bins: hist.b }
                                 ];
                                 for (const s of sets) {
+                                    if (!s.bins || s.bins.length === 0) continue;
                                     const n = s.bins.length;
                                     ctx.fillStyle = s.color;
                                     ctx.beginPath();
@@ -458,7 +460,7 @@ Item {
                                 return;
                             }
                             const shift = exp * 22;
-                            const spread = 1 + con * 0.35;
+                            const spread = Math.max(0.1, 1 + con * 0.35);
                             const channels = [
                                 { color: "rgba(182, 54, 48, 0.82)", mu: 0.45, s: 0.14 },
                                 { color: "rgba(56, 152, 62, 0.80)", mu: 0.58, s: 0.15 },
