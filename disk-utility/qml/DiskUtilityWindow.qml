@@ -285,7 +285,7 @@ Window {
         const thing = item;
         const totalBytes = thing.block && thing.block.size ? thing.block.size : 500e9;
         const sizeGB = totalBytes / 1e9;
-        const sizeStr = Logic.bytes(totalBytes);
+        const sizeStr = Logic.sizeText(totalBytes);
         const parts = (thing.parts && thing.parts.length > 0)
             ? thing.parts.map(p => ({ name: p.name || "Untitled", format: p.fs && p.fs.type ? p.fs.type : "ext4", sizeGB: (p.block ? p.block.size : 100e9) / 1e9, usedGB: 0 }))
             : [{ name: thing.name || "Untitled", format: "ext4", sizeGB: sizeGB, usedGB: 0 }];
@@ -348,7 +348,7 @@ Window {
         App.chooseFolder(places.length > 0 ? places[0].path : "");
     }
     function askRaidAssistant() {
-        raidAssistantSheet.open(item ? Logic.bytes(item.size) : "0 bytes", (cfg) => {
+        raidAssistantSheet.open(item ? Logic.sizeText(item.size) : "0 bytes", (cfg) => {
             sheets.progress(iconOf, "Creating RAID “" + cfg.name + "”", "RAID configuration saved.", "Click Done to continue.");
             sheets.say("RAID type: " + cfg.typeName + ", Format: " + cfg.format + ", Chunk size: " + cfg.chunkSize + ".");
             sheets.finish(true, "RAID setup complete.", "Click Done to continue.");

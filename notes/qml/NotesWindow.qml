@@ -1089,7 +1089,7 @@ Window {
                 text = "# " + (read.name || "Imported Note") + "\n\n" + text;
             const parsed = Logic.parse(text, stamp);
             const row = { folder: target, id: freeId(target, Logic.newId(stamp)) };
-            const written = Logic.write(parsed.paragraphs, parsed);
+            const written = Logic.serialize(parsed);
             if (Store.write(row.folder, row.id, written)) {
                 keep(row, parsed, false);
                 lastKey = keyOf(row.folder, row.id);
