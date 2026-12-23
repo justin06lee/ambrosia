@@ -55,6 +55,12 @@ QtObject {
     property string scheduledEmailsJson: "[]"
     property string smartMailboxesJson: "[]"
     property string customMailboxesJson: "[]"
+    property string extraFavoritesJson: "[]"
+    property string removedRecipientsJson: "[]"
+    property bool oofEnabled: false
+    property string oofScheduleMode: "Until disabled"
+    property string oofInternalReply: ""
+    property string oofExternalReply: ""
     property bool smartQuotes: true
     property bool smartDashes: true
     property bool textReplacement: true
@@ -104,6 +110,12 @@ QtObject {
         property alias scheduledEmailsJson: prefs.scheduledEmailsJson
         property alias smartMailboxesJson: prefs.smartMailboxesJson
         property alias customMailboxesJson: prefs.customMailboxesJson
+        property alias extraFavoritesJson: prefs.extraFavoritesJson
+        property alias removedRecipientsJson: prefs.removedRecipientsJson
+        property alias oofEnabled: prefs.oofEnabled
+        property alias oofScheduleMode: prefs.oofScheduleMode
+        property alias oofInternalReply: prefs.oofInternalReply
+        property alias oofExternalReply: prefs.oofExternalReply
         property alias smartQuotes: prefs.smartQuotes
         property alias smartDashes: prefs.smartDashes
         property alias textReplacement: prefs.textReplacement

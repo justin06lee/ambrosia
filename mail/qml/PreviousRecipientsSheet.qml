@@ -45,22 +45,54 @@ Item {
     readonly property color placeholderInk: dark ? "#9a9a9a" : "#707070"
     readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
 
+    function removedSet() {
+        try {
+            const arr = JSON.parse(Prefs.removedRecipientsJson || "[]");
+            return Array.isArray(arr) ? arr.map(s => String(s).toLowerCase()) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
     function open() {
         searchInput.text = "";
         selectedIndex = -1;
         helpOpen = false;
         statusNote = "";
+        const removed = removedSet();
+        const seen = {};
         const list = [];
-        if (typeof MailStore !== "undefined" && MailStore.searchContacts) {
-            const hits = MailStore.searchContacts("") || [];
-            for (let i = 0; i < hits.length; i++) {
-                list.push({
-                    inContacts: true,
-                    name: hits[i].name || "",
-                    email: hits[i].email || "",
-                    lastUsed: "Today"
-                });
+        const addEntry = (rawName, rawEmail, dateLbl) => {
+            const email = String(rawEmail || "").trim();
+            if (!email || email.indexOf("@") < 0) return;
+            const key = email.toLowerCase();
+            if (seen[key] || removed.indexOf(key) >= 0) return;
+            seen[key] = true;
+            const hits = MailStore.searchContacts(email) || [];
+            list.push({
+                inContacts: hits.length > 0,
+                name: String(rawName || "").trim() || (hits.length > 0 ? String(hits[0].name || "") : ""),
+                email: email,
+                lastUsed: String(dateLbl || "Recent")
+            });
+        };
+        const parseAddrField = (field, dateLbl) => {
+            const parts = String(field || "").split(/[,;]+/);
+            for (let i = 0; i < parts.length; ++i) {
+                const p = parts[i].trim();
+                if (!p) continue;
+                const m = p.match(/^(.*?)\s*<([^>]+)>$/);
+                if (m) addEntry(m[1].replace(/^["']|["']$/g, ""), m[2], dateLbl);
+                else addEntry("", p, dateLbl);
             }
+        };
+        const msgs = MailStore.messages || [];
+        for (let i = 0; i < msgs.length; ++i) {
+            const msg = msgs[i];
+            const dl = msg.dateLabel || "Recent";
+            if (msg.from) addEntry(msg.sender || "", msg.from, dl);
+            if (msg.to) parseAddrField(msg.to, dl);
+            if (msg.cc) parseAddrField(msg.cc, dl);
         }
         recipients = list;
         visible = true;
@@ -74,6 +106,12 @@ Item {
     function removeSelected() {
         if (!hasSelection) return;
         const target = filtered[selectedIndex];
+        const key = String(target.email || "").toLowerCase();
+        const removed = removedSet();
+        if (key && removed.indexOf(key) < 0) {
+            removed.push(key);
+            Prefs.removedRecipientsJson = JSON.stringify(removed);
+        }
         recipients = recipients.filter(r => r.email !== target.email || r.name !== target.name);
         selectedIndex = -1;
     }
