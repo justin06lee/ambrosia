@@ -32,10 +32,16 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
     QDir().mkpath(m_dir);
     m_msgFile = m_dir + QStringLiteral("/messages.json");
     m_vipsFile = m_dir + QStringLiteral("/vips.json");
-    const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
+    QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgBase.isEmpty())
+        cfgBase = QDir::homePath() + QStringLiteral("/.config");
+    const QString cfgDir = cfgBase + QStringLiteral("/ambrosia");
     QDir().mkpath(cfgDir);
     m_accFile = cfgDir + QStringLiteral("/mail-accounts.json");
-    const QString contactsDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/ambrosia/contacts");
+    QString dataBase = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (dataBase.isEmpty())
+        dataBase = QDir::homePath() + QStringLiteral("/.local/share");
+    const QString contactsDir = dataBase + QStringLiteral("/ambrosia/contacts");
     QDir().mkpath(contactsDir);
     m_contactsFile = contactsDir + QStringLiteral("/index.json");
 
@@ -600,6 +606,16 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                 s.replace(QLatin1Char('"'), QStringLiteral("\\\""));
                 return s;
             };
+            const QString cleanSmtp = stripCrlf(smtp.trimmed());
+            QString smtpUrl;
+            if (cleanSmtp.contains(QStringLiteral("://"))) {
+                if (!cleanSmtp.startsWith(QLatin1String("smtp://"), Qt::CaseInsensitive)
+                    && !cleanSmtp.startsWith(QLatin1String("smtps://"), Qt::CaseInsensitive))
+                    return QStringLiteral("Unsupported SMTP server URL.");
+                smtpUrl = cleanSmtp;
+            } else {
+                smtpUrl = QStringLiteral("smtps://") + cleanSmtp;
+            }
             const QString cleanEmail = stripCrlf(email.trimmed());
             const QString cleanTo = stripCrlf(to.trimmed());
             const QString cleanCc = stripCrlf(cc.trimmed());
@@ -619,19 +635,23 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                                 QStringLiteral("--connect-timeout"), QStringLiteral("10"),
                                 QStringLiteral("--max-time"), QStringLiteral("15"),
                                 QStringLiteral("--config"), authCfg.fileName(),
-                                QStringLiteral("--url"),
-                                smtp.startsWith(QLatin1String("smtp")) ? smtp : (QStringLiteral("smtps://") + smtp),
+                                QStringLiteral("--url"), smtpUrl,
                                 QStringLiteral("--mail-from"), cleanEmail};
             for (const QString &rcpt : (cleanTo + QLatin1Char(',') + cleanCc).split(QRegularExpression(QStringLiteral("[,;]+")), Qt::SkipEmptyParts)) {
-                const QString clean = rcpt.trimmed();
-                if (!clean.isEmpty())
+                const QString clean = normalizeVipKey(rcpt);
+                if (!clean.isEmpty() && !clean.startsWith(QLatin1Char('-')))
                     args << QStringLiteral("--mail-rcpt") << clean;
             }
             args << QStringLiteral("--upload-file") << QStringLiteral("-");
             proc.start(QStringLiteral("curl"), args);
             proc.write(raw.toUtf8());
             proc.closeWriteChannel();
-            if (!proc.waitForFinished(15000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0)
+            if (!proc.waitForFinished(15000)) {
+                proc.kill();
+                proc.waitForFinished(2000);
+                return QStringLiteral("Timed out sending message.");
+            }
+            if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0)
                 return QString::fromUtf8(proc.readAllStandardError()).trimmed();
         }
     }
@@ -702,8 +722,23 @@ void MailStore::syncAll()
     };
     const QByteArray authCfg = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(email), escCurl(pass)).toUtf8();
 
+    QString cleanImap = imap.trimmed();
+    cleanImap.remove(QLatin1Char('\r'));
+    cleanImap.remove(QLatin1Char('\n'));
+    QString baseUrl;
+    if (cleanImap.contains(QStringLiteral("://"))) {
+        if (!cleanImap.startsWith(QLatin1String("imap://"), Qt::CaseInsensitive)
+            && !cleanImap.startsWith(QLatin1String("imaps://"), Qt::CaseInsensitive)) {
+            m_syncing = false;
+            m_statusText.clear();
+            Q_EMIT syncingChanged();
+            return;
+        }
+        baseUrl = cleanImap;
+    } else {
+        baseUrl = QStringLiteral("imaps://") + cleanImap;
+    }
     auto *proc = new QProcess(this);
-    const QString baseUrl = imap.startsWith(QLatin1String("imap")) ? imap : (QStringLiteral("imaps://") + imap);
     connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
         if (err != QProcess::FailedToStart)
             return;
@@ -734,7 +769,10 @@ void MailStore::syncAll()
                                                   QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX/;MAILINDEX=") + seq});
                 fp.write(authCfg);
                 fp.closeWriteChannel();
-                if (fp.waitForFinished(8000) && fp.exitStatus() == QProcess::NormalExit && fp.exitCode() == 0) {
+                if (!fp.waitForFinished(8000)) {
+                    fp.kill();
+                    fp.waitForFinished(2000);
+                } else if (fp.exitStatus() == QProcess::NormalExit && fp.exitCode() == 0) {
                     const QString raw = QString::fromUtf8(fp.readAllStandardOutput());
                     QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName);
                     m[QStringLiteral("id")] = msgId;
