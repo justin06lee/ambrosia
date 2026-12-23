@@ -4149,4 +4149,107 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("72. R2451–R2459 zero multiline invokeMethod(qApp), zero primaryScreen/focusWindow direct derefs, zero non-atomic remove+rename, Files/Photos/Music/TextEdit/Preview/DiskUtility/ActivityMonitor/Shell hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Repo-wide C++ invariants across all 20 C++ source roots:
+        // (1) Zero single- or multi-line unchecked QMetaObject::invokeMethod(\s*qApp\b calls.
+        // (2) Zero direct primaryScreen()-> or focusWindow()-> dereferences.
+        // (3) Zero non-atomic QFile::remove(...) followed by QFile::rename(...).
+        const cppRoots = [
+            "mail", "messages", "textedit", "notes", "preview-app", "files", "music",
+            "photos", "calendar", "reminders", "fontbook", "calculator", "activity-monitor",
+            "disk-utility", "settings", "kit", "style", "decoration", "glass", "input",
+        ];
+        const walkCpp = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) {
+                    if (ent.name === "build" || ent.name === "out" || ent.name === ".git") continue;
+                    walkCpp(full);
+                } else if (/\.(cpp|cc|h|hpp)$/.test(ent.name)) {
+                    const src = readFileSync(full, "utf8");
+                    const rel = relative(ROOT, full);
+                    if (/QMetaObject::invokeMethod\s*\(\s*qApp\b/.test(src))
+                        missing.push(`${rel} has unchecked multiline QMetaObject::invokeMethod(qApp)`);
+                    if (src.includes("primaryScreen()->") || src.includes("focusWindow()->"))
+                        missing.push(`${rel} has unchecked primaryScreen()-> or focusWindow()-> deref`);
+                    if (/QFile::remove\([^)]+\)\s*;\s*(?:if\s*\(\s*!?\s*)?QFile::rename\(/.test(src))
+                        missing.push(`${rel} has non-atomic QFile::remove + QFile::rename`);
+                }
+            }
+        };
+        for (const r of cppRoots) walkCpp(join(ROOT, r));
+
+        // R2451: Files contents/thumbnailer/metadata/main
+        if (!readFileSync(join(ROOT, "files/src/contents.cpp"), "utf8").includes("d->reclen == 0 || offset + long(d->reclen) > n"))
+            missing.push("files/src/contents.cpp missing getdents64 reclen bounds");
+        if (!readFileSync(join(ROOT, "files/src/thumbnailer.cpp"), "utf8").includes("kinds.size() >= 2048"))
+            missing.push("files/src/thumbnailer.cpp missing kinds cache cap");
+        if (!readFileSync(join(ROOT, "files/src/metadata.cpp"), "utf8").includes("std::isfinite(pic.exifX)"))
+            missing.push("files/src/metadata.cpp missing finite EXIF bounds");
+        if (!readFileSync(join(ROOT, "files/src/main.cpp"), "utf8").includes("std::clamp(requested.width(), 1, 1024)"))
+            missing.push("files/src/main.cpp missing clamped image provider size");
+
+        // R2452: Photos & Music
+        if (!readFileSync(join(ROOT, "photos/src/shot.cpp"), "utf8").includes("value <= 64.0"))
+            missing.push("photos/src/shot.cpp missing aperture exponent bound");
+        if (!readFileSync(join(ROOT, "photos/src/thumbs.cpp"), "utf8").includes("std::clamp(m_asked.width(), 1, 8192)"))
+            missing.push("photos/src/thumbs.cpp missing bounded requested image clamp");
+        if (!readFileSync(join(ROOT, "photos/src/video.cpp"), "utf8").includes("kMaxToolStdout"))
+            missing.push("photos/src/video.cpp missing bounded ffmpeg stdout cap");
+        if (!readFileSync(join(ROOT, "music/src/app.cpp"), "utf8").includes("kMaxIcloudBytes"))
+            missing.push("music/src/app.cpp missing bounded icloud.json read");
+
+        // R2453: TextEdit, Preview & Notes
+        if (!readFileSync(join(ROOT, "textedit/src/attachments.cpp"), "utf8").includes("qBound(1, requestedSize.width(), 1024)"))
+            missing.push("textedit/src/attachments.cpp missing clamped icon request size");
+        if (!readFileSync(join(ROOT, "textedit/src/docx.cpp"), "utf8").includes("reading.entries >= 4096"))
+            missing.push("textedit/src/docx.cpp missing 4096 DOCX entry cap");
+        if (!readFileSync(join(ROOT, "textedit/src/tables.cpp"), "utf8").includes("if (block.layout())"))
+            missing.push("textedit/src/tables.cpp missing block.layout() null check");
+        const prevDoc = readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8");
+        if (!prevDoc.includes("kMaxSearchMatches") || !prevDoc.includes("kMaxAllTextChars"))
+            missing.push("preview-app/src/document.cpp missing search/allText caps");
+        if (!readFileSync(join(ROOT, "preview-app/src/pages.cpp"), "utf8").includes("std::isfinite(points.width())"))
+            missing.push("preview-app/src/pages.cpp missing finite page scaling guard");
+
+        // R2454–R2456: Files flow/tags/expand/foldermodel/index, DiskUtility, ActivityMonitor
+        if (!readFileSync(join(ROOT, "files/src/flow.cpp"), "utf8").includes("flow->width() <= 0"))
+            missing.push("files/src/flow.cpp missing zero-width division guard");
+        if (!readFileSync(join(ROOT, "files/src/expand.cpp"), "utf8").includes("ftype == AE_IFBLK"))
+            missing.push("files/src/expand.cpp missing special device node skip");
+        const fmCpp = readFileSync(join(ROOT, "files/src/foldermodel.cpp"), "utf8");
+        if (!fmCpp.includes("m_kinds.size() >= 2048") || !fmCpp.includes("if (++depth > 32)"))
+            missing.push("files/src/foldermodel.cpp missing m_kinds cap or openAllIn depth cap");
+        const idxCpp = readFileSync(join(ROOT, "files/src/index.cpp"), "utf8");
+        if (!idxCpp.includes("size_t(written) >= sizeof path") || !idxCpp.includes("steps < 512"))
+            missing.push("files/src/index.cpp missing tagsAt snprintf check or inScope cycle cap");
+        const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
+        if (!disksCpp.includes("Invalid partition offset or size") || !disksCpp.includes(".ambrosia-tmp-"))
+            missing.push("disk-utility/src/disks.cpp missing finite partition guard or UUID convertImage");
+        if (!readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8").includes("message->idiag_family != AF_INET"))
+            missing.push("activity-monitor/src/sampler.cpp missing netlink address family guard");
+
+        // R2457–R2459: Shell Search, NotificationCenter, Stack, DesktopIcons, Session
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        if (!searchQml.includes("where(file.path.slice(0, file.path.lastIndexOf(\"/\")))")
+            || !searchQml.includes("String(modelData.title ?? \"\")")
+            || !searchQml.includes("function hasOwn("))
+            missing.push("shell/Search.qml missing Files-scope parent fix, Accessible title fix or hasOwn guard");
+        const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        if (!ncQml.includes("PERCENT-COMPLETE:100") || !ncQml.includes("if len(rows) >= 2000:"))
+            missing.push("shell/NotificationCenter.qml missing VALARM/PERCENT-COMPLETE VTODO fix or bounded Photos scan");
+        const stackQml = readFileSync(join(ROOT, "shell/Stack.qml"), "utf8");
+        if (!stackQml.includes('!path.startsWith(currentFolder + "/")') || !stackQml.includes("os.path.lexists(out)"))
+            missing.push("shell/Stack.qml missing folder delete confinement or bounded lexists zip");
+        if (!readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8").includes("const next = Object.create(null);"))
+            missing.push("shell/DesktopIcons.qml missing null-proto cleanUpBy map");
+        if (!readFileSync(join(ROOT, "shell/Session.qml"), "utf8").includes("Object.prototype.hasOwnProperty.call(uiEffectSounds, name)"))
+            missing.push("shell/Session.qml missing prototype-safe uiEffectSounds lookup");
+
+        expect(missing).toEqual([]);
+    });
 });
