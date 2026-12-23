@@ -18,6 +18,7 @@ class Windowing : public QObject
     Q_PROPERTY(QString titleBarDoubleClick READ titleBarDoubleClick WRITE setTitleBarDoubleClick NOTIFY changed)
     Q_PROPERTY(bool tileAtEdges READ tileAtEdges WRITE setTileAtEdges NOTIFY changed)
     Q_PROPERTY(bool fillAtTop READ fillAtTop WRITE setFillAtTop NOTIFY changed)
+    Q_PROPERTY(bool tileMargins READ tileMargins WRITE setTileMargins NOTIFY changed)
     // [{text, value}] for a pop-up, each browser's desktop file its value.
     Q_PROPERTY(QVariantList browsers READ browsers CONSTANT)
     Q_PROPERTY(QString browser READ browser WRITE setBrowser NOTIFY changed)
@@ -33,6 +34,8 @@ public:
     void setTileAtEdges(bool on);
     bool fillAtTop() const;
     void setFillAtTop(bool on);
+    bool tileMargins() const;
+    void setTileMargins(bool on);
     QVariantList browsers() const;
     QString browser() const;
     void setBrowser(const QString &desktopFile);

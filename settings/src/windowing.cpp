@@ -152,6 +152,18 @@ void Windowing::setFillAtTop(bool on)
     Q_EMIT changed();
 }
 
+bool Windowing::tileMargins() const
+{
+    return kwinrc()->group(u"Script-ambrosia_tiles"_s).readEntry("Margin", 8) > 0;
+}
+
+void Windowing::setTileMargins(bool on)
+{
+    write(u"Script-ambrosia_tiles"_s, u"Margin"_s, on ? 8 : 0);
+    reconfigure();
+    Q_EMIT changed();
+}
+
 QVariantList Windowing::browsers() const
 {
     QVariantList browsers;

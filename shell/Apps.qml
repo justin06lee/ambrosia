@@ -385,7 +385,7 @@ Singleton {
     // A menu's rows for where a window can go: a Mac's Move & Resize.
     function placeEntries(window) {
         const any = window.row >= 0;
-        const to = (text, where) => ({ text: text, enabled: any, action: () => apps.placeWindow(window, where) });
+        const to = (text, where, shortcut) => ({ text: text, shortcut: shortcut ?? "", enabled: any, action: () => apps.placeWindow(window, where) });
         return [
             { text: "Halves", heading: true, enabled: false },
             to("Left", "Window Quick Tile Left"),
@@ -406,9 +406,9 @@ Singleton {
             to("Right & Quarters", "Ambrosia Arrange Right Quarters"),
             to("Quarters", "Ambrosia Arrange Quarters"),
             { separator: true },
-            to("Fill", "Ambrosia Tile Fill"),
-            to("Center", "Ambrosia Tile Center"),
-            to("Return to Previous Size", "Ambrosia Return Previous Size"),
+            to("Fill", "Ambrosia Tile Fill", "⌃⌥↩"),
+            to("Center", "Ambrosia Tile Center", "⌃⌥C"),
+            to("Return to Previous Size", "Ambrosia Return Previous Size", "⌃⌥⌫"),
         ].concat(Quickshell.screens.length > 1 ? [
             { separator: true },
             to("Move to Next Display", "Ambrosia Move Next Screen"),

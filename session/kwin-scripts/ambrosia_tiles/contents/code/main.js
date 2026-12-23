@@ -6,10 +6,20 @@
 //
 // Also implements macOS 27 Window ▸ Fill (with 8 pt margin), multi-window
 // Arrange (Left & Right, Left & Quarters, Quarters), and Return to Previous Size.
-const margin = readConfig("Margin", 8);
+let margin = readConfig("Margin", 8);
 const previousGeometry = {};
 const arrangedWindows = {};
 const placingWindows = {};
+
+function reloadMargin() {
+    margin = readConfig("Margin", 8);
+    workspace.windowList().forEach(w => {
+        if (w && w.tile)
+            w.tile.padding = margin;
+    });
+}
+if (typeof options !== "undefined" && options && options.configChanged)
+    options.configChanged.connect(reloadMargin);
 
 function keyOf(window) {
     return window ? String(window.internalId) : "";
@@ -29,7 +39,7 @@ function saveGeometry(window, force) {
 
 function pad(window) {
     const tile = window.tile;
-    if (tile && tile.padding === 0) {
+    if (tile && tile.padding !== margin) {
         tile.padding = margin;
     }
 }
@@ -199,8 +209,8 @@ function returnPreviousSize() {
     timer.start(0);
 }
 
-registerShortcut("Ambrosia Tile Fill", "Fill Window with Margin", "", fillActive);
-registerShortcut("Ambrosia Tile Center", "Center Window", "", centerActive);
+registerShortcut("Ambrosia Tile Fill", "Fill Window with Margin", "Ctrl+Alt+Return", fillActive);
+registerShortcut("Ambrosia Tile Center", "Center Window", "Ctrl+Alt+C", centerActive);
 registerShortcut("Ambrosia Arrange Left Right", "Arrange Windows Left & Right", "", () => {
     arrangeWindows((x0, y0, W, H, halfW) => [
         [x0, y0, halfW, H],
@@ -235,5 +245,5 @@ registerShortcut("Ambrosia Arrange Quarters", "Arrange Windows in Quarters", "",
         [x0 + halfW + margin, y0 + halfH + margin, halfW, halfH],
     ]);
 });
-registerShortcut("Ambrosia Return Previous Size", "Return Window to Previous Size", "", returnPreviousSize);
+registerShortcut("Ambrosia Return Previous Size", "Return Window to Previous Size", "Ctrl+Alt+Backspace", returnPreviousSize);
 registerShortcut("Ambrosia Move Next Screen", "Move Window to Next Display", "", moveNextScreen);
