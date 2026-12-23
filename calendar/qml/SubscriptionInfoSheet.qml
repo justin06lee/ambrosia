@@ -15,7 +15,7 @@ Item {
     implicitWidth: 525
     implicitHeight: 341
 
-    property string headingText: "<<do not localize>>"
+    property string headingText: matchNib ? "<<do not localize>>" : "Subscribed Calendar"
     property string calendarName: ""
     property string colorName: ""
     property color swatchColor: "transparent"
@@ -32,7 +32,7 @@ Item {
     property var locationOptions: ["On My Mac", "iCloud"]
     property bool removeAlerts: true
     property bool removeAttachments: false
-    property string lastUpdatedText: "<<do not localize>>"
+    property string lastUpdatedText: matchNib ? "<<do not localize>>" : "Never"
     property string autoRefresh: "Every 15 minutes"
     property var refreshOptions: ["No", "Every 5 minutes", "Every 15 minutes", "Every hour", "Every day", "Every week"]
     property bool ignoreAlerts: true

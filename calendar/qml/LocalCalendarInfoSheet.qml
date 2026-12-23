@@ -15,7 +15,7 @@ Item {
     implicitWidth: 526
     implicitHeight: 224
 
-    property string headingText: "<<do not localize>>"
+    property string headingText: matchNib ? "<<do not localize>>" : "Calendar"
     property string calendarName: ""
     property string calendarDescription: ""
     property color calendarColor: "#0a84ff"

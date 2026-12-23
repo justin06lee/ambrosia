@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Ambrosia
 
 // Finder Compress With Options Sheet (Finder.app/CompressWithOptions.nib, 454x100).
@@ -7,20 +8,51 @@ Item {
     id: root
     implicitWidth: 454
     implicitHeight: 100
-    width: implicitWidth
-    height: implicitHeight
+    visible: false
+    z: 45
     clip: true
 
+    property var finder: null
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
+    property alias cardItem: card
 
     property string selectedFormat: "Zip archive"
-    property string optionText: "<<do not localize>>"
+    property var formatOptions: ["Zip archive", "Apple Archive", "CPIO archive", "CPGZ archive"]
+    property string optionText: matchNib ? "<<do not localize>>" : "Encrypt with password"
     property bool optionChecked: false
+    property var targetUrls: []
+    property var onCompress: null
 
     signal formatPopupClicked()
     signal cancelClicked()
     signal compressClicked()
+
+    function open(urls, cb) {
+        targetUrls = urls || [];
+        selectedFormat = "Zip archive";
+        optionChecked = false;
+        onCompress = cb || null;
+        visible = true;
+    }
+
+    function dismiss() {
+        visible = false;
+        onCompress = null;
+        cancelClicked();
+    }
+
+    function submit() {
+        const cb = onCompress;
+        const urls = targetUrls;
+        const fmt = selectedFormat;
+        visible = false;
+        onCompress = null;
+        compressClicked();
+        if (cb)
+            cb(urls, fmt, "");
+    }
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
@@ -32,9 +64,43 @@ Item {
     readonly property color chevronColor: dk ? "#d6d6d6" : "#2b2b2b"
 
     Rectangle {
+        visible: !root.matchNib
         anchors.fill: parent
-        color: root.bgColor
+        color: root.dk ? "#40000000" : "#26000000"
     }
+    MouseArea {
+        visible: !root.matchNib
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: root.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: root.matchNib ? undefined : parent
+        x: 0; y: 0
+        width: 454
+        height: 100
+        radius: root.matchNib ? 0 : 16
+        color: root.bgColor
+        border.width: root.matchNib ? 0 : 1
+        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !root.matchNib
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: root.dk ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: (mouse) => mouse.accepted = true
+        }
 
     Text {
         x: 20
@@ -100,7 +166,11 @@ Item {
             id: popMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.formatPopupClicked()
+            onClicked: {
+                const idx = root.formatOptions.indexOf(root.selectedFormat);
+                root.selectedFormat = root.formatOptions[(idx + 1) % root.formatOptions.length];
+                root.formatPopupClicked();
+            }
         }
     }
 
@@ -179,7 +249,7 @@ Item {
             id: cancelMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.cancelClicked()
+            onClicked: root.dismiss()
         }
     }
 
@@ -205,7 +275,8 @@ Item {
             id: compMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.compressClicked()
+            onClicked: root.submit()
         }
+    }
     }
 }
