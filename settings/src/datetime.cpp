@@ -11,6 +11,7 @@
 #include <QRegularExpression>
 #include <QTimeZone>
 #include <QVariantMap>
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -23,6 +24,13 @@ const auto timedatePath = u"/org/freedesktop/timedate1"_s;
 DateTime::DateTime(QObject *parent)
     : QObject(parent)
 {
+    QDBusConnection::systemBus().connect(
+        timedate,
+        timedatePath,
+        u"org.freedesktop.DBus.Properties"_s,
+        u"PropertiesChanged"_s,
+        this,
+        SLOT(read()));
     read();
 }
 
@@ -59,9 +67,16 @@ QVariantList DateTime::zones() const
     for (const QByteArray &id : ids) {
         if (!id.contains('/'))
             continue;
+        if (id.startsWith("Etc/") || id.startsWith("SystemV/")
+            || id.startsWith("posix/") || id.startsWith("right/")
+            || id.startsWith("Posix/") || id.startsWith("Right/"))
+            continue;
         const QString zone = QString::fromUtf8(id);
         list.append(QVariantMap{{u"text"_s, QString(zone).replace(u'_', u' ')}, {u"value"_s, zone}});
     }
+    std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(u"text"_s).toString().localeAwareCompare(b.toMap().value(u"text"_s).toString()) < 0;
+    });
     return list;
 }
 
@@ -88,9 +103,12 @@ void DateTime::setAutomatic(bool on)
 
 void DateTime::setZone(const QString &zone)
 {
-    if (dryRun(qPrintable(u"set the time zone to "_s + zone + u" (timedated SetTimezone)"_s)))
+    const QString cleaned = zone.trimmed();
+    if (cleaned.isEmpty() || !QTimeZone::isTimeZoneIdAvailable(cleaned.toUtf8()))
         return;
-    call(u"SetTimezone"_s, {zone, true});
+    if (dryRun(qPrintable(u"set the time zone to "_s + cleaned + u" (timedated SetTimezone)"_s)))
+        return;
+    call(u"SetTimezone"_s, {cleaned, true});
 }
 
 void DateTime::detectZone()
@@ -98,6 +116,10 @@ void DateTime::detectZone()
     if (dryRun("detect time zone from network location"))
         return;
     auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart)
+            proc->deleteLater();
+    });
     connect(proc, &QProcess::finished, this, [this, proc](int exitCode, QProcess::ExitStatus status) {
         const QByteArray raw = proc->readAllStandardOutput().trimmed();
         proc->deleteLater();
@@ -120,6 +142,12 @@ void DateTime::setSource(const QString &server)
     if (dryRun(qPrintable(u"configure systemd-timesyncd NTP source to "_s + (cleaned.isEmpty() ? u"(default)"_s : cleaned))))
         return;
     auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) {
+            proc->deleteLater();
+            read();
+        }
+    });
     connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
         proc->deleteLater();
         read();
