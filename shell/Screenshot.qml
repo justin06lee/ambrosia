@@ -138,7 +138,7 @@ Scope {
     }
 
     function deleteShotImmediately(path) {
-        if (!path || !Quickshell.screens || Quickshell.screens.length === 0) return;
+        if (!path || path === "/" || !path.startsWith("/") || !Quickshell.screens || Quickshell.screens.length === 0) return;
         screenshot.up = false;
         const name = path.slice(path.lastIndexOf("/") + 1);
         Popups.confirm(Quickshell.screens[0], {
@@ -188,7 +188,7 @@ Scope {
         stdout: StdioCollector {
             onStreamFinished: {
                 const chosen = text.trim();
-                if (chosen.startsWith("/"))
+                if (chosen.startsWith("/") && !/[\r\n\0]/.test(chosen))
                     Settings.screenshotSaveTo = chosen;
             }
         }
@@ -245,6 +245,7 @@ Scope {
 
     function thumbMenu() {
         const p = screenshot.file;
+        if (!p) return [];
         const alt = Popups.optionHeld;
         return [
             { text: "Open in Preview Markup", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--markup", p]); } },
