@@ -4870,4 +4870,86 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("81. R2541–R2549 100% Settings backends, all native app C++ FIFO/bounds/secret guards, color/server & Shell Stage/Apps/Notification/Popup hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // R2541–R2543: 100% Settings C++ backends
+        if (!readFileSync(join(ROOT, "settings/src/printers.cpp"), "utf8").includes("bool validPaperKey("))
+            missing.push("settings/src/printers.cpp missing validPaperKey lpoptions guard");
+        if (!readFileSync(join(ROOT, "settings/src/sound.cpp"), "utf8").includes("std::isfinite(volume)"))
+            missing.push("settings/src/sound.cpp missing setOutputVolume finiteness guard");
+        if (!readFileSync(join(ROOT, "settings/src/wifi.cpp"), "utf8").includes('mode != QLatin1String("rotating")'))
+            missing.push("settings/src/wifi.cpp missing privateAddress allowlist");
+        const accCpp = readFileSync(join(ROOT, "settings/src/accounts.cpp"), "utf8");
+        if (!accCpp.includes("errno == EINTR") || !accCpp.includes(".autologin.conf.$$.tmp"))
+            missing.push("settings/src/accounts.cpp missing EINTR waitpid retry or atomic autologin write");
+        if (!readFileSync(join(ROOT, "settings/src/connectiondetails.cpp"), "utf8").includes("mtu >= 68 && mtu <= 65535"))
+            missing.push("settings/src/connectiondetails.cpp missing MTU bounds check");
+        if (!readFileSync(join(ROOT, "settings/src/datetime.cpp"), "utf8").includes("std::numeric_limits<qint64>::max() / 1000"))
+            missing.push("settings/src/datetime.cpp missing setTime overflow guard");
+        if (!readFileSync(join(ROOT, "settings/src/network.cpp"), "utf8").includes("probe.kill();"))
+            missing.push("settings/src/network.cpp missing readFirewall timeout reap");
+        if (!readFileSync(join(ROOT, "settings/src/sharing.cpp"), "utf8").includes("p.read(256 * 1024)"))
+            missing.push("settings/src/sharing.cpp missing bounded cupsctl read");
+        if (!readFileSync(join(ROOT, "settings/src/access.cpp"), "utf8").includes("void Access::setDoubleClickSpeed(qreal value)\n{\n    if (!std::isfinite(value))"))
+            missing.push("settings/src/access.cpp missing setDoubleClickSpeed finiteness guard");
+        if (!readFileSync(join(ROOT, "settings/src/appleaccount.cpp"), "utf8").includes("bool isSafeServiceKey("))
+            missing.push("settings/src/appleaccount.cpp missing isSafeServiceKey guard");
+        if (!readFileSync(join(ROOT, "settings/src/keyboard.cpp"), "utf8").includes("m_maxBrightness <= 0 || !std::isfinite(value)"))
+            missing.push("settings/src/keyboard.cpp missing setBrightness finiteness guard");
+        if (!readFileSync(join(ROOT, "settings/src/nightshift.cpp"), "utf8").includes('Mode DarkLight --notify'))
+            missing.push("settings/src/nightshift.cpp missing KWin DarkLight timer restore fix");
+        if (!readFileSync(join(ROOT, "settings/src/preferences.cpp"), "utf8").includes("mtime == m_lastMtime && sz == m_lastSize"))
+            missing.push("settings/src/preferences.cpp missing stat-cached settings.json watcher");
+        if (!readFileSync(join(ROOT, "settings/src/updates.cpp"), "utf8").includes("if (m_path.isEmpty())"))
+            missing.push("settings/src/updates.cpp missing empty PackageKit transaction path guard");
+
+        // R2544–R2546: Native app C++ backends (TextEdit, Notes, Calendar, Reminders, Calculator, Photos, Preview, Mail, Messages, Music, DiskUtility, ActivityMonitor)
+        if (!readFileSync(join(ROOT, "textedit/src/tables.cpp"), "utf8").includes("if (m_readOnly || !std::isfinite(width))"))
+            missing.push("textedit/src/tables.cpp missing finite border/column width guards");
+        if (!readFileSync(join(ROOT, "notes/src/editor.cpp"), "utf8").includes("if (!std::isfinite(scale))"))
+            missing.push("notes/src/editor.cpp missing finite setTextScale guard");
+        if (!readFileSync(join(ROOT, "notes/src/store.cpp"), "utf8").includes("target.scheme().isEmpty() ? target.toString() : QString()"))
+            missing.push("notes/src/store.cpp missing local-file URL guard in writeExternalFile");
+        if (!readFileSync(join(ROOT, "calculator/src/app.cpp"), "utf8").includes("QFileInfo(path).isFile()"))
+            missing.push("calculator/src/app.cpp missing regular-file FIFO guards");
+        if (!readFileSync(join(ROOT, "photos/src/shot.cpp"), "utf8").includes("if (!QFileInfo(path).isFile())"))
+            missing.push("photos/src/shot.cpp missing loadExif regular-file FIFO guard");
+        if (!readFileSync(join(ROOT, "photos/src/thumbs.cpp"), "utf8").includes("std::min(std::max(m_asked.width(), m_asked.height()), 4096)"))
+            missing.push("photos/src/thumbs.cpp missing thumbnail cell upper bound");
+        if (!readFileSync(join(ROOT, "preview-app/src/edits.cpp"), "utf8").includes("if (!QFileInfo(path).isFile())"))
+            missing.push("preview-app/src/edits.cpp missing regular-file FIFO guard");
+        if (!readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8").includes("!QFileInfo(m_source.toLocalFile()).isFile()"))
+            missing.push("preview-app/src/document.cpp missing PDF regular-file FIFO guard");
+        if (!readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8").includes("::explicit_bzero(authCfg.data()"))
+            missing.push("mail/src/store.cpp missing authCfg explicit_bzero wipe");
+        if (!readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8").includes("QFileInfo(m_cfgFile).isFile()"))
+            missing.push("messages/src/client.cpp missing regular-file FIFO guard");
+        if (!readFileSync(join(ROOT, "music/src/library.cpp"), "utf8").includes("if (!QFileInfo(filePath).isFile())"))
+            missing.push("music/src/library.cpp missing regular-file FIFO guard");
+        if (!readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8").includes("const bool safeDev ="))
+            missing.push("disk-utility/src/disks.cpp missing sysfs device-name traversal guard");
+        if (!readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8").includes("O_RDONLY | O_CLOEXEC | O_NONBLOCK"))
+            missing.push("activity-monitor/src/sampler.cpp missing O_NONBLOCK slurp guard");
+
+        // R2547–R2549: Generator color.ts, Review Server, Shell Session/Notifications/StageStrip/Apps/Screenshot/NotificationStore/Popups/Badges
+        if (!readFileSync(join(ROOT, "tools/gen/color.ts"), "utf8").includes("(direction > 0 ? c.l < 1 : c.l > 0)"))
+            missing.push("tools/gen/color.ts missing ensureContrast l=0/l=1 boundary fix");
+        if (!readFileSync(join(ROOT, "site/server.ts"), "utf8").includes("const realPrefix = realpathSync(resolve(realRoot, prefix))"))
+            missing.push("site/server.ts missing static-prefix symlink confinement");
+        const sessionQml = readFileSync(join(ROOT, "shell/Session.qml"), "utf8");
+        if (!sessionQml.includes("onLoadFailed: session.volumeFeedback = true") || !sessionQml.includes('method !== "logoutAndShutdown"'))
+            missing.push("shell/Session.qml missing fresh-install volumeFeedback default or shutdownCall allowlist");
+        if (!readFileSync(join(ROOT, "shell/StageStrip.qml"), "utf8").includes("strip.screen.width - strip.implicitWidth - 12 + pt.x"))
+            missing.push("shell/StageStrip.qml missing right-edge context menu screen coordinates");
+        if (!readFileSync(join(ROOT, "shell/NotificationStore.qml"), "utf8").includes('icon.startsWith("file://") || icon.startsWith("image://")'))
+            missing.push("shell/NotificationStore.qml missing remote notification appIcon SSRF block");
+        if (!readFileSync(join(ROOT, "shell/Popups.qml"), "utf8").includes("function toggleControlCenter(screen) {\n        if (kind === \"controlCenter\") {\n            close();\n            return;\n        }\n        const target = defaultScreen(screen);"))
+            missing.push("shell/Popups.qml missing defaultScreen null guard");
+        if (!readFileSync(join(ROOT, "shell/Badges.qml"), "utf8").includes("if (!line || line.length > 65536)"))
+            missing.push("shell/Badges.qml missing D-Bus badge line cap");
+
+        expect(missing).toEqual([]);
+    });
 });
