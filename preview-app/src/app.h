@@ -108,6 +108,8 @@ public:
     Q_INVOKABLE bool resize(const QUrl &file, int quarterTurns, int width, int height, double dpi = 0, bool resample = true);
     Q_INVOKABLE int imageDpi(const QUrl &file) const;
     Q_INVOKABLE bool flip(const QUrl &file, int quarterTurns, bool sideways);
+    // Tools ▸ Remove Background (⇧⌘K): edge-seeded perceptual cutout with soft border feathering.
+    Q_INVOKABLE bool removeBackground(const QUrl &file, int quarterTurns);
     // Tools ▸ Adjust Color…: apply live color/levels/sharpness adjustments to the
     // picture (`commitStep == true` on the first change of a session pushes one Undo step).
     Q_INVOKABLE bool adjustColor(const QUrl &file, int quarterTurns, const QVariantMap &params, bool commitStep);
