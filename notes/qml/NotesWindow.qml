@@ -585,8 +585,8 @@ Window {
         settle();
     }
     function setViewMode(mode) {
-        viewMode = mode === "gallery" ? "gallery" : "list";
-        if (ready)
+        viewMode = (mode === "gallery" || mode === "attachments") ? mode : "list";
+        if (ready && viewMode !== "attachments")
             kept.viewMode = viewMode;
     }
     function openFromGallery(key) {
@@ -1358,13 +1358,13 @@ Window {
 
             NoteList {
                 id: list
-                visible: win.viewMode !== "gallery"
+                visible: win.viewMode === "list"
                 width: Look.listWidth
                 height: parent.height
                 window: win
             }
             Rectangle {
-                visible: win.viewMode !== "gallery"
+                visible: win.viewMode === "list"
                 x: Look.listWidth
                 width: 1
                 height: parent.height
@@ -1372,7 +1372,7 @@ Window {
             }
             NotePane {
                 id: pane
-                visible: win.viewMode !== "gallery" && !win.isLockedCover
+                visible: win.viewMode === "list" && !win.isLockedCover
                 x: Look.listWidth + 1
                 width: parent.width - x
                 height: parent.height
@@ -1381,7 +1381,7 @@ Window {
             }
             LockedNoteView {
                 id: lockedView
-                visible: win.viewMode !== "gallery" && win.isLockedCover
+                visible: win.viewMode === "list" && win.isLockedCover
                 x: Look.listWidth + 1
                 width: parent.width - x
                 height: parent.height
@@ -1390,6 +1390,12 @@ Window {
             NoteGallery {
                 id: gallery
                 visible: win.viewMode === "gallery"
+                anchors.fill: parent
+                window: win
+            }
+            AttachmentsBrowser {
+                id: attachmentsBrowser
+                visible: win.viewMode === "attachments"
                 anchors.fill: parent
                 window: win
             }

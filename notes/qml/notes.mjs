@@ -901,6 +901,64 @@ export function attachmentDisplayName(name) {
     return m ? m[1] : base;
 }
 
+// Unique external web links (http/https) found in a note's runs or plain text.
+export function linksOf(note) {
+    if (note && note.locked)
+        return [];
+    const out = [];
+    const seen = new Set();
+    const pushUrl = (raw) => {
+        const clean = String(raw || "").trim().replace(/[.,!?;:)\]]+$/, "");
+        if (!/^https?:\/\//i.test(clean) || seen.has(clean))
+            return;
+        seen.add(clean);
+        out.push(clean);
+    };
+    const re = /https?:\/\/[^\s<>()]+/gi;
+    for (const para of note.paragraphs || []) {
+        for (const run of para.runs || []) {
+            if (run.link)
+                pushUrl(run.link);
+            if (run.text) {
+                re.lastIndex = 0;
+                let m;
+                while ((m = re.exec(run.text)) !== null)
+                    pushUrl(m[0]);
+            }
+        }
+    }
+    return out;
+}
+
+// Collect all attachments across unlocked, non-deleted note rows for the Attachments Browser.
+export function collectAttachments(rows) {
+    const photos = [];
+    const documents = [];
+    const links = [];
+    for (const row of rows || []) {
+        if (!row || row.deleted || row.folder === ".deleted" || row.locked)
+            continue;
+        const noteKey = row.folder + "/" + row.id;
+        const noteTitle = row.title || "New Note";
+        for (const pic of row.pictures || []) {
+            const item = { name: pic, displayName: attachmentDisplayName(pic), noteKey, noteTitle, modified: row.modified || 0 };
+            if (isImageAttachment(pic))
+                photos.push(item);
+            else
+                documents.push(item);
+        }
+        for (const url of row.links || []) {
+            const hm = /^https?:\/\/([^/]+)/i.exec(url);
+            links.push({ url, host: hm ? hm[1] : url, noteKey, noteTitle, modified: row.modified || 0 });
+        }
+    }
+    const byRecent = (a, b) => (b.modified || 0) - (a.modified || 0);
+    photos.sort(byRecent);
+    documents.sort(byRecent);
+    links.sort(byRecent);
+    return { photos, documents, links };
+}
+
 export function isEmpty(note) {
     if (note && note.locked)
         return false;
@@ -954,7 +1012,7 @@ export function entry(folder, id, note) {
     return {
         folder: folder, id: id, created: note.created, modified: note.modified, pinned: !!note.pinned, deleted: note.deleted || 0, from: note.from || "",
         locked: !!note.locked, lockHint: note.lockHint || "", lockPayload: note.lockPayload || "",
-        title: titleOf(note), snippet: snippetOf(note), plain: plainOf(note).toLowerCase(), pictures: picturesOf(note), tags: tagsOf(note),
+        title: titleOf(note), snippet: snippetOf(note), plain: plainOf(note).toLowerCase(), pictures: picturesOf(note), links: linksOf(note), tags: tagsOf(note),
         hasChecklist: paras.some(p => p.kind === "check"),
         hasUnchecked: paras.some(p => p.kind === "check" && !p.checked),
     };
