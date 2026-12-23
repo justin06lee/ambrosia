@@ -76,6 +76,8 @@ public:
     // File ▸ Import… / Export List… (.ics VTODO files).
     Q_INVOKABLE QVariantMap readIcsFile(const QUrl &url) const;
     Q_INVOKABLE bool writeIcsFile(const QUrl &url, const QString &text) const;
+    // File ▸ Share: Mail, Messages, Notes.
+    Q_INVOKABLE void shareText(const QString &target, const QString &title, const QString &body) const;
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }

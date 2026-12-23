@@ -1000,6 +1000,13 @@ Window {
         if (text !== "")
             App.copyText(text);
     }
+    function sharePicked(target) {
+        const text = textForKeys(targets);
+        if (text === "")
+            return;
+        const title = chosenRow ? chosenRow.title : (viewTitle || "Reminders");
+        App.shareText(target, title, text);
+    }
     function cutPicked() {
         copyPicked();
         deleteChosen();

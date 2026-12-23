@@ -79,6 +79,13 @@ Platform.MenuBar {
             Platform.MenuItem { text: bar.one ? "Export Event…" : "Export…"; onTriggered: bar.exportNow() }
             Platform.MenuItem { text: "Calendar Archive…"; onTriggered: bar.exportArchiveNow() }
         }
+        Menu {
+            title: "Share"
+            enabled: bar.calendar.chosenEvent !== null
+            Platform.MenuItem { text: "Mail"; enabled: bar.calendar.chosenEvent !== null; onTriggered: bar.calendar.shareChosen("mail") }
+            Platform.MenuItem { text: "Messages"; enabled: bar.calendar.chosenEvent !== null; onTriggered: bar.calendar.shareChosen("messages") }
+            Platform.MenuItem { text: "Notes"; enabled: bar.calendar.chosenEvent !== null; onTriggered: bar.calendar.shareChosen("notes") }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.calendar.act("print", bar.calendar.printCurrent) }
         Platform.MenuSeparator {}

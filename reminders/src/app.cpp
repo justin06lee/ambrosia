@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/share.h"
 #include "../../kit/titlebar.h"
 #include "shadow.h"
 
@@ -383,4 +384,9 @@ bool App::writeIcsFile(const QUrl &url, const QString &text) const
         return false;
     file.write(text.toUtf8());
     return file.commit();
+}
+
+void App::shareText(const QString &target, const QString &title, const QString &body) const
+{
+    kitShareText(target, title, body);
 }
