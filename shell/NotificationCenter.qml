@@ -73,6 +73,37 @@ Item {
         { id: "worldclock", name: "World Clock", detail: "4 Cities",          accent: "#ff9500" },
         { id: "notes",      name: "Notes",       detail: "Recent Notes",      accent: "#f5b800" },
     ]
+    readonly property var defaultWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes"]
+    readonly property var orderedWidgets: {
+        const raw = Array.from(Settings.ncWidgetOrder ?? []);
+        const valid = defaultWidgetOrder;
+        const out = [];
+        for (const id of raw) {
+            if (valid.includes(id) && !out.includes(id))
+                out.push(id);
+        }
+        for (const id of valid) {
+            if (!out.includes(id))
+                out.push(id);
+        }
+        return out;
+    }
+    readonly property var orderedCatalog: orderedWidgets.map(id => widgetCatalog.find(w => w.id === id)).filter(Boolean)
+    function moveWidget(id, delta) {
+        const list = orderedWidgets.slice();
+        const at = list.indexOf(id);
+        const to = at + delta;
+        if (at < 0 || to < 0 || to >= list.length)
+            return;
+        list.splice(at, 1);
+        list.splice(to, 0, id);
+        Settings.ncWidgetOrder = list;
+        nc.moved();
+    }
+    function resetWidgetOrder() {
+        Settings.ncWidgetOrder = defaultWidgetOrder.slice();
+        nc.moved();
+    }
     function widgetShown(id) {
         return !Settings.ncHiddenWidgets.includes(id);
     }
@@ -131,6 +162,13 @@ Item {
             items.push({ text: "Refresh Weather", action: () => { if (!weatherForceReader.running) weatherForceReader.running = true; } });
             items.push({ text: "Language & Region Settings…", action: () => { Popups.close(); Session.settings("language"); } });
         }
+        items.push({ separator: true });
+        const idx = orderedWidgets.indexOf(widgetId);
+        if (idx > 0)
+            items.push({ text: "Move Up", action: () => nc.moveWidget(widgetId, -1) });
+        if (idx >= 0 && idx < orderedWidgets.length - 1)
+            items.push({ text: "Move Down", action: () => nc.moveWidget(widgetId, 1) });
+        items.push({ text: "Reset Widget Order", action: () => nc.resetWidgetOrder() });
         items.push({ separator: true });
         items.push({ text: "Edit Widgets…", action: () => Popups.openEditWidgets(Popups.screen ?? Quickshell.screens[0]) });
         items.push({ text: "Remove “" + name + "”", action: () => nc.toggleWidget(widgetId) });
@@ -319,12 +357,11 @@ Item {
             const group = groups.itemAt(i);
             if (group) list.push(...group.areas);
         }
-        if (calendar.visible) list.push(calendar.blurArea);
-        if (weatherWidget.visible) list.push(weatherWidget.blurArea);
-        if (worldClockWidget.visible) list.push(worldClockWidget.blurArea);
-        if (remindersWidget.visible) list.push(remindersWidget.blurArea);
-        if (batteriesWidget.visible) list.push(batteriesWidget.blurArea);
-        if (notesWidget.visible) list.push(notesWidget.blurArea);
+        for (let i = 0; i < widgetSlots.count; i++) {
+            const slot = widgetSlots.itemAt(i);
+            if (slot && slot.visible && slot.item && slot.item.blurArea)
+                list.push(slot.item.blurArea);
+        }
         if (widgetGallery.visible) list.push(widgetGallery.blurArea);
         if (editWidgetsPill.visible) list.push(editWidgetsPill.blurArea);
         return list;
@@ -434,58 +471,85 @@ Item {
                     }
                 }
 
-                // The day and its month, as the Calendar widget under a Mac's notifications.
-                CalendarWidget {
-                    id: calendar
-                    visible: nc.widgetShown("calendar")
-                    readonly property Region blurArea: Region { item: calendar; radius: 22 }
-                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("calendar", calendar.mapToItem(null, 0, pt.position.y).y) }
-                    WidgetRemoveBadge { widgetId: "calendar" }
+                // Customizable ordered macOS Notification Center widgets.
+                Repeater {
+                    id: widgetSlots
+                    model: nc.orderedWidgets
+                    delegate: Loader {
+                        id: slotLoader
+                        required property string modelData
+                        width: nc.width
+                        visible: item !== null && item.visible
+                        sourceComponent: modelData === "calendar" ? calendarComp
+                            : modelData === "weather" ? weatherComp
+                            : modelData === "reminders" ? remindersComp
+                            : modelData === "batteries" ? batteriesComp
+                            : modelData === "worldclock" ? worldClockComp
+                            : notesComp
+                        onVisibleChanged: nc.moved()
+                        onItemChanged: nc.moved()
+                    }
                 }
 
-                // Live macOS Weather medium widget (respects Language & Region °C/°F).
-                WeatherWidget {
-                    id: weatherWidget
-                    visible: nc.widgetShown("weather") && (nc.weather !== null || nc.editingWidgets)
-                    readonly property Region blurArea: Region { item: weatherWidget; radius: 22 }
-                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("weather", weatherWidget.mapToItem(null, 0, pt.position.y).y) }
-                    WidgetRemoveBadge { widgetId: "weather" }
+                Component {
+                    id: calendarComp
+                    CalendarWidget {
+                        id: calendar
+                        visible: nc.widgetShown("calendar")
+                        readonly property Region blurArea: Region { item: calendar; radius: 22 }
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("calendar", calendar.mapToItem(null, 0, pt.position.y).y) }
+                        WidgetRemoveBadge { widgetId: "calendar" }
+                    }
                 }
-
-                // Live Reminders widget when incomplete due-today or overdue reminders exist.
-                RemindersWidget {
-                    id: remindersWidget
-                    visible: nc.widgetShown("reminders") && (nc.dueReminders.length > 0 || nc.editingWidgets)
-                    readonly property Region blurArea: Region { item: remindersWidget; radius: 22 }
-                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("reminders", remindersWidget.mapToItem(null, 0, pt.position.y).y) }
-                    WidgetRemoveBadge { widgetId: "reminders" }
+                Component {
+                    id: weatherComp
+                    WeatherWidget {
+                        id: weatherWidget
+                        visible: nc.widgetShown("weather") && (nc.weather !== null || nc.editingWidgets)
+                        readonly property Region blurArea: Region { item: weatherWidget; radius: 22 }
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("weather", weatherWidget.mapToItem(null, 0, pt.position.y).y) }
+                        WidgetRemoveBadge { widgetId: "weather" }
+                    }
                 }
-
-                // Live macOS-style Batteries widget (laptop + Bluetooth peripherals via UPower).
-                BatteriesWidget {
-                    id: batteriesWidget
-                    visible: nc.widgetShown("batteries") && (nc.batteries.length > 0 || nc.editingWidgets)
-                    readonly property Region blurArea: Region { item: batteriesWidget; radius: 22 }
-                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("batteries", batteriesWidget.mapToItem(null, 0, pt.position.y).y) }
-                    WidgetRemoveBadge { widgetId: "batteries" }
+                Component {
+                    id: remindersComp
+                    RemindersWidget {
+                        id: remindersWidget
+                        visible: nc.widgetShown("reminders") && (nc.dueReminders.length > 0 || nc.editingWidgets)
+                        readonly property Region blurArea: Region { item: remindersWidget; radius: 22 }
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("reminders", remindersWidget.mapToItem(null, 0, pt.position.y).y) }
+                        WidgetRemoveBadge { widgetId: "reminders" }
+                    }
                 }
-
-                // Live macOS-style World Clock analog widget (4 major cities, day/night dials).
-                WorldClockWidget {
-                    id: worldClockWidget
-                    visible: nc.widgetShown("worldclock")
-                    readonly property Region blurArea: Region { item: worldClockWidget; radius: 22 }
-                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("worldclock", worldClockWidget.mapToItem(null, 0, pt.position.y).y) }
-                    WidgetRemoveBadge { widgetId: "worldclock" }
+                Component {
+                    id: batteriesComp
+                    BatteriesWidget {
+                        id: batteriesWidget
+                        visible: nc.widgetShown("batteries") && (nc.batteries.length > 0 || nc.editingWidgets)
+                        readonly property Region blurArea: Region { item: batteriesWidget; radius: 22 }
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("batteries", batteriesWidget.mapToItem(null, 0, pt.position.y).y) }
+                        WidgetRemoveBadge { widgetId: "batteries" }
+                    }
                 }
-
-                // Live macOS-style Notes widget (3 most recently edited local notes).
-                NotesWidget {
-                    id: notesWidget
-                    visible: nc.widgetShown("notes") && (nc.recentNotes.length > 0 || nc.editingWidgets)
-                    readonly property Region blurArea: Region { item: notesWidget; radius: 22 }
-                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("notes", notesWidget.mapToItem(null, 0, pt.position.y).y) }
-                    WidgetRemoveBadge { widgetId: "notes" }
+                Component {
+                    id: worldClockComp
+                    WorldClockWidget {
+                        id: worldClockWidget
+                        visible: nc.widgetShown("worldclock")
+                        readonly property Region blurArea: Region { item: worldClockWidget; radius: 22 }
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("worldclock", worldClockWidget.mapToItem(null, 0, pt.position.y).y) }
+                        WidgetRemoveBadge { widgetId: "worldclock" }
+                    }
+                }
+                Component {
+                    id: notesComp
+                    NotesWidget {
+                        id: notesWidget
+                        visible: nc.widgetShown("notes") && (nc.recentNotes.length > 0 || nc.editingWidgets)
+                        readonly property Region blurArea: Region { item: notesWidget; radius: 22 }
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("notes", notesWidget.mapToItem(null, 0, pt.position.y).y) }
+                        WidgetRemoveBadge { widgetId: "notes" }
+                    }
                 }
 
                 // Inline macOS Widget Gallery drawer when Edit Widgets is active.
@@ -522,10 +586,11 @@ Item {
                         }
 
                         Repeater {
-                            model: nc.widgetCatalog
+                            model: nc.orderedCatalog
                             Item {
                                 id: catRow
                                 required property var modelData
+                                required property int index
                                 readonly property bool shown: nc.widgetShown(modelData.id)
                                 width: galleryCol.width
                                 height: 34
@@ -550,7 +615,7 @@ Item {
                                 Column {
                                     x: 24
                                     anchors.verticalCenter: parent.verticalCenter
-                                    width: parent.width - 78
+                                    width: parent.width - 122
                                     Label {
                                         text: catRow.modelData.name
                                         font.pixelSize: 12
@@ -564,7 +629,53 @@ Item {
                                     }
                                 }
 
+                                MouseArea {
+                                    id: catArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: nc.toggleWidget(catRow.modelData.id)
+                                }
+
+                                Row {
+                                    anchors { right: togglePill.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                    spacing: 3
+                                    Rectangle {
+                                        width: 20; height: 20; radius: 6
+                                        opacity: catRow.index > 0 ? 1 : 0.3
+                                        color: upArea.containsMouse && catRow.index > 0
+                                            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.10))
+                                            : "transparent"
+                                        Label { anchors.centerIn: parent; text: "↑"; font.pixelSize: 11; color: Theme.color.label.secondary }
+                                        MouseArea {
+                                            id: upArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            enabled: catRow.index > 0
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: nc.moveWidget(catRow.modelData.id, -1)
+                                        }
+                                    }
+                                    Rectangle {
+                                        width: 20; height: 20; radius: 6
+                                        opacity: catRow.index < nc.orderedCatalog.length - 1 ? 1 : 0.3
+                                        color: downArea.containsMouse && catRow.index < nc.orderedCatalog.length - 1
+                                            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.10))
+                                            : "transparent"
+                                        Label { anchors.centerIn: parent; text: "↓"; font.pixelSize: 11; color: Theme.color.label.secondary }
+                                        MouseArea {
+                                            id: downArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            enabled: catRow.index < nc.orderedCatalog.length - 1
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: nc.moveWidget(catRow.modelData.id, 1)
+                                        }
+                                    }
+                                }
+
                                 Rectangle {
+                                    id: togglePill
                                     anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                                     width: 44
                                     height: 22
@@ -579,14 +690,6 @@ Item {
                                         font.weight: Font.DemiBold
                                         color: catRow.shown ? "#ffffff" : Theme.color.label.primary
                                     }
-                                }
-
-                                MouseArea {
-                                    id: catArea
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: nc.toggleWidget(catRow.modelData.id)
                                 }
                             }
                         }
