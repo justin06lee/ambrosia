@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Shared macOS Document Titlebar Rename/Move/Lock popover, pixel-matched to
@@ -25,7 +26,17 @@ Rectangle {
     radius: 16
     color: Theme.dark ? "#3f3e3e" : "#fefefe"
     border.width: 1
-    border.color: Theme.dark ? "#6d6b6b" : "#f0f0f0"
+    border.color: Theme.increaseContrast ? (Theme.dark ? "#a4a2a2" : "#8c8c8c") : (Theme.dark ? "#6d6b6b" : "#f0f0f0")
+
+    Platform.Menu {
+        id: editMenu
+        property var field: null
+        Platform.MenuItem { text: "Cut"; enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0; onTriggered: editMenu.field.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0; onTriggered: editMenu.field.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: editMenu.field !== null && editMenu.field.canPaste; onTriggered: editMenu.field.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: editMenu.field !== null && editMenu.field.text.length > 0; onTriggered: editMenu.field.selectAll() }
+    }
 
     signal locationClicked()
     signal committed()
@@ -44,7 +55,7 @@ Rectangle {
     readonly property color ctrlMutedInk: Theme.dark ? "#8e8e8e" : "#9d9d9d"
     readonly property color fieldFill: Theme.dark ? "#202020" : "#ffffff"
     readonly property color tagsFill: Theme.dark ? "#1e1e1e" : "#ffffff"
-    readonly property color fieldBorder: Theme.dark ? "#555454" : "#e2e2e2"
+    readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#969595" : "#8c8c8c") : (Theme.dark ? "#555454" : "#e2e2e2")
     readonly property color focusOuter: Theme.dark ? "#4182b0" : "#92b2f6"
     readonly property color focusInner: Theme.dark ? "#4b89b6" : "#84a5ea"
     readonly property color selFill: Theme.dark ? "#3f638b" : "#b3d7ff"
@@ -129,6 +140,11 @@ Rectangle {
                     event.accepted = true;
                 }
             }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; editMenu.field = nameInput; editMenu.open(); }
+            }
         }
     }
 
@@ -170,6 +186,11 @@ Rectangle {
                     root.cancelled();
                     event.accepted = true;
                 }
+            }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; editMenu.field = tagsInput; editMenu.open(); }
             }
         }
     }

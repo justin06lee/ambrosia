@@ -46,7 +46,7 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8c8a8a" : "#8c8c8c") : (dark ? "#383636" : "#d9d9d9")
     readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: activeControls
@@ -85,6 +85,19 @@ Rectangle {
             verticalAlignment: TextInput.AlignVCenter
             Keys.onReturnPressed: event => { cb.submitted((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true; }
             Keys.onEnterPressed: event => { cb.submitted((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true; }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; cbEditMenu.open(); }
+            }
+            Platform.Menu {
+                id: cbEditMenu
+                Platform.MenuItem { text: "Cut"; enabled: cbInput.selectedText.length > 0; onTriggered: cbInput.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: cbInput.selectedText.length > 0; onTriggered: cbInput.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: cbInput.canPaste; onTriggered: cbInput.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: cbInput.text.length > 0; onTriggered: cbInput.selectAll() }
+            }
         }
 
         Rectangle {

@@ -53,10 +53,15 @@ Window {
     maximumHeight: 204
     color: "transparent"
 
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: about.close() }
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }
+
     Rectangle {
         anchors.fill: parent
         radius: 16
         color: about.ground
+        border.width: Theme.increaseContrast ? 1 : 0
+        border.color: Theme.increaseContrast ? (about.dark ? "#8c8a8a" : "#8c8c8c") : "transparent"
         clip: true
 
         DragHandler {
@@ -94,7 +99,7 @@ Window {
                     }
                 }
                 Text {
-                    visible: lightHover.hovered
+                    visible: lightHover.hovered || (Theme.differentiateWithoutColor && closeLight.lit)
                     anchors.centerIn: parent
                     text: "×"
                     font.pixelSize: 10
