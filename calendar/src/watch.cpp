@@ -1,4 +1,5 @@
 #include "watch.h"
+#include "../../kit/clock.h"
 #include "../../kit/zones.h"
 
 #include <QDBusConnection>
@@ -131,8 +132,7 @@ void Watcher::check()
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     // The first time, nothing is old news; a clock set back loses nothing.
     const qint64 last = qMin(now, m_state.value(QStringLiteral("last"), now).toLongLong());
-    // (The locale's short time has no AM or PM in it: as App::hour24.)
-    const bool hour24 = !QLocale().timeFormat(QLocale::ShortFormat).contains(QLatin1Char('a'), Qt::CaseInsensitive);
+    const bool hour24 = kitClock24();
     const QJSValue read = m_engine.toScriptValue(m_store.read());
     const QJSValue due = ask(QStringLiteral("due"), {read, double(last), double(now), hour24});
     bool told = !due.isError();
