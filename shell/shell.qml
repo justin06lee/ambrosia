@@ -32,6 +32,8 @@ ShellRoot {
     Binding { target: Theme; property: "glassTint"; value: Settings.glassTint }
     // Up from the start: it applies them and follows the night.
     readonly property bool nightLight: Appearance.nightLight
+    // Keep Spotlight's rolling clipboard history active from session start.
+    readonly property int clipboardCount: ClipboardHistory.count
 
     // Search takes the keyboard, and with it focus, from the app; menus keep
     // the app active, but its window may change under them. Either way the
