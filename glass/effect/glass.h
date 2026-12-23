@@ -187,6 +187,7 @@ private:
     QList<QMatrix4x4> m_colorMatrices;
 
     QMap<KWin::EffectWindow *, QMetaObject::Connection> windowBlurChangedConnections;
+    QMap<KWin::EffectWindow *, QMetaObject::Connection> windowDecorationConnections;
     std::unordered_map<KWin::EffectWindow *, WindowGlass> m_windows;
 };
 
