@@ -19,6 +19,7 @@ function anchor(window) {
         if (now.width === old.width && now.height === old.height) return;
         if (window.resizeable || window.move || window.resize || window.fullScreen) return;
         const area = workspace.clientArea(KWin.PlacementArea, window);
+        if (!area || area.width < 1 || area.height < 1) return;
         let x = old.x;
         let y = old.y;
         if (x + now.width > area.x + area.width) x = Math.max(area.x, area.x + area.width - now.width);

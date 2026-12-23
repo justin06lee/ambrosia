@@ -31,7 +31,7 @@ function keyOf(window) {
 }
 
 function saveGeometry(window, force) {
-    if (!window || !window.normalWindow)
+    if (!window || window.deleted || !window.normalWindow)
         return;
     const k = keyOf(window);
     if (!k)
@@ -39,10 +39,14 @@ function saveGeometry(window, force) {
     if (!force && (placingWindows[k] || arrangedWindows[k]))
         return;
     const g = window.frameGeometry;
+    if (!g || !Number.isFinite(g.x) || !Number.isFinite(g.y) || g.width <= 0 || g.height <= 0)
+        return;
     previousGeometry[k] = { x: g.x, y: g.y, width: g.width, height: g.height };
 }
 
 function pad(window) {
+    if (!window || window.deleted)
+        return;
     const tile = window.tile;
     if (tile && tile.padding !== margin) {
         tile.padding = margin;
@@ -148,7 +152,7 @@ function placeRect(window, x, y, width, height) {
 
 function fillActive() {
     const active = workspace.activeWindow;
-    if (!active || !active.normalWindow)
+    if (!active || active.deleted || !active.normalWindow)
         return;
     const area = workspace.clientArea(KWin.MaximizeArea, active);
     placeRect(active, area.x + margin, area.y + margin, area.width - 2 * margin, area.height - 2 * margin);
@@ -156,7 +160,7 @@ function fillActive() {
 
 function centerActive() {
     const active = workspace.activeWindow;
-    if (!active || !active.normalWindow)
+    if (!active || active.deleted || !active.normalWindow)
         return;
     const area = workspace.clientArea(KWin.MaximizeArea, active);
     const g = active.frameGeometry;
@@ -168,7 +172,7 @@ function centerActive() {
 function moveNextScreen() {
     const active = workspace.activeWindow;
     const screens = workspace.screens;
-    if (!active || !active.normalWindow || !screens || screens.length < 2)
+    if (!active || active.deleted || !active.normalWindow || !screens || screens.length < 2)
         return;
     const idx = screens.indexOf(active.output);
     const next = screens[(idx + 1 + screens.length) % screens.length];
@@ -182,7 +186,7 @@ function moveNextScreen() {
 
 function arrangeWindows(slotsBuilder) {
     const active = workspace.activeWindow;
-    if (!active || !active.normalWindow)
+    if (!active || active.deleted || !active.normalWindow)
         return;
     const wins = eligibleWindows(active);
     if (wins.length === 0)
@@ -200,7 +204,8 @@ function arrangeWindows(slotsBuilder) {
         const s = slots[i];
         placeRect(wins[i], s[0], s[1], s[2], s[3]);
     }
-    workspace.activeWindow = wins[0];
+    if (!wins[0].deleted)
+        workspace.activeWindow = wins[0];
 }
 
 function returnPreviousSize() {
@@ -237,7 +242,7 @@ function returnPreviousSize() {
 
 function tileSlot(kind) {
     const active = workspace.activeWindow;
-    if (!active || !active.normalWindow)
+    if (!active || active.deleted || !active.normalWindow)
         return;
     const area = workspace.clientArea(KWin.MaximizeArea, active);
     const x0 = area.x + margin;

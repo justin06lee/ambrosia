@@ -111,7 +111,7 @@ fi
 
 set_ini() {
   ini=$1; key=$2; val=$3
-  mkdir -p "$(dirname "$ini")"
+  mkdir -p -- "$(dirname -- "$ini")" || return 1
   if grep -q "^$key=" "$ini" 2>/dev/null; then
     awk -v k="$key" -v v="$val" '
       index($0, k "=") == 1 { print k "=" v; next }
@@ -123,7 +123,8 @@ set_ini() {
       { print }
     ' "$ini" > "$ini.tmp.$$" && mv -f -- "$ini.tmp.$$" "$ini" || rm -f -- "$ini.tmp.$$"
   else
-    printf '[Settings]\n%s=%s\n' "$key" "$val" >> "$ini"
+    { [ -f "$ini" ] && cat -- "$ini"; printf '[Settings]\n%s=%s\n' "$key" "$val"; } > "$ini.tmp.$$" \
+      && mv -f -- "$ini.tmp.$$" "$ini" || rm -f -- "$ini.tmp.$$"
   fi
 }
 

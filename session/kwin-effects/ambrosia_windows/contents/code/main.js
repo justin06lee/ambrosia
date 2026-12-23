@@ -32,6 +32,9 @@ const others = ["ksmserver ksmserver", "ksmserver-logout-greeter ksmserver-logou
 // An app's windows and dialogs: not menus, tooltips, the shell's own
 // surfaces, the lock screen, or anything KWin doesn't manage.
 function opens(window) {
+    if (!window || window.deleted) {
+        return false;
+    }
     if (others.includes(window.windowClass)) {
         return false;
     }
@@ -55,6 +58,9 @@ function hold(window, on) {
 }
 
 function stop(window) {
+    if (!window) {
+        return;
+    }
     if (window.ambrosiaOpening) {
         cancel(window.ambrosiaOpening);
         delete window.ambrosiaOpening;
@@ -161,7 +167,7 @@ function quietStart(time, leaving) {
 function quietEnded() {
     quiet = quietOn = null;
     effects.stackingOrder.forEach(window => {
-        if (!window.ambrosiaOpening) {
+        if (window && !window.deleted && !window.ambrosiaOpening) {
             hold(window, false);
         }
     });
@@ -190,7 +196,7 @@ function quietly(change) {
 }
 
 function forget() {
-    hidden = hidden.filter(window => !window.deleted && window.minimized);
+    hidden = hidden.filter(window => window && !window.deleted && window.minimized);
 }
 
 // `into` is the list that remembers them: Hide's, or Show Desktop's.
@@ -199,7 +205,7 @@ function putAway(windows, into) {
     try {
         quietly(() => {
             for (const window of windows) {
-                if (window.minimized) {
+                if (!window || window.deleted || window.minimized) {
                     continue;
                 }
                 window.minimized = true;
@@ -376,8 +382,11 @@ effects.windowDeleted.connect(window => {
 
 // How far `window` has to go to be off its screen, past the nearest edge.
 function wayOut(window) {
-    const frame = window.geometry;
-    const screen = window.screen ? window.screen.geometry : effects.virtualScreenGeometry;
+    const frame = window ? window.geometry : null;
+    const screen = (window && window.screen && window.screen.geometry) ? window.screen.geometry : effects.virtualScreenGeometry;
+    if (!frame || !screen) {
+        return { x: 0, y: 0 };
+    }
     const room = 48;
     const x = frame.x + frame.width / 2 - (screen.x + screen.width / 2);
     const y = frame.y + frame.height / 2 - (screen.y + screen.height / 2);
