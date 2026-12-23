@@ -2187,7 +2187,7 @@ Window {
         // fallback when image://icon/ is unavailable in standalone or stripped sessions).
         Item {
             id: icon
-            visible: win.file !== ""
+            visible: win.file !== "" || App.showWindowTitleIcons
             x: Look.titleIconX
             y: 8
             width: 14

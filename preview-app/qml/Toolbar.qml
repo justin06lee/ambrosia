@@ -93,15 +93,34 @@ Item {
         onClosed: toolbar.window.takeKeys()
     }
 
-    // macOS Accessibility ▸ Display ▸ "Show window title icons": document proxy icon beside title.
+    // macOS Accessibility ▸ Display ▸ "Show window title icons" (always shown),
+    // or hover-revealed over the document title (macOS 27 Preview behavior; 0 px at rest when unhovered).
+    property bool titleHoverRevealed: false
+    Timer {
+        id: titleHoverTimer
+        interval: Theme.reduceMotion ? 0 : 250
+        onTriggered: toolbar.titleHoverRevealed = true
+    }
+    HoverHandler {
+        id: titleProxyHover
+        target: title
+        onHoveredChanged: {
+            if (hovered) titleHoverTimer.restart();
+            else { titleHoverTimer.stop(); if (!proxyIconHover.hovered) toolbar.titleHoverRevealed = false; }
+        }
+    }
     Item {
         id: titleProxyIcon
-        visible: App.showWindowTitleIcons && toolbar.window.showsDocument
+        visible: toolbar.window.showsDocument && (App.showWindowTitleIcons || toolbar.titleHoverRevealed)
         x: toolbar.titleLeft
         y: Math.round((Look.toolbar - height) / 2)
         width: 14
         height: 16
         opacity: toolbar.window.looksActive ? 1 : 0.5
+        HoverHandler {
+            id: proxyIconHover
+            onHoveredChanged: if (!hovered && !titleProxyHover.hovered) toolbar.titleHoverRevealed = false
+        }
 
         Rectangle {
             anchors.fill: parent

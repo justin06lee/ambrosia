@@ -304,15 +304,34 @@ Item {
         }
     }
 
-    // macOS Accessibility ▸ Display ▸ "Show window title icons": folder proxy icon beside the title.
+    // macOS Accessibility ▸ Display ▸ "Show window title icons" (always shown),
+    // or hover-revealed over the title bar label (macOS 27 Finder behavior; 0 px at rest when unhovered).
+    property bool titleHoverRevealed: false
+    Timer {
+        id: titleHoverTimer
+        interval: Theme.reduceMotion ? 0 : 250
+        onTriggered: toolbar.titleHoverRevealed = true
+    }
+    HoverHandler {
+        id: titleProxyHover
+        target: windowTitleLabel
+        onHoveredChanged: {
+            if (hovered) titleHoverTimer.restart();
+            else { titleHoverTimer.stop(); if (!proxyIconHover.hovered) toolbar.titleHoverRevealed = false; }
+        }
+    }
     Glyph {
         id: windowTitleIcon
-        visible: !toolbar.isPanel && App.showWindowTitleIcons
+        visible: !toolbar.isPanel && (App.showWindowTitleIcons || toolbar.titleHoverRevealed)
         x: nav.width + Finder.titleGap
         y: Finder.toolbarTop + (Finder.control - height) / 2
         name: "folder"
         size: 16
         color: Theme.accent.bg
+        HoverHandler {
+            id: proxyIconHover
+            onHoveredChanged: if (!hovered && !titleProxyHover.hovered) toolbar.titleHoverRevealed = false
+        }
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.RightButton
