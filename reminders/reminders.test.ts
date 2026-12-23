@@ -596,9 +596,37 @@ describe("natural-language dates and URL links", () => {
             title: "Follow up",
             due: { date: "2026-12-13", time: "" },
         });
+        // Past month-day without explicit year rolls forward to next year (macOS Reminders behavior)
         expect(R.takeDate("Tax filing Apr 15", now)).toEqual({
             title: "Tax filing",
+            due: { date: "2027-04-15", time: "" },
+        });
+        expect(R.takeDate("Tax filing Apr 15, 2026", now)).toEqual({
+            title: "Tax filing",
             due: { date: "2026-04-15", time: "" },
+        });
+        // Hourly, quarterly, every-other, and custom interval natural-language repeats
+        expect(R.takeDate("Drink water every hour", now)).toEqual({
+            title: "Drink water",
+            due: { date: "2026-12-10", time: "" },
+            repeat: "hourly",
+        });
+        expect(R.takeDate("Water plants every 3 days at 9am", now)).toEqual({
+            title: "Water plants",
+            due: { date: "2026-12-10", time: "09:00" },
+            repeat: "custom",
+            rule: "FREQ=DAILY;INTERVAL=3",
+        });
+        expect(R.takeDate("Quarterly review every 3 months", now)).toEqual({
+            title: "Quarterly review",
+            due: { date: "2026-12-10", time: "" },
+            repeat: "quarterly",
+        });
+        expect(R.takeDate("Gym every other day", now)).toEqual({
+            title: "Gym",
+            due: { date: "2026-12-10", time: "" },
+            repeat: "custom",
+            rule: "FREQ=DAILY;INTERVAL=2",
         });
         // Bare date words alone stay as title
         expect(R.takeDate("Tomorrow", now)).toEqual({ title: "Tomorrow", due: null });
@@ -825,11 +853,12 @@ describe("rich copy/paste and repeating subtask reset", () => {
         expect(parsed[0].subtasks[0].completed).toBe(true);
         expect(parsed[0].subtasks[1].url).toBe("https://ambrosia.os/dl");
 
-        // Plain bulleted list still parses cleanly
-        const plain = R.parsePastedReminders("- Buy coffee\n* [x] Walk dog #home", now);
-        expect(plain.map(p => [p.title, p.completed, p.tags])).toEqual([
-            ["Buy coffee", false, []],
-            ["Walk dog", true, ["home"]],
+        // Plain bulleted list still parses cleanly (and preserves natural-language recurrence)
+        const plain = R.parsePastedReminders("- Buy coffee\n* [x] Walk dog #home\n- Take vitamins daily at 8am", now);
+        expect(plain.map(p => [p.title, p.completed, p.tags, p.repeat])).toEqual([
+            ["Buy coffee", false, [], "none"],
+            ["Walk dog", true, ["home"], "none"],
+            ["Take vitamins", false, [], "daily"],
         ]);
     });
 
