@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // AppKit Add Favorite Style Sheet (AppKit.framework/NSFontOptionsPanel.nib, 251x158).
@@ -88,7 +89,7 @@ Item {
         radius: root.matchNib ? 0 : 12
         color: root.bgColor
         border.width: root.matchNib ? 0 : 1
-        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (root.dk ? "#9a9a9a" : "#444444") : (root.dk ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !root.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -125,7 +126,7 @@ Item {
         width: 213
         height: 24
         radius: 6
-        color: root.fieldRim
+        color: (Theme.increaseContrast || Theme.showBorders) ? (root.dk ? "#9a9a9a" : "#444444") : root.fieldRim
 
         Rectangle {
             anchors.fill: parent
@@ -143,12 +144,35 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: root.textPrimary
+                selectionColor: Theme.textHighlight
+                selectedTextColor: root.textPrimary
+                selectByMouse: true
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 renderType: Text.QtRendering
                 Keys.onReturnPressed: root.submit()
                 Keys.onEnterPressed: root.submit()
                 Keys.onEscapePressed: root.dismiss()
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        root.dismiss();
+                        event.accepted = true;
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; styleNameMenu.open(); }
+                }
+                Platform.Menu {
+                    id: styleNameMenu
+                    Platform.MenuItem { text: "Cut"; enabled: styleNameInput.selectedText.length > 0; onTriggered: { styleNameInput.cut(); root.styleName = styleNameInput.text; } }
+                    Platform.MenuItem { text: "Copy"; enabled: styleNameInput.selectedText.length > 0; onTriggered: styleNameInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: styleNameInput.canPaste; onTriggered: { styleNameInput.paste(); root.styleName = styleNameInput.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: styleNameInput.text.length > 0; onTriggered: styleNameInput.selectAll() }
+                    Platform.MenuItem { text: "Clear"; enabled: styleNameInput.text.length > 0; onTriggered: { styleNameInput.text = ""; root.styleName = ""; } }
+                }
             }
         }
     }
@@ -231,6 +255,8 @@ Item {
         height: 20
         radius: 5
         color: cancelMa.pressed ? root.ctrlPressed : root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.dk ? "#9a9a9a" : "#444444"
 
         Text {
             anchors.centerIn: parent
@@ -257,6 +283,8 @@ Item {
         height: 20
         radius: 5
         color: addMa.pressed ? root.ctrlPressed : root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.dk ? "#9a9a9a" : "#444444"
 
         Text {
             anchors.centerIn: parent
