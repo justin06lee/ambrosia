@@ -21,7 +21,9 @@ Item {
     property bool oofEnabled: true
     property string scheduleMode: "Until disabled" // "Until disabled" | "While scheduled"
     property string startText: "2/13/1982,   1:00 AM"
+    onStartTextChanged: if (startInput.text !== startText) startInput.text = startText
     property string endText: "2/13/1982,   1:00 AM"
+    onEndTextChanged: if (endInput.text !== endText) endInput.text = endText
     property bool menuOpen: false
 
     readonly property var modeChoices: ["Until disabled", "While scheduled"]

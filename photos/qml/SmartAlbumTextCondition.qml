@@ -15,6 +15,7 @@ Rectangle {
     property bool dark: Theme.dark
     property string operatorLabel: ""
     property string queryText: ""
+    onQueryTextChanged: if (queryInput.text !== queryText) queryInput.text = queryText
 
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
@@ -63,6 +64,7 @@ Rectangle {
         border.color: root.fieldBorder
 
         TextInput {
+            id: queryInput
             x: 8; y: 0; width: parent.width - 16; height: 24
             text: root.queryText
             onTextChanged: root.queryText = text

@@ -16,6 +16,7 @@ Item {
 
     property bool expanded: true
     property string commentsText: ""
+    onCommentsTextChanged: if (commentsEdit.text !== commentsText) commentsEdit.text = commentsText
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
@@ -80,6 +81,7 @@ Item {
             clip: true
 
             TextEdit {
+                id: commentsEdit
                 anchors.fill: parent
                 anchors.margins: 4
                 text: root.commentsText

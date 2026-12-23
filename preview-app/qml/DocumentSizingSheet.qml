@@ -16,8 +16,11 @@ Rectangle {
     property string fitPreset: "Item1"
     property string fitUnit: "pixels"
     property string widthValue: ""
+    onWidthValueChanged: if (widthField.text !== widthValue) widthField.text = widthValue
     property string heightValue: ""
+    onHeightValueChanged: if (heightField.text !== heightValue) heightField.text = heightValue
     property string resolutionValue: ""
+    onResolutionValueChanged: if (resField.text !== resolutionValue) resField.text = resolutionValue
     property string sizeUnit: "Item1"
     property string resolutionUnit: "Item1"
     property bool scaleProportionally: false
@@ -114,10 +117,10 @@ Rectangle {
 
         // Width / Height / Resolution fields
         Text { x: 39; y: 68; width: 42; height: 16; horizontalAlignment: Text.AlignRight; text: "Width:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
-        CardField { x: 88; y: 63; text: root.widthValue; onTextChanged: root.widthValue = text }
+        CardField { id: widthField; x: 88; y: 63; text: root.widthValue; onTextChanged: root.widthValue = text }
 
         Text { x: 35; y: 102; width: 46; height: 16; horizontalAlignment: Text.AlignRight; text: "Height:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
-        CardField { x: 88; y: 97; text: root.heightValue; onTextChanged: root.heightValue = text }
+        CardField { id: heightField; x: 88; y: 97; text: root.heightValue; onTextChanged: root.heightValue = text }
 
         // Open/closed padlock icon between Width/Height & unit popup (210.5,85 17×15)
         Canvas {
@@ -146,7 +149,7 @@ Rectangle {
         CardPopup { x: 235; y: 81; width: 124; label: root.sizeUnit; onClicked: root.sizeUnitClicked() }
 
         Text { x: 11.5; y: 136; width: 69.5; height: 16; horizontalAlignment: Text.AlignRight; text: "Resolution:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
-        CardField { x: 88; y: 131; text: root.resolutionValue; onTextChanged: root.resolutionValue = text }
+        CardField { id: resField; x: 88; y: 131; text: root.resolutionValue; onTextChanged: root.resolutionValue = text }
         CardPopup { x: 235; y: 132; width: 124; label: root.resolutionUnit; onClicked: root.resolutionUnitClicked() }
 
         // Checkboxes

@@ -18,6 +18,7 @@ Rectangle {
     property bool subRadiosEnabled: scaleToFit
     property bool fillPaper: true
     property string scaleText: ""
+    onScaleTextChanged: if (scaleInput.text !== scaleText) scaleInput.text = scaleText
     property string colorMode: "Hand off to printer"
     property string intent: "Absolute Colorimetric"
     property bool intentEnabled: true
@@ -68,6 +69,7 @@ Rectangle {
         x: 110; y: 36; width: 71; height: 26; radius: 7
         color: root.fieldBg; border.width: 1; border.color: root.fieldBorder
         TextInput {
+            id: scaleInput
             anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
             text: root.scaleText; onTextChanged: root.scaleText = text
             color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13

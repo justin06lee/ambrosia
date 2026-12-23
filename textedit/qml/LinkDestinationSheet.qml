@@ -15,6 +15,7 @@ Item {
     property alias dk: root.dark
 
     property string linkUrl: ""
+    onLinkUrlChanged: if (linkEdit.text !== linkUrl) linkEdit.text = linkUrl
 
     signal removeLinkClicked()
     signal cancelClicked()
@@ -62,6 +63,7 @@ Item {
             color: root.fieldFill
 
             TextEdit {
+                id: linkEdit
                 anchors.fill: parent
                 anchors.margins: 6
                 text: root.linkUrl
