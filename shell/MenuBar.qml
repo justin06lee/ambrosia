@@ -597,6 +597,18 @@ PanelWindow {
         return null;
     }
 
+    function timerMenu() {
+        const heading = Timers.label !== "" ? `${Timers.label} — ${Timers.formatted}` : `Timer — ${Timers.formatted}`;
+        return [
+            { text: heading, enabled: false },
+            { separator: true },
+            { text: Timers.paused ? "Resume" : "Pause", action: () => Timers.togglePause() },
+            { text: "Add 1 Minute", action: () => Timers.addMinute() },
+            { separator: true },
+            { text: "Cancel Timer", action: () => Timers.cancel() },
+        ];
+    }
+
     function inputMenu() {
         const items = InputSources.layouts.map(layout => ({
             text: layout.longName,
@@ -894,6 +906,20 @@ PanelWindow {
                         Settings.menuBarExtras = Settings.menuBarExtras.concat([`${id}\t${modelData.tooltipTitle || modelData.title || id}`]);
                 }
             }
+        }
+        // Live countdown timer pill (only visible while a Spotlight timer is active).
+        MenuBarItem {
+            owner: "timer"
+            visible: Timers.active
+            icon: "clock"
+            iconSize: 14
+            text: Timers.formatted
+            textOpacity: Timers.paused ? 0.55 : 1
+            iconOpacity: Timers.paused ? 0.55 : 1
+            leftPadding: 8
+            padding: 8
+            menu: bar.timerMenu
+            onMiddlePressed: Timers.togglePause()
         }
         // Reorderable macOS status items (⌘-drag left/right to reorder, ⌘-drag down to hide).
         Repeater {

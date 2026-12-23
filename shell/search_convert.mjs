@@ -1231,3 +1231,70 @@ export function parseWordNetText(word, text) {
         entries: entries,
     };
 }
+
+// Parse Spotlight live timer queries: "timer 5m", "timer 25 min focus",
+// "timer 1h 30m", "timer 90s", "timer 1:30 tea", "set timer for 10 minutes".
+export function parseTimerQuery(raw) {
+    const s = String(raw ?? "").trim();
+    const m = s.match(/^(?:set\s+(?:a\s+)?)?timer(?:\s+for)?\s+(.+)$/i);
+    if (!m)
+        return null;
+    let rest = m[1].trim();
+    let total = 0;
+
+    // Support hh:mm:ss or mm:ss shorthand at start (e.g. "timer 1:30 tea")
+    const colonM = rest.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s+(.*))?$/);
+    if (colonM) {
+        if (colonM[3] !== undefined) {
+            total = parseInt(colonM[1], 10) * 3600 + parseInt(colonM[2], 10) * 60 + parseInt(colonM[3], 10);
+        } else {
+            total = parseInt(colonM[1], 10) * 60 + parseInt(colonM[2], 10);
+        }
+        rest = String(colonM[4] || "").trim();
+    } else {
+        // Parse sequence of "<num> <unit>" pairs (h/hr/hours, m/min/minutes, s/sec/seconds)
+        const re = /^(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b\s*/i;
+        let matchedAny = false;
+        while (true) {
+            const um = rest.match(re);
+            if (!um) break;
+            matchedAny = true;
+            const val = parseFloat(um[1]);
+            const unit = um[2].toLowerCase();
+            if (unit.startsWith("h")) total += Math.round(val * 3600);
+            else if (unit.startsWith("m")) total += Math.round(val * 60);
+            else total += Math.round(val);
+            rest = rest.slice(um[0].length).trim();
+        }
+        if (!matchedAny) {
+            // Bare number defaults to minutes (e.g. "timer 5" -> 5 min)
+            const bare = rest.match(/^(\d{1,3})(?:\s+(.*))?$/);
+            if (!bare) return null;
+            total = parseInt(bare[1], 10) * 60;
+            rest = String(bare[2] || "").trim();
+        }
+    }
+    if (total <= 0 || total > 86400)
+        return null;
+    const h = Math.floor(total / 3600);
+    const min = Math.floor((total % 3600) / 60);
+    const sec = total % 60;
+    const parts = [];
+    if (h > 0) parts.push(`${h} hr`);
+    if (min > 0) parts.push(`${min} min`);
+    if (sec > 0) parts.push(`${sec} sec`);
+    return {
+        seconds: total,
+        label: rest,
+        display: parts.join(" "),
+    };
+}
+
+export function formatCountdown(seconds) {
+    const s = Math.max(0, Math.floor(Number(seconds) || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    const pad = (n) => (n < 10 ? "0" : "") + n;
+    return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+}
