@@ -53,9 +53,9 @@ Rectangle {
         HoverHandler { id: hover }
         Repeater {
             model: [
-                { glass: bar.closeGlass, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, on: true },
-                { glass: bar.closeGlass, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, on: false },
-                { glass: bar.zoomGlass, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph, on: bar.zoomable }
+                { label: "Close", glass: bar.closeGlass, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, on: true },
+                { label: "Minimize", glass: bar.closeGlass, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, on: false },
+                { label: "Zoom", glass: bar.zoomGlass, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph, on: bar.zoomable }
             ]
             Item {
                 id: light
@@ -64,6 +64,8 @@ Rectangle {
                 readonly property bool lit: modelData.on && (bar.key || hover.hovered)
                 width: bar.lightSize
                 height: bar.lightSize
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.label
 
                 Rectangle {
                     visible: light.lit

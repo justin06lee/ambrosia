@@ -129,6 +129,8 @@ Window {
                     id: closeLight
                     width: 10; height: 10; radius: 5
                     readonly property bool lit: win.looksActive || lightHover.hovered
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Close"
                     gradient: Gradient {
                         GradientStop { position: 0.0; color: closeLight.lit ? (win.dark ? "#f8b8ae" : "#fbada7") : (win.dark ? "#767575" : "#d5d5d8") }
                         GradientStop { position: 0.5; color: closeLight.lit ? (win.dark ? "#ee5a50" : "#e0554d") : (win.dark ? "#4b4a4a" : "#c6c6ca") }

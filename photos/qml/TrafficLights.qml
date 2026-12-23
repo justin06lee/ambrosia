@@ -22,12 +22,12 @@ Row {
 
     Repeater {
         model: [
-            { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph,
+            { label: "Close", color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph,
               act: () => lights.window.close() },
-            { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph,
+            { label: "Minimize", color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph,
               off: !lights.minimizable,
               act: () => lights.window.showMinimized() },
-            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph,
+            { label: "Zoom", color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph,
               off: !lights.zoomable, isZoom: true, // Full screen, as a Mac's green light; with Option, the zoom.
               act: (keys) => (keys & Qt.AltModifier) ? lights.window.toggleZoom()
                   : lights.window.visibility === Window.FullScreen ? lights.window.showNormal() : lights.window.showFullScreen() },
@@ -36,6 +36,8 @@ Row {
         Rectangle {
             id: light
             required property var modelData
+            Accessible.role: Accessible.Button
+            Accessible.name: modelData.label
             width: Look.lightSize
             height: width
             radius: width / 2
