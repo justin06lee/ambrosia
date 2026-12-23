@@ -78,9 +78,11 @@ Singleton {
     }
 
     function openTilePopover(screen, window, x, y) {
+        const target = defaultScreen(screen);
+        if (!target) return;
         searchOpen = false;
         query = "";
-        popups.screen = screen;
+        popups.screen = target;
         popups.owner = "places";
         levels = [];
         popups.tile = { window: window, x: x, y: y };
@@ -88,14 +90,16 @@ Singleton {
     }
 
     function toggleStatusPopover(screen, statusKind, x) {
-        if (kind === "statusPopover" && owner === statusKind && popups.screen === screen) {
+        const target = defaultScreen(screen);
+        if (!target) return;
+        if (kind === "statusPopover" && owner === statusKind && popups.screen === target) {
             close();
             return;
         }
         searchOpen = false;
         query = "";
         helpPreview = null;
-        popups.screen = screen;
+        popups.screen = target;
         popups.owner = statusKind;
         levels = [];
         popups.statusPopover = { kind: statusKind, x: x };
@@ -103,13 +107,15 @@ Singleton {
     }
 
     function openMenu(screen, owner, source, x, y) {
+        const target = defaultScreen(screen);
+        if (!target) return;
         const level = levelFor(source);
         level.x = x;
         level.y = y;
         searchOpen = false;
         query = "";
         helpPreview = null;
-        popups.screen = screen;
+        popups.screen = target;
         popups.owner = owner;
         levels = [level];
         kind = "menu";
@@ -142,8 +148,10 @@ Singleton {
             close();
             return;
         }
+        const target = defaultScreen(screen);
+        if (!target) return;
         searchOpen = false;
-        popups.screen = screen;
+        popups.screen = target;
         owner = "dock";
         levels = [];
         popups.stack = stack;
@@ -155,8 +163,10 @@ Singleton {
             close();
             return;
         }
+        const target = defaultScreen(screen);
+        if (!target) return;
         searchOpen = false;
-        popups.screen = screen;
+        popups.screen = target;
         owner = "controlCenter";
         levels = [];
         kind = "controlCenter";
@@ -167,8 +177,10 @@ Singleton {
             close();
             return;
         }
+        const target = defaultScreen(screen);
+        if (!target) return;
         searchOpen = false;
-        popups.screen = screen;
+        popups.screen = target;
         owner = "notificationCenter";
         levels = [];
         kind = "notificationCenter";
@@ -208,11 +220,13 @@ Singleton {
 
     function confirm(screen, confirmation) {
         if (!confirmation) return;
+        const target = defaultScreen(screen);
+        if (!target) return;
         // Taking its place refuses the one before.
         const before = refusal;
         refusal = null;
         searchOpen = false;
-        popups.screen = defaultScreen(screen);
+        popups.screen = target;
         popups.confirmation = confirmation;
         owner = "";
         levels = [];
