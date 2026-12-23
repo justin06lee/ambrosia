@@ -3,10 +3,14 @@
 #include <strings.h>
 #include <QDateTime>
 #include <QFile>
+#include <QFileInfo>
 #include <QHash>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLocale>
 #include <QMimeDatabase>
 #include <QRegularExpression>
+#include <QStandardPaths>
 
 #include <sys/xattr.h>
 
@@ -40,6 +44,55 @@ QString Format::size(qint64 bytes)
     return text + QLatin1Char(' ') + QLatin1String(units[unit]);
 }
 
+namespace {
+
+// Returns -1 if clock24 is unset in settings.json, 1 if 24-hour, 0 if 12-hour.
+int ambrosiaClock24Pref()
+{
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/settings.json");
+    static qint64 s_mtime = -2;
+    static int s_pref = -1;
+    const QFileInfo fi(cfg);
+    const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
+    if (mt != s_mtime) {
+        s_mtime = mt;
+        s_pref = -1;
+        QFile f(cfg);
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+            if (obj.contains(QLatin1String("clock24")))
+                s_pref = obj.value(QLatin1String("clock24")).toBool(false) ? 1 : 0;
+        }
+    }
+    return s_pref;
+}
+
+QString formatTimeShort(const QTime &t, const QLocale &locale)
+{
+    const int pref = ambrosiaClock24Pref();
+    if (pref == 1)
+        return locale.toString(t, QStringLiteral("HH:mm"));
+    if (pref == 0)
+        return locale.toString(t, QStringLiteral("h:mm AP"));
+    return locale.toString(t, QLocale::ShortFormat);
+}
+
+QString formatTimeSeconds(const QTime &t, const QLocale &locale)
+{
+    const int pref = ambrosiaClock24Pref();
+    if (pref == 1)
+        return locale.toString(t, QStringLiteral("HH:mm:ss"));
+    if (pref == 0)
+        return locale.toString(t, QStringLiteral("h:mm:ss AP"));
+    static const QRegularExpression zone(QStringLiteral("\\s*t+\\s*"));
+    QString fmt = locale.timeFormat(QLocale::LongFormat);
+    fmt.replace(zone, QStringLiteral(" "));
+    return locale.toString(t, fmt.trimmed());
+}
+
+}
+
 QString Format::date(qint64 secs, int level)
 {
     if (secs <= 0)
@@ -47,9 +100,10 @@ QString Format::date(qint64 secs, int level)
     const QDateTime when = QDateTime::fromSecsSinceEpoch(secs);
     const QDate today = QDate::currentDate();
     const QLocale locale;
-    const QString time = locale.toString(when.time(), QLocale::ShortFormat);
+    const QString time = formatTimeShort(when.time(), locale);
     const QString day = when.date() == today ? QStringLiteral("Today")
         : when.date() == today.addDays(-1)    ? QStringLiteral("Yesterday")
+        : when.date() == today.addDays(1)     ? QStringLiteral("Tomorrow")
         : level == 0                          ? locale.toString(when.date(), QStringLiteral("MMM d, yyyy"))
                                               : locale.toString(when.date(), QStringLiteral("M/d/yy"));
     switch (level) {
@@ -69,7 +123,7 @@ QString Format::longDate(qint64 secs)
     const QDateTime when = QDateTime::fromSecsSinceEpoch(secs);
     const QLocale locale = QLocale().language() == QLocale::C ? QLocale(QLocale::English, QLocale::UnitedStates) : QLocale();
     return QStringLiteral("%1 at %2").arg(locale.toString(when.date(), QStringLiteral("MMMM d, yyyy")),
-                                          locale.toString(when.time(), QLocale::ShortFormat));
+                                          formatTimeShort(when.time(), locale));
 }
 
 QString Format::secondsDate(qint64 secs)
@@ -78,12 +132,8 @@ QString Format::secondsDate(qint64 secs)
         return QStringLiteral("--");
     const QDateTime when = QDateTime::fromSecsSinceEpoch(secs);
     const QLocale locale;
-    // The locale's long time without its time zone ("h:mm:ss AP t").
-    static const QRegularExpression zone(QStringLiteral("\\s*t+\\s*"));
-    QString time = locale.timeFormat(QLocale::LongFormat);
-    time.replace(zone, QStringLiteral(" "));
     return QStringLiteral("%1 at %2").arg(locale.toString(when.date(), QStringLiteral("MMM d, yyyy")),
-                                          locale.toString(when.time(), time.trimmed()));
+                                          formatTimeSeconds(when.time(), locale));
 }
 
 QString Format::bytes(qint64 bytes)
