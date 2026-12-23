@@ -40,6 +40,10 @@ Item {
             : (pillMa.containsMouse && canClick
                 ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08))
                 : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.045)))
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.32))
+            : "transparent"
         opacity: canClick ? 1 : 0.45
         Label {
             anchors.centerIn: parent
@@ -88,8 +92,8 @@ Item {
             height: 14
             radius: 7
             color: "#ffffff"
-            border.width: 0.5
-            border.color: Qt.rgba(0, 0, 0, 0.25)
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+            border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(0, 0, 0, 0.25)
         }
         MouseArea {
             anchors.fill: parent

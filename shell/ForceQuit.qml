@@ -52,7 +52,7 @@ Item {
     readonly property color ground: Theme.dark ? "#222121" : "#ffffff"
     readonly property color ink: Theme.dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color titleInk: Theme.dark ? "#a4a4a4" : "#646464"
-    readonly property color wellBorder: Theme.dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color wellBorder: Theme.increaseContrast ? (Theme.dark ? "#8c8c8c" : "#8c8c8c") : (Theme.dark ? "#3a3a3a" : "#e8e8e8")
     readonly property color selFill: Theme.accentName === "blue"
         ? (Theme.dark ? "#0059d1" : "#0064e1")
         : Theme.accent.bg
@@ -229,6 +229,8 @@ Item {
         anchors.fill: parent
         radius: 16
         color: panel.ground
+        border.width: Theme.increaseContrast ? 1 : 0
+        border.color: Theme.increaseContrast ? (Theme.dark ? "#8c8a8a" : "#8c8c8c") : "transparent"
         clip: true
 
         MouseArea { anchors.fill: parent }
