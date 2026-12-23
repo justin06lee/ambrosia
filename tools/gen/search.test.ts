@@ -282,4 +282,15 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("split $120 by 4 with 20% tip")?.answer).toBe("$36.00 each");
         expect(evaluateQuickInfo("epoch 2027-01-01")?.answer).toBe("1798761600");
     });
+
+    test("evaluates Spotlight CSS typography, display PPI, and MIME type references", () => {
+        expect(evaluateQuickInfo("24px to rem")?.answer).toBe("1.5rem");
+        expect(evaluateQuickInfo("1.5rem to px")?.answer).toBe("24px");
+        expect(evaluateQuickInfo("12pt to px")?.answer).toBe("16px");
+        expect(evaluateQuickInfo("16px to pt")?.answer).toBe("12pt");
+        expect(evaluateQuickInfo("ppi 3840x2160 27")?.answer).toBe("163.2 PPI");
+        expect(evaluateQuickInfo("dpi 2560x1600 13.3")?.answer).toBe("227.0 PPI");
+        expect(evaluateQuickInfo("mime pdf")?.answer).toBe("application/pdf");
+        expect(evaluateQuickInfo("mime .webp")?.answer).toBe("image/webp");
+    });
 });
