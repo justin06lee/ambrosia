@@ -161,6 +161,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Lasso Selection"; checkable: true; checked: bar.preview.editable && (bar.view?.tool ?? "") === "lasso"; enabled: bar.preview.editable; onTriggered: bar.view.tool = "lasso" }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.preview.inspecting ? "Hide Inspector" : "Show Inspector"; shortcut: "Ctrl+I"; enabled: bar.preview.showsDocument || bar.preview.inspecting; onTriggered: bar.preview.act("inspect", bar.preview.inspect) }
+        Platform.MenuItem { text: bar.preview.magnifierOn ? "Hide Magnifier" : "Show Magnifier"; shortcut: "`"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("magnifier", bar.preview.toggleMagnifier) }
         Platform.MenuItem { text: bar.preview.currentPageBookmarked ? "Remove Bookmark" : "Add Bookmark"; shortcut: "Ctrl+D"; enabled: bar.preview.canFind; onTriggered: bar.preview.act("bookmark", bar.preview.toggleBookmark) }
         Platform.MenuItem { text: "Highlight Text"; shortcut: "Meta+Ctrl+H"; enabled: bar.preview.pdf && (bar.view?.selectedText ?? "") !== ""; onTriggered: bar.view.highlightSelection("yellow") }
         Platform.MenuItem { text: "Underline Text"; enabled: bar.preview.pdf && (bar.view?.selectedText ?? "") !== ""; onTriggered: bar.view.highlightSelection("underline") }

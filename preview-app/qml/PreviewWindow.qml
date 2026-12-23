@@ -488,6 +488,26 @@ Window {
     function showMultiErrors(list, otherText, cbOther, cbOk) {
         multiErrorSheet.open(list, otherText, cbOther, cbOk);
     }
+    property bool magnifierOn: false
+    property real magnifierZoom: 2.5
+    property real magnifierX: 320
+    property real magnifierY: 260
+    function toggleMagnifier() {
+        if (!showsDocument || contactSheet || slideshowActive) {
+            magnifierOn = false;
+            return;
+        }
+        magnifierOn = !magnifierOn;
+        if (magnifierOn) {
+            magnifierX = viewLoader.width / 2;
+            magnifierY = viewLoader.height / 2;
+        }
+        takeKeys();
+    }
+    function stepMagnifierZoom(delta) {
+        magnifierZoom = Math.max(1.5, Math.min(6.0, Math.round((magnifierZoom + delta) * 2) / 2));
+    }
+
     function openSidebarAnnotationsOptions() {
         sidebarAnnotationsSheet.open();
     }
@@ -542,6 +562,16 @@ Window {
             case Qt.Key_Enter: contactSheetView.openSelected(); event.accepted = true; return;
             case Qt.Key_Escape: exitContactSheet(); event.accepted = true; return;
             }
+        }
+        if (event.key === Qt.Key_QuoteLeft) {
+            toggleMagnifier();
+            event.accepted = true;
+            return;
+        }
+        if (magnifierOn) {
+            if (event.key === Qt.Key_Escape) { magnifierOn = false; event.accepted = true; return; }
+            if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) { stepMagnifierZoom(0.5); event.accepted = true; return; }
+            if (event.key === Qt.Key_Minus) { stepMagnifierZoom(-0.5); event.accepted = true; return; }
         }
         // A chosen mark's keys are Markup's.
         if (!pdf && view.markKey(event)) {
@@ -898,6 +928,133 @@ Window {
                 width: 270
                 height: parent.height
                 sourceComponent: InspectorWindow { window: win }
+            }
+
+            // macOS Preview Tools ▸ Show Magnifier (`) circular glass loupe (0 px when off).
+            Item {
+                id: magnifierOverlay
+                visible: win.magnifierOn && win.showsDocument && !win.contactSheet && !win.slideshowActive
+                x: viewLoader.x
+                y: viewLoader.y
+                width: viewLoader.width
+                height: viewLoader.height
+                z: 45
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.BlankCursor
+                    onPositionChanged: (mouse) => {
+                        win.magnifierX = Math.max(0, Math.min(parent.width, mouse.x));
+                        win.magnifierY = Math.max(0, Math.min(parent.height, mouse.y));
+                    }
+                    onWheel: (wheel) => {
+                        win.stepMagnifierZoom(wheel.angleDelta.y > 0 ? 0.5 : -0.5);
+                        wheel.accepted = true;
+                    }
+                    onClicked: {
+                        win.magnifierOn = false;
+                        win.takeKeys();
+                    }
+                }
+
+                Item {
+                    id: loupeMask
+                    visible: false
+                    width: 164
+                    height: 164
+                    layer.enabled: true
+                    Rectangle { anchors.fill: parent; radius: 82; color: "black" }
+                }
+
+                Item {
+                    id: loupeLens
+                    readonly property int diameter: 164
+                    readonly property real sampleSpan: diameter / win.magnifierZoom
+                    width: diameter
+                    height: diameter
+                    x: Math.round(win.magnifierX - width / 2)
+                    y: Math.round(win.magnifierY - height / 2)
+
+                    MultiEffect {
+                        source: loupeDisc
+                        anchors.fill: loupeDisc
+                        shadowEnabled: true
+                        shadowColor: Qt.rgba(0, 0, 0, Look.dark ? 0.65 : 0.35)
+                        shadowBlur: 0.75
+                        shadowVerticalOffset: 8
+                        shadowHorizontalOffset: 0
+                    }
+
+                    Item {
+                        id: loupeDisc
+                        anchors.fill: parent
+                        layer.enabled: true
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: loupeMask
+                            maskThresholdMin: 0.5
+                            maskSpreadAtMin: 1.0
+                        }
+                        Rectangle { anchors.fill: parent; color: Look.ground }
+                        ShaderEffectSource {
+                            anchors.fill: parent
+                            sourceItem: viewLoader
+                            live: magnifierOverlay.visible
+                            hideSource: false
+                            smooth: true
+                            sourceRect: Qt.rect(
+                                win.magnifierX - loupeLens.sampleSpan / 2,
+                                win.magnifierY - loupeLens.sampleSpan / 2,
+                                loupeLens.sampleSpan,
+                                loupeLens.sampleSpan
+                            )
+                        }
+                        // Crisp center crosshair reticle
+                        Rectangle { anchors.centerIn: parent; width: 12; height: 1; color: Qt.rgba(0.15, 0.55, 1.0, 0.75) }
+                        Rectangle { anchors.centerIn: parent; width: 1; height: 12; color: Qt.rgba(0.15, 0.55, 1.0, 0.75) }
+                    }
+
+                    // Specular glass bezel ring
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.28)
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: width / 2
+                        color: "transparent"
+                        border.width: 0.75
+                        border.color: Qt.rgba(1, 1, 1, 0.40)
+                    }
+
+                    // Magnification readout capsule below loupe rim
+                    Rectangle {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: parent.height + 6
+                        width: zoomLbl.implicitWidth + 14
+                        height: 20
+                        radius: 10
+                        color: Look.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.88) : Qt.rgba(0.12, 0.12, 0.13, 0.78)
+                        border.width: 0.5
+                        border.color: Qt.rgba(1, 1, 1, 0.25)
+                        Text {
+                            id: zoomLbl
+                            anchors.centerIn: parent
+                            text: win.magnifierZoom.toFixed(1) + "×"
+                            font.family: Theme.uiFont
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            font.features: ({ "tnum": 1 })
+                            color: "#ffffff"
+                            renderType: Text.NativeRendering
+                        }
+                    }
+                }
             }
             Component { id: pdfView; PdfView { window: win; doc: document; visible: win.showsDocument } }
             Component { id: imageView; ImageView { window: win } }
