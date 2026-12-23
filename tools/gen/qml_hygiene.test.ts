@@ -4033,4 +4033,120 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("71. R2441–R2449 zero unchecked qApp worker invokes, zero unchecked makeShadow derefs, zero QML eval(), bounded collision loops & app/tool/script hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Repo-wide C++ invariants across all 20 C++ source roots:
+        // (1) Zero unchecked QMetaObject::invokeMethod(qApp calls (must snapshot QCoreApplication::instance()).
+        // (2) Zero unchecked makeShadow(...)-> or `if (!shadow->create())` dereferences.
+        const cppRoots = [
+            "mail", "messages", "textedit", "notes", "preview-app", "files", "music",
+            "photos", "calendar", "reminders", "fontbook", "calculator", "activity-monitor",
+            "disk-utility", "settings", "kit", "style", "decoration", "glass", "input",
+        ];
+        const qAppHits: string[] = [];
+        const shadowHits: string[] = [];
+        const walkCpp = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) {
+                    if (ent.name === "build" || ent.name === "out" || ent.name === ".git") continue;
+                    walkCpp(full);
+                } else if (/\.(cpp|cc|h|hpp)$/.test(ent.name)) {
+                    const src = readFileSync(full, "utf8");
+                    const rel = relative(ROOT, full);
+                    if (src.includes("QMetaObject::invokeMethod(qApp"))
+                        qAppHits.push(rel);
+                    if (/makeShadow\([^)]*\)\s*->/.test(src) || /if\s*\(\s*!shadow->create\(\)\s*\)/.test(src))
+                        shadowHits.push(rel);
+                }
+            }
+        };
+        for (const r of cppRoots) walkCpp(join(ROOT, r));
+        if (qAppHits.length > 0)
+            missing.push(`unchecked QMetaObject::invokeMethod(qApp found in: ${qAppHits.join(", ")}`);
+        if (shadowHits.length > 0)
+            missing.push(`unchecked makeShadow deref found in: ${shadowHits.join(", ")}`);
+
+        // Repo-wide QML/JS invariant across all 19 QML roots: zero bare eval( calls
+        const qmlRoots = [
+            "shell", "session", "kit", "settings", "files", "calculator", "calendar",
+            "reminders", "notes", "textedit", "preview-app", "photos", "fontbook",
+            "disk-utility", "activity-monitor", "mail", "messages", "music", "packaging",
+        ];
+        const evalHits: string[] = [];
+        for (const r of qmlRoots) {
+            for (const file of collectQml(join(ROOT, r))) {
+                const src = readFileSync(file, "utf8");
+                if (/\beval\s*\(/.test(src))
+                    evalHits.push(relative(ROOT, file));
+            }
+        }
+        if (evalHits.length > 0)
+            missing.push(`eval() call found in QML/JS: ${evalHits.join(", ")}`);
+
+        // R2441–R2442: Python tools, emoji unescaping, SDDM, keyd, ISO automated script
+        const bgPy = readFileSync(join(ROOT, "shell/bg_sounds.py"), "utf8");
+        if (!bgPy.includes("except OSError:") || !bgPy.includes("max(0, args.frames)"))
+            missing.push("shell/bg_sounds.py missing OSError handler or frames clamp");
+        for (const py of ["tools/blur.py", "tools/crop.py", "tools/px.py", "tools/tosrgb.py"]) {
+            if (!readFileSync(join(ROOT, py), "utf8").includes("with open("))
+                missing.push(`${py} missing with open() context manager`);
+        }
+        const emojiTs = readFileSync(join(ROOT, "tools/emoji.ts"), "utf8");
+        if (emojiTs.indexOf('"&lt;"') > emojiTs.indexOf('"&amp;"'))
+            missing.push("tools/emoji.ts decodes &amp; before &lt;");
+        const sddmQml = readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8");
+        if (!sddmQml.includes("Math.max(1,") || !sddmQml.includes('typeof keyboard !== "undefined"'))
+            missing.push("packaging/sddm-theme/Main.qml missing layoutText clamp or keyboard guard");
+        if (!readFileSync(join(ROOT, "packaging/keyd/ambrosia-keys"), "utf8").includes("'' | '#'* | -*)"))
+            missing.push("packaging/keyd/ambrosia-keys missing leading-dash binding rejection");
+        if (!readFileSync(join(ROOT, "iso/airootfs/root/.automated_script.sh"), "utf8").includes("--connect-timeout"))
+            missing.push("iso/airootfs/root/.automated_script.sh missing curl timeout");
+
+        // R2443–R2445: Kit printing/zones/spelling/saving & bounded collision loops + atomic duplicates
+        const printCpp = readFileSync(join(ROOT, "kit/printing.cpp"), "utf8");
+        if (!printCpp.includes("QTemporaryDir") || !printCpp.includes("QCoreApplication::instance()") || !printCpp.includes("dests && i < count"))
+            missing.push("kit/printing.cpp missing QTemporaryDir, QCoreApplication::instance() or CUPS dests null guard");
+        if (!readFileSync(join(ROOT, "kit/zones.h"), "utf8").includes("std::isfinite(at)"))
+            missing.push("kit/zones.h missing finite at guard");
+        const spellCpp = readFileSync(join(ROOT, "kit/spelling.cpp"), "utf8");
+        if (!spellCpp.includes("n > 64 || m > 64") || !spellCpp.includes("std::isfinite("))
+            missing.push("kit/spelling.cpp missing damerauDistance cap or finite geometry guards");
+        for (const bounded of [
+            "photos/src/library.cpp", "photos/src/video.cpp", "preview-app/src/app.cpp",
+            "textedit/src/app.cpp", "files/src/fileops.cpp", "files/src/expand.cpp", "files/src/tags.cpp",
+        ]) {
+            if (!readFileSync(join(ROOT, bounded), "utf8").includes("< 10000"))
+                missing.push(`${bounded} missing < 10000 bounded unique-name collision loop`);
+        }
+
+        // R2446–R2449: Files places/portal/prefs/app, Calculator, Preview info, Watch daemons, FontBook, DiskUtility, Notes
+        if (!readFileSync(join(ROOT, "files/src/portal.cpp"), "utf8").includes("name = QFileInfo(name).fileName();"))
+            missing.push("files/src/portal.cpp missing basename sanitization for current_name");
+        if (!readFileSync(join(ROOT, "files/src/prefs.cpp"), "utf8").includes("QFileInfo(archivePath).absolutePath()"))
+            missing.push("files/src/prefs.cpp missing absolutePath fallback in archiveDestinationDir");
+        if (!readFileSync(join(ROOT, "calculator/src/app.cpp"), "utf8").includes("std::isfinite(at)"))
+            missing.push("calculator/src/app.cpp missing finite m_ratesAt guard");
+        if (!readFileSync(join(ROOT, "calendar/src/watch.cpp"), "utf8").includes("std::isfinite("))
+            missing.push("calendar/src/watch.cpp missing finite timestamp guard");
+        if (!readFileSync(join(ROOT, "reminders/src/watch.cpp"), "utf8").includes("std::isfinite("))
+            missing.push("reminders/src/watch.cpp missing finite timestamp guard");
+        const fbLib = readFileSync(join(ROOT, "fontbook/src/library.cpp"), "utf8");
+        if (!fbLib.includes("kMaxFontCompareBytes") || !fbLib.includes("canonicalFilePath()") || !fbLib.includes("kMaxDisabledStoreBytes"))
+            missing.push("fontbook/src/library.cpp missing bounded sameFile, canonical isUser or bounded loadDisabled");
+        if (!readFileSync(join(ROOT, "fontbook/src/app.cpp"), "utf8").includes("folderName.remove(QChar(0))"))
+            missing.push("fontbook/src/app.cpp missing NUL sanitization in exportFonts");
+        if (!readFileSync(join(ROOT, "disk-utility/src/app.cpp"), "utf8").includes("name.remove(QChar(0))"))
+            missing.push("disk-utility/src/app.cpp missing NUL sanitization in saveTextFile");
+        if (!readFileSync(join(ROOT, "notes/src/app.cpp"), "utf8").includes("if (arr.isEmpty())"))
+            missing.push("notes/src/app.cpp missing empty array guard in takeKept");
+        const filesApp = readFileSync(join(ROOT, "files/src/app.cpp"), "utf8");
+        if (!filesApp.includes("kMaxKeptWindowsBytes") || !filesApp.includes("patterns.size() >= 512"))
+            missing.push("files/src/app.cpp missing bounded restore or accepts pattern cache cap");
+
+        expect(missing).toEqual([]);
+    });
 });
