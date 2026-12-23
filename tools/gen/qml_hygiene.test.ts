@@ -3547,4 +3547,123 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("66. R2391–R2399 repo-wide QML hygiene (no console.log/Qt5 Connections/dict://), network/portal/archive/media/store/FreeType/PDF/crypto hardening stay wired", () => {
+        const missing: string[] = [];
+
+        const qmlRoots = [
+            "shell", "kit", "settings", "files", "textedit", "preview-app", "notes",
+            "calendar", "reminders", "photos", "calculator", "mail", "messages",
+            "music", "activity-monitor", "disk-utility", "fontbook", "packaging", "session",
+        ];
+        const walkQml = (dir: string): string[] => {
+            const out: string[] = [];
+            if (!existsSync(dir)) return out;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                if (ent.name === "build" || ent.name === "out" || ent.name.startsWith(".")) continue;
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) out.push(...walkQml(full));
+                else if (ent.name.endsWith(".qml")) out.push(full);
+            }
+            return out;
+        };
+
+        // Permanent repo-wide QML hygiene invariants across all 19 QML roots
+        for (const root of qmlRoots) {
+            for (const file of walkQml(join(ROOT, root))) {
+                const src = readFileSync(file, "utf8");
+                const rel = file.slice(ROOT.length + 1);
+                if (src.includes("console.log("))
+                    missing.push(`${rel} contains console.log(`);
+                if (src.includes("/home/justin06lee"))
+                    missing.push(`${rel} contains hardcoded /home/justin06lee`);
+                if (src.includes("dict://"))
+                    missing.push(`${rel} contains dead dict:// URL scheme`);
+                if (/Connections\s*\{[^}]*\bon[A-Z]\w*\s*:/s.test(src))
+                    missing.push(`${rel} contains deprecated Qt5 Connections handler syntax`);
+            }
+        }
+
+        // R2391: site/server.ts, packaging/keyd/ambrosia-keys, packaging/plymouth/boot-picture
+        const siteServer = readFileSync(join(ROOT, "site/server.ts"), "utf8");
+        if (!siteServer.includes("Object.hasOwn") && !siteServer.includes("prototype"))
+            missing.push("site/server.ts missing prototype-key guard");
+        if (!siteServer.includes("startsWith(root + sep)"))
+            missing.push("site/server.ts missing strict root+sep path confinement");
+        if (!readFileSync(join(ROOT, "packaging/keyd/ambrosia-keys"), "utf8").includes("'' | -* |"))
+            missing.push("packaging/keyd/ambrosia-keys missing leading-dash guard");
+        if (!readFileSync(join(ROOT, "packaging/plymouth/boot-picture"), "utf8").includes("(^|[[:space:]]+)splash"))
+            missing.push("packaging/plymouth/boot-picture missing first-token splash removal");
+
+        // R2392: PdfView scheme allowlist, SpellingWindow Wiktionary, bg_sounds finite volume
+        if (!readFileSync(join(ROOT, "preview-app/qml/PdfView.qml"), "utf8").includes("/^(https?:\\/\\/|mailto:|tel:)/i.test(u)"))
+            missing.push("preview-app/qml/PdfView.qml missing external URL scheme allowlist");
+        if (!readFileSync(join(ROOT, "kit/SpellingWindow.qml"), "utf8").includes("https://en.wiktionary.org/wiki/"))
+            missing.push("kit/SpellingWindow.qml missing Wiktionary Define lookup");
+        if (!readFileSync(join(ROOT, "shell/bg_sounds.py"), "utf8").includes("math.isfinite("))
+            missing.push("shell/bg_sounds.py missing math.isfinite volume guard");
+
+        // R2393: Spotlight search_convert nullMap + MAX_DEPTH & nc_weather negative modulo
+        const scMjs = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        if (!scMjs.includes("function nullMap(") || !scMjs.includes("const MAX_DEPTH = 64;"))
+            missing.push("shell/search_convert.mjs missing nullMap or MAX_DEPTH guard");
+        if (!readFileSync(join(ROOT, "shell/nc_weather.mjs"), "utf8").includes("% 24) + 24) % 24"))
+            missing.push("shell/nc_weather.mjs missing negative-modulo formatHour guard");
+
+        // R2394: Files portal SaveFiles basename, archive symlink escape, places 1MiB cap
+        if (!readFileSync(join(ROOT, "files/src/portal.cpp"), "utf8").includes("QFileInfo(pathOf(name)).fileName()"))
+            missing.push("files/src/portal.cpp missing SaveFiles basename sanitization");
+        if (!readFileSync(join(ROOT, "files/src/expand.cpp"), "utf8").includes("AE_IFLNK"))
+            missing.push("files/src/expand.cpp missing archive symlink escape guard");
+        if (!readFileSync(join(ROOT, "files/src/places.cpp"), "utf8").includes("f.read(1024 * 1024)"))
+            missing.push("files/src/places.cpp missing 1MiB icloud.json cap");
+
+        // R2395: Messages password scrub & timeout, Mail scheme allowlist & bare rcpt & timeout reap
+        const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        if (!msgClient.includes("setTransferTimeout(10000)") || !msgClient.includes("password=***"))
+            missing.push("messages/src/client.cpp missing password error scrub or transfer timeout");
+        const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        if (!mailStore.includes("normalizeVipKey(") || !mailStore.includes("proc.kill()"))
+            missing.push("mail/src/store.cpp missing bare rcpt normalization or timeout kill/reap");
+
+        // R2396: Thumbnailer FIFO-safe open, Photos Shot JPEG/TIFF bounds & Video UUID temp/concat guard
+        if (!readFileSync(join(ROOT, "files/src/thumbnailer.cpp"), "utf8").includes("S_ISREG(st.st_mode)"))
+            missing.push("files/src/thumbnailer.cpp missing FIFO-safe S_ISREG check");
+        if (!readFileSync(join(ROOT, "photos/src/shot.cpp"), "utf8").includes("p[tiff] == 'I' && p[tiff + 1] == 'I'"))
+            missing.push("photos/src/shot.cpp missing strict TIFF byte-order check");
+        if (!readFileSync(join(ROOT, "photos/src/video.cpp"), "utf8").includes("QUuid::createUuid()"))
+            missing.push("photos/src/video.cpp missing UUID temp nonce");
+
+        // R2397: Files contents depth cap, metadata TIFF/PNG zlib bomb cap, tags 4MiB cap
+        if (!readFileSync(join(ROOT, "files/src/contents.cpp"), "utf8").includes("depth > 64"))
+            missing.push("files/src/contents.cpp missing recursion depth > 64 cap");
+        const metaCpp = readFileSync(join(ROOT, "files/src/metadata.cpp"), "utf8");
+        if (!metaCpp.includes("tiff.u16(2) != 42") || !metaCpp.includes("256 * 1024"))
+            missing.push("files/src/metadata.cpp missing TIFF magic 42 or 256KiB PNG iCCP cap");
+        if (!readFileSync(join(ROOT, "files/src/tags.cpp"), "utf8").includes("file.read(4 << 20)"))
+            missing.push("files/src/tags.cpp missing 4MiB tags.json cap");
+
+        // R2398: Notes/Calendar/Reminders store fallbacks & backslash guard, Music atomic copy & read caps
+        for (const s of ["notes/src/store.cpp", "calendar/src/store.cpp", "reminders/src/store.cpp"]) {
+            const src = readFileSync(join(ROOT, s), "utf8");
+            if (!src.includes("defaultDataRoot()") || !src.includes("QLatin1Char('\\\\')"))
+                missing.push(`${s} missing defaultDataRoot() fallback or backslash guard`);
+        }
+        const musicLib = readFileSync(join(ROOT, "music/src/library.cpp"), "utf8");
+        if (!musicLib.includes(".ambrosia-tmp-") || !musicLib.includes("512 << 10"))
+            missing.push("music/src/library.cpp missing atomic copy staging or sidecar lyrics cap");
+
+        // R2399: FontBook atomic install & Repertoire monotonic cmap cap, Preview PDF outline depth cap, kit/saving cap, NoteCrypto bounds
+        const fbLib = readFileSync(join(ROOT, "fontbook/src/library.cpp"), "utf8");
+        if (!fbLib.includes(".ambrosia-tmp-") || !fbLib.includes("next <= code"))
+            missing.push("fontbook/src/library.cpp missing atomic install staging or Repertoire monotonic cmap guard");
+        if (!readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8").includes("depth > 32 || m_outline.size() >= 10000"))
+            missing.push("preview-app/src/document.cpp missing PDF outline recursion/size cap");
+        if (!readFileSync(join(ROOT, "kit/saving.cpp"), "utf8").includes("f.size() <= (4 << 20)"))
+            missing.push("kit/saving.cpp missing 4MiB tags.json cap");
+        if (!readFileSync(join(ROOT, "notes/src/crypto.h"), "utf8").includes("iterations > 1000000"))
+            missing.push("notes/src/crypto.h missing PBKDF2 iteration/size cap");
+
+        expect(missing).toEqual([]);
+    });
 });
