@@ -771,9 +771,23 @@ Window {
         else
             App.openFile(target);
     }
+    readonly property bool selectedIsFolder: selectedCount === 1 && shownRow >= 0 && folder.isDirAt(shownRow)
+    readonly property bool selectedIsPicture: selectedCount === 1 && localItems && !inTrash && FileOps.pictures(selectedUrls())
     function openSelection() {
         for (const row of Object.keys(selected))
             open(Number(row));
+    }
+    function openSelectionInNewTab() {
+        if (selectedIsFolder && !isPanel)
+            newTab(folder.urlAt(shownRow));
+    }
+    function setDesktopPictureSelection() {
+        if (selectedIsPicture)
+            App.setDesktopPicture(selectedUrls()[0]);
+    }
+    function shareSelection(target) {
+        if (hasSelection && localItems && !inTrash)
+            App.shareUrls(target, selectedUrls());
     }
     // The selection's items, in row order.
     function selectedUrls() {

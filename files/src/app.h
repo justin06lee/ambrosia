@@ -116,6 +116,8 @@ public:
     // plugin asking what it needs to in a window of its own.
     Q_INVOKABLE QVariantList shareWays(const QList<QUrl> &urls);
     Q_INVOKABLE void share(const QString &id);
+    // File ▸ Share (Mail, Messages, Notes) directly from the menu bar.
+    Q_INVOKABLE void shareUrls(const QString &target, const QList<QUrl> &urls) const;
     // Quick Look's Markup: the picture in Preview with its Markup toolbar.
     Q_INVOKABLE void markup(const QUrl &url);
     // Set Desktop Picture: updates Ambrosia's live wallpaper in settings.json.
