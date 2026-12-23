@@ -131,15 +131,8 @@ Scope {
                             });
                             items.push({ separator: true });
                         }
-                        if (app && !Settings.notificationsOff.includes(app)) {
-                            items.push({
-                                text: "Turn Off Notifications from “" + app + "”",
-                                action: () => {
-                                    Settings.notificationsOff = Settings.notificationsOff.concat([app]);
-                                    NotificationStore.bannerDone(banner.nid);
-                                }
-                            });
-                        }
+                        for (const entry of NotificationStore.appMenuEntries(app, () => NotificationStore.bannerDone(banner.nid)))
+                            items.push(entry);
                         items.push({ text: "Notification Settings…", action: () => Session.settings("notifications") });
                         items.push({ separator: true });
                         items.push({ text: "Dismiss", action: () => banner.notification?.dismiss() });

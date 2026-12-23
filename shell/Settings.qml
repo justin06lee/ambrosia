@@ -67,6 +67,7 @@ Singleton {
     property alias notificationsSummarize: adapter.notificationsSummarize
     property alias notificationApps: adapter.notificationApps
     property alias notificationsOff: adapter.notificationsOff
+    property alias notificationsQuiet: adapter.notificationsQuiet
     property alias ncHiddenWidgets: adapter.ncHiddenWidgets
     property alias ncWorldClockCities: adapter.ncWorldClockCities
     // Language & Region preferences shared with System Settings.
@@ -129,7 +130,7 @@ Singleton {
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
-        "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "ncHiddenWidgets", "ncWorldClockCities",
+        "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "ncHiddenWidgets", "ncWorldClockCities",
         "regionTemperature", "regionMeasurement", "regionFirstDay",
         "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
@@ -256,6 +257,7 @@ Singleton {
             property bool notificationsSummarize: false
             property list<string> notificationApps: []
             property list<string> notificationsOff: []
+            property list<string> notificationsQuiet: []
             property list<string> ncHiddenWidgets: []
             property list<string> ncWorldClockCities: ["CUP", "NYC", "LON", "TYO"]
             property string regionTemperature: "celsius"

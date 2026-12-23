@@ -47,8 +47,62 @@ Singleton {
 
     property int nextKey: 1
     property double lastChimeMs: 0
+    property var mutedUntil: ({})
     readonly property int keepLive: 32
     readonly property int keepRecords: 100
+
+    function isAppMuted(app) {
+        if (!app) return false;
+        const until = mutedUntil[app] ?? 0;
+        return until > Date.now();
+    }
+    function muteApp(app, durationMs) {
+        if (!app) return;
+        const next = Object.assign({}, mutedUntil);
+        next[app] = Date.now() + durationMs;
+        mutedUntil = next;
+    }
+    function unmuteApp(app) {
+        if (!app || !(app in mutedUntil)) return;
+        const next = Object.assign({}, mutedUntil);
+        delete next[app];
+        mutedUntil = next;
+    }
+    function muteAppForToday(app) {
+        const now = new Date();
+        const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+        muteApp(app, Math.max(60 * 1000, midnight.getTime() - now.getTime()));
+    }
+    function toggleDeliverQuietly(app) {
+        if (!app) return;
+        const cur = Array.from(Settings.notificationsQuiet ?? []);
+        Settings.notificationsQuiet = cur.includes(app) ? cur.filter(x => x !== app) : cur.concat([app]);
+    }
+    function appMenuEntries(app, onSilence) {
+        if (!app) return [];
+        const items = [];
+        if (isAppMuted(app)) {
+            items.push({ text: "Unmute “" + app + "”", action: () => unmuteApp(app) });
+        } else {
+            items.push({ text: "Mute for 1 Hour", action: () => { muteApp(app, 3600 * 1000); if (onSilence) onSilence(); } });
+            items.push({ text: "Mute for Today", action: () => { muteAppForToday(app); if (onSilence) onSilence(); } });
+        }
+        const isQuiet = (Settings.notificationsQuiet ?? []).includes(app);
+        items.push({
+            text: isQuiet ? "Deliver Prominently" : "Deliver Quietly",
+            action: () => { toggleDeliverQuietly(app); if (!isQuiet && onSilence) onSilence(); }
+        });
+        if (!Settings.notificationsOff.includes(app)) {
+            items.push({
+                text: "Turn Off Notifications from “" + app + "”",
+                action: () => {
+                    Settings.notificationsOff = Settings.notificationsOff.concat([app]);
+                    if (onSilence) onSilence();
+                }
+            });
+        }
+        return items;
+    }
 
     readonly property NotificationServer server: NotificationServer {
         keepOnReload: true
@@ -147,8 +201,8 @@ Singleton {
             if (Settings.notificationsOff.includes(app)) return;
         }
         const urgent = notification.urgency === NotificationUrgency.Critical;
-        // A transient one held back has nothing left to show.
-        const quiet = Settings.doNotDisturb && !urgent;
+        // Focus (DND), per-app temporary mute, or "Deliver Quietly" hold back banners & sounds while still keeping non-transient items in Notification Center.
+        const quiet = (Settings.doNotDisturb || isAppMuted(app) || (Settings.notificationsQuiet ?? []).includes(app)) && !urgent;
         if (quiet && notification.transient) return;
 
         notification.tracked = true;
