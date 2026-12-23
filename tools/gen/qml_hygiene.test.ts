@@ -1791,4 +1791,84 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("Spotlight Quick Keys & converters, NC Calendar/WorldClock/Weather/Yesterday/Energy, Finder bars, PIM toolbars & Shell AT-SPI a11y stay wired (R2191–R2199)", () => {
+        const missing: string[] = [];
+
+        // R2191 Spotlight Quick Keys & R2196 converters
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        for (const key of ['"qn"', '"term"', '"mt"', '"pp"', '"nxt"', '"prv"', '"sv"', '"rt"', '"hc"', '"sb"', '"dwc"']) {
+            if (!searchQml.includes(key))
+                missing.push(`shell/Search.qml missing Quick Key ${key}`);
+        }
+        const searchConv = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        for (const tok of ["romanStrM", "uniHexM", "ip2intM", "int2ipM", "brM"]) {
+            if (!searchConv.includes(tok))
+                missing.push(`shell/search_convert.mjs missing ${tok}`);
+        }
+
+        // R2192-R2195 Notification Center widgets & MenuBar Help
+        const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        if (!ncQml.includes("monthOffset") || !ncQml.includes("precipChance"))
+            missing.push("shell/NotificationCenter.qml missing Calendar monthOffset stepper or Weather precipChance");
+        const wcMjs = readFileSync(join(ROOT, "shell/nc_worldclock.mjs"), "utf8");
+        if (!wcMjs.includes("dayRel") || !wcMjs.includes("Honolulu"))
+            missing.push("shell/nc_worldclock.mjs missing dayRel or 30-city expansion");
+        for (const rel of ["shell/nc_notes.mjs", "shell/nc_mail.mjs"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes('"Yesterday"'))
+                missing.push(`${rel} missing Yesterday timestamp label`);
+        }
+        const batMjs = readFileSync(join(ROOT, "shell/nc_batteries.mjs"), "utf8");
+        if (!batMjs.includes("ghostty") || !batMjs.includes("spotify"))
+            missing.push("shell/nc_batteries.mjs missing expanded energy app names");
+        const wxMjs = readFileSync(join(ROOT, "shell/nc_weather.mjs"), "utf8");
+        if (!wxMjs.includes("sunrise") || !wxMjs.includes("precipChance"))
+            missing.push("shell/nc_weather.mjs missing sunrise/sunset/precipChance");
+
+        // R2197 Finder StatusBar, PathBar, TabBar, TabOverview, ScopeBar, QuickLook
+        const statusBar = readFileSync(join(ROOT, "files/qml/StatusBar.qml"), "utf8");
+        if (!statusBar.includes("nudgeSize") || !statusBar.includes("WheelHandler") || !statusBar.includes("Accessible.Slider"))
+            missing.push("files/qml/StatusBar.qml missing slider keyboard/wheel/Accessible");
+        const tabBar = readFileSync(join(ROOT, "files/qml/TabBar.qml"), "utf8");
+        if (!tabBar.includes("plusDrop") || !tabBar.includes("plusBtn.activeFocus"))
+            missing.push("files/qml/TabBar.qml missing drop-to-new-tab or FKA plusBtn");
+        const tabOv = readFileSync(join(ROOT, "files/qml/TabOverview.qml"), "utf8");
+        if (!tabOv.includes("Keys.onUpPressed") || !tabOv.includes("Keys.onDownPressed") || !tabOv.includes("Qt.Key_T"))
+            missing.push("files/qml/TabOverview.qml missing Up/Down grid navigation or Cmd+T");
+        const scopeBar = readFileSync(join(ROOT, "files/qml/ScopeBar.qml"), "utf8");
+        if (!scopeBar.includes("saveBtn.activeFocus") || !scopeBar.includes("Accessible.RadioButton"))
+            missing.push("files/qml/ScopeBar.qml missing FKA Save button or Accessible.RadioButton");
+        const pathBar = readFileSync(join(ROOT, "files/qml/PathBar.qml"), "utf8");
+        if (!pathBar.includes("crumbHover") || !pathBar.includes("Accessible.Button"))
+            missing.push("files/qml/PathBar.qml missing hover feedback or Accessible.Button");
+        const ql = readFileSync(join(ROOT, "files/qml/QuickLook.qml"), "utf8");
+        if (!ql.includes("Close Quick Look") || !ql.includes("Theme.increaseContrast || Theme.showBorders"))
+            missing.push("files/qml/QuickLook.qml missing Accessible button names or a11y border");
+
+        // R2198 PIM Toolbars & Search bars
+        for (const rel of ["calendar/qml/Toolbar.qml", "photos/qml/Toolbar.qml", "reminders/qml/Toolbar.qml", "notes/qml/Toolbar.qml", "mail/qml/MailWindow.qml", "messages/qml/MessagesWindow.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Key_Period"))
+                missing.push(`${rel} missing Cmd+. search cancel`);
+        }
+        const phTb = readFileSync(join(ROOT, "photos/qml/Toolbar.qml"), "utf8");
+        if (!phTb.includes("WheelHandler") || !phTb.includes("sizer.activeFocus"))
+            missing.push("photos/qml/Toolbar.qml missing zoom slider FKA or WheelHandler");
+        const noTb = readFileSync(join(ROOT, "notes/qml/Toolbar.qml"), "utf8");
+        if (!noTb.includes("formatBtn.activeFocus"))
+            missing.push("notes/qml/Toolbar.qml missing Aa Format button FKA");
+
+        // R2199 Shell HUDs FKA/wheel & AT-SPI Accessible semantics
+        const dvo = readFileSync(join(ROOT, "shell/DesktopViewOptions.qml"), "utf8");
+        if (!dvo.includes("WheelHandler") || !dvo.includes("Accessible.Slider") || !dvo.includes("Accessible.CheckBox"))
+            missing.push("shell/DesktopViewOptions.qml missing FKA/WheelHandler/Accessible");
+        for (const rel of ["shell/StageStrip.qml", "shell/TilePopover.qml", "shell/ControlCenter.qml", "shell/StatusPopover.qml", "shell/EmojiPicker.qml", "shell/Search.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Accessible.role"))
+                missing.push(`${rel} missing AT-SPI Accessible.role`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
