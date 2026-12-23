@@ -173,7 +173,7 @@ void App::chooseImage()
     dialog->setFileMode(QFileDialog::ExistingFile);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
     dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Open"));
-    dialog->setNameFilters({QStringLiteral("Disk Images (*.iso *.img *.raw *.dmg)"), QStringLiteral("All Files (*)")});
+    dialog->setNameFilters({QStringLiteral("Disk Images (*.iso *.img *.raw *.dmg *.qcow2 *.vmdk *.vdi)"), QStringLiteral("All Files (*)")});
     const QStringList downloads = QStandardPaths::standardLocations(QStandardPaths::DownloadLocation);
     if (!downloads.isEmpty())
         dialog->setDirectory(downloads.first());
@@ -265,7 +265,10 @@ void App::saveTextFile(const QString &suggestedName, const QString &content)
         dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     if (dir.isEmpty() || !QFileInfo(dir).isDir())
         dir = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-    const QString name = suggestedName.trimmed().isEmpty() ? QStringLiteral("Disk Info.txt") : suggestedName.trimmed();
+    if (dir.isEmpty() || !QFileInfo(dir).isDir())
+        dir = QDir::homePath();
+    QString name = suggestedName.trimmed().isEmpty() ? QStringLiteral("Disk Info.txt") : suggestedName.trimmed();
+    name.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-'));
     dialog->selectFile(QDir(dir).filePath(name));
     connect(dialog, &QFileDialog::finished, this, [this, dialog, content](int result) {
         m_choosing = false;

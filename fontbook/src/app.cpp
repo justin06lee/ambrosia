@@ -30,7 +30,10 @@
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
+#include <QUuid>
 #include <QWindow>
+
+#include <cstdio>
 
 App *App::s_instance = nullptr;
 
@@ -230,17 +233,12 @@ int App::copyFontsTo(const QString &destDir, const QStringList &files) const
             ++copied;
             continue;
         }
-        const QString tmp = target + QStringLiteral(".ambrosia-tmp");
-        QFile::remove(tmp);
+        const QString tmp = target + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
         if (!QFile::copy(src, tmp)) {
             QFile::remove(tmp);
             continue;
         }
-        if (QFile::exists(target) && !QFile::remove(target)) {
-            QFile::remove(tmp);
-            continue;
-        }
-        if (QFile::rename(tmp, target))
+        if (std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(target).constData()) == 0)
             ++copied;
         else
             QFile::remove(tmp);
@@ -253,7 +251,7 @@ void App::exportFonts(QQuickWindow *window, const QString &name, const QStringLi
     if (files.isEmpty())
         return;
     QString folderName = name.trimmed();
-    folderName.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
+    folderName.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
     if (folderName.isEmpty() || folderName == QLatin1String(".") || folderName == QLatin1String(".."))
         folderName = QStringLiteral("Fonts");
 
@@ -263,7 +261,8 @@ void App::exportFonts(QQuickWindow *window, const QString &name, const QStringLi
     dialog->setOption(QFileDialog::ShowDirsOnly, true);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
     dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Export"));
-    dialog->setDirectory(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
     connect(dialog, &QFileDialog::fileSelected, this, [this, folderName, files](const QString &baseDir) {
         const QString dest = baseDir + QLatin1Char('/') + folderName;
         const int count = copyFontsTo(dest, files);
@@ -284,7 +283,9 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         return false;
 
     const QSizeF pagePts = (paper.width() > 72 && paper.height() > 72) ? paper : QSizeF(612.0, 792.0);
-    QPdfWriter writer(dest);
+    const QString tmpDest = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    {
+    QPdfWriter writer(tmpDest);
     writer.setResolution(72);
     const QString title = model.value(QStringLiteral("title"), QStringLiteral("Font Book")).toString();
     writer.setTitle(title);
@@ -293,8 +294,10 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
                                      QPageLayout::Portrait, QMarginsF(0, 0, 0, 0)));
 
     QPainter painter(&writer);
-    if (!painter.isActive())
+    if (!painter.isActive()) {
+        QFile::remove(tmpDest);
         return false;
+    }
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setRenderHint(QPainter::TextAntialiasing, true);
 
@@ -396,8 +399,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
                              fm.elidedText(sample, Qt::ElideRight, body.width() - 36.0));
             y += lineH + 6.0;
         }
-        return true;
-    }
+    } else {
 
     // Catalog mode: list every typeface with a specimen line
     drawHeaderFooter(1, QStringLiteral("Catalog"));
@@ -440,6 +442,13 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         painter.setPen(QPen(QColor(QStringLiteral("#ececec")), 0.5));
         painter.drawLine(QPointF(body.left(), y + blockH - 4.0), QPointF(body.right(), y + blockH - 4.0));
         y += blockH;
+    }
+    }
+    painter.end();
+    }
+    if (std::rename(QFile::encodeName(tmpDest).constData(), QFile::encodeName(dest).constData()) != 0) {
+        QFile::remove(tmpDest);
+        return false;
     }
     return true;
 }

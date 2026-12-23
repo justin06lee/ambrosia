@@ -50,9 +50,12 @@ App::App(const Options &options)
     // Reminders' lists: where Reminders keeps them. Its directory says
     // when a list is made, renamed or removed, which is how they are
     // saved; several changes that come together are told of once.
+    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (dataDir.isEmpty())
+        dataDir = QDir::homePath() + QStringLiteral("/.local/share");
     m_reminders = !options.reminders.isEmpty() ? options.reminders
                 : options.apart ? QString()
-                : QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/ambrosia/reminders");
+                : dataDir + QStringLiteral("/ambrosia/reminders");
     m_settled.setSingleShot(true);
     m_settled.setInterval(250);
     connect(&m_settled, &QTimer::timeout, this, &App::remindersChanged);
@@ -205,7 +208,7 @@ void App::exportTo(QQuickWindow *window, const QString &name, const QString &tex
 {
     // (A name with nothing in it that a file's can't have.)
     QString plain = name.trimmed();
-    plain.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
+    plain.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
     if (plain.isEmpty())
         plain = QStringLiteral("Calendar");
     auto *dialog = new QFileDialog(nullptr, QStringLiteral("Export"));
@@ -214,7 +217,8 @@ void App::exportTo(QQuickWindow *window, const QString &name, const QString &tex
     dialog->setFileMode(QFileDialog::AnyFile);
     dialog->setNameFilter(QStringLiteral("Calendar files (*.ics)"));
     dialog->setDefaultSuffix(QStringLiteral("ics"));
-    dialog->setDirectory(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
     dialog->selectFile(plain + QStringLiteral(".ics"));
     connect(dialog, &QFileDialog::fileSelected, this, [this, text](const QString &path) {
         if (!writeFile(path, text))
@@ -247,7 +251,7 @@ bool App::writeFile(const QString &path, const QString &text) const
 void App::exportArchive(QQuickWindow *window, const QString &name, const QVariantList &calendars)
 {
     QString plain = name.trimmed();
-    plain.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
+    plain.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
     if (plain.isEmpty())
         plain = QStringLiteral("Calendar ") + QDate::currentDate().toString(Qt::ISODate);
     auto *dialog = new QFileDialog(nullptr, QStringLiteral("Export Calendar Archive"));
@@ -256,7 +260,8 @@ void App::exportArchive(QQuickWindow *window, const QString &name, const QVarian
     dialog->setFileMode(QFileDialog::AnyFile);
     dialog->setNameFilter(QStringLiteral("Calendar Archive (*.icbu)"));
     dialog->setDefaultSuffix(QStringLiteral("icbu"));
-    dialog->setDirectory(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
     dialog->selectFile(plain + QStringLiteral(".icbu"));
     connect(dialog, &QFileDialog::fileSelected, this, [this, calendars](const QString &path) {
         if (!writeArchive(path, calendars))
@@ -303,7 +308,7 @@ bool App::writeArchive(const QString &path, const QVariantList &calendars) const
     for (int i = 0; i < calendars.size(); ++i) {
         const QVariantMap entry = calendars.at(i).toMap();
         QString id = entry.value(QStringLiteral("id")).toString().trimmed();
-        id.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
+        id.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
         if (id.isEmpty() || id.startsWith(QLatin1Char('.')))
             id = QStringLiteral("calendar-%1").arg(i + 1);
         const QString fileName = id + QStringLiteral(".ics");
