@@ -93,6 +93,7 @@ Singleton {
     property alias differentiateWithoutColor: adapter.differentiateWithoutColor
     property alias uiSoundEffects: adapter.uiSoundEffects
     property alias startupSound: adapter.startupSound
+    property alias globeKeyAction: adapter.globeKeyAction
     // How the Dock Downloads stack is sorted ("date", "name", "kind"),
     // displayed on the Dock ("stack", "folder"), and opened ("automatic", "fan", "grid").
     property alias stackSort: adapter.stackSort
@@ -131,7 +132,7 @@ Singleton {
         "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
-        "startupSound", "welcome", "migrated", "dockRecents", "stackSort",
+        "startupSound", "globeKeyAction", "welcome", "migrated", "dockRecents", "stackSort",
         "stackDisplay", "stackView", "menuBarOrder", "batteryPercentage", "recentItemsLimit", "menuBarSize", "screenshotSaveTo",
         "screenshotTimer", "screenshotThumbnail", "screenshotPointer",
         "screenshotMode", "screenshotRemember",
@@ -271,6 +272,7 @@ Singleton {
             property bool differentiateWithoutColor: false
             property bool uiSoundEffects: true
             property bool startupSound: true
+            property string globeKeyAction: "emoji"
             // True from an account's first login until its welcome is done.
             property bool welcome: false
             // How many of migrate()'s steps this file has been through.

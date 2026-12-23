@@ -88,7 +88,7 @@ Page {
                     { text: qsTr("Show Emoji & Symbols"), value: "emoji" },
                     { text: qsTr("Start Dictation"), value: "dictation" },
                 ]
-                current: Preferences.all.globeKeyAction ?? "none"
+                current: Preferences.all.globeKeyAction ?? "emoji"
                 onChosen: (v) => Preferences.set("globeKeyAction", v)
             }
         }
