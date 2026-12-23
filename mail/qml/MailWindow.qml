@@ -82,6 +82,12 @@ Window {
         restoreMode: Binding.RestoreNone
         value: App.differentiateWithoutColor
     }
+    Binding {
+        target: Theme
+        property: "reduceMotion"
+        restoreMode: Binding.RestoreNone
+        value: App.reduceMotion
+    }
 
     function toggleFilterBar() {
         filterEnabled = !filterEnabled;

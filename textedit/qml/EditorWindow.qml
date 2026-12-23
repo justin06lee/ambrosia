@@ -421,7 +421,7 @@ Window {
     property NumberAnimation zooming: NumberAnimation {
         target: win
         property: "zoom"
-        duration: 200
+        duration: Theme.reduceMotion ? 0 : 200
         easing.type: Easing.InOutQuad
     }
     // Format ▸ Text ▸ Spacing… and Format ▸ List…: AppKit's sheets, for the

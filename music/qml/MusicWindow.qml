@@ -84,6 +84,12 @@ Window {
         restoreMode: Binding.RestoreNone
         value: App.differentiateWithoutColor
     }
+    Binding {
+        target: Theme
+        property: "reduceMotion"
+        restoreMode: Binding.RestoreNone
+        value: App.reduceMotion
+    }
 
     property var navBackStack: []
     property var navForwardStack: []
@@ -2415,7 +2421,7 @@ Window {
                                 font.weight: isNow ? Font.Bold : Font.DemiBold
                                 color: isNow ? "#ffffff" : Qt.rgba(1, 1, 1, 0.36)
                                 renderType: Text.NativeRendering
-                                Behavior on color { ColorAnimation { duration: 180 } }
+                                Behavior on color { ColorAnimation { duration: Theme.reduceMotion ? 0 : 180 } }
                                 MouseArea {
                                     anchors.fill: parent
                                     enabled: parent.modelData.timeMs >= 0

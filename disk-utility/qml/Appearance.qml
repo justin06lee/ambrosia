@@ -41,4 +41,10 @@ QtObject {
         restoreMode: Binding.RestoreNone
         value: App.differentiateWithoutColor
     }
+    property Binding reduceMotion: Binding {
+        target: Theme
+        property: "reduceMotion"
+        restoreMode: Binding.RestoreNone
+        value: App.reduceMotion
+    }
 }
