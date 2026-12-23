@@ -1,4 +1,5 @@
 #include "info.h"
+#include "../../kit/clock.h"
 #include "edits.h"
 
 #include <QColorSpace>
@@ -140,7 +141,7 @@ QString Info::date(const QDateTime &when)
     QString format = locale.dateFormat(QLocale::LongFormat);
     format.remove(QRegularExpression(QStringLiteral("d{3,4}[,.]?\\s*")));
     return QStringLiteral("%1 at %2").arg(locale.toString(when.toLocalTime().date(), format.trimmed()),
-                                          locale.toString(when.toLocalTime().time(), QLocale::ShortFormat));
+                                          kitFormatTimeShort(when.toLocalTime().time(), locale));
 }
 
 QVariantList Info::file(const QString &path)

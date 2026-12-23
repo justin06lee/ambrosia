@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/clock.h"
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
 #include "../../kit/share.h"
@@ -123,8 +124,7 @@ bool App::offscreen() const
 
 bool App::hour24() const
 {
-    // The locale's short time has no AM or PM in it.
-    return !QLocale().timeFormat(QLocale::ShortFormat).contains(QLatin1Char('a'), Qt::CaseInsensitive);
+    return kitClock24();
 }
 
 void App::decorate(QQuickWindow *window, int radius)
