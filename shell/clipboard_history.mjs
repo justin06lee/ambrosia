@@ -69,21 +69,28 @@ export function pruneClips(entries, nowMs = Date.now(), maxAgeMs = DEFAULT_MAX_A
     });
 }
 
+export function isSensitiveClip(text) {
+    const s = String(text ?? "");
+    return /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/.test(s);
+}
+
 export function pushClip(entries, text, nowMs = Date.now(), opts = {}) {
-    const maxItems = Math.max(0, Math.floor(Number.isFinite(Number(opts.maxItems)) ? Number(opts.maxItems) : DEFAULT_MAX_ITEMS));
-    const maxChars = Math.max(1, Math.floor(Number.isFinite(Number(opts.maxChars)) ? Number(opts.maxChars) : DEFAULT_MAX_CHARS));
-    const maxAgeMs = Number.isFinite(Number(opts.maxAgeMs)) ? Number(opts.maxAgeMs) : DEFAULT_MAX_AGE_MS;
+    const cfg = opts && typeof opts === "object" ? opts : {};
+    const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+    const maxItems = Math.max(0, Math.floor(Number.isFinite(Number(cfg.maxItems)) ? Number(cfg.maxItems) : DEFAULT_MAX_ITEMS));
+    const maxChars = Math.max(1, Math.floor(Number.isFinite(Number(cfg.maxChars)) ? Number(cfg.maxChars) : DEFAULT_MAX_CHARS));
+    const maxAgeMs = Number.isFinite(Number(cfg.maxAgeMs)) ? Number(cfg.maxAgeMs) : DEFAULT_MAX_AGE_MS;
     const raw = typeof text === "string" ? text : String(text ?? "");
-    if (raw.trim() === "")
-        return pruneClips(entries, nowMs, maxAgeMs);
+    if (raw.trim() === "" || isSensitiveClip(raw))
+        return pruneClips(entries, now, maxAgeMs);
     const bounded = raw.length > maxChars ? raw.slice(0, maxChars) : raw;
-    const fresh = pruneClips(entries, nowMs, maxAgeMs).filter(e => e.text !== bounded);
+    const fresh = pruneClips(entries, now, maxAgeMs).filter(e => e.text !== bounded);
     const next = [{
         text: bounded,
         kind: clipKind(bounded),
         preview: makePreview(bounded),
         meta: makeMeta(bounded),
-        ts: nowMs,
+        ts: now,
     }].concat(fresh);
     return next.slice(0, maxItems);
 }
