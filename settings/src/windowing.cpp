@@ -131,6 +131,9 @@ QString Windowing::titleBarDoubleClick() const
 
 void Windowing::setTitleBarDoubleClick(const QString &command)
 {
+    static const QStringList valid = {u"Maximize"_s, u"Minimize"_s, u"Nothing"_s, u"Shade"_s, u"Lower"_s, u"OnAllDesktops"_s};
+    if (!valid.contains(command))
+        return;
     write(u"Windows"_s, u"TitlebarDoubleClickCommand"_s, command);
     reconfigure();
     Q_EMIT changed();

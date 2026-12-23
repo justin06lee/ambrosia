@@ -112,6 +112,8 @@ QString memorySize()
     if (!m.hasMatch())
         return {};
     const double gib = m.captured(1).toDouble() / (1024.0 * 1024.0);
+    if (!std::isfinite(gib) || gib <= 0.0)
+        return {};
     static const int sizes[] = {1, 2, 3, 4, 6, 8, 12, 16, 18, 24, 32, 36, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024, 1536, 2048};
     for (int size : sizes) {
         if (size >= gib)
@@ -240,7 +242,7 @@ QString packageVersion()
 // Bytes as System Settings writes them: decimal units, two places.
 QString bytesText(qint64 bytes)
 {
-    const double gb = bytes / 1e9;
+    const double gb = std::max<qint64>(0, bytes) / 1e9;
     if (gb >= 1000)
         return QStringLiteral("%1 TB").arg(gb / 1000, 0, 'f', 2);
     return QStringLiteral("%1 GB").arg(gb, 0, 'f', 2);
@@ -274,8 +276,10 @@ About::About(QObject *parent)
     if (m_volumeName.isEmpty())
         m_volumeName = m_systemName;
 
-    connect(qGuiApp, &QGuiApplication::screenAdded, this, &About::displaysChanged);
-    connect(qGuiApp, &QGuiApplication::screenRemoved, this, &About::displaysChanged);
+    if (qGuiApp) {
+        connect(qGuiApp, &QGuiApplication::screenAdded, this, &About::displaysChanged);
+        connect(qGuiApp, &QGuiApplication::screenRemoved, this, &About::displaysChanged);
+    }
 }
 
 void About::readName()
