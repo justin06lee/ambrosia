@@ -10,8 +10,10 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QTimeZone>
+#include <QTimer>
 #include <QVariantMap>
 #include <algorithm>
+#include <limits>
 
 using namespace Qt::StringLiterals;
 
@@ -121,13 +123,17 @@ void DateTime::detectZone()
             proc->deleteLater();
     });
     connect(proc, &QProcess::finished, this, [this, proc](int exitCode, QProcess::ExitStatus status) {
-        const QByteArray raw = proc->readAllStandardOutput().trimmed();
+        const QByteArray raw = proc->read(512).trimmed();
         proc->deleteLater();
         if (status != QProcess::NormalExit || exitCode != 0 || raw.isEmpty())
             return;
         const QString tz = QString::fromUtf8(raw);
         if (tz != m_zone && QTimeZone::isTimeZoneIdAvailable(raw))
             setZone(tz);
+    });
+    QTimer::singleShot(6000, proc, [proc] {
+        if (proc->state() != QProcess::NotRunning)
+            proc->kill();
     });
     proc->start(u"curl"_s, {u"-fsS"_s, u"--max-time"_s, u"4"_s, u"--max-filesize"_s, u"256"_s, u"https://ipapi.co/timezone/"_s});
 }
@@ -164,10 +170,11 @@ void DateTime::setSource(const QString &server)
 bool DateTime::setTime(const QString &text)
 {
     const QDateTime time = QDateTime::fromString(text.trimmed(), u"yyyy-MM-dd HH:mm:ss"_s);
-    if (!time.isValid() || time.toMSecsSinceEpoch() < 0)
+    const qint64 ms = time.isValid() ? time.toMSecsSinceEpoch() : -1;
+    if (!time.isValid() || ms < 0 || ms > std::numeric_limits<qint64>::max() / 1000)
         return false;
     if (dryRun(qPrintable(u"set the clock to "_s + time.toString(Qt::ISODate) + u" (timedated SetTime)"_s)))
         return true;
-    call(u"SetTime"_s, {QVariant::fromValue(time.toMSecsSinceEpoch() * 1000), false, true});
+    call(u"SetTime"_s, {QVariant::fromValue(ms * 1000), false, true});
     return true;
 }

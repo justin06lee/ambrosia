@@ -2952,7 +2952,7 @@ describe("QML runtime hygiene", () => {
 
         // R2332: Accounts getgrnam/zero-on-dtor/QProcess + WiFi async update & WEP/802.1X copyPassword + Network BT null guard
         const accCpp = readFileSync(join(ROOT, "settings/src/accounts.cpp"), "utf8");
-        if (!accCpp.includes("getgrnam") || !accCpp.includes("m_old.fill('\\0')"))
+        if (!accCpp.includes("getgrnam") || !accCpp.includes("::explicit_bzero(m_old.data()"))
             missing.push("settings/src/accounts.cpp missing getgrnam or password zeroing");
         const wifiCpp = readFileSync(join(ROOT, "settings/src/wifi.cpp"), "utf8");
         if (!wifiCpp.includes("wep-key0") || !wifiCpp.includes("802-1x") || wifiCpp.includes("connection->update(map).waitForFinished()"))

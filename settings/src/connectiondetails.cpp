@@ -109,7 +109,7 @@ QVariantMap ConnectionDetails::read(const Connection::Ptr &connection, const Dev
 
 void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::Ptr &device, const QVariantMap &changes, QObject *context, std::function<void()> done)
 {
-    if (!connection || changes.isEmpty())
+    if (!connection || !context || changes.isEmpty())
         return;
     const QString uuid = connection->uuid();
     const ConnectionSettings::Ptr settings = connection->settings();
@@ -135,10 +135,14 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
                                             : text("privateAddress") == QLatin1String("fixed") ? QStringLiteral("stable")
                                                                                                : QStringLiteral("permanent"));
     if (has("mtu")) {
-        if (wireless)
-            wireless->setMtu(changes.value(QStringLiteral("mtu")).toUInt());
-        else if (wired)
-            wired->setMtu(changes.value(QStringLiteral("mtu")).toUInt());
+        bool ok = false;
+        const uint mtu = changes.value(QStringLiteral("mtu")).toUInt(&ok);
+        if (ok && (mtu == 0 || (mtu >= 68 && mtu <= 65535))) {
+            if (wireless)
+                wireless->setMtu(mtu);
+            else if (wired)
+                wired->setMtu(mtu);
+        }
     }
     if (ipv4 && (has("ipv4Method") || has("manualIp") || has("manualSubnet") || has("manualRouter"))) {
         const QString method = has("ipv4Method") ? text("ipv4Method") : read(connection, device).value(QStringLiteral("ipv4Method")).toString();
@@ -157,7 +161,9 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
             } else {
                 ipv4->setAddressData({});
             }
-            ipv4->setGateway(value("manualRouter").trimmed());
+            const QString router = value("manualRouter").trimmed();
+            const QHostAddress routerAddr(router);
+            ipv4->setGateway(!router.isEmpty() && routerAddr.protocol() == QAbstractSocket::IPv4Protocol ? routerAddr.toString() : QString());
         } else {
             ipv4->setAddresses({});
             ipv4->setAddressData({});
@@ -188,8 +194,15 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
             ipv6->setIgnoreAutoDns(!v4.isEmpty() || !v6.isEmpty());
         }
     }
-    if (ipv4 && has("searchDomains"))
-        ipv4->setDnsSearch(changes.value(QStringLiteral("searchDomains")).toStringList());
+    if (ipv4 && has("searchDomains")) {
+        QStringList cleaned;
+        for (const QString &domain : changes.value(QStringLiteral("searchDomains")).toStringList()) {
+            const QString trimmed = domain.trimmed();
+            if (!trimmed.isEmpty() && !cleaned.contains(trimmed))
+                cleaned << trimmed;
+        }
+        ipv4->setDnsSearch(cleaned);
+    }
 
     const NMVariantMapMap map = settings->toMap();
     const bool rejoin = has("privateAddress") || has("mtu");
@@ -205,6 +218,7 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
                 device->reapplyConnection(map, 0, 0);
         }
         call->deleteLater();
-        done();
+        if (done)
+            done();
     });
 }

@@ -43,7 +43,7 @@ void Sharing::read()
 
     QDBusInterface systemdManager(systemd, managerPath, manager, QDBusConnection::systemBus());
     const QDBusReply<QDBusObjectPath> path = systemdManager.call(u"LoadUnit"_s, sshd);
-    if (path.isValid()) {
+    if (path.isValid() && !path.value().path().isEmpty()) {
         QDBusInterface unit(systemd, path.value().path(), u"org.freedesktop.systemd1.Unit"_s, QDBusConnection::systemBus());
         m_available = unit.property("LoadState").toString() == "loaded"_L1;
         m_remoteLogin = unit.property("ActiveState").toString() == "active"_L1;
@@ -61,7 +61,7 @@ void Sharing::read()
         p.start(cupsctl, {});
         if (p.waitForFinished(1200)) {
             if (p.exitCode() == 0) {
-                const QString out = QString::fromUtf8(p.readAllStandardOutput());
+                const QString out = QString::fromUtf8(p.read(256 * 1024));
                 m_printerSharing = out.contains(u"_share_printers=1"_s);
             }
         } else {
@@ -73,7 +73,7 @@ void Sharing::read()
     // Screen Sharing via KDE's krdpserver user unit when installed.
     QDBusInterface userSystemd(systemd, managerPath, manager, QDBusConnection::sessionBus());
     const QDBusReply<QDBusObjectPath> rdpPath = userSystemd.call(u"LoadUnit"_s, u"app-org.kde.krdpserver.service"_s);
-    if (rdpPath.isValid()) {
+    if (rdpPath.isValid() && !rdpPath.value().path().isEmpty()) {
         QDBusInterface unit(systemd, rdpPath.value().path(), u"org.freedesktop.systemd1.Unit"_s, QDBusConnection::sessionBus());
         m_screenAvailable = unit.property("LoadState").toString() == "loaded"_L1;
         m_screenSharing = unit.property("ActiveState").toString() == "active"_L1;
