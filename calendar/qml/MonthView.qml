@@ -184,8 +184,19 @@ Item {
         y: month.gridTop
         width: parent.width - x
         height: parent.height - y
-        onClicked: (mouse) => month.window.pick(month.dayAt(mouse.x + x, mouse.y + y))
-        onDoubleClicked: (mouse) => month.window.newEvent(month.dayAt(mouse.x + x, mouse.y + y), "")
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onPressed: (mouse) => {
+            if (mouse.button === Qt.RightButton)
+                month.window.openDayMenu(month.dayAt(mouse.x + x, mouse.y + y), "");
+        }
+        onClicked: (mouse) => {
+            if (mouse.button === Qt.LeftButton)
+                month.window.pick(month.dayAt(mouse.x + x, mouse.y + y));
+        }
+        onDoubleClicked: (mouse) => {
+            if (mouse.button === Qt.LeftButton)
+                month.window.newEvent(month.dayAt(mouse.x + x, mouse.y + y), "");
+        }
     }
 
     // The day an event is dragged over.
@@ -276,6 +287,7 @@ Item {
             }
             MouseArea {
                 anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 property real fromX: 0
                 property real fromY: 0
                 function over(mouse) {
@@ -285,6 +297,10 @@ Item {
                 onPressed: (mouse) => {
                     if (piece.shown === null)
                         return;
+                    if (mouse.button === Qt.RightButton) {
+                        month.window.openEventMenu(piece.shown.key);
+                        return;
+                    }
                     fromX = mouse.x;
                     fromY = mouse.y;
                     month.dragFrom = over(mouse);
@@ -292,7 +308,7 @@ Item {
                     month.window.takeKeys();
                 }
                 onPositionChanged: (mouse) => {
-                    if (piece.shown === null || !pressed)
+                    if (piece.shown === null || !pressed || !(mouse.buttons & Qt.LeftButton))
                         return;
                     if (month.dragging === "" && Math.abs(mouse.x - fromX) + Math.abs(mouse.y - fromY) > 6)
                         month.dragging = piece.shown.key;

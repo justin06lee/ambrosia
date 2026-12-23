@@ -326,14 +326,19 @@ Item {
             }
             MouseArea {
                 anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 property real from: 0
                 onPressed: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        week.window.openEventMenu(bar.shown.key);
+                        return;
+                    }
                     from = mapToItem(week, mouse.x, mouse.y).x;
                     week.window.choose(bar.shown.key);
                     week.window.takeKeys();
                 }
                 onPositionChanged: (mouse) => {
-                    if (!pressed || week.single)
+                    if (!pressed || week.single || !(mouse.buttons & Qt.LeftButton))
                         return;
                     const by = mapToItem(week, mouse.x, mouse.y).x - from;
                     if (week.dragging === "" && Math.abs(by) > 6) {
@@ -457,14 +462,21 @@ Item {
             width: flick.width - x
             height: flick.contentHeight
             preventStealing: true
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             onPressed: (mouse) => {
                 column = Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)));
+                if (mouse.button === Qt.RightButton) {
+                    drawing = false;
+                    const at = Math.max(0, Math.min(47, Math.floor(mouse.y / week.hourHeight * 2))) * 30;
+                    week.window.openDayMenu(week.days[column], time(at));
+                    return;
+                }
                 from = minutesAt(mouse.y, 15);
                 to = from;
                 drawing = false;
             }
             onPositionChanged: (mouse) => {
-                if (!pressed)
+                if (!pressed || !(mouse.buttons & Qt.LeftButton))
                     return;
                 to = minutesAt(mouse.y, 15);
                 if (Math.abs(to - from) >= 15)
@@ -479,8 +491,13 @@ Item {
                     week.window.newEvent(week.days[column], time(first), length);
             }
             onCanceled: drawing = false
-            onClicked: week.window.pick(week.days[column])
+            onClicked: (mouse) => {
+                if (mouse.button === Qt.LeftButton)
+                    week.window.pick(week.days[column]);
+            }
             onDoubleClicked: (mouse) => {
+                if (mouse.button !== Qt.LeftButton)
+                    return;
                 const at = Math.max(0, Math.min(47, Math.floor(mouse.y / week.hourHeight * 2))) * 30;
                 week.window.newEvent(week.days[column], time(at));
             }
@@ -583,6 +600,7 @@ Item {
                 }
                 MouseArea {
                     anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                     property real fromX: 0
                     property real fromY: 0
                     property bool foot: false
@@ -590,6 +608,10 @@ Item {
                     cursorShape: block.ends && !block.reminder && mouseY > height - 6 ? Qt.SizeVerCursor : Qt.ArrowCursor
                     hoverEnabled: true
                     onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            week.window.openEventMenu(block.shown.key);
+                            return;
+                        }
                         const point = mapToItem(week, mouse.x, mouse.y);
                         fromX = point.x;
                         fromY = point.y + flick.contentY;
@@ -598,7 +620,7 @@ Item {
                         week.window.takeKeys();
                     }
                     onPositionChanged: (mouse) => {
-                        if (!pressed)
+                        if (!pressed || !(mouse.buttons & Qt.LeftButton))
                             return;
                         const point = mapToItem(week, mouse.x, mouse.y);
                         const byX = point.x - fromX, byY = point.y + flick.contentY - fromY;

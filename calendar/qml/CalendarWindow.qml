@@ -2,6 +2,7 @@ import QtCore
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Calendar
 import "calendar.mjs" as Logic
@@ -452,6 +453,22 @@ Window {
             openCard(chosen, false);
         else if (listChosen !== "" && sidebarShown)
             calendarInfo(listChosen);
+    }
+    function openEventMenu(key) {
+        if (!key)
+            return;
+        choose(key);
+        takeKeys();
+        eventContextMenu.open();
+    }
+    function openDayMenu(onDay, atTime) {
+        if (!onDay)
+            return;
+        pick(onDay);
+        takeKeys();
+        dayContextMenu.targetDay = onDay;
+        dayContextMenu.targetTime = atTime || "";
+        dayContextMenu.open();
     }
     function editEvent() {
         if (chosen !== "")
@@ -1286,6 +1303,85 @@ Window {
             id: birthdaySheet
             anchors.fill: parent
             window: win
+        }
+
+        Platform.Menu {
+            id: eventContextMenu
+            onAboutToShow: win.menusOpen += 1
+            onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+            Platform.MenuItem {
+                text: "Get Info"
+                enabled: win.chosenEvent !== null
+                onTriggered: win.showInfo()
+            }
+            Platform.MenuItem {
+                visible: win.oneEvent || win.chosenReminder
+                text: win.chosenReminder ? "Edit Reminder" : "Edit Event"
+                onTriggered: win.editEvent()
+            }
+            Platform.MenuItem {
+                visible: win.chosenReminder
+                text: win.chosenEvent && win.chosenEvent.done ? "Mark Incomplete" : "Mark Completed"
+                onTriggered: win.toggleReminder()
+            }
+            Platform.MenuSeparator { visible: win.oneEvent }
+            Platform.MenuItem { visible: win.oneEvent; text: "Cut"; onTriggered: win.cutEvent() }
+            Platform.MenuItem { visible: win.oneEvent; text: "Copy"; onTriggered: win.copyEvent() }
+            Platform.MenuItem { visible: win.oneEvent; text: "Duplicate"; onTriggered: win.duplicate() }
+            Platform.Menu {
+                id: moveCalendarMenu
+                visible: win.oneEvent && win.order.length > 1
+                title: "Calendar"
+                Instantiator {
+                    model: win.order
+                    delegate: Platform.MenuItem {
+                        required property var modelData
+                        text: modelData.name
+                        checkable: true
+                        checked: win.oneEvent && (win.find(win.chosen)?.calendar?.id ?? "") === modelData.id
+                        onTriggered: win.setCalendar(win.chosen, modelData.id)
+                    }
+                    onObjectAdded: (idx, item) => moveCalendarMenu.insertItem(idx, item)
+                    onObjectRemoved: (idx, item) => moveCalendarMenu.removeItem(item)
+                }
+            }
+            Platform.Menu {
+                title: "Share"
+                enabled: win.chosenEvent !== null
+                Platform.MenuItem { text: "Mail"; enabled: win.chosenEvent !== null; onTriggered: win.shareChosen("mail") }
+                Platform.MenuItem { text: "Messages"; enabled: win.chosenEvent !== null; onTriggered: win.shareChosen("messages") }
+                Platform.MenuItem { text: "Notes"; enabled: win.chosenEvent !== null; onTriggered: win.shareChosen("notes") }
+            }
+            Platform.MenuSeparator { visible: win.oneEvent || win.chosenReminder }
+            Platform.MenuItem {
+                visible: win.oneEvent || win.chosenReminder
+                text: "Delete"
+                onTriggered: win.deleteChosen()
+            }
+        }
+
+        Platform.Menu {
+            id: dayContextMenu
+            property string targetDay: ""
+            property string targetTime: ""
+            onAboutToShow: win.menusOpen += 1
+            onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+            Platform.MenuItem {
+                text: "New Event"
+                enabled: dayContextMenu.targetDay !== ""
+                onTriggered: win.newEvent(dayContextMenu.targetDay, dayContextMenu.targetTime)
+            }
+            Platform.MenuItem {
+                text: "New Reminder"
+                enabled: dayContextMenu.targetDay !== ""
+                onTriggered: win.newReminder(dayContextMenu.targetDay, dayContextMenu.targetTime)
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: "Paste"
+                enabled: win.clip !== null
+                onTriggered: win.pasteEvent()
+            }
         }
         PublishSheet {
             id: publishSheet
