@@ -466,4 +466,69 @@ describe("QML runtime hygiene", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("shell Glass usages only assign real Glass.qml properties and shell Settings/singleton references exist", () => {
+        const glassSrc = readFileSync(join(ROOT, "shell/Glass.qml"), "utf8");
+        const glassProps = new Set([
+            "id", "x", "y", "z", "width", "height", "visible", "enabled", "opacity", "clip", "anchors", "layer",
+        ]);
+        for (const m of glassSrc.matchAll(/^\s*(?:readonly\s+)?property\s+[^:\n]+\s+(\w+)\s*:/gm))
+            glassProps.add(m[1] ?? "");
+
+        const settingsSrc = readFileSync(join(ROOT, "shell/Settings.qml"), "utf8");
+        const settingsProps = new Set<string>();
+        for (const m of settingsSrc.matchAll(/^\s*(?:readonly\s+)?property\s+[^:\n]+\s+(\w+)\s*:/gm))
+            settingsProps.add(m[1] ?? "");
+        for (const m of settingsSrc.matchAll(/^\s*function\s+(\w+)\s*\(/gm))
+            settingsProps.add(m[1] ?? "");
+
+        const shellSingletons = new Map<string, Set<string>>();
+        const shellQmls = collectQml(join(ROOT, "shell"));
+        for (const file of shellQmls) {
+            const src = readFileSync(file, "utf8");
+            if (!src.includes("pragma Singleton")) continue;
+            const name = file.slice(file.lastIndexOf("/") + 1, -4);
+            const members = new Set<string>();
+            for (const m of src.matchAll(/^\s*(?:function|signal)\s+(\w+)\s*\(/gm))
+                members.add(m[1] ?? "");
+            for (const m of src.matchAll(/^\s*(?:readonly\s+)?property\s+[^:\n]+\s+(\w+)\s*:/gm))
+                members.add(m[1] ?? "");
+            shellSingletons.set(name, members);
+        }
+
+        const errors: string[] = [];
+        for (const file of shellQmls) {
+            const lines = readFileSync(file, "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const ln = lines[i] ?? "";
+                if (ln.trim().startsWith("//")) continue;
+                for (const m of ln.matchAll(/\bSettings\.(\w+)/g)) {
+                    const p = m[1] ?? "";
+                    if (p && !settingsProps.has(p))
+                        errors.push(`${relative(ROOT, file)}:${i + 1}: unknown Settings.${p}`);
+                }
+                for (const [cls, members] of shellSingletons) {
+                    const re = new RegExp(`\\b${cls}\\.(\\w+)\\s*\\(`, "g");
+                    for (const m of ln.matchAll(re)) {
+                        const fn = m[1] ?? "";
+                        if (fn && !members.has(fn))
+                            errors.push(`${relative(ROOT, file)}:${i + 1}: unknown ${cls}.${fn}()`);
+                    }
+                }
+                if (/^\s*Glass\s*\{/.test(ln)) {
+                    let depth = (ln.match(/\{/g)?.length ?? 0) - (ln.match(/\}/g)?.length ?? 0);
+                    for (let j = i + 1; j < lines.length && depth > 0; j++) {
+                        const cur = lines[j] ?? "";
+                        if (depth === 1) {
+                            const pm = cur.match(/^\s*(\w+)\s*:/);
+                            if (pm && !cur.trim().startsWith("property ") && !(pm[1] ?? "").startsWith("on") && !glassProps.has(pm[1] ?? ""))
+                                errors.push(`${relative(ROOT, file)}:${j + 1}: unknown Glass.${pm[1]}`);
+                        }
+                        depth += (cur.match(/\{/g)?.length ?? 0) - (cur.match(/\}/g)?.length ?? 0);
+                    }
+                }
+            }
+        }
+        expect(errors).toEqual([]);
+    });
 });

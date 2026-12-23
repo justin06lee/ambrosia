@@ -78,8 +78,9 @@ PanelWindow {
                 // Liquid Glass stage card surface.
                 Glass {
                     anchors.fill: parent
+                    material: "clear"
                     radius: 14
-                    kind: "clear"
+                    ring: true
                 }
 
                 // Subtle hover selection rim.
