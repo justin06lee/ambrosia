@@ -6,6 +6,9 @@
 #include <QProcess>
 #include <QTime>
 
+#include <algorithm>
+#include <cmath>
+
 namespace
 {
 // Warmth runs from the display's own white to KWin's warm end.
@@ -116,22 +119,29 @@ void NightShift::setManual(bool on)
     if (m_manual == on)
         return;
     m_manual = on;
-    QProcess::execute(QStringLiteral("systemctl"), {QStringLiteral("--user"), QStringLiteral("stop"), kTimer + QStringLiteral(".timer")});
+    QProcess::startDetached(QStringLiteral("systemctl"), {QStringLiteral("--user"), QStringLiteral("stop"), kTimer + QStringLiteral(".timer")});
     write();
     if (!on)
         return;
-    // Tomorrow at six, the schedule again.
-    const QString at = QDateTime(QDate::currentDate().addDays(1), QTime(6, 0)).toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
+    // Until 7:00 AM next morning (same day if toggled before 7:00 AM, matching macOS Night Shift).
+    const QDateTime now = QDateTime::currentDateTime();
+    const QDate targetDate = now.time() < QTime(7, 0) ? now.date() : now.date().addDays(1);
+    const QString at = QDateTime(targetDate, QTime(7, 0)).toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
     const bool scheduled = m_schedule != QLatin1String("off");
     const QString back = QStringLiteral("kwriteconfig6 --file kwinrc --group NightColor --key Mode DarkLight --notify && "
                                         "kwriteconfig6 --file kwinrc --group NightColor --key Active %1 --notify")
                              .arg(scheduled ? QStringLiteral("true") : QStringLiteral("false"));
     QProcess::startDetached(QStringLiteral("systemd-run"),
-                            {QStringLiteral("--user"), QStringLiteral("--unit=") + kTimer, QStringLiteral("--on-calendar=") + at, QStringLiteral("sh"), QStringLiteral("-c"), back});
+                            {QStringLiteral("--user"), QStringLiteral("--unit=") + kTimer,
+                             QStringLiteral("--on-calendar=") + at, QStringLiteral("--timer-property=AccuracySec=1min"),
+                             QStringLiteral("sh"), QStringLiteral("-c"), back});
 }
 
 void NightShift::setWarmth(double warmth)
 {
-    m_warmth = warmth;
+    const double clamped = std::clamp(warmth, 0.0, 1.0);
+    if (std::abs(m_warmth - clamped) < 1e-4)
+        return;
+    m_warmth = clamped;
     write();
 }

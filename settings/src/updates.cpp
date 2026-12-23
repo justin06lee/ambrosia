@@ -62,7 +62,7 @@ void Updates::check()
 
 void Updates::install()
 {
-    if (dryRun("install every update (PackageKit UpdatePackages)"))
+    if (m_ids.isEmpty() || dryRun("install every update (PackageKit UpdatePackages)"))
         return;
     run(u"installing"_s, u"UpdatePackages"_s, {QVariant::fromValue(trusted), m_ids});
 }
@@ -98,7 +98,16 @@ void Updates::run(const QString &state, const QString &method, const QVariantLis
         QDBusMessage call = QDBusMessage::createMethodCall(service, m_path, transaction, method);
         call.setArguments(arguments);
         call.setInteractiveAuthorizationAllowed(true);
-        bus.asyncCall(call);
+        auto *callWatcher = new QDBusPendingCallWatcher(bus.asyncCall(call), this);
+        connect(callWatcher, &QDBusPendingCallWatcher::finished, this, [this, callWatcher] {
+            callWatcher->deleteLater();
+            if (callWatcher->isError()) {
+                disconnectTransaction();
+                m_state = u"failed"_s;
+                m_error = callWatcher->error().message();
+                Q_EMIT changed();
+            }
+        });
     });
 }
 
