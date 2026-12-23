@@ -46,6 +46,12 @@ Platform.MenuBar {
             enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems && !bar.finder.inTrash
             onTriggered: bar.finder.act("newFolderWithSelection", bar.finder.newFolderWithSelection)
         }
+        Platform.MenuItem {
+            text: "New Smart Folder"
+            shortcut: "Ctrl+Alt+N"
+            enabled: !bar.finder.isPanel
+            onTriggered: bar.finder.act("newSmartFolder", bar.finder.newSmartFolder)
+        }
         Platform.MenuItem { text: "Open"; shortcut: "Ctrl+O"; enabled: bar.finder.hasSelection; onTriggered: bar.finder.act("open", bar.finder.openSelection) }
         Platform.MenuItem { text: "Open in New Tab"; enabled: bar.finder.selectedIsFolder && !bar.finder.isPanel; onTriggered: bar.finder.act("openInNewTab", bar.finder.openSelectionInNewTab) }
         // With tabs ⌘W closes the one in front, and the window has ⇧⌘W.

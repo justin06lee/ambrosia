@@ -76,6 +76,35 @@ Item {
         }
     }
 
+    // macOS Finder "Save" Smart Folder pill button at the right end of row 1.
+    Rectangle {
+        visible: !bar.finder.isPanel
+        anchors.right: parent.right
+        anchors.rightMargin: 12
+        y: Math.round((Finder.scopeRow - height) / 2)
+        width: saveLbl.implicitWidth + 20
+        height: Finder.scopePill
+        radius: 5
+        color: saveMa.pressed ? Theme.accent.bg
+            : saveMa.containsMouse ? (Finder.dark ? "#464341" : "#dedede")
+            : Finder.scopePillFill
+        Label {
+            id: saveLbl
+            anchors.centerIn: parent
+            text: "Save"
+            font.pixelSize: 12
+            font.weight: 600
+            color: saveMa.pressed ? Theme.accent.fg : Theme.color.label.primary
+        }
+        MouseArea {
+            id: saveMa
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: bar.finder.openSaveSearch()
+        }
+    }
+
     Row {
         x: Finder.scopeX
         y: Finder.scopeRow

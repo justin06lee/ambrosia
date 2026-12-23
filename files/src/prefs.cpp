@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QJSEngine>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
@@ -418,6 +419,68 @@ void Prefs::removeCustomFavorite(const QUrl &url)
     if (list.size() == before)
         return;
     m_settings.setValue(u"sidebar/customFavorites"_s, list);
+    m_settings.sync();
+    Q_EMIT sidebarChanged();
+}
+
+QVariantList Prefs::smartFolders() const
+{
+    const QByteArray raw = m_settings.value(u"sidebar/smartFolders"_s).toString().toUtf8();
+    const QJsonDocument doc = QJsonDocument::fromJson(raw);
+    QVariantList out;
+    if (!doc.isArray())
+        return out;
+    for (const QJsonValue &v : doc.array()) {
+        const QJsonObject obj = v.toObject();
+        const QString name = obj.value(u"name"_s).toString().trimmed();
+        const QString urlStr = obj.value(u"url"_s).toString().trimmed();
+        if (!name.isEmpty() && urlStr.startsWith(u"search:"_s))
+            out << QVariantMap{{u"name"_s, name}, {u"url"_s, urlStr}};
+    }
+    return out;
+}
+
+void Prefs::addSmartFolder(const QString &name, const QUrl &url)
+{
+    const QString clean = name.trimmed();
+    const QString urlStr = url.toString().trimmed();
+    if (clean.isEmpty() || !urlStr.startsWith(u"search:"_s))
+        return;
+    QJsonArray arr;
+    bool updated = false;
+    for (const QVariant &item : smartFolders()) {
+        const QVariantMap m = item.toMap();
+        if (m.value(u"url"_s).toString() == urlStr || m.value(u"name"_s).toString().compare(clean, Qt::CaseInsensitive) == 0) {
+            arr.append(QJsonObject{{u"name"_s, clean}, {u"url"_s, urlStr}});
+            updated = true;
+        } else {
+            arr.append(QJsonObject{{u"name"_s, m.value(u"name"_s).toString()}, {u"url"_s, m.value(u"url"_s).toString()}});
+        }
+    }
+    if (!updated)
+        arr.append(QJsonObject{{u"name"_s, clean}, {u"url"_s, urlStr}});
+    m_settings.setValue(u"sidebar/smartFolders"_s, QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
+    m_settings.sync();
+    Q_EMIT sidebarChanged();
+}
+
+void Prefs::removeSmartFolder(const QUrl &url)
+{
+    const QString urlStr = url.toString().trimmed();
+    const QVariantList cur = smartFolders();
+    QJsonArray arr;
+    bool removed = false;
+    for (const QVariant &item : cur) {
+        const QVariantMap m = item.toMap();
+        if (m.value(u"url"_s).toString() == urlStr) {
+            removed = true;
+            continue;
+        }
+        arr.append(QJsonObject{{u"name"_s, m.value(u"name"_s).toString()}, {u"url"_s, m.value(u"url"_s).toString()}});
+    }
+    if (!removed)
+        return;
+    m_settings.setValue(u"sidebar/smartFolders"_s, QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
     m_settings.sync();
     Q_EMIT sidebarChanged();
 }

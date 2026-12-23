@@ -165,6 +165,16 @@ QVariantList Places::sections() const
         fav.insert(QStringLiteral("custom"), true);
         favorites << fav;
     }
+    for (const QVariant &entry : Prefs::instance()->smartFolders()) {
+        const QVariantMap m = entry.toMap();
+        const QString name = m.value(QStringLiteral("name")).toString();
+        const QUrl url(m.value(QStringLiteral("url")).toString());
+        if (name.isEmpty() || !url.isValid())
+            continue;
+        QVariantMap smart = item(name, url, QStringLiteral("gear"));
+        smart.insert(QStringLiteral("smart"), true);
+        favorites << smart;
+    }
     QVariantList locations;
     place(locations, QStringLiteral("home"), QDir(QDir::homePath()).dirName(), QStringLiteral("home"));
     place(locations, QStringLiteral("computer"), computer(), QStringLiteral("drive"));

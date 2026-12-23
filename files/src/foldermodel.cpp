@@ -623,7 +623,7 @@ KJob *listWithKio(QObject *context, const QUrl &base, bool showHidden, const std
 // What a search: URL asks for.
 struct Search {
     Index::Query query;
-    QString text, mode, kind;
+    QString text, mode, kind, title;
 };
 
 Search parseSearch(const QUrl &url)
@@ -639,6 +639,9 @@ Search parseSearch(const QUrl &url)
         s.query.scope = in.toLocalFile();
     s.mode = items.queryItemValue(QStringLiteral("mode"));
     s.kind = items.queryItemValue(QStringLiteral("kind"));
+    s.title = items.queryItemValue(QStringLiteral("title"), QUrl::FullyDecoded).trimmed();
+    if (s.query.words.isEmpty() && s.query.tag.isEmpty() && !s.kind.isEmpty() && s.kind != QLatin1String("any"))
+        s.query.all = true;
     return s;
 }
 
@@ -899,6 +902,8 @@ QString FolderModel::name() const
 {
     if (searching()) {
         const Search s = parseSearch(m_url);
+        if (!s.title.isEmpty())
+            return s.title;
         if (!s.query.tag.isEmpty())
             return s.query.tag;
         return QStringLiteral("Searching “%1”").arg(s.query.scope.isEmpty() ? QStringLiteral("This Computer") : QFileInfo(s.query.scope).fileName());
@@ -1085,7 +1090,7 @@ void FolderModel::listSearch(bool reread)
     const QString group = m_groupBy;
     QThreadPool::globalInstance()->start([self, spec, names, contents, generation, before, column, group, ascending, later] {
         Index::Result found;
-        if (names && (!spec.query.words.isEmpty() || !spec.query.tag.isEmpty()))
+        if (names && (!spec.query.words.isEmpty() || !spec.query.tag.isEmpty() || spec.query.all))
             found = Index::instance()->find(spec.query);
         std::vector<std::string> paths = std::move(found.paths);
         std::vector<bool> dirs = std::move(found.dirs);
