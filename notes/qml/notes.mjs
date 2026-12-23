@@ -1066,6 +1066,8 @@ const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 
 function dayStart(when) {
     const d = new Date(when);
+    if (!Number.isFinite(d.getTime()))
+        return NaN;
     return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 }
 
@@ -1093,6 +1095,8 @@ export function rowDate(when, now, hour24) {
     if (!Number.isFinite(d.getTime()))
         return "";
     const days = daysBetween(when, now);
+    if (!Number.isFinite(days))
+        return "";
     if (days <= 0)
         return clock(when, hour24);
     if (days === 1)
@@ -1120,9 +1124,9 @@ function dateOf(row, by) {
 export function sorted(rows, by) {
     const copy = rows.slice();
     if (by === "title")
-        copy.sort((a, b) => a.title.toLowerCase() < b.title.toLowerCase() ? -1 : a.title.toLowerCase() > b.title.toLowerCase() ? 1 : b.modified - a.modified);
+        copy.sort((a, b) => a.title.toLowerCase() < b.title.toLowerCase() ? -1 : a.title.toLowerCase() > b.title.toLowerCase() ? 1 : (Number(b.modified) || 0) - (Number(a.modified) || 0));
     else
-        copy.sort((a, b) => dateOf(b, by) - dateOf(a, by) || (a.id < b.id ? -1 : 1));
+        copy.sort((a, b) => (Number(dateOf(b, by)) || 0) - (Number(dateOf(a, by)) || 0) || (a.id < b.id ? -1 : 1));
     return copy;
 }
 
@@ -1142,11 +1146,14 @@ export function sections(rows, now, by, grouped, pinnedApart) {
             made.push({ key: "notes", title: pinned.length > 0 ? "Notes" : "", rows: ordered });
         return made;
     }
-    const year = new Date(now).getFullYear();
+    const rawNow = new Date(now);
+    const nowMs = Number.isFinite(rawNow.getTime()) ? rawNow.getTime() : Date.now();
+    const year = new Date(nowMs).getFullYear();
     for (const row of ordered) {
-        const when = dateOf(row, by), days = daysBetween(when, now), d = new Date(when);
-        const title = days <= 0 ? "Today" : days === 1 ? "Yesterday" : days <= 7 ? "Previous 7 Days" : days <= 30 ? "Previous 30 Days"
-                    : d.getFullYear() === year ? months[d.getMonth()] : String(d.getFullYear());
+        const when = dateOf(row, by), days = daysBetween(when, nowMs), d = new Date(when);
+        const title = (!Number.isFinite(days) || !Number.isFinite(d.getTime())) ? "Earlier"
+                    : days <= 0 ? "Today" : days === 1 ? "Yesterday" : days <= 7 ? "Previous 7 Days" : days <= 30 ? "Previous 30 Days"
+                    : d.getFullYear() === year ? (months[d.getMonth()] ?? "Earlier") : String(d.getFullYear());
         const last = made[made.length - 1];
         if (last && last.key === "date:" + title)
             last.rows.push(row);

@@ -616,5 +616,9 @@ describe("locked notes", () => {
         const bad = note([para("body", "Hi")]);
         bad.created = NaN;
         expect(() => Notes.serialize(bad)).not.toThrow();
+        const badRow = Object.assign(Notes.entry("Notes", "bad", bad), { modified: NaN, created: NaN });
+        const secs = Notes.sections([badRow], Date.now(), "modified", true, true);
+        expect(secs.map((s: any) => s.title)).toEqual(["Earlier"]);
+        expect(Notes.rowDate(Date.now(), NaN, false)).toBe("");
     });
 });

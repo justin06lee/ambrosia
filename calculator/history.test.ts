@@ -119,4 +119,7 @@ test("formatEntry and formatTape export grouped plain-text history tape", () => 
     "Calculator History\n\nToday\n  1,000+250 = 1,250\n  10 kg = 22.0462 lb\n\nYesterday\n  100÷4 = 25\n"
   );
   expect(History.formatTape([], now, opts)).toBe("");
+  expect(History.heading(NaN, now)).toBe("Today");
+  expect(History.heading(now, NaN)).toBe("Today");
+  expect(History.rows(null as any, now)).toEqual([]);
 });
