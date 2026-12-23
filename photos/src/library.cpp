@@ -20,6 +20,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
 #include <QLocale>
 #include <QMarginsF>
 #include <QMimeData>
@@ -199,6 +200,8 @@ bool runBoundedProcess(const QString &program, const QStringList &args, int time
 bool turnWhole(const QString &path, bool left)
 {
     const QFileInfo info(path);
+    if (!info.isFile())
+        return false;
     const QString suffix = info.suffix().toLower();
     static const QHash<QString, QByteArray> formats = {{QStringLiteral("jpg"), "jpeg"}, {QStringLiteral("jpeg"), "jpeg"},
                                                        {QStringLiteral("png"), "png"},  {QStringLiteral("tif"), "tiff"},
@@ -299,9 +302,13 @@ QString Library::keyOf(const Photo &photo)
 void Library::load()
 {
     QFile file(m_kept);
-    if (!file.open(QIODevice::ReadOnly) || file.size() > (32 << 20))
+    if (!QFileInfo(m_kept).isFile() || !file.open(QIODevice::ReadOnly) || file.size() > (32 << 20))
         return;
-    const QJsonObject kept = QJsonDocument::fromJson(file.read(32 << 20)).object();
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(file.read(32 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return;
+    const QJsonObject kept = doc.object();
     for (const QJsonValue each : kept.value(QLatin1String("favorites")).toArray())
         m_favorites.insert(each.toString());
     for (const QJsonValue each : kept.value(QLatin1String("hidden")).toArray())

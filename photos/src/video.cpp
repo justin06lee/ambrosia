@@ -84,6 +84,8 @@ bool Video::is(const QString &path)
 
 bool Video::probe(const QString &path, Facts &facts)
 {
+    if (!QFileInfo(path).isFile())
+        return false;
     const QByteArray said = run(QStringLiteral("ffprobe"),
                                 {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-select_streams"), QStringLiteral("v:0"),
                                  QStringLiteral("-show_entries"),
@@ -133,7 +135,7 @@ QImage Video::frame(const QString &path, int side, const QSize &within)
 
 bool Video::rotate(const QString &path, bool left)
 {
-    if (!is(path))
+    if (!is(path) || !QFileInfo(path).isFile())
         return false;
     const QByteArray said = run(QStringLiteral("ffprobe"),
                                 {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-select_streams"), QStringLiteral("v:0"),
@@ -184,7 +186,7 @@ bool Video::rotate(const QString &path, bool left)
 
 QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal)
 {
-    if (!is(path) || startMs < 0 || endMs <= startMs + 100)
+    if (!is(path) || !QFileInfo(path).isFile() || startMs < 0 || endMs <= startMs + 100)
         return {};
     const QFileInfo info(path);
     const QString ext = info.suffix();
@@ -245,7 +247,7 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     QStringList frames;
     int idx = 0;
     for (const QString &p : paths) {
-        if (!QFileInfo::exists(p) || p.contains(QLatin1Char('\n')) || p.contains(QLatin1Char('\r')) || p.contains(QChar(0)))
+        if (!QFileInfo(p).isFile() || p.contains(QLatin1Char('\n')) || p.contains(QLatin1Char('\r')) || p.contains(QChar(0)))
             continue;
         if (is(p)) {
             const QImage still = frame(p, 0, QSize(w, h));
@@ -287,7 +289,7 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
         QStringLiteral("-f"), QStringLiteral("concat"), QStringLiteral("-safe"), QStringLiteral("0"),
         QStringLiteral("-i"), listPath,
     };
-    const bool hasMusic = !audioPath.isEmpty() && QFileInfo::exists(audioPath);
+    const bool hasMusic = !audioPath.isEmpty() && QFileInfo(audioPath).isFile();
     if (hasMusic) {
         args << QStringLiteral("-stream_loop") << QStringLiteral("-1")
              << QStringLiteral("-i") << audioPath;

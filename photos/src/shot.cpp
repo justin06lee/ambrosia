@@ -44,6 +44,8 @@ ExifData *exifFromPayload(const char *ptr, int len)
 
 ExifData *loadExif(const QString &path)
 {
+    if (!QFileInfo(path).isFile())
+        return nullptr;
     if (isJpeg(path))
         return exif_data_new_from_file(QFile::encodeName(path).constData());
     const QString suffix = QFileInfo(path).suffix().toLower();
@@ -92,6 +94,8 @@ ExifData *loadExif(const QString &path)
 
 bool gpsCoord(ExifData *data, ExifTag coordTag, double *degOut)
 {
+    if (!data || !data->ifd[EXIF_IFD_GPS])
+        return false;
     ExifEntry *entry = exif_content_get_entry(data->ifd[EXIF_IFD_GPS], coordTag);
     if (!entry || entry->format != EXIF_FORMAT_RATIONAL || entry->components < 3 || entry->size < 24 || !entry->data)
         return false;
@@ -109,6 +113,8 @@ bool gpsCoord(ExifData *data, ExifTag coordTag, double *degOut)
 
 QString text(ExifData *data, ExifIfd ifd, ExifTag tag)
 {
+    if (!data || !data->ifd[ifd])
+        return {};
     ExifEntry *entry = exif_content_get_entry(data->ifd[ifd], tag);
     if (!entry)
         return {};
@@ -120,6 +126,8 @@ QString text(ExifData *data, ExifIfd ifd, ExifTag tag)
 // A fraction as the file has it: nothing where it has none.
 bool rational(ExifData *data, ExifIfd ifd, ExifTag tag, double *value)
 {
+    if (!data || !data->ifd[ifd])
+        return false;
     ExifEntry *entry = exif_content_get_entry(data->ifd[ifd], tag);
     if (!entry || entry->components < 1 || !entry->data)
         return false;
@@ -228,7 +236,7 @@ QVariantMap Shot::values(const QString &path)
 
 bool Shot::turn(const QString &path, bool left)
 {
-    if (!isJpeg(path))
+    if (!isJpeg(path) || !QFileInfo(path).isFile())
         return false;
     QFile file(path);
     if (!file.open(QIODevice::ReadWrite))
