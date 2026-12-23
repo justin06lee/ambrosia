@@ -30,11 +30,18 @@ Rectangle {
     readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
     readonly property color dividerColor: Theme.increaseContrast ? (dark ? "#7a7878" : "#8c8c8c") : (dark ? "#3f3d3d" : "#e5e5e5")
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
     readonly property var displayModes: ["Icon Only", "Icon and Text", "Text Only"]
 
     Keys.onEscapePressed: root.doneClicked()
     Keys.onReturnPressed: root.doneClicked()
     Keys.onEnterPressed: root.doneClicked()
+    Keys.onPressed: event => {
+        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+            root.doneClicked();
+            event.accepted = true;
+        }
+    }
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: activeControls ? (Theme.accentName === "blue" ? (dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
@@ -82,10 +89,37 @@ Rectangle {
     }
 
     Rectangle {
+        id: modeBtn
         x: 69.5; y: root.height - 44; width: 128.5; height: 24; radius: 6
         color: modeMa.pressed ? root.ctrlPressed : root.ctrlFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: "Show"
+        Accessible.description: root.displayMode
+        function cycleMode() {
+            const idx = root.displayModes.indexOf(root.displayMode);
+            root.displayMode = root.displayModes[(idx + 1) % root.displayModes.length];
+        }
+        Keys.onSpacePressed: event => { cycleMode(); event.accepted = true; }
+        Keys.onReturnPressed: event => { cycleMode(); event.accepted = true; }
+        Keys.onEnterPressed: event => { cycleMode(); event.accepted = true; }
+        Keys.onDownPressed: event => { cycleMode(); event.accepted = true; }
+        Keys.onUpPressed: event => {
+            const idx = root.displayModes.indexOf(root.displayMode);
+            root.displayMode = root.displayModes[(idx - 1 + root.displayModes.length) % root.displayModes.length];
+            event.accepted = true;
+        }
+        Rectangle {
+            visible: modeBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: modeBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
 
         Text {
             x: 12; y: 0; width: parent.width - 30; height: 24
@@ -128,12 +162,29 @@ Rectangle {
     }
 
     Item {
+        id: smallSizeRow
         visible: root.showSmallSizeOption
         x: 206; y: root.height - 40; width: 120; height: 16
+        activeFocusOnTab: visible
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: "Use small size"
+        Accessible.checked: root.smallSize
+        Keys.onSpacePressed: event => { root.smallSize = !root.smallSize; event.accepted = true; }
+        Keys.onReturnPressed: event => { root.smallSize = !root.smallSize; event.accepted = true; }
+        Keys.onEnterPressed: event => { root.smallSize = !root.smallSize; event.accepted = true; }
 
         Rectangle {
             width: 16; height: 16; radius: 4.5
             color: root.smallSize ? root.checkOnFill : root.checkOffFill
+            Rectangle {
+                visible: smallSizeRow.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: 7.5
+                color: "transparent"
+                border.width: 2.5
+                border.color: root.focusRing
+            }
             Canvas {
                 visible: root.smallSize
                 anchors.fill: parent
@@ -168,12 +219,28 @@ Rectangle {
 
     // Primary Done button (72×24, 28 pt from right, 20 pt from bottom)
     Rectangle {
+        id: doneBtn
         x: root.width - 100; y: root.height - 44; width: 72; height: 24; radius: 6
         color: root.activeControls
             ? (doneMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             : (doneMa.pressed ? root.ctrlPressed : root.ctrlFill)
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Done"
+        Keys.onSpacePressed: event => { root.doneClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.doneClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.doneClicked(); event.accepted = true; }
+        Rectangle {
+            visible: doneBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: doneBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: "Done"

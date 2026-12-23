@@ -48,8 +48,10 @@ Rectangle {
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
     readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
     component SpellBtn: Rectangle {
+        id: sBtn
         property string label: ""
         property bool active: true
         signal clicked()
@@ -57,6 +59,21 @@ Rectangle {
         color: !active ? root.disabledFill : (btnMouse.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill)
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.fieldBorder
+        activeFocusOnTab: active
+        Accessible.role: Accessible.Button
+        Accessible.name: sBtn.label
+        Keys.onSpacePressed: event => { if (sBtn.active) { sBtn.clicked(); event.accepted = true; } }
+        Keys.onReturnPressed: event => { if (sBtn.active) { sBtn.clicked(); event.accepted = true; } }
+        Keys.onEnterPressed: event => { if (sBtn.active) { sBtn.clicked(); event.accepted = true; } }
+        Rectangle {
+            visible: sBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: sBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: parent.label
@@ -86,6 +103,8 @@ Rectangle {
             x: 8; y: 0; width: parent.width - 16; height: 26
             text: root.word
             onTextChanged: root.word = text
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Misspelled word"
             onAccepted: root.changeClicked()
             Keys.onUpPressed: {
                 if (root.guesses.length > 0)
@@ -154,9 +173,13 @@ Rectangle {
             anchors.margins: 1
             clip: true
             model: root.guesses
+            Accessible.role: Accessible.List
+            Accessible.name: "Spelling Suggestions"
             delegate: Rectangle {
                 width: ListView.view.width; height: 20
                 color: index === root.selectedGuess ? Theme.accent.bg : "transparent"
+                Accessible.role: Accessible.ListItem
+                Accessible.name: modelData
                 Text {
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     text: modelData
@@ -183,6 +206,24 @@ Rectangle {
         color: langArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.fieldBorder
+        activeFocusOnTab: true
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: "Spelling Language"
+        Accessible.description: root.language
+        Keys.onSpacePressed: event => { langMenu.open(langPop); event.accepted = true; }
+        Keys.onReturnPressed: event => { langMenu.open(langPop); event.accepted = true; }
+        Keys.onEnterPressed: event => { langMenu.open(langPop); event.accepted = true; }
+        Keys.onDownPressed: event => { langMenu.open(langPop); event.accepted = true; }
+        Keys.onUpPressed: event => { langMenu.open(langPop); event.accepted = true; }
+        Rectangle {
+            visible: langPop.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: langPop.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             x: 10; y: 0; width: parent.width - 26; height: 20
             text: root.language
@@ -248,11 +289,28 @@ Rectangle {
 
     // Check grammar small checkbox
     Item {
+        id: checkGrammarRow
         x: 309.5; y: 232; width: 110; height: 14
+        activeFocusOnTab: true
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: "Check grammar"
+        Accessible.checked: root.checkGrammar
+        Keys.onSpacePressed: event => { root.checkGrammar = !root.checkGrammar; event.accepted = true; }
+        Keys.onReturnPressed: event => { root.checkGrammar = !root.checkGrammar; event.accepted = true; }
+        Keys.onEnterPressed: event => { root.checkGrammar = !root.checkGrammar; event.accepted = true; }
 
         Rectangle {
             width: 14; height: 14; radius: 3.5
             color: root.checkGrammar ? root.checkOnFill : root.checkOffFill
+            Rectangle {
+                visible: checkGrammarRow.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: 6.5
+                color: "transparent"
+                border.width: 2.5
+                border.color: root.focusRing
+            }
             Canvas {
                 visible: root.checkGrammar
                 anchors.fill: parent
