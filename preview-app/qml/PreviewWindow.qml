@@ -50,6 +50,82 @@ Window {
             sidebarMode = preContactSidebarMode;
         takeKeys();
     }
+    // View ▸ Slideshow (⇧⌘F): macOS Preview full-screen presentation with
+    // floating translucent HUD, auto-advance timer, and keyboard navigation.
+    property bool slideshowActive: false
+    property bool slideshowPlaying: false
+    property bool slideshowFit: true
+    property bool slideshowHudVisible: true
+    property int slideshowPreVisibility: Window.Windowed
+    readonly property int slideshowCount: pdf ? document.pageCount : files.length
+    readonly property int slideshowCurrent: pdf ? (view?.currentPage ?? 0) : index
+    function revealSlideshowHud() {
+        slideshowHudVisible = true;
+        if (slideshowActive && slideshowPlaying)
+            slideshowHudHide.restart();
+        else
+            slideshowHudHide.stop();
+    }
+    function startSlideshow() {
+        if (!showsDocument || slideshowCount <= 0)
+            return;
+        if (sidebarMode === "contact")
+            sidebarMode = preContactSidebarMode;
+        slideshowPreVisibility = visibility;
+        slideshowActive = true;
+        slideshowPlaying = slideshowCount > 1;
+        slideshowFit = true;
+        revealSlideshowHud();
+        showFullScreen();
+        takeKeys();
+    }
+    function stopSlideshow() {
+        if (!slideshowActive)
+            return;
+        slideshowActive = false;
+        slideshowPlaying = false;
+        slideshowHudHide.stop();
+        if (slideshowPreVisibility === Window.FullScreen)
+            showFullScreen();
+        else if (slideshowPreVisibility === Window.Maximized)
+            showMaximized();
+        else
+            showNormal();
+        takeKeys();
+    }
+    function toggleSlideshow() {
+        if (slideshowActive)
+            stopSlideshow();
+        else
+            startSlideshow();
+    }
+    function slideshowJump(target) {
+        if (slideshowCount <= 0)
+            return;
+        const clamped = Math.max(0, Math.min(slideshowCount - 1, target));
+        if (view && view.goToPage)
+            view.goToPage(clamped);
+        else if (!pdf)
+            index = clamped;
+        revealSlideshowHud();
+    }
+    function slideshowStep(delta) {
+        if (slideshowCount <= 1)
+            return;
+        const next = (slideshowCurrent + delta + slideshowCount) % slideshowCount;
+        slideshowJump(next);
+    }
+    function slideshowTogglePlay() {
+        if (slideshowCount <= 1)
+            return;
+        slideshowPlaying = !slideshowPlaying;
+        revealSlideshowHud();
+    }
+    function slideshowOpenIndexSheet() {
+        stopSlideshow();
+        if (sidebarMode !== "contact")
+            toggleContactSheet();
+    }
     readonly property real side: sidebarShown ? Look.sidebarWidth : 0
     readonly property bool hasOutline: pdf && document.outline.length > 0
     readonly property bool canFind: pdf && document.pageCount > 0
@@ -373,6 +449,22 @@ Window {
     function keyPressed(event) {
         if (!view || !showsDocument || (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)))
             return;
+        if (slideshowActive) {
+            switch (event.key) {
+            case Qt.Key_Escape: stopSlideshow(); event.accepted = true; return;
+            case Qt.Key_Space: slideshowTogglePlay(); event.accepted = true; return;
+            case Qt.Key_Left:
+            case Qt.Key_Up:
+            case Qt.Key_PageUp: slideshowStep(-1); event.accepted = true; return;
+            case Qt.Key_Right:
+            case Qt.Key_Down:
+            case Qt.Key_PageDown: slideshowStep(1); event.accepted = true; return;
+            case Qt.Key_Home: slideshowJump(0); event.accepted = true; return;
+            case Qt.Key_End: slideshowJump(slideshowCount - 1); event.accepted = true; return;
+            case Qt.Key_A: slideshowFit = !slideshowFit; revealSlideshowHud(); event.accepted = true; return;
+            }
+            return;
+        }
         if (contactSheet) {
             switch (event.key) {
             case Qt.Key_Left: contactSheetView.step(-1, 0); event.accepted = true; return;
@@ -483,6 +575,18 @@ Window {
         id: findDelay
         interval: 150
         onTriggered: document.find = toolbar.search.text
+    }
+    Timer {
+        id: slideshowTimer
+        interval: 4000
+        repeat: true
+        running: win.slideshowActive && win.slideshowPlaying && win.slideshowCount > 1
+        onTriggered: win.slideshowStep(1)
+    }
+    Timer {
+        id: slideshowHudHide
+        interval: 2500
+        onTriggered: if (win.slideshowActive && win.slideshowPlaying) win.slideshowHudVisible = false
     }
 
     Shortcut { sequences: ["Ctrl+N", "Meta+N"]; enabled: App.clipboardHasImage; onActivated: win.act("newFromClipboard", App.newFromClipboard); onActivatedAmbiguously: win.act("newFromClipboard", App.newFromClipboard) }
@@ -616,6 +720,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+5", "Meta+Alt+5"]; enabled: win.canFind; onActivated: win.act("sidebarBookmarks", () => win.sidebarMode = "bookmarks"); onActivatedAmbiguously: win.act("sidebarBookmarks", () => win.sidebarMode = "bookmarks") }
     Shortcut { sequences: ["Ctrl+D", "Meta+D"]; enabled: win.canFind; onActivated: win.act("bookmark", win.toggleBookmark); onActivatedAmbiguously: win.act("bookmark", win.toggleBookmark) }
     Shortcut { sequences: ["Ctrl+Alt+6", "Meta+Alt+6"]; enabled: win.showsDocument; onActivated: win.act("contactSheet", win.toggleContactSheet); onActivatedAmbiguously: win.act("contactSheet", win.toggleContactSheet) }
+    Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; enabled: win.showsDocument; onActivated: win.act("slideshow", win.toggleSlideshow); onActivatedAmbiguously: win.act("slideshow", win.toggleSlideshow) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; enabled: win.canFind; onActivated: win.act("continuous", () => win.view.setMode("continuous")); onActivatedAmbiguously: win.act("continuous", () => win.view.setMode("continuous")) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; enabled: win.canFind; onActivated: win.act("single", () => win.view.setMode("single")); onActivatedAmbiguously: win.act("single", () => win.view.setMode("single")) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; enabled: win.canFind; onActivated: win.act("two", () => win.view.setMode("two")); onActivatedAmbiguously: win.act("two", () => win.view.setMode("two")) }
@@ -934,6 +1039,180 @@ Window {
             id: searchPanelSheet
             anchors.fill: parent
             window: win
+        }
+
+        // Full-screen Slideshow overlay (View ▸ Slideshow, ⇧⌘F).
+        Item {
+            id: slideshowOverlay
+            anchors.fill: parent
+            visible: win.slideshowActive
+            z: 90
+
+            Rectangle {
+                anchors.fill: parent
+                color: "#000000"
+            }
+
+            readonly property int quarter: win.pdf ? 0 : (win.view?.turns[win.index] ?? 0)
+            readonly property size pdfNatural: win.pdf
+                ? (document.pageSizes[win.slideshowCurrent] ?? Qt.size(612, 792))
+                : Qt.size(1, 1)
+            readonly property real pdfScale: win.pdf && pdfNatural.width > 0 && pdfNatural.height > 0
+                ? (win.slideshowFit
+                    ? Math.min((width - 48) / pdfNatural.width, (height - 48) / pdfNatural.height)
+                    : 1)
+                : 1
+
+            // PDF slide canvas
+            Rectangle {
+                visible: win.slideshowActive && win.pdf
+                anchors.centerIn: parent
+                width: Math.max(1, Math.round(slideshowOverlay.pdfNatural.width * slideshowOverlay.pdfScale))
+                height: Math.max(1, Math.round(slideshowOverlay.pdfNatural.height * slideshowOverlay.pdfScale))
+                color: "#ffffff"
+                clip: true
+
+                PageImage {
+                    anchors.fill: parent
+                    base: win.slideshowActive && win.pdf ? ("image://page/" + document.id + "/" + win.slideshowCurrent) : ""
+                    pixelWidth: Math.round(parent.width * Screen.devicePixelRatio)
+                    pixelHeight: Math.round(parent.height * Screen.devicePixelRatio)
+                }
+            }
+
+            // Picture slide canvas
+            Item {
+                visible: win.slideshowActive && !win.pdf
+                anchors.centerIn: parent
+                width: slideshowOverlay.quarter % 2 !== 0 ? parent.height : parent.width
+                height: slideshowOverlay.quarter % 2 !== 0 ? parent.width : parent.height
+                rotation: slideshowOverlay.quarter * 90
+
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: win.slideshowFit ? 24 : 0
+                    source: win.slideshowActive && !win.pdf && App.revision >= 0 ? App.shownAs(win.files[win.index] ?? "") : ""
+                    fillMode: win.slideshowFit ? Image.PreserveAspectFit : Image.Pad
+                    smooth: true
+                    mipmap: true
+                    asynchronous: true
+                    autoTransform: true
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                onPositionChanged: win.revealSlideshowHud()
+                onClicked: {
+                    win.revealSlideshowHud();
+                    win.takeKeys();
+                }
+                onDoubleClicked: win.slideshowTogglePlay()
+            }
+
+            // Floating translucent dark macOS Preview Slideshow HUD pill.
+            Rectangle {
+                id: slideshowHud
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 34
+                width: hudRow.implicitWidth + 28
+                height: 46
+                radius: 23
+                color: Qt.rgba(0.13, 0.13, 0.14, 0.84)
+                border.width: 1
+                border.color: Qt.rgba(1, 1, 1, 0.16)
+                opacity: win.slideshowHudVisible ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 200 } }
+
+                component HudBtn: Item {
+                    id: btn
+                    property string glyphName: ""
+                    property string tip: ""
+                    property bool toggled: false
+                    property bool canUse: true
+                    signal activated()
+                    width: 34
+                    height: 34
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 17
+                        color: btn.toggled ? Qt.rgba(1, 1, 1, 0.22)
+                            : (btnMouse.pressed ? Qt.rgba(1, 1, 1, 0.24)
+                            : (btnMouse.containsMouse && btn.canUse ? Qt.rgba(1, 1, 1, 0.13) : "transparent"))
+                    }
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: btn.glyphName
+                        size: 18
+                        color: btn.canUse ? "#f5f5f7" : Qt.rgba(1, 1, 1, 0.35)
+                    }
+                    MouseArea {
+                        id: btnMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: btn.canUse
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: win.revealSlideshowHud()
+                        onClicked: {
+                            win.revealSlideshowHud();
+                            btn.activated();
+                            win.takeKeys();
+                        }
+                    }
+                }
+
+                Row {
+                    id: hudRow
+                    anchors.centerIn: parent
+                    spacing: 6
+
+                    HudBtn {
+                        glyphName: "chevronLeft"
+                        canUse: win.slideshowCount > 1
+                        onActivated: win.slideshowStep(-1)
+                    }
+                    HudBtn {
+                        glyphName: win.slideshowPlaying ? "pause" : "play"
+                        canUse: win.slideshowCount > 1
+                        onActivated: win.slideshowTogglePlay()
+                    }
+                    HudBtn {
+                        glyphName: "chevronRight"
+                        canUse: win.slideshowCount > 1
+                        onActivated: win.slideshowStep(1)
+                    }
+                    Rectangle { width: 1; height: 20; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.18) }
+                    HudBtn {
+                        glyphName: "indexSheet"
+                        onActivated: win.slideshowOpenIndexSheet()
+                    }
+                    HudBtn {
+                        glyphName: "zoomActual"
+                        toggled: !win.slideshowFit
+                        onActivated: win.slideshowFit = !win.slideshowFit
+                    }
+                    Rectangle { width: 1; height: 20; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.18) }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        leftPadding: 4
+                        rightPadding: 6
+                        text: (win.slideshowCurrent + 1) + " / " + Math.max(1, win.slideshowCount) + "  ·  " + (win.pdf ? ("Page " + (win.slideshowCurrent + 1)) : win.name)
+                        style: Theme.text.footnote
+                        color: Qt.rgba(1, 1, 1, 0.88)
+                        elide: Text.ElideMiddle
+                        maximumLineCount: 1
+                        width: Math.min(implicitWidth, 240)
+                    }
+                    Rectangle { width: 1; height: 20; anchors.verticalCenter: parent.verticalCenter; color: Qt.rgba(1, 1, 1, 0.18) }
+                    HudBtn {
+                        glyphName: "cross"
+                        onActivated: win.stopSlideshow()
+                    }
+                }
+            }
         }
 
         // Resizing by the edges and corners.
