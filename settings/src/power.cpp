@@ -156,6 +156,15 @@ void Power::read()
         m_chargeLimitSupported = busProperty(upower, m_battery, device, u"ChargeThresholdSupported"_s).toBool();
         m_chargeLimit = busProperty(upower, m_battery, device, u"ChargeThresholdEnabled"_s).toBool();
         m_chargeLimitPercent = busProperty(upower, m_battery, device, u"ChargeEndThreshold"_s).toInt();
+    } else {
+        m_percentage = 0;
+        m_state = u"unknown"_s;
+        m_capacity = -1;
+        m_chargeCycles = -1;
+        m_energyRate = 0.0;
+        m_chargeLimitSupported = false;
+        m_chargeLimit = false;
+        m_chargeLimitPercent = 0;
     }
 
     const QVariant active = busProperty(profiles, profilesPath, profiles, u"ActiveProfile"_s);
@@ -327,7 +336,10 @@ void Power::setDisplayOff(const QString &source, int seconds)
         for (const QString &each : sources) {
             KConfigGroup group = profileGroup(each, u"Display"_s);
             group.writeEntry("TurnOffDisplayWhenIdle", seconds > 0);
-            group.writeEntry("DimDisplayWhenIdle", seconds > 0);
+            if (seconds <= 0)
+                group.writeEntry("DimDisplayWhenIdle", false);
+            else if (each == u"AC" || !group.hasKey("DimDisplayWhenIdle"))
+                group.writeEntry("DimDisplayWhenIdle", true);
             if (seconds > 0) {
                 group.writeEntry("TurnOffDisplayIdleTimeoutSec", seconds);
                 group.writeEntry("DimDisplayIdleTimeoutSec", std::max(seconds / 2, 15));
@@ -420,8 +432,9 @@ QVariantList Power::history(int hours) const
     QVariantList list;
     if (m_battery.isEmpty())
         return list;
+    const int clampedHours = std::clamp(hours, 1, 24 * 30);
     QDBusMessage call = QDBusMessage::createMethodCall(upower, m_battery, device, u"GetHistory"_s);
-    call.setArguments({u"charge"_s, uint(hours * 3600), uint(hours * 12)});
+    call.setArguments({u"charge"_s, uint(clampedHours * 3600), uint(clampedHours * 12)});
     const QDBusReply<QList<HistoryItem>> reply = QDBusConnection::systemBus().call(call, QDBus::Block, 3000);
     if (!reply.isValid())
         return list;

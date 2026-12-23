@@ -248,31 +248,48 @@ void App::shown(QQuickWindow *window)
 
 void App::activate(QQuickWindow *window)
 {
+    if (!window)
+        return;
     if (window->visibility() == QWindow::Minimized)
         window->showNormal();
+    else if (!window->isVisible())
+        window->show();
+    window->raise();
+    window->requestActivate();
     KWindowSystem::activateWindow(window);
 }
 
 void App::zoom(QQuickWindow *window)
 {
+    if (!window)
+        return;
     // xdg-shell maximizes both ways and KWin then ignores the window's fixed
     // width, so Settings asks KWin itself, through a script, to maximize it
     // vertically only (or restore it when it already fills the height).
     static const QString kwin = QStringLiteral("org.kde.KWin");
     QDBusConnection bus = QDBusConnection::sessionBus();
-    const QString path = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/ambrosia-settings-zoom.js");
+    QDBusConnectionInterface *iface = bus.interface();
+    QString runtimeDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (runtimeDir.isEmpty())
+        runtimeDir = QDir::tempPath();
+    const QString path = runtimeDir + QStringLiteral("/ambrosia-settings-zoom.js");
     QFile script(path);
-    if (!bus.interface()->isServiceRegistered(kwin) || !script.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+    if (!iface || !iface->isServiceRegistered(kwin) || !script.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         window->visibility() == QWindow::Maximized ? window->showNormal() : window->showMaximized();
         return;
     }
-    script.write(QStringLiteral("for (const w of workspace.windowList()) {\n"
-                                "    if (w.pid !== %1) continue;\n"
-                                "    const area = workspace.clientArea(KWin.MaximizeArea, w), frame = w.frameGeometry;\n"
-                                "    w.setMaximize(Math.round(frame.y) !== Math.round(area.y) || Math.round(frame.height) !== Math.round(area.height), false);\n"
-                                "}\n")
-                     .arg(QCoreApplication::applicationPid())
-                     .toUtf8());
+    const QByteArray body = QStringLiteral("for (const w of workspace.windowList()) {\n"
+                                           "    if (w.pid !== %1) continue;\n"
+                                           "    const area = workspace.clientArea(KWin.MaximizeArea, w), frame = w.frameGeometry;\n"
+                                           "    w.setMaximize(Math.round(frame.y) !== Math.round(area.y) || Math.round(frame.height) !== Math.round(area.height), false);\n"
+                                           "}\n")
+                                .arg(QCoreApplication::applicationPid())
+                                .toUtf8();
+    if (script.write(body) != body.size()) {
+        script.close();
+        QFile::remove(path);
+        return;
+    }
     script.close();
     // The last run's script stays loaded until this one replaces it: KWin
     // reads the file after run() returns.
