@@ -68,7 +68,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Recently Added"; shortcut: "Ctrl+2"; onTriggered: bar.win.go("recent", "") }
         Platform.MenuItem { text: "Albums"; shortcut: "Ctrl+3"; onTriggered: bar.win.go("albums", "") }
         Platform.MenuItem { text: "Songs"; shortcut: "Ctrl+4"; onTriggered: bar.win.go("songs", "") }
-        Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.win.go("search", "") }
+        Platform.MenuItem { text: "Search"; shortcut: "Ctrl+5"; onTriggered: bar.win.go("search", "") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.win.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; shortcut: "Ctrl+Alt+S"; enabled: !bar.win.miniPlayer; onTriggered: bar.win.sidebarShown = !bar.win.sidebarShown }
         Platform.MenuItem { text: bar.win.queueOpen ? "Hide Playing Next" : "Show Playing Next"; shortcut: "Ctrl+Alt+U"; onTriggered: { bar.win.queueOpen = !bar.win.queueOpen; if (bar.win.queueOpen) bar.win.lyricsOpen = false; } }
@@ -78,7 +78,7 @@ Platform.MenuBar {
     }
     Menu {
         title: "Controls"
-        Platform.MenuItem { text: Library.playing ? "Pause" : "Play"; shortcut: "Space"; onTriggered: Library.togglePlay() }
+        Platform.MenuItem { text: Library.playing ? "Pause" : "Play"; shortcut: editMenu.field === null ? "Space" : ""; onTriggered: Library.togglePlay() }
         Platform.MenuItem { text: "Next"; shortcut: "Ctrl+Right"; onTriggered: Library.next() }
         Platform.MenuItem { text: "Previous"; shortcut: "Ctrl+Left"; onTriggered: Library.previous() }
         Platform.MenuSeparator {}

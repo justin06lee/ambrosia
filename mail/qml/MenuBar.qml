@@ -146,7 +146,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Archive"; shortcut: "Meta+Ctrl+A"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.archiveSelected() }
         Platform.MenuItem { text: "Move to Junk"; shortcut: "Ctrl+Shift+J"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.junkSelected() }
-        Platform.MenuItem { text: "Move to Trash"; shortcut: "Backspace"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.deleteSelected() }
+        Platform.MenuItem { text: "Move to Trash"; shortcut: editMenu.field === null && !bar.win.composing ? "Backspace" : ""; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.deleteSelected() }
     }
     Menu {
         title: "Window"

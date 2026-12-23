@@ -491,6 +491,8 @@ Window {
     function showMultiErrors(list, otherText, cbOther, cbOk) {
         multiErrorSheet.open(list, otherText, cbOther, cbOk);
     }
+    readonly property bool textInputFocused: toolbar.search.editing
+        || (activeFocusItem !== null && typeof activeFocusItem.insert === "function" && !activeFocusItem.readOnly)
     property bool magnifierOn: false
     property real magnifierZoom: 2.5
     property real magnifierX: 320
@@ -580,7 +582,7 @@ Window {
             case Qt.Key_Escape: exitContactSheet(); event.accepted = true; return;
             }
         }
-        if (event.key === Qt.Key_QuoteLeft) {
+        if (event.key === Qt.Key_QuoteLeft && !textInputFocused) {
             toggleMagnifier();
             event.accepted = true;
             return;

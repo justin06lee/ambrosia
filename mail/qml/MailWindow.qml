@@ -882,7 +882,7 @@ Window {
                 else if (event.key === Qt.Key_Up) { win.stepSelection(-1); event.accepted = true; }
                 else if (event.key === Qt.Key_Home) { win.stepSelection(-100000); event.accepted = true; }
                 else if (event.key === Qt.Key_End) { win.stepSelection(100000); event.accepted = true; }
-                else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) { win.deleteSelected(); event.accepted = true; }
+                else if ((event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) && !win.activeTextField()) { win.deleteSelected(); event.accepted = true; }
                 else if (event.key === Qt.Key_Escape || (cmd && !shift && !alt && event.key === Qt.Key_Period)) {
                     if (win.showRawSource) { win.showRawSource = false; event.accepted = true; }
                     else if (win.searchOpen) { win.searchOpen = false; event.accepted = true; }
