@@ -11,8 +11,33 @@ Rectangle {
     property string initialSubject: ""
     property string initialBody: ""
     property string errorText: ""
+    property bool sendLaterMenuOpen: false
     signal sendRequested(string draftId, string to, string cc, string subject, string body)
+    signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs)
     signal closed()
+
+    function triggerSchedule(preset) {
+        sendLaterMenuOpen = false;
+        if (toField.text.trim() === "") {
+            sheet.errorText = "Enter at least one recipient.";
+            return;
+        }
+        const now = new Date();
+        let targetMs = now.getTime() + 15 * 60000;
+        if (preset === "1h") {
+            targetMs = now.getTime() + 60 * 60000;
+        } else if (preset === "tonight") {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 21, 0, 0, 0);
+            if (d.getTime() <= now.getTime() + 60000) d.setDate(d.getDate() + 1);
+            targetMs = d.getTime();
+        } else if (preset === "tomorrow") {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 8, 0, 0, 0);
+            targetMs = d.getTime();
+        }
+        sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs);
+        sheet.visible = false;
+        sheet.closed();
+    }
 
     anchors.fill: parent
     color: Look.sheetScrim
@@ -40,6 +65,7 @@ Rectangle {
         subjField.text = subj || "";
         bodyEdit.text = bodyText || "";
         errorText = "";
+        sendLaterMenuOpen = false;
         visible = true;
         Qt.callLater(() => (toAddr ? bodyEdit : toField).forceActiveFocus());
     }
@@ -127,12 +153,19 @@ Rectangle {
                         }
                     }
                     Rectangle {
-                        width: 72; height: 24; radius: 12
+                        id: sendSplit
+                        width: 90; height: 24; radius: 12
                         color: Look.accent
-                        Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                        Text {
+                            anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                            text: "Send"
+                            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering
+                        }
                         MouseArea {
-                            anchors.fill: parent
+                            anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: sendDiv.left }
+                            cursorShape: Qt.PointingHandCursor
                             onClicked: {
+                                sheet.sendLaterMenuOpen = false;
                                 if (toField.text.trim() === "") {
                                     sheet.errorText = "Enter at least one recipient.";
                                     return;
@@ -148,6 +181,22 @@ Rectangle {
                                 sheet.visible = false;
                                 sheet.closed();
                             }
+                        }
+                        Rectangle {
+                            id: sendDiv
+                            anchors { right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
+                            width: 1; height: 14
+                            color: Qt.rgba(1, 1, 1, 0.30)
+                        }
+                        Text {
+                            anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                            text: "▾"
+                            font.family: Theme.uiFont; font.pixelSize: 11; color: "#ffffff"; renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            anchors { left: sendDiv.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: sheet.sendLaterMenuOpen = !sheet.sendLaterMenuOpen
                         }
                     }
                 }
@@ -307,6 +356,50 @@ Rectangle {
         id: linkSheet
         onApplied: (url) => sheet.applyLink(url)
         onRemoved: sheet.removeLink()
+    }
+    // macOS 27 Mail Send Later dropdown anchored beneath the Send split chevron
+    Rectangle {
+        visible: sheet.sendLaterMenuOpen
+        anchors.centerIn: parent
+        anchors.horizontalCenterOffset: 170
+        anchors.verticalCenterOffset: -112
+        width: 184
+        height: slCol.implicitHeight + 12
+        radius: 12
+        color: Look.sheetFill
+        border.width: 1
+        border.color: Look.sheetRim
+        z: 50
+        Column {
+            id: slCol
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 6 }
+            spacing: 2
+            Repeater {
+                model: [
+                    { key: "15m", label: "Send in 15 Minutes" },
+                    { key: "1h", label: "Send in 1 Hour" },
+                    { key: "tonight", label: "Send Tonight (9:00 PM)" },
+                    { key: "tomorrow", label: "Send Tomorrow (8:00 AM)" }
+                ]
+                Rectangle {
+                    required property var modelData
+                    width: parent.width; height: 26; radius: 7
+                    color: slMa.containsMouse ? Look.accent : "transparent"
+                    Text {
+                        anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                        text: parent.modelData.label
+                        font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                        color: slMa.containsMouse ? "#ffffff" : Look.ink
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        id: slMa
+                        anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: sheet.triggerSchedule(parent.modelData.key)
+                    }
+                }
+            }
+        }
     }
     property alias toField: toRow.input
     property alias ccField: ccRow.input
