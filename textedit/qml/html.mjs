@@ -162,8 +162,11 @@ export function tree(source) {
         }
         const inside = source.slice(lt + 1, end);
         i = Math.min(n, end + 1);
-        const name = /^[a-zA-Z][^\s\/>]*/.exec(inside)[0].toLowerCase();
-        const a = {};
+        const nameMatch = /^[a-zA-Z][^\s\/>]*/.exec(inside);
+        if (!nameMatch)
+            continue;
+        const name = nameMatch[0].toLowerCase();
+        const a = Object.create(null);
         attrs.lastIndex = 0;
         const rest = inside.slice(name.length);
         for (let m = attrs.exec(rest); m; m = attrs.exec(rest)) {

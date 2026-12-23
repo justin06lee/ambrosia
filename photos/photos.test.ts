@@ -185,6 +185,10 @@ test("video playback speed formatting and trim range clamping", () => {
 test("slideshow export filename, music label, and total duration formatting", () => {
   expect(Logic.slideshowTargetName("Summer / 2026?")).toBe("Summer   2026.mp4");
   expect(Logic.slideshowTargetName("")).toBe("Slideshow.mp4");
+  expect(Logic.slideshowTargetName("..")).toBe("Slideshow.mp4");
+  expect(Logic.clock(NaN)).toBe("0:00");
+  expect(Logic.dayTitle(NaN)).toBe("");
+  expect(Logic.banded(0, 0, 100, 100, 0, 0, 50, 10)).toEqual([]);
   expect(Logic.slideshowMusicLabel("")).toBe("Music");
   expect(Logic.slideshowMusicLabel("/home/u/Music/Chill Vibes.m4a")).toBe("Chill Vibes");
   expect(Logic.formatSlideshowDuration(10, 4500)).toBe("0:45");
