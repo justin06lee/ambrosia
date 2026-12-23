@@ -17,7 +17,9 @@ Controls.Popup {
         if (urls.length === 1) {
             const p = String(urls[0]).replace(/\/+$/, "");
             const slash = p.lastIndexOf("/");
-            const name = decodeURIComponent(slash >= 0 ? p.slice(slash + 1) : p);
+            const rawName = slash >= 0 ? p.slice(slash + 1) : p;
+            let name = rawName;
+            try { name = decodeURIComponent(rawName); } catch (e) {}
             return name !== "" ? "Assign tags to “" + name + "”" : "Assign tags";
         }
         return urls.length > 1 ? "Assign tags to " + urls.length + " items" : "Assign tags";

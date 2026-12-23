@@ -102,7 +102,7 @@ Item {
                     text: Book.sample(cell.modelData)
                     font.family: cell.modelData.family
                     font.styleName: pane.window.plain(cell.modelData).name
-                    font.pixelSize: pane.card * 0.47
+                    font.pixelSize: Math.max(1, Math.round(pane.card * 0.47))
                     color: pane.window.looksActive ? Look.text : Look.textInactive
                     opacity: cell.modelData.disabled ? 0.38 : 1.0
                 }

@@ -24,10 +24,11 @@ Rectangle {
         // (read again whenever the sidebar's disks change).
         const volume = Places.sections.length > 0 ? Places.volumeOf(url) : ({});
         const from = volume.url !== undefined ? volume.url.toString().replace(/\/+$/, "") : "file://";
-        const parts = decodeURIComponent(url.toString().slice(from.length)).split("/").filter(p => p.length > 0);
+        const safeDecode = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
+        const parts = safeDecode(url.toString().slice(from.length)).split("/").filter(p => p.length > 0);
         const list = [volume.url !== undefined ? { name: volume.name, url: from, root: true, glyph: volume.glyph }
                                                : { name: Places.computer, url: "file:///", root: true, glyph: "drive" }];
-        let path = decodeURIComponent(from.slice(7));
+        let path = safeDecode(from.slice(7));
         for (const part of parts) {
             path += "/" + part;
             list.push({ name: part, url: "file://" + path });

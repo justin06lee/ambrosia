@@ -379,7 +379,9 @@ Window {
                     readonly property url originalUrl: FileOps.aliasTarget(info.url)
                     readonly property string originalPath: {
                         const s = originalUrl.toString();
-                        return s.startsWith("file://") ? decodeURIComponent(s.slice(7)) : "";
+                        if (!s.startsWith("file://"))
+                            return "";
+                        try { return decodeURIComponent(s.slice(7)); } catch (e) { return s.slice(7); }
                     }
                     Repeater {
                         model: [["Kind:", info.kind, ""], ["Size:", info.sizeDetail, ""], ["Where:", info.where, info.url],

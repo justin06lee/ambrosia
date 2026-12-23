@@ -10,7 +10,9 @@ Item {
     required property var finder
     readonly property bool hasFolder: finder.searchFolder.toString().startsWith("file:")
     readonly property string folderName: {
-        const s = decodeURIComponent(finder.searchFolder.toString().replace(/\/+$/, ""));
+        const raw = finder.searchFolder.toString().replace(/\/+$/, "");
+        let s = raw;
+        try { s = decodeURIComponent(raw); } catch (e) {}
         return s.slice(s.lastIndexOf("/") + 1) || "/";
     }
 

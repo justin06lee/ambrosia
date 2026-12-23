@@ -41,9 +41,13 @@ Item {
         return recentPaths.filter(p => p !== cur).slice(0, 3);
     }
 
+    function safeDecode(s) {
+        try { return decodeURIComponent(s); } catch (e) { return s; }
+    }
+
     readonly property string homeDir: {
         const s = Places.place("home").toString();
-        return s.startsWith("file://") ? decodeURIComponent(s.slice(7)).replace(/\/+$/, "") : "/home";
+        return s.startsWith("file://") ? safeDecode(s.slice(7)).replace(/\/+$/, "") : "/home";
     }
 
     function expand(raw) {
@@ -55,7 +59,7 @@ Item {
         if (t.startsWith("/"))
             return t;
         const cur = finder.url.toString();
-        const base = cur.startsWith("file://") ? decodeURIComponent(cur.slice(7)).replace(/\/+$/, "") : homeDir;
+        const base = cur.startsWith("file://") ? safeDecode(cur.slice(7)).replace(/\/+$/, "") : homeDir;
         return base + "/" + t;
     }
 
@@ -78,7 +82,7 @@ Item {
             input.text = lastPath;
         } else {
             const cur = finder.url.toString();
-            let p = cur.startsWith("file://") ? decodeURIComponent(cur.slice(7)) : homeDir;
+            let p = cur.startsWith("file://") ? safeDecode(cur.slice(7)) : homeDir;
             if (p === homeDir)
                 p = "~";
             else if (p.startsWith(homeDir + "/"))

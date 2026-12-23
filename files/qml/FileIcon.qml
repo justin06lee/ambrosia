@@ -56,7 +56,7 @@ Item {
         y: icon.size * 0.73
         text: icon.badge
         font.family: Theme.uiFont
-        font.pixelSize: icon.size * 0.17
+        font.pixelSize: Math.max(1, Math.round(icon.size * 0.17))
         font.weight: 500
         color: "#b3b3b3"
     }
