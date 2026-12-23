@@ -16,6 +16,7 @@ Rectangle {
     property color windowBackground: "#929292"
     property bool addNameToAnnotations: true
     property string authorName: ""
+    onAuthorNameChanged: if (authorInput.text !== authorName) authorInput.text = authorName
 
     signal backgroundColorClicked()
     signal resetClicked()
@@ -149,6 +150,7 @@ Rectangle {
         border.color: root.fieldBorder
 
         TextInput {
+            id: authorInput
             x: 8; y: 0; width: parent.width - 16; height: parent.height
             text: root.authorName
             color: root.labelInk

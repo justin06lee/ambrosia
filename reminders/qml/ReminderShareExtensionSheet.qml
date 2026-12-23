@@ -13,7 +13,9 @@ Item {
 
     property string appTitle: "Reminders"
     property string reminderBody: ""
+    onReminderBodyChanged: if (bodyEdit.text !== reminderBody) bodyEdit.text = reminderBody
     property string reminderNotes: ""
+    onReminderNotesChanged: if (notesInput.text !== reminderNotes) notesInput.text = reminderNotes
     property var lists: matchNib ? ["Item 1"] : ["Reminders", "Work", "Personal"]
     property int selectedListIndex: 0
 
@@ -56,6 +58,7 @@ Item {
 
     // Main reminder content area
     TextEdit {
+        id: bodyEdit
         x: 20
         y: 49
         width: 405
@@ -110,6 +113,7 @@ Item {
 
     // Optional attachment/note line (18, 227, 376, 16)
     TextInput {
+        id: notesInput
         x: 18
         y: 227
         width: 376
