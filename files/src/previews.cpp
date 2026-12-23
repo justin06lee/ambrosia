@@ -2221,14 +2221,21 @@ private:
     {
         graphicOpen = false;
         const QString name = graphicName.trimmed();
-        if (name.isEmpty() || name.contains(QLatin1Char('/')) || done)
+        if (name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\'))
+            || name == QLatin1String(".") || name == QLatin1String("..") || done)
             return;
         Run made = look();
         made.script = 0;
         made.size = QSizeF(640, 640); // any other file: its sheet, as big as a Mac's icon of it
         if (!folder.isEmpty() && pictures < (whole ? 48 : 8)) {
+            constexpr qint64 maxGraphicBytes = 48ll << 20;
             QFile file(folder + QLatin1Char('/') + name);
-            const QByteArray data = file.size() <= (48 << 20) && file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+            QByteArray data;
+            if (file.size() <= maxGraphicBytes && file.open(QIODevice::ReadOnly)) {
+                data = file.read(maxGraphicBytes + 1);
+                if (data.size() > maxGraphicBytes)
+                    data.clear();
+            }
             QBuffer buffer;
             buffer.setData(data);
             buffer.open(QIODevice::ReadOnly);
@@ -3569,9 +3576,12 @@ QImage Previews::video(QFile &file, int box)
 
 QImage Previews::font(QFile &file, int box)
 {
-    if (file.size() > (64 << 20))
+    constexpr qint64 maxFontBytes = 64ll << 20;
+    if (file.size() > maxFontBytes)
         return {};
-    const QByteArray data = file.readAll();
+    const QByteArray data = file.read(maxFontBytes + 1);
+    if (data.isEmpty() || data.size() > maxFontBytes)
+        return {};
     FT_Library library = nullptr;
     if (FT_Init_FreeType(&library) != 0)
         return {};

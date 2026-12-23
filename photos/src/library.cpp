@@ -2004,11 +2004,12 @@ void resetExportExifOrientation(QByteArray &payload)
 
 bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath)
 {
+    constexpr qint64 maxJpegBytes = 128ll << 20;
     QFile sf(srcPath);
-    if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > (128 << 20))
+    if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > maxJpegBytes)
         return false;
-    const QByteArray src = sf.readAll();
-    if (src.size() < 4 || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
+    const QByteArray src = sf.read(maxJpegBytes + 1);
+    if (src.size() > maxJpegBytes || src.size() < 4 || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
         return false;
 
     QByteArray preserved;
@@ -2049,11 +2050,11 @@ bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath)
         return true;
 
     QFile df(dstPath);
-    if (!df.open(QIODevice::ReadOnly) || df.size() <= 0 || df.size() > (128 << 20))
+    if (!df.open(QIODevice::ReadOnly) || df.size() <= 0 || df.size() > maxJpegBytes)
         return false;
-    const QByteArray dst = df.readAll();
+    const QByteArray dst = df.read(maxJpegBytes + 1);
     df.close();
-    if (dst.size() < 4 || static_cast<quint8>(dst[0]) != 0xFF || static_cast<quint8>(dst[1]) != 0xD8)
+    if (dst.size() > maxJpegBytes || dst.size() < 4 || static_cast<quint8>(dst[0]) != 0xFF || static_cast<quint8>(dst[1]) != 0xD8)
         return false;
 
     QByteArray out;
@@ -2077,9 +2078,14 @@ bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath)
     }
     out.append(dst.mid(dpos));
 
-    if (!df.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    QSaveFile outFile(dstPath);
+    if (!outFile.open(QIODevice::WriteOnly))
         return false;
-    return df.write(out) == out.size();
+    if (outFile.write(out) != out.size()) {
+        outFile.cancelWriting();
+        return false;
+    }
+    return outFile.commit();
 }
 
 QString sanitizeFileStem(QString s)
