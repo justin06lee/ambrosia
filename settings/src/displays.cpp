@@ -126,6 +126,18 @@ Displays::Displays(QObject *parent)
     : QObject(parent)
 {
     m_showAsList = preferences().readEntry("ShowResolutionsAsList", false);
+    connect(ConfigMonitor::instance(), &ConfigMonitor::configurationChanged, this, &Displays::readBrightness);
+    read();
+
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    bus.connect(brightnessService, QString(), QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("PropertiesChanged"),
+                this, SLOT(readBrightness()));
+    bus.connect(brightnessService, brightnessPath, brightnessService, QStringLiteral("DisplayAdded"), this, SLOT(readBrightness()));
+    bus.connect(brightnessService, brightnessPath, brightnessService, QStringLiteral("DisplayRemoved"), this, SLOT(readBrightness()));
+}
+
+void Displays::read()
+{
     auto *get = new GetConfigOperation();
     connect(get, &ConfigOperation::finished, this, [this](ConfigOperation *op) {
         if (op->hasError()) {
@@ -134,15 +146,8 @@ Displays::Displays(QObject *parent)
         }
         m_config = qobject_cast<GetConfigOperation *>(op)->config();
         ConfigMonitor::instance()->addConfig(m_config);
-        connect(ConfigMonitor::instance(), &ConfigMonitor::configurationChanged, this, &Displays::readBrightness);
         readBrightness();
     });
-
-    QDBusConnection bus = QDBusConnection::sessionBus();
-    bus.connect(brightnessService, QString(), QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("PropertiesChanged"),
-                this, SLOT(readBrightness()));
-    bus.connect(brightnessService, brightnessPath, brightnessService, QStringLiteral("DisplayAdded"), this, SLOT(readBrightness()));
-    bus.connect(brightnessService, brightnessPath, brightnessService, QStringLiteral("DisplayRemoved"), this, SLOT(readBrightness()));
 }
 
 OutputPtr Displays::output(int id) const
@@ -254,6 +259,10 @@ void Displays::refresh()
             profile = output->iccProfilePath();
 
         const QVariantMap brightness = m_brightness.value(output->id());
+        const bool hdrCapable = bool(output->capabilities() & Output::Capability::HighDynamicRange);
+        const bool isPrimary = (!outputs.isEmpty() && outputs.first()->id() == output->id());
+        const QString useAs = isPrimary ? QStringLiteral("main")
+            : (output->replicationSource() != 0 ? QStringLiteral("mirror") : QStringLiteral("extended"));
         list.append(QVariantMap{
             {QStringLiteral("id"), output->id()},
             {QStringLiteral("name"), nameOf(output)},
@@ -268,6 +277,10 @@ void Displays::refresh()
             {QStringLiteral("profiles"), profiles},
             {QStringLiteral("dimmable"), !brightness.isEmpty()},
             {QStringLiteral("brightness"), brightness.value(QStringLiteral("value"), 1.0)},
+            {QStringLiteral("hdrCapable"), hdrCapable},
+            {QStringLiteral("hdr"), hdrCapable && output->isHdrEnabled()},
+            {QStringLiteral("primary"), isPrimary},
+            {QStringLiteral("useAs"), useAs},
         });
     }
     if (list == m_list)
@@ -352,4 +365,55 @@ void Displays::setBrightness(int id, double value)
                                                        QStringLiteral("org.kde.ScreenBrightness.Display"), QStringLiteral("SetBrightness"));
     call << int(std::lround(std::clamp(value, 0.0, 1.0) * display.value(QStringLiteral("max")).toInt())) << 0u;
     QDBusConnection::sessionBus().asyncCall(call);
+}
+
+void Displays::setHdr(int id, bool on)
+{
+    const OutputPtr out = output(id);
+    if (!out || !(out->capabilities() & Output::Capability::HighDynamicRange))
+        return;
+    if (out->isHdrEnabled() != on) {
+        out->setHdrEnabled(on);
+        apply();
+    }
+}
+
+void Displays::setUseAs(int id, const QString &mode)
+{
+    if (!m_config)
+        return;
+    const OutputPtr target = output(id);
+    if (!target)
+        return;
+    QList<OutputPtr> active;
+    for (const OutputPtr &o : m_config->outputs()) {
+        if (o->isConnected() && o->isEnabled())
+            active.append(o);
+    }
+    if (active.size() < 2)
+        return;
+    std::sort(active.begin(), active.end(), [](const OutputPtr &a, const OutputPtr &b) { return a->priority() < b->priority(); });
+
+    if (mode == QLatin1String("main")) {
+        target->setReplicationSource(0);
+        target->setPriority(1);
+        uint32_t next = 2;
+        for (const OutputPtr &o : std::as_const(active)) {
+            if (o->id() == target->id())
+                continue;
+            o->setPriority(next++);
+        }
+        apply();
+    } else if (mode == QLatin1String("extended")) {
+        if (target->replicationSource() != 0) {
+            target->setReplicationSource(0);
+            apply();
+        }
+    } else if (mode == QLatin1String("mirror")) {
+        const OutputPtr primary = active.first();
+        if (primary && primary->id() != target->id() && target->replicationSource() != primary->id()) {
+            target->setReplicationSource(primary->id());
+            apply();
+        }
+    }
 }

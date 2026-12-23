@@ -31,12 +31,16 @@ public:
     bool showAsList() const { return m_showAsList; }
     void setShowAsList(bool on);
 
+    Q_INVOKABLE void read();
     Q_INVOKABLE void setScale(int id, double scale);
     Q_INVOKABLE void setRate(int id, const QString &modeId);
     Q_INVOKABLE void setRotation(int id, const QString &rotation);
     // "srgb", "edid" (the display's own) or an ICC file's path.
     Q_INVOKABLE void setProfile(int id, const QString &profile);
     Q_INVOKABLE void setBrightness(int id, double value);
+    Q_INVOKABLE void setHdr(int id, bool on);
+    // "main", "extended", or "mirror" (mirrors the primary display).
+    Q_INVOKABLE void setUseAs(int id, const QString &mode);
 
 Q_SIGNALS:
     void changed();

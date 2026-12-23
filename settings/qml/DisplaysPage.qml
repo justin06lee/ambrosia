@@ -274,6 +274,35 @@ Page {
     }
 
     Box {
+        visible: page.display !== null && Displays.list.length > 1
+        Item {
+            width: parent.width
+            height: 37.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Use as")
+            }
+            PopUpButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                items: {
+                    const mainName = Displays.list[0]?.name ?? qsTr("Main Display");
+                    const opts = [{ text: qsTr("Main display"), value: "main" }];
+                    if (!(page.display?.primary ?? true)) {
+                        opts.push({ text: qsTr("Extended display"), value: "extended" });
+                        opts.push({ text: qsTr("Mirror for %1").arg(mainName), value: "mirror" });
+                    }
+                    return opts;
+                }
+                current: page.display?.useAs ?? "main"
+                onChosen: (v) => Displays.setUseAs(page.display.id, v)
+            }
+        }
+    }
+
+    Box {
         visible: page.display !== null
         Item {
             width: parent.width
@@ -333,8 +362,13 @@ Page {
                 id: hdrSwitch
                 x: parent.width - Look.boxPadding - width
                 y: 11
-                checked: Preferences.all.displayHdr ?? false
-                onToggled: Preferences.set("displayHdr", !checked)
+                checked: (page.display?.hdrCapable ?? false) ? (page.display?.hdr ?? false) : (Preferences.all.displayHdr ?? false)
+                onToggled: {
+                    const next = !checked;
+                    Preferences.set("displayHdr", next);
+                    if (page.display?.hdrCapable)
+                        Displays.setHdr(page.display.id, next);
+                }
             }
         }
     }
