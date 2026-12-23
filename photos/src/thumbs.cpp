@@ -10,8 +10,10 @@
 #include <QPainter>
 #include <QRunnable>
 #include <QThread>
+#include <QUuid>
 
 #include <algorithm>
+#include <cstdio>
 
 namespace
 {
@@ -74,7 +76,7 @@ public:
 private:
     void make()
     {
-        const int side = m_id.section(QLatin1Char('/'), 0, 0).toInt();
+        const int side = std::min(m_id.section(QLatin1Char('/'), 0, 0).toInt(), 4096);
         const QString time = m_id.section(QLatin1Char('/'), 1, 1);
         const QString path = QString::fromUtf8(QByteArray::fromBase64(m_id.section(QLatin1Char('/'), 2).toLatin1(), QByteArray::Base64UrlEncoding));
         if (path.isEmpty() || !QFileInfo(path).isFile()) {
@@ -108,8 +110,9 @@ private:
             m_picture = flat;
         }
         QDir().mkpath(folder);
-        const QString making = kept + QStringLiteral(".") + QString::number(quintptr(QThread::currentThreadId())) + QStringLiteral(".tmp");
-        if (!m_picture.save(making, "JPEG", 86) || !QFile::rename(making, kept))
+        const QString making = kept + QStringLiteral(".") + QUuid::createUuid().toString(QUuid::Id128) + QStringLiteral(".tmp");
+        if (!m_picture.save(making, "JPEG", 86)
+            || std::rename(QFile::encodeName(making).constData(), QFile::encodeName(kept).constData()) != 0)
             QFile::remove(making);
         fit();
     }

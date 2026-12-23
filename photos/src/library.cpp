@@ -109,7 +109,7 @@ QString unique(const QString &folder, const QString &name)
 {
     const QFileInfo wanted(name);
     QString path = folder + QLatin1Char('/') + name;
-    for (int n = 2; QFileInfo::exists(path); ++n) {
+    for (int n = 2; QFileInfo::exists(path) && n < 10000; ++n) {
         path = folder + QLatin1Char('/') + wanted.completeBaseName() + QLatin1Char(' ') + QString::number(n)
             + (wanted.suffix().isEmpty() ? QString() : QLatin1Char('.') + wanted.suffix());
     }
@@ -119,11 +119,19 @@ QString unique(const QString &folder, const QString &name)
 // A copy that keeps the file's time (an undated picture is placed by it).
 bool copyKeeping(const QString &from, const QString &to)
 {
-    if (!QFile::copy(from, to))
+    const QString tmp = to + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    if (!QFile::copy(from, tmp)) {
+        QFile::remove(tmp);
         return false;
-    QFile made(to);
+    }
+    QFile made(tmp);
     if (made.open(QIODevice::ReadWrite))
         made.setFileTime(QFileInfo(from).lastModified(), QFileDevice::FileModificationTime);
+    made.close();
+    if (!QFile::rename(tmp, to)) {
+        QFile::remove(tmp);
+        return false;
+    }
     return true;
 }
 
@@ -131,12 +139,14 @@ bool copyKeeping(const QString &from, const QString &to)
 QString bytes(qint64 count)
 {
     if (count < 1000)
-        return QStringLiteral("%1 bytes").arg(count);
+        return count == 1 ? QStringLiteral("1 byte") : QStringLiteral("%1 bytes").arg(count);
     if (count < 1000 * 1000)
         return QStringLiteral("%1 KB").arg(qRound(count / 1000.0));
     if (count < 1000LL * 1000 * 1000)
         return QStringLiteral("%1 MB").arg(QString::number(count / 1e6, 'f', 1));
-    return QStringLiteral("%1 GB").arg(QString::number(count / 1e9, 'f', 2));
+    if (count < 1000LL * 1000 * 1000 * 1000)
+        return QStringLiteral("%1 GB").arg(QString::number(count / 1e9, 'f', 2));
+    return QStringLiteral("%1 TB").arg(QString::number(count / 1e12, 'f', 2));
 }
 
 QString kindName(const QString &suffix)
@@ -226,8 +236,14 @@ Library::Library(const QString &root, bool own)
         m_kept = m_root + QStringLiteral("/.photos/library.json");
         m_cache = m_root + QStringLiteral("/.photos/cache");
     } else {
-        m_kept = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/ambrosia/photos/library.json");
-        m_cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/ambrosia/photos");
+        QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+        if (data.isEmpty())
+            data = QDir::homePath() + QStringLiteral("/.local/share");
+        QString cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+        if (cache.isEmpty())
+            cache = QDir::homePath() + QStringLiteral("/.cache");
+        m_kept = data + QStringLiteral("/ambrosia/photos/library.json");
+        m_cache = cache + QStringLiteral("/ambrosia/photos");
     }
     QDir().mkpath(QFileInfo(m_kept).absolutePath());
     QDir().mkpath(m_cache);
@@ -266,9 +282,9 @@ QString Library::keyOf(const Photo &photo)
 void Library::load()
 {
     QFile file(m_kept);
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly) || file.size() > (32 << 20))
         return;
-    const QJsonObject kept = QJsonDocument::fromJson(file.readAll()).object();
+    const QJsonObject kept = QJsonDocument::fromJson(file.read(32 << 20)).object();
     for (const QJsonValue each : kept.value(QLatin1String("favorites")).toArray())
         m_favorites.insert(each.toString());
     for (const QJsonValue each : kept.value(QLatin1String("hidden")).toArray())
@@ -397,9 +413,9 @@ void Library::save() const
 void Library::loadIndex()
 {
     QFile file(m_cache + QStringLiteral("/index.json"));
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly) || file.size() > (64 << 20))
         return;
-    const QJsonObject said = QJsonDocument::fromJson(file.readAll()).object();
+    const QJsonObject said = QJsonDocument::fromJson(file.read(64 << 20)).object();
     if (said.value(QLatin1String("version")).toInt() != 1 || said.value(QLatin1String("root")).toString() != m_root)
         return;
     const QJsonArray photos = said.value(QLatin1String("photos")).toArray();
@@ -469,10 +485,12 @@ void Library::rescan()
         const auto say = [&](bool done) {
             QList<Photo> sorted = found;
             std::sort(sorted.begin(), sorted.end(), earlier);
-            QMetaObject::invokeMethod(qApp, [self, sorted, folders, done, walk, mine] {
-                if (self && *walk == mine)
-                    self->take(sorted, folders, done);
-            }, Qt::QueuedConnection);
+            if (auto *app = QCoreApplication::instance()) {
+                QMetaObject::invokeMethod(app, [self, sorted, folders, done, walk, mine] {
+                    if (self && *walk == mine)
+                        self->take(sorted, folders, done);
+                }, Qt::QueuedConnection);
+            }
         };
         QDirIterator all(root, QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
         while (all.hasNext()) {
