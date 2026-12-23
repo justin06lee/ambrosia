@@ -98,7 +98,7 @@ FocusScope {
             scroll.restart();
         }
     }
-    NumberAnimation { id: scroll; target: strip; property: "contentX"; duration: Theme.fade.base; easing.type: Easing.OutCubic }
+    NumberAnimation { id: scroll; target: strip; property: "contentX"; duration: Theme.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.OutCubic }
 
     // The window's row in the focused column.
     function positionAt(row) {

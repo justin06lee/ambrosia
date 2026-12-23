@@ -21,7 +21,7 @@ Item {
     property bool searchOpen: false
     // Back is there while a picture is open: it comes and goes.
     property real backOut: window.viewing ? 1 : 0
-    Behavior on backOut { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+    Behavior on backOut { NumberAnimation { duration: Theme.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic } }
 
     height: Look.toolbar
 
@@ -165,7 +165,7 @@ Item {
                 border.color: "#30000000"
                 opacity: !sizer.usable ? 0.4 : toolbar.front ? 1 : 0.6
                 // (A step of a grid's slides; a drag is followed as it goes.)
-                Behavior on x { enabled: !slide.pressed; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                Behavior on x { enabled: !slide.pressed && !Theme.reduceMotion; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
             }
             MouseArea {
                 id: slide
@@ -211,7 +211,7 @@ Item {
                 height: parent.height - 4
                 radius: height / 2
                 color: Look.pill
-                Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
             }
             Repeater {
                 model: switcher.views
@@ -310,7 +310,7 @@ Item {
         y: Look.circleY
         width: wide ? Look.searchWidth : Look.circle
         height: Look.circle
-        Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
         Item {
             width: finder.width
             height: finder.height

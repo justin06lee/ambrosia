@@ -568,7 +568,7 @@ PreferencesWindow {
                         height: 20
                         radius: 10
                         color: "#ffffff"
-                        Behavior on x { NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
+                        Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
                     }
                     MouseArea { anchors.fill: parent; onClicked: Prefs.tintFolders = !Prefs.tintFolders }
                 }

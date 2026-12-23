@@ -26,6 +26,7 @@ ShellRoot {
     Binding { target: Theme; property: "accentName"; value: Settings.accent }
     Binding { target: Theme; property: "highlightName"; value: Settings.highlightColor }
     Binding { target: Theme; property: "reduceTransparency"; value: Settings.reduceTransparency }
+    Binding { target: Theme; property: "reduceMotion"; value: Settings.reduceMotion }
     Binding { target: Theme; property: "increaseContrast"; value: Settings.increaseContrast }
     Binding { target: Theme; property: "showBorders"; value: Settings.showBorders }
     Binding { target: Theme; property: "differentiateWithoutColor"; value: Settings.differentiateWithoutColor }

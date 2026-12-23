@@ -320,7 +320,7 @@ Item {
                 height: parent.height - 8
                 radius: height / 2
                 color: Look.pill
-                Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
             }
             Repeater {
                 model: switcher.views
@@ -361,7 +361,7 @@ Item {
         y: Look.circleY
         width: wide ? Math.min(Look.searchWidth, toolbar.width - (switcher.x + switcher.width) - 20) : Look.circle
         height: Look.circle
-        Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
         Item {
             width: finder.width
             height: finder.height

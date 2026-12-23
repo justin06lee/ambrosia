@@ -117,6 +117,7 @@ QtObject {
     property string accentName: ${JSON.stringify(t.accent.default)}
     property string highlightName: "auto"
     property bool reduceTransparency: false
+    property bool reduceMotion: false
     property bool increaseContrast: false
     property bool showBorders: false
     property bool differentiateWithoutColor: false
