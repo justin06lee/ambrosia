@@ -50,7 +50,7 @@ Item {
 
     function move(delta) {
         if (isNowPlaying) {
-            const list = Mpris.players.values;
+            const list = Mpris.players?.values ?? [];
             if (list.length > 1) {
                 const cur = playerIndex >= 0 && playerIndex < list.length ? playerIndex : Math.max(0, list.indexOf(player));
                 playerIndex = (cur + delta + list.length) % list.length;
@@ -233,12 +233,12 @@ Item {
         : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.11))
 
     // Live system bindings
-    readonly property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
+    readonly property var wifiDevice: Networking.devices.values.find(d => d && d.type === DeviceType.Wifi) ?? null
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property var sink: Pipewire.defaultAudioSink
-    readonly property var sinks: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+    readonly property var sinks: Pipewire.nodes.values.filter(n => n && n.isSink && !n.isStream && n.audio)
     readonly property var source: Pipewire.defaultAudioSource
-    readonly property var sources: Pipewire.nodes.values.filter(n => !n.isSink && !n.isStream && n.audio && !(n.name || "").endsWith(".monitor"))
+    readonly property var sources: Pipewire.nodes.values.filter(n => n && !n.isSink && !n.isStream && n.audio && !(n.name || "").endsWith(".monitor"))
     readonly property var battery: UPower.displayDevice
     PwObjectTracker { objects: [pop.sink, pop.source].filter(Boolean) }
     Binding {

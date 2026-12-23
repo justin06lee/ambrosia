@@ -126,6 +126,7 @@ Item {
     }
 
     function toggleStack(category) {
+        if (!category || category === "__proto__" || category === "constructor" || category === "prototype") return;
         const next = Object.assign(Object.create(null), openStacks);
         if (next[category])
             delete next[category];
@@ -259,23 +260,24 @@ Item {
         }
     }
     function ejectDrive(device, mountPath) {
-        if (!device || !String(device).startsWith("/dev/")) return;
+        if (!device || !String(device).startsWith("/dev/") || /[\r\n\0]/.test(String(device))) return;
         Quickshell.execDetached(["sh", "-c",
             'udisksctl unmount -b "$1" 2>/dev/null || { [ -n "$2" ] && umount -- "$2" 2>/dev/null; }; udisksctl power-off -b "$1" 2>/dev/null || true',
             "sh", device, mountPath || ""]);
         drivesTimer.restart();
     }
     function urls() {
-        return chosen.map(path => FileKinds.url(path));
+        return chosen.filter(p => p && !p.startsWith("stack://")).map(path => FileKinds.url(path));
     }
     function beginRename(path) {
-        if (!path) return;
+        if (!path || path.startsWith("stack://")) return;
         chosen = [path];
         renaming = path;
     }
     function commitRename(oldPath, newName) {
-        const clean = newName.trim().replace(/[/\\\x00]/g, "");
         renaming = "";
+        if (!oldPath || oldPath.startsWith("stack://")) return;
+        const clean = String(newName || "").trim().replace(/[/\\\x00\r\n]/g, "");
         if (!clean || clean === "." || clean === "..") return;
         const slash = oldPath.lastIndexOf("/");
         const oldName = slash >= 0 ? oldPath.slice(slash + 1) : oldPath;
