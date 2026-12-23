@@ -1871,4 +1871,78 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("100% OS Shell/Session AT-SPI & FKA, Utility/Media/Format toolbars, Preview live RemoveBg/Highlight & Music PlayerBar stay wired (R2201–R2209)", () => {
+        const missing: string[] = [];
+
+        // R2201-R2202 & R2209: Full Shell & SDDM/Session AT-SPI Accessible coverage
+        const shellA11y = [
+            "shell/PushButton.qml", "shell/ConfirmDialog.qml", "shell/ForceQuit.qml",
+            "shell/MenuBarItem.qml", "shell/MenuView.qml", "shell/ScreenshotBar.qml",
+            "shell/Dock.qml", "shell/NotificationCenter.qml", "shell/NotificationCard.qml",
+            "shell/StackFan.qml", "shell/StackGrid.qml", "shell/StackList.qml",
+            "shell/DesktopIcons.qml", "shell/Welcome.qml", "shell/Installer.qml",
+            "shell/HudPanel.qml", "shell/ScreenshotThumb.qml",
+            "packaging/sddm-theme/Main.qml",
+            "session/kwin-effects/ambrosia_mission/contents/ui/SpacesBar.qml",
+            "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/SwitcherStrip.qml",
+        ];
+        for (const rel of shellA11y) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Accessible.role"))
+                missing.push(`${rel} missing AT-SPI Accessible.role`);
+        }
+        for (const rel of ["shell/PushButton.qml", "shell/ConfirmDialog.qml", "packaging/sddm-theme/Main.qml", "settings/qml/Toolbar.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab"))
+                missing.push(`${rel} missing FKA activeFocusOnTab`);
+        }
+
+        // R2203 Utility toolbars (Activity Monitor, Disk Utility, Font Book)
+        for (const rel of ["activity-monitor/qml/Tabs.qml", "activity-monitor/qml/Toolbar.qml", "disk-utility/qml/Toolbar.qml", "fontbook/qml/Segments.qml", "fontbook/qml/SizeSlider.qml", "fontbook/qml/Toolbar.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab") || !src.includes("Accessible.role"))
+                missing.push(`${rel} missing FKA activeFocusOnTab or Accessible.role`);
+        }
+        const fbSlider = readFileSync(join(ROOT, "fontbook/qml/SizeSlider.qml"), "utf8");
+        if (!fbSlider.includes("WheelHandler"))
+            missing.push("fontbook/qml/SizeSlider.qml missing WheelHandler");
+
+        // R2204 Preview live Remove Background & PDF Highlight toolbar + Files Open/Save panel bar
+        const prevTb = readFileSync(join(ROOT, "preview-app/qml/Toolbar.qml"), "utf8");
+        if (!prevTb.includes("toolbar.view.removeBackground()") || !prevTb.includes("toolbar.activeHighlight"))
+            missing.push("preview-app/qml/Toolbar.qml missing wired Remove Background or PDF Highlight toolbar");
+        const filesTb = readFileSync(join(ROOT, "files/qml/Toolbar.qml"), "utf8");
+        if (!filesTb.includes("panelSearchMenu") || !filesTb.includes("pLoc.openLocationPopup"))
+            missing.push("files/qml/Toolbar.qml missing Open/Save panel search menu or FKA controls");
+
+        // R2205 Preview MarkupBar & TextEdit FormatBar
+        for (const rel of ["preview-app/qml/MarkupBar.qml", "textedit/qml/Segments.qml", "textedit/qml/PopUp.qml", "textedit/qml/ColorWell.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab") || !src.includes("Accessible.role"))
+                missing.push(`${rel} missing FKA or Accessible.role`);
+        }
+        const teSize = readFileSync(join(ROOT, "textedit/qml/SizeField.qml"), "utf8");
+        if (!teSize.includes("Keys.onUpPressed") || !teSize.includes("sizeEditMenu"))
+            missing.push("textedit/qml/SizeField.qml missing Up/Down stepping or right-click edit menu");
+
+        // R2206-R2207 Music PlayerBar, Calculator Key, Mail/Messages/Music search & toolbars
+        const playerBar = readFileSync(join(ROOT, "music/qml/PlayerBar.qml"), "utf8");
+        if (!playerBar.includes("showRemaining") || !playerBar.includes("WheelHandler") || !playerBar.includes("activeFocusOnTab"))
+            missing.push("music/qml/PlayerBar.qml missing remaining-time toggle, WheelHandler, or FKA");
+        const calcKey = readFileSync(join(ROOT, "calculator/qml/Key.qml"), "utf8");
+        if (!calcKey.includes("activeFocusOnTab") || !calcKey.includes("Accessible.Button"))
+            missing.push("calculator/qml/Key.qml missing FKA or Accessible.Button");
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        if (!mailWin.includes('label: "New Message"') || !mailWin.includes("tb.activeFocus"))
+            missing.push("mail/qml/MailWindow.qml missing toolbar TBtn FKA");
+        const msgWin = readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8");
+        if (!msgWin.includes("unreadFilterBtn.activeFocus") || !msgWin.includes("Search Messages"))
+            missing.push("messages/qml/MessagesWindow.qml missing sidebar FKA or Accessible search");
+        const musWin = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        if (!musWin.includes("Search Music") || !musWin.includes("WheelHandler"))
+            missing.push("music/qml/MusicWindow.qml missing Search Music a11y/Escape or fullscreen WheelHandler");
+
+        expect(missing).toEqual([]);
+    });
 });
