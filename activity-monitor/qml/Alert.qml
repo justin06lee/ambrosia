@@ -16,12 +16,14 @@ Rectangle {
     // [{ text, role, primary, cancel }]
     property var buttons: []
     property var then: null
+    property int focusedIndex: -1
 
     function ask(title, detail, buttons, then) {
         alert.title = title;
         alert.detail = detail;
         alert.buttons = buttons;
         alert.then = then;
+        alert.focusedIndex = -1;
         visible = true;
         card.forceActiveFocus();
     }
@@ -108,8 +110,8 @@ Rectangle {
         height: column.y + column.height + 16
         radius: 26
         color: Theme.dark ? "#464646" : "#f2f2f2"
-        border.width: 1
-        border.color: Theme.dark ? "#797979" : "#ffffff"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.5 : 1
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#b0b0b0" : "#444444") : (Theme.dark ? "#797979" : "#ffffff")
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -128,6 +130,21 @@ Rectangle {
         }
         Keys.onPressed: (event) => {
             const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+            const n = alert.buttons.length;
+            if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+                if (n > 0) {
+                    const back = event.key === Qt.Key_Backtab || (event.modifiers & Qt.ShiftModifier) !== 0;
+                    alert.focusedIndex = alert.focusedIndex < 0 ? (back ? n - 1 : 0) : (alert.focusedIndex + (back ? -1 : 1) + n) % n;
+                }
+                event.accepted = true;
+                return;
+            }
+            if (event.key === Qt.Key_Space && alert.focusedIndex >= 0 && alert.focusedIndex < n) {
+                const idx = n === 2 ? (alert.focusedIndex === 0 ? 1 : 0) : alert.focusedIndex;
+                alert.answer(alert.buttons[idx].role);
+                event.accepted = true;
+                return;
+            }
             if (cmd && event.key === Qt.Key_Period) {
                 const cancel = alert.buttons.find(button => button.cancel);
                 if (cancel) alert.answer(cancel.role);
@@ -186,6 +203,7 @@ Rectangle {
                     text: alert.buttons.length === 2 ? alert.buttons[1].text : ""
                     primary: alert.buttons.length === 2 && !!alert.buttons[1].primary
                     onClicked: if (alert.buttons.length === 2) alert.answer(alert.buttons[1].role)
+                    Rectangle { visible: alert.focusedIndex === 0; anchors.fill: parent; anchors.margins: -3; radius: 17; color: "transparent"; border.width: 2.5; border.color: Qt.alpha(Theme.accent.bg, 0.7) }
                 }
                 PushButton {
                     width: 110
@@ -195,6 +213,7 @@ Rectangle {
                     text: alert.buttons.length === 2 ? alert.buttons[0].text : ""
                     primary: alert.buttons.length === 2 && !!alert.buttons[0].primary
                     onClicked: if (alert.buttons.length === 2) alert.answer(alert.buttons[0].role)
+                    Rectangle { visible: alert.focusedIndex === 1; anchors.fill: parent; anchors.margins: -3; radius: 17; color: "transparent"; border.width: 2.5; border.color: Qt.alpha(Theme.accent.bg, 0.7) }
                 }
             }
             Column {
@@ -206,6 +225,7 @@ Rectangle {
                     model: alert.buttons.length !== 2 ? alert.buttons : []
                     PushButton {
                         required property var modelData
+                        required property int index
                         width: 228
                         height: 28
                         radius: 14
@@ -213,6 +233,7 @@ Rectangle {
                         text: modelData.text
                         primary: !!modelData.primary
                         onClicked: alert.answer(modelData.role)
+                        Rectangle { visible: alert.focusedIndex === index; anchors.fill: parent; anchors.margins: -3; radius: 17; color: "transparent"; border.width: 2.5; border.color: Qt.alpha(Theme.accent.bg, 0.7) }
                     }
                 }
             }
