@@ -199,7 +199,7 @@ describe("QML runtime hygiene", () => {
 
         const shellSingletons: Array<[string, Set<string>]> = [
             "Settings", "Popups", "Session", "Apps", "Appearance",
-            "Brightness", "InputSources", "NotificationStore",
+            "Brightness", "InputSources", "NotificationStore", "Timers", "ClipboardHistory",
         ].map(name => [name, membersOf(readFileSync(join(ROOT, `shell/${name}.qml`), "utf8"))]);
         for (const file of collectQml(join(ROOT, "shell"))) {
             const lines = readFileSync(file, "utf8").split("\n");
@@ -530,5 +530,64 @@ describe("QML runtime hygiene", () => {
             }
         }
         expect(errors).toEqual([]);
+    });
+
+    test("every custom control property assigned in Settings pages & sheets resolves to a real property", () => {
+        const ctrls = ["PushButton", "PopUpButton", "Switch", "CheckBox", "FormRow", "Sheet", "PaneIcon", "Glyph", "SectionHeading"];
+        const commonItem = new Set([
+            "id", "x", "y", "z", "width", "height", "visible", "enabled", "opacity", "anchors", "parent",
+            "Layout", "Accessible", "objectName", "scale", "rotation", "clip", "focus", "activeFocusOnTab",
+            "implicitWidth", "implicitHeight", "layer", "transformOrigin", "smooth", "antialiasing", "state",
+            "states", "transitions", "font", "border", "KeyNavigation", "Keys", "Behavior",
+        ]);
+        const allowedByCtrl = new Map<string, Set<string>>();
+        for (const ctrl of ctrls) {
+            const src = readFileSync(join(ROOT, "settings/qml", `${ctrl}.qml`), "utf8");
+            const allowed = new Set(commonItem);
+            for (const m of src.matchAll(/^\s*(?:default\s+|readonly\s+|required\s+)*property\s+[\w<>]+\s+(?:alias\s+)?(\w+)/gm))
+                allowed.add(m[1] ?? "");
+            const base = src.match(/^([A-Z]\w+)\s*\{/m)?.[1] ?? "Item";
+            if (base === "Text") {
+                for (const p of ["text", "color", "elide", "wrapMode", "horizontalAlignment", "verticalAlignment", "lineHeight", "lineHeightMode", "renderType", "textFormat", "maximumLineCount"])
+                    allowed.add(p);
+            } else if (base === "Rectangle") {
+                for (const p of ["color", "radius", "gradient"])
+                    allowed.add(p);
+            }
+            allowedByCtrl.set(ctrl, allowed);
+        }
+
+        const targets = collectQml(join(ROOT, "settings/qml")).filter(f =>
+            f.endsWith("Page.qml")
+            || f.endsWith("SettingsWindow.qml")
+            || f.endsWith("HotCornersSheet.qml")
+            || f.endsWith("KeyboardShortcutsSheet.qml")
+            || f.endsWith("ClockOptionsSheet.qml")
+            || f.endsWith("DisplaysAdvancedSheet.qml")
+        );
+        const bad: string[] = [];
+        for (const file of targets) {
+            const lines = readFileSync(file, "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const ln = lines[i] ?? "";
+                const cm = ln.match(/^\s*([A-Z]\w+)\s*\{/);
+                if (!cm) continue;
+                const ctrl = cm[1] ?? "";
+                const allowed = allowedByCtrl.get(ctrl);
+                if (!allowed) continue;
+                let depth = (ln.match(/\{/g)?.length ?? 0) - (ln.match(/\}/g)?.length ?? 0);
+                for (let j = i + 1; j < lines.length && depth > 0; j++) {
+                    const cur = lines[j] ?? "";
+                    if (depth === 1) {
+                        const pm = cur.match(/^\s*([a-z]\w*)\s*:/);
+                        const prop = pm?.[1] ?? "";
+                        if (prop && !cur.trim().startsWith("property ") && !prop.startsWith("on") && !allowed.has(prop))
+                            bad.push(`${relative(ROOT, file)}:${j + 1}: unknown ${ctrl}.${prop}`);
+                    }
+                    depth += (cur.match(/\{/g)?.length ?? 0) - (cur.match(/\}/g)?.length ?? 0);
+                }
+            }
+        }
+        expect(bad).toEqual([]);
     });
 });
