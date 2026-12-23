@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
+import Photos
 
 // File ▸ Export… (⇧⌘E), pixel-matched to macOS 27.3 Photos'
 // IPXExportViewController.nib (542×739 pt modal sheet).
@@ -75,6 +76,7 @@ Item {
         colorProfile = "Most Compatible";
         sizeChoice = "Full Size";
         movieQuality = "1080p";
+        includeLocation = Prefs.shareLocation;
         fileNameFormat = "Use File Name";
         subfolderFormat = "None";
         openMenu = "";

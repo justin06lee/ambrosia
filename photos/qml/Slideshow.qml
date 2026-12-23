@@ -258,8 +258,8 @@ Window {
         property Image incoming: null
         property Image outgoing: null
         property int time: show.fade
-        NumberAnimation { target: cross.incoming; property: "opacity"; to: 1; duration: cross.time; easing.type: Easing.InOutQuad }
-        NumberAnimation { target: cross.outgoing; property: "opacity"; to: 0; duration: cross.time; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: cross.incoming; property: "opacity"; to: 1; duration: Theme.reduceMotion ? 0 : cross.time; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: cross.outgoing; property: "opacity"; to: 0; duration: Theme.reduceMotion ? 0 : cross.time; easing.type: Easing.InOutQuad }
         onFinished: show.finishTransition()
     }
     ParallelAnimation {
@@ -267,8 +267,8 @@ Window {
         property Image incoming: null
         property Image outgoing: null
         property int time: show.fade
-        NumberAnimation { target: slideAnim.incoming; property: "x"; to: 0; duration: slideAnim.time; easing.type: Easing.OutCubic }
-        NumberAnimation { target: slideAnim.outgoing; property: "opacity"; to: 0; duration: slideAnim.time; easing.type: Easing.OutCubic }
+        NumberAnimation { target: slideAnim.incoming; property: "x"; to: 0; duration: Theme.reduceMotion ? 0 : slideAnim.time; easing.type: Easing.OutCubic }
+        NumberAnimation { target: slideAnim.outgoing; property: "opacity"; to: 0; duration: Theme.reduceMotion ? 0 : slideAnim.time; easing.type: Easing.OutCubic }
         onFinished: show.finishTransition()
     }
     ParallelAnimation {
@@ -277,8 +277,8 @@ Window {
         property Image outgoing: null
         property real outTo: -show.width
         property int time: show.fade
-        NumberAnimation { target: pushAnim.incoming; property: "x"; to: 0; duration: pushAnim.time; easing.type: Easing.InOutCubic }
-        NumberAnimation { target: pushAnim.outgoing; property: "x"; to: pushAnim.outTo; duration: pushAnim.time; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: pushAnim.incoming; property: "x"; to: 0; duration: Theme.reduceMotion ? 0 : pushAnim.time; easing.type: Easing.InOutCubic }
+        NumberAnimation { target: pushAnim.outgoing; property: "x"; to: pushAnim.outTo; duration: Theme.reduceMotion ? 0 : pushAnim.time; easing.type: Easing.InOutCubic }
         onFinished: {
             if (outgoing) {
                 outgoing.opacity = 0;
@@ -292,8 +292,8 @@ Window {
         property Image incoming: null
         property Image outgoing: null
         property int time: 500
-        NumberAnimation { target: fadeAnim.outgoing; property: "opacity"; to: 0; duration: fadeAnim.time; easing.type: Easing.InQuad }
-        NumberAnimation { target: fadeAnim.incoming; property: "opacity"; to: 1; duration: fadeAnim.time; easing.type: Easing.OutQuad }
+        NumberAnimation { target: fadeAnim.outgoing; property: "opacity"; to: 0; duration: Theme.reduceMotion ? 0 : fadeAnim.time; easing.type: Easing.InQuad }
+        NumberAnimation { target: fadeAnim.incoming; property: "opacity"; to: 1; duration: Theme.reduceMotion ? 0 : fadeAnim.time; easing.type: Easing.OutQuad }
         onFinished: show.finishTransition()
     }
     Timer {
@@ -320,6 +320,11 @@ Window {
         onStatusChanged: if (show.nextLeaf === leaf) show.arrive()
         // Nearer, or from near to as it is, for as long as it is seen.
         function drift(nearer) {
+            if (Theme.reduceMotion || !show.kenBurns) {
+                drifting.stop();
+                scale = 1;
+                return;
+            }
             drifting.from = nearer ? 1 : 1.07;
             drifting.to = nearer ? 1.07 : 1;
             drifting.restart();
