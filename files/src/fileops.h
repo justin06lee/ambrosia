@@ -53,11 +53,14 @@ private:
     };
     void tick();
     void remove(KJob *job);
+    void publishDockProgress();
     QString detail(const Run &run) const;
 
     QList<Run> m_waiting, m_shown;
     QTimer m_tick;
     QElapsedTimer m_clock;
+    double m_lastDockProgress = -1.0;
+    bool m_lastDockVisible = false;
 };
 
 // Finder's file operations, through KIO: New Folder, rename, Duplicate, Copy

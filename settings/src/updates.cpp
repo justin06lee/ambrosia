@@ -24,6 +24,26 @@ constexpr uint success = 1; // PK_EXIT_ENUM_SUCCESS
 Updates::Updates(QObject *parent)
     : QObject(parent)
 {
+    connect(this, &Updates::changed, this, &Updates::publishDockBadge);
+}
+
+void Updates::publishDockBadge() const
+{
+    const bool installing = (m_state == "installing"_L1);
+    const qlonglong count = installing ? 0 : qlonglong(m_packages.size());
+    const double progress = installing ? std::clamp(double(m_percent) / 100.0, 0.0, 1.0) : 0.0;
+    QDBusMessage signal = QDBusMessage::createSignal(
+        u"/org/ambrosia/settings/updates"_s,
+        u"com.canonical.Unity.LauncherEntry"_s,
+        u"Update"_s);
+    const QVariantMap props{
+        {u"count"_s, count},
+        {u"count-visible"_s, count > 0},
+        {u"progress"_s, progress},
+        {u"progress-visible"_s, installing},
+    };
+    signal << u"application://org.ambrosia.settings.desktop"_s << props;
+    QDBusConnection::sessionBus().send(signal);
 }
 
 void Updates::read()
