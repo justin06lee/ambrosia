@@ -12,6 +12,17 @@ Item {
     required property var window
     readonly property var solved: MathNotes.evaluateMathNotes(window.mathNotesText, window.look)
     readonly property int rowHeight: 26
+    property bool copiedFlash: false
+
+    Timer {
+        id: copiedTimer
+        interval: 1200
+        onTriggered: panel.copiedFlash = false
+    }
+    function flashCopied() {
+        copiedFlash = true;
+        copiedTimer.restart();
+    }
 
     function focusEditor() {
         editor.forceActiveFocus();
@@ -42,15 +53,40 @@ Item {
             spacing: 6
 
             Rectangle {
+                visible: panel.window.mathNotesText.trim().length > 0
+                width: saveBtnTxt.implicitWidth + 16
+                height: 22
+                radius: 11
+                color: saveMa.containsMouse ? "#4d4a48" : "#3a3836"
+                Text {
+                    id: saveBtnTxt
+                    anchors.centerIn: parent
+                    text: "Save…"
+                    color: "#e6e5e4"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    renderType: Text.NativeRendering
+                }
+                MouseArea {
+                    id: saveMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: panel.window.saveMathNotesAs()
+                }
+            }
+
+            Rectangle {
                 width: copyBtnTxt.implicitWidth + 16
                 height: 22
                 radius: 11
-                color: copyMa.containsMouse ? "#4d4a48" : "#3a3836"
+                color: panel.copiedFlash ? "#30d158" : (copyMa.containsMouse ? "#4d4a48" : "#3a3836")
                 Text {
                     id: copyBtnTxt
                     anchors.centerIn: parent
-                    text: "Copy Results"
-                    color: "#e6e5e4"
+                    text: panel.copiedFlash ? "Copied" : "Copy Results"
+                    color: panel.copiedFlash ? "#ffffff" : "#e6e5e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: Font.Medium
@@ -61,7 +97,11 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: App.copy(MathNotes.formatNotesExport(panel.window.mathNotesText, panel.window.look))
+                    onClicked: {
+                        panel.window.copyMathNotesResults();
+                        if (panel.window.mathNotesText.trim().length > 0)
+                            panel.flashCopied();
+                    }
                 }
             }
 
@@ -200,7 +240,10 @@ Item {
                             visible: parent.modelData.showInline && parent.modelData.formatted !== ""
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: App.copy(parent.modelData.formatted)
+                            onClicked: {
+                                App.copy(parent.modelData.formatted);
+                                panel.flashCopied();
+                            }
                         }
                     }
                 }

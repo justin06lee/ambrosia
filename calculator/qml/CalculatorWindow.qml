@@ -10,6 +10,7 @@ import "prog.mjs" as Prog
 import "history.mjs" as History
 import "units.mjs" as Units
 import "rpn.mjs" as Rpn
+import "mathnotes.mjs" as MathNotes
 
 // Calculator: a Mac's, measured from macOS 27's. Basic: the window 230 by
 // 408, round keys 47 across and 54 apart, the display's figures 30 high
@@ -520,6 +521,20 @@ Window {
         if (tape.length > 0)
             App.saveText("Calculator History.txt", tape);
     }
+    function copyMathNotesResults() {
+        if (mathNotesText.trim().length === 0)
+            return;
+        const out = MathNotes.formatNotesExport(mathNotesText, look);
+        if (out.length > 0)
+            App.copy(out);
+    }
+    function saveMathNotesAs() {
+        if (mathNotesText.trim().length === 0)
+            return;
+        const out = MathNotes.formatNotesExport(mathNotesText, look);
+        if (out.length > 0)
+            App.saveText("Math Notes.txt", out);
+    }
     function paste() {
         const next = programmer ? (rpn ? Prog.rpnPasted(sum, App.clipboard()) : Prog.pasted(sum, App.clipboard()))
             : rpn ? Rpn.pasted(sum, App.clipboard()) : Calc.pasted(sum, App.clipboard());
@@ -642,7 +657,12 @@ Window {
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !win.mathNotes; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
     Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: !win.mathNotes; onActivated: win.act("copyExpr", win.copyExpression); onActivatedAmbiguously: win.act("copyExpr", win.copyExpression) }
-    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; enabled: !win.programmer && !win.rpn && !win.mathNotes && win.history.length > 0; onActivated: win.act("saveHistory", win.saveHistoryAs); onActivatedAmbiguously: win.act("saveHistory", win.saveHistoryAs) }
+    Shortcut {
+        sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]
+        enabled: win.mathNotes ? (win.mathNotesText.trim().length > 0) : (!win.programmer && !win.rpn && win.history.length > 0)
+        onActivated: win.act("saveHistory", win.mathNotes ? win.saveMathNotesAs : win.saveHistoryAs)
+        onActivatedAmbiguously: win.act("saveHistory", win.mathNotes ? win.saveMathNotesAs : win.saveHistoryAs)
+    }
     Shortcut { sequences: ["Ctrl+V", "Meta+V"]; enabled: !win.mathNotes; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: !win.programmer && !win.rpn && !win.mathNotes; onActivated: win.act("find", win.openHistorySearch); onActivatedAmbiguously: win.act("find", win.openHistorySearch) }
     Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: !win.mathNotes && win.sidebar && win.history.length > 0; onActivated: win.act("all", win.chooseAll); onActivatedAmbiguously: win.act("all", win.chooseAll) }
