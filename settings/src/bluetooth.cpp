@@ -116,7 +116,8 @@ void Bluetooth::setUp()
     connect(m_manager, &Manager::adapterRemoved, this, &Bluetooth::findAdapter);
     connect(m_manager, &Manager::usableAdapterChanged, this, &Bluetooth::findAdapter);
     connect(m_manager, &Manager::bluetoothBlockedChanged, this, &Bluetooth::enabledChanged);
-    connect(m_manager->rfkill(), &Rfkill::stateChanged, this, &Bluetooth::enabledChanged);
+    if (m_manager->rfkill())
+        connect(m_manager->rfkill(), &Rfkill::stateChanged, this, &Bluetooth::enabledChanged);
     connect(m_manager, &Manager::deviceAdded, this, later);
     connect(m_manager, &Manager::deviceRemoved, this, later);
     connect(m_manager, &Manager::deviceChanged, this, later);
@@ -287,6 +288,10 @@ void Bluetooth::connectDevice(const QString &address)
     }
     // Pairing asks the session's agent for a code, if the device wants one.
     PendingCall *call = device->pair();
+    if (!call) {
+        done(device->address(), false, device->name());
+        return;
+    }
     connect(call, &PendingCall::finished, this, [this, device](PendingCall *call) {
         if (call->error()) {
             qWarning("Settings: pairing with %s failed: %s", qPrintable(device->name()), qPrintable(call->errorText()));
@@ -301,6 +306,10 @@ void Bluetooth::connectDevice(const QString &address)
 void Bluetooth::connectPaired(const DevicePtr &device)
 {
     PendingCall *call = device->connectToDevice();
+    if (!call) {
+        done(device->address(), false, device->name());
+        return;
+    }
     connect(call, &PendingCall::finished, this, [this, device](PendingCall *call) {
         // Some (a keyboard, a mouse) are connected by pairing already.
         const bool ok = !call->error() || device->isConnected();

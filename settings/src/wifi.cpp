@@ -97,6 +97,8 @@ bool legacy(const WirelessDevice::Ptr &device, const AccessPoint::Ptr &ap)
 // wpa too), or WPA3 Enterprise with pmf required; suite B WPA3 only.
 QString savedSecurity(const ConnectionSettings::Ptr &settings)
 {
+    if (!settings)
+        return QStringLiteral("none");
     const auto security = settings->setting(Setting::WirelessSecurity).staticCast<WirelessSecuritySetting>();
     switch (security ? security->keyMgmt() : WirelessSecuritySetting::Unknown) {
     case WirelessSecuritySetting::Wep:
@@ -136,11 +138,11 @@ QHash<QString, Connection::Ptr> savedNetworks()
 {
     QHash<QString, Connection::Ptr> saved;
     for (const Connection::Ptr &connection : listConnections()) {
-        const ConnectionSettings::Ptr settings = connection->settings();
-        if (settings->connectionType() != ConnectionSettings::Wireless)
+        const ConnectionSettings::Ptr settings = connection ? connection->settings() : ConnectionSettings::Ptr();
+        if (!settings || settings->connectionType() != ConnectionSettings::Wireless)
             continue;
         const auto wireless = settings->setting(Setting::Wireless).staticCast<WirelessSetting>();
-        if (wireless->mode() == WirelessSetting::Infrastructure)
+        if (wireless && wireless->mode() == WirelessSetting::Infrastructure)
             saved.insert(QString::fromUtf8(wireless->ssid()), connection);
     }
     return saved;
@@ -363,11 +365,11 @@ void WiFi::refresh()
         return a.toMap().value(QStringLiteral("ssid")).toString().localeAwareCompare(b.toMap().value(QStringLiteral("ssid")).toString()) < 0;
     };
     for (const Connection::Ptr &connection : listConnections()) {
-        const ConnectionSettings::Ptr settings = connection->settings();
-        if (settings->connectionType() != ConnectionSettings::Wireless)
+        const ConnectionSettings::Ptr settings = connection ? connection->settings() : ConnectionSettings::Ptr();
+        if (!settings || settings->connectionType() != ConnectionSettings::Wireless)
             continue;
         const auto wireless = settings->setting(Setting::Wireless).staticCast<WirelessSetting>();
-        if (wireless->mode() != WirelessSetting::Infrastructure)
+        if (!wireless || wireless->mode() != WirelessSetting::Infrastructure)
             continue;
         const QString security = savedSecurity(settings);
         saved << QVariantMap{
@@ -382,7 +384,7 @@ void WiFi::refresh()
         const QHash<QString, Connection::Ptr> savedByName = savedNetworks();
         const ActiveConnection::Ptr active = m_device->activeConnection();
         QString activeSsid;
-        if (active && active->connection()) {
+        if (active && active->connection() && active->connection()->settings()) {
             const auto wireless = active->connection()->settings()->setting(Setting::Wireless).staticCast<WirelessSetting>();
             activeSsid = wireless ? QString::fromUtf8(wireless->ssid()) : QString();
         }
@@ -434,7 +436,7 @@ void WiFi::join(const QString &ssid, const QString &password, const QString &use
 
     if (const Connection::Ptr connection = savedNetworks().value(ssid)) {
         // Known: as it was saved, with a new password if one was asked for.
-        if (!password.isEmpty()) {
+        if (!password.isEmpty() && connection->settings()) {
             NMVariantMapMap map = connection->settings()->toMap();
             const QString security = securityOf(m_device, ap);
             if (security == QLatin1String("enterprise"))
@@ -484,6 +486,8 @@ void WiFi::addNetwork(const QString &ssid, const QString &security, const QStrin
 
 void WiFi::activate(const NMVariantMapMap &settings, const QString &ssid, const QString &accessPoint)
 {
+    if (!m_device)
+        return;
     auto *watcher = new QDBusPendingCallWatcher(addAndActivateConnection(settings, m_device->uni(), accessPoint), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ssid](QDBusPendingCallWatcher *call) {
         QDBusPendingReply<QDBusObjectPath, QDBusObjectPath> reply = *call;

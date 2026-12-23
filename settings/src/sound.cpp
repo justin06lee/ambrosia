@@ -18,6 +18,7 @@
 #include <pulse/stream.h>
 
 #include <algorithm>
+#include <cmath>
 
 using namespace PulseAudioQt;
 
@@ -32,7 +33,8 @@ qreal fraction(qint64 volume)
 
 qint64 volumeOf(qreal fraction)
 {
-    return qRound64(std::clamp(fraction, 0.0, 1.0) * qreal(normalVolume()));
+    const qreal clean = std::isfinite(fraction) ? std::clamp(fraction, 0.0, 1.0) : 0.0;
+    return qRound64(clean * qreal(normalVolume()));
 }
 
 // A device's name without the profile PipeWire appends ("Built-in Audio
@@ -217,12 +219,14 @@ void Sound::watchAlerts(StreamRestore *restore)
 
 Sink *Sound::output() const
 {
-    return Context::instance()->server()->defaultSink();
+    Context *ctx = Context::instance();
+    return (ctx && ctx->server()) ? ctx->server()->defaultSink() : nullptr;
 }
 
 Source *Sound::input() const
 {
-    return Context::instance()->server()->defaultSource();
+    Context *ctx = Context::instance();
+    return (ctx && ctx->server()) ? ctx->server()->defaultSource() : nullptr;
 }
 
 StreamRestore *Sound::alerts() const
@@ -353,8 +357,9 @@ void Sound::setOutputMuted(bool muted)
 
 void Sound::setBalance(qreal balance)
 {
-    if (!hasBalance())
+    if (!hasBalance() || !std::isfinite(balance))
         return;
+    balance = std::clamp(balance, 0.0, 1.0);
     Sink *sink = output();
     const qint64 loudest = sink->volume();
     const qint64 left = balance > 0.5 ? qRound64(loudest * (2 - 2 * balance)) : loudest;
@@ -385,6 +390,8 @@ void Sound::setAlertDevice(const QString &name)
 
 void Sound::setTheme(const QString &name)
 {
+    if (name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || name == QLatin1String(".") || name == QLatin1String(".."))
+        return;
     const KSharedConfigPtr cfg = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
     cfg->reparseConfiguration();
     KConfigGroup group = cfg->group(QStringLiteral("Sounds"));
@@ -406,13 +413,18 @@ void Sound::playAlert()
 {
     // The theme's bell, else its warning, else the freedesktop theme's.
     for (const QString &name : {theme(), QStringLiteral("freedesktop")}) {
+        if (name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || name == QLatin1String(".") || name == QLatin1String(".."))
+            continue;
         for (const char *sound : {"bell", "dialog-warning"}) {
             for (const char *type : {"oga", "ogg", "wav"}) {
                 const QString path = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
                                                             QStringLiteral("sounds/%1/stereo/%2.%3").arg(name, QLatin1String(sound), QLatin1String(type)));
                 if (!path.isEmpty()) {
                     // As an alert plays: through the server, in the event role.
-                    QProcess::startDetached(QStringLiteral("paplay"), {QStringLiteral("--property=media.role=event"), path});
+                    if (!QStandardPaths::findExecutable(QStringLiteral("paplay")).isEmpty())
+                        QProcess::startDetached(QStringLiteral("paplay"), {QStringLiteral("--property=media.role=event"), QStringLiteral("--"), path});
+                    else if (!QStandardPaths::findExecutable(QStringLiteral("pw-play")).isEmpty())
+                        QProcess::startDetached(QStringLiteral("pw-play"), {QStringLiteral("--media-role=Notification"), QStringLiteral("--"), path});
                     return;
                 }
             }
@@ -473,6 +485,8 @@ void Sound::stopLevel()
 
 void Sound::peak(float level)
 {
+    if (!std::isfinite(level))
+        return;
     const qreal value = std::clamp(qreal(level), 0.0, 1.0);
     if (qAbs(value - m_level) < 0.005)
         return;
