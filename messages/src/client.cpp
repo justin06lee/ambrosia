@@ -318,12 +318,23 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
     if (m_serverUrl.isEmpty())
         return;
 
+    const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/server/info"));
+    if (!endpoint.isValid()) {
+        m_connected = false;
+        m_busy = false;
+        m_statusText = QStringLiteral("Invalid server URL (use http:// or https://).");
+        Q_EMIT busyChanged();
+        Q_EMIT connectionChanged();
+        Q_EMIT connectFinished(false, m_statusText);
+        return;
+    }
+
     m_busy = true;
     m_statusText = QStringLiteral("Connecting to Mac…");
     Q_EMIT busyChanged();
     Q_EMIT connectionChanged();
 
-    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/server/info")));
+    QNetworkRequest req(endpoint);
     req.setTransferTimeout(8000);
     QNetworkReply *reply = m_net.get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
@@ -342,7 +353,7 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
             Q_EMIT connectFinished(false, m_statusText);
             return;
         }
-        const QJsonObject root = QJsonDocument::fromJson(reply->readAll()).object();
+        const QJsonObject root = QJsonDocument::fromJson(reply->read(1 << 20)).object();
         const QJsonObject data = root.value(QStringLiteral("data")).toObject();
         const QString osVer = data.value(QStringLiteral("os_version")).toString();
         const QString srvVer = data.value(QStringLiteral("server_version")).toString();
@@ -373,7 +384,10 @@ void MessagesClient::refreshChats()
 {
     if (!m_connected)
         return;
-    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/chat/query")));
+    const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/chat/query"));
+    if (!endpoint.isValid())
+        return;
+    QNetworkRequest req(endpoint);
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     req.setTransferTimeout(10000);
     QJsonObject body;
@@ -385,9 +399,9 @@ void MessagesClient::refreshChats()
     QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError)
+        if (!m_connected || reply->error() != QNetworkReply::NoError)
             return;
-        const QJsonArray arr = QJsonDocument::fromJson(reply->readAll()).object().value(QStringLiteral("data")).toArray();
+        const QJsonArray arr = QJsonDocument::fromJson(reply->read(8 << 20)).object().value(QStringLiteral("data")).toArray();
         static const QStringList palette = {
             QStringLiteral("#5aa9ff"), QStringLiteral("#34c759"), QStringLiteral("#af52de"),
             QStringLiteral("#ff9500"), QStringLiteral("#ff2d55"), QStringLiteral("#5856d6"),
@@ -469,15 +483,18 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
     if (!m_connected || chatGuid.isEmpty())
         return;
     const QString encoded = QString::fromLatin1(QUrl::toPercentEncoding(chatGuid));
-    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/chat/%1/message").arg(encoded),
-                               {{QStringLiteral("limit"), QStringLiteral("60")}, {QStringLiteral("sort"), QStringLiteral("DESC")}}));
+    const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/chat/%1/message").arg(encoded),
+                                 {{QStringLiteral("limit"), QStringLiteral("60")}, {QStringLiteral("sort"), QStringLiteral("DESC")}});
+    if (!endpoint.isValid())
+        return;
+    QNetworkRequest req(endpoint);
     req.setTransferTimeout(10000);
     QNetworkReply *reply = m_net.get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, chatGuid] {
         reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError || chatGuid != m_activeChatGuid)
+        if (!m_connected || reply->error() != QNetworkReply::NoError || chatGuid != m_activeChatGuid)
             return;
-        const QJsonArray arr = QJsonDocument::fromJson(reply->readAll()).object().value(QStringLiteral("data")).toArray();
+        const QJsonArray arr = QJsonDocument::fromJson(reply->read(16 << 20)).object().value(QStringLiteral("data")).toArray();
 
         // Fold tapback additions (2000–2005) and removals (3000–3005) in chronological
         // order (arr is DESC) so un-reacted tapbacks are removed cleanly.
@@ -592,7 +609,10 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
     if (isActive)
         Q_EMIT messagesChanged();
 
-    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/message/text")));
+    const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/message/text"));
+    if (!endpoint.isValid())
+        return;
+    QNetworkRequest req(endpoint);
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     req.setTransferTimeout(10000);
     QJsonObject body;
@@ -649,7 +669,10 @@ void MessagesClient::sendTapback(const QString &messageGuid, const QString &reac
     if (kind.isEmpty())
         return;
 
-    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/message/react")));
+    const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/message/react"));
+    if (!endpoint.isValid())
+        return;
+    QNetworkRequest req(endpoint);
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     req.setTransferTimeout(10000);
     QJsonObject body;
@@ -696,7 +719,10 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
         return;
     }
 
-    QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/chat/new")));
+    const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/chat/new"));
+    if (!endpoint.isValid())
+        return;
+    QNetworkRequest req(endpoint);
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     req.setTransferTimeout(10000);
     QJsonObject body;

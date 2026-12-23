@@ -29,6 +29,7 @@
 #include <QUuid>
 #include <QVariantMap>
 
+#include <cmath>
 #include <cstdio>
 
 App *App::s_instance = nullptr;
@@ -217,8 +218,8 @@ bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, c
     if (path.isEmpty())
         return false;
 
-    const qreal pw = paper.width() > 72 ? paper.width() : 612.0;
-    const qreal ph = paper.height() > 72 ? paper.height() : 792.0;
+    const qreal pw = (std::isfinite(paper.width()) && paper.width() > 72 && paper.width() <= 14400) ? paper.width() : 612.0;
+    const qreal ph = (std::isfinite(paper.height()) && paper.height() > 72 && paper.height() <= 14400) ? paper.height() : 792.0;
     const QString tmpPath = path + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
 
     {

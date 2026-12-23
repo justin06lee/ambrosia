@@ -104,8 +104,10 @@ void MailStore::publishDockBadge(const QString &mode) const
 {
     QString effective = mode.trimmed().toLower();
     if (effective.isEmpty()) {
-        const QString confPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-            + QStringLiteral("/ambrosia/mail.conf");
+        QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        if (cfgBase.isEmpty())
+            cfgBase = QDir::homePath() + QStringLiteral("/.config");
+        const QString confPath = cfgBase + QStringLiteral("/ambrosia/mail.conf");
         QSettings conf(confPath, QSettings::IniFormat);
         conf.beginGroup(QStringLiteral("preferences"));
         effective = conf.value(QStringLiteral("dockBadge"), QStringLiteral("inbox")).toString().trimmed().toLower();
@@ -156,7 +158,7 @@ void MailStore::loadVips()
     QFile f(m_vipsFile);
     if (!f.open(QIODevice::ReadOnly))
         return;
-    const QJsonArray arr = QJsonDocument::fromJson(f.readAll()).array();
+    const QJsonArray arr = QJsonDocument::fromJson(f.read(4 << 20)).array();
     for (const QJsonValue &v : arr) {
         const QString k = normalizeVipKey(v.toString());
         if (!k.isEmpty() && !m_vips.contains(k))
@@ -203,7 +205,7 @@ void MailStore::load()
     QFile f(m_msgFile);
     if (!f.open(QIODevice::ReadOnly))
         return;
-    const QByteArray raw = f.readAll();
+    const QByteArray raw = f.read(64 << 20);
     if (raw == m_lastMsgBytes && !m_messages.isEmpty())
         return;
     const QJsonDocument doc = QJsonDocument::fromJson(raw);
@@ -238,7 +240,7 @@ void MailStore::loadAccounts()
     QFile f(m_accFile);
     if (!f.open(QIODevice::ReadOnly))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20));
     if (!doc.isArray())
         return;
     m_accounts.clear();
@@ -269,7 +271,7 @@ void MailStore::loadContacts()
     QFile f(m_contactsFile);
     if (!f.open(QIODevice::ReadOnly))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(16 << 20));
     if (!doc.isArray())
         return;
     m_contacts.clear();
@@ -627,8 +629,10 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
             QTemporaryFile authCfg;
             if (!authCfg.open())
                 return QStringLiteral("Could not create temporary authentication config.");
-            authCfg.write(QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(cleanEmail), escCurl(pass)).toUtf8());
-            authCfg.flush();
+            authCfg.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+            const QByteArray authPayload = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(cleanEmail), escCurl(pass)).toUtf8();
+            if (authCfg.write(authPayload) != authPayload.size() || !authCfg.flush())
+                return QStringLiteral("Could not write temporary authentication config.");
             QProcess proc;
             QStringList args = {QStringLiteral("--silent"), QStringLiteral("--show-error"),
                                 QStringLiteral("--ssl-reqd"),
@@ -637,13 +641,20 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                                 QStringLiteral("--config"), authCfg.fileName(),
                                 QStringLiteral("--url"), smtpUrl,
                                 QStringLiteral("--mail-from"), cleanEmail};
+            int rcptCount = 0;
             for (const QString &rcpt : (cleanTo + QLatin1Char(',') + cleanCc).split(QRegularExpression(QStringLiteral("[,;]+")), Qt::SkipEmptyParts)) {
                 const QString clean = normalizeVipKey(rcpt);
-                if (!clean.isEmpty() && !clean.startsWith(QLatin1Char('-')))
+                if (!clean.isEmpty() && !clean.startsWith(QLatin1Char('-'))) {
                     args << QStringLiteral("--mail-rcpt") << clean;
+                    ++rcptCount;
+                }
             }
+            if (rcptCount == 0)
+                return QStringLiteral("Please enter a valid recipient address.");
             args << QStringLiteral("--upload-file") << QStringLiteral("-");
             proc.start(QStringLiteral("curl"), args);
+            if (!proc.waitForStarted(5000))
+                return QStringLiteral("Could not start curl to send message.");
             proc.write(raw.toUtf8());
             proc.closeWriteChannel();
             if (!proc.waitForFinished(15000)) {
@@ -749,7 +760,7 @@ void MailStore::syncAll()
     });
     connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
             [this, proc, baseUrl, email, authCfg, accName](int code, QProcess::ExitStatus status) {
-        const QString out = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
+        const QString out = QString::fromUtf8(proc->read(4 << 20)).trimmed();
         proc->deleteLater();
         if (status == QProcess::NormalExit && code == 0 && out.contains(QStringLiteral("SEARCH"))) {
             const QStringList nums = out.section(QStringLiteral("SEARCH"), 1).trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
@@ -765,6 +776,7 @@ void MailStore::syncAll()
                 fp.start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
                                                   QStringLiteral("--connect-timeout"), QStringLiteral("10"),
                                                   QStringLiteral("--max-time"), QStringLiteral("15"),
+                                                  QStringLiteral("--max-filesize"), QStringLiteral("33554432"),
                                                   QStringLiteral("--config"), QStringLiteral("-"),
                                                   QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX/;MAILINDEX=") + seq});
                 fp.write(authCfg);
@@ -773,7 +785,7 @@ void MailStore::syncAll()
                     fp.kill();
                     fp.waitForFinished(2000);
                 } else if (fp.exitStatus() == QProcess::NormalExit && fp.exitCode() == 0) {
-                    const QString raw = QString::fromUtf8(fp.readAllStandardOutput());
+                    const QString raw = QString::fromUtf8(fp.read(32 << 20));
                     QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName);
                     m[QStringLiteral("id")] = msgId;
                     if (m.value(QStringLiteral("to")).toString().isEmpty())
@@ -794,6 +806,7 @@ void MailStore::syncAll()
     proc->start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
                                          QStringLiteral("--connect-timeout"), QStringLiteral("10"),
                                          QStringLiteral("--max-time"), QStringLiteral("25"),
+                                         QStringLiteral("--max-filesize"), QStringLiteral("4194304"),
                                          QStringLiteral("--config"), QStringLiteral("-"),
                                          QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX"),
                                          QStringLiteral("-X"), QStringLiteral("SEARCH ALL")});
@@ -961,7 +974,7 @@ QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
     QFile f(local);
     if (!f.open(QIODevice::ReadOnly))
         return {};
-    const QString raw = QString::fromUtf8(f.readAll());
+    const QString raw = QString::fromUtf8(f.read(32 << 20));
     if (raw.trimmed().isEmpty())
         return {};
     const QString targetBox = (mailbox == QLatin1String("all") || mailbox == QLatin1String("vip") || mailbox == QLatin1String("flagged") || mailbox.isEmpty())
@@ -982,7 +995,7 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
     QFile f(local);
     if (!f.open(QIODevice::ReadOnly))
         return 0;
-    QString raw = QString::fromUtf8(f.readAll());
+    QString raw = QString::fromUtf8(f.read(64 << 20));
     raw.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
     const QString targetBox = (mailbox == QLatin1String("all") || mailbox == QLatin1String("vip") || mailbox == QLatin1String("flagged") || mailbox.isEmpty())
         ? QStringLiteral("inbox")
@@ -1023,12 +1036,17 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
 
 QString MailStore::exportMailboxMbox(const QString &mailbox) const
 {
+    auto cleanHeader = [](QString s) {
+        s.remove(QLatin1Char('\r'));
+        s.remove(QLatin1Char('\n'));
+        return s.trimmed();
+    };
     const QVariantList list = filtered(mailbox, QStringLiteral("all"), QString(), false);
     QString out;
     for (const QVariant &v : list) {
         const QVariantMap m = v.toMap();
-        const QString fromAddr = m.value(QStringLiteral("from")).toString().trimmed();
-        const QString sender = m.value(QStringLiteral("sender")).toString().trimmed();
+        const QString fromAddr = cleanHeader(m.value(QStringLiteral("from")).toString());
+        const QString sender = cleanHeader(m.value(QStringLiteral("sender")).toString());
         const qint64 ts = m.value(QStringLiteral("timestamp")).toLongLong();
         const QDateTime dt = ts > 0 ? QDateTime::fromSecsSinceEpoch(ts).toUTC() : QDateTime::currentDateTimeUtc();
         const QString envFrom = fromAddr.isEmpty() ? QStringLiteral("unknown@ambrosia.local") : fromAddr;
@@ -1037,13 +1055,15 @@ QString MailStore::exportMailboxMbox(const QString &mailbox) const
             ? QStringLiteral("%1 <%2>").arg(sender, fromAddr)
             : (!fromAddr.isEmpty() ? fromAddr : sender);
         out += QStringLiteral("From: %1\n").arg(fromHeader);
-        if (!m.value(QStringLiteral("to")).toString().trimmed().isEmpty())
-            out += QStringLiteral("To: %1\n").arg(m.value(QStringLiteral("to")).toString().trimmed());
-        if (!m.value(QStringLiteral("cc")).toString().trimmed().isEmpty())
-            out += QStringLiteral("Cc: %1\n").arg(m.value(QStringLiteral("cc")).toString().trimmed());
-        out += QStringLiteral("Subject: %1\n").arg(m.value(QStringLiteral("subject")).toString());
+        const QString toHeader = cleanHeader(m.value(QStringLiteral("to")).toString());
+        if (!toHeader.isEmpty())
+            out += QStringLiteral("To: %1\n").arg(toHeader);
+        const QString ccHeader = cleanHeader(m.value(QStringLiteral("cc")).toString());
+        if (!ccHeader.isEmpty())
+            out += QStringLiteral("Cc: %1\n").arg(ccHeader);
+        out += QStringLiteral("Subject: %1\n").arg(cleanHeader(m.value(QStringLiteral("subject")).toString()));
         out += QStringLiteral("Date: %1\n").arg(dt.toString(Qt::RFC2822Date));
-        out += QStringLiteral("Message-ID: <%1@ambrosia.local>\n\n").arg(m.value(QStringLiteral("id")).toString());
+        out += QStringLiteral("Message-ID: <%1@ambrosia.local>\n\n").arg(cleanHeader(m.value(QStringLiteral("id")).toString()));
         QString body = m.value(QStringLiteral("body")).toString();
         body.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
         for (const QString &line : body.split(QLatin1Char('\n'))) {
