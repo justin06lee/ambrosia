@@ -61,6 +61,7 @@ PopupWindow {
             if (stack.visible && stack.blurArea) list.push(stack.blurArea);
             if (tilePopover.visible) list.push(tilePopover.blurArea);
             if (statusPopover.visible) list.push(statusPopover.blurArea);
+            if (desktopViewOptions.visible) list.push(desktopViewOptions.blurArea);
             return list;
         }
     }
@@ -485,6 +486,12 @@ PopupWindow {
             x: !Popups.statusPopover ? 0
                 : Math.max(8, Math.min(area.width - width - 8, Popups.statusPopover.x - width / 2))
             y: 6
+        }
+
+        DesktopViewOptions {
+            id: desktopViewOptions
+            visible: overlay.active && Popups.kind === "desktopViewOptions"
+            anchors { top: parent.top; right: parent.right; topMargin: 18; rightMargin: 24 }
         }
     }
 }

@@ -130,10 +130,13 @@ Item {
         }
     }
 
+    readonly property int textSize: Settings.desktopTextSize > 0
+        ? Math.max(10, Math.min(16, Settings.desktopTextSize))
+        : Theme.text.callout.size
     FontMetrics {
         id: labelMetrics
         font.family: Theme.uiFont
-        font.pixelSize: Theme.text.callout.size
+        font.pixelSize: desk.textSize
         font.weight: 500
     }
     // Qt's multi-line Text ignores Text.ElideMiddle; compute an exact 2-line
@@ -186,8 +189,9 @@ Item {
         : Theme.size.desktop.icon
     readonly property int iconDelta: iconSize - Theme.size.desktop.icon
     readonly property int spacingDelta: Math.max(-16, Math.min(32, Settings.desktopGridSpacing || 0))
+    readonly property int infoExtra: Settings.desktopShowItemInfo ? 16 : 0
     readonly property int cellWidth: Math.max(76, Theme.size.desktop.cellWidth + iconDelta + spacingDelta)
-    readonly property int cellHeight: Math.max(82, Theme.size.desktop.cellHeight + iconDelta + spacingDelta)
+    readonly property int cellHeight: Math.max(82, Theme.size.desktop.cellHeight + iconDelta + spacingDelta + infoExtra)
     readonly property int margin: Theme.size.desktop.margin
     readonly property int rows: Math.max(1, Math.floor((height - insetTop - insetBottom - 2 * margin) / cellHeight))
     // Down the first column at the right, then the next to its left (or custom free position when Sort By is None).
@@ -544,6 +548,9 @@ Item {
         case Qt.Key_I:
             if (cmd) { Session.info(chosen); event.accepted = true; }
             break;
+        case Qt.Key_J:
+            if (cmd) { Popups.openDesktopViewOptions(desk.screen); event.accepted = true; }
+            break;
         case Qt.Key_N:
             if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.MetaModifier)) {
                 newFolderWithSelection(chosen);
@@ -661,21 +668,36 @@ Item {
             desk.read();
         }
     }
-    // A line a thing: when it changed, its kind, its name.
+    function formatItemInfo(sizeBytes, kind) {
+        if (kind === "inode/directory") {
+            const n = Math.max(0, Math.round(sizeBytes));
+            return n === 1 ? "1 item" : (n + " items");
+        }
+        if (sizeBytes < 1000) return sizeBytes + " B";
+        if (sizeBytes < 1000000) return Math.round(sizeBytes / 1000) + " KB";
+        if (sizeBytes < 1000000000) return (sizeBytes / 1000000).toFixed(1).replace(/\.0$/, "") + " MB";
+        return (sizeBytes / 1000000000).toFixed(1).replace(/\.0$/, "") + " GB";
+    }
+    // A line a thing: when it changed, its size/item-count, its kind, its name.
     Process {
         id: list
         property bool again: false
         command: ["sh", "-c",
             'cd "$1" 2>/dev/null || exit 0; for name in *; do [ -e "$name" ] || [ -L "$name" ] || continue;'
-            + ' printf "%s\\t%s\\t%s\\n" "$(stat -c %Y -- "$name" 2>/dev/null || echo 0)" "$(file -bL --mime-type -- "$name")" "$name"; done',
+            + ' mime="$(file -bL --mime-type -- "$name")";'
+            + ' if [ "$mime" = "inode/directory" ]; then sz="$(ls -A -- "$name" 2>/dev/null | wc -l | tr -d " ")"; else sz="$(stat -c %s -- "$name" 2>/dev/null || echo 0)"; fi;'
+            + ' printf "%s\\t%s\\t%s\\t%s\\n" "$(stat -c %Y -- "$name" 2>/dev/null || echo 0)" "$sz" "$mime" "$name"; done',
             "sh", desk.folder]
         stdout: StdioCollector {
             onStreamFinished: {
-                desk.things = text.split("\n").map(line => line.split("\t")).filter(parts => parts.length >= 3).map(parts => {
-                    const name = parts.slice(2).join("\t");
+                desk.things = text.split("\n").map(line => line.split("\t")).filter(parts => parts.length >= 4).map(parts => {
+                    const name = parts.slice(3).join("\t");
                     const path = desk.folder + "/" + name;
-                    return { name: name, path: path, kind: parts[1], modified: Number(parts[0]),
-                        icon: FileKinds.iconFor(parts[1], path), spare: FileKinds.icon(parts[1]) };
+                    const kind = parts[2];
+                    const sz = Number(parts[1]) || 0;
+                    return { name: name, path: path, kind: kind, modified: Number(parts[0]),
+                        info: desk.formatItemInfo(sz, kind),
+                        icon: FileKinds.iconFor(kind, path), spare: FileKinds.icon(kind) };
                 });
                 if (desk.awaited && desk.things.some(thing => thing.path === desk.awaited)) {
                     desk.chosen = [desk.awaited];
@@ -795,7 +817,10 @@ Item {
             readonly property bool editing: desk.renaming === modelData.path
             readonly property bool isStack: Boolean(modelData.isStack)
             readonly property bool isDrive: Boolean(modelData.isDrive)
-            readonly property bool picture: !isStack && !isDrive && FileKinds.isPicture(modelData.kind)
+            readonly property bool picture: Settings.desktopShowPreview && !isStack && !isDrive && FileKinds.isPicture(modelData.kind)
+            readonly property string infoText: isStack
+                ? ((modelData.stackCount ?? 0) === 1 ? "1 item" : ((modelData.stackCount ?? 0) + " items"))
+                : (isDrive ? String(modelData.size ?? "") : String(modelData.info ?? ""))
             readonly property point at: desk.place(index)
             readonly property int icon: desk.iconSize
 
@@ -864,7 +889,9 @@ Item {
                     readonly property int inset: thing.picture ? Theme.size.desktop.edge : 0
                     anchors.fill: parent
                     anchors.margins: inset
-                    source: thing.modelData.icon
+                    source: !Settings.desktopShowPreview && !thing.isStack && !thing.isDrive && FileKinds.isPicture(thing.modelData.kind)
+                        ? (thing.modelData.spare || thing.modelData.icon)
+                        : thing.modelData.icon
                     sourceSize: Qt.size(2 * thing.icon, 2 * thing.icon)
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
@@ -914,10 +941,11 @@ Item {
                 wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                 maximumLineCount: 2
                 elide: Text.ElideRight
-                lineHeight: Theme.text.callout.line
+                lineHeight: Math.round(desk.textSize * 1.33)
                 lineHeightMode: Text.FixedHeight
                 text: desk.middleLabel(thing.modelData.name, width)
                 style: Theme.text.callout
+                font.pixelSize: desk.textSize
                 font.weight: Font.DemiBold
                 color: thing.picked ? Theme.accent.fg : "white"
                 layer.enabled: !thing.picked
@@ -928,6 +956,27 @@ Item {
                     shadowBlur: 0.45
                     shadowVerticalOffset: 1
                     blurMax: 12
+                }
+            }
+            Label {
+                visible: Settings.desktopShowItemInfo && !thing.editing && thing.infoText !== ""
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: name.y + name.contentHeight + 1
+                width: parent.width - Theme.space.s2
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+                maximumLineCount: 1
+                text: thing.infoText
+                font.pixelSize: Math.max(9, desk.textSize - 2)
+                font.weight: 500
+                color: Qt.rgba(0.68, 0.86, 1.0, 0.92)
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    shadowEnabled: true
+                    shadowColor: "black"
+                    shadowOpacity: 0.8
+                    shadowBlur: 0.4
+                    shadowVerticalOffset: 1
                 }
             }
 

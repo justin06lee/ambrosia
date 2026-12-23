@@ -178,6 +178,20 @@ Singleton {
         kind = "notificationCenter";
     }
 
+    function openDesktopViewOptions(screen) {
+        if (kind === "desktopViewOptions" && popups.screen === (screen ?? Quickshell.screens[0])) {
+            close();
+            return;
+        }
+        searchOpen = false;
+        query = "";
+        helpPreview = null;
+        popups.screen = screen ?? Quickshell.screens[0];
+        owner = "desktop";
+        levels = [];
+        kind = "desktopViewOptions";
+    }
+
     function confirm(screen, confirmation) {
         // Taking its place refuses the one before.
         const before = refusal;

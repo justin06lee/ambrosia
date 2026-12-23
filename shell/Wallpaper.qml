@@ -131,7 +131,7 @@ PanelWindow {
                 { text: "Wide Spacing", checked: Settings.desktopGridSpacing > 0, action: () => Settings.desktopGridSpacing = 14 },
             ] },
             { separator: true },
-            { text: "Show View Options", shortcut: "⌘J", action: () => Session.settings("dock") },
+            { text: "Show View Options", shortcut: "⌘J", action: () => Popups.openDesktopViewOptions(window.screen) },
         ];
     }
     Process {
