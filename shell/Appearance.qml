@@ -94,16 +94,24 @@ Singleton {
             if (!Settings.loaded)
                 return;
             appearance.applyContrastBorders();
+            appearance.tellGtk();
         }
         function onShowBordersChanged() {
             if (!Settings.loaded)
                 return;
             appearance.applyContrastBorders();
+            appearance.tellGtk();
         }
         function onReduceTransparencyChanged() {
             if (!Settings.loaded)
                 return;
             appearance.applyContrastBorders();
+            appearance.tellGtk();
+        }
+        function onReduceMotionChanged() {
+            if (!Settings.loaded)
+                return;
+            appearance.tellGtk();
         }
         function onUiSoundEffectsChanged() {
             if (!Settings.loaded)

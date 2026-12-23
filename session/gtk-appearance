@@ -14,7 +14,7 @@ gtk4=$xdg_cfg/gtk-4.0
 if [ "$mode" = light ] || [ "$mode" = dark ]; then
   css=$gtk3/gtk.css
   if [ -f "$css" ] && grep -q '/ambrosia/gtk-3.0/gtk-[a-z]*\.css' "$css"; then
-    sed -i "s#/ambrosia/gtk-3.0/gtk-[a-z]*\.css#/ambrosia/gtk-3.0/gtk-$mode.css#" "$css"
+    sed -i.bak "s#/ambrosia/gtk-3.0/gtk-[a-z]*\.css#/ambrosia/gtk-3.0/gtk-$mode.css#" "$css" && rm -f "$css.bak"
   fi
 fi
 
@@ -54,16 +54,71 @@ if [ -f "$amb" ] && grep -q '"uiSoundEffects"[[:space:]]*:[[:space:]]*false' "$a
   gtk_sounds=false
 fi
 
+amb_flag() {
+  [ -f "$amb" ] && grep -q "\"$1\"[[:space:]]*:[[:space:]]*true" "$amb" 2>/dev/null
+}
+
+inc_contrast=false; amb_flag increaseContrast && inc_contrast=true
+show_borders=false; amb_flag showBorders && show_borders=true
+red_trans=false; amb_flag reduceTransparency && red_trans=true
+red_motion=false
+if [ "$gtk_anim" = false ] || amb_flag reduceMotion; then
+  red_motion=true
+  gtk_anim=false
+fi
+
 set_ini() {
   ini=$1; key=$2; val=$3
   mkdir -p "$(dirname "$ini")"
   if grep -q "^$key=" "$ini" 2>/dev/null; then
-    sed -i "s/^$key=.*/$key=$val/" "$ini"
+    sed -i.bak "s/^$key=.*/$key=$val/" "$ini" && rm -f "$ini.bak"
   elif grep -q '^\[Settings\]' "$ini" 2>/dev/null; then
-    sed -i "/^\[Settings\]/a $key=$val" "$ini"
+    awk -v k="$key" -v v="$val" '
+      /^\[Settings\]/ { print; print k "=" v; next }
+      { print }
+    ' "$ini" > "$ini.tmp" && mv "$ini.tmp" "$ini"
   else
     printf '[Settings]\n%s=%s\n' "$key" "$val" >> "$ini"
   fi
+}
+
+sync_a11y_css() {
+  css=$1
+  [ -f "$css" ] || return 0
+  awk '
+    /\/\* ambrosia-a11y-begin \*\// { skip=1; next }
+    /\/\* ambrosia-a11y-end \*\// { skip=0; next }
+    !skip { print }
+  ' "$css" > "$css.tmp" && mv "$css.tmp" "$css"
+
+  if [ "$inc_contrast" = false ] && [ "$show_borders" = false ] && [ "$red_trans" = false ]; then
+    return 0
+  fi
+
+  is_dark=false
+  if [ "$mode" = dark ]; then
+    is_dark=true
+  elif [ "$mode" = sync ] && grep -q 'gtk-application-prefer-dark-theme=true' "$(dirname "$css")/settings.ini" 2>/dev/null; then
+    is_dark=true
+  fi
+
+  if [ "$inc_contrast" = true ]; then
+    [ "$is_dark" = true ] && border_col="#8e8d8b" || border_col="#5c5b5a"
+  else
+    [ "$is_dark" = true ] && border_col="rgba(255, 255, 255, 0.36)" || border_col="rgba(0, 0, 0, 0.28)"
+  fi
+  [ "$is_dark" = true ] && solid_bg="#2b2a29" || solid_bg="#f6f6f6"
+
+  {
+    printf '\n/* ambrosia-a11y-begin */\n'
+    if [ "$inc_contrast" = true ] || [ "$show_borders" = true ]; then
+      printf 'button, entry, combobox > box, spinbutton, check, radio, menu, popover > contents, popover.background { border: 1px solid %s; }\n' "$border_col"
+    fi
+    if [ "$red_trans" = true ]; then
+      printf 'menu, popover > contents, popover.background, tooltip, tooltip.background { background-color: %s; }\n' "$solid_bg"
+    fi
+    printf '/* ambrosia-a11y-end */\n'
+  } >> "$css"
 }
 
 for dir in "$gtk3" "$gtk4"; do
@@ -79,4 +134,16 @@ for dir in "$gtk3" "$gtk4"; do
   set_ini "$ini" gtk-double-click-time "$gtk_dbl"
   set_ini "$ini" gtk-enable-event-sounds "$gtk_sounds"
   set_ini "$ini" gtk-enable-input-feedback-sounds "$gtk_sounds"
+  sync_a11y_css "$dir/gtk.css"
 done
+
+# 3. Sync GNOME/GTK4/Firefox portal gsettings when available (live prefers-reduced-motion & prefers-contrast).
+if command -v gsettings >/dev/null 2>&1; then
+  gsettings set org.gnome.desktop.interface enable-animations "$gtk_anim" 2>/dev/null || true
+  if [ "$mode" = dark ]; then
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+  elif [ "$mode" = light ]; then
+    gsettings set org.gnome.desktop.interface color-scheme 'default' 2>/dev/null || true
+  fi
+  gsettings set org.gnome.desktop.a11y.interface high-contrast "$inc_contrast" 2>/dev/null || true
+fi
