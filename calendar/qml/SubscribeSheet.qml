@@ -19,6 +19,7 @@ Item {
     implicitHeight: 133
     property bool checking: false
     property string errorText: ""
+    property var activeXhr: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
@@ -29,7 +30,16 @@ Item {
     readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
     readonly property color placeholderInk: dark ? "#adadad" : "#898989"
 
+    function abortPending() {
+        if (activeXhr) {
+            const old = activeXhr;
+            activeXhr = null;
+            try { old.abort(); } catch (e) {}
+        }
+    }
+
     function open() {
+        abortPending();
         urlInput.text = "";
         checking = false;
         errorText = "";
@@ -38,41 +48,87 @@ Item {
     }
 
     function dismiss() {
+        abortPending();
         checking = false;
         errorText = "";
         visible = false;
     }
 
+    function hostLabel(normalizedUrl) {
+        const authority = normalizedUrl.replace(/^https?:\/\//i, "").split(/[/?#]/)[0];
+        const bare = authority.indexOf("@") >= 0 ? authority.slice(authority.lastIndexOf("@") + 1) : authority;
+        return bare || "Subscribed Calendar";
+    }
+
+    function encodeBasicAuth(user, pass) {
+        const raw = String(user) + ":" + String(pass || "");
+        try {
+            return Qt.btoa(raw);
+        } catch (e) {
+            let utf8 = "";
+            const enc = encodeURIComponent(raw);
+            for (let i = 0; i < enc.length; i++) {
+                if (enc[i] === "%" && i + 2 < enc.length) {
+                    utf8 += String.fromCharCode(parseInt(enc.slice(i + 1, i + 3), 16));
+                    i += 2;
+                } else {
+                    utf8 += enc[i];
+                }
+            }
+            return Qt.btoa(utf8);
+        }
+    }
+
     function subscribe(authUser, authPass) {
         const raw = urlInput.text.trim();
         if (raw === "" || checking) return;
-        const normalized = raw.replace(/^webcal:\/\//i, "https://");
+        const normalized = raw.replace(/^webcals?:\/\//i, "https://");
+        if (!/^https?:\/\/[^\s]+$/i.test(normalized)) {
+            errorText = "Enter an http://, https://, or webcal:// URL.";
+            return;
+        }
+        abortPending();
         checking = true;
         errorText = "";
         const xhr = new XMLHttpRequest();
-        xhr.open("GET", normalized);
+        activeXhr = xhr;
+        try {
+            xhr.open("GET", normalized);
+        } catch (e) {
+            activeXhr = null;
+            checking = false;
+            errorText = "Invalid calendar subscription URL.";
+            return;
+        }
         if (authUser)
-            xhr.setRequestHeader("Authorization", "Basic " + Qt.btoa(authUser + ":" + (authPass || "")));
+            xhr.setRequestHeader("Authorization", "Basic " + encodeBasicAuth(authUser, authPass));
         xhr.onreadystatechange = function() {
             if (xhr.readyState !== XMLHttpRequest.DONE) return;
+            if (sheet.activeXhr !== xhr) return;
+            sheet.activeXhr = null;
             checking = false;
-            if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText && xhr.responseText.indexOf("BEGIN:VCALENDAR") >= 0) {
+            const body = xhr.responseText || "";
+            if (xhr.status >= 200 && xhr.status < 300 && body.length > 0 && body.length <= (16 << 20) && body.indexOf("BEGIN:VCALENDAR") >= 0) {
                 visible = false;
-                const host = normalized.replace(/^https?:\/\//i, "").split("/")[0] || "Subscribed Calendar";
+                const host = hostLabel(normalized);
                 if (sheet.window && sheet.window.takeIn)
-                    sheet.window.takeIn([{ name: host, text: xhr.responseText, subscriptionUrl: normalized }]);
+                    sheet.window.takeIn([{ name: host, text: body, subscriptionUrl: normalized }]);
             } else if ((xhr.status === 401 || xhr.status === 403) && sheet.window && sheet.window.askAuth) {
-                const host = normalized.replace(/^https?:\/\//i, "").split("/")[0];
+                const host = hostLabel(normalized);
                 sheet.window.askAuth(
                     "Authentication failed for calendar",
                     "“" + host + "” rejected your login or password.",
                     (u, p) => sheet.subscribe(u, p)
                 );
+            } else if (body.length > (16 << 20)) {
+                errorText = "Calendar feed is too large.";
             } else {
                 errorText = "Unable to read calendar feed from URL.";
             }
         };
         xhr.onerror = function() {
+            if (sheet.activeXhr !== xhr) return;
+            sheet.activeXhr = null;
             checking = false;
             errorText = "Unable to reach calendar server.";
         };

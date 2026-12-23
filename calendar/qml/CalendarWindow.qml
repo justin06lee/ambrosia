@@ -900,14 +900,21 @@ Window {
         const subs = calendars.filter(c => (c.subscriptionUrl ?? "") !== "");
         for (const sub of subs) {
             const targetId = sub.id;
-            const url = sub.subscriptionUrl;
+            const url = String(sub.subscriptionUrl || "").trim().replace(/^webcals?:\/\//i, "https://");
+            if (!/^https?:\/\/[^\s]+$/i.test(url))
+                continue;
             const xhr = new XMLHttpRequest();
-            xhr.open("GET", url);
+            try {
+                xhr.open("GET", url);
+            } catch (e) {
+                continue;
+            }
             xhr.onreadystatechange = function() {
                 if (xhr.readyState !== XMLHttpRequest.DONE)
                     return;
-                if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText && xhr.responseText.indexOf("BEGIN:VCALENDAR") >= 0) {
-                    const fresh = Logic.parseCalendar(xhr.responseText, targetId, Date.now());
+                const body = xhr.responseText || "";
+                if (xhr.status >= 200 && xhr.status < 300 && body.length > 0 && body.length <= (16 << 20) && body.indexOf("BEGIN:VCALENDAR") >= 0) {
+                    const fresh = Logic.parseCalendar(body, targetId, Date.now());
                     const current = calendarOf(targetId);
                     if (!current)
                         return;
@@ -917,6 +924,7 @@ Window {
                     });
                 }
             };
+            xhr.onerror = function() {};
             xhr.send();
         }
         sync();

@@ -518,7 +518,7 @@ Window {
     }
     function quoteColorHex(name) {
         const key = String(name || "").trim().toLowerCase();
-        if (key.startsWith("#")) return key;
+        if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(key)) return key;
         const map = {
             blue: Look.dark ? "#5ac8fa" : "#0066cc",
             green: Look.dark ? "#30d158" : "#1f8a36",
@@ -529,7 +529,7 @@ Window {
             brown: Look.dark ? "#c89b6e" : "#7c5128",
             gray: Look.dark ? "#98989d" : "#6e6e73",
         };
-        return map[key] || map.blue;
+        return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : map.blue;
     }
     function formatQuotedHtml(raw) {
         const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
