@@ -233,7 +233,7 @@ PanelWindow {
         { title: "Sleep", detail: "System Action", icon: "system-suspend", quickKey: "sl", keywords: ["sleep", "suspend", "power"], run: () => Session.sleep() },
         { title: "Take Screenshot", detail: "Screenshot Toolbar", icon: "applets-screenshooter", quickKey: "sc", keywords: ["screenshot", "capture", "screen", "record"], run: () => Session.run(["ambrosia", "screenshot", "bar"]) },
         { title: "Force Quit Applications", detail: "System Action", icon: "utilities-system-monitor", quickKey: "fq", keywords: ["force", "quit", "kill", "freeze"], run: () => { Popups.forceQuitOpen = true; } },
-        { title: Settings.doNotDisturb ? "Turn Off Do Not Disturb" : "Turn On Do Not Disturb", detail: "Focus Action", icon: "notifications-disabled", quickKey: "dnd", keywords: ["dnd", "do not disturb", "focus", "mute", "notifications"], run: () => { Settings.doNotDisturb = !Settings.doNotDisturb; } },
+        { title: Settings.doNotDisturb ? "Turn Off Do Not Disturb" : "Turn On Do Not Disturb", detail: "Focus Action", icon: "notifications-disabled", quickKey: "dnd", keywords: ["dnd", "do not disturb", "focus", "mute", "notifications"], run: () => { const next = !Settings.doNotDisturb; Settings.doNotDisturb = next; if (!next) Settings.dndUntil = 0; } },
         { title: Appearance.nightLight ? "Turn Off Night Shift" : "Turn On Night Shift", detail: "Display Action", icon: "org.ambrosia.settings", quickKey: "ns", keywords: ["night shift", "night light", "warm", "blue light", "display"], run: () => Appearance.setNightLight(!Appearance.nightLight) },
         { title: Settings.stageManager ? "Turn Off Stage Manager" : "Turn On Stage Manager", detail: "Desktop Action", icon: "org.ambrosia.settings", quickKey: "stm", keywords: ["stage manager", "windows", "desktop", "workspace"], run: () => { Settings.stageManager = !Settings.stageManager; } },
         { title: Settings.dockAutohide ? "Turn Dock Hiding Off" : "Turn Dock Hiding On", detail: "Dock Action", icon: "org.ambrosia.settings", quickKey: "dh", keywords: ["dock", "autohide", "hide dock", "show dock"], run: () => { Settings.dockAutohide = !Settings.dockAutohide; } },
@@ -254,9 +254,21 @@ PanelWindow {
         { title: "Compose New Mail", detail: "Mail Action", icon: "org.ambrosia.mail", quickKey: "nm", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "mailto:"]) },
         { title: "Send Message", detail: "Messages Action", icon: "org.ambrosia.messages", quickKey: "sm", keywords: ["send message", "new message", "messages", "chat"], run: () => Session.run(["ambrosia-messages"]) },
         { title: "New Note", detail: "Notes Action", icon: "org.ambrosia.notes", quickKey: "nn", keywords: ["new note", "notes", "jot", "memo"], run: () => Session.run(["ambrosia-notes"]) },
+        { title: "New TextEdit Document", detail: "TextEdit Action", icon: "org.ambrosia.textedit", quickKey: "nt", keywords: ["new document", "textedit", "write", "rtf"], run: () => Session.run(["ambrosia-textedit"]) },
         { title: "New Reminder", detail: "Reminders Action", icon: "org.ambrosia.reminders", quickKey: "nr", keywords: ["new reminder", "reminders", "todo", "task"], run: () => Session.run(["ambrosia-reminders"]) },
         { title: "New Calendar Event", detail: "Calendar Action", icon: "org.ambrosia.calendar", quickKey: "ne", keywords: ["new event", "calendar", "schedule", "appointment"], run: () => Session.run(["ambrosia-calendar"]) },
         { title: "New Files Window", detail: "Files Action", icon: "org.ambrosia.files", quickKey: "nf", keywords: ["new finder", "new files", "browse files"], run: () => Session.run(["ambrosia-files"]) },
+        { title: "Mission Control", detail: "Window Action", icon: "org.ambrosia.settings", quickKey: "mc", keywords: ["mission control", "spaces", "expose", "overview", "windows"], run: () => Apps.missionControl() },
+        { title: "Application Windows", detail: "Window Action", icon: "org.ambrosia.settings", quickKey: "ae", keywords: ["app expose", "application windows", "expose", "spread"], run: () => Apps.kwin("Ambrosia App Windows") },
+        { title: "Tile Window to Left of Screen", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "tl", keywords: ["tile left", "snap left", "left half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Left") },
+        { title: "Tile Window to Right of Screen", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "tr", keywords: ["tile right", "snap right", "right half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Right") },
+        { title: "Tile Window to Top of Screen", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "tt", keywords: ["tile top", "top half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Top") },
+        { title: "Tile Window to Bottom of Screen", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "tb", keywords: ["tile bottom", "bottom half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Bottom") },
+        { title: "Fill Window", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "fw", keywords: ["fill", "maximize", "expand", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Fill") },
+        { title: "Center Window", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "cw", keywords: ["center", "middle", "move resize", "window"], run: () => Apps.kwin("Window to Screen Center") },
+        { title: "Return Window to Previous Size", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "rw", keywords: ["return previous size", "untile", "restore", "window"], run: () => Apps.kwin("Ambrosia Tile Restore") },
+        { title: "Arrange Windows Left & Right", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "ar", keywords: ["arrange", "split", "side by side", "left right", "window"], run: () => Apps.kwin("Ambrosia Tile Left & Right") },
+        { title: "Edit Widgets…", detail: "Notification Center Action", icon: "preferences-desktop-notifications", quickKey: "ew", keywords: ["edit widgets", "widgets", "today", "add widget"], run: () => Popups.openEditWidgets(search.home) },
         { title: "Open System Settings", detail: "System Action", icon: "org.ambrosia.settings", quickKey: "ss", keywords: ["system settings", "preferences"], run: () => Session.settings("") },
         { title: "Show Desktop", detail: "Mission Control Action", icon: "org.ambrosia.files", quickKey: "sd", keywords: ["desktop", "reveal", "windows", "hide all"], run: () => Session.showDesktop() },
         { title: "Empty Trash…", detail: "Files Action", icon: "user-trash", quickKey: "et", keywords: ["trash", "empty", "bin", "delete"], run: () => Popups.confirm(search.home, { title: "Are you sure you want to permanently erase the items in the Trash?", text: "You can't undo this action.", accept: "Empty Trash", action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); } }) },
@@ -327,13 +339,13 @@ PanelWindow {
         for (const act of actions) {
             const mapped = customKeys[q];
             if ((mapped && act.title.toLowerCase() === mapped) || (!mapped && act.quickKey && q === act.quickKey)) {
-                found.push({ name: act.title, detail: `Quick Key · ${act.detail}`, icon: act.icon, category: "Actions", rank: 9.1, open: act.run });
+                found.push({ name: act.title, detail: `Quick Key · ${act.detail}`, quickKey: act.quickKey || "", icon: act.icon, category: "Actions", rank: 9.1, open: act.run });
                 continue;
             }
             const name = act.title.toLowerCase();
             const rank = score(q, name, [name].concat(act.keywords));
             if (rank >= 2)
-                found.push({ name: act.title, detail: act.detail, icon: act.icon, category: "Actions", rank: rank + 0.2, open: act.run });
+                found.push({ name: act.title, detail: act.detail, quickKey: act.quickKey || "", icon: act.icon, category: "Actions", rank: rank + 0.2, open: act.run });
         }
         for (const entry of off.includes("apps") ? [] : DesktopEntries.applications.values) {
             if (entry.noDisplay) continue;
@@ -858,7 +870,13 @@ PanelWindow {
 
                     Column {
                         visible: !rowWrap.isHeading && !rowWrap.isCalcHero
-                        anchors { left: appIcon.right; right: parent.right; leftMargin: Theme.space.s3; rightMargin: Theme.space.s3; verticalCenter: parent.verticalCenter }
+                        anchors {
+                            left: appIcon.right
+                            right: quickKeyBadge.visible ? quickKeyBadge.left : parent.right
+                            leftMargin: Theme.space.s3
+                            rightMargin: Theme.space.s3
+                            verticalCenter: parent.verticalCenter
+                        }
 
                         Label {
                             width: parent.width
@@ -875,6 +893,30 @@ PanelWindow {
                             color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.secondary
                             opacity: rowWrap.highlighted ? 0.8 : 1
                             elide: Text.ElideRight
+                        }
+                    }
+
+                    Rectangle {
+                        id: quickKeyBadge
+                        visible: !rowWrap.isHeading && !rowWrap.isCalcHero && Boolean(rowWrap.item && rowWrap.item.quickKey)
+                        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        width: Math.max(24, qkLabel.implicitWidth + 10)
+                        height: 18
+                        radius: 5
+                        color: rowWrap.highlighted
+                            ? Qt.rgba(1, 1, 1, 0.22)
+                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
+                        border.width: 0.5
+                        border.color: rowWrap.highlighted
+                            ? Qt.rgba(1, 1, 1, 0.32)
+                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12))
+                        Label {
+                            id: qkLabel
+                            anchors.centerIn: parent
+                            text: (rowWrap.item && rowWrap.item.quickKey) ? rowWrap.item.quickKey : ""
+                            font.pixelSize: 10
+                            font.weight: Font.Medium
+                            color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.secondary
                         }
                     }
 
@@ -904,6 +946,11 @@ PanelWindow {
                                         items.push({ text: "Quick Look", shortcut: "⌘Y", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.quickLook(hit.path); } });
                                     items.push({ text: "Show in Files", shortcut: "⌘R", action: () => search.launch(hit, true) });
                                     items.push({ text: "Get Info", shortcut: "⌘I", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.info([hit.path]); } });
+                                    if (!hit.dir) {
+                                        items.push({ text: "Share", submenu: () => FileKinds.shareEntries([hit.path]) });
+                                        if (/\.(png|jpe?g|webp|heic|heif|bmp|tiff?)$/i.test(hit.path))
+                                            items.push({ text: "Set Desktop Picture", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; FileKinds.setDesktopPicture(hit.path); } });
+                                    }
                                     items.push({ separator: true });
                                     items.push({ text: "Copy Pathname", shortcut: "⌥⌘C", action: () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; } });
                                 } else {
