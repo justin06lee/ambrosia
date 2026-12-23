@@ -38,7 +38,8 @@ Singleton {
     })
 
     function url(path) {
-        return "file://" + path.split("/").map(encodeURIComponent).join("/");
+        if (!path) return "";
+        return "file://" + String(path).split("/").map(encodeURIComponent).join("/");
     }
     function extIcon(path) {
         if (!path) return "";
@@ -174,12 +175,17 @@ Singleton {
             rows.push({ text: "Markup", action: () => { Session.run(["ambrosia-preview", "--markup", one]); done(); } });
         } else if (isDir) {
             rows.push({ text: "Open in Terminal", action: () => { Session.openTerminal(one); done(); } });
-            const pinned = Array.from(Settings.dockFolders ?? []).includes(one);
+            const cleanDir = one.replace(/\/+$/, "");
+            const pinned = Array.from(Settings.dockFolders ?? []).includes(cleanDir);
             rows.push({
                 text: pinned ? "Remove from Dock" : "Add to Dock",
                 action: () => {
+                    if (!cleanDir) return;
                     const cur = Array.from(Settings.dockFolders ?? []);
-                    Settings.dockFolders = cur.includes(one) ? cur.filter(p => p !== one) : cur.concat([one]);
+                    if (cur.includes(cleanDir))
+                        Settings.dockFolders = cur.filter(p => p !== cleanDir);
+                    else if (cur.length < 32)
+                        Settings.dockFolders = cur.concat([cleanDir]);
                     done();
                 }
             });

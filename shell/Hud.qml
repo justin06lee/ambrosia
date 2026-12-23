@@ -105,6 +105,7 @@ Scope {
     // One line of JSON a call:
     // {"type":"method_call",…,"member":"volumeChanged","payload":{"type":"ii","data":[45,100]}}
     function heard(line) {
+        if (!line || line.length > 65536) return;
         let call;
         try {
             call = JSON.parse(line);
@@ -153,7 +154,7 @@ Scope {
             break;
         case "showText":
             // An icon's name and a line: the output that sound moved to.
-            if (said[1]) show("", 0, said[1], "text");
+            if (said[1]) show("", 0, String(said[1]).slice(0, 120), "text");
             break;
         case "hide":
             if (!hud.scrubbing)
