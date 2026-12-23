@@ -11,8 +11,11 @@
 #include <QJsonDocument>
 #include <QLocale>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QVariantMap>
+
+#include <cmath>
 
 namespace
 {
@@ -126,7 +129,10 @@ void Watcher::check()
     QList<QJsonObject> later;
     qint64 soonest = 0;
     for (const QJsonObject &each : snoozed()) {
-        const qint64 at = qint64(each.value(QLatin1String("at")).toDouble());
+        const double atVal = each.value(QLatin1String("at")).toDouble(0.0);
+        if (!std::isfinite(atVal) || atVal <= 0.0)
+            continue;
+        const qint64 at = qint64(atVal);
         // (A clock set far back: not put off for longer than was asked.)
         if (at <= now || at > now + maxSnooze) {
             tell.append(each);
@@ -145,6 +151,8 @@ void Watcher::check()
                 later.append(each);
             continue;
         }
+        if (m_shown.size() >= 512)
+            m_shown.clear();
         m_shown.insert(id, each);
     }
     if (told) {
@@ -152,7 +160,8 @@ void Watcher::check()
         setSnoozed(later);
     }
     const QJSValue next = ask(QStringLiteral("next"), {read, double(now)});
-    qint64 when = next.isNumber() ? qint64(next.toNumber()) : 0;
+    const double nextNum = next.isNumber() ? next.toNumber() : 0.0;
+    qint64 when = (std::isfinite(nextNum) && nextNum > 0.0) ? qint64(nextNum) : 0;
     if (soonest > 0 && (when == 0 || soonest < when))
         when = soonest;
     const int wait = !told ? 20000 : when > 0 ? int(qBound(qint64(1000), when - now + 500, qint64(longest))) : longest;
@@ -195,7 +204,8 @@ void Watcher::acted(uint id, const QString &action)
         // Calendar, in front, on the event's day (a second one hands
         // over to the first).
         const QString day = told.value(QLatin1String("day")).toString().trimmed();
-        const QStringList args = day.isEmpty() ? QStringList{} : QStringList{QStringLiteral("--day"), day};
+        static const QRegularExpression isoDay(QStringLiteral("^\\d{4}-\\d{2}-\\d{2}$"));
+        const QStringList args = isoDay.match(day).hasMatch() ? QStringList{QStringLiteral("--day"), day} : QStringList{};
         if (!QProcess::startDetached(QStringLiteral("ambrosia-calendar"), args))
             qWarning("Calendar: couldn’t open Calendar");
         return;

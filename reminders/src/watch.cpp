@@ -8,6 +8,8 @@
 #include <QStandardPaths>
 #include <QVariantMap>
 
+#include <cmath>
+
 namespace
 {
 const QString service = QStringLiteral("org.freedesktop.Notifications");
@@ -99,6 +101,8 @@ void Watcher::check()
             told = false;
             break;
         }
+        if (m_shown.size() >= 512)
+            m_shown.clear();
         m_shown.insert(id, each.property(QStringLiteral("key")).toString());
     }
     if (told) {
@@ -107,10 +111,10 @@ void Watcher::check()
     }
     const QJSValue today = ask(QStringLiteral("badge"), {read, double(now)});
     if (today.isNumber())
-        badge(today.toInt());
+        badge(qMax(0, today.toInt()));
     const QJSValue next = ask(QStringLiteral("next"), {read, double(now), hour});
-    const double when = next.isNumber() ? next.toNumber() : 0;
-    int wait = !told ? 20000 : when > 0 ? int(qBound(1000.0, when - double(now) + 500, double(longest))) : longest;
+    const double when = next.isNumber() ? next.toNumber() : 0.0;
+    int wait = !told ? 20000 : (std::isfinite(when) && when > 0.0) ? int(qBound(1000.0, when - double(now) + 500, double(longest))) : longest;
     // (When the day turns, tomorrow's are today's: the count changes.)
     const qint64 midnight = QDateTime::currentDateTime().date().addDays(1).startOfDay().toMSecsSinceEpoch();
     wait = int(qMin(qint64(wait), qMax(qint64(1000), midnight - now + 1000)));
@@ -170,6 +174,8 @@ void Watcher::acted(uint id, const QString &action)
             qWarning("Reminders: couldn’t open Reminders");
         return;
     }
+    if (action != QLatin1String("complete") && action != QLatin1String("later"))
+        return;
     const qsizetype cut = key.indexOf(QLatin1Char('/'));
     if (cut <= 0)
         return;
