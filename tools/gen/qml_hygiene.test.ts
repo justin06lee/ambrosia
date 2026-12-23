@@ -1710,4 +1710,85 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("100% PushButton/ToolButton FKA, 15/15 main & floating window rims, SettingsWindows, TextEdit panels & NameField password security stay wired (R2181–R2189)", () => {
+        const missing: string[] = [];
+
+        // All 10 app PushButton.qml components
+        const pushButtons = [
+            "activity-monitor/qml/PushButton.qml", "calendar/qml/PushButton.qml", "disk-utility/qml/PushButton.qml",
+            "files/qml/PushButton.qml", "fontbook/qml/PushButton.qml", "notes/qml/PushButton.qml",
+            "photos/qml/PushButton.qml", "preview-app/qml/PushButton.qml", "reminders/qml/PushButton.qml",
+            "textedit/qml/PushButton.qml",
+        ];
+        for (const rel of pushButtons) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab") || !src.includes("Keys.onSpacePressed") || !src.includes("showBorders"))
+                missing.push(`${rel} missing FKA Tab/Space or showBorders`);
+        }
+
+        // All 9 app ToolButton.qml components
+        const toolButtons = [
+            "activity-monitor/qml/ToolButton.qml", "calendar/qml/ToolButton.qml", "disk-utility/qml/ToolButton.qml",
+            "files/qml/ToolButton.qml", "fontbook/qml/ToolButton.qml", "notes/qml/ToolButton.qml",
+            "photos/qml/ToolButton.qml", "preview-app/qml/ToolButton.qml", "reminders/qml/ToolButton.qml",
+        ];
+        for (const rel of toolButtons) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab") || !src.includes("Accessible.role") || !src.includes("Keys.onSpacePressed"))
+                missing.push(`${rel} missing FKA Tab/Space or Accessible role`);
+        }
+
+        // All 15 native main app windows have Increase Contrast / Show Borders outer window rims
+        const mainWindows = [
+            "activity-monitor/qml/MonitorWindow.qml", "calculator/qml/CalculatorWindow.qml", "calendar/qml/CalendarWindow.qml",
+            "disk-utility/qml/DiskUtilityWindow.qml", "files/qml/FinderWindow.qml", "fontbook/qml/FontBookWindow.qml",
+            "mail/qml/MailWindow.qml", "messages/qml/MessagesWindow.qml", "music/qml/MusicWindow.qml",
+            "notes/qml/NotesWindow.qml", "photos/qml/PhotosWindow.qml", "preview-app/qml/PreviewWindow.qml",
+            "reminders/qml/RemindersWindow.qml", "settings/qml/SettingsWindow.qml", "textedit/qml/EditorWindow.qml",
+        ];
+        for (const rel of mainWindows) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Theme.increaseContrast || Theme.showBorders"))
+                missing.push(`${rel} missing outer window Increase Contrast / Show Borders rim`);
+        }
+
+        // Secondary & floating utility/info windows + PanelBar
+        const panelBar = readFileSync(join(ROOT, "textedit/qml/PanelBar.qml"), "utf8");
+        if (!panelBar.includes("differentiateWithoutColor") || !panelBar.includes("showBorders"))
+            missing.push("textedit/qml/PanelBar.qml missing differentiateWithoutColor or showBorders");
+
+        const secondaryWins = [
+            "activity-monitor/qml/CpuHistoryWindow.qml", "activity-monitor/qml/CpuUsageWindow.qml",
+            "activity-monitor/qml/GpuHistoryWindow.qml", "activity-monitor/qml/InspectorWindow.qml",
+            "activity-monitor/qml/SampleWindow.qml", "disk-utility/qml/InfoWindow.qml",
+            "files/qml/ClipboardWindow.qml", "files/qml/InfoWindow.qml",
+            "fontbook/qml/FontFileWindow.qml", "photos/qml/InfoWindow.qml",
+            "textedit/qml/TablePanel.qml", "textedit/qml/PropertiesPanel.qml",
+            "textedit/qml/SelectLinePanel.qml", "textedit/qml/EncodingsPanel.qml",
+        ];
+        for (const rel of secondaryWins) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Ctrl+."))
+                missing.push(`${rel} missing Cmd+. close shortcut`);
+        }
+        const noteWin = readFileSync(join(ROOT, "notes/qml/NoteWindow.qml"), "utf8");
+        if (!noteWin.includes("Theme.increaseContrast || Theme.showBorders"))
+            missing.push("notes/qml/NoteWindow.qml missing outer window a11y border");
+
+        // App SettingsWindow edit menus & FKA + secure NameField password blocking + AppleAccount 2FA menu
+        for (const rel of ["files/qml/SettingsWindow.qml", "fontbook/qml/SettingsWindow.qml", "mail/qml/SettingsWindow.qml", "messages/qml/SettingsWindow.qml", "preview-app/qml/SettingsWindow.qml", "textedit/qml/SettingsWindow.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Platform.Menu"))
+                missing.push(`${rel} missing TextInput Platform.Menu`);
+        }
+        const nf = readFileSync(join(ROOT, "settings/qml/NameField.qml"), "utf8");
+        if (!nf.includes("field.echoMode === TextInput.Normal") || !nf.includes("Key_Period"))
+            missing.push("settings/qml/NameField.qml missing secure password Cut/Copy guard or Cmd+. revert");
+        const aa = readFileSync(join(ROOT, "settings/qml/AppleAccountPage.qml"), "utf8");
+        if (!aa.includes("twoFactorMenu"))
+            missing.push("settings/qml/AppleAccountPage.qml missing 2FA right-click Paste/Clear menu");
+
+        expect(missing).toEqual([]);
+    });
 });
