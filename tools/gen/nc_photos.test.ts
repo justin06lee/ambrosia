@@ -7,14 +7,16 @@ describe("Notification Center Photos widget", () => {
         const raw = [
             "1766448000\tPictures\tGolden_Gate-Sunset.jpg\t/home/justin/Pictures/Golden_Gate-Sunset.jpg",
             "1766361600\tImports\tIMG_4021.png\t/home/justin/Pictures/Imports/IMG_4021.png",
+            "1766300000\tTrips\t100%_Peak#1?.jpg\t/home/justin/Pictures/Trips/100%_Peak#1?.jpg",
         ].join("\n");
         const items = parseFeaturedPhotos(raw, 12);
-        expect(items.length).toBe(2);
+        expect(items.length).toBe(3);
         expect(items[0].title).toBe("Golden Gate Sunset");
         expect(items[0].folder).toBe("Pictures");
         expect(items[0].date).toContain("2025");
         expect(items[0].url).toBe("file:///home/justin/Pictures/Golden_Gate-Sunset.jpg");
         expect(items[1].title).toBe("IMG 4021");
+        expect(items[2].url).toBe("file:///home/justin/Pictures/Trips/100%25_Peak%231%3F.jpg");
     });
 
     test("picks a stable deterministic daily featured index within bounds", () => {

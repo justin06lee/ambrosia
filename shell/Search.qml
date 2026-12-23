@@ -1297,7 +1297,7 @@ PanelWindow {
                 IconImage {
                     visible: !(topHitTile.hit?.swatch)
                     anchors.fill: parent
-                    source: !topHitTile.hit ? "" : topHitTile.hit.picture ? "file://" + topHitTile.hit.picture
+                    source: !topHitTile.hit ? "" : topHitTile.hit.picture ? FileKinds.url(topHitTile.hit.picture)
                         : Quickshell.iconPath(Apps.iconName(topHitTile.hit.icon), topHitTile.hit.fallback
                             ?? (topHitTile.hit.icon === "accessories-calculator" ? "accessories-calculator-symbolic" : "application-x-executable"))
                 }
@@ -1434,7 +1434,7 @@ PanelWindow {
                         tiled: !rowWrap.item || !rowWrap.item.app || Theme.tileIcons.includes(rowWrap.item.icon)
                         IconImage {
                             anchors.fill: parent
-                            source: !rowWrap.item ? "" : rowWrap.item.picture ? "file://" + rowWrap.item.picture
+                            source: !rowWrap.item ? "" : rowWrap.item.picture ? FileKinds.url(rowWrap.item.picture)
                                 : Quickshell.iconPath(Apps.iconName(rowWrap.item.icon), rowWrap.item.fallback
                                     ?? (rowWrap.item.icon === "accessories-calculator" ? "accessories-calculator-symbolic" : "application-x-executable"))
                         }

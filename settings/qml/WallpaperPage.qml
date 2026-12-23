@@ -16,7 +16,7 @@ Item {
     readonly property string current: Preferences.wallpaper
     readonly property bool isColor: current.startsWith("#")
     readonly property bool isNectar: !isColor && !current.startsWith("/")
-    readonly property string folder: "file://" + Preferences.wallpaperFolder()
+    readonly property string folder: "file://" + Preferences.wallpaperFolder().split("/").map(encodeURIComponent).join("/")
     readonly property var colors: [
         { color: "#000000", name: qsTr("Black") },
         { color: "#7272b7", name: qsTr("Blue Violet") },

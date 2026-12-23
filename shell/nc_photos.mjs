@@ -36,7 +36,7 @@ export function parseFeaturedPhotos(rawText, limit = 12) {
         if (!path) continue;
         let url = "file://" + path;
         try {
-            url = "file://" + encodeURI(path).replace(/#/g, "%23").replace(/\?/g, "%3F");
+            url = "file://" + path.split("/").map(encodeURIComponent).join("/");
         } catch (e) {}
         out.push({
             mtime: Number.isFinite(mt) ? mt : 0,

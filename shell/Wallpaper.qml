@@ -13,7 +13,7 @@ PanelWindow {
 
     // Installed beside the shell; AMBROSIA_WALLPAPERS points a dev checkout elsewhere.
     readonly property string folder: Quickshell.env("AMBROSIA_WALLPAPERS") || Quickshell.shellDir + "/../wallpapers"
-    readonly property string nectar: "file://" + folder + (Theme.dark ? "/nectar-night.png" : "/nectar-day.png")
+    readonly property string nectar: FileKinds.url(folder + (Theme.dark ? "/nectar-night.png" : "/nectar-day.png"))
     // A picture that wouldn't load: Nectar stands in for it.
     property string failed: ""
     // A color as "#rrggbb", or a picture's URL.
