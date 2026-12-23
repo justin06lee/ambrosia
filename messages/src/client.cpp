@@ -154,9 +154,12 @@ void MessagesClient::saveConfig() const
     obj[QStringLiteral("mutedGuids")] = muted;
     QSaveFile f(m_cfgFile);
     if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+        const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
         f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        f.commit();
+        if (f.write(payload) == payload.size())
+            f.commit();
+        else
+            f.cancelWriting();
     }
 }
 

@@ -49,8 +49,11 @@ inline bool kitSetDesktopPicture(const QString &filePath)
     QSaveFile out(settingsPath);
     if (!out.open(QIODevice::WriteOnly))
         return false;
-    if (out.write(QJsonDocument(obj).toJson()) < 0)
+    const QByteArray payload = QJsonDocument(obj).toJson();
+    if (out.write(payload) != payload.size()) {
+        out.cancelWriting();
         return false;
+    }
     return out.commit();
 }
 

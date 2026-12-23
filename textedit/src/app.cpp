@@ -186,6 +186,9 @@ void App::activate(QQuickWindow *window)
         return;
     if (window->visibility() == QWindow::Minimized)
         window->showNormal();
+    window->show();
+    window->raise();
+    window->requestActivate();
     KWindowSystem::activateWindow(window);
 }
 
@@ -219,25 +222,42 @@ QUrl App::packageFor(const QUrl &file) const
 
 void App::openLink(const QString &link) const
 {
-    if (!link.isEmpty() && !QProcess::startDetached(QStringLiteral("xdg-open"), {link}))
-        qWarning("TextEdit: couldn’t open %s", qPrintable(link));
+    const QString trimmed = link.trimmed();
+    if (trimmed.isEmpty())
+        return;
+    const QUrl parsed = QUrl::fromUserInput(trimmed);
+    const QString scheme = parsed.scheme().toLower();
+    if (!parsed.isValid()
+        || (scheme != QLatin1String("http") && scheme != QLatin1String("https")
+            && scheme != QLatin1String("mailto") && scheme != QLatin1String("tel")
+            && scheme != QLatin1String("geo") && scheme != QLatin1String("maps")
+            && scheme != QLatin1String("facetime"))) {
+        qWarning("TextEdit: blocked unsupported link scheme %s", qPrintable(scheme));
+        return;
+    }
+    if (!QProcess::startDetached(QStringLiteral("xdg-open"), {parsed.toString()}))
+        qWarning("TextEdit: couldn’t open %s", qPrintable(parsed.toString()));
 }
 
 void App::copyText(const QString &text) const
 {
-    QGuiApplication::clipboard()->setText(text);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(text);
 }
 
 void App::copyLink(const QString &url, const QString &label) const
 {
     if (url.isEmpty())
         return;
+    QClipboard *cb = QGuiApplication::clipboard();
+    if (!cb)
+        return;
     const QString shown = label.trimmed().isEmpty() ? url : label.trimmed();
     auto *mime = new QMimeData;
     mime->setText(url);
     mime->setUrls({QUrl::fromUserInput(url)});
     mime->setHtml(QStringLiteral("<a href=\"%1\">%2</a>").arg(url.toHtmlEscaped(), shown.toHtmlEscaped()));
-    QGuiApplication::clipboard()->setMimeData(mime);
+    cb->setMimeData(mime);
 }
 
 void App::discard(const QUrl &file) const

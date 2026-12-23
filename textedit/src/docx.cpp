@@ -43,8 +43,10 @@ QString textOf(const QByteArray &data)
     return decoder.decode(data);
 }
 
-void walk(const KArchiveDirectory *directory, const QString &under, Reading &reading)
+void walk(const KArchiveDirectory *directory, const QString &under, Reading &reading, int depth = 0)
 {
+    if (depth > 32)
+        return;
     const QStringList names = directory->entries();
     for (const QString &name : names) {
         const KArchiveEntry *entry = directory->entry(name);
@@ -55,15 +57,18 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
             // nor does the small picture an .odt keeps of its first page.)
             if (under.isEmpty() && (name == QLatin1String("customXml") || name == QLatin1String("Thumbnails")))
                 continue;
-            walk(static_cast<const KArchiveDirectory *>(entry), under + name + QLatin1Char('/'), reading);
+            walk(static_cast<const KArchiveDirectory *>(entry), under + name + QLatin1Char('/'), reading, depth + 1);
             continue;
         }
         const auto *file = static_cast<const KArchiveFile *>(entry);
         if (file->size() < 0 || file->size() > PartLimit || reading.taken + file->size() > WholeLimit)
             continue;
         if (name.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".rels"), Qt::CaseInsensitive)) {
-            reading.taken += file->size();
-            reading.parts->insert(under + name, textOf(file->data()));
+            const QByteArray bytes = file->data();
+            if (bytes.size() > PartLimit || reading.taken + bytes.size() > WholeLimit)
+                continue;
+            reading.taken += bytes.size();
+            reading.parts->insert(under + name, textOf(bytes));
         } else if ((reading.open ? isPicture(name) : under.endsWith(QLatin1String("media/"))) && !reading.folder.isEmpty()) {
             // By its name alone: nothing in a zip says where on the disk
             // a file of it goes.
@@ -72,13 +77,13 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
             const QString plain = QFileInfo(normalized).fileName();
             if (plain.isEmpty() || plain == QLatin1String(".") || plain == QLatin1String(".."))
                 continue;
+            const QByteArray bytes = file->data();
+            if (bytes.size() > PartLimit || reading.taken + bytes.size() > WholeLimit)
+                continue;
+            reading.taken += bytes.size();
             QFile out(reading.folder + QLatin1Char('/') + plain);
-            if (out.open(QIODevice::WriteOnly)) {
-                const QByteArray bytes = file->data();
-                reading.taken += file->size();
-                if (out.write(bytes) == bytes.size())
-                    reading.media = true;
-            }
+            if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size())
+                reading.media = true;
         }
     }
 }
