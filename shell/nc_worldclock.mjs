@@ -83,7 +83,7 @@ function zonedParts(date, timeZone) {
         minute: "2-digit",
         hour12: false,
     });
-    const parts = {};
+    const parts = Object.create(null);
     for (const p of fmt.formatToParts(date)) {
         if (p.type !== "literal") parts[p.type] = Number(p.value);
     }

@@ -1,7 +1,7 @@
 // Pure parser for freedesktop ~/.local/share/recently-used.xbel bookmarks,
 // used by the Ambrosia menu's Recent Items ▸ Documents section.
 
-const XML_ENTITIES = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" };
+const XML_ENTITIES = Object.assign(Object.create(null), { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" });
 
 function decodeXmlEntities(str) {
     return str.replace(/&(#[xX][0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (all, name) => {
@@ -63,7 +63,8 @@ export function parseRecentXbel(xml, limit = 10) {
     }
     const entries = Array.from(byPath.values());
     entries.sort((a, b) => b.ts - a.ts);
-    const sliced = entries.slice(0, Math.max(0, limit));
+    const maxItems = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 10;
+    const sliced = entries.slice(0, maxItems);
     // Disambiguate duplicate basenames with their parent folder name (matching macOS Recent Items).
     const counts = new Map();
     for (const e of sliced)

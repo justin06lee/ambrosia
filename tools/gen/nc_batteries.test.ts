@@ -117,8 +117,14 @@ Device: /org/freedesktop/UPower/devices/battery_BAT0
   battery
     state:              discharging
     time to empty:      2,5 hours
-    percentage:         70%
+    percentage:         70,6%
 `;
         expect(parseUpowerDump(commaUpower)[0].timeLeft).toBe("2h 30m");
+        expect(parseUpowerDump(commaUpower)[0].percent).toBe(71);
+        // Prototype property process names must never resolve to Object.prototype functions
+        expect(parseSignificantEnergy("constructor 25.0\ntoString 18.0\n", 12, 3)).toEqual([
+            { name: "Constructor", cpu: 25 },
+            { name: "ToString", cpu: 18 },
+        ]);
     });
 });
