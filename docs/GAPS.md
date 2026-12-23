@@ -54,9 +54,9 @@ it is a copy.
    for busy. It lives in the same icon theme. Seen on tenet (2026-11-18):
    KWin draws the arrow, the I-beam and the pointing hand over Firefox and
    both resize arrows at a window's edge and corner. Not looked at yet: the
-   wheel turning, an Xwayland app, the login screen. Shapes
-   still Breeze's (through `Inherits`): the skull of Kill Window, the color
-   picker, the pencil. With it, KWin's launch feedback (the app's icon
+   wheel turning, an Xwayland app, the login screen. `color-picker`, `pencil`,
+   and `pirate` (Kill Window) are now drawn in `design/cursors.ts` as well.
+   With it, KWin's launch feedback (the app's icon
    bouncing beside the pointer) is off in the session
    (`session/xdg/klaunchrc`): the Dock's icon bounces instead, as a Mac's
    does.

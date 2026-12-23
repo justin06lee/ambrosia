@@ -728,11 +728,19 @@ PanelWindow {
     }
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
+    readonly property string clockDatePart: ((Settings.clockWeekday ? "ddd " : "") + (Settings.clockDate ? "MMM d" : "")).trim()
     readonly property string clockFormat: {
-        const date = (Settings.clockWeekday ? "ddd " : "") + (Settings.clockDate ? "MMM d" : "");
         const time = (Settings.clock24 ? "HH:mm" : "h:mm") + (Settings.clockSeconds ? ":ss" : "")
             + (!Settings.clock24 && Settings.clockAmPm ? "\u200AAP" : "");
-        return date.trim() === "" ? time : date.trim() + "  " + time;
+        return clockDatePart === "" ? time : clockDatePart + "  " + time;
+    }
+    readonly property string clockDisplayText: {
+        if (Settings.clockAnalog)
+            return clockDatePart === "" ? "" : Qt.formatDateTime(clock.date, clockDatePart);
+        const formatted = Qt.formatDateTime(clock.date, clockFormat);
+        if (Settings.clockFlash && (clock.date.getSeconds() % 2 === 1))
+            return formatted.replace(/:/g, "\u2008");
+        return formatted;
     }
 
     // Opens the menu of a menu bar item, or closes it if it's the one open.
@@ -1048,8 +1056,10 @@ PanelWindow {
                     { text: "Do Not Disturb", checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } },
                     { text: "Copy Date & Time", action: () => Session.copyText(Qt.formatDateTime(clock.date, bar.clockFormat)) },
                     { separator: true },
-                    { text: "Show Seconds", checked: Settings.clockSeconds, action: () => { Settings.clockSeconds = !Settings.clockSeconds; } },
-                    { text: "Use 24-Hour Clock", checked: Settings.clock24, action: () => { Settings.clock24 = !Settings.clock24; } },
+                    { text: "Analog Clock", checked: Settings.clockAnalog, action: () => { Settings.clockAnalog = !Settings.clockAnalog; } },
+                    { text: "Show Seconds", checked: Settings.clockSeconds, enabled: !Settings.clockAnalog, action: () => { Settings.clockSeconds = !Settings.clockSeconds; } },
+                    { text: "Flash Time Separators", checked: Settings.clockFlash, enabled: !Settings.clockAnalog, action: () => { Settings.clockFlash = !Settings.clockFlash; } },
+                    { text: "Use 24-Hour Clock", checked: Settings.clock24, enabled: !Settings.clockAnalog, action: () => { Settings.clock24 = !Settings.clock24; } },
                     { text: "Show Date", checked: Settings.clockDate, action: () => { Settings.clockDate = !Settings.clockDate; } },
                     { text: "Show Day of Week", checked: Settings.clockWeekday, action: () => { Settings.clockWeekday = !Settings.clockWeekday; } },
                     { separator: true },
@@ -1059,7 +1069,9 @@ PanelWindow {
                 ];
                 Popups.openMenu(bar.screen, "clock-ctx", items, Math.max(8, bar.width - 210), 0);
             }
-            text: Qt.formatDateTime(clock.date, bar.clockFormat)
+            analogClock: Settings.clockAnalog
+            clockDate: clock.date
+            text: bar.clockDisplayText
             leftPadding: 10
             padding: 10
         }
@@ -1068,6 +1080,6 @@ PanelWindow {
 
     SystemClock {
         id: clock
-        precision: Settings.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes
+        precision: (Settings.clockSeconds || Settings.clockFlash) ? SystemClock.Seconds : SystemClock.Minutes
     }
 }

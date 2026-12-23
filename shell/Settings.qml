@@ -61,6 +61,8 @@ Singleton {
     property alias clock24: adapter.clock24
     property alias clockAmPm: adapter.clockAmPm
     property alias clockSeconds: adapter.clockSeconds
+    property alias clockAnalog: adapter.clockAnalog
+    property alias clockFlash: adapter.clockFlash
     // Notifications: banners show what they say, or only that there's one;
     // the apps heard from so far, each "name<tab>icon"; those turned off.
     property alias notificationPreviews: adapter.notificationPreviews
@@ -138,7 +140,7 @@ Singleton {
         "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
-        "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
+        "clockWeekday", "clock24", "clockAmPm", "clockSeconds", "clockAnalog", "clockFlash",
         "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
         "regionTemperature", "regionMeasurement", "regionFirstDay",
         "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
@@ -262,6 +264,8 @@ Singleton {
             property bool clock24: false
             property bool clockAmPm: true
             property bool clockSeconds: false
+            property bool clockAnalog: false
+            property bool clockFlash: false
             property bool notificationPreviews: true
             property string notificationPreviewsMode: "unlocked"
             property bool notificationsSummarize: false

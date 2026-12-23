@@ -22,6 +22,8 @@ Item {
     property real textOpacity: 1
     property bool bold
     property bool badge: false
+    property bool analogClock: false
+    property date clockDate: new Date()
     property bool active: (Popups.menuOpen && Popups.owner === owner && Popups.screen === QsWindow.window?.screen)
         || (Popups.helpPreview !== null && Popups.helpPreview.owner === owner && Popups.screen === QsWindow.window?.screen)
     property bool reorderable: false
@@ -38,8 +40,10 @@ Item {
     readonly property bool largeBar: Settings.menuBarSize === "large"
     readonly property real effectiveIconSize: largeBar ? (iconSize + 2) : iconSize
     readonly property real leadRoom: (pictured && leadingText !== "") ? (leadLabel.implicitWidth + 4) : 0
+    readonly property real analogSize: largeBar ? 18 : 16
+    readonly property real analogRoom: analogClock ? (analogSize + (text !== "" ? (label.implicitWidth + 6) : 0)) : 0
     implicitHeight: largeBar ? 28 : 24
-    implicitWidth: (badge ? 22 : pictured ? (leadRoom + effectiveIconSize) : label.implicitWidth) + leftPadding + padding
+    implicitWidth: (analogClock ? analogRoom : badge ? 22 : pictured ? (leadRoom + effectiveIconSize) : label.implicitWidth) + leftPadding + padding
 
     Rectangle {
         anchors.fill: parent
@@ -55,7 +59,7 @@ Item {
 
     Label {
         id: label
-        visible: !item.pictured && !item.badge
+        visible: (!item.pictured && !item.badge && !item.analogClock) || (item.analogClock && item.text !== "")
         x: item.leftPadding
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -1
@@ -66,6 +70,57 @@ Item {
         font.weight: item.bold ? Font.Bold : Font.Medium
         font.letterSpacing: item.owner === "clock" ? -0.15 : item.bold ? -0.15 : -0.32
         font.features: ({ "tnum": 1 })
+    }
+
+    // macOS live monochrome Analog menu bar clock dial (16×16 pt).
+    Rectangle {
+        visible: item.analogClock
+        x: item.leftPadding + (item.text !== "" ? (label.implicitWidth + 6) : 0)
+        anchors.verticalCenter: parent.verticalCenter
+        width: item.analogSize
+        height: item.analogSize
+        radius: width / 2
+        color: "transparent"
+        border.width: 1.4
+        border.color: Theme.color.label.primary
+        opacity: item.textOpacity
+
+        // Hour hand
+        Item {
+            x: parent.width / 2
+            y: parent.height / 2
+            rotation: ((item.clockDate.getHours() % 12) + item.clockDate.getMinutes() / 60) * 30
+            Rectangle {
+                x: -0.75
+                y: -parent.parent.height * 0.28
+                width: 1.5
+                height: parent.parent.height * 0.30
+                radius: 0.75
+                color: Theme.color.label.primary
+            }
+        }
+        // Minute hand
+        Item {
+            x: parent.width / 2
+            y: parent.height / 2
+            rotation: item.clockDate.getMinutes() * 6
+            Rectangle {
+                x: -0.6
+                y: -parent.parent.height * 0.37
+                width: 1.2
+                height: parent.parent.height * 0.39
+                radius: 0.6
+                color: Theme.color.label.primary
+            }
+        }
+        // Center dot
+        Rectangle {
+            anchors.centerIn: parent
+            width: 2
+            height: 2
+            radius: 1
+            color: Theme.color.label.primary
+        }
     }
 
     Label {
