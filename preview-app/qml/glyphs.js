@@ -66,4 +66,10 @@ var glyphs = {
     textBox: { stroke: rect(3.5, 4.5, 17, 15, 3.2) + "M8.6 9.3h6.8M12 9.3v6.2", width: 1.6 },
     lineWeight: { fill: "M4 5.4h16v1.1H4zM4 10.1h16v2.2H4zM4 15.6h16v3.6H4z" },
     lock: { stroke: "M6.82 11V7.2a5.18 5.18 0 0 1 10.36 0V11" + rect(4.5, 11, 15, 10.5, 2.6) },
+    // Slideshow HUD glyphs.
+    chevronLeft: { stroke: "M14.5 6.5L9 12l5.5 5.5", width: 2.0 },
+    chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.0 },
+    play: { fill: "M8.2 5.8L18.4 12L8.2 18.2Z" },
+    pause: { fill: "M7.2 5.8h3.4v12.4H7.2zM13.4 5.8h3.4v12.4h-3.4z" },
+    indexSheet: { stroke: rect(3.5, 4.5, 7, 6, 1.3) + rect(13.5, 4.5, 7, 6, 1.3) + rect(3.5, 13.5, 7, 6, 1.3) + rect(13.5, 13.5, 7, 6, 1.3), width: 1.5 },
 };

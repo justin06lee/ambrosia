@@ -138,8 +138,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Zoom Out"; shortcut: "Ctrl+-"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("zoomOut", () => bar.view.zoomOut()) }
         Platform.MenuItem { text: "Scale…"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("scale", bar.preview.askScale) }
         Platform.MenuSeparator {}
-        // Full screen and back, as the green light and ⌃⌘F (the session's key):
-        // the last of View, where a Mac has it.
+        // Full-screen Slideshow (⇧⌘F) and Enter/Exit Full Screen (⌃⌘F).
+        Platform.MenuItem { text: bar.preview.slideshowActive ? "Exit Slideshow" : "Slideshow"; shortcut: "Ctrl+Shift+F"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("slideshow", bar.preview.toggleSlideshow) }
         Platform.MenuItem { text: bar.preview.visibility === Window.FullScreen ? "Exit Full Screen" : "Enter Full Screen"; shortcut: "Meta+Ctrl+F"; onTriggered: bar.preview.visibility === Window.FullScreen ? bar.preview.showNormal() : bar.preview.showFullScreen() }
     }
     Menu {
