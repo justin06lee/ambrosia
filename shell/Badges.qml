@@ -16,7 +16,7 @@ Singleton {
 
     // By app id ("org.ambrosia.reminders"): { count, countVisible,
     // progress (0 to 1), progressVisible, sender }.
-    property var entries: ({})
+    property var entries: Object.create(null)
 
     // The count to show on an app's icon; 0: none.
     function badgeBlocked(appId) {
@@ -29,14 +29,16 @@ Singleton {
         return !!(entry && entry.name && off.includes(entry.name));
     }
     function count(appId) {
-        if (badgeBlocked(appId))
+        if (!appId || badgeBlocked(appId))
             return 0;
-        const said = entries[appId];
+        const said = Object.prototype.hasOwnProperty.call(entries, appId) ? entries[appId] : undefined;
         return said !== undefined && said.countVisible && said.count > 0 ? said.count : 0;
     }
     // How far along (0 to 1); -1: nothing to show.
     function progress(appId) {
-        const said = entries[appId];
+        if (!appId)
+            return -1;
+        const said = Object.prototype.hasOwnProperty.call(entries, appId) ? entries[appId] : undefined;
         return said !== undefined && said.progressVisible ? Math.max(0, Math.min(1, said.progress)) : -1;
     }
     // What shows now, kept in a file for whoever draws apps' icons outside
@@ -69,7 +71,7 @@ Singleton {
     Component.onCompleted: keep()
     FileView {
         id: file
-        path: Quickshell.env("XDG_RUNTIME_DIR") + "/ambrosia-badges.json"
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/ambrosia-badges.json"
         printErrors: false
     }
 
@@ -78,7 +80,7 @@ Singleton {
     property var activityDock: null
     function parseActivityDock(raw) {
         const s = String(raw ?? "").trim();
-        if (s === "") {
+        if (s === "" || s.length > (1 << 20)) {
             activityDock = null;
             return;
         }
@@ -91,7 +93,7 @@ Singleton {
     }
     FileView {
         id: activityDockFile
-        path: Quickshell.env("XDG_RUNTIME_DIR") + "/ambrosia-activity-dock.json"
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/ambrosia-activity-dock.json"
         watchChanges: true
         printErrors: false
         onLoaded: badges.parseActivityDock(text())
@@ -112,7 +114,7 @@ Singleton {
         if (call?.member === "NameOwnerChanged") {
             // A program gone from the bus: what it said goes with it.
             if (said.length === 3 && said[2] === "" && String(said[0]).startsWith(":") && Object.values(entries).some(each => each.sender === said[0])) {
-                const left = {};
+                const left = Object.create(null);
                 for (const id of Object.keys(entries)) {
                     if (entries[id].sender !== said[0])
                         left[id] = entries[id];
@@ -124,19 +126,29 @@ Singleton {
         if (call?.member !== "Update" || typeof said[0] !== "string" || typeof said[1] !== "object" || said[1] === null)
             return;
         const id = said[0].replace(/^application:\/\//, "").replace(/\.desktop$/, "");
-        if (id === "")
+        if (id === "" || id === "__proto__" || id === "constructor" || id === "prototype")
+            return;
+        const hasExisting = Object.prototype.hasOwnProperty.call(entries, id);
+        if (!hasExisting && Object.keys(entries).length >= 256)
             return;
         const given = (name) => said[1][name]?.data;
-        const now = Object.assign({ count: 0, countVisible: false, progress: 0, progressVisible: false }, entries[id] ?? {}, { sender: call.sender ?? "" });
-        if (given("count") !== undefined)
-            now.count = Number(given("count")) || 0;
+        const prev = hasExisting ? entries[id] : {};
+        const now = Object.assign({ count: 0, countVisible: false, progress: 0, progressVisible: false }, prev, { sender: call.sender ?? "" });
+        if (given("count") !== undefined) {
+            const c = Number(given("count"));
+            now.count = Number.isFinite(c) ? c : 0;
+        }
         if (given("count-visible") !== undefined)
             now.countVisible = given("count-visible") === true;
-        if (given("progress") !== undefined)
-            now.progress = Number(given("progress")) || 0;
+        if (given("progress") !== undefined) {
+            const p = Number(given("progress"));
+            now.progress = Number.isFinite(p) ? p : 0;
+        }
         if (given("progress-visible") !== undefined)
             now.progressVisible = given("progress-visible") === true;
-        entries = Object.assign({}, entries, { [id]: now });
+        const next = Object.assign(Object.create(null), entries);
+        next[id] = now;
+        entries = next;
     }
 
     Process {

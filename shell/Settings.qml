@@ -156,7 +156,7 @@ Singleton {
     // stale extraKeys from clobbering keys written by System Settings.
     property bool reloading: true
     // Extra keys written by Settings (Preferences.set) that aren't shell-owned.
-    property var extraKeys: ({})
+    property var extraKeys: Object.create(null)
     property string lastWritten: ""
     readonly property var managedKeys: [
         "dock", "dockFolders", "appearance", "dark", "accent", "accentMode", "glassTint",
@@ -185,7 +185,7 @@ Singleton {
         return v;
     }
     function absorbExtras(rawText) {
-        if (!rawText) return;
+        if (!rawText || rawText.length > (8 << 20)) return;
         try {
             const parsed = JSON.parse(rawText);
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
@@ -201,7 +201,7 @@ Singleton {
         } catch (_) {}
     }
     function buildJson() {
-        const merged = Object.assign({}, extraKeys);
+        const merged = Object.assign(Object.create(null), extraKeys);
         for (let i = 0; i < managedKeys.length; i++) {
             const key = managedKeys[i];
             merged[key] = toPlain(adapter[key]);
