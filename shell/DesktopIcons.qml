@@ -50,6 +50,8 @@ Item {
     signal menuRequested(real x, real y)
     // A plain left click on empty wallpaper (no selection cleared, no drag).
     signal wallpaperClicked()
+    // ⇧⌘N on the Desktop creates a new folder and selects it inline.
+    signal newFolderRequested()
 
     focus: chosen.length > 0 && renaming === ""
 
@@ -478,7 +480,12 @@ Item {
             return;
         }
         if (cmd && event.key === Qt.Key_J) {
-            Session.settings("dock");
+            Popups.openDesktopViewOptions(desk.screen ?? Quickshell.screens[0]);
+            event.accepted = true;
+            return;
+        }
+        if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_N) {
+            desk.newFolderRequested();
             event.accepted = true;
             return;
         }
