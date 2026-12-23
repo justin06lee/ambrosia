@@ -779,6 +779,24 @@ Window {
     function setShown(id, shown) {
         Prefs.setHidden(id, !shown);
     }
+    function setCalendarColor(id, color) {
+        const cal = calendarOf(id);
+        if (cal !== null)
+            updateCalendar(id, cal.name, color);
+    }
+    function showOnlyCalendar(id) {
+        for (const cal of calendars)
+            Prefs.setHidden(cal.id, cal.id !== id);
+    }
+    function showAllCalendars() {
+        for (const cal of calendars)
+            Prefs.setHidden(cal.id, false);
+    }
+    function exportCalendarById(id) {
+        const cal = calendarOf(id);
+        if (cal !== null)
+            App.exportTo(win, cal.name, Logic.exportText(cal));
+    }
     // Pending invitations (events with ORGANIZER + PARTSTAT=NEEDS-ACTION) for the Inbox popover.
     readonly property var invitations: {
         revision;

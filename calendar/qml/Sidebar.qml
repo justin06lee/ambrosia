@@ -394,10 +394,41 @@ Rectangle {
         id: menu
         // The calendar it is about, or none (a click on nothing).
         property string about: ""
+        readonly property var aboutCal: about !== "" ? sidebar.window.calendarOf(about) : null
         Platform.MenuItem { visible: menu.about !== ""; text: "Get Info"; onTriggered: sidebar.window.calendarInfo(menu.about) }
         Platform.MenuItem { visible: menu.about !== ""; text: "Rename"; onTriggered: sidebar.window.renaming = menu.about }
+        Platform.Menu {
+            id: colorMenu
+            title: "Color"
+            visible: menu.about !== ""
+            Instantiator {
+                model: Logic.colors
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    checkable: true
+                    checked: menu.aboutCal !== null && menu.aboutCal.color === modelData.value
+                    onTriggered: sidebar.window.setCalendarColor(menu.about, modelData.value)
+                }
+                onObjectAdded: (index, object) => colorMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => colorMenu.removeItem(object)
+            }
+        }
+        Platform.MenuSeparator { visible: menu.about !== "" }
+        Platform.MenuItem {
+            visible: menu.about !== "" && sidebar.window.calendars.length > 1
+            text: "Show Only This Calendar"
+            onTriggered: sidebar.window.showOnlyCalendar(menu.about)
+        }
+        Platform.MenuItem {
+            visible: sidebar.window.hidden.length > 0
+            text: "Show All Calendars"
+            onTriggered: sidebar.window.showAllCalendars()
+        }
+        Platform.MenuItem { visible: menu.about !== ""; text: "Export…"; onTriggered: sidebar.window.exportCalendarById(menu.about) }
         Platform.MenuItem { visible: menu.about !== ""; text: "Delete"; enabled: sidebar.window.calendars.length > 1; onTriggered: sidebar.window.deleteCalendar(menu.about) }
         Platform.MenuSeparator { visible: menu.about !== "" }
         Platform.MenuItem { text: "New Calendar"; onTriggered: sidebar.window.newCalendar() }
+        Platform.MenuItem { text: "New Calendar Subscription…"; onTriggered: sidebar.window.newSubscription() }
     }
 }
