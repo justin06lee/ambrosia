@@ -435,6 +435,32 @@ PanelWindow {
                             } else {
                                 items.push({ text: "Open", action: () => Apps.activate(row) });
                             }
+                            if (id === "org.ambrosia.notes") {
+                                items.push({ text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) });
+                            } else if (id === "org.ambrosia.mail") {
+                                items.push({ text: "New Message", action: () => Session.run(["ambrosia-mail", "mailto:"]) });
+                            } else if (id === "org.ambrosia.messages") {
+                                items.push({ text: "New Message", action: () => Session.run(["ambrosia-messages", "--new"]) });
+                            } else if (id === "org.ambrosia.calendar") {
+                                items.push({ text: "New Event", action: () => Session.run(["ambrosia-calendar", "--new"]) });
+                            } else if (id === "org.ambrosia.reminders") {
+                                items.push({ text: "New Reminder", action: () => Session.run(["ambrosia-reminders", "--new"]) });
+                            } else if (id === "org.ambrosia.textedit") {
+                                items.push({ text: "New Document", action: () => Session.run(["ambrosia-textedit", "--new"]) });
+                            } else if (id === "org.ambrosia.settings") {
+                                items.push({
+                                    text: "Open Pane",
+                                    submenu: () => [
+                                        { text: "Appearance", action: () => Session.settings("appearance") },
+                                        { text: "Desktop & Dock", action: () => Session.settings("dock") },
+                                        { text: "Displays", action: () => Session.settings("displays") },
+                                        { text: "Sound", action: () => Session.settings("sound") },
+                                        { text: "Wi‑Fi", action: () => Session.settings("wifi") },
+                                        { text: "Bluetooth", action: () => Session.settings("bluetooth") },
+                                        { text: "Wallpaper", action: () => Session.settings("wallpaper") },
+                                    ]
+                                });
+                            }
                             const optRows = [];
                             if (!anchored) {
                                 optRows.push({

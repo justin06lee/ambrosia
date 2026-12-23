@@ -73,6 +73,9 @@ QtObject {
         function onOpenRequested(files) {
             main.open(files);
         }
+        function onNewDocumentRequested() {
+            main.newDocument();
+        }
         function onRaiseRequested() {
             if (main.windows.length > 0)
                 App.activate(main.windows[main.windows.length - 1]);
