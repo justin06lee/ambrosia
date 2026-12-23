@@ -144,8 +144,8 @@ Item {
         height: parent.height - 96
         radius: 14
         color: "#1e1c1b"
-        border.width: 0.5
-        border.color: "#383533"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: Theme.increaseContrast ? "#8e8d8b" : Theme.showBorders ? Qt.rgba(1, 1, 1, 0.36) : "#383533"
         clip: true
 
         Flickable {

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Calculator
 import "units.mjs" as Units
@@ -123,8 +124,8 @@ Window {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     fillColor: "#3d3935"
-                    strokeColor: "#53504d"
-                    strokeWidth: 1
+                    strokeColor: Theme.increaseContrast ? "#a8a7a5" : Theme.showBorders ? Qt.rgba(1, 1, 1, 0.42) : "#53504d"
+                    strokeWidth: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 1
                     joinStyle: ShapePath.RoundJoin
                     PathSvg {
                         path: "M 22.5 0.5 L 307.5 0.5 Q 329.5 0.5 329.5 22.5 L 329.5 437.5 Q 329.5 459.5 307.5 459.5 L 179 459.5 Q 175 459.9 172.5 463.1 L 166.8 470.9 Q 165 472.9 163.2 470.9 L 157.5 463.1 Q 155 459.9 151 459.5 L 22.5 459.5 Q 0.5 459.5 0.5 437.5 L 0.5 22.5 Q 0.5 0.5 22.5 0.5 Z"
@@ -142,7 +143,10 @@ Window {
             radius: 12
             color: "#1c1c1c"
             border.width: 1
-            border.color: search.activeFocus ? "transparent" : "#514f4c"
+            border.color: search.activeFocus ? "transparent"
+                : Theme.increaseContrast ? "#9e9d9b"
+                : Theme.showBorders ? Qt.rgba(1, 1, 1, 0.36)
+                : "#514f4c"
 
             Rectangle {
                 visible: search.activeFocus
@@ -189,11 +193,29 @@ Window {
                     const idx = picker.highlighted >= 0 ? picker.highlighted : 0;
                     if (picker.listed.length > idx) picker.choose(picker.listed[idx].id);
                 }
+                Keys.onEnterPressed: {
+                    const idx = picker.highlighted >= 0 ? picker.highlighted : 0;
+                    if (picker.listed.length > idx) picker.choose(picker.listed[idx].id);
+                }
                 Keys.onPressed: (event) => {
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         picker.close();
                         event.accepted = true;
                     }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; unitSearchMenu.open(); }
+                }
+                Platform.Menu {
+                    id: unitSearchMenu
+                    Platform.MenuItem { text: "Cut"; enabled: search.selectedText.length > 0; onTriggered: search.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: search.selectedText.length > 0; onTriggered: search.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: search.canPaste; onTriggered: search.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: search.text.length > 0; onTriggered: search.selectAll() }
+                    Platform.MenuItem { text: "Clear"; enabled: search.text.length > 0; onTriggered: { search.text = ""; picker.query = ""; } }
                 }
                 Accessible.name: "Search all units"
 
