@@ -115,6 +115,11 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("cron 0 9 * * 1-5")?.answer).toBe("At 09:00 · Mon–Fri");
         expect(evaluateQuickInfo("cron */15 * * * *")?.answer).toBe("Every 15 minutes");
         expect(evaluateQuickInfo("pass 20")?.answer.length).toBe(20);
+        expect(evaluateQuickInfo("time seoul", refNow)?.detail).toContain("Asia/Seoul");
+        expect(evaluateQuickInfo("tokyo time", refNow, { clock24: true })?.copyValue).toMatch(/^\d{2}:\d{2}$/);
+        expect(evaluateQuickInfo("3pm utc in kst", refNow)?.answer).toBe("12:00 AM (+1d)");
+        expect(evaluateQuickInfo("14:00 utc to kst", refNow, { clock24: true })?.answer).toBe("23:00");
+        expect(evaluateQuickInfo("9:30 am est to pst", refNow)?.answer).toBe("6:30 AM");
 
         const uuid = evaluateQuickInfo("uuid");
         expect(uuid?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
