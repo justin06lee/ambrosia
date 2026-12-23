@@ -64,6 +64,20 @@ Storage::Storage(QObject *parent)
         Q_EMIT changed();
         next();
     });
+    connect(&m_du, &QProcess::errorOccurred, this, [this](QProcess::ProcessError err) {
+        if (err != QProcess::FailedToStart || m_scanning < 0)
+            return;
+        m_sizes[m_scanning] = 0;
+        Q_EMIT changed();
+        next();
+    });
+    connect(&m_detailDu, &QProcess::errorOccurred, this, [this](QProcess::ProcessError err) {
+        if (err != QProcess::FailedToStart)
+            return;
+        m_details.clear();
+        m_detailsLoading = false;
+        Q_EMIT detailsChanged();
+    });
     connect(&m_detailDu, &QProcess::finished, this, [this](int, QProcess::ExitStatus) {
         struct Entry {
             QString name;
@@ -174,7 +188,10 @@ void Storage::loadCategory(const QString &name)
     }
     m_detailsLoading = true;
     Q_EMIT detailsChanged();
-    m_detailDu.start(u"ionice"_s, QStringList{u"-c3"_s, u"nice"_s, u"-n19"_s, u"du"_s, u"-xbd"_s, u"1"_s} + paths);
+    if (!QStandardPaths::findExecutable(u"ionice"_s).isEmpty())
+        m_detailDu.start(u"ionice"_s, QStringList{u"-c3"_s, u"nice"_s, u"-n19"_s, u"du"_s, u"-xbd"_s, u"1"_s} + paths);
+    else
+        m_detailDu.start(u"du"_s, QStringList{u"-xbd"_s, u"1"_s} + paths);
 }
 
 void Storage::revealInFiles(const QString &path) const
@@ -241,7 +258,10 @@ void Storage::next()
         next();
         return;
     }
-    m_du.start(u"ionice"_s, QStringList{u"-c3"_s, u"nice"_s, u"-n19"_s, u"du"_s, u"-xsbc"_s} + paths);
+    if (!QStandardPaths::findExecutable(u"ionice"_s).isEmpty())
+        m_du.start(u"ionice"_s, QStringList{u"-c3"_s, u"nice"_s, u"-n19"_s, u"du"_s, u"-xsbc"_s} + paths);
+    else
+        m_du.start(u"du"_s, QStringList{u"-xsbc"_s} + paths);
 }
 
 QString Storage::volume() const
@@ -293,6 +313,8 @@ bool Storage::emptyTrash() const
 
 void Storage::setEmptyTrash(bool on)
 {
+    if (dryRun(on ? "enable automatic Trash cleanup after 30 days (ktrashrc)" : "disable automatic Trash cleanup (ktrashrc)"))
+        return;
     KConfigGroup group = trashSettings();
     group.writeEntry("UseTimeLimit", on);
     group.writeEntry("Days", 30);

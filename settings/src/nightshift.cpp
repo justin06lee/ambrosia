@@ -1,4 +1,5 @@
 #include "nightshift.h"
+#include "dryrun.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -74,6 +75,10 @@ void NightShift::read()
 
 void NightShift::write()
 {
+    if (dryRun("write Night Shift settings (kwinrc/knighttimerc)")) {
+        Q_EMIT changed();
+        return;
+    }
     KSharedConfigPtr config = kwinrc();
     KConfigGroup group = config->group(QStringLiteral("NightColor"));
     // KWin hears of it from the Notify flag (a KConfigWatcher); reconfigure
@@ -119,9 +124,13 @@ void NightShift::setManual(bool on)
     if (m_manual == on)
         return;
     m_manual = on;
-    QProcess::startDetached(QStringLiteral("systemctl"), {QStringLiteral("--user"), QStringLiteral("stop"), kTimer + QStringLiteral(".timer")});
+    if (!dryRun(on ? "enable Night Shift until tomorrow" : "disable manual Night Shift")) {
+        QProcess stop;
+        stop.start(QStringLiteral("systemctl"), {QStringLiteral("--user"), QStringLiteral("stop"), kTimer + QStringLiteral(".timer")});
+        stop.waitForFinished(500);
+    }
     write();
-    if (!on)
+    if (!on || dryRun("schedule Night Shift turn-off timer"))
         return;
     // Until 7:00 AM next morning (same day if toggled before 7:00 AM, matching macOS Night Shift).
     const QDateTime now = QDateTime::currentDateTime();

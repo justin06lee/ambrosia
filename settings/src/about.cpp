@@ -1,4 +1,5 @@
 #include "about.h"
+#include "dryrun.h"
 
 #include <QClipboard>
 #include <QDBusConnection>
@@ -221,7 +222,10 @@ QString packageVersion()
             const qsizetype at = desc.indexOf(QStringLiteral("%NAME%"));
             if (at < 0 || desc.value(at + 1) != package)
                 continue;
-            const QString version = desc.value(desc.indexOf(QStringLiteral("%VERSION%")) + 1);
+            const qsizetype vat = desc.indexOf(QStringLiteral("%VERSION%"));
+            if (vat < 0 || vat + 1 >= desc.size())
+                continue;
+            const QString version = desc.value(vat + 1);
             static const QRegularExpression build(QStringLiteral("^(\\d+(?:\\.\\d+)*)\\.r(\\d+)\\."));
             if (const auto m = build.match(version); m.hasMatch())
                 return QStringLiteral("%1 (r%2)").arg(m.captured(1), m.captured(2));
@@ -295,6 +299,10 @@ void About::setComputerName(const QString &name)
     const QString wanted = name.trimmed();
     if (wanted.isEmpty() || wanted == m_name) {
         Q_EMIT computerNameChanged(); // puts the field back
+        return;
+    }
+    if (dryRun(qPrintable(QStringLiteral("set computer name to %1 (hostnamed)").arg(wanted)))) {
+        Q_EMIT computerNameChanged();
         return;
     }
     QDBusMessage call = QDBusMessage::createMethodCall(hostnamed, hostnamedPath, hostnamed, QStringLiteral("SetPrettyHostname"));

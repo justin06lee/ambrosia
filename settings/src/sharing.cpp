@@ -48,6 +48,7 @@ void Sharing::read()
         m_remoteLogin = unit.property("ActiveState").toString() == "active"_L1;
     } else {
         m_available = false;
+        m_remoteLogin = false;
     }
 
     // Printer Sharing via CUPS (`cupsctl`).
@@ -123,7 +124,9 @@ void Sharing::setPrinterSharing(bool on)
         proc->deleteLater();
         read();
     });
-    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError) {
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        if (err != QProcess::FailedToStart)
+            return;
         proc->deleteLater();
         read();
     });
