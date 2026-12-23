@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Finder's toolbar: back and forward, the folder's name, then on the right
@@ -47,10 +48,22 @@ Item {
             height: 24
             radius: 6
             color: panelBar.btnFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24)
 
             Item {
+                id: pBackBtn
                 width: 23; height: 24
                 opacity: toolbar.finder.canGoBack ? 1 : 0.35
+                activeFocusOnTab: toolbar.finder.canGoBack
+                Accessible.role: Accessible.Button
+                Accessible.name: "Back"
+                Keys.onSpacePressed: (event) => { if (toolbar.finder.canGoBack) { toolbar.finder.back(); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if (toolbar.finder.canGoBack) { toolbar.finder.back(); event.accepted = true; } }
+                Rectangle {
+                    visible: pBackBtn.activeFocus
+                    anchors.fill: parent; radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                }
                 Glyph { anchors.centerIn: parent; name: "back"; size: 15; color: Theme.color.label.primary }
                 MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoBack; onClicked: toolbar.finder.back() }
             }
@@ -59,8 +72,18 @@ Item {
                 color: panelBar.btnRule
             }
             Item {
+                id: pFwdBtn
                 x: 23; width: 23; height: 24
                 opacity: toolbar.finder.canGoForward ? 1 : 0.35
+                activeFocusOnTab: toolbar.finder.canGoForward
+                Accessible.role: Accessible.Button
+                Accessible.name: "Forward"
+                Keys.onSpacePressed: (event) => { if (toolbar.finder.canGoForward) { toolbar.finder.forward(); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if (toolbar.finder.canGoForward) { toolbar.finder.forward(); event.accepted = true; } }
+                Rectangle {
+                    visible: pFwdBtn.activeFocus
+                    anchors.fill: parent; radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                }
                 Glyph { anchors.centerIn: parent; name: "forward"; size: 15; color: Theme.color.label.primary }
                 MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoForward; onClicked: toolbar.finder.forward() }
             }
@@ -75,6 +98,14 @@ Item {
             height: 24
             radius: 6
             color: pViewMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
+            border.width: pView.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: pView.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "View"
+            Keys.onSpacePressed: (event) => { pViewMenu.openOver(pView); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { pViewMenu.openOver(pView); event.accepted = true; }
+            Keys.onDownPressed: (event) => { pViewMenu.openOver(pView); event.accepted = true; }
 
             Glyph {
                 x: 11
@@ -112,6 +143,14 @@ Item {
             height: 24
             radius: 6
             color: pGroupMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
+            border.width: pGroup.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: pGroup.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Sort"
+            Keys.onSpacePressed: (event) => { pSortMenu.openOver(pGroup); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { pSortMenu.openOver(pGroup); event.accepted = true; }
+            Keys.onDownPressed: (event) => { pSortMenu.openOver(pGroup); event.accepted = true; }
 
             Glyph {
                 x: 12
@@ -154,6 +193,29 @@ Item {
             height: 24
             radius: 6
             color: pLocMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
+            border.width: pLoc.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: pLoc.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: toolbar.finder.placeName
+            function openLocationPopup() {
+                const raw = toolbar.finder.url.toString();
+                if (!raw.startsWith("file://")) return;
+                const path = decodeURIComponent(raw.slice(7)).replace(/\/+$/, "") || "/";
+                const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
+                const list = [];
+                for (let i = parts.length; i >= 1; i--) {
+                    const sub = "/" + parts.slice(0, i).join("/");
+                    list.push({ value: "file://" + sub, text: parts[i - 1] });
+                }
+                list.push({ value: "file:///", text: "/" });
+                pLocMenu.items = list;
+                pLocMenu.current = "file://" + path;
+                pLocMenu.openOver(pLoc);
+            }
+            Keys.onSpacePressed: (event) => { openLocationPopup(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { openLocationPopup(); event.accepted = true; }
+            Keys.onDownPressed: (event) => { openLocationPopup(); event.accepted = true; }
 
             // Two-tone macOS blue folder icon (14×12 pt)
             Item {
@@ -189,21 +251,7 @@ Item {
                 id: pLocMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: {
-                    const raw = toolbar.finder.url.toString();
-                    if (!raw.startsWith("file://")) return;
-                    const path = decodeURIComponent(raw.slice(7)).replace(/\/+$/, "") || "/";
-                    const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
-                    const list = [];
-                    for (let i = parts.length; i >= 1; i--) {
-                        const sub = "/" + parts.slice(0, i).join("/");
-                        list.push({ value: "file://" + sub, text: parts[i - 1] });
-                    }
-                    list.push({ value: "file:///", text: "/" });
-                    pLocMenu.items = list;
-                    pLocMenu.current = "file://" + path;
-                    pLocMenu.openOver(pLoc);
-                }
+                onClicked: pLoc.openLocationPopup()
             }
             PopupMenu {
                 id: pLocMenu
@@ -221,7 +269,10 @@ Item {
             radius: 6
             color: Theme.dark ? "#191818" : "#ffffff"
             border.width: 1
-            border.color: panelSearchInput.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
+            border.color: panelSearchInput.activeFocus ? "transparent"
+                : ((Theme.increaseContrast || Theme.showBorders)
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.30))
+                    : (Theme.dark ? "#313030" : "#eeeeee"))
 
             Rectangle {
                 visible: panelSearchInput.activeFocus
@@ -251,11 +302,40 @@ Item {
                 selectedTextColor: Theme.color.label.primary
                 selectByMouse: true
                 renderType: Text.NativeRendering
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Search"
                 onTextEdited: {
                     if (text !== "" && !toolbar.finder.searchOpen)
                         toolbar.finder.openSearch();
                     if (toolbar.finder.searchQuery !== undefined)
                         toolbar.finder.searchQuery = text;
+                }
+                Keys.onEscapePressed: {
+                    text = "";
+                    if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = "";
+                    if (toolbar.finder.closeSearch) toolbar.finder.closeSearch();
+                }
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        text = "";
+                        if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = "";
+                        if (toolbar.finder.closeSearch) toolbar.finder.closeSearch();
+                        event.accepted = true;
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; panelSearchMenu.open(); }
+                }
+                Platform.Menu {
+                    id: panelSearchMenu
+                    Platform.MenuItem { text: "Cut"; enabled: panelSearchInput.selectedText.length > 0; onTriggered: { panelSearchInput.cut(); if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = panelSearchInput.text; } }
+                    Platform.MenuItem { text: "Copy"; enabled: panelSearchInput.selectedText.length > 0; onTriggered: panelSearchInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: panelSearchInput.canPaste; onTriggered: { panelSearchInput.paste(); if (panelSearchInput.text !== "" && !toolbar.finder.searchOpen) toolbar.finder.openSearch(); if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = panelSearchInput.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: panelSearchInput.text.length > 0; onTriggered: panelSearchInput.selectAll() }
+                    Platform.MenuItem { text: "Clear"; enabled: panelSearchInput.text.length > 0; onTriggered: { panelSearchInput.text = ""; if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = ""; } }
                 }
                 Label {
                     visible: panelSearchInput.text === ""
