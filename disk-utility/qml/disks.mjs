@@ -9,7 +9,7 @@
 // MB, two from GB up, with the zeros at the end left off (245.11 GB,
 // 524.3 MB, 1 TB).
 export function sizeText(bytes) {
-    if (!(bytes > 0))
+    if (!Number.isFinite(bytes) || !(bytes > 0))
         return "Zero KB";
     if (bytes < 1000)
         return bytes + (bytes === 1 ? " byte" : " bytes");

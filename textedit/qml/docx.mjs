@@ -231,8 +231,8 @@ function runProps(rPr, theme) {
         }
         case "w:sz": {
             const size = Number(value) / 2;
-            if (size > 0)
-                out.size = size;
+            if (Number.isFinite(size) && size > 0)
+                out.size = Math.max(1, Math.min(2000, size));
             break;
         }
         case "w:b": out.bold = isOn(c); break;

@@ -743,11 +743,11 @@ export function parse(source, decode) {
         case "uc": state.uc = value; break;
         case "u":
             emit(value > 0xffff && value <= 0x10ffff ? String.fromCodePoint(value) : String.fromCharCode(value < 0 ? value + 65536 : value));
-            skip = state.uc;
+            skip = Math.max(0, Math.min(64, state.uc));
             break;
         case "f": c.f = value; break;
-        case "fs": c.fs = value; c.milli = 0; break;
-        case "fsmilli": c.milli = value; break;
+        case "fs": c.fs = Math.max(2, Math.min(4000, value)); c.milli = 0; break;
+        case "fsmilli": c.milli = Math.max(1000, Math.min(2000000, value)); break;
         case "b": c.b = on; break;
         case "i": c.i = on; break;
         case "ul": case "uld": case "uldb": case "ulw": case "ulth": case "uldash": case "ulwave": c.ul = on; break;
