@@ -33,6 +33,11 @@ class Access : public QObject
     Q_PROPERTY(bool stickyKeys READ stickyKeys WRITE setStickyKeys NOTIFY changed)
     Q_PROPERTY(bool slowKeys READ slowKeys WRITE setSlowKeys NOTIFY changed)
     Q_PROPERTY(bool mouseKeys READ mouseKeys WRITE setMouseKeys NOTIFY changed)
+    Q_PROPERTY(bool invertColors READ invertColors WRITE setInvertColors NOTIFY changed)
+    Q_PROPERTY(QString scrollZoomModifier READ scrollZoomModifier WRITE setScrollZoomModifier NOTIFY changed)
+    // 0 (slow, 800 ms) .. 1 (fast, 200 ms); default 400 ms (~0.67).
+    Q_PROPERTY(qreal doubleClickSpeed READ doubleClickSpeed WRITE setDoubleClickSpeed NOTIFY changed)
+    Q_PROPERTY(bool monoAudio READ monoAudio WRITE setMonoAudio NOTIFY changed)
 
 public:
     explicit Access(QObject *parent = nullptr);
@@ -64,6 +69,14 @@ public:
     void setSlowKeys(bool on);
     bool mouseKeys() const;
     void setMouseKeys(bool on);
+    bool invertColors() const;
+    void setInvertColors(bool on);
+    QString scrollZoomModifier() const;
+    void setScrollZoomModifier(const QString &modifier);
+    qreal doubleClickSpeed() const;
+    void setDoubleClickSpeed(qreal value);
+    bool monoAudio() const;
+    void setMonoAudio(bool on);
 
 public Q_SLOTS:
     // Reads the files again (another program may have changed them).

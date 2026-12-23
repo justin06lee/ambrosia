@@ -6,6 +6,7 @@
 #include <KSharedConfig>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QProcess>
 #include <algorithm>
 #include <cmath>
 
@@ -297,4 +298,87 @@ bool Access::mouseKeys() const
 void Access::setMouseKeys(bool on)
 {
     setAccess("Mouse", "MouseKeys", on);
+}
+
+bool Access::invertColors() const
+{
+    return plugin("invertEnabled", false);
+}
+void Access::setInvertColors(bool on)
+{
+    if (on == invertColors())
+        return;
+    setPlugin("invertEnabled", "invert", on);
+    if (on && !dryRun("toggle KWin's invert effect")) {
+        QDBusMessage call = QDBusMessage::createMethodCall(
+            u"org.kde.kglobalaccel"_s, u"/component/kwin"_s,
+            u"org.kde.kglobalaccel.Component"_s, u"invokeShortcut"_s);
+        call.setArguments({u"Invert"_s});
+        QDBusConnection::sessionBus().call(call, QDBus::NoBlock);
+    }
+}
+
+QString Access::scrollZoomModifier() const
+{
+    const QString raw = file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("PointerAxisGestureModifiers", u"Control"_s);
+    if (raw.contains(u"Alt"_s, Qt::CaseInsensitive))
+        return u"option"_s;
+    if (raw.contains(u"Meta"_s, Qt::CaseInsensitive))
+        return u"command"_s;
+    return u"control"_s;
+}
+void Access::setScrollZoomModifier(const QString &modifier)
+{
+    const QString kwinMod = modifier == u"option"_s ? u"Alt"_s
+        : modifier == u"command"_s ? u"Meta"_s
+        : u"Control"_s;
+    if (!dryRun(qPrintable(u"set KWin's scroll zoom modifier to %1"_s.arg(kwinMod)))) {
+        KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
+        group.writeEntry("PointerAxisGestureModifiers", kwinMod, KConfig::Notify);
+        group.sync();
+        if (zoom())
+            effect("reconfigureEffect", "zoom");
+    }
+    Q_EMIT changed();
+}
+
+qreal Access::doubleClickSpeed() const
+{
+    // Slow = 800 ms (0.0) .. Fast = 200 ms (1.0); KDE default = 400 ms.
+    const int ms = file(u"kdeglobals"_s)->group(u"KDE"_s).readEntry("DoubleClickInterval", 400);
+    return std::clamp((800.0 - ms) / 600.0, 0.0, 1.0);
+}
+void Access::setDoubleClickSpeed(qreal value)
+{
+    const int ms = std::clamp(int(std::lround(800.0 - std::clamp(value, 0.0, 1.0) * 600.0)), 200, 800);
+    if (!dryRun(qPrintable(u"set double-click interval to %1 ms (kdeglobals)"_s.arg(ms)))) {
+        KConfigGroup group = file(u"kdeglobals"_s)->group(u"KDE"_s);
+        group.writeEntry("DoubleClickInterval", ms, KConfig::Notify);
+        group.sync();
+        notifyApps(4);
+    }
+    Q_EMIT changed();
+}
+
+bool Access::monoAudio() const
+{
+    return file(u"ambrosiarc"_s)->group(u"Accessibility"_s).readEntry("MonoAudio", false);
+}
+void Access::setMonoAudio(bool on)
+{
+    if (!dryRun(qPrintable(u"set mono audio to %1"_s.arg(on ? u"on"_s : u"off"_s)))) {
+        KConfigGroup ours = file(u"ambrosiarc"_s)->group(u"Accessibility"_s);
+        ours.writeEntry("MonoAudio", on);
+        ours.sync();
+        if (on) {
+            QProcess::startDetached(u"sh"_s, {u"-c"_s,
+                u"pactl list short sinks | grep -q ambrosia_mono || "
+                "pactl load-module module-remap-sink sink_name=ambrosia_mono channels=2 channel_map=mono,mono remix=yes && "
+                "pactl set-default-sink ambrosia_mono"_s});
+        } else {
+            QProcess::startDetached(u"sh"_s, {u"-c"_s,
+                u"for id in $(pactl list short modules | awk '/sink_name=ambrosia_mono/{print $1}'); do pactl unload-module \"$id\"; done"_s});
+        }
+    }
+    Q_EMIT changed();
 }
