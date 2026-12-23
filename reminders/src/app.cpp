@@ -452,11 +452,15 @@ QVariantMap App::readIcsFile(const QUrl &url) const
     const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
     const QFileInfo info(path);
     QFile file(path);
-    if (path.isEmpty() || !info.isFile() || info.size() > 16 * 1024 * 1024 || !file.open(QIODevice::ReadOnly))
+    constexpr qint64 maxBytes = 16 * 1024 * 1024;
+    if (path.isEmpty() || !info.isFile() || info.size() > maxBytes || !file.open(QIODevice::ReadOnly))
+        return {};
+    const QByteArray raw = file.read(maxBytes + 1);
+    if (raw.size() > maxBytes)
         return {};
     return {
         {QStringLiteral("name"), info.completeBaseName()},
-        {QStringLiteral("text"), QString::fromUtf8(file.readAll())},
+        {QStringLiteral("text"), QString::fromUtf8(raw)},
     };
 }
 

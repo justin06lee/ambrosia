@@ -201,10 +201,13 @@ QVariantMap App::readFile(const QUrl &file) const
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     const QFileInfo info(path);
     QFile source(path);
-    // (Sixteen megabytes: as the Store's largest.)
-    if (!info.isFile() || info.size() > 16 * 1024 * 1024 || !source.open(QIODevice::ReadOnly))
+    constexpr qint64 maxBytes = 16 * 1024 * 1024;
+    if (!info.isFile() || info.size() > maxBytes || !source.open(QIODevice::ReadOnly))
         return {};
-    return {{QStringLiteral("name"), info.completeBaseName()}, {QStringLiteral("text"), QString::fromUtf8(source.readAll())}};
+    const QByteArray raw = source.read(maxBytes + 1);
+    if (raw.size() > maxBytes)
+        return {};
+    return {{QStringLiteral("name"), info.completeBaseName()}, {QStringLiteral("text"), QString::fromUtf8(raw)}};
 }
 
 void App::exportTo(QQuickWindow *window, const QString &name, const QString &text)
@@ -755,9 +758,12 @@ QVariantList App::reminderFiles() const
         QFile source(info.absoluteFilePath());
         if (!source.open(QIODevice::ReadOnly))
             continue;
+        const QByteArray raw = source.read(16 * 1024 * 1024 + 1);
+        if (raw.size() > 16 * 1024 * 1024)
+            continue;
         lists.append(QVariantMap{
             {QStringLiteral("id"), info.completeBaseName()},
-            {QStringLiteral("text"), QString::fromUtf8(source.readAll())},
+            {QStringLiteral("text"), QString::fromUtf8(raw)},
             {QStringLiteral("stamp"), info.lastModified().toMSecsSinceEpoch()},
         });
     }
@@ -839,8 +845,11 @@ QStringList App::contactVcards() const
     };
     auto slurpVcf = [&](const QString &path) {
         QFile f(path);
-        if (f.size() <= 4 * 1024 * 1024 && f.open(QIODevice::ReadOnly))
-            out.append(QString::fromUtf8(f.readAll()));
+        if (f.size() <= 4 * 1024 * 1024 && f.open(QIODevice::ReadOnly)) {
+            const QByteArray raw = f.read(4 * 1024 * 1024 + 1);
+            if (raw.size() <= 4 * 1024 * 1024)
+                out.append(QString::fromUtf8(raw));
+        }
     };
     for (const QString &path : singleFiles) {
         if (QFileInfo::exists(path))

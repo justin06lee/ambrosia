@@ -145,10 +145,13 @@ QVariantList Store::read() const
             QFile source(info.absoluteFilePath());
             if (!source.open(QIODevice::ReadOnly))
                 continue;
+            const QByteArray raw = source.read(largest + 1);
+            if (raw.size() > largest)
+                continue;
             notes.append(QVariantMap{
                 {QStringLiteral("folder"), folder},
                 {QStringLiteral("id"), info.completeBaseName()},
-                {QStringLiteral("text"), QString::fromUtf8(source.readAll())},
+                {QStringLiteral("text"), QString::fromUtf8(raw)},
                 {QStringLiteral("stamp"), info.lastModified().toMSecsSinceEpoch()},
             });
         }
@@ -189,8 +192,11 @@ QVariantMap Store::one(const QString &folder, const QString &id) const
     QFile source(path);
     if (path.isEmpty() || info.size() > largest || !source.open(QIODevice::ReadOnly))
         return {};
+    const QByteArray raw = source.read(largest + 1);
+    if (raw.size() > largest)
+        return {};
     return {
-        {QStringLiteral("text"), QString::fromUtf8(source.readAll())},
+        {QStringLiteral("text"), QString::fromUtf8(raw)},
         {QStringLiteral("stamp"), info.lastModified().toMSecsSinceEpoch()},
     };
 }
@@ -336,7 +342,10 @@ QVariantMap Store::readExternalFile(const QString &path) const
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
         return {{QStringLiteral("ok"), false}};
-    const QString raw = QString::fromUtf8(f.readAll());
+    const QByteArray bytes = f.read(largest + 1);
+    if (bytes.size() > largest)
+        return {{QStringLiteral("ok"), false}};
+    const QString raw = QString::fromUtf8(bytes);
     const QString ext = info.suffix().toLower();
     QString markdown = raw;
     if (ext == QLatin1String("html") || ext == QLatin1String("htm")) {

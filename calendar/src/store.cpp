@@ -71,9 +71,12 @@ QVariantList Store::read() const
         QFile source(info.absoluteFilePath());
         if (!source.open(QIODevice::ReadOnly))
             continue;
+        const QByteArray raw = source.read(largest + 1);
+        if (raw.size() > largest)
+            continue;
         lists.append(QVariantMap{
             {QStringLiteral("id"), info.completeBaseName()},
-            {QStringLiteral("text"), QString::fromUtf8(source.readAll())},
+            {QStringLiteral("text"), QString::fromUtf8(raw)},
             {QStringLiteral("stamp"), info.lastModified().toMSecsSinceEpoch()},
         });
     }
