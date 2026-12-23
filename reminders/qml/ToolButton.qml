@@ -9,6 +9,7 @@ Item {
 
     required property Window window
     property string glyph
+    property string label: ""
     property real glyphSize: 19
     property bool usable: true
     readonly property bool pressed: area.pressed && usable
@@ -16,6 +17,23 @@ Item {
 
     width: Look.control
     height: Look.control
+    activeFocusOnTab: usable
+    Accessible.role: Accessible.Button
+    Accessible.name: label !== "" ? label : glyph
+    Keys.onSpacePressed: if (usable) button.clicked()
+    Keys.onReturnPressed: if (usable) button.clicked()
+    Keys.onEnterPressed: if (usable) button.clicked()
+
+    Rectangle {
+        visible: button.activeFocus
+        anchors.centerIn: parent
+        width: parent.width - 4
+        height: 30
+        radius: height / 2
+        color: "transparent"
+        border.width: 2.5
+        border.color: Qt.alpha(Theme.accent.bg, 0.65)
+    }
 
     Rectangle {
         anchors.centerIn: parent
