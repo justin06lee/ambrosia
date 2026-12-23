@@ -110,6 +110,11 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("aspect 2560x1600")?.detail).toContain("16:10");
         expect(evaluateQuickInfo("5 GB at 100 Mbps")?.answer).toBe("6m 40s");
         expect(evaluateQuickInfo("500 MB at 1 Gbps")?.answer).toBe("4.0s");
+        expect(evaluateQuickInfo("days between 2026-01-01 and 2026-12-23")?.answer).toBe("356 days");
+        expect(evaluateQuickInfo("unix 2026-12-25")?.answer).toBe("1798156800");
+        expect(evaluateQuickInfo("cron 0 9 * * 1-5")?.answer).toBe("At 09:00 · Mon–Fri");
+        expect(evaluateQuickInfo("cron */15 * * * *")?.answer).toBe("Every 15 minutes");
+        expect(evaluateQuickInfo("pass 20")?.answer.length).toBe(20);
 
         const uuid = evaluateQuickInfo("uuid");
         expect(uuid?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);

@@ -929,6 +929,79 @@ export function evaluateQuickInfo(raw, now = new Date()) {
         }
     }
 
+    // Days between two ISO dates: "days between 2026-01-01 and 2026-12-23"
+    const betweenM = low.match(/^days?\s+between\s+(\d{4}-\d{2}-\d{2})\s+(?:and|to|-)\s+(\d{4}-\d{2}-\d{2})$/);
+    if (betweenM) {
+        const d1 = Date.parse(betweenM[1] + "T00:00:00Z");
+        const d2 = Date.parse(betweenM[2] + "T00:00:00Z");
+        if (Number.isFinite(d1) && Number.isFinite(d2)) {
+            const diff = Math.abs(Math.round((d2 - d1) / 86400000));
+            const weeks = Math.floor(diff / 7), rem = diff % 7;
+            const wk = weeks > 0 ? (rem > 0 ? ` · ${weeks}w ${rem}d` : ` · ${weeks} weeks`) : "";
+            const ans = `${diff} ${diff === 1 ? "day" : "days"}`;
+            return { answer: ans, copyValue: String(diff), detail: `${betweenM[1]} to ${betweenM[2]}${wk}`, category: "Date", icon: "org.ambrosia.calendar" };
+        }
+    }
+
+    // ISO date to Unix epoch timestamp: "unix 2026-12-25" or "timestamp 2026-12-25"
+    const toEpochM = low.match(/^(?:unix|timestamp|epoch)\s+(\d{4}-\d{2}-\d{2})(?:[t\s](\d{2}:\d{2}(?::\d{2})?))?$/);
+    if (toEpochM) {
+        const iso = `${toEpochM[1]}T${toEpochM[2] ? (toEpochM[2].length === 5 ? toEpochM[2] + ":00" : toEpochM[2]) : "00:00:00"}Z`;
+        const ms = Date.parse(iso);
+        if (Number.isFinite(ms)) {
+            const sec = String(Math.floor(ms / 1000));
+            return { answer: sec, copyValue: sec, detail: `${iso} -> Unix timestamp`, category: "Date", icon: "preferences-system-time" };
+        }
+    }
+
+    // Cron expression human decoder: "cron 0 9 * * 1-5" or "cron */15 * * * *"
+    const cronM = s.match(/^cron\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)$/i);
+    if (cronM) {
+        const [, min, hr, dom, mon, dow] = cronM;
+        const DOW = { "0": "Sun", "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" };
+        const fmtDow = (v) => {
+            if (v === "*") return "";
+            if (v === "1-5") return "Mon–Fri";
+            if (v === "0,6" || v === "6,0" || v === "6-7") return "Weekends";
+            if (v.includes("-")) {
+                const [a, b] = v.split("-");
+                if (DOW[a] && DOW[b]) return `${DOW[a]}–${DOW[b]}`;
+            }
+            if (DOW[v]) return DOW[v];
+            return `DOW ${v}`;
+        };
+        let timeStr = "";
+        if (min.startsWith("*/") && hr === "*") {
+            timeStr = `Every ${min.slice(2)} minutes`;
+        } else if (min === "0" && hr.startsWith("*/")) {
+            timeStr = `Every ${hr.slice(2)} hours`;
+        } else if (/^\d+$/.test(min) && /^\d+$/.test(hr)) {
+            timeStr = `At ${hr.padStart(2, "0")}:${min.padStart(2, "0")}`;
+        } else if (min === "*" && hr === "*") {
+            timeStr = "Every minute";
+        } else {
+            timeStr = `min ${min}, hr ${hr}`;
+        }
+        const extras = [];
+        if (dom !== "*") extras.push(`day ${dom}`);
+        if (mon !== "*") extras.push(`month ${mon}`);
+        const dStr = fmtDow(dow);
+        if (dStr) extras.push(dStr);
+        const ans = extras.length > 0 ? `${timeStr} · ${extras.join(", ")}` : timeStr;
+        return { answer: ans, copyValue: ans, detail: `Cron: ${min} ${hr} ${dom} ${mon} ${dow}`, category: "Reference", icon: "preferences-system-time" };
+    }
+
+    // Random password generator: "password" or "pass 20"
+    const passM = low.match(/^(?:pass|password|pw)(?:\s+(\d{1,2}))?$/);
+    if (passM) {
+        const len = Math.max(8, Math.min(64, parseInt(passM[1] || "16", 10)));
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-";
+        let out = "";
+        for (let i = 0; i < len; i++)
+            out += chars[Math.floor(Math.random() * chars.length)];
+        return { answer: out, copyValue: out, detail: `Generated ${len}-character password (Return to copy)`, category: "Conversion", icon: "dialog-password" };
+    }
+
     // Quick UUID v4 generator
     if (low === "uuid" || low === "guid") {
         const hex = "0123456789abcdef";
