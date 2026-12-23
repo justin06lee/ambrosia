@@ -122,6 +122,10 @@ public:
 
     void watch(QProgressBar *bar)
     {
+        if (!bar) {
+            return;
+        }
+        m_bars.removeAll(nullptr);
         if (!m_bars.contains(bar)) {
             m_bars.append(bar);
         }
@@ -148,7 +152,7 @@ protected:
         bool any = false;
         m_bars.removeAll(nullptr);
         for (const QPointer<QProgressBar> &bar : std::as_const(m_bars)) {
-            if (bar->isVisible() && bar->minimum() == bar->maximum()) {
+            if (bar && bar->isVisible() && bar->minimum() == bar->maximum()) {
                 bar->update();
                 any = true;
             }
@@ -825,11 +829,12 @@ bool calendarButton(const QWidget *widget)
 // the pointer into a value: a gap at the bottom unless the dial wraps round.
 qreal dialAngle(const QStyleOptionSlider *dial, int position)
 {
-    const int along = dial->upsideDown ? position : dial->maximum - position;
-    if (dial->maximum == dial->minimum) {
+    const qint64 span = qint64(dial->maximum) - qint64(dial->minimum);
+    if (span <= 0) {
         return M_PI / 2;
     }
-    const qreal share = qreal(along - dial->minimum) / (dial->maximum - dial->minimum);
+    const qint64 offset = dial->upsideDown ? (qint64(position) - qint64(dial->minimum)) : (qint64(dial->maximum) - qint64(position));
+    const qreal share = qBound(0.0, qreal(offset) / qreal(span), 1.0);
     return dial->dialWrapping ? M_PI * 3 / 2 - share * 2 * M_PI : (M_PI * 8 - share * 10 * M_PI) / 6;
 }
 
@@ -899,7 +904,7 @@ void Style::polish(QWidget *widget)
             widget->layout()->setContentsMargins(1, 0, 1, 0);
         }
     }
-    if (auto *view = qobject_cast<QAbstractItemView *>(widget); view && comboOf(parent)) {
+    if (auto *view = qobject_cast<QAbstractItemView *>(widget); view && view->viewport() && comboOf(parent)) {
         view->viewport()->setAutoFillBackground(false);
     }
     // The calendar is one sheet: the bar over its days isn't a band of the
@@ -1609,7 +1614,7 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         drawPrimitive(PE_PanelButtonCommand, option, painter, widget);
         if (button && (button->features & QStyleOptionButton::HasMenu)) {
             Paint paint(painter, option);
-            const QRectF r(option->rect.right() - T::arrowsWidth, option->rect.top(), T::arrowsWidth, option->rect.height());
+            const QRectF r = visualRect(option->direction, option->rect, QRect(option->rect.right() + 1 - int(T::arrowsWidth), option->rect.top(), int(T::arrowsWidth), option->rect.height()));
             chevron(painter, r, Qt::DownArrow, isDefaultButton(button) ? accentText(option) : option->palette.color(QPalette::ButtonText), 3.5);
         }
         return;
@@ -1683,7 +1688,7 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         // With no end in sight, a third of the track is lit.
         const qint64 span = qint64(bar->maximum) - qint64(bar->minimum);
         qreal share = busy ? 1.0 / 3 : qBound(0.0, qreal(qint64(bar->progress) - qint64(bar->minimum)) / qMax<qint64>(1, span), 1.0);
-        qreal lit = share <= 0 ? 0 : qMax<qreal>(progressTrack, length * share);
+        qreal lit = (share <= 0 || length <= 0) ? 0 : qMin(length, qMax<qreal>(progressTrack, length * share));
         // It runs up and down the track while a widget is there to redraw
         // (held centered under Reduce Motion); drawn once, with none, it rests in the middle.
         const bool moving = busy && !a11yPrefs().reduceMotion && qobject_cast<const QProgressBar *>(widget);
@@ -2144,7 +2149,7 @@ QRect Style::subControlRect(ComplexControl control, const QStyleOptionComplex *o
             return flatwise ? QRect(r.left(), r.center().y() - int(T::sliderTrack) / 2 + 1, r.width(), T::sliderTrack)
                             : QRect(r.center().x() - int(T::sliderTrack) / 2 + 1, r.top(), T::sliderTrack, r.height());
         case SC_SliderHandle: {
-            const int travel = (flatwise ? r.width() : r.height()) - knob;
+            const int travel = qMax(0, (flatwise ? r.width() : r.height()) - knob);
             const int at = sliderPositionFromValue(slider->minimum, slider->maximum, slider->sliderPosition, travel, slider->upsideDown);
             return flatwise ? QRect(r.left() + at, r.center().y() - across / 2 + 1, knob, across)
                             : QRect(r.center().x() - across / 2 + 1, r.top() + at, across, knob);
@@ -2333,7 +2338,7 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
         if ((slider->subControls & SC_SliderTickmarks) && slider->tickPosition != QSlider::NoTicks && slider->tickInterval > 0 && slider->maximum >= slider->minimum) {
             // Dots under the track, one a step (bounded so huge ranges cannot overflow or hang painting).
             painter->setBrush(color(m.textTertiary));
-            const int travel = (flatwise ? option->rect.width() : option->rect.height()) - T::sliderKnobWidth;
+            const int travel = qMax(0, (flatwise ? option->rect.width() : option->rect.height()) - int(T::sliderKnobWidth));
             const qint64 span = qint64(slider->maximum) - qint64(slider->minimum);
             qint64 step = slider->tickInterval;
             while (span / step > 200) {
@@ -2476,10 +2481,10 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
         const qreal thick = held || over ? T::scrollbarHover : T::scrollbarThin;
         QRectF thumb = subControlRect(CC_ScrollBar, option, SC_ScrollBarSlider, widget);
         if (flatwise) {
-            thumb = QRectF(thumb.left() + T::scrollbarInset, thumb.bottom() + 1 - T::scrollbarInset - thick, thumb.width() - 2 * T::scrollbarInset, thick);
+            thumb = QRectF(thumb.left() + T::scrollbarInset, thumb.bottom() + 1 - T::scrollbarInset - thick, qMax<qreal>(0.0, thumb.width() - 2 * T::scrollbarInset), thick);
         } else {
             const qreal x = option->direction == Qt::RightToLeft ? thumb.left() + T::scrollbarInset : thumb.right() + 1 - T::scrollbarInset - thick;
-            thumb = QRectF(x, thumb.top() + T::scrollbarInset, thick, thumb.height() - 2 * T::scrollbarInset);
+            thumb = QRectF(x, thumb.top() + T::scrollbarInset, thick, qMax<qreal>(0.0, thumb.height() - 2 * T::scrollbarInset));
         }
         fill(painter, thumb, thick / 2, color(held || over ? m.scrollerHover : m.scroller));
         return;
