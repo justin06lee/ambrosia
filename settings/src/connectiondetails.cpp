@@ -40,16 +40,20 @@ QVariantMap ConnectionDetails::read(const Connection::Ptr &connection, const Dev
          cloned == QLatin1String("random") ? QStringLiteral("rotating") : cloned == QLatin1String("stable") ? QStringLiteral("fixed") : QStringLiteral("off")},
         {QStringLiteral("mtu"), wireless ? wireless->mtu() : wired ? wired->mtu() : 0},
         {QStringLiteral("ipv4Method"),
-         ipv4->method() == Ipv4Setting::Manual ? QStringLiteral("manual") : ipv4->method() == Ipv4Setting::Disabled ? QStringLiteral("off") : QStringLiteral("dhcp")},
-        {QStringLiteral("clientId"), ipv4->dhcpClientId()},
+         !ipv4 ? QStringLiteral("off")
+             : ipv4->method() == Ipv4Setting::Manual ? QStringLiteral("manual")
+             : ipv4->method() == Ipv4Setting::Disabled ? QStringLiteral("off")
+                                                       : QStringLiteral("dhcp")},
+        {QStringLiteral("clientId"), ipv4 ? ipv4->dhcpClientId() : QString()},
         {QStringLiteral("ipv6Method"),
-         ipv6->method() == Ipv6Setting::LinkLocal                                             ? QStringLiteral("link-local")
+         !ipv6 ? QStringLiteral("off")
+             : ipv6->method() == Ipv6Setting::LinkLocal                                             ? QStringLiteral("link-local")
              : ipv6->method() == Ipv6Setting::Ignored || ipv6->method() == Ipv6Setting::ConfigDisabled ? QStringLiteral("off")
                                                                                               : QStringLiteral("auto")},
-        {QStringLiteral("dnsServers"), strings(ipv4->dns()) + strings(ipv6->dns())},
-        {QStringLiteral("searchDomains"), ipv4->dnsSearch()},
+        {QStringLiteral("dnsServers"), (ipv4 ? strings(ipv4->dns()) : QStringList{}) + (ipv6 ? strings(ipv6->dns()) : QStringList{})},
+        {QStringLiteral("searchDomains"), ipv4 ? ipv4->dnsSearch() : QStringList{}},
     };
-    if (!ipv4->addressData().isEmpty() || !ipv4->addresses().isEmpty()) {
+    if (ipv4 && (!ipv4->addressData().isEmpty() || !ipv4->addresses().isEmpty())) {
         IpAddress manual;
         if (!ipv4->addressData().isEmpty()) {
             const QVariantMap data = ipv4->addressData().first();
@@ -130,7 +134,7 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
         else if (wired)
             wired->setMtu(changes.value(QStringLiteral("mtu")).toUInt());
     }
-    if (has("ipv4Method") || has("manualIp") || has("manualSubnet") || has("manualRouter")) {
+    if (ipv4 && (has("ipv4Method") || has("manualIp") || has("manualSubnet") || has("manualRouter"))) {
         const QString method = has("ipv4Method") ? text("ipv4Method") : read(connection, device).value(QStringLiteral("ipv4Method")).toString();
         ipv4->setMethod(method == QLatin1String("manual") ? Ipv4Setting::Manual : method == QLatin1String("off") ? Ipv4Setting::Disabled : Ipv4Setting::Automatic);
         if (method == QLatin1String("manual")) {
@@ -150,9 +154,9 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
             ipv4->setGateway({});
         }
     }
-    if (has("clientId"))
+    if (ipv4 && has("clientId"))
         ipv4->setDhcpClientId(text("clientId"));
-    if (has("ipv6Method")) {
+    if (ipv6 && has("ipv6Method")) {
         const QString method = text("ipv6Method");
         ipv6->setMethod(method == QLatin1String("link-local") ? Ipv6Setting::LinkLocal : method == QLatin1String("off") ? Ipv6Setting::Ignored : Ipv6Setting::Automatic);
     }
@@ -163,12 +167,16 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
             const QHostAddress address(server);
             (address.protocol() == QAbstractSocket::IPv6Protocol ? v6 : v4) << address;
         }
-        ipv4->setDns(v4);
-        ipv6->setDns(v6);
-        ipv4->setIgnoreAutoDns(!v4.isEmpty() || !v6.isEmpty());
-        ipv6->setIgnoreAutoDns(!v4.isEmpty() || !v6.isEmpty());
+        if (ipv4) {
+            ipv4->setDns(v4);
+            ipv4->setIgnoreAutoDns(!v4.isEmpty() || !v6.isEmpty());
+        }
+        if (ipv6) {
+            ipv6->setDns(v6);
+            ipv6->setIgnoreAutoDns(!v4.isEmpty() || !v6.isEmpty());
+        }
     }
-    if (has("searchDomains"))
+    if (ipv4 && has("searchDomains"))
         ipv4->setDnsSearch(changes.value(QStringLiteral("searchDomains")).toStringList());
 
     const NMVariantMapMap map = settings->toMap();
