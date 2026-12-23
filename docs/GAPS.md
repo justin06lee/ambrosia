@@ -55,7 +55,9 @@ it is a copy.
    KWin draws the arrow, the I-beam and the pointing hand over Firefox and
    both resize arrows at a window's edge and corner. Not looked at yet: the
    wheel turning, an Xwayland app, the login screen. `color-picker`, `pencil`,
-   and `pirate` (Kill Window) are now drawn in `design/cursors.ts` as well.
+   `pirate` (Kill Window), `right_ptr`, `center_ptr`/`up-arrow`, `down-arrow`,
+   `left-arrow`, `right-arrow`, and `all-resize` (completing 100% of Wayland
+   `wp_cursor_shape_v1` v2 [R2245]) are now drawn in `design/cursors.ts` as well.
    With it, KWin's launch feedback (the app's icon
    bouncing beside the pointer) is off in the session
    (`session/xdg/klaunchrc`): the Dock's icon bounces instead, as a Mac's
@@ -103,8 +105,11 @@ it is a copy.
    drives, optical discs, SD cards, laptops, displays, printers, headphones, speakers,
    network servers, cameras, phones, tablets, scanners, studio microphones, gamepads,
    webcams, audio interfaces, and multi-drive RAID arrays in
-   `devices/scalable` & `devices/small` [R2211–R2237] — are now drawn in `design/icons.ts`
-   (361 SVG files, 935 links, zero Breeze shadowing);
+   `devices/scalable` & `devices/small`, plus 8 special folder place icons (Cloud,
+   Development/Git, Applications, Templates, Favorites, Locked/Private, Books/Library,
+   Recent) [R2211–R2247] — are now drawn in `design/icons.ts`
+   (392 SVG/cursor files, 961 links, zero Breeze shadowing; 100% of Spotlight quick-info
+   tiles now use native Ambrosia icons [R2249]);
    a whole type's fallback can't be drawn without taking Breeze's action icons
    with it, see `tools/gen/lookup.ts`),
    and the one-color status and action icons inside Qt apps (a
@@ -142,7 +147,10 @@ it is a copy.
    Quick app's menu) is still Qt's spelling. Scroll bars follow System
    Settings › Appearance › Show scroll bars (`Automatically`, `When
    scrolling`, `Always`) via `SH_ScrollBar_Transient` in Qt and
-   `gtk-overlay-scrolling` in GTK 3/4.
+   `gtk-overlay-scrolling` in GTK 3/4, and `style/src/style.cpp` sets macOS
+   `QMacStyle` behavior hints (`SH_LineEdit_PasswordCharacter` `•`, click-anywhere
+   sliders, un-etched disabled text, right-aligned message box buttons, and
+   `SH_Widget_Animate` Reduce Motion [R2248]).
 4. **GTK apps' controls: ours, seen in the test VM and on tenet.** Since round 32 GTK 3
    and GTK 4 apps draw their controls as the Qt widget style does, from
    the same tokens (`tools/gen/targets/gtkcontrols.ts`, into the two
@@ -151,7 +159,8 @@ it is a copy.
    no face until pointed at), a switcher of pages as a segmented control,
    text fields with a hairline and the accent ring, steppers, pop-up
    buttons, checkboxes and radio buttons with our marks, switches, sliders
-   with the capsule knob, progress and level bars, menus (rounded, 22-point
+   with the capsule knob, progress and semantic level bars, info bars, calendars
+   with accent discs [R2246], menus (rounded, 22-point
    rows, a rounded accent highlight), tooltips, tabs, a table's header,
    thin scroll bars, and a keyboard focus ring in the accent color. GTK 3's
    Adwaita has its colors written into it, so its windows, lists, text

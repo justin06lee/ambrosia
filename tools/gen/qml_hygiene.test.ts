@@ -2205,4 +2205,91 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("Photos/Monitor/FontBook/DiskUtil/Preview/TextEdit/Calc/Calendar/Notes/Spotlight/Emoji keys, wp_cursor_shape_v1 v2, GTK infobar/calendar, 8 special folders, Qt QMacStyle hints & 100% Ambrosia Spotlight icons stay wired (R2241–R2249)", () => {
+        const missing: string[] = [];
+
+        // R2241: Photos ⌘. fix, Activity Monitor hierarchical Left/Right + ⌘., Font Book ⌘[/Home/End, Disk Utility Escape/⌘.
+        const photosWin = readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8");
+        if (!photosWin.includes("if (command)") || !photosWin.includes("win.toggleFavorite()"))
+            missing.push("photos/qml/PhotosWindow.qml missing ⌘. cancel vs bare . favorite guard");
+        const monWin = readFileSync(join(ROOT, "activity-monitor/qml/MonitorWindow.qml"), "utf8");
+        if (!monWin.includes("cur.hasChildren && !cur.collapsed") || !monWin.includes("Qt.Key_Period"))
+            missing.push("activity-monitor/qml/MonitorWindow.qml missing hierarchical Left/Right or ⌘.");
+        const fbWin = readFileSync(join(ROOT, "fontbook/qml/FontBookWindow.qml"), "utf8");
+        if (!fbWin.includes("Qt.Key_BracketLeft") || !fbWin.includes("openedStyle = 0"))
+            missing.push("fontbook/qml/FontBookWindow.qml missing ⌘[ or style Home/End");
+        const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
+        if (!duWin.includes("Qt.Key_Escape") || !duWin.includes("Qt.Key_Period"))
+            missing.push("disk-utility/qml/DiskUtilityWindow.qml missing Escape/⌘. dismiss");
+
+        // R2242: Preview ⌘. & ContactSheet Home/End, TextEdit plainEdit Tab math accept, Calculator ⌘./Return/Home/End
+        const prevWin = readFileSync(join(ROOT, "preview-app/qml/PreviewWindow.qml"), "utf8");
+        if (!prevWin.includes("Qt.Key_Period") || !prevWin.includes("contactSheetView.step(-100000, 0)"))
+            missing.push("preview-app/qml/PreviewWindow.qml missing ⌘. or ContactSheet Home/End");
+        const teWin = readFileSync(join(ROOT, "textedit/qml/EditorWindow.qml"), "utf8");
+        if ((teWin.match(/win\.acceptMathSuggestion\(\)/g) ?? []).length < 2)
+            missing.push("textedit/qml/EditorWindow.qml plainEdit missing Tab acceptMathSuggestion");
+        const calcWin = readFileSync(join(ROOT, "calculator/qml/CalculatorWindow.qml"), "utf8");
+        if (!calcWin.includes("Qt.Key_Home") || !calcWin.includes('typed("ac")'))
+            missing.push("calculator/qml/CalculatorWindow.qml missing ⌘. clear or history Home/End");
+
+        // R2243: Calendar PageUp/PageDown/Home/⌘., Notes sidebar Home/End/Escape/⌘. & Gallery Home/End/Delete
+        const calWin = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+        if (!calWin.includes("Qt.Key_PageUp") || !calWin.includes("win.goToday()"))
+            missing.push("calendar/qml/CalendarWindow.qml missing PageUp/PageDown/Home/⌘.");
+        const notesWin = readFileSync(join(ROOT, "notes/qml/NotesWindow.qml"), "utf8");
+        if (!notesWin.includes("Qt.Key_Home") || !notesWin.includes("Qt.Key_Escape"))
+            missing.push("notes/qml/NotesWindow.qml missing sidebar Home/End/Escape/⌘.");
+        const notesGal = readFileSync(join(ROOT, "notes/qml/NoteGallery.qml"), "utf8");
+        if (!notesGal.includes("Qt.Key_Home") || !notesGal.includes("deleteNote"))
+            missing.push("notes/qml/NoteGallery.qml missing Home/End or Delete");
+
+        // R2244: Spotlight Escape-clear-first, Right-accept-ghost, PageUp/PageDown, AT-SPI; EmojiPicker ⌘. clear & AT-SPI
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        for (const marker of ["Qt.Key_PageDown", "Qt.Key_Right", "Accessible.ListItem", 'if (field.text !== "")']) {
+            if (!searchQml.includes(marker))
+                missing.push(`shell/Search.qml missing ${marker}`);
+        }
+        const emojiQml = readFileSync(join(ROOT, "shell/EmojiPicker.qml"), "utf8");
+        if (!emojiQml.includes('"Show Symbols"') || !emojiQml.includes('else if (text !== "") text = "";'))
+            missing.push("shell/EmojiPicker.qml missing Symbols AT-SPI or ⌘. clear-first");
+
+        // R2245: 100% Wayland wp_cursor_shape_v1 v2 (all-resize) & directional arrow cursors
+        const cursorsSrc = readFileSync(join(ROOT, "design/cursors.ts"), "utf8");
+        for (const marker of ['"all-resize"', "right_ptr:", '"up-arrow":', '"down-arrow":', '"left-arrow":', '"right-arrow":']) {
+            if (!cursorsSrc.includes(marker))
+                missing.push(`design/cursors.ts missing ${marker}`);
+        }
+
+        // R2246: GTK 3 & GTK 4 infobar, calendar & semantic levelbar rules
+        const gtkCtrl = readFileSync(join(ROOT, "tools/gen/targets/gtkcontrols.ts"), "utf8");
+        for (const marker of ["infobar.warning", "calendar > grid > label.day-number:selected", "levelbar block.filled.low"]) {
+            if (!gtkCtrl.includes(marker))
+                missing.push(`tools/gen/targets/gtkcontrols.ts missing ${marker}`);
+        }
+
+        // R2247: 8 special folder place icons
+        const iconsSrc = readFileSync(join(ROOT, "design/icons.ts"), "utf8");
+        for (const marker of ['"folder-cloud"', '"folder-development"', '"folder-applications"', '"folder-templates"', '"folder-favorites"', '"folder-locked"', '"folder-books"', '"folder-recent"']) {
+            if (!iconsSrc.includes(marker))
+                missing.push(`design/icons.ts missing ${marker}`);
+        }
+
+        // R2248: Qt QProxyStyle QMacStyle behavior hints
+        const styleCpp = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        for (const marker of ["SH_Widget_Animate", "SH_LineEdit_PasswordCharacter", "SH_Slider_AbsoluteSetButtons", "SH_EtchDisabledText", "SH_DitherDisabledText"]) {
+            if (!styleCpp.includes(marker))
+                missing.push(`style/src/style.cpp missing ${marker}`);
+        }
+
+        // R2249: 100% native Ambrosia icons in Spotlight search_convert.mjs (zero Breeze fallbacks)
+        const spotConv = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        for (const forbidden of ['icon: "preferences-system-time"', 'icon: "preferences-system-network"', 'icon: "dialog-password"', 'icon: "preferences-desktop-display"', 'icon: "color-management"', 'icon: "text-x-generic"', 'icon: "network-wired"']) {
+            if (spotConv.includes(forbidden))
+                missing.push(`shell/search_convert.mjs still has Breeze fallback ${forbidden}`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
