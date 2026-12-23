@@ -267,8 +267,11 @@ void App::saveTextFile(const QString &suggestedName, const QString &content)
         dir = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
     if (dir.isEmpty() || !QFileInfo(dir).isDir())
         dir = QDir::homePath();
-    QString name = suggestedName.trimmed().isEmpty() ? QStringLiteral("Disk Info.txt") : suggestedName.trimmed();
+    QString name = suggestedName.trimmed();
+    name.remove(QChar(0));
     name.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-'));
+    if (name.isEmpty() || name == QLatin1String(".") || name == QLatin1String(".."))
+        name = QStringLiteral("Disk Info.txt");
     dialog->selectFile(QDir(dir).filePath(name));
     connect(dialog, &QFileDialog::finished, this, [this, dialog, content](int result) {
         m_choosing = false;
