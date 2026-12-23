@@ -1,6 +1,7 @@
 #include "app.h"
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
+#include "../../kit/share.h"
 #include "../../kit/wallpaper.h"
 #include "format.h"
 #include "../../kit/alert.h"
@@ -598,50 +599,27 @@ void App::markup(const QUrl &url)
         QProcess::startDetached(QStringLiteral("ambrosia-preview"), {QStringLiteral("--markup"), url.toLocalFile()});
 }
 
+void App::shareUrls(const QString &target, const QList<QUrl> &urls) const
+{
+    QStringList paths;
+    for (const QUrl &u : urls)
+        paths << (u.isLocalFile() ? u.toLocalFile() : u.toString());
+    if (!paths.isEmpty())
+        kitShareFiles(target, paths);
+}
+
 void App::share(const QString &id)
 {
     if (id == QLatin1String("ambrosia.mail")) {
-        QStringList lines;
-        QString subject;
-        for (const QUrl &u : std::as_const(m_shareUrls)) {
-            if (subject.isEmpty())
-                subject = u.fileName();
-            lines << (u.isLocalFile() ? u.toString() : u.toDisplayString());
-        }
-        if (m_shareUrls.size() > 1)
-            subject = QStringLiteral("%1 items").arg(m_shareUrls.size());
-        QUrl mailto(QStringLiteral("mailto:"));
-        QUrlQuery q;
-        if (!subject.isEmpty())
-            q.addQueryItem(QStringLiteral("subject"), subject);
-        if (!lines.isEmpty())
-            q.addQueryItem(QStringLiteral("body"), lines.join(QLatin1Char('\n')));
-        mailto.setQuery(q);
-        QProcess::startDetached(QStringLiteral("ambrosia-mail"), {mailto.toString()});
+        shareUrls(QStringLiteral("mail"), m_shareUrls);
         return;
     }
-    if (id == QLatin1String("ambrosia.messages") || id == QLatin1String("ambrosia.notes")) {
-        auto *mime = new QMimeData();
-        mime->setUrls(m_shareUrls);
-        QStringList paths;
-        for (const QUrl &u : std::as_const(m_shareUrls))
-            paths << (u.isLocalFile() ? u.toLocalFile() : u.toString());
-        mime->setText(paths.join(QLatin1Char('\n')));
-        if (m_shareUrls.size() == 1 && m_shareUrls.constFirst().isLocalFile()) {
-            const QString local = m_shareUrls.constFirst().toLocalFile();
-            if (QMimeDatabase().mimeTypeForFile(local).name().startsWith(QLatin1String("image/"))) {
-                const QImage img(local);
-                if (!img.isNull())
-                    mime->setImageData(img);
-            }
-        }
-        if (auto *cb = QGuiApplication::clipboard())
-            cb->setMimeData(mime);
-        else
-            delete mime;
-        QProcess::startDetached(id == QLatin1String("ambrosia.messages")
-            ? QStringLiteral("ambrosia-messages")
-            : QStringLiteral("ambrosia-notes"), {});
+    if (id == QLatin1String("ambrosia.messages")) {
+        shareUrls(QStringLiteral("messages"), m_shareUrls);
+        return;
+    }
+    if (id == QLatin1String("ambrosia.notes")) {
+        shareUrls(QStringLiteral("notes"), m_shareUrls);
         return;
     }
     auto *menu = qobject_cast<Purpose::Menu *>(m_share);

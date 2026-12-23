@@ -47,6 +47,7 @@ Platform.MenuBar {
             onTriggered: bar.finder.act("newFolderWithSelection", bar.finder.newFolderWithSelection)
         }
         Platform.MenuItem { text: "Open"; shortcut: "Ctrl+O"; enabled: bar.finder.hasSelection; onTriggered: bar.finder.act("open", bar.finder.openSelection) }
+        Platform.MenuItem { text: "Open in New Tab"; enabled: bar.finder.selectedIsFolder && !bar.finder.isPanel; onTriggered: bar.finder.act("openInNewTab", bar.finder.openSelectionInNewTab) }
         // With tabs ⌘W closes the one in front, and the window has ⇧⌘W.
         Platform.MenuItem { text: bar.finder.tabs.length > 1 ? "Close Tab" : "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.finder.act("close", () => bar.finder.closeTab(bar.finder.tabAt)) }
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+Shift+W"; visible: bar.finder.tabs.length > 1; onTriggered: bar.finder.act("closeWindow", bar.finder.shut) }
@@ -76,6 +77,18 @@ Platform.MenuBar {
             shortcut: "Ctrl+Y"
             enabled: bar.finder.hasSelection
             onTriggered: bar.finder.act("look", bar.finder.toggleLook)
+        }
+        Platform.MenuItem {
+            text: "Set Desktop Picture"
+            enabled: bar.finder.selectedIsPicture
+            onTriggered: bar.finder.setDesktopPictureSelection()
+        }
+        Platform.Menu {
+            title: "Share"
+            enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash
+            Platform.MenuItem { text: "Mail"; enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash; onTriggered: bar.finder.shareSelection("mail") }
+            Platform.MenuItem { text: "Messages"; enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash; onTriggered: bar.finder.shareSelection("messages") }
+            Platform.MenuItem { text: "Notes"; enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash; onTriggered: bar.finder.shareSelection("notes") }
         }
         Platform.MenuSeparator {}
         // In the Trash, the same key puts items back where they came from.
