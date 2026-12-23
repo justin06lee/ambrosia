@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 #ifdef PREVIEW_EXIF
 #include <libexif/exif-data.h>
@@ -129,7 +130,9 @@ QString Info::bytes(qint64 count)
         return QStringLiteral("%1 KB").arg(locale.toString(qint64(std::round(count / 1e3))));
     if (count < 999950000)
         return QStringLiteral("%1 MB").arg(locale.toString(count / 1e6, 'f', 1));
-    return QStringLiteral("%1 GB").arg(locale.toString(count / 1e9, 'f', 2));
+    if (count < 999950000000LL)
+        return QStringLiteral("%1 GB").arg(locale.toString(count / 1e9, 'f', 2));
+    return QStringLiteral("%1 TB").arg(locale.toString(count / 1e12, 'f', 2));
 }
 
 QString Info::date(const QDateTime &when)
@@ -216,12 +219,25 @@ QVariantList Info::pictureMore(const QString &path)
             groups.append(group(fmt.isEmpty() ? QStringLiteral("Metadata") : QString::fromLatin1(fmt), textRows));
     }
 #ifdef PREVIEW_EXIF
-    // What the file itself says: JPEG APP1, raw TIFF (II/MM), or PNG eXIf chunk.
-    // (Only what is written there: libexif would add the tags the
-    // standard asks for.)
+    // What the file itself says: JPEG APP1, raw TIFF (II/MM), PNG eXIf chunk,
+    // or WebP EXIF RIFF chunk. (Only what is written there: libexif would add
+    // the tags the standard asks for.)
     ExifData *data = exif_data_new();
     if (data) {
         exif_data_unset_option(data, EXIF_DATA_OPTION_FOLLOW_SPECIFICATION);
+        const auto loadExifPayload = [&](const char *ptr, int len) {
+            if (!ptr || len < 8)
+                return;
+            if (len >= 6 && std::memcmp(ptr, "Exif\0\0", 6) == 0) {
+                exif_data_load_data(data, reinterpret_cast<const unsigned char *>(ptr),
+                                    static_cast<unsigned int>(len));
+            } else {
+                QByteArray exifBuf("Exif\0\0", 6);
+                exifBuf.append(ptr, len);
+                exif_data_load_data(data, reinterpret_cast<const unsigned char *>(exifBuf.constData()),
+                                    static_cast<unsigned int>(exifBuf.size()));
+            }
+        };
         bool loaded = false;
         if (ExifLoader *loader = exif_loader_new()) {
             exif_loader_write_file(loader, path.toLocal8Bit().constData());
@@ -245,20 +261,33 @@ QVariantList Info::pictureMore(const QString &path)
                                         static_cast<unsigned int>(raw.size()));
                 } else if (raw.size() >= 24 && raw.startsWith("\x89PNG\r\n\x1a\n")) {
                     // PNG eXIf chunk carries a raw TIFF header payload.
-                    int pos = 8;
+                    qint64 pos = 8;
                     while (pos + 12 <= raw.size()) {
                         const quint32 len = (quint32(quint8(raw[pos])) << 24) | (quint32(quint8(raw[pos + 1])) << 16)
                                           | (quint32(quint8(raw[pos + 2])) << 8) | quint32(quint8(raw[pos + 3]));
-                        if (pos + 12 + qint64(len) > raw.size())
+                        const qint64 nextPos = pos + 12 + qint64(len);
+                        if (nextPos > raw.size())
                             break;
                         if (raw.mid(pos + 4, 4) == "eXIf" && len >= 8) {
-                            QByteArray exifBuf("Exif\0\0", 6);
-                            exifBuf.append(raw.constData() + pos + 8, int(len));
-                            exif_data_load_data(data, reinterpret_cast<const unsigned char *>(exifBuf.constData()),
-                                                static_cast<unsigned int>(exifBuf.size()));
+                            loadExifPayload(raw.constData() + pos + 8, int(len));
                             break;
                         }
-                        pos += 12 + int(len);
+                        pos = nextPos;
+                    }
+                } else if (raw.size() >= 20 && raw.left(4) == "RIFF" && raw.mid(8, 4) == "WEBP") {
+                    // WebP RIFF EXIF chunk (little-endian chunk size, padded to even byte boundary).
+                    qint64 pos = 12;
+                    while (pos + 8 <= raw.size()) {
+                        const quint32 len = quint32(quint8(raw[pos + 4])) | (quint32(quint8(raw[pos + 5])) << 8)
+                                          | (quint32(quint8(raw[pos + 6])) << 16) | (quint32(quint8(raw[pos + 7])) << 24);
+                        const qint64 padded = qint64(len) + (len & 1u);
+                        if (pos + 8 + qint64(len) > raw.size())
+                            break;
+                        if (raw.mid(pos, 4) == "EXIF" && len >= 8) {
+                            loadExifPayload(raw.constData() + pos + 8, int(len));
+                            break;
+                        }
+                        pos += 8 + padded;
                     }
                 }
             }
