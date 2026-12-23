@@ -270,7 +270,7 @@ Item {
             height: Math.max(implicitHeight, flick.height - y)
             textFormat: TextEdit.RichText
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: Math.round(13 * Look.noteTextScale)
             leftPadding: Look.noteInset
             rightPadding: Look.noteInset
             bottomPadding: 24

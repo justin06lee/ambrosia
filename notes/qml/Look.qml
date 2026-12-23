@@ -12,6 +12,10 @@ import Ambrosia
 // read off a Mac").
 QtObject {
     readonly property bool dark: Theme.dark
+    // Notes Settings: "Use dark backgrounds for note content" (only affects Dark mode).
+    readonly property bool noteDark: dark && Prefs.darkBackgrounds
+    // Notes Settings: 5-step Default text size scale (step 1 = 1.0x default).
+    readonly property real noteTextScale: [0.88, 1.0, 1.12, 1.25, 1.40][Math.max(0, Math.min(4, Prefs.textSizeStep))]
 
     readonly property int windowRadius: 26
     readonly property int width: 1000
@@ -94,8 +98,8 @@ QtObject {
     readonly property color sidebarFill: dark ? "#2d2b28" : "#f0efee"
     readonly property color listFill: dark ? "#242323" : "#ffffff"
     readonly property color listBar: dark ? "#2e2d2c" : "#ffffff"
-    readonly property color noteFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color noteBar: dark ? "#212121" : "#ffffff"
+    readonly property color noteFill: noteDark ? "#1e1e1e" : "#ffffff"
+    readonly property color noteBar: noteDark ? "#212121" : "#ffffff"
     readonly property color hairline: dark ? "#4c4c49" : "#dadad9"
     readonly property color divider: dark ? "#454343" : "#e8e8e8"
     readonly property color rule: dark ? "#454343" : "#e8e8e8"
@@ -121,7 +125,7 @@ QtObject {
     // In a note, opaque (the same over the note's ground): the selection
     // is colored twice over, by the TextEdit and under it
     // (kit/selection.h).
-    readonly property color noteSelection: Qt.tint(noteFill, selection)
+    readonly property color noteSelection: Qt.tint(noteFill, noteDark ? "#66ffd60a" : "#80ffd60a")
 
     readonly property color sidebarHeadingInk: dark ? "#959190" : "#959595"
     readonly property color sidebarHeadingInactive: dark ? "#676563" : "#b9b9b9"
@@ -137,7 +141,7 @@ QtObject {
     readonly property color note: dark ? "#a2a2a2" : "#898989"
     readonly property color faint: dark ? "#797979" : "#aaaaaa"
     readonly property color chevron: dark ? "#808080" : "#aaaaaa"
-    readonly property color noteText: dark ? "#dcdcdc" : "#202020"
+    readonly property color noteText: noteDark ? "#dcdcdc" : "#202020"
     readonly property color ring: dark ? "#878787" : "#b1b1b1"
     readonly property color quoteBar: dark ? "#797979" : "#c0c0c0"
 

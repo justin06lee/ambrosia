@@ -1188,7 +1188,9 @@ Window {
         document: pane.edit.textDocument
         monoFamily: Theme.monoFont
         linkColor: Look.tint
-        dark: Look.dark
+        dark: Look.noteDark
+        textScale: Look.noteTextScale
+        sortCheckedItems: Prefs.sortCheckedItems
         attachments: Store.attachments
         cursorPosition: pane.edit.cursorPosition
         selectionStart: pane.edit.selectionStart
