@@ -24,6 +24,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QTimer>
+#include <QWindow>
 #include <QXmlStreamReader>
 #include <cmath>
 
@@ -165,13 +166,19 @@ void App::saveText(const QString &suggestedName, const QString &content)
     dialog->setFileMode(QFileDialog::AnyFile);
     dialog->setDefaultSuffix(QStringLiteral("txt"));
     dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Save"));
+    dialog->winId();
+    if (QWindow *parent = QGuiApplication::focusWindow())
+        dialog->windowHandle()->setTransientParent(parent);
     connect(dialog, &QFileDialog::fileSelected, this, [content](const QString &path) {
         if (path.isEmpty())
             return;
         QSaveFile out(path);
         if (out.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            out.write(content.toUtf8());
-            out.commit();
+            const QByteArray bytes = content.toUtf8();
+            if (out.write(bytes) == bytes.size())
+                out.commit();
+            else
+                out.cancelWriting();
         }
     });
     dialog->open();
@@ -259,6 +266,8 @@ bool App::takeJsonRates(const QByteArray &json)
         if (code.size() == 3 && rate > 0.0 && std::isfinite(rate))
             rates.insert(code, rate);
     }
+    if (!rates.isEmpty())
+        rates.insert(QStringLiteral("EUR"), 1.0);
     return saveRates(rates);
 }
 
@@ -276,6 +285,8 @@ bool App::takeRates(const QByteArray &xml)
         if (code.size() == 3 && ok && rate > 0)
             rates.insert(code, rate);
     }
+    if (!rates.isEmpty())
+        rates.insert(QStringLiteral("EUR"), 1.0);
     return saveRates(rates);
 }
 

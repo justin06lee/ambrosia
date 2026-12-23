@@ -32,7 +32,8 @@ struct Reading {
 bool isPicture(const QString &name)
 {
     static const QStringList kinds{QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("gif"),
-                                   QStringLiteral("tif"), QStringLiteral("tiff"), QStringLiteral("bmp")};
+                                   QStringLiteral("tif"), QStringLiteral("tiff"), QStringLiteral("bmp"), QStringLiteral("webp"),
+                                   QStringLiteral("svg")};
     return kinds.contains(QFileInfo(name).suffix().toLower());
 }
 
@@ -58,7 +59,7 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
             continue;
         }
         const auto *file = static_cast<const KArchiveFile *>(entry);
-        if (file->size() > PartLimit || reading.taken + file->size() > WholeLimit)
+        if (file->size() < 0 || file->size() > PartLimit || reading.taken + file->size() > WholeLimit)
             continue;
         if (name.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".rels"), Qt::CaseInsensitive)) {
             reading.taken += file->size();
@@ -66,12 +67,17 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
         } else if ((reading.open ? isPicture(name) : under.endsWith(QLatin1String("media/"))) && !reading.folder.isEmpty()) {
             // By its name alone: nothing in a zip says where on the disk
             // a file of it goes.
-            const QString plain = QFileInfo(name).fileName();
+            QString normalized = name;
+            normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
+            const QString plain = QFileInfo(normalized).fileName();
+            if (plain.isEmpty() || plain == QLatin1String(".") || plain == QLatin1String(".."))
+                continue;
             QFile out(reading.folder + QLatin1Char('/') + plain);
-            if (!plain.isEmpty() && out.open(QIODevice::WriteOnly)) {
+            if (out.open(QIODevice::WriteOnly)) {
+                const QByteArray bytes = file->data();
                 reading.taken += file->size();
-                out.write(file->data());
-                reading.media = true;
+                if (out.write(bytes) == bytes.size())
+                    reading.media = true;
             }
         }
     }
@@ -155,7 +161,11 @@ QString Docx::write(const QString &target, const QVariantMap &parts, const QList
     QSaveFile out(target);
     if (!out.open(QIODevice::WriteOnly))
         return out.errorString();
-    out.write(buffer.data());
+    const QByteArray &payload = buffer.data();
+    if (out.write(payload) != payload.size()) {
+        out.cancelWriting();
+        return out.errorString().isEmpty() ? QStringLiteral("The document couldn’t be written completely.") : out.errorString();
+    }
     if (!out.commit())
         return out.errorString();
     return {};
