@@ -14,6 +14,7 @@
 #include <QFileInfo>
 #include <QFile>
 #include <QGuiApplication>
+#include <QSaveFile>
 #include <QSocketNotifier>
 #include <QStandardPaths>
 #include <QTimer>
@@ -43,7 +44,10 @@ public Q_SLOTS:
 
 QString tokenFile()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/screenrec-token");
+    QString base = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+    if (base.isEmpty())
+        base = QDir::homePath() + QStringLiteral("/.cache");
+    return base + QStringLiteral("/screenrec-token");
 }
 
 // Calls a portal method that answers through a Request object's Response.
@@ -123,14 +127,21 @@ int main(int argc, char **argv)
         QFile saved(tokenFile());
         QVariantMap select{{QStringLiteral("types"), 1u}, {QStringLiteral("cursor_mode"), 2u}, {QStringLiteral("persist_mode"), 2u}};
         if (saved.open(QIODevice::ReadOnly))
-            select.insert(QStringLiteral("restore_token"), QString::fromUtf8(saved.readAll().trimmed()));
+            select.insert(QStringLiteral("restore_token"), QString::fromUtf8(saved.read(4096).trimmed()));
         request(QStringLiteral("SelectSources"), {QVariant::fromValue(session)}, select, [record, session](QVariantMap) {
             request(QStringLiteral("Start"), {QVariant::fromValue(session), QString()}, {}, [record, session](QVariantMap r) {
                 if (const QString token = r.value(QStringLiteral("restore_token")).toString(); !token.isEmpty()) {
-                    QDir().mkpath(QFileInfo(tokenFile()).path());
-                    QFile f(tokenFile());
-                    if (f.open(QIODevice::WriteOnly))
-                        f.write(token.toUtf8());
+                    const QString path = tokenFile();
+                    QDir().mkpath(QFileInfo(path).path());
+                    QSaveFile f(path);
+                    if (f.open(QIODevice::WriteOnly)) {
+                        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+                        const QByteArray payload = token.toUtf8();
+                        if (f.write(payload) == payload.size())
+                            f.commit();
+                        else
+                            f.cancelWriting();
+                    }
                 }
                 uint node = 0;
                 const QDBusArgument streams = r.value(QStringLiteral("streams")).value<QDBusArgument>();
@@ -146,6 +157,11 @@ int main(int argc, char **argv)
                 msg.setArguments({QVariant::fromValue(session), QVariantMap()});
                 const QDBusMessage reply = QDBusConnection::sessionBus().call(msg);
                 const auto fd = qdbus_cast<QDBusUnixFileDescriptor>(reply.arguments().value(0));
+                if (!fd.isValid()) {
+                    std::fprintf(stderr, "screenrec: invalid PipeWire file descriptor\n");
+                    QCoreApplication::exit(1);
+                    return;
+                }
                 record->setFd(::dup(fd.fileDescriptor()));
                 // The portal gives a node id; KPipeWire would rather have a serial.
                 QT_WARNING_PUSH
