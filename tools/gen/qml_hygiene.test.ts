@@ -1289,4 +1289,51 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("all 15 apps, Settings, and core Kit panels consume live Increase Contrast / Show Borders and zero shell SpringAnimation lacks Reduce Motion", () => {
+        const missing: string[] = [];
+        const surfaceFiles = [
+            "files/qml/Finder.qml",
+            "settings/qml/Look.qml",
+            "notes/qml/Look.qml",
+            "calendar/qml/Look.qml",
+            "reminders/qml/Look.qml",
+            "textedit/qml/Look.qml",
+            "preview-app/qml/Look.qml",
+            "photos/qml/Look.qml",
+            "disk-utility/qml/Look.qml",
+            "activity-monitor/qml/Look.qml",
+            "fontbook/qml/Look.qml",
+            "mail/qml/Look.qml",
+            "messages/qml/Look.qml",
+            "music/qml/Look.qml",
+            "calculator/qml/Key.qml",
+            "kit/AboutWindow.qml",
+            "kit/PreferencesWindow.qml",
+            "kit/SavePanel.qml",
+            "kit/PrintPanel.qml",
+            "kit/FontPanel.qml",
+            "kit/ColorPanel.qml",
+            "kit/FindReplacePanel.qml",
+            "kit/DocumentTitlebarPopover.qml",
+        ];
+        for (const rel of surfaceFiles) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Theme.increaseContrast") && !src.includes("Theme.showBorders"))
+                missing.push(`${rel} does not style Theme.increaseContrast or Theme.showBorders`);
+        }
+
+        for (const file of collectQml(join(ROOT, "shell"))) {
+            const rel = relative(ROOT, file);
+            const lines = readFileSync(file, "utf8").split("\n");
+            lines.forEach((line, idx) => {
+                if (line.includes("SpringAnimation")) {
+                    const ctx = lines.slice(Math.max(0, idx - 2), idx + 3).join("\n");
+                    if (!ctx.includes("reduceMotion"))
+                        missing.push(`${rel}:${idx + 1}: SpringAnimation not gated on reduceMotion`);
+                }
+            });
+        }
+        expect(missing).toEqual([]);
+    });
 });
