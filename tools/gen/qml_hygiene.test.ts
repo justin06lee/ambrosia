@@ -2719,4 +2719,58 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("Spotlight freq/bandwidth, XML/ODT fixes, OS-wide kit/clock.h (clock24/firstDay/dateFormat), multilingual Live Text, Speech rate & Desktop Stacks stay wired (R2301–R2309)", () => {
+        const missing: string[] = [];
+
+        // R2301: Spotlight frequency, data rate, pressure & SI sub-ms time
+        const scMjs = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        for (const marker of ["const FREQUENCY", "const DATA_RATE", "hpa:", "inhg:"]) {
+            if (!scMjs.includes(marker))
+                missing.push(`shell/search_convert.mjs missing ${marker}`);
+        }
+
+        // R2302: TextEdit XML quoted '>' attrs & ODT #rgb/rgb() colors
+        const xmlMjs = readFileSync(join(ROOT, "textedit/qml/xml.mjs"), "utf8");
+        if (!xmlMjs.includes("c === 34 || c === 39"))
+            missing.push("textedit/qml/xml.mjs missing single/double-quoted '>' scanner");
+        const odtMjs = readFileSync(join(ROOT, "textedit/qml/odt.mjs"), "utf8");
+        if (!odtMjs.includes("^#[0-9a-f]{3}$"))
+            missing.push("textedit/qml/odt.mjs missing 3-digit hex / rgb() colorOf support");
+
+        // R2303–R2306 & R2309: OS-wide kit/clock.h (clock24, regionFirstDay, regionDateFormat) across apps & kit
+        const clockH = readFileSync(join(ROOT, "kit/clock.h"), "utf8");
+        for (const fn of ["kitClock24()", "kitFirstWeekday()", "kitDayFirst()", "kitFormatShortDate("]) {
+            if (!clockH.includes(fn))
+                missing.push(`kit/clock.h missing ${fn}`);
+        }
+        for (const rel of [
+            "calendar/src/app.cpp", "calendar/src/watch.cpp", "notes/src/app.cpp",
+            "photos/src/app.cpp", "reminders/src/app.cpp", "preview-app/src/info.cpp",
+            "files/src/format.cpp", "fontbook/src/app.cpp", "kit/printing.cpp",
+            "mail/src/app.h", "messages/src/app.h", "textedit/src/app.h", "settings/src/region.cpp",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("clock.h"))
+                missing.push(`${rel} missing kit/clock.h include`);
+        }
+
+        // R2307: Multilingual Live Text OCR & live Accessibility Speaking Rate
+        const ltH = readFileSync(join(ROOT, "kit/livetext.h"), "utf8");
+        if (!ltH.includes("kitTesseractLangs") || !ltH.includes("--list-langs"))
+            missing.push("kit/livetext.h missing multilingual kitTesseractLangs");
+        const spH = readFileSync(join(ROOT, "kit/speech.h"), "utf8");
+        if (!spH.includes("kitSpeechRate"))
+            missing.push("kit/speech.h missing kitSpeechRate");
+        const a11yQml = readFileSync(join(ROOT, "settings/qml/AccessibilityPage.qml"), "utf8");
+        if (!a11yQml.includes("speechRate"))
+            missing.push("settings/qml/AccessibilityPage.qml missing live speechRate slider");
+
+        // R2308: Desktop Stacks same-year month buckets & lsblk mountpoints[] support
+        const dsMjs = readFileSync(join(ROOT, "shell/desktop_stacks.mjs"), "utf8");
+        if (!dsMjs.includes("STACK_MONTHS") || !dsMjs.includes("node.mountpoints"))
+            missing.push("shell/desktop_stacks.mjs missing STACK_MONTHS or mountpoints[] support");
+
+        expect(missing).toEqual([]);
+    });
 });
