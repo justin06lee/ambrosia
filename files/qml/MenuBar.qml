@@ -176,6 +176,7 @@ Platform.MenuBar {
             onTriggered: bar.finder.act("moveHere", () => bar.finder.paste(true))
         }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.finder.act("all", bar.finder.selectAll) }
+        Platform.MenuItem { text: "Deselect All"; shortcut: "Ctrl+Alt+A"; enabled: bar.finder.hasSelection; onTriggered: bar.finder.act("deselectAll", bar.finder.clearSelection) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show Clipboard"; onTriggered: bar.finder.act("showClipboard", App.openClipboard) }
     }

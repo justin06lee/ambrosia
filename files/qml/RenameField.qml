@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // The field an item's name is edited in, over its name. It opens with the
@@ -49,6 +50,8 @@ Rectangle {
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: field.alignment
         clip: true
+        Accessible.role: Accessible.EditableText
+        Accessible.name: "Rename"
         text: field.name
         font.family: Theme.uiFont
         font.pixelSize: field.style.size
@@ -64,7 +67,27 @@ Rectangle {
         Keys.onEnterPressed: field.commit()
         Keys.onTabPressed: field.commit()
         Keys.onEscapePressed: field.cancel()
-        onActiveFocusChanged: if (!activeFocus) field.commit()
+        Keys.onPressed: (event) => {
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                field.cancel();
+                event.accepted = true;
+            }
+        }
+        onActiveFocusChanged: if (!activeFocus && !renameCtxMenu.visible) field.commit()
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            onPressed: (mouse) => { mouse.accepted = true; renameCtxMenu.open(); }
+        }
+        Platform.Menu {
+            id: renameCtxMenu
+            Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+            Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+        }
 
         Component.onCompleted: {
             forceActiveFocus();
