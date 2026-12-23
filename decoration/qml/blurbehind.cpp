@@ -4,6 +4,7 @@
 #include <QPainterPath>
 #include <QQuickWindow>
 #include <QRegion>
+#include <cmath>
 
 namespace Ambrosia
 {
@@ -121,7 +122,11 @@ void BlurBehind::update()
         return;
     }
     const QRectF rect = m_item->mapRectToScene(QRectF(0, 0, m_item->width(), m_item->height()));
-    const qreal radius = qBound(0.0, m_radius, qMin(rect.width(), rect.height()) / 2);
+    if (!std::isfinite(rect.x()) || !std::isfinite(rect.y()) || rect.width() <= 0 || rect.height() <= 0) {
+        return;
+    }
+    const qreal safeRadius = std::isfinite(m_radius) ? m_radius : 0.0;
+    const qreal radius = qBound(0.0, safeRadius, qMin(rect.width(), rect.height()) / 2);
     QPainterPath outline;
     outline.addRoundedRect(rect, radius, radius);
     KWindowEffects::enableBlurBehind(m_window, true, QRegion(outline.toFillPolygon().toPolygon()));

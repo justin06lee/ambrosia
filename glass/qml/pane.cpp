@@ -15,6 +15,7 @@ extern "C" {
 }
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace Ambrosia
@@ -60,6 +61,9 @@ Q_SIGNALS:
 private:
     GlassConnection()
     {
+        if (!qGuiApp) {
+            return;
+        }
         auto wayland = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>();
         if (!wayland || !wayland->display()) {
             return;
@@ -192,7 +196,9 @@ private:
         connect(window, &QQuickWindow::afterAnimating, this, &GlassWindow::sync);
         connect(GlassConnection::self(), &GlassConnection::managerChanged, this, [this]() {
             reset();
-            m_window->update();
+            if (m_window) {
+                m_window->update();
+            }
         });
     }
 
@@ -256,7 +262,10 @@ private:
                 continue;
             }
             // A pane scaled by something above it has its corners scaled too.
-            const qreal radius = pane->radius() * rect.width() / pane->width();
+            const qreal rawRadius = pane->radius();
+            const qreal radius = (std::isfinite(rawRadius) && rect.width() > 0)
+                ? std::max(0.0, rawRadius * rect.width() / pane->width())
+                : 0.0;
             now.append({
                 .x = wl_fixed_from_double(rect.x()),
                 .y = wl_fixed_from_double(rect.y()),

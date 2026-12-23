@@ -149,7 +149,10 @@ static A11yFlags readA11yFlags()
 // switch sets: the Ambrosia schemes' window color is the token's.
 void Decoration::updateScheme()
 {
-    const bool nextDark = window()->palette().color(QPalette::Window).lightnessF() < 0.5;
+    auto *w = window();
+    if (!w)
+        return;
+    const bool nextDark = w->palette().color(QPalette::Window).lightnessF() < 0.5;
     const A11yFlags flags = readA11yFlags();
     if (m_schemeReady && nextDark == m_dark
         && flags.diffWithoutColor == m_diffWithoutColor
@@ -167,6 +170,8 @@ void Decoration::updateScheme()
 void Decoration::updateLayout()
 {
     auto *w = window();
+    if (!w)
+        return;
     const bool maximized = w->isMaximized();
     const BorderRadius radius = maximized ? BorderRadius() : BorderRadius(Tokens::radius);
 
@@ -191,13 +196,17 @@ void Decoration::updateLayout()
 
 void Decoration::updateShadow()
 {
-    setShadow(windowShadow(m_dark, window()->isActive()));
+    auto *w = window();
+    if (!w)
+        return;
+    setShadow(windowShadow(m_dark, w->isActive()));
 }
 
 void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
 {
     auto *w = window();
-    const auto &t = tokens();
+    if (!w)
+        return;
     const QRectF bar = titleBar();
     const qreal r = w->isMaximized() ? 0 : Tokens::radius;
 

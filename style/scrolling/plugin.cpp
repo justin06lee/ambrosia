@@ -18,7 +18,9 @@ public:
         qmlRegisterModule(uri, 1, 0);
         // (Called on the thread that loads QML: the filter belongs to the
         // application's.)
-        QMetaObject::invokeMethod(qGuiApp, [] { kitScrolling(qGuiApp); }, Qt::QueuedConnection);
+        if (auto *app = qGuiApp) {
+            QMetaObject::invokeMethod(app, [app] { kitScrolling(app); }, Qt::QueuedConnection);
+        }
     }
 };
 
