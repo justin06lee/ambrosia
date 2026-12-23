@@ -374,4 +374,33 @@ describe("Spotlight unit conversions and natural math", () => {
         const dec = evaluateQuickInfo("morse ... --- ...");
         expect(dec?.answer).toBe("SOS");
     });
+
+    test("evaluates Spotlight CIDR alias, direct Roman decode, ASCII/Unicode lookup, IPv4<->Int, and bitrate estimator", () => {
+        const c24 = evaluateQuickInfo("cidr 192.168.1.42/24");
+        expect(c24?.answer).toBe("254 hosts");
+        expect(c24?.detail).toContain("mask 255.255.255.0");
+
+        const r1 = evaluateQuickInfo("roman 2026");
+        expect(r1?.answer).toBe("MMXXVI");
+        const r2 = evaluateQuickInfo("roman MMXXVI");
+        expect(r2?.answer).toBe("2026");
+
+        const u1 = evaluateQuickInfo("unicode U+2318");
+        expect(u1?.answer).toBe("⌘");
+        const u2 = evaluateQuickInfo("unicode ⌘");
+        expect(u2?.answer).toBe("8984 (U+2318)");
+        const u3 = evaluateQuickInfo("ascii 65");
+        expect(u3?.answer).toBe("A");
+
+        const i1 = evaluateQuickInfo("ip2int 192.168.1.1");
+        expect(i1?.answer).toBe("3232235777");
+        expect(i1?.detail).toContain("0xC0A80101");
+        const i2 = evaluateQuickInfo("int2ip 3232235777");
+        expect(i2?.answer).toBe("192.168.1.1");
+        const i3 = evaluateQuickInfo("int2ip 0xC0A80101");
+        expect(i3?.answer).toBe("192.168.1.1");
+
+        const br = evaluateQuickInfo("bitrate 8 Mbps for 10m");
+        expect(br?.answer).toBe("600 MB");
+    });
 });
