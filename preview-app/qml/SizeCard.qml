@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Preview
 
@@ -129,7 +130,9 @@ Rectangle {
     readonly property color cardBg: Theme.dark ? "#2b2929" : "#f7f7f7"
     readonly property color popupBg: Theme.dark ? "#353333" : "#ebebeb"
     readonly property color fieldBg: Theme.dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (Theme.dark ? "#8e8c8a" : "#707070")
+        : (Theme.dark ? "#383636" : "#d9d9d9")
     readonly property color cancelBg: Theme.dark ? "#353333" : "#ebebeb"
     readonly property color ink: Theme.dark ? "#e0e0e0" : "#242424"
     readonly property color headingInk: Theme.dark ? "#e0e0e0" : "#242424"
@@ -177,6 +180,38 @@ Rectangle {
             Keys.onReturnPressed: sheet.done(true)
             Keys.onEnterPressed: sheet.done(true)
             Keys.onEscapePressed: sheet.done(false)
+            Keys.onUpPressed: {
+                const v = parseFloat(text);
+                if (!isNaN(v)) {
+                    text = String(Math.round((v + 1) * 100) / 100);
+                    field.typed();
+                }
+            }
+            Keys.onDownPressed: {
+                const v = parseFloat(text);
+                if (!isNaN(v) && v > 1) {
+                    text = String(Math.max(1, Math.round((v - 1) * 100) / 100));
+                    field.typed();
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        entry.forceActiveFocus();
+                        szCtxMenu.open();
+                    }
+                }
+            }
+            Platform.Menu {
+                id: szCtxMenu
+                Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: { entry.cut(); field.typed(); } }
+                Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
+                Platform.MenuItem { text: "Paste"; onTriggered: { entry.paste(); field.typed(); } }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
+            }
         }
     }
 
@@ -455,6 +490,8 @@ Rectangle {
             height: 24
             radius: 7
             color: cancelArea.pressed ? (Theme.dark ? "#444343" : "#dcdcdc") : sheet.cancelBg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Accessible.role: Accessible.Button
             Accessible.name: "Cancel"
             Text {
@@ -474,6 +511,8 @@ Rectangle {
             height: 24
             radius: 7
             color: !sheet.fine ? (Theme.dark ? "#383737" : "#e9e9e9") : (okArea.pressed ? Theme.accent.pressed : Theme.accent.bg)
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Accessible.role: Accessible.Button
             Accessible.name: "OK"
             Text {
@@ -488,4 +527,6 @@ Rectangle {
             MouseArea { id: okArea; anchors.fill: parent; enabled: sheet.fine; onClicked: sheet.done(true) }
         }
     }
+
+    Keys.onEscapePressed: sheet.done(false)
 }

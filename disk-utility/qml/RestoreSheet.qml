@@ -32,6 +32,7 @@ Item {
     readonly property color headingInk: dark ? "#fafafa" : "#060606"
     readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
 
     function open(icon, name, sources, cb) {
         iconKind = icon || "image";
@@ -153,6 +154,8 @@ Item {
             height: 24
             radius: 6
             color: popArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.a11yRim
 
             // Small drive badge inside source popup (x=13, y=5, 13×14 pt)
             Rectangle {
@@ -232,6 +235,8 @@ Item {
             height: 24
             radius: 6
             color: imgArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.a11yRim
 
             Text {
                 anchors.centerIn: parent
@@ -310,6 +315,8 @@ Item {
             height: 24
             radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.a11yRim
 
             Text {
                 anchors.centerIn: parent
@@ -334,6 +341,8 @@ Item {
             height: 24
             radius: 6
             color: restoreArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.a11yRim
 
             Text {
                 anchors.centerIn: parent
@@ -352,4 +361,6 @@ Item {
     }
 
     Keys.onEscapePressed: dismiss()
+    Keys.onReturnPressed: submit()
+    Keys.onEnterPressed: submit()
 }

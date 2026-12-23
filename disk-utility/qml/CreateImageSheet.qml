@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Create Blank Disk Image sheet, pixel-matched to macOS 27.3 Golden Gate Disk Utility's
@@ -30,8 +31,12 @@ Item {
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
+    readonly property color sepColor: Theme.increaseContrast
+        ? (dark ? "#7a7878" : "#8c8c8c")
+        : (dark ? "#3f3d3d" : "#e5e5e5")
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
@@ -152,10 +157,34 @@ Item {
                     text: sheet.imageName
                     onTextChanged: sheet.imageName = text
                     color: sheet.labelInk
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: sheet.labelInk
+                    selectByMouse: true
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
+                    Keys.onReturnPressed: sheet.submit()
+                    Keys.onEnterPressed: sheet.submit()
+                    Keys.onEscapePressed: sheet.dismiss()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                nameInput.forceActiveFocus();
+                                imgNameCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: imgNameCtxMenu
+                        Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: nameInput.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                    }
                 }
             }
 
@@ -184,16 +213,41 @@ Item {
                 border.color: sheet.fieldRim
 
                 TextInput {
+                    id: sizeInput
                     anchors.fill: parent
                     anchors.leftMargin: 6
                     anchors.rightMargin: 6
                     text: sheet.sizeText
                     onTextChanged: sheet.sizeText = text
                     color: sheet.labelInk
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: sheet.labelInk
+                    selectByMouse: true
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
+                    Keys.onReturnPressed: sheet.submit()
+                    Keys.onEnterPressed: sheet.submit()
+                    Keys.onEscapePressed: sheet.dismiss()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                sizeInput.forceActiveFocus();
+                                imgSizeCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: imgSizeCtxMenu
+                        Platform.MenuItem { text: "Cut"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: sizeInput.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
+                    }
                 }
             }
 
@@ -322,6 +376,8 @@ Item {
             height: 24
             radius: 6
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -340,6 +396,8 @@ Item {
             height: 24
             radius: 6
             color: saveA.pressed ? Theme.accent.pressed : Theme.accent.bg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Save"
