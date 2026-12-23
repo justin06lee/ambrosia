@@ -907,6 +907,70 @@ PanelWindow {
                 }
             }
         }
+        // Live Screen Recording Stop indicator (0 px when idle; click to stop recording, matching macOS).
+        Item {
+            id: recItem
+            visible: Popups.recordingActive
+            width: visible ? recRow.implicitWidth + 14 : 0
+            height: bar.height
+
+            Rectangle {
+                anchors { fill: parent; topMargin: 3; bottomMargin: 3 }
+                radius: 5
+                color: recMa.containsMouse ? Qt.rgba(1, 0.23, 0.19, 0.26) : Qt.rgba(1, 0.23, 0.19, 0.14)
+            }
+            Row {
+                id: recRow
+                anchors.centerIn: parent
+                spacing: 5
+                Rectangle {
+                    width: 14
+                    height: 14
+                    radius: 7
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#ff3b30"
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 5
+                        height: 5
+                        radius: 1
+                        color: "#ffffff"
+                    }
+                }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: {
+                        const s = Math.max(0, Popups.recordingSeconds);
+                        const m = Math.floor(s / 60);
+                        const r = s % 60;
+                        return m + ":" + (r < 10 ? "0" : "") + r;
+                    }
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    font.features: ({ "tnum": 1 })
+                    color: bar.ink
+                }
+            }
+            MouseArea {
+                id: recMa
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        const x = recItem.mapToItem(null, recItem.width / 2, 0).x;
+                        Popups.openMenu(bar.screen, "recording", [
+                            { text: "Stop Screen Recording", action: () => Popups.stopRecording() },
+                            { separator: true },
+                            { text: "Screenshot Options…", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
+                        ], x - 100, 0);
+                    } else {
+                        Popups.stopRecording();
+                    }
+                }
+            }
+        }
         // Live countdown timer pill (only visible while a Spotlight timer is active).
         MenuBarItem {
             owner: "timer"
