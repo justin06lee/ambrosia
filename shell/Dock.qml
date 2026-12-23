@@ -63,8 +63,9 @@ PanelWindow {
     BackgroundEffect.blurRegion: Region { item: body; radius: dock.corner }
 
     // Hidden, the Dock is off the edge, and reaching the edge brings it back.
+    property int activeDrops: 0
     readonly property bool awake: !hides || hover.hovered || Popups.menuOpen || Popups.kind === "stack"
-        || dropArea.containsDrag || dlDrop.containsDrag || dragWake.running
+        || dropArea.containsDrag || dlDrop.containsDrag || activeDrops > 0 || dragWake.running
     property bool asleep: false
     property real slide: asleep ? thickness + margin : 0
     Behavior on slide { NumberAnimation { duration: Theme.fade.base; easing.type: Easing.InOutQuad } }
@@ -183,13 +184,15 @@ PanelWindow {
     // shows the newest file's icon / fanned stack (or folder-download when empty),
     // matching macOS 26's Downloads Stack instead of a generic glyph tile.
     readonly property string downloadsDir: Quickshell.env("HOME") + "/Downloads"
+    readonly property int stackSortField: Settings.stackSort === "name" ? FolderListModel.Name
+        : Settings.stackSort === "kind" ? FolderListModel.Type : FolderListModel.Time
     FolderListModel {
         id: downloadsFiles
         folder: "file://" + dock.downloadsDir
         showHidden: false
         showDirs: true
         showDotAndDotDot: false
-        sortField: FolderListModel.Time
+        sortField: dock.stackSortField
         sortReversed: false
     }
     function stackIconFor(name, path, isDir) {
@@ -235,6 +238,37 @@ PanelWindow {
         if (!clean || clean === dock.downloadsDir) return;
         const cur = Array.from(Settings.dockFolders ?? []);
         Settings.dockFolders = cur.includes(clean) ? cur.filter(p => p !== clean) : cur.concat([clean]);
+    }
+    Process {
+        id: pinFolderProbe
+        property var candidatePaths: []
+        command: ["sh", "-c", 'for p in "$@"; do [ -d "$p" ] && printf "%s\\n" "$p"; done', "sh"].concat(candidatePaths)
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const lines = text.split(/\r?\n/).map(s => s.replace(/\/+$/, "")).filter(s => s && s !== dock.downloadsDir);
+                if (lines.length === 0) return;
+                const cur = Array.from(Settings.dockFolders ?? []);
+                let changed = false;
+                for (let i = 0; i < lines.length; i++) {
+                    if (!cur.includes(lines[i])) {
+                        cur.push(lines[i]);
+                        changed = true;
+                    }
+                }
+                if (changed) Settings.dockFolders = cur;
+            }
+        }
+    }
+    function pinDroppedUrls(urls) {
+        const paths = [];
+        for (let i = 0; i < urls.length; i++) {
+            const raw = String(urls[i] || "");
+            if (raw.startsWith("file://"))
+                paths.push(decodeURIComponent(raw.slice(7)));
+        }
+        if (paths.length === 0 || pinFolderProbe.running) return;
+        pinFolderProbe.candidatePaths = paths;
+        pinFolderProbe.running = true;
     }
 
     Item {
@@ -361,6 +395,7 @@ PanelWindow {
                     DropArea {
                         id: appDrop
                         anchors.fill: parent
+                        onContainsDragChanged: dock.activeDrops = Math.max(0, dock.activeDrops + (containsDrag ? 1 : -1))
                         onEntered: drag => {
                             if (!drag.hasUrls) {
                                 drag.accepted = false;
@@ -471,9 +506,25 @@ PanelWindow {
                 height: dock.vertical ? dock.dividerSlot : dock.dividerLength
                 Rectangle {
                     anchors.centerIn: parent
-                    width: dock.vertical ? dock.dividerLength : 1
-                    height: dock.vertical ? 1 : dock.dividerLength
-                    color: dock.dividerColor
+                    width: dock.vertical ? dock.dividerLength : (dividerDrop.containsDrag ? 3 : 1)
+                    height: dock.vertical ? (dividerDrop.containsDrag ? 3 : 1) : dock.dividerLength
+                    radius: dividerDrop.containsDrag ? 1.5 : 0
+                    color: dividerDrop.containsDrag ? Theme.accent.bg : dock.dividerColor
+                }
+                DropArea {
+                    id: dividerDrop
+                    anchors.fill: parent
+                    anchors.margins: -8
+                    onContainsDragChanged: dock.activeDrops = Math.max(0, dock.activeDrops + (containsDrag ? 1 : -1))
+                    onEntered: drag => {
+                        if (!drag.hasUrls) { drag.accepted = false; return; }
+                        drag.accept(Qt.CopyAction);
+                    }
+                    onDropped: drop => {
+                        if (!drop.hasUrls) return;
+                        dock.pinDroppedUrls(Array.from(drop.urls, url => url.toString()));
+                        drop.accept(Qt.CopyAction);
+                    }
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -485,7 +536,7 @@ PanelWindow {
                     onPressed: mouse => {
                         if (mouse.button === Qt.RightButton) {
                             const pos = (label, key) => ({ text: label, checked: Settings.dockPosition === key, action: () => Settings.dockPosition = key });
-                            dock.openMenu(dividerItem, [
+                            dock.openMenu(dividerItem, () => [
                                 { text: Settings.dockAutohide ? "Turn Hiding Off" : "Turn Hiding On", action: () => Settings.dockAutohide = !Settings.dockAutohide },
                                 { text: Settings.dockMagnification > 0 ? "Turn Magnification Off" : "Turn Magnification On", action: () => Settings.dockMagnification = Settings.dockMagnification > 0 ? 0 : 0.65 },
                                 { text: "Position on Screen", submenu: () => [
@@ -583,11 +634,30 @@ PanelWindow {
                     required property int index
                     required property string modelData
                     readonly property string folder: modelData
+                    readonly property bool showStack: Settings.stackDisplay !== "folder" && folderFiles.count > 0
                     slot: dock.appCount + dock.minCount + index
                     name: dock.folderNameFor(folder)
-                    iconSource: dock.folderIconFor(folder)
+                    stackCount: showStack ? folderFiles.count : 0
+                    iconSource: showStack
+                        ? dock.stackIconFor(folderFiles.get(0, "fileName"), folderFiles.get(0, "filePath"), folderFiles.get(0, "fileIsDir"))
+                        : dock.folderIconFor(folder)
+                    stackBack1: showStack && folderFiles.count > 1
+                        ? dock.stackIconFor(folderFiles.get(1, "fileName"), folderFiles.get(1, "filePath"), folderFiles.get(1, "fileIsDir"))
+                        : ""
+                    stackBack2: showStack && folderFiles.count > 2
+                        ? dock.stackIconFor(folderFiles.get(2, "fileName"), folderFiles.get(2, "filePath"), folderFiles.get(2, "fileIsDir"))
+                        : ""
                     art: dock.tileArt
                     highlighted: folderDrop.containsDrag
+                    FolderListModel {
+                        id: folderFiles
+                        folder: "file://" + folderTile.folder
+                        showHidden: false
+                        showDirs: true
+                        showDotAndDotDot: false
+                        sortField: dock.stackSortField
+                        sortReversed: false
+                    }
                     onClicked: modifiers => {
                         if ((modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0)
                             Session.open(folderTile.folder);
@@ -598,6 +668,7 @@ PanelWindow {
                     DropArea {
                         id: folderDrop
                         anchors.fill: parent
+                        onContainsDragChanged: dock.activeDrops = Math.max(0, dock.activeDrops + (containsDrag ? 1 : -1))
                         onEntered: drag => {
                             if (!drag.hasUrls) { drag.accepted = false; return; }
                             drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);
@@ -616,7 +687,7 @@ PanelWindow {
                         const sort = (label, key) => ({ text: label, checked: Settings.stackSort === key, action: () => Settings.stackSort = key });
                         const display = (label, key) => ({ text: label, checked: Settings.stackDisplay === key, action: () => Settings.stackDisplay = key });
                         const viewAs = (label, key) => ({ text: label, checked: Settings.stackView === key, action: () => Settings.stackView = key });
-                        dock.openMenu(folderTile, [
+                        dock.openMenu(folderTile, () => [
                             { text: "Sort by", heading: true },
                             sort("Name", "name"),
                             sort("Date Added", "date"),
@@ -689,7 +760,7 @@ PanelWindow {
                     const sort = (label, key) => ({ text: label, checked: Settings.stackSort === key, action: () => Settings.stackSort = key });
                     const display = (label, key) => ({ text: label, checked: Settings.stackDisplay === key, action: () => Settings.stackDisplay = key });
                     const viewAs = (label, key) => ({ text: label, checked: Settings.stackView === key, action: () => Settings.stackView = key });
-                    dock.openMenu(downloads, [
+                    dock.openMenu(downloads, () => [
                         { text: "Sort by", heading: true },
                         sort("Name", "name"),
                         sort("Date Added", "date"),
