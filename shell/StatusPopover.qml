@@ -73,7 +73,7 @@ Item {
             const next = Math.max(0, Math.min(1, (sink.audio.muted ? 0 : sink.audio.volume) + (delta > 0 ? 0.05 : -0.05)));
             sink.audio.muted = next <= 0.005;
             sink.audio.volume = next;
-            if (Settings.uiSoundEffects) Session.sound("audio-volume-change");
+            Session.sound("audio-volume-change");
         } else if (kind === "display" && Brightness.available) {
             Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + (delta > 0 ? 0.05 : -0.05))));
         } else if (kind === "hearing") {
@@ -111,16 +111,18 @@ Item {
     }
 
     function formatTrackTime(secs) {
-        const s = Math.max(0, Math.floor(secs || 0));
+        const raw = Number(secs);
+        const s = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
         const m = Math.floor(s / 60);
         const r = s % 60;
         return m + ":" + (r < 10 ? "0" : "") + r;
     }
 
     function formatBatteryDuration(secs) {
-        if (!secs || secs <= 0)
+        const raw = Number(secs);
+        if (!Number.isFinite(raw) || raw <= 0)
             return "";
-        const mins = Math.max(1, Math.round(secs / 60));
+        const mins = Math.max(1, Math.round(raw / 60));
         const h = Math.floor(mins / 60);
         const m = mins % 60;
         return h + ":" + (m < 10 ? "0" : "") + m;
@@ -196,7 +198,7 @@ Item {
         selectedIndex = -1;
         playerIndex = -1;
         if (visible && kind === "battery") {
-            readPowerProfile.running = true;
+            if (!readPowerProfile.running) readPowerProfile.running = true;
             if (!readEnergyApps.running) readEnergyApps.running = true;
         }
         if (visible && kind === "wifi" && !readWifiDiag.running)
@@ -206,7 +208,7 @@ Item {
         selectedIndex = -1;
         playerIndex = -1;
         if (visible && kind === "battery") {
-            readPowerProfile.running = true;
+            if (!readPowerProfile.running) readPowerProfile.running = true;
             if (!readEnergyApps.running) readEnergyApps.running = true;
         }
         if (visible && kind === "wifi" && !readWifiDiag.running)
@@ -469,6 +471,7 @@ Item {
                 active: lowPower,
                 detail: lowPower ? "On" : "",
                 action: () => {
+                    if (setPowerProfile.running) setPowerProfile.running = false;
                     setPowerProfile.target = lowPower ? "balanced" : "power-saver";
                     setPowerProfile.running = true;
                 }
@@ -489,7 +492,7 @@ Item {
                     action: () => { Popups.close(); Session.settings("displays"); }
                 });
             }
-            if (screens.length > 1) {
+            if (screens.length > 1 && screens[0]?.name && screens[1]?.name) {
                 const primary = screens[0];
                 const second = screens[1];
                 out.push({

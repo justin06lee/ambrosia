@@ -49,7 +49,7 @@ PanelWindow {
     readonly property var chosenDisk: disks[disk] ?? null
     readonly property var chosenNetwork: networks.find(network => network.ssid === ssid) ?? null
     readonly property bool accountOk: /^[a-z_][a-z0-9_-]{0,31}$/.test(account.text)
-    readonly property bool passwordOk: password.text !== "" && password.text === verify.text
+    readonly property bool passwordOk: password.text !== "" && !/[\r\n\0]/.test(password.text) && password.text === verify.text
     readonly property var shownZones: {
         const words = zoneSearch.text.trim().toLowerCase().replace(/ /g, "_");
         return words === "" ? zones : zones.filter(name => name.toLowerCase().includes(words));
@@ -65,7 +65,10 @@ PanelWindow {
     function shortName(name) {
         return name.trim().split(/\s+/)[0].toLowerCase().normalize("NFD").replace(/[^a-z0-9_-]/g, "").replace(/^[^a-z_]+/, "");
     }
-    readonly property string hostname: account.text !== "" ? account.text.replace(/_/g, "-") + "s-ambrosia" : "ambrosia"
+    readonly property string hostname: {
+        const slug = account.text.replace(/_/g, "-").replace(/^-+/, "");
+        return slug !== "" ? slug + "s-ambrosia" : "ambrosia";
+    }
     // lsblk's "476.9G" as a person writes it.
     function sizeWords(size) {
         return size.replace(/([KMGTP])$/, " $1B");
@@ -152,14 +155,14 @@ PanelWindow {
         if (!open) return;
         // Opened again mid-install or after it, it is where it was.
         if (page !== "installing" && page !== "end") page = "intro";
-        lister.running = true;
-        checker.running = true;
-        zoner.running = true;
-        guesser.running = true;
+        if (!lister.running) lister.running = true;
+        if (!checker.running) checker.running = true;
+        if (!zoner.running) zoner.running = true;
+        if (!guesser.running) guesser.running = true;
         focusPage();
     }
     onPageChanged: {
-        if (page === "network") scanner.running = true;
+        if (page === "network" && !scanner.running) scanner.running = true;
         if (page === "zone") Qt.callLater(() => zoneList.positionViewAtIndex(Math.max(0, shownZones.indexOf(zone)), ListView.Center));
         Qt.callLater(focusPage);
     }
@@ -191,7 +194,7 @@ PanelWindow {
         interval: 4000
         repeat: true
         running: installer.open && installer.page === "network" && !installer.online
-        onTriggered: checker.running = true
+        onTriggered: { if (!checker.running) checker.running = true; }
     }
     // The Wi-Fi networks in reach, looked for again while the page is up.
     Process {
@@ -211,7 +214,7 @@ PanelWindow {
         interval: 15000
         repeat: true
         running: installer.open && installer.page === "network" && !installer.online && !installer.joining
-        onTriggered: scanner.running = true
+        onTriggered: { if (!scanner.running) scanner.running = true; }
     }
     Process {
         id: joiner
@@ -246,8 +249,11 @@ PanelWindow {
         id: runner
         command: [installer.tool, "run"]
         stdinEnabled: true
-        onStarted: write(`disk=${installer.chosenDisk?.name ?? ""}\nfullname=${fullName.text.trim()}\nuser=${account.text}\n`
-            + `hostname=${installer.hostname}\ntimezone=${installer.zone}\npassword=${password.text}\nstart\n`)
+        onStarted: {
+            const clean = s => String(s ?? "").replace(/[\r\n\0]+/g, " ").trim();
+            write(`disk=${clean(installer.chosenDisk?.name)}\nfullname=${clean(fullName.text)}\nuser=${clean(account.text)}\n`
+                + `hostname=${clean(installer.hostname)}\ntimezone=${clean(installer.zone)}\npassword=${String(password.text ?? "").replace(/[\r\n\0]/g, "")}\nstart\n`);
+        }
         stdout: SplitParser {
             onRead: line => {
                 if (line.startsWith("progress ")) {
