@@ -31,6 +31,9 @@ class App : public QObject
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY appearanceChanged)
     Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY appearanceChanged)
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY appearanceChanged)
+    Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY appearanceChanged)
+    Q_PROPERTY(bool showBorders READ showBorders NOTIFY appearanceChanged)
+    Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY appearanceChanged)
     // Draw windows as the one in front (for grabs, where none is).
     Q_PROPERTY(bool active READ active CONSTANT)
     // The files asked for on the command line, as URLs.
@@ -70,6 +73,9 @@ public:
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
     bool reduceMotion() const;
+    bool increaseContrast() const;
+    bool showBorders() const;
+    bool reduceTransparency() const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     bool active() const { return m_options.active; }

@@ -90,6 +90,24 @@ Window {
         restoreMode: Binding.RestoreNone
         value: App.reduceMotion
     }
+    Binding {
+        target: Theme
+        property: "increaseContrast"
+        restoreMode: Binding.RestoreNone
+        value: App.increaseContrast
+    }
+    Binding {
+        target: Theme
+        property: "showBorders"
+        restoreMode: Binding.RestoreNone
+        value: App.showBorders
+    }
+    Binding {
+        target: Theme
+        property: "reduceTransparency"
+        restoreMode: Binding.RestoreNone
+        value: App.reduceTransparency
+    }
 
     property var navBackStack: []
     property var navForwardStack: []

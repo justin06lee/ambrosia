@@ -30,6 +30,9 @@ class App : public QObject
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY appearanceChanged)
     Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY appearanceChanged)
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY appearanceChanged)
+    Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY appearanceChanged)
+    Q_PROPERTY(bool showBorders READ showBorders NOTIFY appearanceChanged)
+    Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY appearanceChanged)
     Q_PROPERTY(bool springLoading READ springLoading NOTIFY appearanceChanged)
     Q_PROPERTY(int springLoadingDelayMs READ springLoadingDelayMs NOTIFY appearanceChanged)
     Q_PROPERTY(bool showWindowTitleIcons READ showWindowTitleIcons NOTIFY appearanceChanged)
@@ -74,6 +77,9 @@ public:
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
     bool reduceMotion() const;
+    bool increaseContrast() const;
+    bool showBorders() const;
+    bool reduceTransparency() const;
     bool springLoading() const;
     int springLoadingDelayMs() const;
     bool showWindowTitleIcons() const;

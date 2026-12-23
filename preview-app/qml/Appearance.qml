@@ -47,4 +47,22 @@ QtObject {
         restoreMode: Binding.RestoreNone
         value: App.reduceMotion
     }
+    property Binding increaseContrast: Binding {
+        target: Theme
+        property: "increaseContrast"
+        restoreMode: Binding.RestoreNone
+        value: App.increaseContrast
+    }
+    property Binding showBorders: Binding {
+        target: Theme
+        property: "showBorders"
+        restoreMode: Binding.RestoreNone
+        value: App.showBorders
+    }
+    property Binding reduceTransparency: Binding {
+        target: Theme
+        property: "reduceTransparency"
+        restoreMode: Binding.RestoreNone
+        value: App.reduceTransparency
+    }
 }
