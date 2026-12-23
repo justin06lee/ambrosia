@@ -228,7 +228,7 @@ export function found(processes, text) {
 }
 
 function unknown(value) {
-    return value === undefined || value === null || (typeof value === "number" && value < 0);
+    return value === undefined || value === null || (typeof value === "number" && (!isFinite(value) || value < 0));
 }
 
 // In order by one column. Names and users go by the alphabet in either
@@ -493,7 +493,7 @@ export function formatBatteryTime(minutes, status, present, acOnline) {
         return "—";
     if (status === "Full")
         return "Fully Charged";
-    if (minutes !== undefined && minutes !== null && minutes >= 0) {
+    if (minutes !== undefined && minutes !== null && isFinite(minutes) && minutes >= 0) {
         const h = Math.floor(minutes / 60);
         const m = String(Math.floor(minutes % 60)).padStart(2, "0");
         return status === "Charging" ? (h + ":" + m + " until full") : (h + ":" + m);
@@ -504,7 +504,7 @@ export function formatBatteryTime(minutes, status, present, acOnline) {
 }
 
 export function formatWatts(watts) {
-    return (watts !== undefined && watts !== null && watts > 0.05) ? (Number(watts).toFixed(1) + " W") : "—";
+    return (watts !== undefined && watts !== null && isFinite(watts) && watts > 0.05) ? (Number(watts).toFixed(1) + " W") : "—";
 }
 
 // Fold child helper processes into their top-level app row for the Energy tab

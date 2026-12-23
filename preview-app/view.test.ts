@@ -135,4 +135,6 @@ test("two pages book cover order puts page 0 solo on the right, then pairs 1-2 a
     expect(cover.width).toBe(1210);
     expect(cover.lefts).toEqual([610, 0, 610, 0]);
     expect(cover.tops).toEqual([0, 810, 810, 1620]);
+    expect(View.layout(sizes, {}, 1, 10, 0).tops.length).toBe(4);
+    expect(View.pageAt([], 50)).toBe(0);
 });

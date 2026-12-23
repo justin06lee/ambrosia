@@ -9,6 +9,8 @@ const short = months.map(name => name.slice(0, 3));
 
 // 1234567 as "1,234,567".
 export function grouped(count) {
+    if (!Number.isFinite(count))
+        return "0";
     return String(Math.round(count)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
@@ -25,6 +27,8 @@ export function countText(count, videos = 0) {
 
 // A film's length, or how far into it: "0:07", "1:05", "1:02:03".
 export function clock(ms) {
+    if (!Number.isFinite(ms) || ms <= 0)
+        return "0:00";
     const all = Math.max(0, Math.round(ms / 1000));
     const hours = Math.floor(all / 3600), minutes = Math.floor(all % 3600 / 60), seconds = all % 60;
     const two = number => String(number).padStart(2, "0");
@@ -34,12 +38,16 @@ export function clock(ms) {
 // "December 10, 2026".
 export function dayTitle(stamp) {
     const when = new Date(stamp);
+    if (!Number.isFinite(when.getTime()))
+        return "";
     return months[when.getMonth()] + " " + when.getDate() + ", " + when.getFullYear();
 }
 
 // "3:41 PM", or "15:41" where the clock has twenty-four hours.
 export function timeText(stamp, hour24) {
     const when = new Date(stamp);
+    if (!Number.isFinite(when.getTime()))
+        return "";
     const minutes = String(when.getMinutes()).padStart(2, "0");
     if (hour24)
         return String(when.getHours()).padStart(2, "0") + ":" + minutes;
@@ -52,6 +60,8 @@ export function timeText(stamp, hour24) {
 // "Dec 30, 2025 – Jan 2, 2026".
 export function rangeTitle(first, last) {
     const a = new Date(Math.min(first, last)), b = new Date(Math.max(first, last));
+    if (!Number.isFinite(a.getTime()) || !Number.isFinite(b.getTime()))
+        return "";
     const day = when => short[when.getMonth()] + " " + when.getDate();
     if (a.getFullYear() !== b.getFullYear())
         return day(a) + ", " + a.getFullYear() + " – " + day(b) + ", " + b.getFullYear();
@@ -81,7 +91,7 @@ export function layout(width, zoom, gap) {
     const want = zooms[Math.max(0, Math.min(zooms.length - 1, zoom))];
     const columns = Math.max(1, Math.round((width + gap) / (want + gap)));
     const cell = Math.max(1, Math.floor((width + gap) / columns));
-    return { columns: columns, cell: cell, size: cell - gap, left: Math.floor((width + gap - columns * cell) / 2) };
+    return { columns: columns, cell: cell, size: Math.max(1, cell - gap), left: Math.floor((width + gap - columns * cell) / 2) };
 }
 
 // The thumbnails kept come in three sizes, by their shorter side: the
@@ -114,6 +124,8 @@ export function step(row, key, columns, count) {
 // are measured from the first picture's. A run [first, last] for each
 // line of pictures crossed.
 export function banded(x0, y0, x1, y1, columns, cell, size, count) {
+    if (columns <= 0 || cell <= 0 || count <= 0)
+        return [];
     const left = Math.min(x0, x1), right = Math.max(x0, x1), top = Math.min(y0, y1), bottom = Math.max(y0, y1);
     // The first whose picture reaches past the near edge, the last that
     // starts before the far one.
@@ -239,7 +251,9 @@ export function nextChoice(list, current) {
 }
 
 export function slideshowTargetName(title) {
-    const clean = String(title ?? "").replace(/[\/:*?"<>|]/g, " ").trim();
+    let clean = String(title ?? "").replace(/[\/\\:*?"<>|]/g, " ").trim();
+    if (clean === "." || clean === "..")
+        clean = "";
     return (clean !== "" ? clean : "Slideshow") + ".mp4";
 }
 

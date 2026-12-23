@@ -41,12 +41,13 @@ export function turned(size, turns) {
 // height. `only` a row lays that row alone, as Single Page and Two Pages
 // show one at a time: the others' tops are 0 and they aren't counted.
 export function layout(sizes, turns, zoom, gap, across = 1, only = -1, cover = false) {
+    const cols = Math.max(1, Math.floor(across || 1));
     const tops = [], lefts = [], rows = [];
     let y = 0, width = 0;
-    const book = across === 2 && cover;
+    const book = cols === 2 && cover;
     let first = 0, rowIndex = 0;
     while (first < sizes.length) {
-        const count = book && rowIndex === 0 ? 1 : Math.min(across, sizes.length - first);
+        const count = book && rowIndex === 0 ? 1 : Math.min(cols, sizes.length - first);
         const rightCover = book && rowIndex === 0;
         const laid = only < 0 || only === rowIndex;
         const row = { first: first, widths: [], heights: [], tall: 0, wide: 0, rightCover: rightCover };
@@ -57,7 +58,7 @@ export function layout(sizes, turns, zoom, gap, across = 1, only = -1, cover = f
         }
         row.tall = Math.max(...row.heights);
         // A row one short is as wide as if its page had a twin.
-        row.wide = row.widths.reduce((sum, w) => sum + w, 0) + (across - row.widths.length) * row.widths[0] + (across - 1) * gap;
+        row.wide = row.widths.reduce((sum, w) => sum + w, 0) + (cols - row.widths.length) * row.widths[0] + (cols - 1) * gap;
         row.y = laid ? y : 0;
         row.laid = laid;
         rows.push(row);
@@ -132,6 +133,8 @@ export function rowSize(sizes, turns, across, first, countOverride = 0) {
 
 // The page at a height: the last whose top is at or above it.
 export function pageAt(tops, y) {
+    if (!tops || tops.length === 0)
+        return 0;
     let low = 0, high = tops.length - 1;
     while (low < high) {
         const middle = (low + high + 1) >> 1;
