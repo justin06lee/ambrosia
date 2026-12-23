@@ -237,6 +237,42 @@ Flickable {
                         }
                     }
                 }
+                // Drop a folder below Favorites to pin it to the Sidebar.
+                Item {
+                    visible: section.modelData.title === "Favorites"
+                    width: section.width
+                    height: favDrop.containsDrag ? 16 : 0
+                    Rectangle {
+                        visible: favDrop.containsDrag
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: list.leading + 14
+                        width: parent.width - x - 14
+                        height: 2
+                        radius: 1
+                        color: Theme.accent.bg
+                    }
+                    DropArea {
+                        id: favDrop
+                        anchors.fill: parent
+                        anchors.topMargin: -6
+                        anchors.bottomMargin: -6
+                        keys: ["text/uri-list"]
+                        onEntered: (drag) => {
+                            const hasLocal = drag.urls && drag.urls.some(u => u.toString().startsWith("file://"));
+                            if (hasLocal) drag.accept(Qt.LinkAction);
+                        }
+                        onDropped: (drop) => {
+                            let added = false;
+                            for (const u of drop.urls ?? []) {
+                                if (u.toString().startsWith("file://")) {
+                                    Prefs.addCustomFavorite(u);
+                                    added = true;
+                                }
+                            }
+                            drop.accept(added ? Qt.LinkAction : Qt.IgnoreAction);
+                        }
+                    }
+                }
             }
         }
     }

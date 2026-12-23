@@ -665,6 +665,75 @@ bool App::setDesktopPicture(const QUrl &url) const
     return kitSetDesktopPicture(url);
 }
 
+static QString ambrosiaSettingsPath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/settings.json");
+}
+
+static QString canonicalFolderPath(const QUrl &url)
+{
+    if (!url.isLocalFile())
+        return {};
+    const QFileInfo fi(url.toLocalFile());
+    if (!fi.exists() || !fi.isDir())
+        return {};
+    const QString c = fi.canonicalFilePath();
+    return c.isEmpty() ? fi.absoluteFilePath() : c;
+}
+
+bool App::isInDock(const QUrl &url) const
+{
+    const QString path = canonicalFolderPath(url);
+    if (path.isEmpty())
+        return false;
+    QFile in(ambrosiaSettingsPath());
+    if (!in.open(QIODevice::ReadOnly))
+        return false;
+    const QJsonArray arr = QJsonDocument::fromJson(in.readAll()).object().value(QStringLiteral("dockFolders")).toArray();
+    for (const QJsonValue &v : arr) {
+        if (v.toString() == path)
+            return true;
+    }
+    return false;
+}
+
+bool App::toggleDockFolder(const QUrl &url) const
+{
+    const QString path = canonicalFolderPath(url);
+    if (path.isEmpty())
+        return false;
+    const QString settingsPath = ambrosiaSettingsPath();
+    QDir().mkpath(QFileInfo(settingsPath).path());
+    QJsonObject obj;
+    {
+        QFile in(settingsPath);
+        if (in.open(QIODevice::ReadOnly))
+            obj = QJsonDocument::fromJson(in.readAll()).object();
+    }
+    QJsonArray next;
+    bool removed = false;
+    const QJsonArray prev = obj.value(QStringLiteral("dockFolders")).toArray();
+    for (const QJsonValue &v : prev) {
+        const QString s = v.toString();
+        if (s == path) {
+            removed = true;
+            continue;
+        }
+        if (!s.isEmpty())
+            next.append(s);
+    }
+    if (!removed)
+        next.append(path);
+    obj.insert(QStringLiteral("dockFolders"), next);
+    QSaveFile out(settingsPath);
+    if (!out.open(QIODevice::WriteOnly))
+        return false;
+    if (out.write(QJsonDocument(obj).toJson()) < 0)
+        return false;
+    return out.commit();
+}
+
 void App::Trash(const QStringList &urls)
 {
     QList<QUrl> list;
