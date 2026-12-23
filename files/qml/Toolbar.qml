@@ -203,16 +203,17 @@ Item {
                 if (!raw.startsWith("file://")) return;
                 let dec = raw.slice(7);
                 try { dec = decodeURIComponent(dec); } catch (e) {}
+                const encodeUrl = (p) => "file://" + p.split("/").map(encodeURIComponent).join("/");
                 const path = dec.replace(/\/+$/, "") || "/";
                 const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
                 const list = [];
                 for (let i = parts.length; i >= 1; i--) {
                     const sub = "/" + parts.slice(0, i).join("/");
-                    list.push({ value: "file://" + sub, text: parts[i - 1] });
+                    list.push({ value: encodeUrl(sub), text: parts[i - 1] });
                 }
                 list.push({ value: "file:///", text: "/" });
                 pLocMenu.items = list;
-                pLocMenu.current = "file://" + path;
+                pLocMenu.current = path === "/" ? "file:///" : encodeUrl(path);
                 pLocMenu.openOver(pLoc);
             }
             Keys.onSpacePressed: (event) => { openLocationPopup(); event.accepted = true; }
@@ -441,16 +442,17 @@ Item {
                 return;
             let dec = raw.slice(7);
             try { dec = decodeURIComponent(dec); } catch (e) {}
+            const encodeUrl = (p) => "file://" + p.split("/").map(encodeURIComponent).join("/");
             const path = dec.replace(/\/+$/, "") || "/";
             const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
             const list = [];
             for (let i = parts.length; i >= 1; i--) {
                 const sub = "/" + parts.slice(0, i).join("/");
-                list.push({ value: "file://" + sub, text: parts[i - 1] });
+                list.push({ value: encodeUrl(sub), text: parts[i - 1] });
             }
             list.push({ value: "file:///", text: "/" });
             titlePathMenu.items = list;
-            titlePathMenu.current = "file://" + path;
+            titlePathMenu.current = path === "/" ? "file:///" : encodeUrl(path);
             titlePathMenu.openOver(windowTitleLabel);
         }
         MouseArea {

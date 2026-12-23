@@ -108,7 +108,8 @@ Item {
         }
         const full = expand(raw);
         const targetPath = full.length > 1 ? full.replace(/\/+$/, "") : full;
-        const targetUrl = Qt.url("file://" + targetPath);
+        const encoded = "file://" + targetPath.split("/").map(encodeURIComponent).join("/");
+        const targetUrl = Qt.url(encoded);
         lastPath = raw;
         noteRecent(raw);
         visible = false;

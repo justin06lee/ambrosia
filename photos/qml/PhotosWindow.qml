@@ -773,7 +773,7 @@ Window {
     // Dropped on a sidebar folder row: copies unmodified files into that folder.
     function dropOnFolder(folderPath) {
         if (dragPaths.length > 0 && folderPath)
-            Library.sendOut(dragPaths, "file://" + folderPath, { unmodified: true });
+            Library.sendOut(dragPaths, "file://" + String(folderPath).split("/").map(encodeURIComponent).join("/"), { unmodified: true });
     }
 
     function menuAt(row) {

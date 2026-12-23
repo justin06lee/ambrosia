@@ -114,7 +114,7 @@ Window {
     // The file's name from what was typed: no slashes, the extension added
     // unless it ends in it already.
     function fileName() {
-        const typed = input.text.trim().replace(/\//g, ":");
+        const typed = input.text.replace(/\0/g, "").trim().replace(/\//g, ":");
         if (typed === "" || typed === "." || typed === "..")
             return "";
         return extension !== "" && !typed.toLowerCase().endsWith(extension.toLowerCase()) ? typed + extension : typed;
@@ -138,9 +138,9 @@ Window {
         input.selectAll();
     }
     function choose(key, value) {
-        if (values[key] === value)
+        if (!key || key === "__proto__" || key === "constructor" || key === "prototype" || values[key] === value)
             return;
-        const chosen = Object.assign({}, values);
+        const chosen = Object.assign(Object.create(null), values);
         chosen[key] = value;
         values = chosen;
         if (job.changed)
@@ -149,9 +149,9 @@ Window {
     // What the job itself says of a row (a size it worked out): no word
     // back to it, and none once the panel has gone.
     function set(key, value) {
-        if (!panel.visible || done || values[key] === value)
+        if (!panel.visible || done || !key || key === "__proto__" || key === "constructor" || key === "prototype" || values[key] === value)
             return;
-        const chosen = Object.assign({}, values);
+        const chosen = Object.assign(Object.create(null), values);
         chosen[key] = value;
         values = chosen;
     }

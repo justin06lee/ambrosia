@@ -25,13 +25,14 @@ Rectangle {
         const volume = Places.sections.length > 0 ? Places.volumeOf(url) : ({});
         const from = volume.url !== undefined ? volume.url.toString().replace(/\/+$/, "") : "file://";
         const safeDecode = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
+        const encodeFileUrl = (p) => "file://" + p.split("/").map(encodeURIComponent).join("/");
         const parts = safeDecode(url.toString().slice(from.length)).split("/").filter(p => p.length > 0);
         const list = [volume.url !== undefined ? { name: volume.name, url: from, root: true, glyph: volume.glyph }
                                                : { name: Places.computer, url: "file:///", root: true, glyph: "drive" }];
         let path = safeDecode(from.slice(7));
         for (const part of parts) {
             path += "/" + part;
-            list.push({ name: part, url: "file://" + path });
+            list.push({ name: part, url: encodeFileUrl(path) });
         }
         // A search's item itself: opened, not gone into.
         if (finder.searching && !finder.model.isDirAt(finder.shownRow))
