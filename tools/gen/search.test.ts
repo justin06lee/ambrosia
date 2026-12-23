@@ -601,4 +601,22 @@ describe("Spotlight unit conversions and natural math", () => {
         const st = parseSystemStatus("diskAvailGb=123.4\ndiskTotalGb=500.3\n");
         expect(st.diskDetail).toBe("376.9 GB used (75%) · Open Storage Settings");
     });
+
+    test("validates exact calendar dates, supports accented world clock cities, rejects UTF-16 surrogates, and round-trips 4-byte UTF-8 Base64 emoji", () => {
+        const ref = new Date("2026-06-01T12:00:00Z");
+        expect(evaluateQuickInfo("days until 2026-02-30", ref)).toBeNull();
+        expect(evaluateQuickInfo("days until 2026-99-99", ref)).toBeNull();
+        expect(evaluateQuickInfo("days until feb 31", ref)).toBeNull();
+        expect(evaluateQuickInfo("epoch 2026-02-30", ref)).toBeNull();
+        expect(evaluateQuickInfo("epoch 2028-02-29", ref)?.answer).toBe("1835395200");
+        expect(evaluateQuickInfo("time in São Paulo", ref)?.detail).toContain("America/Sao_Paulo");
+        expect(evaluateQuickInfo("Zürich time", ref)?.detail).toContain("Europe/Zurich");
+        expect(evaluateQuickInfo("time in Montréal", ref)?.detail).toContain("America/Toronto");
+        expect(evaluateQuickInfo("3pm pst in Zürich", ref)?.detail).toContain("Zurich");
+        expect(evaluateQuickInfo("u+d800", ref)).toBeNull();
+        expect(evaluateQuickInfo("char 55296", ref)).toBeNull();
+        const enc = evaluateQuickInfo("base64 encode 🍎", ref);
+        expect(enc?.answer).toBe("8J+Njg==");
+        expect(evaluateQuickInfo("base64 decode 8J+Njg==", ref)?.answer).toBe("🍎");
+    });
 });
