@@ -88,10 +88,12 @@ it is a copy.
    A notification's icon sits on the plain tile as well when it is an
    icon by name (round 13); a picture it brings is left as it is.
    Still Breeze's or the app's own: the art inside those plain tiles,
-   an app icon a notification brings as a file, kinds of file not listed in
-   `design/icons.ts` (fonts, disk images, programs, the long tail of text
-   and application types: a whole type's fallback can't be drawn without
-   taking Breeze's action icons with it, see `tools/gen/lookup.ts`),
+   an app icon a notification brings as a file, the long tail of niche text
+   and application types not listed in `design/icons.ts` (fonts, disk images,
+   executables, iCalendar `.ics`, email `.eml`, vCard `.vcf`, certificates,
+   playlists `.m3u8`, and SQLite databases are now drawn in `design/icons.ts`;
+   a whole type's fallback can't be drawn without taking Breeze's action icons
+   with it, see `tools/gen/lookup.ts`),
    devices, and the one-color status and action icons inside Qt apps (a
    few of which, asked for by a name ending -symbolic, come out as one of
    our colored app icons: kate-symbolic, utilities-terminal-symbolic).

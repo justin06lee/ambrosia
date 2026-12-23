@@ -626,4 +626,85 @@ export const fileKinds: Record<string, FileKind> = {
       "application-vnd.appimage",
     ],
   },
+  // iCalendar events & reminders (.ics): red header calendar card on a page.
+  calendar: {
+    on: "page",
+    art:
+      `<rect x="34" y="50" width="60" height="50" rx="6" fill="#ffffff" stroke="#d1d1d6" stroke-width="2.5"/>` +
+      `<path d="M40 50h48a6 6 0 0 1 6 6v9H34v-9a6 6 0 0 1 6-6z" fill="${pdfRed}"/>` +
+      [75, 89].flatMap((y) => [47, 64, 81].map((x) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#8e8e93"/>`)).join(""),
+    small:
+      `<rect x="4.8" y="6.8" width="6.4" height="5.5" rx="0.8" fill="#ffffff" stroke="#c0c0c6" stroke-width="0.5"/>` +
+      `<path d="M5.4 6.8h5.2a0.6 0.6 0 0 1 0.6 0.6v1.1H4.8V7.4a0.6 0.6 0 0 1 0.6-0.6z" fill="${pdfRed}"/>` +
+      `<circle cx="6.5" cy="10.2" r="0.6" fill="#8e8e93"/><circle cx="9.5" cy="10.2" r="0.6" fill="#8e8e93"/>`,
+    names: ["text-calendar", "application-ics", "x-office-calendar"],
+  },
+  // Mail messages (.eml, .mbox): blue folded envelope emblem on a page.
+  email: {
+    on: "page",
+    art:
+      `<rect x="33" y="56" width="62" height="42" rx="6" fill="#1d7bf5"/>` +
+      line("M37 60L64 81L91 60", white, 3.8) +
+      line("M38 94L55 78M90 94L73 78", "#9bcaff", 2.8),
+    small:
+      `<rect x="4.6" y="7.4" width="6.8" height="4.6" rx="0.7" fill="#1d7bf5"/>` +
+      line("M5.1 7.9L8 10.1L10.9 7.9", white, 0.7),
+    names: ["message-rfc822", "application-mbox"],
+  },
+  // Contacts / vCard (.vcf): person silhouette beside address lines on a page.
+  contact: {
+    on: "page",
+    art:
+      `<circle cx="52" cy="67" r="9" fill="#5e9eff"/>` +
+      `<path d="M36 96c2-11 9-16 16-16s14 5 16 16z" fill="#5e9eff"/>` +
+      line("M73 67h19M73 78h16M73 89h12", P, 4),
+    small:
+      `<circle cx="6.7" cy="8.5" r="1.2" fill="#5e9eff"/>` +
+      `<path d="M4.8 11.8c0.3-1.4 1.1-2 1.9-2s1.6 0.6 1.9 2z" fill="#5e9eff"/>` +
+      line("M9.3 8.8h1.9M9.3 10.6h1.6", "#b8b8be", 0.6),
+    names: ["text-vcard", "text-x-vcard", "text-directory", "x-office-contact"],
+  },
+  // Security certificates (.pem, .crt, .cer, .p12): amber wax seal & ribbon on a page.
+  certificate: {
+    on: "page",
+    art:
+      line("M38 52h52M38 63h38", P, 4) +
+      `<path d="M55 86l-5 19 10-5 4 5V86zM73 86l5 19-10-5-4 5V86z" fill="#e59400"/>` +
+      `<circle cx="64" cy="82" r="13" fill="#ff9f0a" stroke="#fff4d6" stroke-width="2.5"/>` +
+      `<circle cx="64" cy="82" r="6" fill="#fff4d6"/>`,
+    small:
+      line("M5 6.4h6", "#c6c6c6", 0.6) +
+      `<path d="M6.8 10.4l-0.6 2.3 1.4-0.7 0.4 0.7v-2.3zM9.2 10.4l0.6 2.3-1.4-0.7-0.4 0.7v-2.3z" fill="#e59400"/>` +
+      `<circle cx="8" cy="9.6" r="1.8" fill="#ff9f0a"/>`,
+    names: [
+      "application-x-x509-ca-cert", "application-pkix-cert", "application-x-pem-file",
+      "application-x-pkcs12", "application-x-pkcs7-certificates",
+    ],
+  },
+  // Audio playlists (.m3u, .m3u8, .pls): crimson note beside track lines on a page.
+  playlist: {
+    on: "page",
+    art:
+      line("M36 58h24M36 72h24M36 86h18", P, 4.5) +
+      `<path d="M74 88V58l18-4v28" fill="none" stroke="#fa233b" stroke-width="4.2" ${round}/>` +
+      `<circle cx="69" cy="89" r="5.5" fill="#fa233b"/><circle cx="87" cy="84" r="5.5" fill="#fa233b"/>`,
+    small:
+      line("M4.8 7.5h2.6M4.8 9.4h2.6M4.8 11.2h2", "#c0c0c6", 0.65) +
+      line("M9.1 11.1V7.4l2.1-0.5v3.4", "#fa233b", 0.8) +
+      `<circle cx="8.5" cy="11.1" r="0.8" fill="#fa233b"/><circle cx="10.6" cy="10.4" r="0.8" fill="#fa233b"/>`,
+    names: ["audio-x-mpegurl", "application-vnd.apple.mpegurl", "audio-x-scpls", "application-xspf+xml"],
+  },
+  // SQLite / local databases (.sqlite, .db): stacked cylinder emblem on a page.
+  database: {
+    on: "page",
+    art:
+      `<ellipse cx="64" cy="56" rx="22" ry="7.5" fill="#aeaeb2" stroke="#7c7c82" stroke-width="2.5"/>` +
+      `<path d="M42 56v34c0 4.2 9.8 7.5 22 7.5s22-3.3 22-7.5V56" fill="#d8d8de" stroke="#7c7c82" stroke-width="2.5"/>` +
+      `<path d="M42 68c0 4.2 9.8 7.5 22 7.5s22-3.3 22-7.5M42 80c0 4.2 9.8 7.5 22 7.5s22-3.3 22-7.5" fill="none" stroke="#7c7c82" stroke-width="2.5"/>`,
+    small:
+      `<ellipse cx="8" cy="7.5" rx="2.8" ry="1" fill="#aeaeb2" stroke="#7c7c82" stroke-width="0.55"/>` +
+      `<path d="M5.2 7.5v3.8c0 0.6 1.25 1 2.8 1s2.8-0.4 2.8-1V7.5" fill="#d8d8de" stroke="#7c7c82" stroke-width="0.55"/>` +
+      `<path d="M5.2 9.4c0 0.6 1.25 1 2.8 1s2.8-0.4 2.8-1" fill="none" stroke="#7c7c82" stroke-width="0.55"/>`,
+    names: ["application-vnd.sqlite3", "application-x-sqlite3", "application-x-sqlite2"],
+  },
 };
