@@ -333,7 +333,7 @@ Item {
                                                 cardMenu.open();
                                                 return;
                                             }
-                                            if (mouse.modifiers & Qt.ControlModifier)
+                                            if (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
                                                 columnsPane.window.pick(cardItem.modelData.key, "toggle");
                                             else if (mouse.modifiers & Qt.ShiftModifier)
                                                 columnsPane.window.pick(cardItem.modelData.key, "range");

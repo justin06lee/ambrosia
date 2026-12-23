@@ -125,7 +125,7 @@ Item {
                 Keys.onEnterPressed: view.tryUnlock()
                 Keys.onEscapePressed: { pw.text = ""; view.errorText = ""; }
                 Keys.onPressed: (event) => {
-                    if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         pw.text = "";
                         view.errorText = "";
                         event.accepted = true;

@@ -101,7 +101,7 @@ Item {
                             focus = false;
                     }
                     Keys.onPressed: (event) => {
-                        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+                        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                             if (text !== "")
                                 pane.window.customSample = "";
                             else

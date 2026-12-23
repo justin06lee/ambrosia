@@ -146,7 +146,7 @@ Item {
                     Keys.onEnterPressed: pop.commit()
                     Keys.onEscapePressed: pop.dismiss()
                     Keys.onPressed: (event) => {
-                        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+                        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                             pop.dismiss();
                             event.accepted = true;
                         }

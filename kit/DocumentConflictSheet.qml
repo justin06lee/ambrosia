@@ -31,7 +31,7 @@ Rectangle {
     Keys.onReturnPressed: root.keepSelectedClicked()
     Keys.onEnterPressed: root.keepSelectedClicked()
     Keys.onPressed: event => {
-        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
             root.cancelClicked();
             event.accepted = true;
         }

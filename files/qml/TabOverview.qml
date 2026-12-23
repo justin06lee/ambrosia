@@ -135,7 +135,7 @@ Rectangle {
         } else if (cmd && event.key === Qt.Key_W && tabItems.length > 1) {
             event.accepted = true;
             overview.tabClosed(highlightedIndex);
-        } else if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.ShiftModifier)
+        } else if (cmd && (event.modifiers & Qt.ShiftModifier)
             && (event.key === Qt.Key_Backslash || event.key === Qt.Key_Bar)) {
             event.accepted = true;
             overview.closeOverview();
