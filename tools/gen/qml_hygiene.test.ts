@@ -4244,7 +4244,7 @@ describe("QML runtime hygiene", () => {
         if (!ncQml.includes("PERCENT-COMPLETE:100") || !ncQml.includes("if len(rows) >= 2000:"))
             missing.push("shell/NotificationCenter.qml missing VALARM/PERCENT-COMPLETE VTODO fix or bounded Photos scan");
         const stackQml = readFileSync(join(ROOT, "shell/Stack.qml"), "utf8");
-        if (!stackQml.includes('!path.startsWith(currentFolder + "/")') || !stackQml.includes("os.path.lexists(out)"))
+        if (!stackQml.includes('!path.startsWith(base + "/")') || !stackQml.includes("os.path.lexists(out)"))
             missing.push("shell/Stack.qml missing folder delete confinement or bounded lexists zip");
         if (!readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8").includes("const next = Object.create(null);"))
             missing.push("shell/DesktopIcons.qml missing null-proto cleanUpBy map");

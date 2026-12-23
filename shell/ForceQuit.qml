@@ -58,6 +58,13 @@ Item {
         : Theme.accent.bg
 
     function refresh(keepSelection) {
+        if (!Apps.tasks) {
+            running = [];
+            current = -1;
+            anchor = 0;
+            selectedIndices = [];
+            return;
+        }
         const prevSelectedIds = keepSelection ? selectedApps().map(a => a.appId) : [];
         const prevId = keepSelection && running[current] ? running[current].appId : "";
         const list = [];
@@ -158,6 +165,7 @@ Item {
             list.contentY = Math.max(0, rowY + rowH - list.height);
     }
     function resolveLiveRow(app) {
+        if (!Apps.tasks || !app) return -1;
         for (let row = 0; row < Apps.tasks.rowCount(); row++) {
             if (Apps.windowsOf(row).length === 0) continue;
             const index = Apps.tasks.makeModelIndex(row);
@@ -199,7 +207,12 @@ Item {
             ? `Do you want to force “${targets[0].name}” to quit?`
             : `Do you want to force ${targets.length} apps to quit?`;
         const fallbackScreen = (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null;
-        Popups.confirm(Popups.forceQuitScreen ?? Popups.screen ?? fallbackScreen, {
+        const scr = Popups.forceQuitScreen ?? Popups.screen ?? fallbackScreen;
+        if (!scr) {
+            performForceQuit(targets);
+            return;
+        }
+        Popups.confirm(scr, {
             title: title,
             text: "You will lose any unsaved changes.",
             accept: "Force Quit",

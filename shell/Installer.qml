@@ -63,7 +63,7 @@ PanelWindow {
 
     // "Mina Park" is mina; the computer is minas-ambrosia, as a Mac names itself.
     function shortName(name) {
-        return name.trim().split(/\s+/)[0].toLowerCase().normalize("NFD").replace(/[^a-z0-9_-]/g, "").replace(/^[^a-z_]+/, "");
+        return String(name ?? "").trim().split(/\s+/)[0].toLowerCase().normalize("NFD").replace(/[^a-z0-9_-]/g, "").replace(/^[^a-z_]+/, "").slice(0, 32);
     }
     readonly property string hostname: {
         const slug = account.text.replace(/_/g, "-").replace(/^-+/, "");
@@ -127,9 +127,11 @@ PanelWindow {
     }
     function join() {
         if (joining || !chosenNetwork) return;
+        const cleanSsid = String(ssid ?? "").replace(/[\r\n\0]/g, "");
+        if (!cleanSsid) return;
         joining = true;
         joinFailed = false;
-        joiner.command = [tool, "join", ssid];
+        joiner.command = [tool, "join", cleanSsid];
         joiner.running = true;
     }
     function install() {
@@ -152,7 +154,14 @@ PanelWindow {
     }
 
     onOpenChanged: {
-        if (!open) return;
+        if (!open) {
+            if (page !== "installing") {
+                wifiPassword.text = "";
+                password.text = "";
+                verify.text = "";
+            }
+            return;
+        }
         // Opened again mid-install or after it, it is where it was.
         if (page !== "installing" && page !== "end") page = "intro";
         if (!lister.running) lister.running = true;
@@ -219,14 +228,16 @@ PanelWindow {
     Process {
         id: joiner
         stdinEnabled: true
-        onStarted: write(wifiPassword.text + "\n")
+        onStarted: write(String(wifiPassword.text ?? "").replace(/[\r\n\0]/g, "") + "\n")
         onExited: (code, status) => {
             installer.joining = false;
             installer.joinFailed = code !== 0;
-            if (code === 0)
+            if (code === 0) {
+                wifiPassword.text = "";
                 checker.running = true;
-            else
+            } else {
                 Qt.callLater(installer.focusPage);
+            }
         }
     }
     Process {
@@ -251,14 +262,19 @@ PanelWindow {
         stdinEnabled: true
         onStarted: {
             const clean = s => String(s ?? "").replace(/[\r\n\0]+/g, " ").trim();
+            const pw = String(password.text ?? "").replace(/[\r\n\0]/g, "");
             write(`disk=${clean(installer.chosenDisk?.name)}\nfullname=${clean(fullName.text)}\nuser=${clean(account.text)}\n`
-                + `hostname=${clean(installer.hostname)}\ntimezone=${clean(installer.zone)}\npassword=${String(password.text ?? "").replace(/[\r\n\0]/g, "")}\nstart\n`);
+                + `hostname=${clean(installer.hostname)}\ntimezone=${clean(installer.zone)}\npassword=${pw}\nstart\n`);
+            password.text = "";
+            verify.text = "";
         }
         stdout: SplitParser {
             onRead: line => {
                 if (line.startsWith("progress ")) {
                     const words = line.split(" ");
-                    installer.fraction = Math.max(installer.fraction, Number(words[1]) || 0);
+                    const f = Number(words[1]);
+                    if (Number.isFinite(f))
+                        installer.fraction = Math.max(installer.fraction, Math.min(1, Math.max(0, f)));
                     installer.doing = words.slice(2).join(" ");
                 }
             }

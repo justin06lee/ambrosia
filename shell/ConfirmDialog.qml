@@ -27,14 +27,15 @@ Item {
     property bool revealPassword: false
     property int accountIndex: 0
     function begin() {
-        password.text = confirmation?.initial ?? "";
+        password.text = visible ? (confirmation?.initial ?? "") : "";
         revealPassword = false;
         waiting = false;
         const list = confirmation?.accounts ?? [];
         const who = confirmation?.account ?? "";
         const found = list.indexOf(who);
         accountIndex = found >= 0 ? found : 0;
-        secondsLeft = visible ? (confirmation?.countdown?.seconds ?? 0) : 0;
+        const secs = Math.floor(Number(confirmation?.countdown?.seconds ?? 0) || 0);
+        secondsLeft = visible ? Math.max(0, secs) : 0;
     }
     onConfirmationChanged: begin()
     Timer {
@@ -52,7 +53,7 @@ Item {
     property bool waiting: false
 
     function toggleCheck() {
-        if (!confirmation?.check) return;
+        if (!confirmation?.check?.of || !confirmation.check.property) return;
         confirmation.check.of[confirmation.check.property] = !checkOn;
     }
 
@@ -292,7 +293,7 @@ Item {
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: dialog.confirmation.check.of[dialog.confirmation.check.property] = !dialog.checkOn
+                onClicked: dialog.toggleCheck()
             }
         }
 

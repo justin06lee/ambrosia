@@ -220,7 +220,7 @@ Item {
         if (folder) Session.open(folder);
     }
     function duplicateItem(path) {
-        if (!path) return;
+        if (!path || path === "/" || path.includes("\0")) return;
         Quickshell.execDetached(["sh", "-c",
             'src="$1"; dir=$(dirname -- "$src"); base=$(basename -- "$src");'
             + ' if [ ! -d "$src" ]; then case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac; else stem="$base"; ext=""; fi;'
@@ -231,7 +231,7 @@ Item {
         rereadTimer.restart();
     }
     function compressItem(path) {
-        if (!path) return;
+        if (!path || path === "/" || path.includes("\0")) return;
         Quickshell.execDetached(["python3", "-c",
             'import os, sys, zipfile\n'
             + 'p = sys.argv[1]; d = os.path.dirname(p.rstrip("/")); b = os.path.basename(p.rstrip("/"))\n'
@@ -263,8 +263,11 @@ Item {
         rereadTimer.restart();
     }
     function deleteItemImmediately(path, name) {
-        if (!path || path === "/" || !currentFolder || !path.startsWith(currentFolder + "/")) return;
-        Popups.confirm(Popups.screen ?? Quickshell.screens[0], {
+        const base = String(currentFolder ?? "").replace(/\/+$/, "");
+        if (!path || path === "/" || !base || path.includes("\0") || path.includes("/../") || path.endsWith("/..") || !path.startsWith(base + "/")) return;
+        const scr = Popups.screen ?? (Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
+        if (!scr) return;
+        Popups.confirm(scr, {
             title: `Are you sure you want to delete “${name}”?`,
             text: "This item will be deleted immediately. You can’t undo this action.",
             accept: "Delete",
@@ -286,7 +289,9 @@ Item {
         const isImg = mime.startsWith("image/");
         const isPdf = mime === "application/pdf";
         const openWithRows = FileKinds.openWithEntries(p, mime);
-        Popups.openMenu(Popups.screen ?? Quickshell.screens[0], "stack-item", () => {
+        const scr = Popups.screen ?? (Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
+        if (!scr) return;
+        Popups.openMenu(scr, "stack-item", () => {
             const alt = Popups.optionHeld;
             const entries = [];
             if (isDir) {
@@ -392,15 +397,16 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 if (list.requestFolder !== stack.currentFolder) return;
-                const folder = list.requestFolder;
+                const folder = list.requestFolder.replace(/\/+$/, "");
                 const parsed = text.split("\n").filter(line => line.includes("\t")).map(line => {
                     const tab = line.indexOf("\t");
                     const name = line.slice(tab + 1);
                     const kind = line.slice(0, tab);
+                    if (!name || name === "." || name === ".." || name.includes("/") || name.includes("\0")) return null;
                     const path = folder + "/" + name;
                     return { name: name, path: path, kind: kind, url: FileKinds.url(path),
                         icon: FileKinds.iconFor(kind, path), spare: FileKinds.icon(kind, path) };
-                });
+                }).filter(Boolean);
                 if (Settings.stackSort === "kind")
                     parsed.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
                 stack.items = parsed;
