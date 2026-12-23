@@ -111,7 +111,7 @@ public:
     Q_INVOKABLE void reorderAlbum(const QString &id, const QStringList &movedPaths, int targetIndex);
     Q_INVOKABLE void moveAlbumToFolder(const QString &albumId, const QString &folderId);
     Q_INVOKABLE QString albumName(const QString &id) const;
-    QStringList albumPhotos(const QString &id) const;
+    Q_INVOKABLE QStringList albumPhotos(const QString &id) const;
 
     // Folders of albums (File ▸ New Folder ⇧⌘N).
     Q_INVOKABLE QString newAlbumFolder(const QString &name);

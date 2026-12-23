@@ -262,8 +262,10 @@ Rectangle {
         readonly property bool albumFolder: about !== null && about.albumFolder !== undefined
         readonly property bool smart: about !== null && about.smart !== undefined
         readonly property bool folder: about !== null && about.folder !== undefined
+        readonly property bool isDuplicates: about !== null && about.source === "duplicates"
+        readonly property bool playableSource: about !== null && (album || smart || ["library", "favorites", "recents", "screenshots", "videos"].includes(about.source ?? ""))
         Platform.MenuItem {
-            visible: menu.album || menu.smart
+            visible: menu.playableSource
             text: "Play Slideshow"
             onTriggered: {
                 if (menu.about?.source)
@@ -271,7 +273,23 @@ Rectangle {
                 Qt.callLater(sidebar.window.playSlideshow);
             }
         }
+        Platform.MenuItem {
+            visible: menu.playableSource
+            text: "Export Slideshow…"
+            onTriggered: {
+                if (menu.about?.source)
+                    sidebar.window.go(menu.about.source);
+                Qt.callLater(sidebar.window.exportSlideshow);
+            }
+        }
+        Platform.MenuItem {
+            visible: menu.isDuplicates
+            text: "Merge All Duplicates…"
+            enabled: Library.countOf("duplicates") > 0
+            onTriggered: sidebar.window.mergeAllDuplicatesConfirmed()
+        }
         Platform.MenuItem { visible: menu.album; text: "Rename Album"; onTriggered: sidebar.window.renaming = menu.about.album }
+        Platform.MenuItem { visible: menu.album; text: "Duplicate Album"; onTriggered: sidebar.window.duplicateAlbum(menu.about.album) }
         Platform.Menu {
             id: moveFolderMenu
             visible: menu.album && Library.albumFolders.length > 0
