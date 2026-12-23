@@ -26,6 +26,7 @@
 #include <QQuickImageProvider>
 #include <QQuickWindow>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QThread>
 
 #include <algorithm>
@@ -124,13 +125,16 @@ public:
     QImage requestImage(const QString &id, QSize *size, const QSize &requested) override
     {
         const qsizetype slash = id.lastIndexOf(QLatin1Char('/'));
+        if (slash <= 0)
+            return {};
         std::shared_ptr<QPdfDocument> document;
         {
             QMutexLocker locker(&s_lock);
             document = s_shown.value(id.left(slash));
         }
-        const int page = id.mid(slash + 1).toInt();
-        if (!document || page < 0 || page >= document->pageCount())
+        bool okPage = false;
+        const int page = id.mid(slash + 1).toInt(&okPage);
+        if (!okPage || !document || page < 0 || page >= document->pageCount())
             return {};
         const QSizeF points = document->pagePointSize(page);
         if (points.isEmpty())
@@ -252,7 +256,7 @@ void Cups::look()
         if (answering()) {
             cups_dest_t *dests = nullptr;
             const int count = cupsGetDests2(CUPS_HTTP_DEFAULT, &dests);
-            for (int i = 0; i < count; i++) {
+            for (int i = 0; dests && i < count; i++) {
                 const cups_dest_t &dest = dests[i];
                 if (dest.instance) // a saved set of options, not a printer
                     continue;
@@ -292,19 +296,22 @@ void Cups::look()
                     {u"markers"_s, markers},
                 });
             }
-            cupsFreeDests(count, dests);
+            if (dests && count > 0)
+                cupsFreeDests(count, dests);
             std::sort(found.begin(), found.end(), [](const QVariant &a, const QVariant &b) {
                 return a.toMap().value(u"title"_s).toString().localeAwareCompare(b.toMap().value(u"title"_s).toString()) < 0;
             });
         }
-        QMetaObject::invokeMethod(qApp, [self, found] {
-            if (!self)
-                return;
-            self->m_looking = false;
-            self->m_looked = true;
-            self->m_printers = found;
-            Q_EMIT self->changed();
-        }, Qt::QueuedConnection);
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(app, [self, found] {
+                if (!self)
+                    return;
+                self->m_looking = false;
+                self->m_looked = true;
+                self->m_printers = found;
+                Q_EMIT self->changed();
+            }, Qt::QueuedConnection);
+        }
     });
     connect(thread, &QThread::finished, thread, &QObject::deleteLater);
     thread->start();
@@ -374,10 +381,12 @@ void Cups::ask(const QString &printer)
             });
             unlessTold = has ? fallback : takes.constFirst().toMap().value(u"key"_s).toString();
         }
-        QMetaObject::invokeMethod(qApp, [self, printer, takes, unlessTold, can] {
-            if (self)
-                Q_EMIT self->told(printer, takes, unlessTold, can);
-        }, Qt::QueuedConnection);
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(app, [self, printer, takes, unlessTold, can] {
+                if (self)
+                    Q_EMIT self->told(printer, takes, unlessTold, can);
+            }, Qt::QueuedConnection);
+        }
     });
     connect(thread, &QThread::finished, thread, &QObject::deleteLater);
     thread->start();
@@ -432,29 +441,28 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
     QPointer<Cups> self(this);
     QThread *thread = QThread::create([self, printer, path, title, options] {
         const auto said = [self](bool ok, const QString &why) {
-            QMetaObject::invokeMethod(qApp, [self, ok, why] {
-                if (self)
-                    Q_EMIT self->sent(ok, why);
-            }, Qt::QueuedConnection);
+            if (QCoreApplication *app = QCoreApplication::instance()) {
+                QMetaObject::invokeMethod(app, [self, ok, why] {
+                    if (self)
+                        Q_EMIT self->sent(ok, why);
+                }, Qt::QueuedConnection);
+            }
         };
         const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
         const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
         QString sendPath = path;
-        QString composedTmp;
+        std::unique_ptr<QTemporaryDir> composedDir;
         if (scalePercent != 100 || headerFooter) {
-            composedTmp = QDir::tempPath() + u"/ambrosia-print-composed-"_s
-                + QString::number(QCoreApplication::applicationPid()) + u'-'
-                + QString::number(reinterpret_cast<quintptr>(QThread::currentThreadId())) + u".pdf"_s;
-            if (composePrintPdf(path, composedTmp, title, scalePercent, headerFooter))
-                sendPath = composedTmp;
-            else
-                composedTmp.clear();
+            composedDir = std::make_unique<QTemporaryDir>(QDir::tempPath() + u"/ambrosia-print-send-XXXXXX"_s);
+            if (composedDir->isValid()) {
+                const QString composedTmp = composedDir->filePath(u"print.pdf"_s);
+                if (composePrintPdf(path, composedTmp, title, scalePercent, headerFooter))
+                    sendPath = composedTmp;
+            }
         }
 
         QFile pdf(sendPath);
         if (!pdf.open(QIODevice::ReadOnly)) {
-            if (!composedTmp.isEmpty())
-                QFile::remove(composedTmp);
             said(false, u"The document could not be read."_s);
             return;
         }
@@ -482,8 +490,13 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
         const int numberUp = options.value(u"numberUp"_s, 1).toInt();
         if (numberUp == 2 || numberUp == 4 || numberUp == 6 || numberUp == 9 || numberUp == 16)
             count = cupsAddOption("number-up", QByteArray::number(numberUp).constData(), count, &list);
-        const QByteArray paper = options.value(u"paper"_s).toString().toUtf8();
-        if (!paper.isEmpty())
+        const QByteArray paper = options.value(u"paper"_s).toString().trimmed().toUtf8();
+        const bool safePaper = !paper.isEmpty() && paper.size() <= 96
+            && std::all_of(paper.cbegin(), paper.cend(), [](char c) {
+                   return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                       || c == '_' || c == '-' || c == '.';
+               });
+        if (safePaper)
             count = cupsAddOption(CUPS_MEDIA, paper.constData(), count, &list);
         if (options.value(u"landscape"_s).toBool())
             count = cupsAddOption(CUPS_ORIENTATION, CUPS_ORIENTATION_LANDSCAPE, count, &list);
@@ -533,8 +546,6 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
             }
         }
         cupsFreeOptions(count, list);
-        if (!composedTmp.isEmpty())
-            QFile::remove(composedTmp);
         said(ok, why);
     });
     connect(thread, &QThread::finished, thread, &QObject::deleteLater);
@@ -691,6 +702,7 @@ void Cups::shade(QQuickWindow *window, int radius)
 {
     if (!window || QGuiApplication::platformName() == QLatin1String("offscreen"))
         return;
-    if (!makeShadow(window, radius, window->devicePixelRatio())->create())
+    KWindowShadow *shadow = makeShadow(window, radius, window->devicePixelRatio());
+    if (!shadow || !shadow->create())
         qWarning("Print panel: KWin took no shadow for the window");
 }
