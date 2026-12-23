@@ -14,6 +14,8 @@ Capsule {
     signal chosen(string key)
 
     width: items.length * Look.segment + 9
+    Accessible.role: Accessible.PageTabList
+    Accessible.name: "View"
 
     Item {
         width: segments.width
@@ -30,6 +32,23 @@ Capsule {
                 x: 4.5 + index * Look.segment
                 width: Look.segment
                 height: Look.control
+                activeFocusOnTab: true
+                Accessible.role: Accessible.PageTab
+                Accessible.name: modelData.key
+                Accessible.selected: on
+                Keys.onSpacePressed: (event) => { segments.chosen(segment.modelData.key); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { segments.chosen(segment.modelData.key); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { segments.chosen(segment.modelData.key); event.accepted = true; }
+                Keys.onLeftPressed: (event) => {
+                    const prev = (segment.index - 1 + segments.items.length) % segments.items.length;
+                    segments.chosen(segments.items[prev].key);
+                    event.accepted = true;
+                }
+                Keys.onRightPressed: (event) => {
+                    const next = (segment.index + 1) % segments.items.length;
+                    segments.chosen(segments.items[next].key);
+                    event.accepted = true;
+                }
 
                 Rectangle {
                     visible: segment.on || area.pressed
@@ -38,6 +57,16 @@ Capsule {
                     height: 28
                     radius: 14
                     color: segment.on ? Look.segmentChosen : Look.pressed
+                }
+                Rectangle {
+                    visible: segment.activeFocus
+                    anchors.centerIn: parent
+                    width: Look.segmentFace
+                    height: 28
+                    radius: 14
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
                 }
                 Rectangle {
                     // Between this one and the next, neither chosen.

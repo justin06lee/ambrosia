@@ -105,8 +105,16 @@ Item {
             visible: toolbar.page
             width: Look.stylesWidth
             Item {
+                id: stylesBtn
                 width: Look.stylesWidth
                 height: Look.control
+                activeFocusOnTab: toolbar.page
+                Accessible.role: Accessible.Button
+                Accessible.name: "Font Style"
+                Keys.onSpacePressed: (event) => { stylesMenu.open(stylesUnder); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { stylesMenu.open(stylesUnder); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { stylesMenu.open(stylesUnder); event.accepted = true; }
+                Keys.onDownPressed: (event) => { stylesMenu.open(stylesUnder); event.accepted = true; }
                 Rectangle {
                     anchors.centerIn: parent
                     width: parent.width - 6
@@ -114,6 +122,16 @@ Item {
                     radius: 14
                     color: Look.pressed
                     visible: stylesArea.pressed
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width - 6
+                    height: 28
+                    radius: 14
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                    visible: stylesBtn.activeFocus
                 }
                 Label {
                     x: 14
@@ -164,8 +182,16 @@ Item {
                 onMoved: (value) => toolbar.window.setSize(value)
             }
             Item {
+                id: infoBtn
                 width: Look.sizeWidth - 117
                 height: Look.control
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: toolbar.window.infoShown ? "Hide Font Info" : "Show Font Info"
+                Accessible.checked: toolbar.window.infoShown
+                Keys.onSpacePressed: (event) => { toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
                 Rectangle {
                     anchors.centerIn: parent
                     width: 30
@@ -175,6 +201,16 @@ Item {
                         ? (toolbar.window.looksActive ? Theme.accent.bg : Look.segmentChosen)
                         : Look.pressed
                     visible: toolbar.window.infoShown || infoArea.pressed
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 30
+                    height: 28
+                    radius: 14
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                    visible: infoBtn.activeFocus
                 }
                 Glyph {
                     anchors.centerIn: parent

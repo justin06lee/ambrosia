@@ -77,8 +77,16 @@ Item {
             id: views
             width: Look.viewsWidth
             Item {
+                id: viewsBtn
                 width: Look.viewsWidth
                 height: Look.control
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "View Options"
+                Keys.onSpacePressed: (event) => { viewsMenu.openUnder(views); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { viewsMenu.openUnder(views); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { viewsMenu.openUnder(views); event.accepted = true; }
+                Keys.onDownPressed: (event) => { viewsMenu.openUnder(views); event.accepted = true; }
                 Rectangle {
                     anchors.centerIn: parent
                     width: parent.width - 6
@@ -86,6 +94,16 @@ Item {
                     radius: height / 2
                     color: Look.pressed
                     visible: viewsArea.pressed || viewsMenu.visible
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width - 6
+                    height: 28
+                    radius: height / 2
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                    visible: viewsBtn.activeFocus
                 }
                 Glyph {
                     x: 7.5
