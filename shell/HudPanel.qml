@@ -84,7 +84,9 @@ Item {
                     radius: 2
                     color: lit
                         ? (Theme.dark ? "#ffffff" : Theme.color.label.primary)
-                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16))
+                        : (Theme.increaseContrast
+                            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.44) : Qt.rgba(0, 0, 0, 0.34))
+                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16)))
                 }
             }
         }

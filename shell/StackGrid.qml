@@ -110,6 +110,8 @@ Item {
             height: 24
             radius: 7
             color: backArea.pressed ? Theme.color.fill.primary : backArea.containsMouse ? Theme.color.fill.secondary : "transparent"
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28)
             Icon {
                 anchors.centerIn: parent
                 name: "right"
@@ -135,7 +137,9 @@ Item {
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 0.5
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+            color: Theme.increaseContrast
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10))
         }
     }
 

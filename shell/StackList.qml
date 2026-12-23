@@ -69,6 +69,8 @@ Item {
             height: 22
             radius: 6
             color: backArea.pressed ? Theme.color.fill.primary : backArea.containsMouse ? Theme.color.fill.secondary : "transparent"
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28)
             Icon {
                 anchors.centerIn: parent
                 name: "right"
@@ -94,7 +96,9 @@ Item {
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 0.5
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+            color: Theme.increaseContrast
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10))
         }
     }
 
@@ -125,6 +129,8 @@ Item {
                 anchors.fill: parent
                 radius: 7
                 color: row.active ? Theme.accent.bg : "transparent"
+                border.width: Theme.increaseContrast && row.active ? 1 : 0
+                border.color: Theme.accent.fg
             }
 
             Image {
@@ -208,7 +214,9 @@ Item {
         y: view.y + view.height + 3
         width: listPanel.panelWidth - 2 * listPanel.pad - 12
         height: 0.5
-        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+        color: Theme.increaseContrast
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28))
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10))
     }
 
     Item {
