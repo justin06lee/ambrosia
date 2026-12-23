@@ -4348,4 +4348,83 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("74. R2471–R2479 zero deprecated QGuiApplication::paletteChanged repo-wide, zero-warning C++ & MJS/Tools/Site/Canvas/Theme hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide invariant: ZERO deprecated QGuiApplication::paletteChanged across all 20 C++ source roots
+        const cppRoots = [
+            "kit", "settings/src", "files/src", "textedit/src", "preview-app/src", "notes/src",
+            "calendar/src", "reminders/src", "photos/src", "calculator/src", "mail/src",
+            "messages/src", "music/src", "activity-monitor/src", "disk-utility/src",
+            "fontbook/src", "decoration", "glass", "style/src", "input",
+        ];
+        const walkCpp = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) {
+                    if (ent.name === "build" || ent.name === "out" || ent.name === ".git") continue;
+                    walkCpp(full);
+                } else if (/\.(cpp|cc|h|hpp)$/.test(ent.name)) {
+                    const src = readFileSync(full, "utf8");
+                    if (src.includes("QGuiApplication::paletteChanged"))
+                        missing.push(`${relative(ROOT, full)} uses deprecated QGuiApplication::paletteChanged`);
+                }
+            }
+        };
+        for (const r of cppRoots) walkCpp(join(ROOT, r));
+
+        // R2471: XML, ODT, Search, FontBook, Activity Monitor MJS maps & depth bounds
+        const xmlMjs = readFileSync(join(ROOT, "textedit/qml/xml.mjs"), "utf8");
+        if (!xmlMjs.includes("if (!closed && open.length < 256)") || !xmlMjs.includes("const renamed = Object.create(null);"))
+            missing.push("textedit/qml/xml.mjs missing 256 nesting cap or null-proto attrs");
+        if (!readFileSync(join(ROOT, "textedit/qml/odt.mjs"), "utf8").includes("out.length < 1000"))
+            missing.push("textedit/qml/odt.mjs missing 1000-column cap");
+        if (!readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8").includes("const kv = Object.create(null);"))
+            missing.push("shell/search_convert.mjs missing null-proto kv map");
+        if (!readFileSync(join(ROOT, "fontbook/qml/fontbook.mjs"), "utf8").includes("const buckets = Object.create(null);"))
+            missing.push("fontbook/qml/fontbook.mjs missing null-proto findDuplicates buckets");
+        if (!readFileSync(join(ROOT, "activity-monitor/qml/monitor.mjs"), "utf8").includes("if (depth > 128) return;"))
+            missing.push("activity-monitor/qml/monitor.mjs missing 128 depth cap");
+
+        // R2472–R2473: Zero-warning C++ across Activity Monitor, kitWatchPalette & searchbench
+        const samplerCpp = readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8");
+        if (!samplerCpp.includes("char path[320];") || !samplerCpp.includes("char gpath[320];") || !samplerCpp.includes("char ppath[320];"))
+            missing.push("activity-monitor/src/sampler.cpp missing 320B snprintf buffers");
+        if (!readFileSync(join(ROOT, "kit/highlight.h"), "utf8").includes("inline void kitWatchPalette("))
+            missing.push("kit/highlight.h missing kitWatchPalette");
+        if (!readFileSync(join(ROOT, "files/src/searchbench.cpp"), "utf8").includes("if (file.open(QIODevice::WriteOnly))"))
+            missing.push("files/src/searchbench.cpp missing checked QFile::open");
+
+        // R2474–R2476: Tools shell scripts & Review Site hardening
+        if (!readFileSync(join(ROOT, "tools/vm-try.sh"), "utf8").includes("set -euo pipefail"))
+            missing.push("tools/vm-try.sh missing pipefail");
+        if (!readFileSync(join(ROOT, "tools/build-iso.sh"), "utf8").includes("repo_esc="))
+            missing.push("tools/build-iso.sh missing sed escaping");
+        if (!readFileSync(join(ROOT, "tools/qmlshot/shots.sh"), "utf8").includes("*__pycache__"))
+            missing.push("tools/qmlshot/shots.sh missing __pycache__ skip");
+        const siteMain = readFileSync(join(ROOT, "site/main.ts"), "utf8");
+        if (!siteMain.includes("CSS.escape(item.id)") || !siteMain.includes("document.getElementById("))
+            missing.push("site/main.ts missing CSS.escape or safe getElementById hash jump");
+
+        // R2477–R2479: StyledText sanitization, Canvas/Scrubber bounds, Theme accentNames allowlist & Photos EditPanel FKA
+        const ncCard = readFileSync(join(ROOT, "shell/NotificationCard.qml"), "utf8");
+        if (!ncCard.includes("function sanitizeBody(raw)") || !ncCard.includes("card.sanitizeBody(card.body)"))
+            missing.push("shell/NotificationCard.qml missing StyledText sanitizeBody");
+        if (!readFileSync(join(ROOT, "fontbook/qml/InfoPane.qml"), "utf8").includes("esc(modelData.text)"))
+            missing.push("fontbook/qml/InfoPane.qml missing StyledText escaping");
+        if (!readFileSync(join(ROOT, "music/qml/PlayerBar.qml"), "utf8").includes("Math.max(1, width)"))
+            missing.push("music/qml/PlayerBar.qml missing scrubber width guard");
+        if (!readFileSync(join(ROOT, "preview-app/qml/AdjustColorCard.qml"), "utf8").includes("if (!ctx || width <= 0 || height <= 0) return;"))
+            missing.push("preview-app/qml/AdjustColorCard.qml missing canvas zero-size guard");
+        if (!readFileSync(join(ROOT, "shell/Dock.qml"), "utf8").includes("if (!ctx || w <= 0 || h <= 0) return;"))
+            missing.push("shell/Dock.qml missing liveGraphCanvas zero-size guard");
+        if (!readFileSync(join(ROOT, "tools/gen/targets/qml.ts"), "utf8").includes("readonly property var accentNames:"))
+            missing.push("tools/gen/targets/qml.ts missing accentNames allowlist");
+        if (!readFileSync(join(ROOT, "photos/qml/EditPanel.qml"), "utf8").includes("Accessible.role: Accessible.Slider"))
+            missing.push("photos/qml/EditPanel.qml missing SliderRow FKA/Accessible semantics");
+
+        expect(missing).toEqual([]);
+    });
 });
