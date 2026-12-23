@@ -241,6 +241,58 @@ Window {
         }
     }
 
+    property string lastNotifiedPath: ""
+    property real crossfadeBaseVol: Library.volume
+    property bool crossfadeRamping: false
+
+    Connections {
+        target: Library
+        function onVolumeChanged() {
+            if (!win.crossfadeRamping)
+                win.crossfadeBaseVol = Library.volume;
+        }
+        function onPlaybackChanged() {
+            const t = Library.currentTrack;
+            const p = t && t.path ? String(t.path) : "";
+            if (p !== "" && Library.playing && p !== win.lastNotifiedPath) {
+                win.lastNotifiedPath = p;
+                if (Prefs.notifyOnSongChange && !win.active)
+                    App.notifySong(t.title || "", t.artist || "", t.album || "");
+            }
+            if (!Library.playing && win.crossfadeRamping) {
+                win.crossfadeRamping = false;
+                Library.volume = win.crossfadeBaseVol;
+            }
+        }
+        function onPositionChanged() {
+            if (!Prefs.crossfadeSongs || !Library.playing) {
+                if (win.crossfadeRamping) {
+                    win.crossfadeRamping = false;
+                    Library.volume = win.crossfadeBaseVol;
+                }
+                return;
+            }
+            const dur = Library.duration;
+            const pos = Library.position;
+            const fadeMs = Math.max(1000, Math.min(12000, Prefs.crossfadeSeconds * 1000));
+            if (dur <= fadeMs * 2)
+                return;
+            let mult = 1.0;
+            const rem = dur - pos;
+            if (rem < fadeMs)
+                mult = Math.max(0.15, rem / fadeMs);
+            else if (pos < fadeMs && win.lastNotifiedPath !== "")
+                mult = Math.max(0.25, pos / fadeMs);
+            if (mult < 0.995) {
+                win.crossfadeRamping = true;
+                Library.volume = Math.max(0.0, Math.min(1.0, win.crossfadeBaseVol * mult));
+            } else if (win.crossfadeRamping) {
+                win.crossfadeRamping = false;
+                Library.volume = win.crossfadeBaseVol;
+            }
+        }
+    }
+
     // Main rounded window frame
     Rectangle {
         id: frame
@@ -607,6 +659,7 @@ Window {
                     readonly property int titleFontSize: Prefs.listSize === "large" ? 15 : Prefs.listSize === "medium" ? 14 : 13
                     readonly property int metaFontSize: Prefs.listSize === "large" ? 13 : 12
                     property var ratingsMap: ({})
+                    property var uncheckedMap: ({})
 
                     delegate: Rectangle {
                         id: tRow
@@ -614,10 +667,12 @@ Window {
                         required property var modelData
                         readonly property bool isPlayingRow: Library.currentTrack.path === modelData.path
                         readonly property int stars: trackList.ratingsMap[modelData.path] ?? (modelData.favorite ? 5 : 0)
+                        readonly property bool checkedTrack: !trackList.uncheckedMap[modelData.path]
 
                         width: trackList.width
                         height: trackList.rowHeight
                         radius: 8
+                        opacity: (Prefs.songsListCheckboxes && win.section === "songs" && !tRow.checkedTrack) ? 0.45 : 1.0
                         color: isPlayingRow ? Look.accentSoft
                              : rowHover.containsMouse ? Look.hoverRow
                              : (index % 2 === 1 ? (Look.dark ? "#10ffffff" : "#05000000") : "transparent")
@@ -626,6 +681,33 @@ Window {
                             anchors { fill: parent; leftMargin: 10; rightMargin: 12 }
                             spacing: 10
 
+                            Rectangle {
+                                visible: Prefs.songsListCheckboxes && win.section === "songs"
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 14; height: 14; radius: 3.5
+                                color: tRow.checkedTrack ? Look.accent : "transparent"
+                                border.width: tRow.checkedTrack ? 0 : 1
+                                border.color: Look.tertiary
+                                Text {
+                                    visible: tRow.checkedTrack
+                                    anchors.centerIn: parent
+                                    text: "✓"
+                                    font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Bold
+                                    color: "#ffffff"
+                                    renderType: Text.NativeRendering
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        const next = Object.assign({}, trackList.uncheckedMap);
+                                        if (next[tRow.modelData.path]) delete next[tRow.modelData.path];
+                                        else next[tRow.modelData.path] = true;
+                                        trackList.uncheckedMap = next;
+                                    }
+                                }
+                            }
                             Text {
                                 width: 22
                                 anchors.verticalCenter: parent.verticalCenter

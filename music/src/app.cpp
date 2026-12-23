@@ -238,6 +238,19 @@ void App::revealInFiles(const QString &path) const
          QStringLiteral("sh"), uri});
 }
 
+void App::notifySong(const QString &title, const QString &artist, const QString &album) const
+{
+    if (title.trimmed().isEmpty())
+        return;
+    QString body = artist.trimmed();
+    if (!album.trimmed().isEmpty())
+        body = body.isEmpty() ? album.trimmed() : (body + QStringLiteral(" — ") + album.trimmed());
+    QProcess::startDetached(QStringLiteral("notify-send"),
+                            {QStringLiteral("-a"), QStringLiteral("Music"),
+                             QStringLiteral("-i"), QStringLiteral("org.ambrosia.music"),
+                             title.trimmed(), body});
+}
+
 void App::Show(const QStringList &files, const QString &token)
 {
     if (!token.isEmpty())
