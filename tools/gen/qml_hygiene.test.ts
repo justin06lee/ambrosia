@@ -3928,4 +3928,109 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("70. R2431–R2439 zero unbounded QProcess::execute, zero multiline unchecked writableLocation, bounded reads/PDFs, FileOps QPointer, review/tools/iCloud hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Repo-wide C++ invariants across all 20 C++ source roots:
+        // (1) Zero unbounded QProcess::execute( calls (all subprocesses must have explicit timeouts).
+        // (2) Zero unchecked single- or multi-line QStandardPaths::writableLocation(...) + concatenations.
+        const cppRoots = [
+            "mail", "messages", "textedit", "notes", "preview-app", "files", "music",
+            "photos", "calendar", "reminders", "fontbook", "calculator", "activity-monitor",
+            "disk-utility", "settings", "kit", "style", "decoration", "glass", "input",
+        ];
+        const execHits: string[] = [];
+        const wlHits: string[] = [];
+        const walkCpp = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) {
+                    if (ent.name === "build" || ent.name === "out" || ent.name === ".git") continue;
+                    walkCpp(full);
+                } else if (/\.(cpp|cc|h|hpp)$/.test(ent.name)) {
+                    const src = readFileSync(full, "utf8");
+                    const rel = relative(ROOT, full);
+                    if (src.includes("QProcess::execute("))
+                        execHits.push(rel);
+                    if (/QStandardPaths::writableLocation\([^)]*\)\s*\+/.test(src))
+                        wlHits.push(rel);
+                }
+            }
+        };
+        for (const r of cppRoots) walkCpp(join(ROOT, r));
+        if (execHits.length > 0)
+            missing.push(`unbounded QProcess::execute found in: ${execHits.join(", ")}`);
+        if (wlHits.length > 0)
+            missing.push(`unchecked writableLocation(...) + found in: ${wlHits.join(", ")}`);
+
+        // R2431–R2433: Mail/Messages/AppleAccount/App stores & bounded JPEG/font/index reads
+        const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        if (!mailStore.includes("--max-filesize") || !mailStore.includes("cleanHeader") || !mailStore.includes("f.read(64 << 20)"))
+            missing.push("mail/src/store.cpp missing IMAP --max-filesize, mbox header sanitization or bounded load");
+        const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        if (!msgClient.includes("if (!endpoint.isValid())") || !msgClient.includes("reply->read(16 << 20)"))
+            missing.push("messages/src/client.cpp missing endpoint URL validation or bounded reply reads");
+        const appleAcc = readFileSync(join(ROOT, "settings/src/appleaccount.cpp"), "utf8");
+        if (!appleAcc.includes('base = QDir::homePath() + QStringLiteral("/.config")') || !appleAcc.includes("exitStatus == QProcess::NormalExit"))
+            missing.push("settings/src/appleaccount.cpp missing XDG fallback or NormalExit check");
+        if (!readFileSync(join(ROOT, "textedit/src/app.cpp"), "utf8").includes("maxDocumentBytes"))
+            missing.push("textedit/src/app.cpp missing 64MiB maxDocumentBytes cap");
+        if (!readFileSync(join(ROOT, "notes/src/store.cpp"), "utf8").includes("source.read(largest + 1)"))
+            missing.push("notes/src/store.cpp missing bounded read(largest + 1)");
+        if (!readFileSync(join(ROOT, "calendar/src/store.cpp"), "utf8").includes("source.read(largest + 1)"))
+            missing.push("calendar/src/store.cpp missing bounded read(largest + 1)");
+        if (!readFileSync(join(ROOT, "reminders/src/store.cpp"), "utf8").includes("source.read(largest + 1)"))
+            missing.push("reminders/src/store.cpp missing bounded read(largest + 1)");
+        if (!readFileSync(join(ROOT, "files/src/previews.cpp"), "utf8").includes("maxFontBytes"))
+            missing.push("files/src/previews.cpp missing bounded font read");
+
+        // R2434–R2438: Review site, preview, Music M3U, tools scripts, FileOps QPointer, finite PDF bounds
+        const siteSrv = readFileSync(join(ROOT, "site/server.ts"), "utf8");
+        if (!siteSrv.includes("realpathSync") || !siteSrv.includes("renameSync"))
+            missing.push("site/server.ts missing atomic renameSync or symlink realpathSync guard");
+        if (!readFileSync(join(ROOT, "site/review.ts"), "utf8").includes("Object.prototype.hasOwnProperty.call(state.items"))
+            missing.push("site/review.ts missing own-property check");
+        const prevJs = readFileSync(join(ROOT, "preview/preview.js"), "utf8");
+        if (!prevJs.includes("pointercancel") || !prevJs.includes("/^[a-z0-9-]+$/i.test(p)"))
+            missing.push("preview/preview.js missing pointercancel or ?open= selector guard");
+        if (!readFileSync(join(ROOT, "music/src/library.cpp"), "utf8").includes("cleanM3uLine"))
+            missing.push("music/src/library.cpp missing M3U newline sanitizer");
+        if (!readFileSync(join(ROOT, "tools/live.sh"), "utf8").includes("invalid shot name"))
+            missing.push("tools/live.sh missing shot name validation");
+        if (!readFileSync(join(ROOT, "tools/glass-try.sh"), "utf8").includes('[ -f "$N/info.txt" ]'))
+            missing.push("tools/glass-try.sh missing info.txt guard");
+        if (!readFileSync(join(ROOT, "tools/publish-repo.sh"), "utf8").includes("shopt -s nullglob"))
+            missing.push("tools/publish-repo.sh missing nullglob guard");
+        if (!readFileSync(join(ROOT, "tools/repo-check.sh"), "utf8").includes("mktemp -d /tmp/ambrosia-fresh-cache"))
+            missing.push("tools/repo-check.sh missing mktemp cache directory");
+        if (!readFileSync(join(ROOT, "tools/vm.sh"), "utf8").includes("shopt -s nullglob"))
+            missing.push("tools/vm.sh missing nullglob ISO finder");
+        const fileOps = readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8");
+        if (!fileOps.includes("QPointer<FileOps> self(this)") || !fileOps.includes("QSaveFile outFile(dstPath)") || !fileOps.includes("runBoundedProcess"))
+            missing.push("files/src/fileops.cpp missing QPointer safety, atomic JPEG QSaveFile or runBoundedProcess");
+        const photosLib = readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8");
+        if (!photosLib.includes("QSaveFile outFile(dstPath)") || !photosLib.includes("runBoundedProcess") || !photosLib.includes("std::isfinite(paper.width())"))
+            missing.push("photos/src/library.cpp missing atomic JPEG QSaveFile, runBoundedProcess or finite print bounds");
+        if (!readFileSync(join(ROOT, "files/src/iteminfo.cpp"), "utf8").includes("proc.kill();"))
+            missing.push("files/src/iteminfo.cpp missing bounded xdg-mime timeout");
+        for (const pdfFile of [
+            "mail/src/app.cpp", "messages/src/app.cpp", "textedit/src/editor.cpp",
+            "notes/src/editor.cpp", "calendar/src/app.cpp", "reminders/src/app.cpp",
+            "fontbook/src/app.cpp", "preview-app/src/app.cpp",
+        ]) {
+            const src = readFileSync(join(ROOT, pdfFile), "utf8");
+            if (!src.includes("std::isfinite("))
+                missing.push(`${pdfFile} missing finite PDF paper bounds`);
+        }
+
+        // R2439: iCloud sync engine security & atomic credential/cookie storage
+        const icloudPy = readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8");
+        if (!icloudPy.includes("def safe_child_path(") || !icloudPy.includes("def atomic_write_bytes(")
+            || !icloudPy.includes("def _is_http_url(") || !icloudPy.includes("os.umask(0o077)"))
+            missing.push("icloud/ambrosia-icloud missing path traversal, atomic 0600 write, URL scheme or cookie umask hardening");
+
+        expect(missing).toEqual([]);
+    });
 });
