@@ -14,6 +14,8 @@
 #include <QStorageInfo>
 #include <QSysInfo>
 
+#include <algorithm>
+#include <cmath>
 #include <functional>
 
 #include <arpa/inet.h>
@@ -359,7 +361,10 @@ QSet<int> Sampler::awake() const
     const QDBusMessage reply = QDBusConnection::systemBus().call(call, QDBus::Block, 300);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
         return holding;
-    const QDBusArgument list = reply.arguments().constFirst().value<QDBusArgument>();
+    const QVariant first = reply.arguments().constFirst();
+    if (!first.canConvert<QDBusArgument>())
+        return holding;
+    const QDBusArgument list = first.value<QDBusArgument>();
     list.beginArray();
     while (!list.atEnd()) {
         QString what, who, why, mode;
@@ -723,7 +728,9 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
             }
             snprintf(gpath, sizeof gpath, "/sys/class/drm/%s/device/gpu_busy_percent", ent->d_name);
             const QByteArray busyRaw = slurp(gpath).trimmed();
-            double busy = busyRaw.isEmpty() ? -1.0 : busyRaw.toDouble();
+            bool busyOk = false;
+            const double busyVal = busyRaw.toDouble(&busyOk);
+            const double busy = (busyOk && std::isfinite(busyVal)) ? busyVal : -1.0;
             gpus.append(QVariantMap{
                 {QStringLiteral("name"), QStringLiteral("GPU %1 (%2)").arg(gpus.size() + 1).arg(driver)},
                 {QStringLiteral("busy"), busy},
@@ -746,7 +753,9 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
         auto readNum = [&](const char *dev, const char *attr) -> double {
             snprintf(ppath, sizeof ppath, "/sys/class/power_supply/%s/%s", dev, attr);
             const QByteArray raw = slurp(ppath).trimmed();
-            return raw.isEmpty() ? -1.0 : raw.toDouble();
+            bool ok = false;
+            const double v = raw.toDouble(&ok);
+            return (ok && std::isfinite(v)) ? v : -1.0;
         };
         while (const dirent *ent = readdir(ps)) {
             if (ent->d_name[0] == '.')
@@ -1116,8 +1125,10 @@ QString Sampler::runSpindump()
     std::sort(procs.begin(), procs.end(), [](const QVariant &a, const QVariant &b) {
         const QVariantMap ma = a.toMap();
         const QVariantMap mb = b.toMap();
-        const double ca = ma.value(QStringLiteral("cpu")).toDouble();
-        const double cb = mb.value(QStringLiteral("cpu")).toDouble();
+        double ca = ma.value(QStringLiteral("cpu")).toDouble();
+        double cb = mb.value(QStringLiteral("cpu")).toDouble();
+        if (!std::isfinite(ca)) ca = -1.0;
+        if (!std::isfinite(cb)) cb = -1.0;
         if (ca != cb)
             return ca > cb;
         return ma.value(QStringLiteral("memory")).toLongLong() > mb.value(QStringLiteral("memory")).toLongLong();
@@ -1281,7 +1292,11 @@ QVariantMap Sampler::runSystemDiagnostics()
     // Top 20 processes by CPU and Memory
     QVariantList byCpu = m_processes;
     std::sort(byCpu.begin(), byCpu.end(), [](const QVariant &a, const QVariant &b) {
-        return a.toMap().value(QStringLiteral("cpu")).toDouble() > b.toMap().value(QStringLiteral("cpu")).toDouble();
+        double ca = a.toMap().value(QStringLiteral("cpu")).toDouble();
+        double cb = b.toMap().value(QStringLiteral("cpu")).toDouble();
+        if (!std::isfinite(ca)) ca = -1.0;
+        if (!std::isfinite(cb)) cb = -1.0;
+        return ca > cb;
     });
     out << QString();
     out << QStringLiteral("Top Processes by CPU:");
