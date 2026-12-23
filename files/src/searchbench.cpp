@@ -151,8 +151,8 @@ int benchSearch(const QStringList &queries)
         QElapsedTimer change;
         QFile file(touch + QLatin1Char('/') + name);
         change.start();
-        file.open(QIODevice::WriteOnly);
-        file.close();
+        if (file.open(QIODevice::WriteOnly))
+            file.close();
         const bool added = waitFor([&] { return finds(name); }, 5000);
         std::printf("change: new file found after %.1f ms%s\n", ms(change), added ? "" : " (not found in 5 s)");
         change.restart();
@@ -173,8 +173,8 @@ int benchSearch(const QStringList &queries)
         const QString shown = touch + QStringLiteral("/files-bench-window-%1.txt").arg(getpid());
         change.restart();
         QFile window(shown);
-        window.open(QIODevice::WriteOnly);
-        window.close();
+        if (window.open(QIODevice::WriteOnly))
+            window.close();
         const bool seen = waitFor([&] { return model.count() == 1; }, 5000);
         std::printf("change: new file in a search window after %.1f ms%s\n", ms(change), seen ? "" : " (not shown in 5 s)");
         change.restart();

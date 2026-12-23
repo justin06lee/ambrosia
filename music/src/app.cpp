@@ -68,7 +68,7 @@ App::App(const Options &options, QObject *parent)
 
     updateDark();
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::updateDark);
-    connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::accentChanged);
+    kitWatchPalette(this, [this] { emit accentChanged(); });
     kitWatchHighlight(this, [this] { emit accentChanged(); });
 }
 
