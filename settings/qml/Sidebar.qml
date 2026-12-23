@@ -200,6 +200,8 @@ Item {
         contentHeight: groups.implicitHeight + 12
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        Accessible.role: Accessible.List
+        Accessible.name: "Settings categories"
 
         Column {
             id: groups
@@ -214,6 +216,25 @@ Item {
                 readonly property bool lit: current && sidebar.settings.looksActive && !sidebar.settings.underSheet
                 width: groups.width
                 height: 52
+                activeFocusOnTab: visible && !sidebar.settings.underSheet
+                Accessible.role: Accessible.ListItem
+                Accessible.name: AppleAccount.signedIn ? (AppleAccount.displayName || AppleAccount.appleId) : qsTr("Sign in to Apple Account")
+                Keys.onPressed: (event) => {
+                    if (!sidebar.settings.underSheet && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                        sidebar.settings.choose("appleaccount");
+                        event.accepted = true;
+                    }
+                }
+                Rectangle {
+                    visible: appleCard.activeFocus && appleCard.focusReason === Qt.TabFocusReason
+                    x: Look.rowX - sidebar.inset
+                    width: Look.rowWidth
+                    height: parent.height
+                    radius: 10
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Look.focusRing
+                }
 
                 Rectangle {
                     x: Look.rowX - sidebar.inset
@@ -307,6 +328,25 @@ Item {
                             readonly property bool lit: current && sidebar.settings.looksActive && !sidebar.settings.underSheet
                             width: group.width
                             height: Look.row
+                            activeFocusOnTab: !sidebar.settings.underSheet
+                            Accessible.role: Accessible.ListItem
+                            Accessible.name: row.modelData.name
+                            Keys.onPressed: (event) => {
+                                if (!sidebar.settings.underSheet && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                                    sidebar.settings.choose(row.modelData.id);
+                                    event.accepted = true;
+                                }
+                            }
+                            Rectangle {
+                                visible: row.activeFocus && row.focusReason === Qt.TabFocusReason
+                                x: Look.rowX - sidebar.inset
+                                width: Look.rowWidth
+                                height: parent.height
+                                radius: Look.rowRadius
+                                color: "transparent"
+                                border.width: 2
+                                border.color: Look.focusRing
+                            }
 
                             Rectangle {
                                 x: Look.rowX - sidebar.inset

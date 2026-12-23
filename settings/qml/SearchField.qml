@@ -55,6 +55,8 @@ Rectangle {
         renderType: Text.NativeRendering
         clip: true
         selectByMouse: true
+        Accessible.role: Accessible.EditableText
+        Accessible.name: "Search Settings"
         Keys.onEscapePressed: {
             if (text !== "") text = "";
             else { focus = false; field.cancelled(); }
@@ -105,6 +107,8 @@ Rectangle {
         height: 14
         radius: 7
         color: Theme.color.label.tertiary
+        Accessible.role: Accessible.Button
+        Accessible.name: "Clear search"
         Glyph {
             anchors.centerIn: parent
             name: "cross"

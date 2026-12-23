@@ -22,10 +22,10 @@ Row {
 
     Repeater {
         model: [
-            { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, off: !lights.closable,
+            { label: "Close", color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, off: !lights.closable,
               act: () => lights.window.close() },
-            { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => lights.window.showMinimized() },
-            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyphColor: Theme.windowControls.zoomGlyph, glyph: Theme.windowGlyphs.plus, off: !lights.zoomable, isZoom: true,
+            { label: "Minimize", color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => lights.window.showMinimized() },
+            { label: "Zoom", color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyphColor: Theme.windowControls.zoomGlyph, glyph: Theme.windowGlyphs.plus, off: !lights.zoomable, isZoom: true,
               act: () => App.zoom(lights.window) },
         ]
 
@@ -39,6 +39,8 @@ Row {
             color: lit ? modelData.color : Look.lightInactive
             border.width: lit ? 0.75 : 0.5
             border.color: lit ? modelData.rim : Qt.rgba(0, 0, 0, Theme.dark ? 0.28 : 0.14)
+            Accessible.role: Accessible.Button
+            Accessible.name: modelData.label
 
             // Liquid Glass lower caustic dome glow + top/bottom specular meniscus (macOS 26).
             Rectangle {

@@ -129,6 +129,8 @@ Controls.Popup {
     contentItem: Column {
         id: rows
         focus: true
+        Accessible.role: Accessible.PopupMenu
+        Accessible.name: "Menu"
         Keys.onUpPressed: menu.step(-1)
         Keys.onDownPressed: menu.step(1)
         Keys.onReturnPressed: menu.choose(menu.lit)
@@ -159,6 +161,9 @@ Controls.Popup {
                 width: menu.availableWidth
                 implicitWidth: label.implicitWidth + 34 + (hasIcon ? 21 : 0)
                 height: separator ? 11 : Look.menuRow
+                Accessible.role: separator ? Accessible.Separator : Accessible.MenuItem
+                Accessible.name: separator ? "" : (modelData.text ?? "")
+                Accessible.checked: !separator && menu.current === modelData.value
 
                 Rectangle {
                     visible: row.separator

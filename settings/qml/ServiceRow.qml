@@ -27,6 +27,24 @@ Item {
 
     width: parent ? parent.width : Look.boxWidth
     height: 52
+    activeFocusOnTab: !row.plain
+    Accessible.role: row.plain ? Accessible.StaticText : Accessible.Button
+    Accessible.name: row.service.name + (row.service.state ? (", " + row.service.state) : "")
+    Keys.onPressed: (event) => {
+        if (!row.plain && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+            row.settings.choose(row.service.kind === "wifi" ? "wifi" : row.service.kind === "vpn" ? "network-vpn" : "network-service?" + row.service.id);
+            event.accepted = true;
+        }
+    }
+    Rectangle {
+        visible: !row.plain && row.activeFocus && row.focusReason === Qt.TabFocusReason
+        anchors.fill: parent
+        anchors.margins: 2
+        radius: 6
+        color: "transparent"
+        border.width: 2
+        border.color: Look.focusRing
+    }
 
     PaneIcon {
         x: 11
