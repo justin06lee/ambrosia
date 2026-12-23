@@ -35,6 +35,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -201,10 +202,12 @@ int readNames(const QString &path, bool showHidden, Listing &l)
         }
         if (n == 0)
             break;
-        for (long offset = 0; offset < n;) {
+        for (long offset = 0; offset + long(offsetof(Dirent64, name)) <= n;) {
             const auto *d = reinterpret_cast<const Dirent64 *>(buffer.data() + offset);
+            if (d->reclen < offsetof(Dirent64, name) || offset + d->reclen > n)
+                break;
             offset += d->reclen;
-            const size_t len = strlen(d->name);
+            const size_t len = strnlen(d->name, d->reclen - offsetof(Dirent64, name));
             if (d->name[0] == '.' && (len == 1 || (len == 2 && d->name[1] == '.')))
                 continue;
             const bool hidden = d->name[0] == '.';

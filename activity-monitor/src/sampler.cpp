@@ -49,10 +49,20 @@ QByteArray slurp(const char *path)
         return {};
     QByteArray all;
     char buffer[4096];
+    constexpr qsizetype kMaxSlurp = 4 << 20;
     for (;;) {
         const ssize_t n = ::read(fd, buffer, sizeof buffer);
-        if (n <= 0)
+        if (n < 0) {
+            if (errno == EINTR)
+                continue;
             break;
+        }
+        if (n == 0)
+            break;
+        if (all.size() + n > kMaxSlurp) {
+            all.append(buffer, int(kMaxSlurp - all.size()));
+            break;
+        }
         all.append(buffer, n);
     }
     ::close(fd);
@@ -140,6 +150,8 @@ void connections(int family, const std::function<void(quint64, const tcp_info &,
                 done = true;
                 break;
             }
+            if (header->nlmsg_len < NLMSG_LENGTH(sizeof(inet_diag_msg)))
+                continue;
             const auto *message = static_cast<const inet_diag_msg *>(NLMSG_DATA(header));
             int room = int(header->nlmsg_len) - int(NLMSG_LENGTH(sizeof *message));
             for (auto *attribute = reinterpret_cast<const rtattr *>(message + 1); RTA_OK(attribute, room); attribute = RTA_NEXT(attribute, room)) {
@@ -1317,6 +1329,8 @@ QVariantMap Sampler::runSystemDiagnostics()
 
 QString Sampler::openFiles(int pid)
 {
+    if (pid <= 0)
+        return {};
     char path[96], link[4096];
     QStringList lines;
     const auto target = [&](const char *name) -> QString {
@@ -1386,7 +1400,7 @@ void Sampler::quitAsAdministrator(int pid, bool force)
         proc->deleteLater();
         QTimer::singleShot(300, this, &Sampler::sample);
     });
-    proc->start(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-s"), force ? QStringLiteral("KILL") : QStringLiteral("TERM"), QString::number(pid)});
+    proc->start(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-s"), force ? QStringLiteral("KILL") : QStringLiteral("TERM"), QStringLiteral("--"), QString::number(pid)});
 }
 
 int Sampler::sendSignal(int pid, int sig)
@@ -1413,5 +1427,5 @@ void Sampler::sendSignalAsAdministrator(int pid, int sig)
         proc->deleteLater();
         QTimer::singleShot(300, this, &Sampler::sample);
     });
-    proc->start(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-%1").arg(sig), QString::number(pid)});
+    proc->start(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-s"), QString::number(sig), QStringLiteral("--"), QString::number(pid)});
 }
