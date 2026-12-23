@@ -1178,23 +1178,30 @@ Item {
     component CalendarWidget: Item {
         id: widget
         readonly property date today: clock.date
+        property int monthOffset: 0
         property int selectedDay: 0
+        readonly property date viewMonth: new Date(today.getFullYear(), today.getMonth() + monthOffset, 1)
+        readonly property bool isCurrentMonth: monthOffset === 0
+        readonly property date first: viewMonth
+        readonly property int days: new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0).getDate()
         readonly property date shownDate: selectedDay > 0
-            ? new Date(today.getFullYear(), today.getMonth(), selectedDay)
-            : today
+            ? new Date(viewMonth.getFullYear(), viewMonth.getMonth(), Math.min(selectedDay, days))
+            : (isCurrentMonth ? today : viewMonth)
+        readonly property bool isShowingToday: isCurrentMonth && (selectedDay === 0 || selectedDay === today.getDate())
         readonly property string shownIso: {
             const d = shownDate;
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
         }
-        readonly property var shownEvents: selectedDay > 0
-            ? NcCal.parseTodayEvents(nc.calChunks, shownIso, Settings.clock24)
-            : nc.todayEvents
-        readonly property date first: new Date(today.getFullYear(), today.getMonth(), 1)
-        readonly property int days: new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
+        readonly property var shownEvents: isShowingToday
+            ? nc.todayEvents
+            : NcCal.parseTodayEvents(nc.calChunks, shownIso, Settings.clock24)
         Connections {
             target: nc
             function onOpenChanged() {
-                if (!nc.open) widget.selectedDay = 0;
+                if (!nc.open) {
+                    widget.monthOffset = 0;
+                    widget.selectedDay = 0;
+                }
             }
         }
         // The grid starts on the System Settings › Language & Region first day of week, or locale default.
@@ -1239,7 +1246,7 @@ Item {
                 text: Qt.formatDate(widget.shownDate, "dddd").toUpperCase()
                 style: Theme.text.footnote
                 font.weight: Font.DemiBold
-                color: widget.selectedDay > 0 && widget.selectedDay !== widget.today.getDate() ? Theme.accent.bg : Theme.color.palette.red
+                color: widget.isShowingToday ? Theme.color.palette.red : Theme.accent.bg
             }
             Label {
                 text: widget.shownDate.getDate()
@@ -1250,7 +1257,7 @@ Item {
             Label {
                 visible: widget.shownEvents.length === 0
                 topPadding: Theme.space.s1
-                text: widget.selectedDay > 0 && widget.selectedDay !== widget.today.getDate() ? "No events" : "No events today"
+                text: widget.isShowingToday ? "No events today" : "No events"
                 style: Theme.text.callout
                 color: Theme.color.label.secondary
             }
@@ -1301,12 +1308,68 @@ Item {
             id: month
             anchors { right: parent.right; rightMargin: Theme.space.s4; top: parent.top; topMargin: Theme.space.s4 }
             spacing: 2
-            Label {
-                text: Qt.formatDate(widget.today, "MMMM").toUpperCase()
-                style: Theme.text.footnote
-                font.weight: Font.DemiBold
-                color: Theme.color.palette.red
-                bottomPadding: 2
+            HoverHandler { id: monthHover }
+            Item {
+                width: 7 * 22
+                height: monthTitle.implicitHeight + 2
+                Label {
+                    id: monthTitle
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Qt.formatDate(widget.viewMonth, widget.viewMonth.getFullYear() === widget.today.getFullYear() ? "MMMM" : "MMM yyyy").toUpperCase()
+                    style: Theme.text.footnote
+                    font.weight: Font.DemiBold
+                    color: Theme.color.palette.red
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: widget.monthOffset !== 0 || widget.selectedDay !== 0 ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: (mouse) => {
+                            mouse.accepted = true;
+                            widget.monthOffset = 0;
+                            widget.selectedDay = 0;
+                        }
+                    }
+                }
+                Row {
+                    visible: monthHover.hovered || widget.monthOffset !== 0
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+                    Item {
+                        width: 16; height: 16
+                        Label {
+                            anchors.centerIn: parent
+                            text: "‹"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            color: prevMonthArea.containsMouse ? Theme.color.label.primary : Theme.color.label.secondary
+                        }
+                        MouseArea {
+                            id: prevMonthArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: (mouse) => { mouse.accepted = true; widget.monthOffset -= 1; widget.selectedDay = 0; }
+                        }
+                    }
+                    Item {
+                        width: 16; height: 16
+                        Label {
+                            anchors.centerIn: parent
+                            text: "›"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            color: nextMonthArea.containsMouse ? Theme.color.label.primary : Theme.color.label.secondary
+                        }
+                        MouseArea {
+                            id: nextMonthArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: (mouse) => { mouse.accepted = true; widget.monthOffset += 1; widget.selectedDay = 0; }
+                        }
+                    }
+                }
             }
             Grid {
                 columns: 7
@@ -1330,7 +1393,7 @@ Item {
                         id: dayCell
                         required property int index
                         readonly property int day: index - widget.lead + 1
-                        readonly property bool isToday: day === widget.today.getDate()
+                        readonly property bool isToday: widget.isCurrentMonth && day === widget.today.getDate()
                         readonly property bool isPicked: day > 0 && day === widget.selectedDay && !isToday
                         width: 22
                         height: 17
