@@ -730,6 +730,18 @@ PanelWindow {
     }
 
     readonly property var player: Mpris.players.values.find(each => each.isPlaying) ?? Mpris.players.values[0] ?? null
+    // Active PipeWire microphone capture apps (drives macOS orange privacy dot beside Control Center).
+    readonly property var micApps: {
+        const out = [];
+        for (const node of Pipewire.nodes.values) {
+            if (!node || !node.isStream || node.isSink || !node.audio) continue;
+            const nm = String(node.properties?.["application.name"] || node.nickname || node.description || node.name || "").trim();
+            if (!nm || /monitor|ambrosia/i.test(nm)) continue;
+            if (!out.includes(nm)) out.push(nm);
+        }
+        return out;
+    }
+    readonly property bool micInUse: micApps.length > 0
     function nowPlayingMenu() {
         const player = bar.player;
         if (!player) return [{ text: "Not Playing", enabled: false }];
@@ -1161,23 +1173,39 @@ PanelWindow {
             }
         }
         MenuBarItem {
+            id: ccMenuItem
             owner: "controlCenter"; icon: "controls"; iconSize: 16; leftPadding: 10.5; padding: 10.5
             active: Popups.kind === "controlCenter" && Popups.screen === bar.screen
             onPressed: Popups.toggleControlCenter(bar.screen)
             onAltPressed: { Popups.close(); Session.settings("menubar"); }
             onRightPressed: {
-                const items = [
+                const items = [];
+                if (bar.micInUse) {
+                    items.push({ text: "Microphone: " + bar.micApps.join(", "), enabled: false });
+                    items.push({ text: "Privacy & Security Settings…", action: () => Session.settings("privacy") });
+                    items.push({ separator: true });
+                }
+                items.push(
                     { text: "Edit Widgets…", action: () => Popups.openEditWidgets(bar.screen) },
                     { text: "Reset Menu Bar Order", action: () => { Settings.menuBarOrder = bar.defaultStatusOrder.slice(); } },
                     { separator: true },
                     { text: "Menu Bar Settings…", action: () => Session.settings("menubar") },
-                    { text: "System Settings…", action: () => Session.settings() },
-                ];
+                    { text: "System Settings…", action: () => Session.settings() }
+                );
                 Popups.openMenu(bar.screen, "cc-ctx", items, Math.max(8, bar.width - 210), 0);
             }
             onWheelStepped: delta => {
                 if (Brightness.available)
                     Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + delta * 0.05)));
+            }
+            // macOS orange microphone-in-use privacy indicator dot (0 px when idle).
+            Rectangle {
+                visible: bar.micInUse
+                anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 4 }
+                width: 5
+                height: 5
+                radius: 2.5
+                color: "#ff9500"
             }
         }
         // The clock opens Notification Center; Option-click or middle-click toggles Do Not Disturb (and dims while active, as on macOS).
