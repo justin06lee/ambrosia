@@ -1002,8 +1002,10 @@ it is a copy.
     an account online, Siri, the screen's time); since round 1640 `Welcome.qml`
     cycles an animated multilingual `"hello"` greeting (`hello` / `bonjour` /
     `hola` / `ciao` / `こんにちは` / `안녕하세요` / `你好` / `hallo` / `olá` /
-    `salut`) and plays the `service-login` startup chime when opening; the
-    pictures are drawn, not the desktop itself in each look. An app that opens while it is up used to
+    `salut`) and plays the `service-login` startup chime when opening; since
+    round 1872 Welcome also offers live Accent Color selection on Choose Your
+    Look plus a Liquid Glass (Clear/Tinted) & Dock Position step before Get
+    Started; the pictures are drawn, not the desktop itself in each look. An app that opens while it is up used to
     take the keyboard from it for good (seen in round 35); since round
     37 it and the installer take it back at once. The installer is the other half. Since
     round 37 it is an assistant of the shell's (`shell/Installer.qml`,

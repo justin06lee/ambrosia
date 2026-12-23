@@ -18,8 +18,23 @@ PanelWindow {
     // The screen this window was made for.
     required property ShellScreen home
     readonly property bool open: Popups.welcomeOpen
-    // 0 the welcome, 1 the look.
+    // 0 the welcome, 1 appearance & accent, 2 Liquid Glass & Dock.
     property int page: 0
+    readonly property var accents: [
+        { key: "blue", name: "Blue" },
+        { key: "purple", name: "Purple" },
+        { key: "pink", name: "Pink" },
+        { key: "red", name: "Red" },
+        { key: "orange", name: "Orange" },
+        { key: "honey", name: "Yellow" },
+        { key: "green", name: "Green" },
+        { key: "graphite", name: "Graphite" },
+    ]
+    readonly property var dockPositions: [
+        { key: "left", name: "Left" },
+        { key: "bottom", name: "Bottom" },
+        { key: "right", name: "Right" },
+    ]
     readonly property var greetings: [
         "hello", "bonjour", "hola", "ciao", "こんにちは", "안녕하세요", "你好", "hallo", "olá", "salut"
     ]
@@ -44,12 +59,15 @@ PanelWindow {
         choose(looks[Math.max(0, Math.min(looks.length - 1, at + by))].key);
     }
     function next() {
-        if (page === 0) {
-            page = 1;
+        if (page < 2) {
+            page += 1;
             return;
         }
         Settings.welcome = false;
         Popups.welcomeOpen = false;
+    }
+    function back() {
+        if (page > 0) page -= 1;
     }
 
     // The settings are read a moment after the shell starts.
@@ -160,28 +178,38 @@ PanelWindow {
                 case Qt.Key_Left:
                 case Qt.Key_Backtab:
                     if (welcome.page === 1) welcome.step(-1);
+                    else if (welcome.page === 2) {
+                        const i = welcome.dockPositions.findIndex(p => p.key === Settings.dockPosition);
+                        Settings.dockPosition = welcome.dockPositions[Math.max(0, (i < 0 ? 1 : i) - 1)].key;
+                    }
                     break;
                 case Qt.Key_Right:
                 case Qt.Key_Tab:
                     if (welcome.page === 1) welcome.step(1);
+                    else if (welcome.page === 2) {
+                        const i = welcome.dockPositions.findIndex(p => p.key === Settings.dockPosition);
+                        Settings.dockPosition = welcome.dockPositions[Math.min(welcome.dockPositions.length - 1, (i < 0 ? 1 : i) + 1)].key;
+                    }
                     break;
                 case Qt.Key_Home:
                 case Qt.Key_1:
                     if (welcome.page === 1) welcome.choose("light");
+                    else if (welcome.page === 2) Settings.glassTint = 0.0;
                     break;
                 case Qt.Key_2:
                     if (welcome.page === 1) welcome.choose("dark");
+                    else if (welcome.page === 2) Settings.glassTint = 1.0;
                     break;
                 case Qt.Key_End:
                 case Qt.Key_3:
                     if (welcome.page === 1) welcome.choose("auto");
                     break;
                 case Qt.Key_Escape:
-                    if (welcome.page === 1) welcome.page = 0;
+                    welcome.back();
                     break;
                 case Qt.Key_Period:
-                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && welcome.page === 1)
-                        welcome.page = 0;
+                    if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+                        welcome.back();
                     break;
                 }
                 event.accepted = true;
@@ -240,7 +268,7 @@ PanelWindow {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: "One choice to make, and it’s yours. Anything here can be changed later in System Settings."
+                    text: "Make Ambrosia feel like yours. Anything here can be changed later in System Settings."
                     color: Theme.color.label.secondary
                 }
             }
@@ -266,7 +294,7 @@ PanelWindow {
                     text: "Select an appearance and see how the Dock, menus, buttons and windows adjust."
                     color: Theme.color.label.secondary
                 }
-                Item { width: 1; height: Theme.space.s10 }
+                Item { width: 1; height: Theme.space.s6 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: welcome.size.lookGap
@@ -331,17 +359,151 @@ PanelWindow {
                         }
                     }
                 }
+                Item { width: 1; height: Theme.space.s5 }
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Accent Color"
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 12
+                    Repeater {
+                        model: welcome.accents
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool chosen: Settings.accent === modelData.key
+                            width: 22; height: 22; radius: 11
+                            color: (Theme.dark ? Theme.darkColors : Theme.lightColors).accents[modelData.key].bg
+                            border.width: chosen ? 2 : 1
+                            border.color: chosen ? "#ffffff" : Qt.rgba(0, 0, 0, 0.16)
+                            Rectangle {
+                                visible: parent.chosen
+                                anchors.centerIn: parent
+                                width: 8; height: 8; radius: 4
+                                color: "#ffffff"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Settings.accent = parent.modelData.key
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Personalize Your Desktop: Liquid Glass & Dock Position.
+            Column {
+                anchors { top: parent.top; topMargin: welcome.size.padding + Theme.space.s4; horizontalCenter: parent.horizontalCenter }
+                width: parent.width - 2 * welcome.size.padding
+                spacing: Theme.space.s2
+                opacity: welcome.page === 2 ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Liquid Glass & Dock"
+                    style: Theme.text.largeTitle
+                }
+                Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: "Choose your glass translucency and where the Dock sits on your screen."
+                    color: Theme.color.label.secondary
+                }
+                Item { width: 1; height: Theme.space.s6 }
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Liquid Glass"
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 14
+                    Repeater {
+                        model: [
+                            { label: "Clear", detail: "Luminous & translucent", value: 0.0 },
+                            { label: "Tinted", detail: "Increased contrast", value: 1.0 },
+                        ]
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool chosen: (modelData.value < 0.5) ? (Settings.glassTint < 0.5) : (Settings.glassTint >= 0.5)
+                            width: 170; height: 64; radius: 14
+                            color: Theme.dark
+                                ? Qt.rgba(1, 1, 1, modelData.value < 0.5 ? 0.08 : 0.18)
+                                : Qt.rgba(1, 1, 1, modelData.value < 0.5 ? 0.42 : 0.84)
+                            border.width: chosen ? 2.5 : 1
+                            border.color: chosen ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.12))
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 2
+                                Label {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: parent.parent.modelData.label
+                                    font.weight: parent.parent.chosen ? Font.DemiBold : Font.Medium
+                                }
+                                Label {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: parent.parent.modelData.detail
+                                    style: Theme.text.caption
+                                    color: Theme.color.label.secondary
+                                }
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Settings.glassTint = parent.modelData.value
+                            }
+                        }
+                    }
+                }
+                Item { width: 1; height: Theme.space.s6 }
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "Dock Position"
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                }
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 12
+                    Repeater {
+                        model: welcome.dockPositions
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool chosen: Settings.dockPosition === modelData.key
+                            width: 108; height: 36; radius: 18
+                            color: chosen ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
+                            Label {
+                                anchors.centerIn: parent
+                                text: parent.modelData.name
+                                color: parent.chosen ? Theme.accent.fg : Theme.color.label.primary
+                                font.weight: parent.chosen ? Font.DemiBold : Font.Normal
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Settings.dockPosition = parent.modelData.key
+                            }
+                        }
+                    }
+                }
             }
 
             PushButton {
                 anchors { left: parent.left; bottom: parent.bottom; margins: Theme.space.s6 }
                 text: "Back"
-                visible: welcome.page === 1
-                onClicked: welcome.page = 0
+                visible: welcome.page > 0
+                onClicked: welcome.back()
             }
             PushButton {
                 anchors { right: parent.right; bottom: parent.bottom; margins: Theme.space.s6 }
-                text: "Continue"
+                text: welcome.page === 2 ? "Get Started" : "Continue"
                 primary: true
                 onClicked: welcome.next()
             }
