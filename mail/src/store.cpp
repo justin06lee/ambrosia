@@ -1,4 +1,5 @@
 #include "store.h"
+#include "../../kit/clock.h"
 
 #include <QDateTime>
 #include <QDBusConnection>
@@ -635,6 +636,10 @@ void MailStore::removeAccount(const QString &id)
     }
 }
 
+namespace {
+QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, const QString &accountName);
+}
+
 void MailStore::syncAll()
 {
     if (m_syncing || m_accounts.isEmpty())
@@ -680,36 +685,13 @@ void MailStore::syncAll()
                                                   QStringLiteral("--user"), email + QLatin1Char(':') + pass});
                 if (fp.waitForFinished(8000) && fp.exitCode() == 0) {
                     const QString raw = QString::fromUtf8(fp.readAllStandardOutput());
-                    const int split = raw.indexOf(QStringLiteral("\r\n\r\n"));
-                    const QString hdr = split > 0 ? raw.left(split) : raw.left(1024);
-                    const QString body = split > 0 ? raw.mid(split + 4).trimmed() : QString();
-                    auto headerVal = [&](const QString &key) {
-                        const QRegularExpression re(QStringLiteral("^%1:\\s*(.+)$").arg(key), QRegularExpression::CaseInsensitiveOption | QRegularExpression::MultilineOption);
-                        const auto match = re.match(hdr);
-                        return match.hasMatch() ? match.captured(1).trimmed() : QString();
-                    };
-                    const QString from = headerVal(QStringLiteral("From"));
-                    const QString subj = headerVal(QStringLiteral("Subject"));
-                    QString sender = from.section(QLatin1Char('<'), 0, 0).trimmed();
-                    sender.remove(QLatin1Char('"'));
-                    if (sender.isEmpty())
-                        sender = from;
-                    const qint64 ts = QDateTime::currentSecsSinceEpoch() - k;
-                    QVariantMap m;
+                    QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName);
                     m[QStringLiteral("id")] = msgId;
-                    m[QStringLiteral("mailbox")] = QStringLiteral("inbox");
-                    m[QStringLiteral("category")] = classifyCategory(from, subj);
-                    m[QStringLiteral("sender")] = sender.isEmpty() ? QStringLiteral("Unknown Sender") : sender;
-                    m[QStringLiteral("from")] = from;
-                    m[QStringLiteral("to")] = email;
-                    m[QStringLiteral("subject")] = subj.isEmpty() ? QStringLiteral("(No Subject)") : subj;
-                    m[QStringLiteral("body")] = body;
-                    m[QStringLiteral("preview")] = body.simplified().left(140);
-                    m[QStringLiteral("timestamp")] = ts;
-                    m[QStringLiteral("dateLabel")] = QDateTime::fromSecsSinceEpoch(ts).toString(QStringLiteral("M/d/yy"));
-                    m[QStringLiteral("read")] = false;
-                    m[QStringLiteral("flagged")] = false;
-                    m[QStringLiteral("account")] = accName;
+                    if (m.value(QStringLiteral("to")).toString().isEmpty())
+                        m[QStringLiteral("to")] = email;
+                    m[QStringLiteral("category")] = classifyCategory(
+                        m.value(QStringLiteral("from")).toString(),
+                        m.value(QStringLiteral("subject")).toString());
                     m_messages.append(m);
                 }
             }
@@ -723,13 +705,102 @@ void MailStore::syncAll()
 }
 
 namespace {
+
+QByteArray decodeQuotedPrintableBytes(const QByteArray &in, bool headerMode)
+{
+    QByteArray out;
+    out.reserve(in.size());
+    for (qsizetype i = 0; i < in.size(); ++i) {
+        const char ch = in.at(i);
+        if (headerMode && ch == '_') {
+            out.append(' ');
+            continue;
+        }
+        if (ch == '=') {
+            if (!headerMode && i + 1 < in.size() && in.at(i + 1) == '\n') {
+                ++i;
+                continue;
+            }
+            if (!headerMode && i + 2 < in.size() && in.at(i + 1) == '\r' && in.at(i + 2) == '\n') {
+                i += 2;
+                continue;
+            }
+            if (i + 2 < in.size()) {
+                bool ok = false;
+                const int val = in.mid(i + 1, 2).toInt(&ok, 16);
+                if (ok) {
+                    out.append(char(val));
+                    i += 2;
+                    continue;
+                }
+            }
+        }
+        out.append(ch);
+    }
+    return out;
+}
+
+QString decodeRfc2047(const QString &input)
+{
+    if (!input.contains(QLatin1String("=?")))
+        return input;
+    // RFC 2047 §6.2: collapse whitespace solely between adjacent encoded-words.
+    static const QRegularExpression betweenRe(QStringLiteral("\\?=\\s+=\\?"));
+    QString s = input;
+    s.replace(betweenRe, QStringLiteral("?==?"));
+
+    static const QRegularExpression wordRe(QStringLiteral("=\\?([^?\\s]+)\\?([BbQq])\\?([^?\\s]*)\\?="));
+    QString out;
+    qsizetype pos = 0;
+    auto it = wordRe.globalMatch(s);
+    while (it.hasNext()) {
+        const auto m = it.next();
+        out += s.mid(pos, m.capturedStart() - pos);
+        const QString charset = m.captured(1).toLower();
+        const QString enc = m.captured(2).toUpper();
+        const QByteArray payload = m.captured(3).toLatin1();
+        const QByteArray raw = (enc == QLatin1String("B"))
+            ? QByteArray::fromBase64(payload)
+            : decodeQuotedPrintableBytes(payload, true);
+        if (charset == QLatin1String("iso-8859-1") || charset == QLatin1String("latin1") || charset == QLatin1String("windows-1252"))
+            out += QString::fromLatin1(raw);
+        else
+            out += QString::fromUtf8(raw);
+        pos = m.capturedEnd();
+    }
+    out += s.mid(pos);
+    return out;
+}
+
+QString decodeBodyTransfer(const QString &body, const QString &encoding)
+{
+    const QString enc = encoding.trimmed().toLower();
+    if (enc == QLatin1String("base64")) {
+        QByteArray compact = body.toLatin1();
+        compact.replace('\r', "");
+        compact.replace('\n', "");
+        return QString::fromUtf8(QByteArray::fromBase64(compact));
+    }
+    if (enc == QLatin1String("quoted-printable"))
+        return QString::fromUtf8(decodeQuotedPrintableBytes(body.toUtf8(), false));
+    return body;
+}
+
+QString formatMailDateLabel(const QDateTime &dt)
+{
+    const QDateTime local = dt.toLocalTime();
+    if (local.date() == QDate::currentDate())
+        return kitFormatTimeShort(local.time());
+    return kitFormatShortDate(local.date());
+}
+
 QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, const QString &accountName)
 {
     QString norm = raw;
     norm.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
     const qsizetype sep = norm.indexOf(QStringLiteral("\n\n"));
     const QString headBlock = sep >= 0 ? norm.left(sep) : norm;
-    const QString body = sep >= 0 ? norm.mid(sep + 2) : QString();
+    const QString rawBody = sep >= 0 ? norm.mid(sep + 2) : QString();
 
     QHash<QString, QString> headers;
     QString lastKey;
@@ -745,7 +816,7 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
         }
     }
 
-    const QString fromRaw = headers.value(QStringLiteral("from"));
+    const QString fromRaw = decodeRfc2047(headers.value(QStringLiteral("from")));
     QString sender = fromRaw;
     QString fromAddr = fromRaw;
     const QRegularExpression angleRe(QStringLiteral("^(.*)<([^>]+)>"));
@@ -764,22 +835,22 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
         dt = QDateTime::currentDateTime();
     const qint64 ts = dt.toSecsSinceEpoch();
 
-    const QString subject = headers.value(QStringLiteral("subject")).isEmpty()
-        ? QStringLiteral("(No Subject)")
-        : headers.value(QStringLiteral("subject"));
+    const QString decodedSubj = decodeRfc2047(headers.value(QStringLiteral("subject"))).trimmed();
+    const QString subject = decodedSubj.isEmpty() ? QStringLiteral("(No Subject)") : decodedSubj;
+    const QString body = decodeBodyTransfer(rawBody, headers.value(QStringLiteral("content-transfer-encoding")));
 
     QVariantMap msg;
     msg[QStringLiteral("id")] = QUuid::createUuid().toString(QUuid::WithoutBraces);
     msg[QStringLiteral("mailbox")] = mailbox.isEmpty() ? QStringLiteral("inbox") : mailbox;
     msg[QStringLiteral("sender")] = sender;
     msg[QStringLiteral("from")] = fromAddr.isEmpty() ? sender : fromAddr;
-    msg[QStringLiteral("to")] = headers.value(QStringLiteral("to"));
-    msg[QStringLiteral("cc")] = headers.value(QStringLiteral("cc"));
+    msg[QStringLiteral("to")] = decodeRfc2047(headers.value(QStringLiteral("to")));
+    msg[QStringLiteral("cc")] = decodeRfc2047(headers.value(QStringLiteral("cc")));
     msg[QStringLiteral("subject")] = subject;
     msg[QStringLiteral("body")] = body;
     msg[QStringLiteral("preview")] = body.simplified().left(140);
     msg[QStringLiteral("timestamp")] = ts;
-    msg[QStringLiteral("dateLabel")] = dt.toLocalTime().toString(QStringLiteral("M/d/yy"));
+    msg[QStringLiteral("dateLabel")] = formatMailDateLabel(dt);
     msg[QStringLiteral("read")] = false;
     msg[QStringLiteral("flagged")] = false;
     msg[QStringLiteral("account")] = accountName.isEmpty() ? QStringLiteral("On My Mac") : accountName;
