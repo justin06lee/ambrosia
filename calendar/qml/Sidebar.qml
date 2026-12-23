@@ -246,6 +246,14 @@ Rectangle {
                 text: "Birthdays"
                 color: sidebar.front ? Look.text : Look.textInactive
             }
+            MouseArea {
+                anchors { left: parent.left; leftMargin: Look.listTextX; right: parent.right; top: parent.top; bottom: parent.bottom }
+                acceptedButtons: Qt.RightButton
+                onClicked: {
+                    specialMenu.kind = "birthdays";
+                    specialMenu.open();
+                }
+            }
         }
         Item {
             id: holidaysRow
@@ -332,6 +340,14 @@ Rectangle {
                 elide: Text.ElideRight
                 text: "Scheduled Reminders"
                 color: sidebar.front ? Look.text : Look.textInactive
+            }
+            MouseArea {
+                anchors { left: parent.left; leftMargin: Look.listTextX; right: parent.right; top: parent.top; bottom: parent.bottom }
+                acceptedButtons: Qt.RightButton
+                onClicked: {
+                    specialMenu.kind = "reminders";
+                    specialMenu.open();
+                }
             }
         }
     }
@@ -430,5 +446,22 @@ Rectangle {
         Platform.MenuSeparator { visible: menu.about !== "" }
         Platform.MenuItem { text: "New Calendar"; onTriggered: sidebar.window.newCalendar() }
         Platform.MenuItem { text: "New Calendar Subscription…"; onTriggered: sidebar.window.newSubscription() }
+    }
+
+    Platform.Menu {
+        id: specialMenu
+        property string kind: ""
+        Platform.MenuItem {
+            text: "Get Info"
+            onTriggered: {
+                if (specialMenu.kind === "reminders") sidebar.window.openRemindersInfo();
+                else sidebar.window.openBirthdaysInfo();
+            }
+        }
+        Platform.MenuItem {
+            visible: specialMenu.kind === "reminders"
+            text: "Open Reminders"
+            onTriggered: App.openReminders()
+        }
     }
 }

@@ -15,8 +15,8 @@ Item {
     implicitWidth: 535
     implicitHeight: 158
 
-    property string operationName: "Operation name (do not localize)"
-    property string statusText: "Status (Do not localize)"
+    property string operationName: matchNib ? "Operation name (do not localize)" : "Updating Calendars…"
+    property string statusText: matchNib ? "Status (Do not localize)" : ""
     property real progress: 0.0
     property var onCancel: null
 

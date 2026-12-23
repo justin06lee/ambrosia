@@ -752,6 +752,14 @@ Window {
         else
             calendarSheet.edit(id);
     }
+    function openBirthdaysInfo() {
+        card = "";
+        birthdaySheet.open("“Birthdays” Info", false);
+    }
+    function openRemindersInfo() {
+        card = "";
+        remindersCalendarInfoSheet.open("Scheduled Reminders");
+    }
     // A calendar goes with its events: asked first when it has any. The
     // last calendar stays.
     function deleteCalendar(id) {
@@ -1470,6 +1478,7 @@ Window {
             id: remindersCalendarInfoSheet
             anchors.fill: parent
             window: win
+            onOpenRemindersRequested: App.openReminders()
         }
         // In-place Scheduled Reminder creation & editing right from Calendar.
         Rectangle {

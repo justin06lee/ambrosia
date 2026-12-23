@@ -15,7 +15,7 @@ Item {
     implicitWidth: 525
     implicitHeight: 145
 
-    property string headingText: "<<do not localize>>"
+    property string headingText: matchNib ? "<<do not localize>>" : "Scheduled Reminders"
     signal openRemindersRequested()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
