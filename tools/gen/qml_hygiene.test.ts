@@ -1444,4 +1444,103 @@ describe("QML runtime hygiene", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("100% of shell GlassPane surfaces, visible shell views, session Lock/Mission/Switcher & shared app sheets enforce live Accessibility & edit-menu parity", () => {
+        const missing: string[] = [];
+
+        // Every GlassPane in shell/ must be gated on reduceTransparency
+        for (const file of collectQml(join(ROOT, "shell"))) {
+            const src = readFileSync(file, "utf8");
+            if (src.includes("GlassPane") && !src.includes("reduceTransparency"))
+                missing.push(`${relative(ROOT, file)} has GlassPane without reduceTransparency gate`);
+        }
+
+        // 100% of visible shell surfaces support increaseContrast / showBorders
+        const shellSurfaces = [
+            "shell/Glass.qml",
+            "shell/MenuBar.qml",
+            "shell/Dock.qml",
+            "shell/ControlCenter.qml",
+            "shell/StatusPopover.qml",
+            "shell/NotificationCenter.qml",
+            "shell/Search.qml",
+            "shell/StageStrip.qml",
+            "shell/ConfirmDialog.qml",
+            "shell/ForceQuit.qml",
+            "shell/DesktopViewOptions.qml",
+            "shell/PushButton.qml",
+            "shell/EmojiPicker.qml",
+            "shell/ScreenshotBar.qml",
+            "shell/TilePopover.qml",
+            "shell/MenuView.qml",
+            "shell/StackFan.qml",
+            "shell/StackList.qml",
+            "shell/StackGrid.qml",
+            "shell/NotificationCard.qml",
+            "shell/HudPanel.qml",
+            "shell/Installer.qml",
+        ];
+        for (const rel of shellSurfaces) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("increaseContrast") && !src.includes("highContrast"))
+                missing.push(`${rel} missing increaseContrast/highContrast border styling`);
+        }
+
+        // Session Lock/Login, Mission Control & ⌘Tab Switcher live Accessibility sync
+        const sessionSurfaces = [
+            "packaging/sddm-theme/Main.qml",
+            "session/plasma-shell/org.ambrosia.desktop/contents/lockscreen/LockScreen.qml",
+            "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml",
+            "session/kwin-effects/ambrosia_mission/contents/ui/SpacesBar.qml",
+            "session/kwin-effects/ambrosia_mission/contents/ui/WindowLabel.qml",
+            "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/WindowSwitcher.qml",
+            "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/SwitcherStrip.qml",
+        ];
+        for (const rel of sessionSurfaces) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("increaseContrast") || !src.includes("showBorders"))
+                missing.push(`${rel} missing increaseContrast/showBorders sync`);
+        }
+
+        // Secondary sheets, shared base sheets & high-traffic cards
+        const extraMenuSheets = [
+            "notes/qml/SmartFolderComposerSheet.qml",
+            "notes/qml/RenameSheet.qml",
+            "notes/qml/LinkCard.qml",
+            "disk-utility/qml/PartitionSheet.qml",
+            "disk-utility/qml/AddApfsVolumeSheet.qml",
+            "disk-utility/qml/ResizeImageSheet.qml",
+            "mail/qml/LinkSheet.qml",
+            "mail/qml/RuleEditorSheet.qml",
+            "mail/qml/NewMailboxSheet.qml",
+            "settings/qml/ChooserSheet.qml",
+            "settings/qml/KeyboardPage.qml",
+            "textedit/qml/SheetField.qml",
+        ];
+        for (const rel of extraMenuSheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Qt.RightButton") || !src.includes("Platform.Menu"))
+                missing.push(`${rel} missing right-click Platform.Menu`);
+            if (!src.includes("increaseContrast"))
+                missing.push(`${rel} missing increaseContrast styling`);
+        }
+
+        const extraA11yCards = [
+            "mail/qml/RemindMeSheet.qml",
+            "settings/qml/Sheet.qml",
+            "textedit/qml/Sheet.qml",
+            "calendar/qml/EventCard.qml",
+            "reminders/qml/InfoCard.qml",
+            "files/qml/ViewOptionsCard.qml",
+            "preview-app/qml/AdjustColorCard.qml",
+            "preview-app/qml/ProfileCard.qml",
+        ];
+        for (const rel of extraA11yCards) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("increaseContrast") || !src.includes("showBorders"))
+                missing.push(`${rel} missing increaseContrast/showBorders styling`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
