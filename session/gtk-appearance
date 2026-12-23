@@ -22,14 +22,15 @@ fi
 #    System Settings (Reduce Motion, Steady Cursor, Scrollbar Click, Double-Click, UI Sounds).
 kdeg=$xdg_cfg/kdeglobals
 amb=$xdg_cfg/ambrosia/settings.json
-read_kde() {
+read_kde_group() {
   [ -f "$kdeg" ] || return 0
-  awk -F= -v k="$1" '
-    /^\[KDE\]/ { in_kde=1; next }
-    /^\[/ { in_kde=0; next }
-    in_kde && $1 == k { print $2; exit }
+  awk -F= -v grp="[$1]" -v k="$2" '
+    $0 == grp { in_g=1; next }
+    /^\[/ { in_g=0; next }
+    in_g && $1 == k { print $2; exit }
   ' "$kdeg" 2>/dev/null
 }
+read_kde() { read_kde_group KDE "$1"; }
 
 anim=$(read_kde AnimationDurationFactor)
 [ "$anim" = "0" ] || [ "$anim" = "0.0" ] && gtk_anim=false || gtk_anim=true
@@ -49,6 +50,15 @@ case $dbl in
   *) gtk_dbl=$dbl ;;
 esac
 
+csize=$(read_kde_group Mouse cursorSize)
+case $csize in
+  ''|*[!0-9]*) csize=$(read_kde_group Mouse cursorSize) ;;
+esac
+case $csize in
+  ''|*[!0-9]*) gtk_cursor_size=24 ;;
+  *) gtk_cursor_size=$csize ;;
+esac
+
 gtk_sounds=true
 if [ -f "$amb" ] && grep -q '"uiSoundEffects"[[:space:]]*:[[:space:]]*false' "$amb" 2>/dev/null; then
   gtk_sounds=false
@@ -58,10 +68,23 @@ amb_flag() {
   [ -f "$amb" ] && grep -q "\"$1\"[[:space:]]*:[[:space:]]*true" "$amb" 2>/dev/null
 }
 
+amb_str() {
+  [ -f "$amb" ] || return 0
+  sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" "$amb" 2>/dev/null | head -n 1
+}
+
 inc_contrast=false; amb_flag increaseContrast && inc_contrast=true
 show_borders=false; amb_flag showBorders && show_borders=true
 red_trans=false; amb_flag reduceTransparency && red_trans=true
 diff_color=false; amb_flag differentiateWithoutColor && diff_color=true
+clock_24=false; amb_flag clock24 && clock_24=true
+accent_raw=$(amb_str accent)
+case $accent_raw in
+  purple|pink|red|orange|green|blue) gnome_accent=$accent_raw ;;
+  yellow|honey) gnome_accent=yellow ;;
+  graphite) gnome_accent=slate ;;
+  *) gnome_accent=blue ;;
+esac
 red_motion=false
 if [ "$gtk_anim" = false ] || amb_flag reduceMotion; then
   red_motion=true
@@ -120,7 +143,11 @@ sync_a11y_css() {
       printf 'button, entry, combobox > box, spinbutton, check, radio, switch, scale slider, notebook > header > tabs > tab:checked, menu, popover > contents, popover.background { border: 1px solid %s; }\n' "$border_col"
     fi
     if [ "$red_trans" = true ]; then
-      printf 'menu, popover > contents, popover.background, tooltip, tooltip.background { background-color: %s; }\n' "$solid_bg"
+      if [ "$is_gtk4" = true ]; then
+        printf 'menu, popover > contents, popover.background, tooltip, tooltip.background, toast { background-color: %s; }\n' "$solid_bg"
+      else
+        printf 'menu, popover > contents, popover.background, tooltip, tooltip.background { background-color: %s; }\n' "$solid_bg"
+      fi
     fi
     if [ "$diff_color" = true ]; then
       if [ "$is_gtk4" = true ]; then
@@ -145,17 +172,24 @@ for dir in "$gtk3" "$gtk4"; do
   fi
   set_ini "$ini" gtk-enable-animations "$gtk_anim"
   set_ini "$ini" gtk-cursor-blink "$gtk_blink"
+  set_ini "$ini" gtk-cursor-theme-size "$gtk_cursor_size"
   set_ini "$ini" gtk-primary-button-warps-slider "$gtk_warp"
   set_ini "$ini" gtk-overlay-scrolling "$gtk_overlay"
   set_ini "$ini" gtk-double-click-time "$gtk_dbl"
+  set_ini "$ini" gtk-enable-mnemonics false
+  set_ini "$ini" gtk-alternative-button-order true
   set_ini "$ini" gtk-enable-event-sounds "$gtk_sounds"
   set_ini "$ini" gtk-enable-input-feedback-sounds "$gtk_sounds"
   sync_a11y_css "$dir/gtk.css"
 done
 
-# 3. Sync GNOME/GTK4/Firefox portal gsettings when available (live prefers-reduced-motion & prefers-contrast).
+# 3. Sync GNOME/GTK4/Firefox portal gsettings when available (live prefers-reduced-motion, prefers-contrast, accent, pointer size & clock).
 if command -v gsettings >/dev/null 2>&1; then
   gsettings set org.gnome.desktop.interface enable-animations "$gtk_anim" 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface cursor-blink "$gtk_blink" 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface cursor-size "$gtk_cursor_size" 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface accent-color "$gnome_accent" 2>/dev/null || true
+  [ "$clock_24" = true ] && gsettings set org.gnome.desktop.interface clock-format '24h' 2>/dev/null || gsettings set org.gnome.desktop.interface clock-format '12h' 2>/dev/null || true
   if [ "$mode" = dark ]; then
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
   elif [ "$mode" = light ]; then
