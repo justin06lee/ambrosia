@@ -547,12 +547,26 @@ Item {
             width: 31
             glyph: "group"
             glyphSize: 21
+            enabled_: !toolbar.finder.searching
+            onClicked: groupMenu.openOver(group)
         }
         Glyph {
             anchors.verticalCenter: parent.verticalCenter
             name: "chevronDown"
             size: 12
             color: Theme.color.label.primary
+        }
+        PopupMenu {
+            id: groupMenu
+            items: [
+                { value: "none", text: "None" },
+                { value: "name", text: "Name" },
+                { value: "kind", text: "Kind" },
+                { value: "date", text: "Date Modified" },
+                { value: "size", text: "Size" },
+            ]
+            current: toolbar.finder.model.groupBy
+            onChosen: (value) => toolbar.finder.setGroupBy(value)
         }
     }
 
@@ -571,8 +585,25 @@ Item {
                 toolbar.finder.shareMenu(at.x, at.y);
             }
         }
-        ToolButton { visible: !toolbar.compact; glyph: "tag"; enabled_: toolbar.finder.hasSelection }
-        ToolButton { visible: !toolbar.compact; glyph: "more" }
+        ToolButton {
+            id: tagButton
+            visible: !toolbar.compact
+            glyph: "tag"
+            enabled_: toolbar.finder.hasSelection && toolbar.finder.localItems
+            onClicked: {
+                const at = tagButton.mapToItem(null, 0, tagButton.height + 6);
+                toolbar.finder.openTagEditor(at.x, at.y);
+            }
+        }
+        ToolButton {
+            id: moreButton
+            visible: !toolbar.compact
+            glyph: "more"
+            onClicked: {
+                const at = moreButton.mapToItem(null, 0, moreButton.height + 6);
+                toolbar.finder.contextMenu(toolbar.finder.hasSelection ? toolbar.finder.shownRow : -1, at.x, at.y);
+            }
+        }
     }
 
     // What doesn't fit beside the search field.
@@ -589,8 +620,17 @@ Item {
         }
         PopupMenu {
             id: overflowMenu
-            items: [{ text: "Tags…", value: "tags", enabled: toolbar.finder.hasSelection }]
-            onChosen: (value) => toolbar.finder.getInfo()
+            items: [
+                { text: "Tags…", value: "tags", enabled: toolbar.finder.hasSelection && toolbar.finder.localItems },
+                { text: "Actions…", value: "more", enabled: true },
+            ]
+            onChosen: (value) => {
+                const at = overflow.mapToItem(null, 0, overflow.height + 6);
+                if (value === "tags")
+                    toolbar.finder.openTagEditor(at.x, at.y);
+                else
+                    toolbar.finder.contextMenu(toolbar.finder.hasSelection ? toolbar.finder.shownRow : -1, at.x, at.y);
+            }
         }
     }
 

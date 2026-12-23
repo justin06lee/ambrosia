@@ -1503,6 +1503,12 @@ Window {
         shortcuts.items = items;
         shortcuts.openAt(x, y);
     }
+    function openTagEditor(x, y) {
+        if (!hasSelection || !localItems)
+            return;
+        tagEditor.urls = selectedUrls();
+        tagEditor.openAt(x, y);
+    }
     // File ▸ Add to Sidebar (⌃⌘T): pins the selected folder (or current local folder).
     function addToSidebar() {
         const target = (selectedCount === 1 && folder.isDirAt(shownRow)) ? folder.urlAt(shownRow) : (local ? url : Qt.url(""));

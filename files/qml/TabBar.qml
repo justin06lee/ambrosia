@@ -49,9 +49,10 @@ Item {
         border.color: (Theme.increaseContrast || Theme.showBorders)
             ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
             : Finder.tabRim
-        readonly property real share: (width - 4) / Math.max(1, bar.count)
+        readonly property real share: Math.max(1, (width - 4) / Math.max(1, bar.count))
 
         function tabAt(x) {
+            if (bar.count <= 0) return -1;
             return Math.max(0, Math.min(bar.count - 1, Math.floor((x - 2) / share)));
         }
 
@@ -165,6 +166,7 @@ Item {
             }
             onPressed: (mouse) => {
                 look(mouse.x, mouse.y);
+                if (over < 0) return;
                 if (mouse.button === Qt.RightButton) {
                     const at = mapToItem(null, mouse.x, mouse.y);
                     bar.finder.tabMenu(over, at.x, at.y);
@@ -232,6 +234,7 @@ Item {
                 name.text = bar.names[tab];
                 // Its picture under the pointer: the tab as the bar draws it.
                 grabToImage(result => {
+                    if (!result || carrier.at < 0) return;
                     Drag.imageSource = result.url;
                     Drag.active = true;
                 });
@@ -306,7 +309,8 @@ Item {
                 forward.stop();
                 const to = over;
                 over = -1;
-                drop.accept(to >= 0 ? bar.finder.dropOn(drop.urls, bar.finder.tabUrl(to), drop.supportedActions) : Qt.IgnoreAction);
+                const targetUrl = to >= 0 ? bar.finder.tabUrl(to) : "";
+                drop.accept(to >= 0 && targetUrl.toString() !== "" ? bar.finder.dropOn(drop.urls, targetUrl, drop.supportedActions) : Qt.IgnoreAction);
             }
         }
         Timer {
