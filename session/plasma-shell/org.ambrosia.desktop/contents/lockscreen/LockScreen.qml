@@ -52,7 +52,39 @@ Item {
     property int prefClock24Mode: -1
     property bool prefReduceTransparency: false
     property bool prefIncreaseContrast: false
+    property bool prefReduceMotion: false
     property string prefFocusLabel: ""
+
+    // Active Spotlight/MenuBar countdown timer synced via ~/.config/ambrosia/timer-state.json.
+    property bool liveTimerActive: false
+    property bool liveTimerPaused: false
+    property double liveTimerEndsAt: 0
+    property int liveTimerRemaining: 0
+    property string liveTimerLabel: ""
+
+    function formatTimer(secs) {
+        const s = Math.max(0, Math.floor(secs));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const pad = n => (n < 10 ? "0" : "") + n;
+        return h > 0 ? (h + ":" + pad(m) + ":" + pad(r)) : (m + ":" + pad(r));
+    }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: lock.liveTimerActive && !lock.liveTimerPaused && lock.prefShowLiveActivities
+        onTriggered: {
+            const rem = Math.ceil((lock.liveTimerEndsAt - Date.now()) / 1000);
+            if (rem <= 0) {
+                lock.liveTimerActive = false;
+                lock.liveTimerRemaining = 0;
+            } else {
+                lock.liveTimerRemaining = rem;
+            }
+        }
+    }
 
     Component.onCompleted: {
         try {
@@ -78,6 +110,7 @@ Item {
                     if (typeof data.clock24 === "boolean") lock.prefClock24Mode = data.clock24 ? 1 : 0;
                     if (typeof data.reduceTransparency === "boolean") lock.prefReduceTransparency = data.reduceTransparency;
                     if (typeof data.increaseContrast === "boolean") lock.prefIncreaseContrast = data.increaseContrast;
+                    if (typeof data.reduceMotion === "boolean") lock.prefReduceMotion = data.reduceMotion;
                     if (data.doNotDisturb === true) {
                         const fm = String(data.focusMode || "dnd");
                         if (fm === "sleep") lock.prefFocusLabel = "Sleep";
@@ -102,6 +135,30 @@ Item {
                 } catch (e) {}
             };
             xhr.send();
+        } catch (e) {}
+        try {
+            const tUrl = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/timer-state.json";
+            const txhr = new XMLHttpRequest();
+            txhr.open("GET", tUrl);
+            txhr.onreadystatechange = function() {
+                if (txhr.readyState !== XMLHttpRequest.DONE || !txhr.responseText) return;
+                try {
+                    const td = JSON.parse(txhr.responseText);
+                    if (td && td.active) {
+                        const paused = Boolean(td.paused);
+                        const endsAt = Number(td.endsAt || 0);
+                        const rem = paused ? Number(td.remainingSeconds || 0) : Math.ceil((endsAt - Date.now()) / 1000);
+                        if (rem > 0) {
+                            lock.liveTimerPaused = paused;
+                            lock.liveTimerEndsAt = endsAt;
+                            lock.liveTimerRemaining = rem;
+                            lock.liveTimerLabel = String(td.label || "");
+                            lock.liveTimerActive = true;
+                        }
+                    }
+                } catch (e) {}
+            };
+            txhr.send();
         } catch (e) {}
     }
 
@@ -251,6 +308,7 @@ Item {
         clock24Mode: lock.prefClock24Mode
         reduceTransparency: lock.prefReduceTransparency
         increaseContrast: lock.prefIncreaseContrast
+        reduceMotion: lock.prefReduceMotion
     }
 
     // macOS 27 Lock Screen active Focus status capsule (0 px when Focus is off).
@@ -295,6 +353,65 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: Math.round(12 * focusPill.u)
                 font.weight: Font.Medium
+            }
+        }
+    }
+
+    // macOS 27 Lock Screen Live Activity Countdown Timer capsule (0 px when idle or Live Activities off).
+    Rectangle {
+        id: timerPill
+        readonly property real u: Math.max(1, lock.height / 900)
+        visible: lock.prefShowLiveActivities && lock.liveTimerActive && lock.liveTimerRemaining > 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: focusPill.visible ? (focusPill.y + focusPill.height + 10 * u) : (lock.height * (lock.prefShowLargeClock ? 0.30 : 0.18))
+        width: timerRow.implicitWidth + 24 * u
+        height: 28 * u
+        radius: height / 2
+        color: lock.prefReduceTransparency
+            ? Qt.rgba(0.16, 0.16, 0.18, 0.90)
+            : Qt.rgba(0.22, 0.18, 0.12, lock.night ? 0.56 : 0.46)
+        border.width: lock.prefIncreaseContrast ? 1.25 : 0.75
+        border.color: Qt.rgba(1, 1, 1, lock.prefIncreaseContrast ? 0.85 : 0.36)
+        z: 5
+
+        Row {
+            id: timerRow
+            anchors.centerIn: parent
+            spacing: 7 * timerPill.u
+
+            Shape {
+                id: clockShape
+                anchors.verticalCenter: parent.verticalCenter
+                width: 13 * timerPill.u
+                height: 13 * timerPill.u
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: "#ff9f0a"
+                    strokeWidth: 1.8
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    scale: Qt.size(clockShape.width / 18, clockShape.height / 18)
+                    PathSvg { path: "M9 2.5 A6.5 6.5 0 1 1 9 15.5 A6.5 6.5 0 1 1 9 2.5 M9 5.5 V9.2 L11.8 10.8" }
+                }
+            }
+            Text {
+                visible: lock.liveTimerLabel !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                text: lock.liveTimerLabel
+                color: Qt.rgba(1, 1, 1, 0.84)
+                font.family: Theme.uiFont
+                font.pixelSize: Math.round(12 * timerPill.u)
+                font.weight: Font.Medium
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: lock.formatTimer(lock.liveTimerRemaining) + (lock.liveTimerPaused ? " · Paused" : "")
+                color: "#ffb340"
+                font.family: Theme.uiFont
+                font.pixelSize: Math.round(12 * timerPill.u)
+                font.weight: Font.DemiBold
+                font.features: ({ "tnum": 1 })
             }
         }
     }

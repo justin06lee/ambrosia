@@ -32,6 +32,7 @@ Item {
     property int clock24Mode: -1
     property bool reduceTransparency: false
     property bool increaseContrast: false
+    property bool reduceMotion: false
     property int failedAttempts: 0
     property bool hintRevealed: false
 
@@ -93,7 +94,8 @@ Item {
             root.busy = false;
             root.failedAttempts += 1;
             password.text = "";
-            shake.restart();
+            if (!root.reduceMotion)
+                shake.restart();
             password.forceActiveFocus();
         }
         function onLoginSucceeded() {
@@ -218,7 +220,7 @@ Item {
         asynchronous: true
         sourceSize: Qt.size(root.width, root.height)
         opacity: status === Image.Ready ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.fade.slow } }
+        Behavior on opacity { NumberAnimation { duration: root.reduceMotion ? 0 : Theme.fade.slow } }
     }
 
     // Subtle macOS-style top and bottom luminance scrim so the luminous white
@@ -345,7 +347,7 @@ Item {
                             color: root.glass
                             border.width: root.rimWidth
                             border.color: root.rim
-                            Behavior on width { NumberAnimation { duration: Theme.fade.base; easing.type: Easing.OutCubic } }
+                            Behavior on width { NumberAnimation { duration: root.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.OutCubic } }
 
                             // Liquid Glass top/bottom specular meniscus sheen.
                             Rectangle {
