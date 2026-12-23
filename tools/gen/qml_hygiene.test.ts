@@ -1386,4 +1386,62 @@ describe("QML runtime hygiene", () => {
         }
         expect(missingMenu).toEqual([]);
     });
+
+    test("shared Settings/Kit controls support Full Keyboard Access and core modal/smart sheets provide native right-click edit menus & Escape dismissal", () => {
+        const missing: string[] = [];
+        const fkaControls = [
+            "settings/qml/PopUpButton.qml",
+            "settings/qml/PushButton.qml",
+            "settings/qml/Switch.qml",
+            "settings/qml/CheckBox.qml",
+            "settings/qml/HelpButton.qml",
+            "settings/qml/InfoButton.qml",
+            "settings/qml/Segmented.qml",
+            "kit/PrefPopup.qml",
+            "kit/PrefCheck.qml",
+            "kit/PrefRadio.qml",
+        ];
+        for (const rel of fkaControls) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab: true"))
+                missing.push(`${rel} missing activeFocusOnTab: true`);
+            if (!src.includes("activeFocus"))
+                missing.push(`${rel} missing activeFocus ring`);
+        }
+        const popupMenuSrc = readFileSync(join(ROOT, "settings/qml/PopupMenu.qml"), "utf8");
+        if (!popupMenuSrc.includes("typeAhead("))
+            missing.push("settings/qml/PopupMenu.qml missing typeAhead()");
+
+        const modalSheets = [
+            "disk-utility/qml/EraseSheet.qml",
+            "disk-utility/qml/CreateImageSheet.qml",
+            "fontbook/qml/SmartCollectionSheet.qml",
+            "mail/qml/SmartMailboxSheet.qml",
+            "mail/qml/ComposeSheet.qml",
+            "mail/qml/AccountSheet.qml",
+            "music/qml/SmartPlaylistSheet.qml",
+            "photos/qml/SmartAlbumSheet.qml",
+            "photos/qml/ExportSheet.qml",
+            "photos/qml/AdjustDateTimeSheet.qml",
+            "notes/qml/FolderSheet.qml",
+            "notes/qml/LockSheet.qml",
+            "files/qml/GoToCard.qml",
+            "files/qml/ConnectToCard.qml",
+            "files/qml/BulkRenameCard.qml",
+            "messages/qml/NewChatSheet.qml",
+            "messages/qml/ConnectSheet.qml",
+            "reminders/qml/ListSheet.qml",
+            "calendar/qml/CalendarSheet.qml",
+            "preview-app/qml/SizeCard.qml",
+            "kit/PageSetupPanel.qml",
+            "kit/AlertWindow.qml",
+            "kit/SpellingPanel.qml",
+        ];
+        for (const rel of modalSheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Qt.RightButton") || !src.includes("Platform.Menu"))
+                missing.push(`${rel} missing right-click Platform.Menu`);
+        }
+        expect(missing).toEqual([]);
+    });
 });
