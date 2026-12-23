@@ -213,7 +213,7 @@ export function readRule(value, start) {
         return null;
     const rule = {
         freq: freq, interval: Math.max(1, parseInt(said.INTERVAL) || 1), count: Math.max(0, parseInt(said.COUNT) || 0),
-        until: "", days: [], nth: null, monthDay: 0, month: 0, weekStart: 1, odd: false,
+        until: "", days: [], nth: null, monthDay: 0, month: 0, setPos: 0, weekStart: 1, odd: false,
     };
     if (said.UNTIL !== undefined) {
         const read = Cal.readDate(said.UNTIL);
@@ -243,20 +243,26 @@ export function readRule(value, start) {
                 rule.days = read.map(item => codes.indexOf(item[2]));
             else if ((freq === "monthly" || freq === "yearly") && read.length === 1 && read[0][1] !== undefined)
                 rule.nth = { n: parseInt(read[0][1]), day: codes.indexOf(read[0][2]) };
+            else if ((freq === "monthly" || freq === "yearly") && read.every(item => item[1] === undefined))
+                rule.days = read.map(item => codes.indexOf(item[2]));
             else
                 rule.odd = true;
         } else if (key === "BYMONTHDAY" && /^-?\d+$/.test(value) && (freq === "monthly" || freq === "yearly")) {
             const md = parseInt(value);
             if (md === 0 || md < -31 || md > 31)
                 rule.odd = true;
-            else if (freq === "monthly")
-                rule.monthDay = md;
-            else if (md < 0)
+            else
                 rule.monthDay = md;
         } else if (key === "BYMONTH" && /^\d+$/.test(value) && freq === "yearly") {
             const mo = parseInt(value);
             if (mo >= 1 && mo <= 12)
                 rule.month = mo;
+            else
+                rule.odd = true;
+        } else if (key === "BYSETPOS" && /^-?\d+$/.test(value) && (freq === "monthly" || freq === "yearly")) {
+            const sp = parseInt(value);
+            if (sp !== 0 && sp >= -366 && sp <= 366)
+                rule.setPos = sp;
             else
                 rule.odd = true;
         } else {
@@ -280,16 +286,26 @@ export function writeRule(rule, allDay, utc) {
         text += ";UNTIL=" + rule.until.split("-").join("") + (allDay ? "" : "T235959");
     if (rule.freq === "weekly" && rule.days.length > 0)
         text += ";BYDAY=" + rule.days.map(day => codes[day]).join(",");
-    if (rule.freq === "monthly" && rule.nth !== null)
-        text += ";BYDAY=" + rule.nth.n + codes[rule.nth.day];
-    else if (rule.freq === "monthly" && rule.monthDay !== 0)
-        text += ";BYMONTHDAY=" + rule.monthDay;
+    if (rule.freq === "monthly") {
+        if (rule.nth !== null)
+            text += ";BYDAY=" + rule.nth.n + codes[rule.nth.day];
+        else if (rule.days.length > 0) {
+            text += ";BYDAY=" + rule.days.map(day => codes[day]).join(",");
+            if ((rule.setPos ?? 0) !== 0)
+                text += ";BYSETPOS=" + rule.setPos;
+        } else if (rule.monthDay !== 0)
+            text += ";BYMONTHDAY=" + rule.monthDay;
+    }
     if (rule.freq === "yearly") {
         if ((rule.month ?? 0) > 0)
             text += ";BYMONTH=" + rule.month;
         if (rule.nth !== null)
             text += ";BYDAY=" + rule.nth.n + codes[rule.nth.day];
-        else if (rule.monthDay < 0)
+        else if (rule.days.length > 0) {
+            text += ";BYDAY=" + rule.days.map(day => codes[day]).join(",");
+            if ((rule.setPos ?? 0) !== 0)
+                text += ";BYSETPOS=" + rule.setPos;
+        } else if (rule.monthDay !== 0)
             text += ";BYMONTHDAY=" + rule.monthDay;
     }
     return text;
@@ -304,7 +320,7 @@ export const repeats = [
 export function repeatValue(rule) {
     if (rule === null)
         return "none";
-    const plain = !rule.odd && rule.days.length === 0 && rule.nth === null && rule.monthDay === 0;
+    const plain = !rule.odd && rule.days.length === 0 && rule.nth === null && rule.monthDay === 0 && (rule.month ?? 0) === 0 && (rule.setPos ?? 0) === 0;
     if (plain && rule.interval === 1)
         return rule.freq;
     return plain && rule.freq === "weekly" && rule.interval === 2 ? "biweekly" : "custom";
@@ -314,7 +330,7 @@ export function repeatRule(value, until) {
         return null;
     return {
         freq: value === "biweekly" ? "weekly" : value, interval: value === "biweekly" ? 2 : 1, count: 0, until: until ?? "",
-        days: [], nth: null, monthDay: 0, weekStart: 1, odd: false,
+        days: [], nth: null, monthDay: 0, month: 0, setPos: 0, weekStart: 1, odd: false,
     };
 }
 
@@ -329,6 +345,21 @@ function nthWeekday(year, month, n, weekday) {
     const last = weekdayOf(dayString(year, month, length));
     const date = length - ((last - weekday + 7) % 7) + (n + 1) * 7;
     return date >= 1 ? dayString(year, month, date) : null;
+}
+
+// All days in a month matching any weekday in `days`, narrowed by BYSETPOS when set.
+function monthWeekdayDays(year, month, days, setPos) {
+    const length = daysIn(year, month);
+    const matches = [];
+    for (let d = 1; d <= length; ++d) {
+        const ds = dayString(year, month, d);
+        if (days.includes(weekdayOf(ds)))
+            matches.push(ds);
+    }
+    if (!setPos)
+        return matches;
+    const idx = setPos > 0 ? setPos - 1 : matches.length + setPos;
+    return idx >= 0 && idx < matches.length ? [matches[idx]] : [];
 }
 
 // The days an event starts on, in order, each given to `visit` until it
@@ -372,33 +403,47 @@ function eachStart(event, from, visit) {
         for (let k = ahead ? Math.max(0, Math.floor(gone / every) - 1) : 0; tries < 40000; ++k, ++tries) {
             const index = month - 1 + k * every;
             const inYear = year + Math.floor(index / 12), inMonth = index % 12 + 1;
-            let day = null;
+            let candidates = [];
             if (rule.nth !== null) {
-                day = nthWeekday(inYear, inMonth, rule.nth.n, rule.nth.day);
+                const d = nthWeekday(inYear, inMonth, rule.nth.n, rule.nth.day);
+                if (d !== null)
+                    candidates = [d];
+            } else if (rule.days.length > 0) {
+                candidates = monthWeekdayDays(inYear, inMonth, rule.days, rule.setPos ?? 0);
             } else {
                 const dim = daysIn(inYear, inMonth);
                 const on = rule.monthDay < 0 ? (dim + 1 + rule.monthDay) : (rule.monthDay > 0 ? rule.monthDay : date);
                 // (A month without the date has none.)
-                day = (on >= 1 && on <= dim) ? dayString(inYear, inMonth, on) : null;
+                if (on >= 1 && on <= dim)
+                    candidates = [dayString(inYear, inMonth, on)];
             }
-            if (day !== null && day >= first && !give(day))
-                return;
+            for (const day of candidates) {
+                if (day >= first && !give(day))
+                    return;
+            }
         }
     } else {
         const gone = parts(from)[0] - year;
         const targetMonth = (rule.month ?? 0) > 0 ? rule.month : month;
         for (let k = ahead ? Math.max(0, Math.floor(gone / every) - 1) : 0; tries < 40000; ++k, ++tries) {
             const inYear = year + k * every;
-            let day = null;
+            let candidates = [];
             if (rule.nth !== null) {
-                day = nthWeekday(inYear, targetMonth, rule.nth.n, rule.nth.day);
+                const d = nthWeekday(inYear, targetMonth, rule.nth.n, rule.nth.day);
+                if (d !== null)
+                    candidates = [d];
+            } else if (rule.days.length > 0) {
+                candidates = monthWeekdayDays(inYear, targetMonth, rule.days, rule.setPos ?? 0);
             } else {
                 const dim = daysIn(inYear, targetMonth);
-                const on = rule.monthDay < 0 ? (dim + 1 + rule.monthDay) : date;
-                day = (on >= 1 && on <= dim) ? dayString(inYear, targetMonth, on) : null;
+                const on = rule.monthDay < 0 ? (dim + 1 + rule.monthDay) : (rule.monthDay > 0 ? rule.monthDay : date);
+                if (on >= 1 && on <= dim)
+                    candidates = [dayString(inYear, targetMonth, on)];
             }
-            if (day !== null && day >= first && !give(day))
-                return;
+            for (const day of candidates) {
+                if (day >= first && !give(day))
+                    return;
+            }
         }
     }
 }
@@ -415,6 +460,17 @@ export function occurrences(event, from, to, skip) {
             out.push(day);
         return true;
     });
+    if (Array.isArray(event.rdates) && event.rdates.length > 0) {
+        let addedAny = false;
+        for (const day of event.rdates) {
+            if (day <= to && addDays(day, span) >= from && !event.excluded.includes(day) && !(skip !== undefined && skip.includes(day)) && !out.includes(day)) {
+                out.push(day);
+                addedAny = true;
+            }
+        }
+        if (addedAny)
+            out.sort();
+    }
     return out;
 }
 
@@ -710,7 +766,7 @@ export function freshEvent(now, day, time, length, more) {
     return Object.assign({
         uid: uid(now), title: "New Event", location: "", notes: "", url: "", allDay: start.time === "",
         start: start, end: start.time === "" ? { date: day, time: "" } : plus(start, length ?? 60),
-        repeat: null, rule: "", excluded: [], added: [], recurrence: null, kept: null,
+        repeat: null, rule: "", excluded: [], rdates: [], added: [], recurrence: null, kept: null,
         zone: "", alert: null, extraAlerts: [], alarm: null, alarmParts: [],
         availability: "busy", availabilityKept: "", organizer: null, attendees: [], travelMinutes: 0,
         created: now, modified: now, extra: [], parts: [],
@@ -903,15 +959,22 @@ function event(part, fallback) {
     }
     const ruleLine = Cal.find(part, "RRULE");
     const repeat = ruleLine === null ? null : readRule(ruleLine.value, start);
-    // The days taken out of it, by whatever lines say so.
+    // The days taken out of it (EXDATE) and explicit extra dates (RDATE).
     const excluded = [];
+    const rdates = [];
     for (const line of part.props) {
-        if (line.name !== "EXDATE")
-            continue;
-        for (const value of line.value.split(",")) {
-            const point = pointOf(value, line);
-            if (point !== null)
-                excluded.push(point.date);
+        if (line.name === "EXDATE") {
+            for (const value of line.value.split(",")) {
+                const point = pointOf(value, line);
+                if (point !== null)
+                    excluded.push(point.date);
+            }
+        } else if (line.name === "RDATE") {
+            for (const value of line.value.split(",")) {
+                const point = pointOf(value, line);
+                if (point !== null && !rdates.includes(point.date))
+                    rdates.push(point.date);
+            }
         }
     }
     const idLine = Cal.find(part, "RECURRENCE-ID");
@@ -969,6 +1032,7 @@ function event(part, fallback) {
         // The rule as it came, written back while it is unchanged.
         rule: repeat === null ? "" : ruleLine.value,
         excluded: excluded,
+        rdates: rdates,
         // (Days taken out here, not yet a line of the file.)
         added: [],
         // A changed copy of one time a repeating event comes round: which.
