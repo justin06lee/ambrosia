@@ -36,8 +36,8 @@ Singleton {
         const dest = "file://" + folder.split("/").map(encodeURIComponent).join("/") + "/";
         const op = copyOnly ? "copy" : "move";
         Quickshell.execDetached(["sh", "-c",
-            'op="$1"; dest="$2"; shift 2; kioclient "$op" "$@" "$dest" && /usr/lib/ambrosia/sound complete',
-            "sh", op, dest].concat(urls));
+            'op="$1"; dest="$2"; sfx="$3"; shift 3; kioclient "$op" "$@" "$dest" && { [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; }',
+            "sh", op, dest, Settings.uiSoundEffects ? "1" : "0"].concat(urls));
     }
     // Shows a file or folder in the folder it's in, selected: in Files,
     // asked by its own name (another file manager may hold FileManager1's),
@@ -95,12 +95,12 @@ Singleton {
         const dest = "file://" + folder.split("/").map(encodeURIComponent).join("/") + "/";
         const op = moveOnly ? "move" : "copy";
         Quickshell.execDetached(["sh", "-c",
-            'op="$1"; dest="$2"; uris=$(wl-paste --type text/uri-list 2>/dev/null || true);'
+            'op="$1"; dest="$2"; sfx="$3"; uris=$(wl-paste --type text/uri-list 2>/dev/null || true);'
             + ' [ -n "$uris" ] || exit 0;'
             + ' set --; IFS=$(printf "\\r\\n");'
             + ' for u in $uris; do case "$u" in file://*) set -- "$@" "$u" ;; esac; done;'
-            + ' [ "$#" -gt 0 ] && kioclient "$op" "$@" "$dest" && /usr/lib/ambrosia/sound complete-copy',
-            "sh", op, dest]);
+            + ' [ "$#" -gt 0 ] && kioclient "$op" "$@" "$dest" && { [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete-copy || true; }',
+            "sh", op, dest, Settings.uiSoundEffects ? "1" : "0"]);
     }
     // Moves files (URLs) to the trash. While Files runs it does the moving,
     // so Edit > Undo there can put them back; KIO's own move (kioclient)
@@ -174,17 +174,35 @@ Singleton {
     }
     // One of the sound theme's sounds by name (design/sounds.ts), for the
     // ones nothing else plays: session/sound finds it in the theme chosen
-    // in Settings and plays it as an alert is played. UI feedback effects
-    // honor Settings.uiSoundEffects (System Settings ▸ Sound).
+    // in Settings and plays it as an alert is played. Each macOS Sound Effects
+    // toggle gates its exact category:
+    //  - startupSound       → "service-login"
+    //  - volumeFeedback     → "audio-volume-change" (plasmaparc AudioFeedback)
+    //  - uiSoundEffects     → UI feedback effects (trash, screenshot, complete, power)
+    property bool volumeFeedback: true
     readonly property var uiEffectSounds: ({
         "screen-capture": true,
         "trash-fill": true,
         "trash-empty": true,
         "complete": true,
         "power-plug": true,
-        "audio-volume-change": true,
     })
+    function parseVolumeFeedback(raw) {
+        const m = String(raw || "").match(/^\s*AudioFeedback\s*=\s*(true|false)\s*$/mi);
+        return m ? (m[1].toLowerCase() === "true") : true;
+    }
+    FileView {
+        id: plasmaPaRc
+        path: (Quickshell.env("XDG_CONFIG_HOME") || ((Quickshell.env("HOME") || "") + "/.config")) + "/plasmaparc"
+        watchChanges: true
+        onLoaded: session.volumeFeedback = session.parseVolumeFeedback(text())
+        onFileChanged: reload()
+    }
     function sound(name) {
+        if (name === "service-login" && !Settings.startupSound)
+            return;
+        if (name === "audio-volume-change" && !session.volumeFeedback)
+            return;
         if (uiEffectSounds[name] && !Settings.uiSoundEffects)
             return;
         Quickshell.execDetached(["/usr/lib/ambrosia/sound", name]);
