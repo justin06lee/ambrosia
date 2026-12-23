@@ -976,7 +976,6 @@ export const symbolicDevices: { names: string[]; glyph: Glyph }[] = [
   { names: ["tablet-symbolic"], glyph: "devTablet" },
   { names: ["input-tablet-symbolic"], glyph: "devDrawTablet" },
   { names: ["network-server-symbolic", "network-server-database-symbolic"], glyph: "devServer" },
-  { names: ["network-workgroup-symbolic"], glyph: "network" },
   { names: ["network-modem-symbolic"], glyph: "devModem" },
 ];
 
