@@ -223,7 +223,8 @@ Window {
             main.openLink(link);
             return;
         }
-        Qt.openUrlExternally(link);
+        if (Logic.isSafeExternalUrl(link))
+            Qt.openUrlExternally(link);
     }
     function attach() { deeds.attach(); }
     function addPictures(files) { deeds.addPictures(files); }

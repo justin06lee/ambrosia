@@ -266,10 +266,12 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         z: -1
                         onClicked: {
-                            if (browser.tab === "links")
-                                Qt.openUrlExternally(card.modelData.url);
-                            else
+                            if (browser.tab === "links") {
+                                if (Logic.isSafeExternalUrl(card.modelData.url))
+                                    Qt.openUrlExternally(card.modelData.url);
+                            } else {
                                 App.openFile(Store.attachments + "/" + card.modelData.name);
+                            }
                         }
                         onDoubleClicked: browser.window.openFromGallery(card.modelData.noteKey)
                     }

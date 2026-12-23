@@ -149,6 +149,12 @@ export function isNoteLink(link) {
     return s.startsWith(noteScheme) || s.startsWith(noteTitleScheme);
 }
 
+// Allowlist for external URLs opened via Qt.openUrlExternally from note content.
+export function isSafeExternalUrl(link) {
+    const s = String(link ?? "").trim();
+    return /^(https?:\/\/|mailto:|tel:|sms:|geo:|maps:|facetime:)/i.test(s);
+}
+
 export function noteLinkOf(row) {
     if (!row || !row.id)
         return "";
