@@ -1854,7 +1854,7 @@ QStringList Library::addresses(const QStringList &paths) const
     return all;
 }
 
-void Library::bringIn(const QList<QUrl> &files)
+void Library::bringIn(const QList<QUrl> &files, bool copyFiles)
 {
     const QString root = m_root;
     const QPointer<Library> self(this);
@@ -1877,7 +1877,9 @@ void Library::bringIn(const QList<QUrl> &files)
             if (!kinds().contains(QFileInfo(source).suffix().toLower()) || source.startsWith(root + QLatin1Char('/')))
                 continue;
             QDir().mkpath(folder);
-            if (copyKeeping(source, unique(folder, QFileInfo(source).fileName())))
+            const QString dest = unique(folder, QFileInfo(source).fileName());
+            const bool ok = copyFiles ? copyKeeping(source, dest) : QFile::link(source, dest);
+            if (ok)
                 ++count;
         }
         QMetaObject::invokeMethod(qApp, [self, count] {

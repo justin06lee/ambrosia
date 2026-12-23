@@ -165,7 +165,7 @@ Item {
                     retainWhileLoading: true
                     clip: true
                 }
-                // A favorite's heart, in its corner.
+                // A favorite's heart, in its corner (plus star rating badge when Prefs.showRatings is on).
                 Glyph {
                     visible: cell.favorite && parent.width >= 40
                     x: 5
@@ -173,6 +173,14 @@ Item {
                     name: "heartFill"
                     size: 14
                     color: "white"
+                }
+                Label {
+                    visible: Prefs.showRatings && cell.favorite && parent.width >= 56
+                    x: 23
+                    y: parent.height - height - 4
+                    text: "★"
+                    font.pixelSize: 12
+                    color: "#ffd60a"
                 }
                 // A film's length, in the other corner, on a little shade
                 // so that it reads over any picture.

@@ -155,7 +155,7 @@ public:
     // Import: copies of these files, and of the pictures in these
     // folders, into Imports in the pictures folder (not those already
     // under it). `brought` says how many came.
-    Q_INVOKABLE void bringIn(const QList<QUrl> &files);
+    Q_INVOKABLE void bringIn(const QList<QUrl> &files, bool copyFiles = true);
     // Export: writes chosen items to `folder`, applying macOS Photos export
     // options (photoKind, jpegQuality, colorProfile, sizeChoice, customDimension,
     // customPixels, includeMetadata, fileNameFormat, sequentialPrefix,
