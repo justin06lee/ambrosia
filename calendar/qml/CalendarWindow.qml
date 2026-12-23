@@ -1090,11 +1090,27 @@ Window {
             id: keys
             focus: true
             Keys.onPressed: (event) => {
+                const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                if (cmd && !(event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Period) {
+                    if (win.listed !== "")
+                        win.listed = "";
+                    else if (win.card !== "")
+                        win.closeCard();
+                    else
+                        win.chosen = "";
+                    event.accepted = true;
+                    return;
+                }
+                if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))
+                    return;
                 switch (event.key) {
                 case Qt.Key_Delete:
                 case Qt.Key_Backspace: win.deleteChosen(); break;
                 case Qt.Key_Return:
                 case Qt.Key_Enter: win.editEvent(); break;
+                case Qt.Key_PageUp: win.go(-1); break;
+                case Qt.Key_PageDown: win.go(1); break;
+                case Qt.Key_Home: win.goToday(); break;
                 case Qt.Key_Escape:
                     if (win.listed !== "")
                         win.listed = "";

@@ -1243,12 +1243,22 @@ Window {
     }
     // The sidebar's keys.
     function keyPressed(event) {
+        const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        if (cmd && !(event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Period) {
+            if (renaming !== "") {
+                renaming = "";
+                event.accepted = true;
+            }
+            return;
+        }
         if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))
             return;
         const at = side.findIndex(entry => entry.key === folder);
         switch (event.key) {
-        case Qt.Key_Up: chooseFolder(side[Math.max(0, at - 1)].key); break;
-        case Qt.Key_Down: chooseFolder(side[Math.min(side.length - 1, at + 1)].key); break;
+        case Qt.Key_Up: if (side.length > 0) chooseFolder(side[Math.max(0, at - 1)].key); break;
+        case Qt.Key_Down: if (side.length > 0) chooseFolder(side[Math.min(side.length - 1, at + 1)].key); break;
+        case Qt.Key_Home: if (side.length > 0) chooseFolder(side[0].key); break;
+        case Qt.Key_End: if (side.length > 0) chooseFolder(side[side.length - 1].key); break;
         case Qt.Key_Right:
         case Qt.Key_Tab:
             focusList();
@@ -1261,6 +1271,10 @@ Window {
         case Qt.Key_Backspace:
         case Qt.Key_Delete:
             deleteFolder(folder);
+            break;
+        case Qt.Key_Escape:
+            if (renaming !== "") renaming = "";
+            else return;
             break;
         default:
             return;
