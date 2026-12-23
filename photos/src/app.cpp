@@ -2,6 +2,7 @@
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
 #include "../../kit/share.h"
+#include "../../kit/livetext.h"
 #include "../../kit/wallpaper.h"
 #include "shadow.h"
 
@@ -381,4 +382,21 @@ bool App::copySubject(const QString &path) const
     QGuiApplication::clipboard()->setMimeData(mime);
     QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
     return true;
+}
+
+QString App::copyLiveText(const QString &path) const
+{
+    if (path.isEmpty())
+        return {};
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QImage src = reader.read();
+    if (src.isNull())
+        return {};
+    const QString text = kitExtractLiveText(src);
+    if (!text.isEmpty()) {
+        QGuiApplication::clipboard()->setText(text);
+        QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+    }
+    return text;
 }

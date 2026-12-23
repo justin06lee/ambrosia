@@ -112,6 +112,8 @@ public:
     Q_INVOKABLE bool removeBackground(const QUrl &file, int quarterTurns);
     // Tools ▸ Copy Subject: lifts foreground cutout as a transparent PNG to the clipboard without altering the document.
     Q_INVOKABLE bool copySubject(const QUrl &file, int quarterTurns);
+    // Tools ▸ Copy Live Text: OCRs text in the picture via local tesseract and copies it to the clipboard.
+    Q_INVOKABLE QString copyLiveText(const QUrl &file, int quarterTurns);
     // Tools ▸ Adjust Color…: apply live color/levels/sharpness adjustments to the
     // picture (`commitStep == true` on the first change of a session pushes one Undo step).
     Q_INVOKABLE bool adjustColor(const QUrl &file, int quarterTurns, const QVariantMap &params, bool commitStep);
