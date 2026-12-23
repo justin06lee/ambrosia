@@ -464,12 +464,13 @@ FocusScope {
                 readonly property color ink: lit ? Theme.accent.fg : Finder.listPrimaryInk
 
                 FileIcon {
+                    visible: owner.finder.colShowIcons
                     x: Finder.columnIconX
                     anchors.verticalCenter: parent.verticalCenter
                     size: Finder.columnIcon
                     kind: rowItem.isDir ? "folder" : "document"
                     badge: rowItem.badge
-                    thumb: rowItem.thumb
+                    thumb: owner.finder.showIconPreview ? rowItem.thumb : ""
                     tint: rowItem.isDir && rowItem.tags.length > 0 ? rowItem.tags[0] : ""
                 }
                 // Its tags, before the chevron.
@@ -483,9 +484,10 @@ FocusScope {
                 Label {
                     id: nameLabel
                     visible: !rowItem.renaming
-                    x: Finder.columnText
+                    x: owner.finder.colShowIcons ? Finder.columnText : Finder.columnIconX
                     width: parent.width - x - Finder.columnChevron - 16 - (dots.width > 0 ? dots.width + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: owner.finder.viewTextSize
                     text: rowItem.displayName
                     font.weight: rowItem.lit ? Font.DemiBold : Font.Normal
                     elide: Text.ElideMiddle

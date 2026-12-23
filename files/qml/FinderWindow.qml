@@ -78,9 +78,28 @@ Window {
     property bool listShowDate: true
     property bool listShowSize: true
     property bool listShowKind: true
+    property bool colShowIcons: true
     property int galleryThumbSize: 1 // 0 small, 1 medium (default), 2 large
     property bool galleryShowFilename: false
     readonly property int iconCell: Math.max(88, iconSize + 48 + Math.round((iconGridSpacing - 54) * 0.6))
+    function loadViewDefaults() {
+        const d = Prefs.viewDefaults();
+        if (!d || typeof d !== "object") return;
+        if (typeof d.iconSize === "number" && d.iconSize >= 16 && d.iconSize <= 512) iconSize = d.iconSize;
+        if (typeof d.iconGridSpacing === "number" && d.iconGridSpacing >= 1 && d.iconGridSpacing <= 100) iconGridSpacing = d.iconGridSpacing;
+        if (typeof d.viewTextSize === "number" && d.viewTextSize >= 10 && d.viewTextSize <= 16) viewTextSize = d.viewTextSize;
+        if (typeof d.iconShowItemInfo === "boolean") iconShowItemInfo = d.iconShowItemInfo;
+        if (typeof d.showIconPreview === "boolean") showIconPreview = d.showIconPreview;
+        if (d.iconBackgroundMode === "default" || d.iconBackgroundMode === "color") iconBackgroundMode = d.iconBackgroundMode;
+        if (typeof d.iconBackgroundColor === "string" && d.iconBackgroundColor !== "") iconBackgroundColor = d.iconBackgroundColor;
+        if (typeof d.listShowDate === "boolean") listShowDate = d.listShowDate;
+        if (typeof d.listShowSize === "boolean") listShowSize = d.listShowSize;
+        if (typeof d.listShowKind === "boolean") listShowKind = d.listShowKind;
+        if (typeof d.colShowIcons === "boolean") colShowIcons = d.colShowIcons;
+        if (typeof d.galleryThumbSize === "number" && d.galleryThumbSize >= 0 && d.galleryThumbSize <= 2) galleryThumbSize = d.galleryThumbSize;
+        if (typeof d.galleryShowFilename === "boolean") galleryShowFilename = d.galleryShowFilename;
+        if (typeof d.groupBy === "string" && d.groupBy !== "") setGroupBy(d.groupBy);
+    }
     readonly property int tabStrip: tabBarShown ? Finder.tabStrip : 0
     readonly property var tabNames: tabs.map((each, at) => at === tabAt ? placeName : each.name)
     function tabState() {
@@ -1508,6 +1527,7 @@ Window {
     readonly property bool full: visibility === Window.FullScreen
     onVisibleChanged: if (visible) App.decorate(win, Finder.windowRadius)
     Component.onCompleted: {
+        loadViewDefaults();
         tabs = [tabState()];
         if (visible)
             App.decorate(win, Finder.windowRadius);

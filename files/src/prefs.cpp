@@ -8,6 +8,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QJSEngine>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
 
 using namespace Qt::StringLiterals;
@@ -351,4 +353,21 @@ void Prefs::usedScope(const QString &scope)
 {
     if (m_settings.value(u"lastSearchScope"_s) != scope)
         m_settings.setValue(u"lastSearchScope"_s, scope);
+}
+
+QVariantMap Prefs::viewDefaults() const
+{
+    const QByteArray raw = m_settings.value(u"viewDefaultsJson"_s).toString().toUtf8();
+    if (raw.isEmpty())
+        return {};
+    const QJsonDocument doc = QJsonDocument::fromJson(raw);
+    return doc.isObject() ? doc.object().toVariantMap() : QVariantMap{};
+}
+
+void Prefs::saveViewDefaults(const QVariantMap &defaults)
+{
+    const QString json = QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(defaults)).toJson(QJsonDocument::Compact));
+    m_settings.setValue(u"viewDefaultsJson"_s, json);
+    m_settings.sync();
+    Q_EMIT changed();
 }

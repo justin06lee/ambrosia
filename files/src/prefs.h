@@ -4,6 +4,7 @@
 #include <QSettings>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
 class QQmlEngine;
@@ -132,6 +133,8 @@ public:
     // scope a search was given, for "previous".
     Q_INVOKABLE QString startScope() const;
     Q_INVOKABLE void usedScope(const QString &scope);
+    Q_INVOKABLE QVariantMap viewDefaults() const;
+    Q_INVOKABLE void saveViewDefaults(const QVariantMap &defaults);
 
     // Days a trashed item is kept while trashExpires.
     static constexpr int trashDays = 30;
