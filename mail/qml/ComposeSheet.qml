@@ -102,10 +102,53 @@ Rectangle {
         bodyEdit.forceActiveFocus();
     }
 
+    function saveDraftAndClose() {
+        MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
+        sheet.visible = false;
+        sheet.closed();
+    }
+
+    function sendNow() {
+        sheet.sendLaterMenuOpen = false;
+        if (toField.text.trim() === "") {
+            sheet.errorText = "Enter at least one recipient.";
+            toField.forceActiveFocus();
+            return;
+        }
+        if (Prefs.undoSendDelay > 0) {
+            sheet.sendRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
+            sheet.visible = false;
+            sheet.closed();
+            return;
+        }
+        const err = MailStore.sendMessage(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
+        if (err !== "") { sheet.errorText = err; return; }
+        sheet.visible = false;
+        sheet.closed();
+    }
+
     Shortcut {
         sequences: ["Ctrl+K", "Meta+K"]
         enabled: sheet.visible && !linkSheet.visible
         onActivated: sheet.openAddLink()
+    }
+    Shortcut {
+        sequences: ["Ctrl+Shift+D", "Meta+Shift+D"]
+        enabled: sheet.visible && !linkSheet.visible
+        onActivated: sheet.sendNow()
+    }
+    Shortcut {
+        sequences: ["Ctrl+S", "Meta+S"]
+        enabled: sheet.visible && !linkSheet.visible
+        onActivated: sheet.saveDraftAndClose()
+    }
+    Shortcut {
+        sequences: ["Escape"]
+        enabled: sheet.visible && !linkSheet.visible
+        onActivated: {
+            if (sheet.sendLaterMenuOpen) sheet.sendLaterMenuOpen = false;
+            else { sheet.visible = false; sheet.closed(); }
+        }
     }
 
     MouseArea { anchors.fill: parent; onClicked: {} }
@@ -138,26 +181,28 @@ Rectangle {
                     Rectangle {
                         width: 72; height: 24; radius: 12
                         color: Look.formPush
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
                     }
                     Rectangle {
                         width: 86; height: 24; radius: 12
                         color: Look.formPush
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
                         Text { anchors.centerIn: parent; text: "Save Draft"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: {
-                                MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
-                                sheet.visible = false;
-                                sheet.closed();
-                            }
+                            onClicked: sheet.saveDraftAndClose()
                         }
                     }
                     Rectangle {
                         id: sendSplit
                         width: 90; height: 24; radius: 12
                         color: Look.accent
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
                         Text {
                             anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                             text: "Send"
@@ -166,23 +211,7 @@ Rectangle {
                         MouseArea {
                             anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: sendDiv.left }
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                sheet.sendLaterMenuOpen = false;
-                                if (toField.text.trim() === "") {
-                                    sheet.errorText = "Enter at least one recipient.";
-                                    return;
-                                }
-                                if (Prefs.undoSendDelay > 0) {
-                                    sheet.sendRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
-                                    sheet.visible = false;
-                                    sheet.closed();
-                                    return;
-                                }
-                                const err = MailStore.sendMessage(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
-                                if (err !== "") { sheet.errorText = err; return; }
-                                sheet.visible = false;
-                                sheet.closed();
-                            }
+                            onClicked: sheet.sendNow()
                         }
                         Rectangle {
                             id: sendDiv
@@ -205,20 +234,49 @@ Rectangle {
             }
 
             component FieldRow: Item {
+                id: fr
                 property alias label: lbl.text
                 property alias input: ti
                 property bool warning: false
+                signal accepted()
                 width: parent.width; height: 30
                 Text { id: lbl; width: 62; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.secondary; renderType: Text.NativeRendering }
                 TextInput {
                     id: ti
                     anchors { left: lbl.right; right: parent.right; verticalCenter: parent.verticalCenter }
-                    font.family: Theme.uiFont; font.pixelSize: 13; color: warning ? (Look.dark ? "#ff453a" : "#ff3b30") : Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
+                    font.family: Theme.uiFont; font.pixelSize: 13; color: fr.warning ? (Look.dark ? "#ff453a" : "#ff3b30") : Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
+                    Keys.onReturnPressed: fr.accepted()
+                    Keys.onEnterPressed: fr.accepted()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                ti.forceActiveFocus();
+                                frCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: frCtxMenu
+                        Platform.MenuItem { text: "Cut"; enabled: ti.selectedText.length > 0; onTriggered: ti.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: ti.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
+                    }
                 }
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Look.hairline }
             }
 
-            FieldRow { id: toRow; label: "To:"; warning: sheet.hasExternalAddress(text); property alias text: toRow.input.text }
+            FieldRow {
+                id: toRow; label: "To:"; warning: sheet.hasExternalAddress(text); property alias text: toRow.input.text
+                onAccepted: {
+                    if (contactDrop.matches.length > 0 && toRow.text.trim() !== contactDrop.matches[0].email)
+                        toRow.input.text = contactDrop.matches[0].email;
+                    subjRow.input.forceActiveFocus();
+                }
+            }
             // Live CardDAV iCloud Contacts autocomplete dropdown under To:
             Rectangle {
                 id: contactDrop
@@ -270,9 +328,9 @@ Rectangle {
                     }
                 }
             }
-            FieldRow { id: ccRow; label: "Cc:"; warning: sheet.hasExternalAddress(text); property alias text: ccRow.input.text }
-            FieldRow { id: bccRow; visible: bccRow.text !== "" || (Prefs.autoCopySelf && Prefs.autoCopyKind === "bcc"); label: "Bcc:"; warning: sheet.hasExternalAddress(text); property alias text: bccRow.input.text }
-            FieldRow { id: subjRow; label: "Subject:"; property alias text: subjRow.input.text }
+            FieldRow { id: ccRow; label: "Cc:"; warning: sheet.hasExternalAddress(text); property alias text: ccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
+            FieldRow { id: bccRow; visible: bccRow.text !== "" || (Prefs.autoCopySelf && Prefs.autoCopyKind === "bcc"); label: "Bcc:"; warning: sheet.hasExternalAddress(text); property alias text: bccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
+            FieldRow { id: subjRow; label: "Subject:"; property alias text: subjRow.input.text; onAccepted: bodyEdit.forceActiveFocus() }
 
             property alias toField: toRow.input
             property alias ccField: ccRow.input

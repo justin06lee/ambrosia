@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Photos
 
@@ -55,8 +56,12 @@ Item {
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
     readonly property color innerFieldFill: dark ? "#181818" : "#fefefe"
-    readonly property color outerFieldRim: dark ? "#3f3d3d" : "#d2d2d2"
-    readonly property color innerFieldRim: dark ? "#454343" : "#cbcbcb"
+    readonly property color outerFieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#3f3d3d" : "#d2d2d2")
+    readonly property color innerFieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#92908e" : "#6c6c6c")
+        : (dark ? "#454343" : "#cbcbcb")
     readonly property color checkUnchecked: dark ? "#3f3e3e" : "#dfdfdf"
     readonly property color checkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
@@ -354,6 +359,25 @@ Item {
                         selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                         selectByMouse: true
                         clip: true
+                        Keys.onEscapePressed: sheet.dismiss()
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => {
+                                if (mouse.button === Qt.RightButton) {
+                                    pxInput.forceActiveFocus();
+                                    pxCtxMenu.open();
+                                }
+                            }
+                        }
+                        Platform.Menu {
+                            id: pxCtxMenu
+                            Platform.MenuItem { text: "Cut"; enabled: pxInput.selectedText.length > 0; onTriggered: { pxInput.cut(); sheet.customPixels = pxInput.text; } }
+                            Platform.MenuItem { text: "Copy"; enabled: pxInput.selectedText.length > 0; onTriggered: pxInput.copy() }
+                            Platform.MenuItem { text: "Paste"; onTriggered: { pxInput.paste(); sheet.customPixels = pxInput.text; } }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: pxInput.text.length > 0; onTriggered: pxInput.selectAll() }
+                        }
                     }
                 }
                 Text {
@@ -484,6 +508,25 @@ Item {
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                     selectByMouse: true
                     clip: true
+                    Keys.onEscapePressed: sheet.dismiss()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                seqInput.forceActiveFocus();
+                                seqCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: seqCtxMenu
+                        Platform.MenuItem { text: "Cut"; enabled: seqInput.selectedText.length > 0; onTriggered: { seqInput.cut(); sheet.sequentialPrefix = seqInput.text; } }
+                        Platform.MenuItem { text: "Copy"; enabled: seqInput.selectedText.length > 0; onTriggered: seqInput.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: { seqInput.paste(); sheet.sequentialPrefix = seqInput.text; } }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: seqInput.text.length > 0; onTriggered: seqInput.selectAll() }
+                    }
                 }
             }
 
@@ -506,6 +549,8 @@ Item {
         Rectangle {
             x: 322; y: 695; width: 94; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.outerFieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -520,6 +565,8 @@ Item {
             color: expMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.outerFieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Export"
@@ -617,5 +664,10 @@ Item {
                 }
             }
         }
+    }
+
+    Keys.onEscapePressed: {
+        if (sheet.openMenu !== "") sheet.openMenu = "";
+        else sheet.dismiss();
     }
 }
