@@ -823,9 +823,11 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         else if (unit.startsWith("w")) target.setUTCDate(target.getUTCDate() + n * 7);
         else if (unit.startsWith("mo")) target.setUTCMonth(target.getUTCMonth() + n);
         else target.setUTCFullYear(target.getUTCFullYear() + n);
-        const ans = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(target);
-        const isoOut = target.toISOString().slice(0, 10);
-        return { answer: ans, copyValue: isoOut, detail: isoOut, category: "Date", icon: "org.ambrosia.calendar" };
+        if (Number.isFinite(target.getTime())) {
+            const ans = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(target);
+            const isoOut = target.toISOString().slice(0, 10);
+            return { answer: ans, copyValue: isoOut, detail: isoOut, category: "Date", icon: "org.ambrosia.calendar" };
+        }
     }
 
     // Weekday lookup: "what day is 2027-01-01" / "what day is dec 25" / "day of week 2026-12-25"
@@ -1617,15 +1619,17 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         if (principal > 0 && rate >= 0 && years > 0 && years <= 200) {
             const total = principal * Math.pow(1 + rate, years);
             const gain = total - principal;
-            const fmtVal = (n) => cur ? `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : formatNum(n);
-            const ans = fmtVal(total);
-            return {
-                answer: ans,
-                copyValue: ans,
-                detail: `+${fmtVal(gain)} interest (${compM[3]}% compounded annually for ${compM[4]}y)`,
-                category: "Calculator",
-                icon: "accessories-calculator",
-            };
+            if (Number.isFinite(total) && Number.isFinite(gain)) {
+                const fmtVal = (n) => cur ? `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : formatNum(n);
+                const ans = fmtVal(total);
+                return {
+                    answer: ans,
+                    copyValue: ans,
+                    detail: `+${fmtVal(gain)} interest (${compM[3]}% compounded annually for ${compM[4]}y)`,
+                    category: "Calculator",
+                    icon: "accessories-calculator",
+                };
+            }
         }
     }
 
@@ -1640,19 +1644,22 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const months = Math.round(years * 12);
         if (principal > 0 && annualRate >= 0 && months > 0 && months <= 1200) {
             const r = annualRate / 12;
+            const factor = r === 0 ? 1 : Math.pow(1 + r, months);
             const monthly = r === 0
                 ? principal / months
-                : principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+                : (Number.isFinite(factor) && factor > 1 ? principal * (r * factor) / (factor - 1) : NaN);
             const totalPaid = monthly * months;
             const totalInterest = totalPaid - principal;
-            const fmtCur = (n) => `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-            return {
-                answer: `${fmtCur(monthly)}/mo`,
-                copyValue: monthly.toFixed(2),
-                detail: `Total ${fmtCur(totalPaid)} · ${fmtCur(totalInterest)} interest (${loanM[4]}% · ${months} mo)`,
-                category: "Calculator",
-                icon: "accessories-calculator",
-            };
+            if (Number.isFinite(monthly) && Number.isFinite(totalPaid) && Number.isFinite(totalInterest)) {
+                const fmtCur = (n) => `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                return {
+                    answer: `${fmtCur(monthly)}/mo`,
+                    copyValue: monthly.toFixed(2),
+                    detail: `Total ${fmtCur(totalPaid)} · ${fmtCur(totalInterest)} interest (${loanM[4]}% · ${months} mo)`,
+                    category: "Calculator",
+                    icon: "accessories-calculator",
+                };
+            }
         }
     }
 
