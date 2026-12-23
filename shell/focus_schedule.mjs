@@ -61,16 +61,25 @@ export function parseMinutes(hhmm) {
 }
 
 // True when nowDate falls within [fromHHMM, toHHMM), handling overnight spans
-// such as Sleep 22:00 -> 07:00.
-export function isWithinSchedule(nowDate, fromHHMM, toHHMM) {
+// such as Sleep 22:00 -> 07:00 and optional weekday filters (days: [0..6] Sun..Sat).
+export function isWithinSchedule(nowDate, fromHHMM, toHHMM, days) {
     const from = parseMinutes(fromHHMM);
     const to = parseMinutes(toHHMM);
     if (from < 0 || to < 0 || from === to)
         return false;
     const cur = nowDate.getHours() * 60 + nowDate.getMinutes();
-    if (from < to)
+    const hasDays = Array.isArray(days) && days.length > 0;
+    const dow = nowDate.getDay();
+    if (from < to) {
+        if (hasDays && !days.includes(dow))
+            return false;
         return cur >= from && cur < to;
-    return cur >= from || cur < to;
+    }
+    if (cur >= from)
+        return !hasDays || days.includes(dow);
+    if (cur < to)
+        return !hasDays || days.includes((dow + 6) % 7);
+    return false;
 }
 
 // Returns the first enabled scheduled focus key active at nowDate, or "".
@@ -83,7 +92,7 @@ export function scheduledFocus(nowDate, schedulesRaw) {
         const k = keys[i];
         const cfg = map[k];
         if (!cfg || !cfg.enabled) continue;
-        if (isWithinSchedule(nowDate, cfg.from, cfg.to))
+        if (isWithinSchedule(nowDate, cfg.from, cfg.to, cfg.days))
             return k;
     }
     return "";

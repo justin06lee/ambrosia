@@ -37,4 +37,19 @@ describe("Focus modes & schedule engine", () => {
         expect(Focus.scheduledFocus(new Date(2026, 11, 22, 12, 0), schedules)).toBe("");
         expect(Focus.scheduledFocus(new Date(2026, 11, 22, 23, 15), schedules)).toBe("sleep");
     });
+
+    test("respects optional weekday filters including overnight rollover", () => {
+        const schedules = JSON.stringify({
+            work: { enabled: true, from: "09:00", to: "17:00", days: [1, 2, 3, 4, 5] },
+            sleep: { enabled: true, from: "22:00", to: "07:00", days: [5] }, // Friday night -> Saturday morning
+        });
+        // Tue Dec 22, 2026 at 10:00 -> work active
+        expect(Focus.scheduledFocus(new Date(2026, 11, 22, 10, 0), schedules)).toBe("work");
+        // Sat Dec 26, 2026 at 10:00 -> work inactive
+        expect(Focus.scheduledFocus(new Date(2026, 11, 26, 10, 0), schedules)).toBe("");
+        // Sat Dec 26, 2026 at 02:00 -> Friday night sleep rolled past midnight -> sleep active
+        expect(Focus.scheduledFocus(new Date(2026, 11, 26, 2, 0), schedules)).toBe("sleep");
+        // Sun Dec 27, 2026 at 02:00 -> Saturday night not in [5] -> inactive
+        expect(Focus.scheduledFocus(new Date(2026, 11, 27, 2, 0), schedules)).toBe("");
+    });
 });
