@@ -99,6 +99,25 @@ Item {
         signal toggled()
         width: page.width
         height: 44
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: (heading.open ? "Collapse " : "Expand ") + heading.text
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                heading.toggled();
+                event.accepted = true;
+            }
+        }
+        Rectangle {
+            visible: heading.activeFocus && heading.focusReason === Qt.TabFocusReason
+            x: 46; y: 6
+            width: parent.width - 114
+            height: parent.height - 12
+            radius: 6
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
         Label {
             x: 50
             anchors.verticalCenter: parent.verticalCenter
@@ -176,6 +195,8 @@ Item {
                 selectionColor: Theme.textHighlight
                 selectedTextColor: page.ink
                 selectByMouse: true
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Font preview"
                 onTextChanged: {
                     if (activeFocus && page.family) {
                         const nativeText = Book.specimen(page.family);

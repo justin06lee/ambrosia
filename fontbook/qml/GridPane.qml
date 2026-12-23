@@ -36,6 +36,8 @@ Item {
         model: pane.window.listedFamilies
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 400
+        Accessible.role: Accessible.List
+        Accessible.name: "Fonts"
         Controls.ScrollBar.vertical: ScrollThumb {
             parent: pane
             anchors.top: parent.top
@@ -50,6 +52,8 @@ Item {
             readonly property bool chosen: pane.window.selected === modelData.family
             width: grid.cellWidth
             height: grid.cellHeight
+            Accessible.role: Accessible.ListItem
+            Accessible.name: modelData.family
 
             // Soft floating shadow under Light-mode specimen cards (as macOS 26 Font Book).
             Rectangle {

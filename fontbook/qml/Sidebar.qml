@@ -52,6 +52,8 @@ Item {
         contentHeight: column.height + 12
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        Accessible.role: Accessible.List
+        Accessible.name: "Font collections"
 
         Column {
             id: column
@@ -90,6 +92,8 @@ Item {
                             readonly property color ink: accentPill ? "#ffffff" : (sidebar.window.looksActive ? Look.sidebarText : Look.sidebarTextInactive)
                             width: column.width
                             height: Look.sidebarRow
+                            Accessible.role: Accessible.ListItem
+                            Accessible.name: modelData.title
 
                             Rectangle {
                                 visible: row.chosen || colDrop.containsDrag

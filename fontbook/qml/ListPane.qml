@@ -49,6 +49,8 @@ Item {
         model: pane.rows
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: ScrollThumb {}
+        Accessible.role: Accessible.List
+        Accessible.name: "Fonts"
 
         delegate: Item {
             id: line
@@ -59,6 +61,8 @@ Item {
             readonly property color ink: chosen && pane.window.looksActive ? Theme.accent.fg : pane.ink
             width: list.width
             height: pane.row
+            Accessible.role: Accessible.ListItem
+            Accessible.name: family ? modelData.family : modelData.style
 
             Rectangle {
                 visible: line.chosen || line.index % 2 === 1
@@ -76,6 +80,8 @@ Item {
                 name: line.modelData.open ? "chevronDown" : "chevronRight"
                 size: 11
                 color: line.ink
+                Accessible.role: Accessible.Button
+                Accessible.name: (line.modelData.open ? "Collapse " : "Expand ") + line.modelData.family
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -7

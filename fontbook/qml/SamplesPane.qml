@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
+import Qt.labs.platform as Platform
 import Ambrosia
 import FontBook
 import "fontbook.mjs" as Book
@@ -30,6 +31,39 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 400
         Controls.ScrollBar.vertical: ScrollThumb {}
+        Accessible.role: Accessible.List
+        Accessible.name: "Font samples"
+
+        Platform.Menu {
+            id: customSampleMenu
+            property var edit: null
+            Platform.MenuItem {
+                text: "Cut"
+                enabled: customSampleMenu.edit !== null && customSampleMenu.edit.selectedText.length > 0
+                onTriggered: customSampleMenu.edit.cut()
+            }
+            Platform.MenuItem {
+                text: "Copy"
+                enabled: customSampleMenu.edit !== null && customSampleMenu.edit.selectedText.length > 0
+                onTriggered: customSampleMenu.edit.copy()
+            }
+            Platform.MenuItem {
+                text: "Paste"
+                enabled: customSampleMenu.edit !== null && customSampleMenu.edit.canPaste
+                onTriggered: customSampleMenu.edit.paste()
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: "Select All"
+                enabled: customSampleMenu.edit !== null && customSampleMenu.edit.text.length > 0
+                onTriggered: customSampleMenu.edit.selectAll()
+            }
+            Platform.MenuItem {
+                text: "Clear"
+                enabled: pane.window.customSample !== ""
+                onTriggered: pane.window.customSample = ""
+            }
+        }
 
         header: Item {
             width: list.width
@@ -58,6 +92,33 @@ Item {
                     selectedTextColor: Look.text
                     selectByMouse: true
                     onTextEdited: pane.window.customSample = text
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Custom sample text"
+                    Keys.onEscapePressed: {
+                        if (text !== "")
+                            pane.window.customSample = "";
+                        else
+                            focus = false;
+                    }
+                    Keys.onPressed: (event) => {
+                        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+                            if (text !== "")
+                                pane.window.customSample = "";
+                            else
+                                focus = false;
+                            event.accepted = true;
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            customInput.forceActiveFocus();
+                            customSampleMenu.edit = customInput;
+                            customSampleMenu.open();
+                            mouse.accepted = true;
+                        }
+                    }
                     Label {
                         visible: customInput.text === ""
                         anchors.verticalCenter: parent.verticalCenter
@@ -75,6 +136,8 @@ Item {
                     font.pixelSize: 11
                     font.weight: 500
                     color: Theme.accent.bg
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Reset sample text"
                     MouseArea {
                         anchors.fill: parent
                         anchors.margins: -4
@@ -90,6 +153,8 @@ Item {
             required property var modelData
             width: list.width
             height: card.height
+            Accessible.role: Accessible.ListItem
+            Accessible.name: modelData.family
 
             SampleCard {
                 id: card
