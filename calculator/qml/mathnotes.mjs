@@ -11,6 +11,13 @@ const FUNCS = {
     asin: (a) => Math.asin(a),
     acos: (a) => Math.acos(a),
     atan: (a) => Math.atan(a),
+    atan2: (y, x) => Math.atan2(y, x),
+    sinh: (a) => Math.sinh(a),
+    cosh: (a) => Math.cosh(a),
+    tanh: (a) => Math.tanh(a),
+    hypot: (...xs) => Math.hypot(...xs),
+    deg: (a) => a * 180 / Math.PI,
+    rad: (a) => a * Math.PI / 180,
     ln: (a) => Math.log(a),
     log: (a) => Math.log10(a),
     log10: (a) => Math.log10(a),
@@ -19,8 +26,13 @@ const FUNCS = {
     round: (a) => Math.round(a),
     floor: (a) => Math.floor(a),
     ceil: (a) => Math.ceil(a),
+    trunc: (a) => Math.trunc(a),
+    sign: (a) => Math.sign(a),
     min: (...xs) => Math.min(...xs),
     max: (...xs) => Math.max(...xs),
+    sum: (...xs) => xs.reduce((acc, v) => acc + v, 0),
+    avg: (...xs) => (xs.length ? xs.reduce((acc, v) => acc + v, 0) / xs.length : NaN),
+    mean: (...xs) => (xs.length ? xs.reduce((acc, v) => acc + v, 0) / xs.length : NaN),
     pow: (a, b) => Math.pow(a, b),
 };
 
@@ -47,13 +59,26 @@ function tokenize(expr) {
             i++;
             continue;
         }
+        // Allow leading currency symbols on numbers in budget Math Notes ($1,200, €50, £25, ¥5000, ₩10,000)
+        if ("$€£¥₩".includes(ch) && /[0-9.]/.test(s[i + 1] ?? "")) {
+            i++;
+            continue;
+        }
         if (/[0-9.]/.test(ch)) {
             let start = i;
             let dot = ch === ".";
             i++;
-            while (i < s.length && (/[0-9,]/.test(s[i]) || (!dot && s[i] === "."))) {
-                if (s[i] === ".") dot = true;
-                i++;
+            while (i < s.length) {
+                if (/[0-9]/.test(s[i])) {
+                    i++;
+                } else if (!dot && s[i] === ".") {
+                    dot = true;
+                    i++;
+                } else if (!dot && s[i] === "," && /^\d{3}(?!\d)/.test(s.slice(i + 1))) {
+                    i++;
+                } else {
+                    break;
+                }
             }
             if (i < s.length && (s[i] === "e" || s[i] === "E") && /[0-9+-]/.test(s[i + 1] ?? "")) {
                 i++;
@@ -268,7 +293,7 @@ export function evaluateMathNotes(text, options = {}) {
                 vars[name] = val;
                 vars[name.toLowerCase()] = val;
                 vars.ans = val;
-                const isPlainLiteral = /^[-+]?\d[\d,]*(?:\.\d+)?%?$/.test(rhs);
+                const isPlainLiteral = /^[-+]?[$€£¥₩]?\d[\d,]*(?:\.\d+)?%?$/.test(rhs);
                 lines.push({
                     lineIndex: idx,
                     kind: "assign",

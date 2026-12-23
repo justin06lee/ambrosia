@@ -89,6 +89,7 @@ test("a search looks through every kind", () => {
   expect(Units.found("AED").map((u: any) => u.id)).toEqual(["AED"]);
   expect(Units.found("kilogram").map((u: any) => u.name)).toEqual(["Kilogram", "Kilogram-Force"]);
   expect(Units.found("kg").map((u: any) => u.id)).toEqual(["kilogram"]);
+  expect(Units.found("temperature").map((u: any) => u.id)).toEqual(["celsius", "fahrenheit", "kelvin"]);
   expect(Units.found("  ")).toEqual([]);
 });
 

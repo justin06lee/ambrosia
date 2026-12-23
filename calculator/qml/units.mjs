@@ -269,14 +269,17 @@ export function opening(currency) {
     return { from: from, to: partnerOf(from) };
 }
 
-// The units whose name or sign has the words searched for, of any kind:
-// the one named or signed just so first, then those that begin with them.
+// The units whose name, sign, or category has the words searched for, of any
+// kind: the one named or signed just so first, then those that begin with them,
+// then name matches, then category matches (e.g. "temperature", "pressure").
 export function found(text) {
     const wanted = text.trim().toLowerCase();
     if (wanted === "")
         return [];
-    const ranked = [[], [], []];
+    const ranked = [[], [], [], []];
     for (const category of categories) {
+        const catLow = category.name.toLowerCase();
+        const catMatch = wanted.length >= 3 && catLow.includes(wanted);
         for (const one of category.units) {
             const name = one.name.toLowerCase();
             if (name === wanted || one.symbol.toLowerCase() === wanted)
@@ -285,9 +288,11 @@ export function found(text) {
                 ranked[1].push(one);
             else if (name.includes(wanted))
                 ranked[2].push(one);
+            else if (catMatch)
+                ranked[3].push(one);
         }
     }
-    return ranked[0].concat(ranked[1], ranked[2]);
+    return ranked[0].concat(ranked[1], ranked[2], ranked[3]);
 }
 
 // One line's unit changed: the two lines' units after. Of another kind,

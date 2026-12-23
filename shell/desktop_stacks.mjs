@@ -42,16 +42,22 @@ export function stackCategory(item) {
         return "Screenshots";
     if (kind === "application/pdf" || /\.pdf$/i.test(name))
         return "PDF Documents";
-    if (kind.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg|bmp|heic|tiff?)$/i.test(name))
+    if (kind.startsWith("image/") || /\.(png|jpe?g|gif|webp|svg|bmp|heic|heif|avif|jxl|tiff?|raw|dng|cr2|nef|arw)$/i.test(name))
         return "Images";
     if (kind.startsWith("video/") || /\.(mp4|mov|m4v|mkv|webm|avi)$/i.test(name))
         return "Movies";
-    if (kind.startsWith("audio/") || /\.(mp3|m4a|flac|wav|ogg|aac|opus)$/i.test(name))
+    if (kind.startsWith("audio/") || /\.(mp3|m4a|flac|wav|ogg|aac|opus|aiff?)$/i.test(name))
         return "Music";
     if (/zip|tar|gzip|bzip|xz|zstd|7z|rar|archive|compressed/.test(kind) || /\.(zip|tar|gz|tgz|bz2|xz|zst|7z|rar|dmg|iso)$/i.test(name))
         return "Archives";
-    if (kind.startsWith("text/") || /document|word|spreadsheet|presentation|rtf|opendocument|json|xml/.test(kind)
-            || /\.(txt|md|rtf|docx?|xlsx?|pptx?|odt|ods|odp|csv|pages|numbers|key)$/i.test(name))
+    if (/spreadsheet|excel|opendocument\.spreadsheet/.test(kind) || /\.(xlsx?|ods|numbers|csv|tsv)$/i.test(name))
+        return "Spreadsheets";
+    if (/presentation|powerpoint|opendocument\.presentation/.test(kind) || /\.(pptx?|odp|key)$/i.test(name))
+        return "Presentations";
+    if (/\.(ts|tsx|js|jsx|mjs|cjs|py|cpp|cc|cxx|c|h|hpp|rs|go|qml|sh|bash|zsh|json|yaml|yml|toml|html?|css|scss|sql|swift|kt|java|rb|php)$/i.test(name))
+        return "Developer";
+    if (kind.startsWith("text/") || /document|word|rtf|opendocument|xml/.test(kind)
+            || /\.(txt|md|rtf|docx?|odt|pages)$/i.test(name))
         return "Documents";
     return "Other";
 }
@@ -248,10 +254,15 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
                         isDrive: true,
                         ejectable: true,
                     });
-                } else if (!isOptical && showExternal && (rm || tran === "usb" || tran === "mmc" || mp.startsWith("/run/media/"))) {
+                } else if (!isOptical && showExternal && (rm || tran === "usb" || tran === "thunderbolt" || tran === "ieee1394" || tran === "mmc" || mp.startsWith("/run/media/"))) {
                     const label = (node.label && String(node.label).trim())
                         || mp.split("/").filter(Boolean).pop()
                         || String(node.name || "External Drive");
+                    const iconName = tran === "thunderbolt" || tran === "ieee1394"
+                        ? "drive-thunderbolt"
+                        : tran === "mmc"
+                            ? "media-flash-sd-mmc"
+                            : "drive-removable-media";
                     drives.push({
                         name: label,
                         path: mp,
@@ -259,7 +270,7 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
                         size: String(node.size || ""),
                         kind: "inode/directory",
                         modified: 0,
-                        icon: "image://icon/drive-removable-media",
+                        icon: "image://icon/" + iconName,
                         spare: "image://icon/drive-harddisk",
                         isDrive: true,
                         ejectable: true,

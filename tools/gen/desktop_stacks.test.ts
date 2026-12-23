@@ -8,6 +8,9 @@ describe("Desktop Stacks & Mounted External Drives", () => {
         expect(Stacks.stackCategory({ name: "photo.jpg", kind: "image/jpeg" })).toBe("Images");
         expect(Stacks.stackCategory({ name: "report.pdf", kind: "application/pdf" })).toBe("PDF Documents");
         expect(Stacks.stackCategory({ name: "notes.txt", kind: "text/plain" })).toBe("Documents");
+        expect(Stacks.stackCategory({ name: "budget.xlsx", kind: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })).toBe("Spreadsheets");
+        expect(Stacks.stackCategory({ name: "deck.key", kind: "" })).toBe("Presentations");
+        expect(Stacks.stackCategory({ name: "main.ts", kind: "text/plain" })).toBe("Developer");
         expect(Stacks.stackCategory({ name: "clip.mp4", kind: "video/mp4" })).toBe("Movies");
         expect(Stacks.stackCategory({ name: "archive.zip", kind: "application/zip" })).toBe("Archives");
         expect(Stacks.stackCategory({ name: "Projects", kind: "inode/directory" })).toBe("");
@@ -82,6 +85,22 @@ describe("Desktop Stacks & Mounted External Drives", () => {
         expect(withHard[0].name).toBe("arch");
         expect(withHard[0].path).toBe("/");
         expect(withHard[0].ejectable).toBe(false);
+
+        const tbSample = JSON.stringify({
+            blockdevices: [
+                { name: "nvme1n1", rm: false, tran: "thunderbolt", children: [
+                    { name: "nvme1n1p1", mountpoint: "/run/media/justin/StudioSSD", label: "StudioSSD", size: "2T" },
+                ]},
+                { name: "mmcblk0", rm: true, tran: "mmc", children: [
+                    { name: "mmcblk0p1", mountpoint: "/run/media/justin/EOS_DIGITAL", label: "EOS_DIGITAL", size: "128G" },
+                ]},
+            ],
+        });
+        const tbOut = Stacks.parseExternalDrives(tbSample);
+        expect(tbOut.map((d: any) => [d.name, d.icon])).toEqual([
+            ["StudioSSD", "image://icon/drive-thunderbolt"],
+            ["EOS_DIGITAL", "image://icon/media-flash-sd-mmc"],
+        ]);
     });
 
     test("parseFilesConf reads Finder Desktop preferences with macOS defaults", () => {
