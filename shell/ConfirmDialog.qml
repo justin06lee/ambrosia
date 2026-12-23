@@ -25,10 +25,15 @@ Item {
     readonly property bool checkOn: confirmation?.check ? !!confirmation.check.of[confirmation.check.property] : false
     property int secondsLeft: 0
     property bool revealPassword: false
+    property int accountIndex: 0
     function begin() {
         password.text = "";
         revealPassword = false;
         waiting = false;
+        const list = confirmation?.accounts ?? [];
+        const who = confirmation?.account ?? "";
+        const found = list.indexOf(who);
+        accountIndex = found >= 0 ? found : 0;
         secondsLeft = visible ? (confirmation?.countdown?.seconds ?? 0) : 0;
     }
     onConfirmationChanged: begin()
@@ -129,6 +134,7 @@ Item {
             width: 64
             height: 64
             readonly property bool isPower: dialog.confirmation?.glyph === "power"
+            readonly property bool hasAppLock: dialog.confirmation?.glyph === "lock" && (dialog.confirmation?.appIcon ?? "") !== ""
             Shape {
                 visible: parent.isPower
                 width: 64
@@ -154,8 +160,33 @@ Item {
                     }
                 }
             }
+            Image {
+                id: authAppImg
+                visible: parent.hasAppLock && status === Image.Ready
+                x: 0; y: 0
+                width: 58; height: 58
+                sourceSize: Qt.size(116, 116)
+                source: parent.hasAppLock ? (dialog.confirmation?.appIcon ?? "") : ""
+                smooth: true
+                mipmap: true
+            }
+            Rectangle {
+                visible: authAppImg.visible
+                x: 36; y: 36
+                width: 26; height: 26
+                radius: 13
+                color: Theme.dark ? "#3b3a3a" : "#ffffff"
+                border.width: 1
+                border.color: Theme.dark ? "#666564" : "#c8c7c6"
+                Icon {
+                    anchors.centerIn: parent
+                    name: "lock"
+                    size: 15
+                    color: Theme.dark ? "#f0f0f0" : "#3a3a3a"
+                }
+            }
             Icon {
-                visible: !parent.isPower
+                visible: !parent.isPower && !authAppImg.visible
                 x: 0
                 y: 0
                 name: dialog.confirmation?.glyph ?? "bowl"
@@ -243,9 +274,15 @@ Item {
 
         Item { visible: dialog.confirmation?.password === true; width: 1; height: 14 }
 
-        // Optional read-only account name field (macOS SecurityAgent User Name row).
+        // Optional account name field (macOS SecurityAgent User Name row; clickable to cycle when multiple admins exist).
         Rectangle {
-            visible: dialog.confirmation?.password === true && (dialog.confirmation?.account ?? "") !== ""
+            id: accountBox
+            readonly property var accountList: dialog.confirmation?.accounts ?? []
+            readonly property bool canSwitch: accountList.length > 1 && typeof dialog.confirmation?.selectAccount === "function"
+            readonly property string shownAccount: accountList.length > 0
+                ? (accountList[dialog.accountIndex] ?? dialog.confirmation?.account ?? "")
+                : (dialog.confirmation?.account ?? "")
+            visible: dialog.confirmation?.password === true && shownAccount !== ""
             x: -6
             width: 228
             height: 26
@@ -255,12 +292,28 @@ Item {
             border.color: Theme.dark ? "#353434" : "#e5e5e5"
 
             Label {
-                anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                anchors { fill: parent; leftMargin: 8; rightMargin: accountBox.canSwitch ? 22 : 8 }
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
-                text: dialog.confirmation?.account ?? ""
+                text: accountBox.shownAccount
                 font.pixelSize: Theme.text.body.size
                 color: Theme.dark ? "#b5b4b3" : "#5e5e5e"
+            }
+            Label {
+                visible: accountBox.canSwitch
+                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                text: "⇅"
+                font.pixelSize: 10
+                color: Theme.dark ? "#8b8a89" : "#7c7b7a"
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: accountBox.canSwitch && !dialog.waiting
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: {
+                    dialog.accountIndex = (dialog.accountIndex + 1) % accountBox.accountList.length;
+                    dialog.confirmation.selectAccount(dialog.accountIndex);
+                }
             }
         }
 
