@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import Ambrosia
 import Mail
 
 // Floating macOS 26.6.2 Liquid Glass toolbar capsule (36 pt tall, feathered drop shadow,
@@ -80,6 +81,15 @@ Item {
             border.width: 1
             border.color: "#ddffffff"
         }
+    }
+
+    Rectangle {
+        visible: Theme.increaseContrast || Theme.showBorders
+        anchors.fill: parent
+        radius: cap.radius
+        color: "transparent"
+        border.width: 1
+        border.color: Look.dark ? "#9a9a9a" : "#444444"
     }
 
     Item {
