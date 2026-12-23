@@ -626,7 +626,7 @@ Window {
         const own = windowOf(k);
         if (own)
             own.flush();
-        const raw = Store.readOne(srcRow.folder, srcRow.id);
+        const raw = Store.one(srcRow.folder, srcRow.id);
         if (raw.text === undefined)
             return;
         const stamp = Date.now();

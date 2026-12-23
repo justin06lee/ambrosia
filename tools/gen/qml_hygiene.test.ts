@@ -414,4 +414,56 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("every QML call into a C++ QML_SINGLETON resolves to a real Q_INVOKABLE, Q_SLOT, or Q_PROPERTY", () => {
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files",
+            "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        const missing: string[] = [];
+        for (const app of apps) {
+            const singletons = new Map<string, Set<string>>();
+            const srcDir = join(ROOT, app, "src");
+            let headers: string[] = [];
+            try {
+                headers = readdirSync(srcDir).filter(f => f.endsWith(".h"));
+            } catch {
+                continue;
+            }
+            for (const h of headers) {
+                const src = readFileSync(join(srcDir, h), "utf8");
+                for (const m of src.matchAll(/class\s+(\w+)\s*:\s*public\s+QObject[\s\S]*?(?=\nclass\s|$)/g)) {
+                    const body = m[0] ?? "";
+                    if (!body.includes("QML_SINGLETON")) continue;
+                    const cls = m[1] ?? "";
+                    const members = new Set<string>();
+                    for (const pm of body.matchAll(/Q_PROPERTY\([^)]*\s+(\w+)\s+READ\b/g))
+                        members.add(pm[1] ?? "");
+                    for (const im of body.matchAll(/Q_INVOKABLE\s+[^(;]+\b(\w+)\s*\(/g))
+                        members.add(im[1] ?? "");
+                    for (const sm of body.matchAll(/public\s+Q_SLOTS:([\s\S]*?)(?:Q_SIGNALS:|private|protected|public:|\};)/g)) {
+                        for (const fm of (sm[1] ?? "").matchAll(/\b(\w+)\s*\(/g))
+                            members.add(fm[1] ?? "");
+                    }
+                    singletons.set(cls, members);
+                }
+            }
+            for (const qmlFile of collectQml(join(ROOT, app, "qml"))) {
+                const lines = readFileSync(qmlFile, "utf8").split("\n");
+                lines.forEach((ln, idx) => {
+                    if (ln.trim().startsWith("//")) return;
+                    for (const [cls, members] of singletons) {
+                        const re = new RegExp(`\\b${cls}\\.(\\w+)\\s*\\(`, "g");
+                        for (const cm of ln.matchAll(re)) {
+                            const fn = cm[1] ?? "";
+                            if (fn && !members.has(fn))
+                                missing.push(`${relative(ROOT, qmlFile)}:${idx + 1}: ${cls}.${fn}()`);
+                        }
+                    }
+                });
+            }
+        }
+        expect(missing).toEqual([]);
+    });
 });

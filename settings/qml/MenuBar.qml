@@ -22,7 +22,7 @@ Platform.MenuBar {
         onAboutToShow: bar.settings.shellOpen = true
         onAboutToHide: bar.settings.shellOpen = false
         title: "System Settings"
-        Platform.MenuItem { text: "About System Settings"; onTriggered: About.show("System Settings", "org.ambrosia.settings") }
+        Platform.MenuItem { text: "About System Settings"; onTriggered: AboutPanel.show("System Settings", "org.ambrosia.settings") }
     }
 
     Platform.Menu {
