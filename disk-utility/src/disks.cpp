@@ -330,27 +330,33 @@ void Disks::readTools()
     for (const QString &type : Known) {
         call({Manager, ManagerI, QStringLiteral("CanFormat"), {type}}, [type, formats, settle](const QDBusMessage &reply) {
             if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()) {
-                const QDBusArgument argument = reply.arguments().constFirst().value<QDBusArgument>();
-                bool can = false;
-                QString tool;
-                argument.beginStructure();
-                argument >> can >> tool;
-                argument.endStructure();
-                if (can)
-                    formats->append(type);
+                const QVariant first = reply.arguments().constFirst();
+                if (first.canConvert<QDBusArgument>()) {
+                    const QDBusArgument argument = first.value<QDBusArgument>();
+                    bool can = false;
+                    QString tool;
+                    argument.beginStructure();
+                    argument >> can >> tool;
+                    argument.endStructure();
+                    if (can)
+                        formats->append(type);
+                }
             }
             settle();
         });
         call({Manager, ManagerI, QStringLiteral("CanCheck"), {type}}, [type, checkable, settle](const QDBusMessage &reply) {
             if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty()) {
-                const QDBusArgument argument = reply.arguments().constFirst().value<QDBusArgument>();
-                bool can = false;
-                QString tool;
-                argument.beginStructure();
-                argument >> can >> tool;
-                argument.endStructure();
-                if (can)
-                    checkable->append(type);
+                const QVariant first = reply.arguments().constFirst();
+                if (first.canConvert<QDBusArgument>()) {
+                    const QDBusArgument argument = first.value<QDBusArgument>();
+                    bool can = false;
+                    QString tool;
+                    argument.beginStructure();
+                    argument >> can >> tool;
+                    argument.endStructure();
+                    if (can)
+                        checkable->append(type);
+                }
             }
             settle();
         });
@@ -684,38 +690,49 @@ double Disks::roomIn(const QString &folder) const
 
 void Disks::newImage(const QString &path, double bytes, const QString &format, const QString &name, const QString &scheme)
 {
+    const QUrl pu(path);
+    const QString localPath = pu.isLocalFile() ? pu.toLocalFile() : path;
+    if (localPath.isEmpty()) {
+        Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QStringLiteral("No destination path specified."));
+        return;
+    }
+    if (!std::isfinite(bytes) || bytes < 1048576.0 || bytes > double(1LL << 50)) {
+        Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QStringLiteral("Disk image size must be between 1 MB and 1 PB."));
+        return;
+    }
+    const qint64 targetBytes = qint64(bytes);
     // The file, as long as asked and holding nothing yet: its blocks are
     // taken as they are written.
     {
-        QFile image(path);
-        if (!image.open(QIODevice::ReadWrite | QIODevice::Truncate) || !image.resize(qint64(bytes))) {
+        QFile image(localPath);
+        if (!image.open(QIODevice::ReadWrite | QIODevice::Truncate) || !image.resize(targetBytes)) {
             const QString why = image.errorString();
             image.close();
-            QFile::remove(path);
+            QFile::remove(localPath);
             Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), why);
             return;
         }
     }
-    auto image = std::make_shared<QFile>(path);
+    auto image = std::make_shared<QFile>(localPath);
     if (!image->open(QIODevice::ReadWrite)) {
         Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), image->errorString());
-        QFile::remove(path);
+        QFile::remove(localPath);
         return;
     }
     const QDBusUnixFileDescriptor descriptor(image->handle());
-    call({Manager, ManagerI, QStringLiteral("LoopSetup"), {QVariant::fromValue(descriptor), none()}}, [this, image, path, format, name, scheme](const QDBusMessage &reply) {
+    call({Manager, ManagerI, QStringLiteral("LoopSetup"), {QVariant::fromValue(descriptor), none()}}, [this, image, localPath, format, name, scheme](const QDBusMessage &reply) {
         image->close();
         if (reply.type() == QDBusMessage::ErrorMessage) {
-            QFile::remove(path);
+            QFile::remove(localPath);
             Q_EMIT imageDone(false, QStringLiteral("attach"), codeOf(reply), detailOf(reply));
             return;
         }
         const QString loop = reply.arguments().isEmpty() ? QString() : reply.arguments().constFirst().value<QDBusObjectPath>().path();
-        make(loop, {}, {}, format, name, scheme, [this, loop, path](bool ok, const QString &code, const QString &detail) {
+        make(loop, {}, {}, format, name, scheme, [this, loop, localPath](bool ok, const QString &code, const QString &detail) {
             if (!ok) {
                 // Nothing came of it: the loop device and the file go.
-                call({loop, LoopI, QStringLiteral("Delete"), {none()}}, [this, path, code, detail](const QDBusMessage &) {
-                    QFile::remove(path);
+                call({loop, LoopI, QStringLiteral("Delete"), {none()}}, [this, localPath, code, detail](const QDBusMessage &) {
+                    QFile::remove(localPath);
                     Q_EMIT imageDone(false, QStringLiteral("format"), code, detail);
                     m_later.start();
                 });
@@ -730,12 +747,16 @@ void Disks::newImage(const QString &path, double bytes, const QString &format, c
 
 void Disks::imageFromFolder(const QString &folder, const QString &targetPath, const QString &format)
 {
-    const QFileInfo srcInfo(folder);
-    if (!srcInfo.exists() || !srcInfo.isDir()) {
+    const QUrl fu(folder);
+    const QString localFolder = QFileInfo(fu.isLocalFile() ? fu.toLocalFile() : folder).absoluteFilePath();
+    const QUrl tu(targetPath);
+    const QString localTarget = targetPath.isEmpty() ? QString() : QFileInfo(tu.isLocalFile() ? tu.toLocalFile() : targetPath).absoluteFilePath();
+    const QFileInfo srcInfo(localFolder);
+    if (localFolder.isEmpty() || !srcInfo.exists() || !srcInfo.isDir()) {
         Q_EMIT imageOpDone(false, QStringLiteral("Source folder does not exist."));
         return;
     }
-    if (targetPath.isEmpty()) {
+    if (localTarget.isEmpty()) {
         Q_EMIT imageOpDone(false, QStringLiteral("No destination path specified."));
         return;
     }
@@ -775,8 +796,8 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
     if (fmt == QLatin1String("compressed")) {
         const QString sq = QStandardPaths::findExecutable(QStringLiteral("mksquashfs"));
         if (!sq.isEmpty()) {
-            runTool(sq, {folder, targetPath, QStringLiteral("-noappend"), QStringLiteral("-comp"), QStringLiteral("zstd")},
-                    QStringLiteral("Creating compressed SquashFS image at %1…").arg(targetPath));
+            runTool(sq, {localFolder, localTarget, QStringLiteral("-noappend"), QStringLiteral("-comp"), QStringLiteral("zstd")},
+                    QStringLiteral("Creating compressed SquashFS image at %1…").arg(localTarget));
             return;
         }
     }
@@ -784,17 +805,17 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
     if (fmt == QLatin1String("read-only") || fmt == QLatin1String("dvd/cd master")) {
         const QString xorriso = QStandardPaths::findExecutable(QStringLiteral("xorriso"));
         if (!xorriso.isEmpty()) {
-            runTool(xorriso, {QStringLiteral("-as"), QStringLiteral("mkisofs"), QStringLiteral("-o"), targetPath,
-                              QStringLiteral("-R"), QStringLiteral("-J"), QStringLiteral("-V"), volName, folder},
-                    QStringLiteral("Creating ISO 9660 image at %1…").arg(targetPath));
+            runTool(xorriso, {QStringLiteral("-as"), QStringLiteral("mkisofs"), QStringLiteral("-o"), localTarget,
+                              QStringLiteral("-R"), QStringLiteral("-J"), QStringLiteral("-V"), volName, localFolder},
+                    QStringLiteral("Creating ISO 9660 image at %1…").arg(localTarget));
             return;
         }
         const QString mkisofs = QStandardPaths::findExecutable(QStringLiteral("mkisofs"));
         const QString geniso = mkisofs.isEmpty() ? QStandardPaths::findExecutable(QStringLiteral("genisoimage")) : mkisofs;
         if (!geniso.isEmpty()) {
-            runTool(geniso, {QStringLiteral("-o"), targetPath, QStringLiteral("-R"), QStringLiteral("-J"),
-                             QStringLiteral("-V"), volName, folder},
-                    QStringLiteral("Creating ISO 9660 image at %1…").arg(targetPath));
+            runTool(geniso, {QStringLiteral("-o"), localTarget, QStringLiteral("-R"), QStringLiteral("-J"),
+                             QStringLiteral("-V"), volName, localFolder},
+                    QStringLiteral("Creating ISO 9660 image at %1…").arg(localTarget));
             return;
         }
     }
@@ -802,15 +823,19 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
     // Read/write (or fallback when mkisofs/mksquashfs is unavailable): populate
     // a rootless ext4 image via `mke2fs -d <folder>`.
     qint64 totalBytes = 0;
-    QDirIterator it(folder, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
+    QDirIterator it(localFolder, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
     while (it.hasNext()) {
         it.next();
-        totalBytes += it.fileInfo().size();
+        totalBytes += qMax<qint64>(0, it.fileInfo().size());
+        if (totalBytes > (1LL << 50)) {
+            Q_EMIT imageOpDone(false, QStringLiteral("Source folder exceeds maximum disk image size."));
+            return;
+        }
     }
     const qint64 imageBytes = qMax<qint64>(16LL * 1024 * 1024, totalBytes + totalBytes / 3 + 16LL * 1024 * 1024);
     const qint64 aligned = ((imageBytes + 4095) / 4096) * 4096;
     {
-        QFile out(targetPath);
+        QFile out(localTarget);
         if (!out.open(QIODevice::ReadWrite | QIODevice::Truncate) || !out.resize(aligned)) {
             Q_EMIT imageOpDone(false, out.errorString());
             return;
@@ -819,18 +844,18 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
     const QString mke2fs = QStandardPaths::findExecutable(QStringLiteral("mke2fs"),
         {QStringLiteral("/usr/sbin"), QStringLiteral("/sbin"), QStringLiteral("/usr/bin")});
     if (mke2fs.isEmpty()) {
-        QFile::remove(targetPath);
+        QFile::remove(localTarget);
         Q_EMIT imageOpDone(false, QStringLiteral("No disk image creation tool (mke2fs, xorriso, mksquashfs) found."));
         return;
     }
     runTool(mke2fs, {QStringLiteral("-t"), QStringLiteral("ext4"), QStringLiteral("-q"), QStringLiteral("-F"),
-                     QStringLiteral("-L"), volName.left(16), QStringLiteral("-d"), folder, targetPath},
-            QStringLiteral("Populating ext4 disk image (%1 bytes) at %2…").arg(aligned).arg(targetPath),
-            [targetPath, fmt](bool ok) {
+                     QStringLiteral("-L"), volName.left(16), QStringLiteral("-d"), localFolder, localTarget},
+            QStringLiteral("Populating ext4 disk image (%1 bytes) at %2…").arg(aligned).arg(localTarget),
+            [localTarget, fmt](bool ok) {
                 if (!ok) {
-                    QFile::remove(targetPath);
+                    QFile::remove(localTarget);
                 } else if (fmt == QLatin1String("read-only")) {
-                    QFile::setPermissions(targetPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+                    QFile::setPermissions(localTarget, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
                 }
             });
 }
