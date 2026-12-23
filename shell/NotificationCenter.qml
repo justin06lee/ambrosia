@@ -286,7 +286,7 @@ Item {
     function expandFocused(expand) {
         const g = NotificationStore.groups[focusGroup];
         if (!g || g.records.length < 2) return;
-        const next = Object.assign({}, spread);
+        const next = Object.assign(Object.create(null), spread);
         if (expand) next[g.app] = true;
         else delete next[g.app];
         spread = next;
@@ -351,7 +351,7 @@ Item {
 
     Process {
         id: calReader
-        command: ["sh", "-c", 'dir="$HOME/.local/share/ambrosia/calendars"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
+        command: ["sh", "-c", 'dir="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/calendars"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
         stdout: StdioCollector {
             onStreamFinished: {
                 const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
@@ -362,7 +362,7 @@ Item {
     }
     Process {
         id: remReader
-        command: ["sh", "-c", 'dir="$HOME/.local/share/ambrosia/reminders"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; printf "X-AMBROSIA-FILE:%s\\n" "$f"; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
+        command: ["sh", "-c", 'dir="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/reminders"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; printf "X-AMBROSIA-FILE:%s\\n" "$f"; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
         stdout: StdioCollector {
             onStreamFinished: {
                 const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
@@ -380,27 +380,39 @@ Item {
         Quickshell.execDetached(["python3", "-c",
             'import os, sys\n'
             + 'path, uid, stamp = sys.argv[1], sys.argv[2], sys.argv[3]\n'
+            + 'if os.path.getsize(path) > 16 * 1024 * 1024: raise SystemExit(0)\n'
             + 'with open(path, "r", encoding="utf-8") as rf: txt = rf.read()\n'
             + 'eol = "\\r\\n" if "\\r\\n" in txt else "\\n"\n'
             + 'lines = txt.splitlines()\n'
-            + 'out, block, in_t, match = [], [], False, False\n'
+            + 'out, block, in_t, in_a, match = [], [], False, False, False\n'
             + 'for ln in lines:\n'
-            + '  if ln == "BEGIN:VTODO": in_t, block, match = True, [ln], False\n'
-            + '  elif ln == "END:VTODO" and in_t:\n'
+            + '  up = ln.strip().upper()\n'
+            + '  if up == "BEGIN:VTODO": in_t, in_a, block, match = True, False, [ln], False\n'
+            + '  elif up == "END:VTODO" and in_t:\n'
             + '    if match:\n'
-            + '      hs = any(b.upper().startswith("STATUS:") for b in block)\n'
-            + '      hc = any(b.upper().startswith("COMPLETED:") for b in block)\n'
-            + '      upd = ["STATUS:COMPLETED" if b.upper().startswith("STATUS:") else ("COMPLETED:" + stamp if b.upper().startswith("COMPLETED:") else b) for b in block]\n'
+            + '      hs = hc = hp = False\n'
+            + '      upd, sub_a = [], False\n'
+            + '      for b in block:\n'
+            + '        bu = b.strip().upper()\n'
+            + '        if bu == "BEGIN:VALARM": sub_a = True; upd.append(b); continue\n'
+            + '        if bu == "END:VALARM": sub_a = False; upd.append(b); continue\n'
+            + '        if not sub_a and bu.startswith("STATUS:"): hs = True; upd.append("STATUS:COMPLETED")\n'
+            + '        elif not sub_a and bu.startswith("COMPLETED:"): hc = True; upd.append("COMPLETED:" + stamp)\n'
+            + '        elif not sub_a and bu.startswith("PERCENT-COMPLETE:"): hp = True; upd.append("PERCENT-COMPLETE:100")\n'
+            + '        else: upd.append(b)\n'
             + '      if not hs: upd.append("STATUS:COMPLETED")\n'
             + '      if not hc: upd.append("COMPLETED:" + stamp)\n'
+            + '      if not hp: upd.append("PERCENT-COMPLETE:100")\n'
             + '      out.extend(upd)\n'
             + '    else: out.extend(block)\n'
-            + '    out.append(ln); in_t, block = False, []\n'
+            + '    out.append(ln); in_t, in_a, block = False, False, []\n'
             + '  elif in_t:\n'
-            + '    if ln.startswith("UID:") and ln[4:].strip() == uid: match = True\n'
+            + '    if up == "BEGIN:VALARM": in_a = True\n'
+            + '    elif up == "END:VALARM": in_a = False\n'
+            + '    elif not in_a and ln.startswith("UID:") and ln[4:].strip() == uid: match = True\n'
             + '    block.append(ln)\n'
             + '  else: out.append(ln)\n'
-            + 'tmp = f"{path}.{os.getpid()}.tmp"\n'
+            + 'tmp = os.path.join(os.path.dirname(path) or ".", f".{os.path.basename(path)}.{os.getpid()}.tmp")\n'
             + 'try:\n'
             + '  with open(tmp, "w", encoding="utf-8") as wf: wf.write(eol.join(out) + eol)\n'
             + '  os.replace(tmp, path)\n'
@@ -416,7 +428,8 @@ Item {
         id: notesReader
         command: ["python3", "-c",
             'import os, re\n'
-            + 'ndir = os.path.expanduser("~/.local/share/ambrosia/notes")\n'
+            + 'xdg = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")\n'
+            + 'ndir = os.path.join(xdg, "ambrosia", "notes")\n'
             + 'if not os.path.isdir(ndir): raise SystemExit(0)\n'
             + 'rows = []\n'
             + 'for root, dirs, files in os.walk(ndir):\n'
@@ -428,7 +441,7 @@ Item {
             + '        p = os.path.join(root, fn)\n'
             + '        try:\n'
             + '            mt = int(os.path.getmtime(p))\n'
-            + '            txt = open(p, "r", encoding="utf-8", errors="ignore").read(4096)\n'
+            + '            with open(p, "r", encoding="utf-8", errors="ignore") as f: txt = f.read(4096)\n'
             + '        except Exception: continue\n'
             + '        title, body = "", txt\n'
             + '        if txt.startswith("---"):\n'
@@ -453,7 +466,7 @@ Item {
     }
     Process {
         id: mailReader
-        command: ["sh", "-c", 'base="${XDG_DATA_HOME:-$HOME/.local/share}"; for f in "$base/ambrosia/ambrosia-mail/messages.json" "$base/ambrosia-mail/messages.json" "$base/ambrosia/mail/messages.json"; do if [ -f "$f" ]; then cat "$f"; break; fi; done']
+        command: ["sh", "-c", 'base="${XDG_DATA_HOME:-$HOME/.local/share}"; for f in "$base/ambrosia/ambrosia-mail/messages.json" "$base/ambrosia-mail/messages.json" "$base/ambrosia/mail/messages.json"; do if [ -f "$f" ]; then head -c 8388608 -- "$f"; break; fi; done']
         stdout: StdioCollector {
             onStreamFinished: {
                 nc.mailSummary = NcMail.parseInboxSummary(text, 3, clock.date, Settings.clock24);
@@ -469,7 +482,7 @@ Item {
             + 'base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")\n'
             + 'cands = [os.path.join(base, "ambrosia", "ambrosia-mail", "messages.json"), os.path.join(base, "ambrosia-mail", "messages.json"), os.path.join(base, "ambrosia", "mail", "messages.json")]\n'
             + 'path = next((p for p in cands if os.path.isfile(p)), "")\n'
-            + 'if not path: raise SystemExit(0)\n'
+            + 'if not path or os.path.getsize(path) > 16 * 1024 * 1024: raise SystemExit(0)\n'
             + 'with open(path, "r", encoding="utf-8") as rf: data = json.load(rf)\n'
             + 'if not isinstance(data, list): raise SystemExit(0)\n'
             + 'changed = False\n'
@@ -480,7 +493,7 @@ Item {
             + '    m["read"] = True\n'
             + '    changed = True\n'
             + 'if changed:\n'
-            + '  tmp = f"{path}.{os.getpid()}.tmp"\n'
+            + '  tmp = os.path.join(os.path.dirname(path) or ".", f".{os.path.basename(path)}.{os.getpid()}.tmp")\n'
             + '  try:\n'
             + '    with open(tmp, "w", encoding="utf-8") as wf: wf.write(json.dumps(data, indent=4))\n'
             + '    os.replace(tmp, path)\n'
@@ -500,8 +513,10 @@ Item {
             + 'exts = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".avif", ".jxl"}\n'
             + 'rows = []\n'
             + 'for root, dirs, files in os.walk(pdir):\n'
-            + '    dirs[:] = [d for d in dirs if not d.startswith(".")]\n'
             + '    rel = os.path.relpath(root, pdir)\n'
+            + '    depth = 0 if rel == "." else rel.count(os.sep) + 1\n'
+            + '    if depth >= 6: dirs[:] = []\n'
+            + '    else: dirs[:] = [d for d in dirs if not d.startswith(".")]\n'
             + '    folder = "Pictures" if rel == "." else rel.split(os.sep)[-1]\n'
             + '    for fn in files:\n'
             + '        if os.path.splitext(fn)[1].lower() not in exts: continue\n'
@@ -510,6 +525,8 @@ Item {
             + '        try: mt = int(os.path.getmtime(p))\n'
             + '        except Exception: continue\n'
             + '        rows.append((mt, f"{mt}\\t{folder}\\t{fn}\\t{p}"))\n'
+            + '        if len(rows) >= 2000: break\n'
+            + '    if len(rows) >= 2000: break\n'
             + 'rows.sort(key=lambda r: r[0], reverse=True)\n'
             + 'for _, ln in rows[:12]: print(ln)\n']
         stdout: StdioCollector {
@@ -531,7 +548,7 @@ Item {
 
     Process {
         id: weatherReader
-        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if [ -s "$c" ] && [ -n "$(find "$c" -mmin -15 2>/dev/null)" ]; then cat "$c"; exit 0; fi; tmp="$c.$$.tmp"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 4 --max-filesize 2097152 "$url" -o "$tmp" 2>/dev/null; then mv -f -- "$tmp" "$c"; cat "$c"; else rm -f -- "$tmp"; [ -s "$c" ] && cat "$c"; fi', "sh", nc.weatherUrl]
+        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if [ -s "$c" ] && [ -n "$(find "$c" -mmin -15 2>/dev/null)" ]; then cat -- "$c"; exit 0; fi; tmp="$(dirname "$c")/.weather.$$.tmp"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 4 --max-filesize 2097152 "$url" -o "$tmp" 2>/dev/null; then mv -f -- "$tmp" "$c"; cat -- "$c"; else rm -f -- "$tmp"; [ -s "$c" ] && cat -- "$c"; fi', "sh", nc.weatherUrl]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "") nc.weatherRaw = text;
@@ -540,7 +557,7 @@ Item {
     }
     Process {
         id: weatherForceReader
-        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; tmp="$c.$$.tmp"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 5 --max-filesize 2097152 "$url" -o "$tmp" 2>/dev/null; then mv -f -- "$tmp" "$c"; cat "$c"; else rm -f -- "$tmp"; fi', "sh", nc.weatherUrl]
+        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; tmp="$(dirname "$c")/.weather.$$.tmp"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 5 --max-filesize 2097152 "$url" -o "$tmp" 2>/dev/null; then mv -f -- "$tmp" "$c"; cat -- "$c"; else rm -f -- "$tmp"; fi', "sh", nc.weatherUrl]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "") nc.weatherRaw = text;
