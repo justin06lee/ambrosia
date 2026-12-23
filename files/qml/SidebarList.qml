@@ -101,7 +101,7 @@ Flickable {
                             width: 12
                             height: 12
                             radius: 6
-                            color: row.modelData.color ? Theme.color.palette[row.modelData.color] : "transparent"
+                            color: row.modelData.color ? (Theme.color.palette[row.modelData.color] ?? "transparent") : "transparent"
                         }
                         Label {
                             id: title
@@ -262,14 +262,15 @@ Flickable {
                             if (hasLocal) drag.accept(Qt.LinkAction);
                         }
                         onDropped: (drop) => {
-                            let added = false;
+                            let added = 0;
                             for (const u of drop.urls ?? []) {
-                                if (u.toString().startsWith("file://")) {
+                                if (added >= 16) break;
+                                if (u && u.toString().startsWith("file://")) {
                                     Prefs.addCustomFavorite(u);
-                                    added = true;
+                                    added++;
                                 }
                             }
-                            drop.accept(added ? Qt.LinkAction : Qt.IgnoreAction);
+                            drop.accept(added > 0 ? Qt.LinkAction : Qt.IgnoreAction);
                         }
                     }
                 }

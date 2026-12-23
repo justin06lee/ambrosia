@@ -26,7 +26,9 @@ Rectangle {
         const from = volume.url !== undefined ? volume.url.toString().replace(/\/+$/, "") : "file://";
         const safeDecode = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
         const encodeFileUrl = (p) => "file://" + p.split("/").map(encodeURIComponent).join("/");
-        const parts = safeDecode(url.toString().slice(from.length)).split("/").filter(p => p.length > 0);
+        const urlStr = url.toString();
+        const suffix = urlStr.startsWith(from) ? urlStr.slice(from.length) : urlStr.slice(7);
+        const parts = safeDecode(suffix).split("/").filter(p => p.length > 0);
         const list = [volume.url !== undefined ? { name: volume.name, url: from, root: true, glyph: volume.glyph }
                                                : { name: Places.computer, url: "file:///", root: true, glyph: "drive" }];
         let path = safeDecode(from.slice(7));
