@@ -20,9 +20,11 @@ Item {
         function onShownRevisionChanged() { fileInfo.refresh() }
     }
     readonly property var dates: [["Created", times.created], ["Modified", times.modified], ["Last opened", times.opened]]
-    // Only while the pane shows: hidden, its field would take the keyboard
-    // from the view's own and close it.
-    readonly property bool renaming: finder.previewShown && one && finder.renaming && finder.editing.toString() === (info.url ?? "").toString()
+    // Only while the pane shows in Gallery view (Icon/List keep their own inline
+    // RenameField, avoiding focus conflict).
+    readonly property bool renaming: finder.view === "gallery" && finder.previewShown && one && finder.renaming && finder.editing.toString() === (info.url ?? "").toString()
+    readonly property bool largeHero: finder.view !== "gallery"
+    readonly property real heroShift: largeHero ? 124 : 0
 
     QtObject {
         id: nameStyle
@@ -63,62 +65,111 @@ Item {
         color: Finder.previewPaneBorder
     }
 
+    // Empty selection fallback (Icon/List Show Preview with nothing chosen):
+    // show the open folder's icon, name, and item count.
+    Column {
+        visible: preview.info.url === undefined
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 86
+        width: parent.width - 28
+        spacing: 8
+        Thumbnail {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 84
+            height: 84
+            url: preview.finder.url
+            source: ""
+            isDir: true
+            badge: ""
+            tint: ""
+        }
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            style: nameStyle
+            text: preview.finder.title || "Files"
+            elide: Text.ElideMiddle
+        }
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            font.pixelSize: 12
+            color: Theme.color.label.secondary
+            text: {
+                const n = preview.finder.model ? preview.finder.model.count : 0;
+                return n === 1 ? "1 item" : (n + " items");
+            }
+        }
+    }
+
     Item {
         visible: preview.info.url !== undefined
         anchors.fill: parent
 
-        Thumbnail {
-            x: Finder.previewPaneIconX
-            y: Finder.previewPaneIconY
-            width: Finder.previewPaneIcon
-            height: Finder.previewPaneIcon
-            url: preview.info.url ?? ""
-            source: preview.info.thumb ?? ""
-            isDir: preview.info.isDir ?? false
-            badge: preview.info.badge ?? ""
-            tint: preview.info.isDir && preview.info.tags?.length > 0 ? preview.info.tags[0] : ""
-        }
-        Label {
-            id: name
-            visible: !preview.renaming
-            x: Finder.previewPaneNameX
-            y: Finder.previewPaneNameBase - baselineOffset
-            width: preview.width - x - 12
-            style: nameStyle
-            text: preview.one ? (preview.info.displayName || preview.info.name || "") : preview.finder.selectedCount + " items"
-            elide: Text.ElideMiddle
-        }
-        Loader {
-            active: preview.renaming
-            x: name.x - 5
-            y: name.y - 2
-            width: Math.min(item ? item.implicitWidth : 0, preview.width - x - 8)
-            sourceComponent: RenameField {
-                finder: preview.finder
-                name: preview.info.name ?? ""
-                isDir: preview.info.isDir ?? false
-                style: nameStyle
-            }
-        }
-        Label {
-            visible: preview.one
-            x: Finder.previewPaneNameX
-            y: Finder.previewPaneKindBase - baselineOffset
-            width: preview.width - x - 12
-            font.pixelSize: 14
-            text: [preview.info.kind, preview.info.sizeText].filter(s => s && s !== "--").join(" - ")
-            elide: Text.ElideRight
-            color: Theme.color.label.secondary
-        }
-
-        PreviewDetails {
-            visible: preview.one
+        Flickable {
+            x: 0
+            y: 0
             width: parent.width
-            finder: preview.finder
-            item: fileInfo
-            infoBase: Finder.previewPaneInfoBase
-            dates: preview.dates
-            fieldFill: Finder.columnGround
+            height: Math.max(0, parent.height - Finder.previewPaneFoot)
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentWidth: width
+            contentHeight: Math.max(height, detailsBlock.visible ? detailsBlock.implicitHeight : (Finder.previewPaneKindBase + preview.heroShift + 24))
+
+            Thumbnail {
+                x: preview.largeHero ? Math.round((preview.width - width) / 2) : Finder.previewPaneIconX
+                y: preview.largeHero ? 68 : Finder.previewPaneIconY
+                width: preview.largeHero ? 148 : Finder.previewPaneIcon
+                height: preview.largeHero ? 116 : Finder.previewPaneIcon
+                url: preview.info.url ?? ""
+                source: preview.info.thumb ?? ""
+                isDir: preview.info.isDir ?? false
+                badge: preview.info.badge ?? ""
+                tint: preview.info.isDir && preview.info.tags?.length > 0 ? preview.info.tags[0] : ""
+            }
+            Label {
+                id: name
+                visible: !preview.renaming
+                x: preview.largeHero ? Finder.previewPaneTextX : Finder.previewPaneNameX
+                y: Finder.previewPaneNameBase + preview.heroShift - baselineOffset
+                width: preview.width - x - 12
+                style: nameStyle
+                text: preview.one ? (preview.info.displayName || preview.info.name || "") : preview.finder.selectedCount + " items"
+                elide: Text.ElideMiddle
+            }
+            Loader {
+                active: preview.renaming
+                x: name.x - 5
+                y: name.y - 2
+                width: Math.min(item ? item.implicitWidth : 0, preview.width - x - 8)
+                sourceComponent: RenameField {
+                    finder: preview.finder
+                    name: preview.info.name ?? ""
+                    isDir: preview.info.isDir ?? false
+                    style: nameStyle
+                }
+            }
+            Label {
+                visible: preview.one
+                x: preview.largeHero ? Finder.previewPaneTextX : Finder.previewPaneNameX
+                y: Finder.previewPaneKindBase + preview.heroShift - baselineOffset
+                width: preview.width - x - 12
+                font.pixelSize: 14
+                text: [preview.info.kind, preview.info.sizeText].filter(s => s && s !== "--").join(" - ")
+                elide: Text.ElideRight
+                color: Theme.color.label.secondary
+            }
+
+            PreviewDetails {
+                id: detailsBlock
+                visible: preview.one
+                width: parent.width
+                finder: preview.finder
+                item: fileInfo
+                infoBase: Finder.previewPaneInfoBase + preview.heroShift
+                dates: preview.dates
+                fieldFill: Finder.columnGround
+            }
         }
         QuickActions {
             visible: preview.one

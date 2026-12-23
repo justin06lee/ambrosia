@@ -190,10 +190,9 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: bar.finder.showPreview ? "Hide Preview" : "Show Preview"
+            text: bar.finder.previewEnabledForView ? "Hide Preview" : "Show Preview"
             shortcut: "Ctrl+Shift+P"
-            enabled: bar.finder.view === "column" || bar.finder.view === "gallery"
-            onTriggered: bar.finder.act("preview", () => bar.finder.showPreview = !bar.finder.showPreview)
+            onTriggered: bar.finder.act("preview", bar.finder.togglePreview)
         }
         Platform.MenuItem { text: Prefs.sidebar ? "Hide Sidebar" : "Show Sidebar"; shortcut: "Meta+Ctrl+S"; onTriggered: bar.finder.act("sidebar", () => Prefs.sidebar = !Prefs.sidebar) }
         Platform.MenuItem { text: Prefs.pathBar ? "Hide Path Bar" : "Show Path Bar"; shortcut: "Ctrl+Alt+P"; onTriggered: bar.finder.act("pathBar", () => Prefs.pathBar = !Prefs.pathBar) }
