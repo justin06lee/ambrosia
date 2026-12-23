@@ -3666,4 +3666,91 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("67. R2401–R2409 100% atomic QPdfWriter repo-wide, zero unchecked QStandardPaths::writableLocation concatenations, Files/Photos/Kit/Settings/Shell hardening stay wired", () => {
+        const missing: string[] = [];
+
+        const cppRoots = [
+            "kit", "settings/src", "files/src", "textedit/src", "preview-app/src", "notes/src",
+            "calendar/src", "reminders/src", "photos/src", "calculator/src", "mail/src",
+            "messages/src", "music/src", "activity-monitor/src", "disk-utility/src",
+            "fontbook/src", "decoration", "glass", "style/src",
+        ];
+        const walkCpp = (dir: string): string[] => {
+            const out: string[] = [];
+            if (!existsSync(dir)) return out;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                if (ent.name === "build" || ent.name === "out" || ent.name.startsWith(".")) continue;
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) out.push(...walkCpp(full));
+                else if (ent.name.endsWith(".cpp") || ent.name.endsWith(".h")) out.push(full);
+            }
+            return out;
+        };
+
+        // Permanent repo-wide invariants across all 19 C++ source roots:
+        // 1) ZERO unchecked `QStandardPaths::writableLocation(...) + ...` concatenations
+        // 2) ZERO direct non-atomic `QPdfWriter` writes to destination paths (all must stage into temp/made/outPath-inside-tmp)
+        for (const root of cppRoots) {
+            for (const file of walkCpp(join(ROOT, root))) {
+                const rel = file.slice(ROOT.length + 1);
+                const lines = readFileSync(file, "utf8").split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const l = lines[i] ?? "";
+                    if (l.includes("QStandardPaths::writableLocation(") && l.includes("Location) +"))
+                        missing.push(`${rel}:${i + 1} unchecked writableLocation(...) + concatenation`);
+                    const pdfMatch = /\bQPdfWriter\s+\w+\(([^)]+)\)/.exec(l);
+                    if (pdfMatch) {
+                        const arg = (pdfMatch[1] ?? "").trim();
+                        const staged = arg.includes("tmp") || arg === "made" || (rel === "kit/printing.cpp" && arg === "outPath");
+                        if (!staged)
+                            missing.push(`${rel}:${i + 1} non-atomic QPdfWriter(${arg})`);
+                    }
+                }
+            }
+        }
+
+        // R2401–R2402: Files previews/app/prefs/iteminfo/index hardening
+        const prevCpp = readFileSync(join(ROOT, "files/src/previews.cpp"), "utf8");
+        if (!prevCpp.includes("int(width * 4)") || !prevCpp.includes("std::clamp(qCeil(d->width * scale), 1, 8192)"))
+            missing.push("files/src/previews.cpp missing font/QuickLook allocation clamps");
+        if (!readFileSync(join(ROOT, "files/src/app.cpp"), "utf8").includes("1000000000000LL"))
+            missing.push("files/src/app.cpp missing TB disk room formatting");
+        if (!readFileSync(join(ROOT, "files/src/iteminfo.cpp"), "utf8").includes("seenDirs.contains("))
+            missing.push("files/src/iteminfo.cpp missing inode-cycle-safe countFolder");
+        const idxCpp = readFileSync(join(ROOT, "files/src/index.cpp"), "utf8");
+        if (!idxCpp.includes("t.folded.back() != '\\0'") || !idxCpp.includes("steps < 512"))
+            missing.push("files/src/index.cpp missing NUL/cycle validation in snapshot load/path");
+
+        // R2403–R2408: Photos, Calculator, Mail, Music, FontBook, DiskUtility, Calendar, Reminders, Files Thumbnailer, Settings, Kit
+        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes(".ambrosia-tmp-"))
+            missing.push("photos/src/library.cpp missing atomic copyKeeping");
+        if (!readFileSync(join(ROOT, "photos/src/thumbs.cpp"), "utf8").includes("4096"))
+            missing.push("photos/src/thumbs.cpp missing thumbnail side clamp");
+        if (!readFileSync(join(ROOT, "calculator/src/app.cpp"), "utf8").includes("reply->read(4 << 20)"))
+            missing.push("calculator/src/app.cpp missing 4MiB network reply cap");
+        if (!readFileSync(join(ROOT, "music/src/app.cpp"), "utf8").includes("*.alac"))
+            missing.push("music/src/app.cpp missing expanded audio import filter");
+        if (!readFileSync(join(ROOT, "disk-utility/src/app.cpp"), "utf8").includes("*.qcow2"))
+            missing.push("disk-utility/src/app.cpp missing QCOW2/VMDK/VDI disk image filter");
+        if (!readFileSync(join(ROOT, "files/src/thumbnailer.cpp"), "utf8").includes("!joined.startsWith(trashDir"))
+            missing.push("files/src/thumbnailer.cpp missing Trash path confinement");
+        if (!readFileSync(join(ROOT, "settings/src/storage.cpp"), "utf8").includes("QString trashRoot()"))
+            missing.push("settings/src/storage.cpp missing trashRoot() XDG fallback");
+        if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes("n < 10000"))
+            missing.push("kit/printing.cpp missing bounded filename collision loop");
+
+        // R2409: Shell MJS prototype-safe lookup maps & locale-decimal percentage parsing
+        const batMjs = readFileSync(join(ROOT, "shell/nc_batteries.mjs"), "utf8");
+        if (!batMjs.includes("FRIENDLY_PROCESS_MAP = Object.assign(Object.create(null)") || !batMjs.includes('pctStr.replace(",", ".")'))
+            missing.push("shell/nc_batteries.mjs missing null-proto process map or comma percentage normalization");
+        if (!readFileSync(join(ROOT, "shell/recent_docs.mjs"), "utf8").includes("Object.assign(Object.create(null)"))
+            missing.push("shell/recent_docs.mjs missing null-proto XML_ENTITIES");
+        if (!readFileSync(join(ROOT, "shell/nc_calendar.mjs"), "utf8").includes("ICS_DOW_MON = Object.assign(Object.create(null)"))
+            missing.push("shell/nc_calendar.mjs missing null-proto ICS_DOW_MON");
+        if (!readFileSync(join(ROOT, "shell/nc_worldclock.mjs"), "utf8").includes("const parts = Object.create(null);"))
+            missing.push("shell/nc_worldclock.mjs missing null-proto parts map");
+
+        expect(missing).toEqual([]);
+    });
 });
