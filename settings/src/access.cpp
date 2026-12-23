@@ -245,6 +245,7 @@ void Access::setReduceMotion(bool on)
             group.deleteEntry("AnimationDurationFactor", KConfig::Notify);
         group.sync();
         notifyApps(4); // SETTINGS_STYLE
+        QProcess::startDetached(u"/usr/lib/ambrosia/gtk-appearance"_s, {u"sync"_s});
     }
     Q_EMIT changed();
 }
@@ -263,6 +264,7 @@ void Access::setSteadyCursor(bool on)
             group.deleteEntry("CursorBlinkRate", KConfig::Notify);
         group.sync();
         notifyApps(4);
+        QProcess::startDetached(u"/usr/lib/ambrosia/gtk-appearance"_s, {u"sync"_s});
     }
     Q_EMIT changed();
 }
@@ -356,6 +358,7 @@ void Access::setDoubleClickSpeed(qreal value)
         group.writeEntry("DoubleClickInterval", ms, KConfig::Notify);
         group.sync();
         notifyApps(4);
+        QProcess::startDetached(u"/usr/lib/ambrosia/gtk-appearance"_s, {u"sync"_s});
     }
     Q_EMIT changed();
 }

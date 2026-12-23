@@ -83,6 +83,11 @@ Singleton {
                 return;
             appearance.applyDifferentiateWithoutColor();
         }
+        function onUiSoundEffectsChanged() {
+            if (!Settings.loaded)
+                return;
+            appearance.tellGtk();
+        }
     }
 
     Timer {

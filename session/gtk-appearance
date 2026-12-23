@@ -1,31 +1,78 @@
 #!/bin/sh
-# Light or dark for GTK 3 apps: `gtk-appearance light|dark`. The shell runs it
-# when it starts and when the appearance changes (shell/Appearance.qml).
-#
-# GTK 4 and libadwaita need nothing from here: they ask the portal, which
-# answers from KDE's color scheme, and their CSS holds both modes. GTK 3 has
-# no such question to ask. Its CSS is one file per mode, named by the import
-# in the user's gtk.css, and Adwaita's own dark half comes from settings.ini;
-# both are read when an app starts, so an app already open keeps the mode it
-# opened in.
+# Light/dark and Accessibility/Appearance preferences for GTK 3 & GTK 4 apps:
+#   gtk-appearance light|dark|sync
+# The shell runs `light|dark` at startup and when appearance or sound effects
+# change (shell/Appearance.qml); Settings runs `sync` when Reduce Motion,
+# Steady Cursor, Double-Click Speed, or Scrollbar Jump-to-Click changes.
 mode=${1:-}
-case $mode in light | dark) ;; *) echo "usage: gtk-appearance light|dark" >&2; exit 2 ;; esac
-config=${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0
+case $mode in light | dark | sync) ;; *) echo "usage: gtk-appearance light|dark|sync" >&2; exit 2 ;; esac
+xdg_cfg=${XDG_CONFIG_HOME:-$HOME/.config}
+gtk3=$xdg_cfg/gtk-3.0
+gtk4=$xdg_cfg/gtk-4.0
 
-# Only the line that names our file: anything else in gtk.css is the user's.
-css=$config/gtk.css
-if [ -f "$css" ] && grep -q '/ambrosia/gtk-3.0/gtk-[a-z]*\.css' "$css"; then
-  sed -i "s#/ambrosia/gtk-3.0/gtk-[a-z]*\.css#/ambrosia/gtk-3.0/gtk-$mode.css#" "$css"
+# 1. Update GTK 3 light/dark CSS import when light or dark was asked.
+if [ "$mode" = light ] || [ "$mode" = dark ]; then
+  css=$gtk3/gtk.css
+  if [ -f "$css" ] && grep -q '/ambrosia/gtk-3.0/gtk-[a-z]*\.css' "$css"; then
+    sed -i "s#/ambrosia/gtk-3.0/gtk-[a-z]*\.css#/ambrosia/gtk-3.0/gtk-$mode.css#" "$css"
+  fi
 fi
 
-ini=$config/settings.ini
-key=gtk-application-prefer-dark-theme
-[ "$mode" = dark ] && value=true || value=false
-if grep -q "^$key" "$ini" 2>/dev/null; then
-  sed -i "s/^$key.*/$key=$value/" "$ini"
-elif grep -q '^\[Settings\]' "$ini" 2>/dev/null; then
-  sed -i "/^\[Settings\]/a $key=$value" "$ini"
-elif [ "$mode" = dark ]; then
-  mkdir -p "$config"
-  printf '[Settings]\n%s=%s\n' "$key" "$value" >> "$ini"
+# 2. Read live KDE & Ambrosia preferences so GTK 3 & GTK 4 apps match macOS
+#    System Settings (Reduce Motion, Steady Cursor, Scrollbar Click, Double-Click, UI Sounds).
+kdeg=$xdg_cfg/kdeglobals
+amb=$xdg_cfg/ambrosia/settings.json
+read_kde() {
+  [ -f "$kdeg" ] || return 0
+  awk -F= -v k="$1" '
+    /^\[KDE\]/ { in_kde=1; next }
+    /^\[/ { in_kde=0; next }
+    in_kde && $1 == k { print $2; exit }
+  ' "$kdeg" 2>/dev/null
+}
+
+anim=$(read_kde AnimationDurationFactor)
+[ "$anim" = "0" ] || [ "$anim" = "0.0" ] && gtk_anim=false || gtk_anim=true
+
+blink=$(read_kde CursorBlinkRate)
+[ "$blink" = "0" ] && gtk_blink=false || gtk_blink=true
+
+by_page=$(read_kde ScrollbarLeftClickNavigatesByPage)
+[ "$by_page" = "false" ] && gtk_warp=true || gtk_warp=false
+
+dbl=$(read_kde DoubleClickInterval)
+case $dbl in
+  ''|*[!0-9]*) gtk_dbl=400 ;;
+  *) gtk_dbl=$dbl ;;
+esac
+
+gtk_sounds=true
+if [ -f "$amb" ] && grep -q '"uiSoundEffects"[[:space:]]*:[[:space:]]*false' "$amb" 2>/dev/null; then
+  gtk_sounds=false
 fi
+
+set_ini() {
+  ini=$1; key=$2; val=$3
+  mkdir -p "$(dirname "$ini")"
+  if grep -q "^$key=" "$ini" 2>/dev/null; then
+    sed -i "s/^$key=.*/$key=$val/" "$ini"
+  elif grep -q '^\[Settings\]' "$ini" 2>/dev/null; then
+    sed -i "/^\[Settings\]/a $key=$val" "$ini"
+  else
+    printf '[Settings]\n%s=%s\n' "$key" "$val" >> "$ini"
+  fi
+}
+
+for dir in "$gtk3" "$gtk4"; do
+  ini=$dir/settings.ini
+  if [ "$mode" = light ] || [ "$mode" = dark ]; then
+    [ "$mode" = dark ] && dark_val=true || dark_val=false
+    set_ini "$ini" gtk-application-prefer-dark-theme "$dark_val"
+  fi
+  set_ini "$ini" gtk-enable-animations "$gtk_anim"
+  set_ini "$ini" gtk-cursor-blink "$gtk_blink"
+  set_ini "$ini" gtk-primary-button-warps-slider "$gtk_warp"
+  set_ini "$ini" gtk-double-click-time "$gtk_dbl"
+  set_ini "$ini" gtk-enable-event-sounds "$gtk_sounds"
+  set_ini "$ini" gtk-enable-input-feedback-sounds "$gtk_sounds"
+done
