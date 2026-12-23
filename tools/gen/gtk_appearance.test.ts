@@ -31,12 +31,17 @@ describe("session/gtk-appearance", () => {
                 reduceMotion: false,
             }));
 
+            writeFileSync(join(xdg, "kdeglobals"), "[Mouse]\ncursorSize=36\n[KDE]\nAnimationDurationFactor=1\n");
             // Default off: switches to dark CSS, leaves zero a11y block in gtk.css
             runGtkAppearance(xdg, "dark");
             expect(readFileSync(join(xdg, "gtk-3.0/gtk.css"), "utf8")).toContain("gtk-dark.css");
             expect(readFileSync(join(xdg, "gtk-3.0/gtk.css"), "utf8")).not.toContain("ambrosia-a11y-begin");
-            expect(readFileSync(join(xdg, "gtk-4.0/settings.ini"), "utf8")).toContain("gtk-application-prefer-dark-theme=true");
-            expect(readFileSync(join(xdg, "gtk-4.0/settings.ini"), "utf8")).toContain("gtk-enable-animations=true");
+            const ini4 = readFileSync(join(xdg, "gtk-4.0/settings.ini"), "utf8");
+            expect(ini4).toContain("gtk-application-prefer-dark-theme=true");
+            expect(ini4).toContain("gtk-enable-animations=true");
+            expect(ini4).toContain("gtk-cursor-theme-size=36");
+            expect(ini4).toContain("gtk-enable-mnemonics=false");
+            expect(ini4).toContain("gtk-alternative-button-order=true");
 
             // Turn on Increase Contrast, Reduce Transparency, Differentiate Without Color & Reduce Motion
             writeFileSync(join(xdg, "ambrosia/settings.json"), JSON.stringify({
