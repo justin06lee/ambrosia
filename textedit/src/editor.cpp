@@ -392,10 +392,16 @@ QTextCharFormat formatOf(const QVariantMap &run, const QTextDocument *document)
         format.setProperty(Type::Script, level);
     else if (script == QLatin1String("sub"))
         format.setProperty(Type::Script, -level);
-    if (run.contains(QStringLiteral("rise")))
-        format.setProperty(Type::Rise, run.value(QStringLiteral("rise")).toDouble());
-    if (run.contains(QStringLiteral("kern")))
-        Type::setKern(format, true, run.value(QStringLiteral("kern")).toDouble());
+    if (run.contains(QStringLiteral("rise"))) {
+        const qreal r = run.value(QStringLiteral("rise")).toDouble();
+        if (std::isfinite(r))
+            format.setProperty(Type::Rise, qBound(-500.0, r, 500.0));
+    }
+    if (run.contains(QStringLiteral("kern"))) {
+        const qreal k = run.value(QStringLiteral("kern")).toDouble();
+        if (std::isfinite(k))
+            Type::setKern(format, true, qBound(-200.0, k, 200.0));
+    }
     if (run.contains(QStringLiteral("ligature")))
         format.setProperty(Type::Ligature, run.value(QStringLiteral("ligature")).toInt() == 0 ? 0 : 2);
     if (run.value(QStringLiteral("outline")).toBool())
@@ -445,8 +451,13 @@ Lines linesOf(const QTextBlockFormat &format)
     return lines;
 }
 
-void setLines(QTextBlockFormat &format, const Lines &lines)
+void setLines(QTextBlockFormat &format, const Lines &rawLines)
 {
+    Lines lines = rawLines;
+    lines.multiple = std::isfinite(lines.multiple) ? qBound(0.1, lines.multiple, 20.0) : 1.0;
+    lines.least = std::isfinite(lines.least) ? qBound(0.0, lines.least, 1000.0) : 0.0;
+    lines.most = std::isfinite(lines.most) ? qBound(0.0, lines.most, 1000.0) : 0.0;
+    lines.leading = std::isfinite(lines.leading) ? qBound(-500.0, lines.leading, 500.0) : 0.0;
     const bool times = qAbs(lines.multiple - 1) >= 0.005;
     const auto keep = [&format](int property, bool said, qreal value) {
         if (said)
@@ -728,9 +739,9 @@ void Editor::setDocument(QQuickTextDocument *document)
 
 void Editor::setPaging(qreal height, qreal top, qreal bottom)
 {
-    m_pageHeight = qMax(0.0, height);
-    m_pageTop = top;
-    m_pageBottom = bottom;
+    m_pageHeight = std::isfinite(height) ? qMax(0.0, height) : 0.0;
+    m_pageTop = std::isfinite(top) ? qMax(0.0, top) : 0.0;
+    m_pageBottom = std::isfinite(bottom) ? qMax(0.0, bottom) : 0.0;
     page();
 }
 
@@ -2577,6 +2588,9 @@ void Editor::replace(int start, int end, const QString &with)
     QTextDocument *document = text_();
     if (!document)
         return;
+    const int maxPos = qMax(0, document->characterCount() - 1);
+    start = qBound(0, start, maxPos);
+    end = qBound(start, end, maxPos);
     QTextCursor cursor(document);
     cursor.setPosition(start);
     cursor.setPosition(end, QTextCursor::KeepAnchor);
