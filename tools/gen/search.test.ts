@@ -293,4 +293,27 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("mime pdf")?.answer).toBe("application/pdf");
         expect(evaluateQuickInfo("mime .webp")?.answer).toBe("image/webp");
     });
+
+    test("evaluates Spotlight WCAG color contrast, pure-JS SHA-256, offline JWT decode, and compound interest", () => {
+        const c1 = evaluateQuickInfo("contrast #000000 #ffffff");
+        expect(c1?.answer).toBe("21.00:1");
+        expect(c1?.detail).toContain("AAA Normal");
+        const c2 = evaluateQuickInfo("wcag #fff #007aff");
+        expect(c2?.answer).toBe("4.02:1");
+        expect(c2?.detail).toContain("AA Large Only");
+
+        const sha = evaluateQuickInfo("sha256 hello");
+        expect(sha?.copyValue).toBe("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824");
+        expect(sha?.answer).toBe("2cf24dba5fb0a30e…");
+
+        const token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJqdXN0aW4iLCJpc3MiOiJhbWJyb3NpYSIsImV4cCI6MTg5MzQ1NjAwMH0.sig";
+        const jwt = evaluateQuickInfo("jwt " + token, new Date("2026-12-23T00:00:00Z"));
+        expect(jwt?.answer).toContain("sub=justin");
+        expect(jwt?.answer).toContain("iss=ambrosia");
+        expect(jwt?.answer).toContain("exp 2030-01-01");
+
+        const comp = evaluateQuickInfo("compound $10000 at 7% for 10 years");
+        expect(comp?.answer).toBe("$19,671.51");
+        expect(comp?.detail).toContain("+$9,671.51");
+    });
 });
