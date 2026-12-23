@@ -520,7 +520,17 @@ Window {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: MessagesClient.selectChat(pinItem.modelData.guid)
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onPressed: mouse => {
+                                    if (mouse.button === Qt.RightButton) {
+                                        chatContextMenu.chat = pinItem.modelData;
+                                        chatContextMenu.open();
+                                    }
+                                }
+                                onClicked: mouse => {
+                                    if (mouse.button === Qt.LeftButton)
+                                        MessagesClient.selectChat(pinItem.modelData.guid);
+                                }
                             }
                         }
                     }
@@ -617,8 +627,80 @@ Window {
                         MouseArea {
                             id: rMouse
                             anchors.fill: parent; hoverEnabled: true
-                            onClicked: MessagesClient.selectChat(modelData.guid)
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onPressed: mouse => {
+                                if (mouse.button === Qt.RightButton) {
+                                    chatContextMenu.chat = modelData;
+                                    chatContextMenu.open();
+                                }
+                            }
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.LeftButton)
+                                    MessagesClient.selectChat(modelData.guid);
+                            }
                         }
+                    }
+                }
+
+                Platform.Menu {
+                    id: chatContextMenu
+                    property var chat: ({})
+                    readonly property string guid: String(chat.guid || "")
+                    readonly property bool pinned: guid !== "" && (MessagesClient.pinnedGuids, MessagesClient.isPinned(guid))
+                    readonly property bool muted: guid !== "" && (MessagesClient.mutedGuids, MessagesClient.isMuted(guid))
+                    onAboutToShow: win.menusOpen += 1
+                    onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+
+                    Platform.MenuItem {
+                        text: chatContextMenu.pinned ? "Unpin" : "Pin"
+                        enabled: chatContextMenu.guid !== ""
+                        onTriggered: MessagesClient.togglePin(chatContextMenu.guid)
+                    }
+                    Platform.MenuItem {
+                        text: chatContextMenu.muted ? "Show Alerts" : "Hide Alerts"
+                        enabled: chatContextMenu.guid !== ""
+                        onTriggered: MessagesClient.toggleMute(chatContextMenu.guid)
+                    }
+                    Platform.MenuItem {
+                        text: chatContextMenu.chat.unread === true ? "Mark as Read" : "Mark as Unread"
+                        enabled: chatContextMenu.guid !== ""
+                        onTriggered: MessagesClient.toggleUnread(chatContextMenu.guid)
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: "Show Details"
+                        enabled: chatContextMenu.guid !== ""
+                        onTriggered: {
+                            MessagesClient.selectChat(chatContextMenu.guid);
+                            win.detailsOpen = true;
+                        }
+                    }
+                    Platform.MenuItem {
+                        text: "Copy Contact"
+                        enabled: chatContextMenu.guid !== "" && String(chatContextMenu.chat.address || chatContextMenu.chat.name || "") !== ""
+                        onTriggered: App.copyText(String(chatContextMenu.chat.address || chatContextMenu.chat.name || ""))
+                    }
+                    Platform.MenuItem {
+                        text: "Export Transcript…"
+                        enabled: chatContextMenu.guid !== ""
+                        onTriggered: {
+                            MessagesClient.selectChat(chatContextMenu.guid);
+                            win.exportTranscript();
+                        }
+                    }
+                    Platform.MenuItem {
+                        text: "Print…"
+                        enabled: chatContextMenu.guid !== ""
+                        onTriggered: {
+                            MessagesClient.selectChat(chatContextMenu.guid);
+                            win.printConversation();
+                        }
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: "Delete…"
+                        enabled: chatContextMenu.guid !== ""
+                        onTriggered: MessagesClient.deleteChat(chatContextMenu.guid)
                     }
                 }
 

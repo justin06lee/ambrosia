@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const ROOT = join(import.meta.dir, "../..");
@@ -845,6 +845,64 @@ describe("QML runtime hygiene", () => {
             const src = readFileSync(join(ROOT, rel), "utf8");
             const members = new Set<string>(builtin);
             // Only collect declarations inside the file (root + inner components may define helpers).
+            for (const m of src.matchAll(/^\s*(?:readonly\s+|required\s+)?property\s+(?:list<[^>]+>|\S+)\s+(\w+)\s*(?:[:=]|$)/gm))
+                members.add(m[1] ?? "");
+            for (const m of src.matchAll(/^\s*function\s+(\w+)\s*\(/gm))
+                members.add(m[1] ?? "");
+            for (const m of src.matchAll(/^\s*signal\s+(\w+)/gm))
+                members.add(m[1] ?? "");
+            const re = new RegExp(`(?<![.\\w])${id}\\.(\\w+)\\b`, "g");
+            const lines = src.split("\n");
+            lines.forEach((raw, idx) => {
+                const clean = raw
+                    .replace(/\/\/.*$/, "")
+                    .replace(/"(?:\\.|[^"\\])*"/g, '""')
+                    .replace(/'(?:\\.|[^'\\])*'/g, "''");
+                for (const m of clean.matchAll(re)) {
+                    const prop = m[1] ?? "";
+                    if (!members.has(prop) && !prop.endsWith("Changed"))
+                        bad.push(`${rel}:${idx + 1}: ${id}.${prop}`);
+                }
+            });
+        }
+        expect(bad).toEqual([]);
+    });
+
+    test("native app main window root-id member accesses resolve to declared or Window members", () => {
+        const winBuiltin = new Set([
+            "x", "y", "z", "width", "height", "minimumWidth", "minimumHeight", "maximumWidth", "maximumHeight",
+            "visible", "visibility", "opacity", "active", "activeFocusItem", "color", "title", "flags",
+            "screen", "contentItem", "transientParent", "modality", "objectName",
+            "show", "showNormal", "showMaximized", "showMinimized", "showFullScreen", "hide", "close",
+            "raise", "requestActivate", "startSystemMove", "startSystemResize", "alert",
+            "mapToGlobal", "mapFromGlobal", "left", "right", "top", "bottom",
+        ]);
+        const appWindows = [
+            "files/qml/FinderWindow.qml",
+            "settings/qml/SettingsWindow.qml",
+            "mail/qml/MailWindow.qml",
+            "messages/qml/MessagesWindow.qml",
+            "music/qml/MusicWindow.qml",
+            "disk-utility/qml/DiskUtilityWindow.qml",
+            "activity-monitor/qml/MonitorWindow.qml",
+            "fontbook/qml/FontBookWindow.qml",
+            "notes/qml/NotesWindow.qml",
+            "calendar/qml/CalendarWindow.qml",
+            "reminders/qml/RemindersWindow.qml",
+            "photos/qml/PhotosWindow.qml",
+            "preview-app/qml/PreviewWindow.qml",
+            "textedit/qml/EditorWindow.qml",
+            "calculator/qml/CalculatorWindow.qml",
+        ];
+        const bad: string[] = [];
+        for (const rel of appWindows) {
+            const full = join(ROOT, rel);
+            if (!existsSync(full)) continue;
+            const src = readFileSync(full, "utf8");
+            const idMatch = src.match(/\bWindow\s*\{[\s\S]{0,400}?\bid\s*:\s*(\w+)/);
+            if (!idMatch) continue;
+            const id = idMatch[1] ?? "";
+            const members = new Set<string>(winBuiltin);
             for (const m of src.matchAll(/^\s*(?:readonly\s+|required\s+)?property\s+(?:list<[^>]+>|\S+)\s+(\w+)\s*(?:[:=]|$)/gm))
                 members.add(m[1] ?? "");
             for (const m of src.matchAll(/^\s*function\s+(\w+)\s*\(/gm))
