@@ -562,6 +562,32 @@ Window {
 
             readonly property var curChat: MessagesClient.activeChat()
             readonly property bool isImessage: (curChat.service || "iMessage") === "iMessage"
+            readonly property string bgKey: (Prefs.conversationBackgrounds && Prefs.chatBackgroundsJson !== "")
+                ? Prefs.backgroundFor(MessagesClient.activeChatGuid) : "none"
+            readonly property var bgPresets: [
+                { key: "none", label: "None", topDark: "transparent", botDark: "transparent", topLight: "transparent", botLight: "transparent", swatch: Look.dark ? "#3a3938" : "#e5e5ea" },
+                { key: "sky", label: "Sky", topDark: "#14263f", botDark: "#1b1d2a", topLight: "#d8ecff", botLight: "#eef6ff", swatch: "#5ac8fa" },
+                { key: "aurora", label: "Aurora", topDark: "#1b1a3a", botDark: "#13292d", topLight: "#e4dcff", botLight: "#d8f5ec", swatch: "#bf5af2" },
+                { key: "sunset", label: "Sunset", topDark: "#381c22", botDark: "#271b2e", topLight: "#ffe3d6", botLight: "#f5dcff", swatch: "#ff9f0a" },
+                { key: "water", label: "Water", topDark: "#112b33", botDark: "#17202b", topLight: "#d4f3f7", botLight: "#e6f2ff", swatch: "#32ade6" },
+                { key: "meadow", label: "Meadow", topDark: "#162d20", botDark: "#1a231c", topLight: "#dcf5e1", botLight: "#eef9e8", swatch: "#30d158" },
+            ]
+            readonly property var activeBg: {
+                for (let i = 0; i < bgPresets.length; i++)
+                    if (bgPresets[i].key === bgKey) return bgPresets[i];
+                return bgPresets[0];
+            }
+
+            // Optional macOS 27 Conversation Background gradient (transparent at default "none").
+            Rectangle {
+                visible: detailPane.bgKey !== "none"
+                anchors.fill: parent
+                z: -1
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: Look.dark ? detailPane.activeBg.topDark : detailPane.activeBg.topLight }
+                    GradientStop { position: 1.0; color: Look.dark ? detailPane.activeBg.botDark : detailPane.activeBg.botLight }
+                }
+            }
 
             // Floating macOS 26 contact header capsule
             Item {
@@ -769,6 +795,43 @@ Window {
                     }
 
                     Column {
+                        visible: Prefs.conversationBackgrounds
+                        width: parent.width
+                        spacing: 6
+                        Text {
+                            text: "Background"
+                            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+                            color: Look.secondary; renderType: Text.NativeRendering
+                        }
+                        Row {
+                            spacing: 8
+                            Repeater {
+                                model: detailPane.bgPresets
+                                Rectangle {
+                                    required property var modelData
+                                    readonly property bool picked: detailPane.bgKey === modelData.key
+                                    width: 24; height: 24; radius: 12
+                                    color: modelData.swatch
+                                    border.width: picked ? 2 : 0.5
+                                    border.color: picked ? Look.imessageBlue : Look.pillRim
+                                    Text {
+                                        visible: modelData.key === "none"
+                                        anchors.centerIn: parent
+                                        text: "⊘"
+                                        font.pixelSize: 12
+                                        color: Look.secondary
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: Prefs.setBackgroundFor(MessagesClient.activeChatGuid, modelData.key)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Column {
                         visible: win.sharedLinks.length > 0
                         width: parent.width
                         spacing: 4
@@ -899,13 +962,25 @@ Window {
             // Scrollable iMessage transcript
             ListView {
                 id: msgList
+                property string lastChatGuid: ""
+                property int lastCount: 0
                 anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom }
                 topMargin: 68
                 bottomMargin: 76
                 spacing: 0
                 clip: true
                 model: MessagesClient.activeMessages
-                onCountChanged: Qt.callLater(() => msgList.positionViewAtEnd())
+                onCountChanged: {
+                    const guid = MessagesClient.activeChatGuid;
+                    if (guid !== "" && guid === lastChatGuid && count > lastCount && Prefs.playSoundEffects) {
+                        const newest = MessagesClient.activeMessages[count - 1];
+                        if (newest && newest.isFromMe !== true)
+                            App.playReceivedSound(Prefs.receivedSound);
+                    }
+                    lastChatGuid = guid;
+                    lastCount = count;
+                    Qt.callLater(() => msgList.positionViewAtEnd());
+                }
 
                 delegate: Item {
                     id: msgRow
