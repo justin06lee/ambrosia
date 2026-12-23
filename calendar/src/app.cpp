@@ -31,6 +31,7 @@
 #include <QPdfWriter>
 #include <QProcess>
 #include <QQmlEngine>
+#include <QRandomGenerator>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QStyleHints>
@@ -235,7 +236,11 @@ bool App::writeFile(const QString &path, const QString &text) const
     QSaveFile target(path);
     if (!target.open(QIODevice::WriteOnly))
         return false;
-    target.write(text.toUtf8());
+    const QByteArray bytes = text.toUtf8();
+    if (target.write(bytes) != bytes.size()) {
+        target.cancelWriting();
+        return false;
+    }
     return target.commit();
 }
 
@@ -272,12 +277,26 @@ bool App::writeArchive(const QString &path, const QVariantList &calendars) const
     QString bundle = path;
     if (!bundle.endsWith(QStringLiteral(".icbu"), Qt::CaseInsensitive))
         bundle += QStringLiteral(".icbu");
-    QDir rootDir(bundle);
-    if (rootDir.exists() && !rootDir.removeRecursively())
+    const QFileInfo bundleInfo(bundle);
+    const QDir parent = bundleInfo.dir();
+    if (!parent.exists() && !QDir().mkpath(parent.absolutePath()))
         return false;
-    const QString calDirPath = bundle + QStringLiteral("/Calendars");
-    if (!QDir().mkpath(calDirPath))
+    // Stage into a sibling temp bundle and swap atomically so an existing backup
+    // is never destroyed if writing fails halfway.
+    QString staging;
+    for (int tries = 0; tries < 20 && staging.isEmpty(); ++tries) {
+        const QString name = QStringLiteral(".%1.%2.tmp").arg(bundleInfo.fileName(), QString::number(QRandomGenerator::global()->generate(), 36));
+        if (parent.mkdir(name))
+            staging = parent.filePath(name);
+    }
+    if (staging.isEmpty())
         return false;
+    auto cleanup = [&staging] { QDir(staging).removeRecursively(); };
+    const QString calDirPath = staging + QStringLiteral("/Calendars");
+    if (!QDir().mkpath(calDirPath)) {
+        cleanup();
+        return false;
+    }
 
     QJsonArray manifestCals;
     int written = 0;
@@ -289,8 +308,10 @@ bool App::writeArchive(const QString &path, const QVariantList &calendars) const
             id = QStringLiteral("calendar-%1").arg(i + 1);
         const QString fileName = id + QStringLiteral(".ics");
         const QString text = entry.value(QStringLiteral("text")).toString();
-        if (!writeFile(calDirPath + QLatin1Char('/') + fileName, text))
+        if (!writeFile(calDirPath + QLatin1Char('/') + fileName, text)) {
+            cleanup();
             return false;
+        }
         QJsonObject obj;
         obj.insert(QStringLiteral("id"), id);
         obj.insert(QStringLiteral("name"), entry.value(QStringLiteral("name")).toString());
@@ -316,16 +337,39 @@ bool App::writeArchive(const QString &path, const QVariantList &calendars) const
         "\t<integer>%2</integer>\n"
         "</dict>\n"
         "</plist>\n").arg(createdIso).arg(written);
-    if (!writeFile(bundle + QStringLiteral("/Info.plist"), plist))
+    if (!writeFile(staging + QStringLiteral("/Info.plist"), plist)) {
+        cleanup();
         return false;
+    }
 
     QJsonObject manifest;
     manifest.insert(QStringLiteral("version"), 1);
     manifest.insert(QStringLiteral("created"), createdIso);
     manifest.insert(QStringLiteral("generator"), QStringLiteral("Ambrosia Calendar"));
     manifest.insert(QStringLiteral("calendars"), manifestCals);
-    return writeFile(bundle + QStringLiteral("/manifest.json"),
-                     QString::fromUtf8(QJsonDocument(manifest).toJson(QJsonDocument::Indented)));
+    if (!writeFile(staging + QStringLiteral("/manifest.json"),
+                   QString::fromUtf8(QJsonDocument(manifest).toJson(QJsonDocument::Indented)))) {
+        cleanup();
+        return false;
+    }
+
+    QString backup;
+    if (bundleInfo.exists() || bundleInfo.isSymLink()) {
+        backup = staging + QStringLiteral(".old");
+        if (!QDir().rename(bundle, backup)) {
+            cleanup();
+            return false;
+        }
+    }
+    if (!QDir().rename(staging, bundle)) {
+        if (!backup.isEmpty())
+            QDir().rename(backup, bundle);
+        cleanup();
+        return false;
+    }
+    if (!backup.isEmpty())
+        QDir(backup).removeRecursively();
+    return true;
 }
 
 QVariantList App::readArchive(const QUrl &dir) const
@@ -720,7 +764,11 @@ bool App::writeReminders(const QString &id, const QString &text)
     QSaveFile target(path);
     if (!target.open(QIODevice::WriteOnly))
         return false;
-    target.write(text.toUtf8());
+    const QByteArray bytes = text.toUtf8();
+    if (target.write(bytes) != bytes.size()) {
+        target.cancelWriting();
+        return false;
+    }
     return target.commit();
 }
 
@@ -743,7 +791,11 @@ void App::openUrl(const QString &raw) const
     if (trimmed.isEmpty())
         return;
     const QUrl target = QUrl::fromUserInput(trimmed);
-    if (target.isValid())
+    static const QStringList allowed = {
+        QStringLiteral("http"), QStringLiteral("https"), QStringLiteral("mailto"),
+        QStringLiteral("tel"), QStringLiteral("webcal"), QStringLiteral("caldav"), QStringLiteral("geo"),
+    };
+    if (target.isValid() && allowed.contains(target.scheme().toLower()))
         QDesktopServices::openUrl(target);
 }
 
