@@ -48,9 +48,11 @@ const DIRS = [
   { path: "actions/symbolic", context: "Actions", size: 16, min: 8, max: 512 },
   { path: "mimetypes/scalable", context: "MimeTypes", size: 64, min: 32, max: 1024 },
   { path: "mimetypes/small", context: "MimeTypes", size: 16, min: 16, max: 31, scaled: true },
+  { path: "devices/scalable", context: "Devices", size: 64, min: 32, max: 1024 },
+  { path: "devices/small", context: "Devices", size: 16, min: 16, max: 31, scaled: true },
 ] as const;
 const SCALES = [2, 3];
-const [PLACES, PLACES_SMALL, PLACES_SYMBOLIC, ACTIONS, MIMES, MIMES_SMALL] = DIRS.slice(1).map((dir) => dir.path) as [string, string, string, string, string, string];
+const [PLACES, PLACES_SMALL, PLACES_SYMBOLIC, ACTIONS, MIMES, MIMES_SMALL, DEVICES, DEVICES_SMALL] = DIRS.slice(1).map((dir) => dir.path) as [string, string, string, string, string, string, string, string];
 
 const dirEntry = (dir: (typeof DIRS)[number], scale = 1) => `[${dir.path}${scale > 1 ? `@${scale}x` : ""}]
 Size=${dir.size}${scale > 1 ? `\nScale=${scale}` : ""}
@@ -252,6 +254,16 @@ export function iconTheme(drawn: Record<string, string>, art: Art): IconTheme {
     put(MIMES, kind.names, large);
     if (small) put(MIMES_SMALL, kind.names, small);
     others.push({ name: `${name}: ${kind.names[0]}`, large, small });
+  }
+
+  // Hardware devices: original aluminum/glass icons at 128×128 and crisp 16×16 small forms.
+  for (const [name, dev] of Object.entries(d.deviceIcons)) {
+    const defs = dev.defs ? `<defs>${dev.defs}</defs>\n` : "";
+    const large = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">\n${NOTE}\n${defs}${dev.art}\n</svg>\n`;
+    const small = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">\n${NOTE}\n${dev.small}\n</svg>\n`;
+    put(DEVICES, dev.names, large);
+    put(DEVICES_SMALL, dev.names, small);
+    others.push({ name: `device/${name}: ${dev.names[0]}`, large, small });
   }
 
   // A doubled screen asks for the small size's own @2x folder: the same files.

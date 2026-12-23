@@ -78,7 +78,7 @@ test("folders and files use only what Qt's SVG reader draws", () => {
 
 test("what is drawn for 32 px and up is drawn smaller too, or is good at any size", () => {
   const index = theme.files[`${ICON_THEME_ROOT}/index.theme`]!;
-  for (const context of ["places", "mimetypes"]) {
+  for (const context of ["places", "mimetypes", "devices"]) {
     expect(index).toContain(`[${context}/small@2x]\nSize=16\nScale=2\nMinSize=16\nMaxSize=31`);
     expect(theme.links[`${ICON_THEME_ROOT}/${context}/small@2x`]).toBe("small");
     // Nothing is only small: under KDE's rules it would be stretched to 256.
@@ -115,7 +115,7 @@ test("the theme takes nothing from Breeze it doesn't mean to", async () => {
   const breeze = (await Bun.file(join(import.meta.dir, "breeze-names.txt")).text()).split("\n").filter(Boolean).map((line) => line.split("/") as [string, string]);
   const context = new Map<string, Set<string>>();
   for (const [where, name] of breeze) context.set(name, (context.get(name) ?? new Set()).add(where));
-  const loose = new Set(["places", "mimetypes", "apps"]);
+  const loose = new Set(["places", "mimetypes", "apps", "devices"]);
   // An open folder and a saved search: the folder's glyph will do.
   const accepted = new Set(["folder-open-symbolic", "folder-saved-search-symbolic"]);
   const wrong = shadowed(names, context.keys()).filter(
@@ -130,4 +130,19 @@ test("a folder's color moves its blues and leaves its paper", () => {
   const red = theme.files[`${ICON_THEME_ROOT}/places/scalable/folder-red.svg`]!;
   expect(red).not.toContain("#63c4f0");
   expect(red).toContain("#ffffff");
+});
+
+test("all hardware device icons are emitted in devices/scalable and devices/small with Qt-safe SVG", () => {
+  expect(Object.keys(d.deviceIcons).length).toBeGreaterThanOrEqual(12);
+  for (const dev of Object.values(d.deviceIcons)) {
+    const canon = dev.names[0]!;
+    const large = theme.files[`${ICON_THEME_ROOT}/devices/scalable/${canon}.svg`];
+    const small = theme.files[`${ICON_THEME_ROOT}/devices/small/${canon}.svg`];
+    expect(large).toBeDefined();
+    expect(small).toBeDefined();
+    for (const svg of [large!, small!]) {
+      for (const bad of ["<filter", "clip-path", "<mask", "oklch(", "<text"])
+        expect(svg).not.toContain(bad);
+    }
+  }
 });
