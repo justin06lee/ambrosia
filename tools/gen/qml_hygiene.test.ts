@@ -781,4 +781,45 @@ describe("QML runtime hygiene", () => {
         }
         expect(leaks).toEqual([]);
     });
+
+    test("every static Glyph { name: '...' } in native apps resolves to a real key in that app's glyphs.js", () => {
+        const apps = [
+            "activity-monitor", "calendar", "disk-utility", "files", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        const missing: string[] = [];
+        for (const app of apps) {
+            const gPath = join(ROOT, app, "qml/glyphs.js");
+            let gSrc: string;
+            try { gSrc = readFileSync(gPath, "utf8"); } catch { continue; }
+            const cleanJs = gSrc.replace(/^\s*\.pragma\s+library\s*$/gm, "");
+            // Extract top-level object literal keys (works for `const paths = {`, `const glyphs = {`, `const icons = {`, `var ...`).
+            const mObj = cleanJs.match(/(?:const|var|let)\s+(paths|glyphs|icons|all)\s*=/);
+            if (!mObj) continue;
+            const tableName = mObj[1];
+            let keys: Set<string>;
+            try {
+                const obj = new Function(`${cleanJs}\nreturn ${tableName};`)();
+                keys = new Set(Object.keys(obj ?? {}));
+            } catch {
+                continue;
+            }
+            for (const file of collectQml(join(ROOT, app, "qml"))) {
+                const src = readFileSync(file, "utf8");
+                // Match `Glyph { ... name: "foo" ... }` blocks (single-line or short multi-line without nested braces).
+                for (const gm of src.matchAll(/\bGlyph\s*\{([^{}]*)\}/g)) {
+                    const body = gm[1] ?? "";
+                    const nm = body.match(/\bname\s*:\s*"([A-Za-z0-9_-]+)"(?!\s*\+)/);
+                    if (!nm) continue;
+                    const gName = nm[1] ?? "";
+                    if (!keys.has(gName)) {
+                        const lineNum = src.slice(0, gm.index ?? 0).split("\n").length;
+                        missing.push(`${relative(ROOT, file)}:${lineNum}: Glyph name "${gName}" not in ${app}/qml/glyphs.js`);
+                    }
+                }
+            }
+        }
+        expect(missing).toEqual([]);
+    });
 });
