@@ -229,11 +229,28 @@ Item {
         burn(index);
         changed(App.removeBackground(source, quarter), quarter);
     }
+    property string liveTextToast: ""
+    Timer {
+        id: liveTextToastTimer
+        interval: 2600
+        onTriggered: view.liveTextToast = ""
+    }
     function copySubject() {
         if (!editable)
             return;
         burn(index);
-        App.copySubject(source, quarter);
+        if (App.copySubject(source, quarter)) {
+            liveTextToast = "Copied Subject";
+            liveTextToastTimer.restart();
+        }
+    }
+    function copyLiveText() {
+        if (!editable)
+            return;
+        burn(index);
+        const recognized = App.copyLiveText(source, quarter);
+        liveTextToast = recognized !== "" ? "Copied Live Text" : "No text found in image";
+        liveTextToastTimer.restart();
     }
     function resize(width, height, dpi, resample) {
         if (!editable)
@@ -948,6 +965,7 @@ Item {
                         items.push({ text: "Copy", value: "copy" });
                     if (view.editable) {
                         items.push({ text: "Copy Subject", value: "copySubject" });
+                        items.push({ text: "Copy Live Text", value: "copyLiveText" });
                         items.push({ text: "Remove Background", value: "removeBackground" });
                         if (view.selected)
                             items.push({ text: "Crop", value: "crop" });
@@ -1090,6 +1108,7 @@ Item {
         onChosen: (value) => {
             if (value === "copy") view.copy();
             else if (value === "copySubject") view.copySubject();
+            else if (value === "copyLiveText") view.copyLiveText();
             else if (value === "removeBackground") view.removeBackground();
             else if (value === "crop") view.crop();
             else if (value === "actualSize") view.actualSize();
@@ -1099,6 +1118,27 @@ Item {
             else if (value === "rotateLeft") view.rotate(-1);
             else if (value === "rotateRight") view.rotate(1);
             else if (value === "inspect") view.window.inspect();
+        }
+    }
+
+    // Transient macOS feedback pill for Copy Subject / Copy Live Text (0 px when idle).
+    Rectangle {
+        visible: view.liveTextToast !== ""
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 18 }
+        width: ltLbl.implicitWidth + 24
+        height: 30
+        radius: 15
+        color: "#dd1e1e20"
+        border.width: 0.5
+        border.color: Qt.rgba(1, 1, 1, 0.22)
+        z: 20
+        Label {
+            id: ltLbl
+            anchors.centerIn: parent
+            text: view.liveTextToast
+            font.pixelSize: 12
+            font.weight: Font.Medium
+            color: "#ffffff"
         }
     }
 

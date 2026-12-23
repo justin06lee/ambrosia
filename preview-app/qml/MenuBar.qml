@@ -190,6 +190,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Flip Vertical"; enabled: bar.preview.editable; onTriggered: bar.view.flip(false) }
         Platform.MenuItem { text: "Crop"; shortcut: "Ctrl+K"; enabled: bar.preview.editable && (bar.view?.selected ?? false); onTriggered: bar.preview.act("crop", () => bar.view.crop()) }
         Platform.MenuItem { text: "Copy Subject"; enabled: bar.preview.editable; onTriggered: bar.preview.act("copySubject", () => bar.view.copySubject()) }
+        Platform.MenuItem { text: "Copy Live Text"; enabled: bar.preview.editable; onTriggered: bar.preview.act("copyLiveText", () => bar.view.copyLiveText()) }
         Platform.MenuItem { text: "Remove Background"; shortcut: "Ctrl+Shift+K"; enabled: bar.preview.editable; onTriggered: bar.preview.act("removeBackground", () => bar.view.removeBackground()) }
     }
     Menu {

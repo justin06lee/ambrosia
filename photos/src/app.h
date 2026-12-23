@@ -71,6 +71,8 @@ public:
     Q_INVOKABLE void share(const QString &target, const QStringList &paths) const;
     // Image ▸ Copy Subject: lifts subject from background as a transparent PNG to clipboard.
     Q_INVOKABLE bool copySubject(const QString &path) const;
+    // Image ▸ Copy Live Text: OCRs text in the photo via local tesseract and copies it to clipboard.
+    Q_INVOKABLE QString copyLiveText(const QString &path) const;
     // While a slideshow plays, the screen neither dims nor locks
     // (org.freedesktop.ScreenSaver, as a film's player asks).
     Q_INVOKABLE void stayAwake(bool on);

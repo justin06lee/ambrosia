@@ -6,6 +6,7 @@
 #include "../../kit/resume.h"
 #include "../../kit/alert.h"
 #include "../../kit/share.h"
+#include "../../kit/livetext.h"
 #include "../../kit/wallpaper.h"
 #include "edits.h"
 #include "info.h"
@@ -584,6 +585,19 @@ bool App::copySubject(const QUrl &file, int quarterTurns)
         mime->setData(QStringLiteral("image/png"), png);
     QGuiApplication::clipboard()->setMimeData(mime);
     return true;
+}
+
+QString App::copyLiveText(const QUrl &file, int quarterTurns)
+{
+    QImage src = Edits::read(file.toLocalFile());
+    if (src.isNull())
+        return {};
+    if (quarterTurns % 4 != 0)
+        src = src.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
+    const QString text = kitExtractLiveText(src);
+    if (!text.isEmpty())
+        QGuiApplication::clipboard()->setText(text);
+    return text;
 }
 
 namespace {
