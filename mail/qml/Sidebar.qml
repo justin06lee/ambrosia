@@ -12,9 +12,14 @@ Item {
     required property Window window
     property string mailbox: "inbox"
     property int rev: 0
+    property var smartMailboxes: []
+    property var smartCountFn: null
     signal selectMailbox(string key)
     signal addAccountRequested()
     signal exportMailboxRequested()
+    signal newSmartMailboxRequested()
+    signal editSmartMailboxRequested(string smartId)
+    signal deleteSmartMailboxRequested(string smartId)
 
     width: Look.sidebarWidth
     clip: true
@@ -136,6 +141,10 @@ Item {
                     if (mouse.button === Qt.LeftButton)
                         sidebar.selectMailbox(br.key);
                 }
+                onDoubleClicked: mouse => {
+                    if (mouse.button === Qt.LeftButton && br.key.startsWith("smart:"))
+                        sidebar.editSmartMailboxRequested(br.key.slice(6));
+                }
             }
         }
 
@@ -172,6 +181,16 @@ Item {
 
                 SectionHead { text: "Smart Mailboxes" }
                 BoxRow { key: "unread";  iconName: "inbox";   label: "Unread";     badgeCount: (sidebar.rev, MailStore.countFor("unread", true)) }
+                Repeater {
+                    model: sidebar.smartMailboxes
+                    BoxRow {
+                        required property var modelData
+                        key: "smart:" + modelData.id
+                        iconName: "smart"
+                        label: modelData.name || "Smart Mailbox"
+                        badgeCount: (sidebar.rev, sidebar.smartCountFn ? sidebar.smartCountFn(modelData) : 0)
+                    }
+                }
 
                 SectionHead { text: "On My Mac" }
                 BoxRow { key: "account:On My Mac"; iconName: "folder"; label: "On My Mac"; badgeCount: (sidebar.rev, MailStore.countFor("account:On My Mac", false)) }
@@ -212,8 +231,24 @@ Item {
     Platform.Menu {
         id: boxMenu
         property string targetBox: "inbox"
+        readonly property bool isSmart: targetBox.startsWith("smart:")
+        readonly property string smartId: isSmart ? targetBox.slice(6) : ""
+
+        Platform.MenuItem {
+            visible: boxMenu.isSmart
+            text: "Edit Smart Mailbox…"
+            onTriggered: sidebar.editSmartMailboxRequested(boxMenu.smartId)
+        }
+        Platform.MenuItem {
+            visible: boxMenu.isSmart
+            text: "Delete Smart Mailbox"
+            onTriggered: sidebar.deleteSmartMailboxRequested(boxMenu.smartId)
+        }
+        Platform.MenuSeparator { visible: boxMenu.isSmart }
+        Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: sidebar.newSmartMailboxRequested() }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get New Mail"; onTriggered: MailStore.syncAll() }
-        Platform.MenuItem { text: "Mark All Messages as Read"; onTriggered: MailStore.markAllRead(boxMenu.targetBox) }
+        Platform.MenuItem { text: "Mark All Messages as Read"; visible: !boxMenu.isSmart; onTriggered: MailStore.markAllRead(boxMenu.targetBox) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Export Mailbox…"; onTriggered: sidebar.exportMailboxRequested() }
         Platform.MenuSeparator { visible: boxMenu.targetBox === "trash" }

@@ -94,9 +94,112 @@ Window {
         }
     }
 
+    readonly property var smartMailboxes: {
+        try {
+            const parsed = JSON.parse(Prefs.smartMailboxesJson || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    function saveSmartMailboxes(list) {
+        Prefs.smartMailboxesJson = JSON.stringify(list);
+        rev += 1;
+    }
+    function createSmartMailbox(name, matchMode, rules, includeTrash, includeSent) {
+        const id = "smb-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+        const next = smartMailboxes.concat([{
+            id: id,
+            name: String(name || "Smart Mailbox").trim(),
+            matchMode: matchMode === "all" ? "all" : "any",
+            rules: Array.isArray(rules) ? rules : [],
+            includeTrash: Boolean(includeTrash),
+            includeSent: Boolean(includeSent)
+        }]);
+        saveSmartMailboxes(next);
+        mailbox = "smart:" + id;
+        selectedId = "";
+    }
+    function updateSmartMailbox(id, name, matchMode, rules, includeTrash, includeSent) {
+        const next = smartMailboxes.map(s => s.id === id ? ({
+            id: id,
+            name: String(name || "Smart Mailbox").trim(),
+            matchMode: matchMode === "all" ? "all" : "any",
+            rules: Array.isArray(rules) ? rules : [],
+            includeTrash: Boolean(includeTrash),
+            includeSent: Boolean(includeSent)
+        }) : s);
+        saveSmartMailboxes(next);
+    }
+    function editSmartMailbox(id) {
+        const smb = smartMailboxes.find(s => s.id === id);
+        if (smb)
+            smartMailboxSheet.openEdit(smb);
+    }
+    function deleteSmartMailbox(id) {
+        saveSmartMailboxes(smartMailboxes.filter(s => s.id !== id));
+        if (mailbox === ("smart:" + id)) {
+            mailbox = "inbox";
+            selectedId = "";
+        }
+    }
+    function matchesSmartRule(m, r) {
+        const val = String(r.value || "").trim().toLowerCase();
+        if (val === "") return true;
+        const field = String(r.field || "From");
+        let hay = "";
+        if (field === "From") hay = String(m.from || m.sender || "");
+        else if (field === "To") hay = String(m.to || "") + " " + String(m.cc || "");
+        else if (field === "Subject") hay = String(m.subject || "");
+        else if (field === "Date Received") hay = String(m.dateLabel || m.date || "");
+        else hay = [m.from || m.sender || "", m.to || "", m.cc || "", m.subject || "", m.body || ""].join(" ");
+        const h = hay.toLowerCase();
+        const op = String(r.op || "contains");
+        if (op === "does not contain") return h.indexOf(val) < 0;
+        if (op === "begins with") return h.startsWith(val);
+        if (op === "ends with") return h.endsWith(val);
+        if (op === "is equal to") return h.trim() === val;
+        return h.indexOf(val) >= 0;
+    }
+    function matchesSmartMailbox(m, smb) {
+        if (!m || !smb) return false;
+        const mb = String(m.mailbox || "inbox");
+        if (mb === "trash" && !smb.includeTrash) return false;
+        if (mb === "sent" && !smb.includeSent) return false;
+        const rules = Array.isArray(smb.rules) ? smb.rules : [];
+        if (rules.length === 0) return true;
+        if (smb.matchMode === "all")
+            return rules.every(r => matchesSmartRule(m, r));
+        return rules.some(r => matchesSmartRule(m, r));
+    }
+    function smartMailboxCount(smb) {
+        if (!smb) return 0;
+        const all = MailStore.messages || [];
+        let n = 0;
+        for (let i = 0; i < all.length; ++i)
+            if (matchesSmartMailbox(all[i], smb)) n += 1;
+        return n;
+    }
+
     readonly property var listed: {
         rev;
-        let arr = MailStore.filtered(mailbox, category, searchQuery, filterEnabled && unreadOnly).slice();
+        let arr;
+        if (mailbox.startsWith("smart:")) {
+            const sid = mailbox.slice(6);
+            const smb = smartMailboxes.find(s => s.id === sid);
+            const q = searchQuery.trim().toLowerCase();
+            arr = (MailStore.messages || []).filter(m => {
+                if (!matchesSmartMailbox(m, smb)) return false;
+                if (filterEnabled && unreadOnly && m.read) return false;
+                if (q !== "") {
+                    const hay = [m.sender || "", m.from || "", m.subject || "", m.body || ""].join(" ").toLowerCase();
+                    if (hay.indexOf(q) < 0) return false;
+                }
+                return true;
+            });
+        } else {
+            arr = MailStore.filtered(mailbox, category, searchQuery, filterEnabled && unreadOnly).slice();
+        }
         if (filterEnabled) {
             if (flaggedOnly)
                 arr = arr.filter(m => Boolean(m.flagged));
@@ -112,11 +215,25 @@ Window {
         return arr;
     }
     readonly property var currentMsg: (rev, selectedId !== "" ? MailStore.messageById(selectedId) : ({}))
-    readonly property int unreadCount: (rev, MailStore.countFor(mailbox, true))
+    readonly property int unreadCount: {
+        rev;
+        if (mailbox.startsWith("smart:")) {
+            let n = 0;
+            for (let i = 0; i < listed.length; ++i)
+                if (!listed[i].read) n += 1;
+            return n;
+        }
+        return MailStore.countFor(mailbox, true);
+    }
 
     function mailboxTitle() {
         const names = { inbox: "Inbox", vip: "VIPs", drafts: "All Drafts", sent: "Sent", flagged: "Flagged", archive: "Archive", junk: "Junk", trash: "Trash", unread: "Unread" };
         if (mailbox.startsWith("account:")) return mailbox.slice(8);
+        if (mailbox.startsWith("smart:")) {
+            const sid = mailbox.slice(6);
+            const smb = smartMailboxes.find(s => s.id === sid);
+            return smb ? smb.name : "Smart Mailbox";
+        }
         return names[mailbox] || "Mail";
     }
     function categoryTitle() {
@@ -650,9 +767,14 @@ Window {
             window: win
             mailbox: win.mailbox
             rev: win.rev
+            smartMailboxes: win.smartMailboxes
+            smartCountFn: win.smartMailboxCount
             onSelectMailbox: key => { win.mailbox = key; win.selectedId = ""; }
             onAddAccountRequested: win.openAddAccount()
             onExportMailboxRequested: win.exportCurrentMailbox()
+            onNewSmartMailboxRequested: win.openNewSmartMailbox()
+            onEditSmartMailboxRequested: id => win.editSmartMailbox(id)
+            onDeleteSmartMailboxRequested: id => win.deleteSmartMailbox(id)
         }
 
         // Pane 2: Message List (392 pt wide, matching macOS 26.6.2 Mail hairline at x=608 pt!)
@@ -1412,7 +1534,12 @@ Window {
         }
         AccountSheet { id: accountSheet; visible: false }
         NewMailboxSheet { id: newMailboxSheet; visible: false }
-        SmartMailboxSheet { id: smartMailboxSheet; visible: false }
+        SmartMailboxSheet {
+            id: smartMailboxSheet
+            visible: false
+            onCreated: (name, matchMode, rules, includeTrash, includeSent) => win.createSmartMailbox(name, matchMode, rules, includeTrash, includeSent)
+            onUpdated: (id, name, matchMode, rules, includeTrash, includeSent) => win.updateSmartMailbox(id, name, matchMode, rules, includeTrash, includeSent)
+        }
         ConnectionDoctorSheet { id: connectionDoctorSheet; visible: false }
         PreviousRecipientsSheet { id: previousRecipientsSheet; visible: false }
         NewFavoriteSheet { id: newFavoriteSheet; visible: false }
