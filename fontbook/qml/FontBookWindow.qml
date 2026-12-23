@@ -449,9 +449,24 @@ Window {
     property string typed: ""
     property real typedAt: 0
     function keyPressed(event) {
+        const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        const page = opened !== "";
+        if (cmd && !(event.modifiers & Qt.AltModifier)) {
+            if (event.key === Qt.Key_Period) {
+                if (page) back();
+                else if (toolbar.search.text !== "") toolbar.search.text = "";
+                else selected = "";
+                event.accepted = true;
+                return;
+            }
+            if (event.key === Qt.Key_BracketLeft && page) {
+                back();
+                event.accepted = true;
+                return;
+            }
+        }
         if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))
             return;
-        const page = opened !== "";
         switch (event.key) {
         case Qt.Key_Left:
             if (page) step(-1);
@@ -473,8 +488,14 @@ Window {
             break;
         case Qt.Key_PageUp: if (!page) move(-(pane?.perRow ?? 1) * (pane?.pageRows ?? 1)); else return; break;
         case Qt.Key_PageDown: if (!page) move((pane?.perRow ?? 1) * (pane?.pageRows ?? 1)); else return; break;
-        case Qt.Key_Home: if (!page) move(-listedFamilies.length); else return; break;
-        case Qt.Key_End: if (!page) move(listedFamilies.length); else return; break;
+        case Qt.Key_Home:
+            if (page) openedStyle = 0;
+            else move(-listedFamilies.length);
+            break;
+        case Qt.Key_End:
+            if (page) openedStyle = Math.max(0, (openedFamily?.styles.length ?? 1) - 1);
+            else move(listedFamilies.length);
+            break;
         case Qt.Key_Return:
         case Qt.Key_Enter:
             if (!page && selected !== "") open(selected);

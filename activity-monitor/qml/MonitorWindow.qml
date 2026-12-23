@@ -354,11 +354,51 @@ Window {
         maximized ? showNormal() : showMaximized();
     }
     function keyPressed(event) {
+        const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        if (cmd && !(event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Period) {
+            if (toolbar.search.text !== "")
+                toolbar.search.text = "";
+            else {
+                selected = -1;
+                selectedPids = [];
+                anchorPid = -1;
+            }
+            event.accepted = true;
+            return;
+        }
         if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))
             return;
         switch (event.key) {
         case Qt.Key_Up: move(-1); break;
         case Qt.Key_Down: move(1); break;
+        case Qt.Key_Left:
+            if (category === "hierarchy" && selected >= 0) {
+                const cur = rows.find(p => p.pid === selected);
+                if (cur && cur.hasChildren && !cur.collapsed) {
+                    toggleCollapsed(cur.pid);
+                } else if (cur && cur.ppid > 0 && rows.some(p => p.pid === cur.ppid)) {
+                    selected = cur.ppid;
+                    selectedPids = [cur.ppid];
+                    anchorPid = cur.ppid;
+                    table.reveal(selected);
+                } else {
+                    return;
+                }
+            } else {
+                return;
+            }
+            break;
+        case Qt.Key_Right:
+            if (category === "hierarchy" && selected >= 0) {
+                const cur = rows.find(p => p.pid === selected);
+                if (cur && cur.hasChildren && cur.collapsed)
+                    toggleCollapsed(cur.pid);
+                else
+                    return;
+            } else {
+                return;
+            }
+            break;
         case Qt.Key_PageUp: move(-table.pageRows); break;
         case Qt.Key_PageDown: move(table.pageRows); break;
         case Qt.Key_Home: move(-rows.length); break;
