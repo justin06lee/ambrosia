@@ -835,4 +835,33 @@ describe("rich copy/paste and repeating subtask reset", () => {
         expect(imported.reminders[0].tags).toEqual(["home"]);
         expect(R.importIcsList("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n", "Empty", [], 0, now)).toBeNull();
     });
+
+    test("Smart Groceries auto-categorizes items into aisle sections and persists X-AMBROSIA-LIST-TYPE", () => {
+        expect(R.groceryCategory("Organic Milk")).toBe("Dairy, Eggs & Cheese");
+        expect(R.groceryCategory("Bananas")).toBe("Produce");
+        expect(R.groceryCategory("Sourdough Bread")).toBe("Bakery & Bread");
+        expect(R.groceryCategory("Chicken Breast")).toBe("Meat & Seafood");
+        expect(R.groceryCategory("Paper Towels")).toBe("Household");
+        expect(R.groceryCategory("Pay electricity bill")).toBe("");
+
+        const groc = list("groceries", "Groceries", [
+            reminder("Milk"),
+            reminder("Spinach"),
+            reminder("Eggs"),
+            reminder("Olive oil"),
+        ]);
+        groc.listType = "groceries";
+        const moved = R.categorizeGroceries(groc, now);
+        expect(moved).toBe(4);
+        expect(groc.sections.map(s => s.name)).toEqual(["Dairy, Eggs & Cheese", "Produce", "Pantry"]);
+        // Milk and Eggs share the same Dairy section
+        expect(groc.reminders[0].section).toBe(groc.reminders[2].section);
+
+        // Round-trip X-AMBROSIA-LIST-TYPE:GROCERIES through ICS
+        const ics = R.writeList(groc);
+        expect(ics).toContain("X-AMBROSIA-LIST-TYPE:GROCERIES");
+        const reread = R.parseList(ics, "groceries", now);
+        expect(reread.listType).toBe("groceries");
+        expect(reread.sections.map(s => s.name)).toEqual(["Dairy, Eggs & Cheese", "Produce", "Pantry"]);
+    });
 });

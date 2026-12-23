@@ -493,6 +493,14 @@ Window {
                         at.reminder.tags = Logic.cleanTags(at.reminder.tags.concat(typed.tags));
                         if (dated.due !== null)
                             at.reminder.due = dated.due;
+                        if (at.list.listType === "groceries" && at.reminder.parent === "") {
+                            const aisle = Logic.groceryCategory(title);
+                            if (aisle !== "") {
+                                const sec = Logic.ensureSection(at.list, aisle, Date.now());
+                                if (sec)
+                                    at.reminder.section = sec.id;
+                            }
+                        }
                         Logic.touch(at.reminder, Date.now());
                     };
                     // (One just made: making it and naming it are one.)
@@ -510,6 +518,27 @@ Window {
         return kept;
     }
     // A reminder removed; one just made and never named, without a trace.
+    function setListType(kind) {
+        const list = currentList;
+        if (list === null)
+            return;
+        const next = kind === "groceries" ? "groceries" : "standard";
+        if (list.listType === next)
+            return;
+        change([list.id], () => {
+            list.listType = next;
+            if (next === "groceries")
+                Logic.categorizeGroceries(list, Date.now());
+        });
+    }
+    function categorizeCurrentGroceries() {
+        const list = currentList;
+        if (list === null)
+            return;
+        change([list.id], () => {
+            Logic.categorizeGroceries(list, Date.now());
+        });
+    }
     function drop(key) {
         const at = find(key);
         if (at === null)
