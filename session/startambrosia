@@ -26,22 +26,29 @@ rm -rf "$names/next"
 for kind in applications kglobalaccel; do
   mkdir -p "$names/$kind" "$names/next/$kind"
 done
-while read -r id name; do
-  case $id in '' | '#'*) continue ;; esac
-  for kind in applications kglobalaccel; do
-    for dir in $(printf '%s' "$data_dirs" | tr ':' ' '); do
-      [ -r "$dir/$kind/$id.desktop" ] || continue
-      # The name in the entry's own group; an action's name is its own.
-      awk -v name="$name" '
-        /^\[/ { main = ($0 == "[Desktop Entry]") }
-        main && /^Name\[/ { next }
-        main && /^Name=/ { print "Name=" name; next }
-        main && /^X-KDE-Shortcuts=/ && /Ctrl\+Alt\+/ { next }
-        { print }' "$dir/$kind/$id.desktop" > "$names/next/$kind/$id.desktop"
-      break
+if [ -r /usr/share/ambrosia/mac-names ]; then
+  while read -r id name; do
+    case $id in '' | '#'*) continue ;; esac
+    for kind in applications kglobalaccel; do
+      old_ifs=$IFS
+      IFS=:
+      set -f
+      for dir in $data_dirs; do
+        [ -n "$dir" ] && [ -r "$dir/$kind/$id.desktop" ] || continue
+        # The name in the entry's own group; an action's name is its own.
+        awk -v name="$name" '
+          /^\[/ { main = ($0 == "[Desktop Entry]") }
+          main && /^Name\[/ { next }
+          main && /^Name=/ { print "Name=" name; next }
+          main && /^X-KDE-Shortcuts=/ && /Ctrl\+Alt\+/ { next }
+          { print }' "$dir/$kind/$id.desktop" > "$names/next/$kind/$id.desktop"
+        break
+      done
+      set +f
+      IFS=$old_ifs
     done
-  done
-done < /usr/share/ambrosia/mac-names
+  done < /usr/share/ambrosia/mac-names
+fi
 for kind in applications kglobalaccel; do
   for old in "$names/$kind"/*.desktop; do
     [ -e "$old" ] && [ ! -e "$names/next/$kind/${old##*/}" ] && rm -f "$old"
@@ -73,11 +80,13 @@ keep_current() { # file group key
     kwriteconfig6 --file "$config/kdedefaults/$1" --group "$2" --key "$3" --delete
   fi
 }
-keep_current kwinrc org.kde.kdecoration2 library
-keep_current kwinrc org.kde.kdecoration2 theme
-keep_current kdeglobals Icons Theme
-keep_current kdeglobals KDE widgetStyle
-keep_current kcminputrc Mouse cursorTheme
+if [ -r "$lnf" ] && command -v kreadconfig6 >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/null 2>&1; then
+  keep_current kwinrc org.kde.kdecoration2 library
+  keep_current kwinrc org.kde.kdecoration2 theme
+  keep_current kdeglobals Icons Theme
+  keep_current kdeglobals KDE widgetStyle
+  keep_current kcminputrc Mouse cursorTheme
+fi
 # Ambrosia's frame used to be an Aurorae theme the shell wrote into the user's
 # own kwinrc; that copy would outrank the plugin, so it goes. A decoration the
 # user picked stays.

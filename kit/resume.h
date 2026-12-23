@@ -66,8 +66,10 @@ inline bool kitKeeping()
 
 inline QString kitKeptPath(const QString &app)
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/ambrosia/") + app
-        + QStringLiteral("-windows.json");
+    QString state = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+    if (state.isEmpty())
+        state = QDir::homePath() + QStringLiteral("/.local/state");
+    return state + QStringLiteral("/ambrosia/") + app + QStringLiteral("-windows.json");
 }
 
 inline QJsonArray kitKeptWindows(const QString &app)
@@ -90,7 +92,11 @@ inline void kitKeepWindow(const QString &app, const QStringList &files)
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
         return;
-    file.write(QJsonDocument(QJsonObject{{QStringLiteral("windows"), windows}}).toJson());
+    const QByteArray payload = QJsonDocument(QJsonObject{{QStringLiteral("windows"), windows}}).toJson();
+    if (file.write(payload) != payload.size()) {
+        file.cancelWriting();
+        return;
+    }
     file.commit();
 }
 

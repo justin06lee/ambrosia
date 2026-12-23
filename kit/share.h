@@ -21,9 +21,10 @@
 inline QString kitShareNormalizePath(const QString &raw)
 {
     const QUrl u(raw);
-    if (u.isLocalFile())
-        return u.toLocalFile();
-    return raw;
+    const QString local = u.isLocalFile() ? u.toLocalFile() : raw;
+    if (local.isEmpty())
+        return {};
+    return QFileInfo(local).absoluteFilePath();
 }
 
 inline void kitShareFiles(const QString &target, const QStringList &rawPaths, const QString &subject = QString())
@@ -123,11 +124,16 @@ inline void kitShareText(const QString &target, const QString &subject, const QS
             QTemporaryFile tmp(QDir::tempPath() + QStringLiteral("/ambrosia-share-note-XXXXXX.txt"));
             tmp.setAutoRemove(false);
             if (tmp.open()) {
-                tmp.write(combined.toUtf8());
-                tmp.flush();
+                const QByteArray payload = combined.toUtf8();
+                const bool wroteAll = (tmp.write(payload) == payload.size()) && tmp.flush();
                 const QString path = tmp.fileName();
                 tmp.close();
-                QProcess::startDetached(exe, {path});
+                if (wroteAll) {
+                    QProcess::startDetached(exe, {path});
+                } else {
+                    QFile::remove(path);
+                    QProcess::startDetached(exe, {QStringLiteral("--new")});
+                }
             } else {
                 QProcess::startDetached(exe, {QStringLiteral("--new")});
             }
