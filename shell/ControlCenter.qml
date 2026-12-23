@@ -643,7 +643,7 @@ Item {
                 sink.audio.volume = value;
             }
             onReleased: {
-                if (Settings.uiSoundEffects && sink?.audio && !sink.audio.muted && sink.audio.volume > 0.001)
+                if (sink?.audio && !sink.audio.muted && sink.audio.volume > 0.001)
                     Session.sound("audio-volume-change");
             }
             onLowIconClicked: { if (sink?.audio) sink.audio.muted = !sink.audio.muted; }
@@ -651,7 +651,7 @@ Item {
                 if (!sink?.audio) return;
                 sink.audio.muted = false;
                 sink.audio.volume = Math.min(1, sink.audio.volume + 0.1);
-                if (Settings.uiSoundEffects) Session.sound("audio-volume-change");
+                Session.sound("audio-volume-change");
             }
             onEndClicked: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "sound", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("sound"); }
