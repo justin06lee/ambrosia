@@ -27,8 +27,9 @@ after.timeout.connect(() => {
 });
 
 function watch(window) {
+    if (!window) return;
     window.hiddenByShowDesktopChanged.connect(() => {
-        if (!ours && !after.active) {
+        if (!window.deleted && !ours && !after.active) {
             after.start();
         }
     });

@@ -41,6 +41,7 @@ function spaceOf(desktop) {
 }
 
 function enter(window) {
+    if (!window || window.deleted) return;
     const id = String(window.internalId);
     if (spaces.has(id) || !window.normalWindow) return;
     const everywhere = window.onAllDesktops;
@@ -76,7 +77,7 @@ function leave(window) {
     const back = (space.from && space.from !== space.space && all.indexOf(space.from) >= 0) ? space.from : fallback;
     // Whatever else is on it (the app's dialogs) goes back too.
     for (const other of workspace.windowList()) {
-        if (other.deleted || other.onAllDesktops) continue;
+        if (!other || other.deleted || other.onAllDesktops || !other.desktops) continue;
         if (other.desktops.indexOf(space.space) >= 0)
             other.desktops = other === window && space.everywhere ? [] : [back];
     }
@@ -108,12 +109,13 @@ function fits(window) {
 }
 
 function sameApp(one, other) {
+    if (!one || !other) return false;
     return (one.pid > 0 && one.pid === other.pid)
         || (one.resourceClass !== "" && String(one.resourceClass) === String(other.resourceClass));
 }
 
 function watch(window) {
-    if (!window.normalWindow) return;
+    if (!window || !window.normalWindow) return;
     window.fullScreenChanged.connect(() => later(() => {
         if (window.deleted) return;
         if (window.fullScreen) enter(window);
@@ -137,12 +139,14 @@ function watch(window) {
     // Opened while a full-screen Space is shown, and not that app's: to
     // the desktop the Space was made from.
     const shown = spaceOf(workspace.currentDesktop);
-    if (shown && !window.onAllDesktops && !sameApp(window, shown.window) && window.desktops.indexOf(shown.space) >= 0) {
+    if (shown && shown.window && !shown.window.deleted && !window.onAllDesktops && !sameApp(window, shown.window) && window.desktops.indexOf(shown.space) >= 0) {
         const all = workspace.desktops;
-        const back = all.indexOf(shown.from) >= 0 ? shown.from : all[0];
-        window.desktops = [back];
-        workspace.currentDesktop = back;
-        workspace.activeWindow = window;
+        const back = all.indexOf(shown.from) >= 0 ? shown.from : (all.find(d => d !== shown.space) || all[0]);
+        if (back) {
+            window.desktops = [back];
+            workspace.currentDesktop = back;
+            workspace.activeWindow = window;
+        }
     }
 }
 

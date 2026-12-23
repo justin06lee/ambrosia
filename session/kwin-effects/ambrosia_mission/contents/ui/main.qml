@@ -33,7 +33,7 @@ KWin.SceneEffect {
         }
         if (what === "app") {
             const front = KWin.Workspace.activeWindow;
-            if (!front || front.skipSwitcher || !(front.normalWindow || front.dialog)) return;
+            if (!front || front.deleted || front.skipSwitcher || !(front.normalWindow || front.dialog)) return;
             appClass = front.resourceClass;
         }
         leave.stop();

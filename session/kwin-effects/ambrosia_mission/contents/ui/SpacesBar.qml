@@ -44,7 +44,7 @@ Item {
     readonly property int closedHeight: Theme.size.mission.bar
     readonly property int openHeight: 146
     readonly property int shotHeight: 92
-    readonly property int shotWidth: Math.round(91.125 * aspect)
+    readonly property int shotWidth: Math.max(40, Math.round(91.125 * (Number.isFinite(aspect) && aspect > 0 ? aspect : 16 / 9)))
 
     readonly property color ringAccent: Theme.accentName === "blue" ? "#3b99fc" : Theme.accent.bg
     // Highlighted while a window is dragged over the + button to make a new Space.
@@ -117,13 +117,13 @@ Item {
 
                 required property int index
                 required property var modelData
-                readonly property bool current: modelData.current === true
+                readonly property bool current: Boolean(modelData && modelData.current === true)
 
                 width: name.implicitWidth + (bar.shotWidth - name.implicitWidth) * bar.reveal
                 height: bar.height
                 opacity: bar.dragFrom === space.index ? 0.55 : 1.0
                 Accessible.role: Accessible.PageTab
-                Accessible.name: String(space.modelData.name ?? "")
+                Accessible.name: String((space.modelData && space.modelData.name) ?? "")
                 Accessible.selected: space.current
 
                 // Drop-target indicator when dragging another Space onto this slot.
@@ -220,7 +220,7 @@ Item {
                     y: (bar.closedHeight - height) / 2 * (1 - bar.reveal)
                         + (bar.pad + bar.shotHeight) * bar.reveal
                     height: bar.nameRow
-                    text: space.modelData.name
+                    text: String((space.modelData && space.modelData.name) ?? "")
                     style: Theme.text.callout
                     font.weight: Font.Normal
                     color: Theme.dark

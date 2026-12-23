@@ -20,7 +20,8 @@ let openTime = animationTime(snappy);
 let slideTime = animationTime(350);
 
 function readConfig() {
-    openTime = animationTime(effect.readConfig("Duration", 0) || snappy);
+    const cfg = Number(effect.readConfig("Duration", 0));
+    openTime = animationTime(Number.isFinite(cfg) && cfg > 0 ? cfg : snappy);
     slideTime = animationTime(350);
 }
 
@@ -46,6 +47,9 @@ function opens(window) {
 // What is behind a see-through window stays blurred while the window is
 // drawn smaller than it is.
 function hold(window, on) {
+    if (!window || window.deleted) {
+        return;
+    }
     window.setData(Effect.WindowForceBlurRole, on ? true : null);
     window.setData(Effect.WindowForceBackgroundContrastRole, on ? true : null);
 }
@@ -125,7 +129,7 @@ function appOf(window) {
 // The windows an app is hidden by: not the shell's own, which no switcher
 // lists either.
 function hides(window) {
-    return window.managed && !window.deleted && !window.skipSwitcher
+    return !!window && window.managed && !window.deleted && !window.skipSwitcher
         && (window.normalWindow || window.dialog);
 }
 
@@ -271,6 +275,9 @@ registerShortcut("Ambrosia Show Without Motion", "Bring the Next Windows Back at
 // Nothing here can raise a window without giving it the keyboard, so each
 // is brought forward in turn, as the Dock does it.
 function forward(front) {
+    if (!front || front.deleted) {
+        return;
+    }
     const app = appOf(front);
     if (!app) {
         return;
@@ -283,9 +290,13 @@ function forward(front) {
     busy = true;
     try {
         for (const other of rest) {
-            effects.activeWindow = other;
+            if (!other.deleted) {
+                effects.activeWindow = other;
+            }
         }
-        effects.activeWindow = front;
+        if (!front.deleted) {
+            effects.activeWindow = front;
+        }
     } finally {
         busy = false;
     }
@@ -346,6 +357,9 @@ effects.windowDeleted.connect(window => {
     }
     if (window.ambrosiaHeld) {
         delete window.ambrosiaHeld;
+    }
+    if (window.ambrosiaWay) {
+        delete window.ambrosiaWay;
     }
     if (window.ambrosiaLeaving) {
         left(window);
@@ -491,9 +505,11 @@ function showWindows(front) {
                     animations: [{ type: Effect.Translation, from: { value1: way.x, value2: way.y }, to: { value1: 0, value2: 0 } }],
                 });
             }
-            effects.activeWindow = window;
+            if (!window.deleted) {
+                effects.activeWindow = window;
+            }
         }
-        if (front) {
+        if (front && !front.deleted) {
             effects.activeWindow = front;
         }
     } finally {

@@ -11,10 +11,11 @@
 // background still can't take the screen.
 
 function watch(window) {
+    if (!window) return;
     window.demandsAttentionChanged.connect(() => {
-        if (!window.demandsAttention) return;
+        if (window.deleted || !window.demandsAttention) return;
         const front = workspace.activeWindow;
-        if (!front || front === window || front.pid <= 0 || front.pid !== window.pid) return;
+        if (!front || front.deleted || front === window || front.pid <= 0 || front.pid !== window.pid) return;
         workspace.activeWindow = window;
     });
 }

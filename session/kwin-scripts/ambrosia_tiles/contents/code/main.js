@@ -19,7 +19,7 @@ const placingGen = Object.create(null);
 function reloadMargin() {
     margin = readMargin();
     workspace.windowList().forEach(w => {
-        if (w && w.tile)
+        if (w && !w.deleted && w.tile)
             w.tile.padding = margin;
     });
 }
@@ -56,6 +56,7 @@ function watch(window) {
     if (!wasTiled && window.normalWindow)
         saveGeometry(window);
     window.tileChanged.connect(() => {
+        if (window.deleted) return;
         const nowTiled = !!window.tile;
         if (!wasTiled && nowTiled)
             pad(window);
@@ -64,6 +65,7 @@ function watch(window) {
         wasTiled = nowTiled;
     });
     window.frameGeometryChanged.connect(() => {
+        if (window.deleted) return;
         const k = keyOf(window);
         if (placingWindows[k])
             return;
@@ -97,7 +99,7 @@ function eligibleWindows(active) {
     const list = [];
     for (let i = 0; i < order.length; ++i) {
         const w = order[i];
-        if (!w || !w.normalWindow || w.minimized || w.fullScreen || w.skipTaskbar)
+        if (!w || w.deleted || !w.normalWindow || w.minimized || w.fullScreen || w.skipTaskbar)
             continue;
         if (desk && w.desktops && w.desktops.length > 0 && w.desktops.indexOf(desk) < 0)
             continue;
@@ -113,7 +115,9 @@ function eligibleWindows(active) {
 }
 
 function placeRect(window, x, y, width, height) {
-    if (!window)
+    if (!window || window.deleted)
+        return;
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(width) || !Number.isFinite(height))
         return;
     const k = keyOf(window);
     if (!previousGeometry[k] || !arrangedWindows[k])
@@ -201,7 +205,7 @@ function arrangeWindows(slotsBuilder) {
 
 function returnPreviousSize() {
     const active = workspace.activeWindow;
-    if (!active)
+    if (!active || active.deleted)
         return;
     const k = keyOf(active);
     const prev = previousGeometry[k];
