@@ -332,6 +332,8 @@ def dav_request(
     headers: dict[str, str] | None = None,
     timeout: int = 20,
 ) -> tuple[int, dict[str, str], bytes]:
+    if not _is_http_url(url):
+        raise RuntimeError(f"Refused non-HTTP DAV URL: {url}")
     req_headers = {
         "Authorization": basic_auth_header(user, password),
         "User-Agent": "Ambrosia-iCloud/1.0 (Linux; CalDAV/CardDAV)",
@@ -442,10 +444,12 @@ def _extract_vevents(ics_text: str) -> dict[str, str]:
     events: dict[str, str] = {}
     cur: list[str] = []
     in_event = False
+    alarm_depth = 0
     uid = ""
     for line in lines:
         if line == "BEGIN:VEVENT":
             in_event = True
+            alarm_depth = 0
             cur = [line]
             uid = ""
         elif line == "END:VEVENT" and in_event:
@@ -454,10 +458,16 @@ def _extract_vevents(ics_text: str) -> dict[str, str]:
                 uid = hashlib.sha1("\n".join(cur).encode("utf-8")).hexdigest()
             events[uid] = "\r\n".join(cur)
             in_event = False
+            alarm_depth = 0
             cur = []
         elif in_event:
             cur.append(line)
-            if line.upper().startswith("UID:"):
+            upper = line.upper()
+            if upper == "BEGIN:VALARM":
+                alarm_depth += 1
+            elif upper == "END:VALARM" and alarm_depth > 0:
+                alarm_depth -= 1
+            elif alarm_depth == 0 and upper.startswith("UID:"):
                 uid = line.split(":", 1)[1].strip()
     return events
 
@@ -824,10 +834,12 @@ def _web_request(
     jar: http.cookiejar.MozillaCookieJar,
     url: str,
     method: str = "GET",
-    payload: dict[str, Any] | bytes | None = None,
+    payload: dict[str, Any] | list[Any] | bytes | None = None,
     extra_headers: dict[str, str] | None = None,
     timeout: int = 20,
 ) -> tuple[int, dict[str, str], bytes]:
+    if not _is_http_url(url):
+        raise RuntimeError(f"Refused non-HTTP iCloud URL: {url}")
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
     headers = {
         "Origin": "https://www.icloud.com",
@@ -836,7 +848,7 @@ def _web_request(
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
     }
     data: bytes | None = None
-    if isinstance(payload, dict):
+    if isinstance(payload, (dict, list)):
         data = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
     elif isinstance(payload, bytes):
@@ -1062,11 +1074,17 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
         raise RuntimeError(f"iCloud Notes query failed (HTTP {code})")
     records = json.loads(raw.decode("utf-8")).get("records", [])
     synced = 0
+    used_names: set[str] = set()
     for rec in records:
         fields = rec.get("fields", {})
         title = (fields.get("Title", {}).get("value") or rec.get("recordName") or "Untitled Note").strip()
         body = (fields.get("Snippet", {}).get("value") or fields.get("Body", {}).get("value") or "").strip()
-        fname = slugify(title) + ".md"
+        base = slugify(title)
+        fname = f"{base}.md"
+        if fname in used_names:
+            rec_id = slugify(str(rec.get("recordName") or synced))[:12]
+            fname = f"{base}-{rec_id}.md"
+        used_names.add(fname)
         md = f"# {title}\n\n{body}\n" if body else f"# {title}\n"
         atomic_write_text(ndir / fname, md)
         synced += 1
