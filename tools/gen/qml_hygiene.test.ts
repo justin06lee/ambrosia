@@ -1251,4 +1251,36 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("shell, settings, and all 15 native apps bind Theme.reduceMotion for system-wide Reduce Motion parity", () => {
+        const missing: string[] = [];
+        const shellSrc = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
+        if (!shellSrc.includes('property: "reduceMotion"'))
+            missing.push("shell/shell.qml missing Theme.reduceMotion binding");
+
+        const appsWithAppearance = [
+            "activity-monitor", "calendar", "disk-utility", "files", "fontbook",
+            "notes", "photos", "preview-app", "reminders", "settings", "textedit",
+        ];
+        for (const app of appsWithAppearance) {
+            const p = join(ROOT, app, "qml/Appearance.qml");
+            const src = readFileSync(p, "utf8");
+            if (!src.includes('property: "reduceMotion"'))
+                missing.push(`${app}/qml/Appearance.qml missing Theme.reduceMotion binding`);
+        }
+
+        const appsWithWindowBinding: Array<[string, string]> = [
+            ["calculator", "CalculatorWindow.qml"],
+            ["mail", "MailWindow.qml"],
+            ["messages", "MessagesWindow.qml"],
+            ["music", "MusicWindow.qml"],
+        ];
+        for (const [app, win] of appsWithWindowBinding) {
+            const p = join(ROOT, app, "qml", win);
+            const src = readFileSync(p, "utf8");
+            if (!src.includes('property: "reduceMotion"'))
+                missing.push(`${app}/qml/${win} missing Theme.reduceMotion binding`);
+        }
+        expect(missing).toEqual([]);
+    });
 });
