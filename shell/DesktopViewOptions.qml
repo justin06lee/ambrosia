@@ -18,8 +18,10 @@ Item {
 
     Glass {
         anchors.fill: parent
+        material: "clear"
         radius: 16
-        kind: "regular"
+        shadow: Theme.color.shadow.popover
+        ring: true
     }
 
     // Absorb clicks inside the HUD so Overlay's background MouseArea doesn't dismiss it.
