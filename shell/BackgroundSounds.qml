@@ -10,9 +10,15 @@ Scope {
     id: bg
 
     readonly property bool want: Settings.bgSoundsEnabled
-    readonly property string kind: Settings.bgSoundKind || "Rain"
+    readonly property string kind: {
+        const k = String(Settings.bgSoundKind || "Rain").trim();
+        return (k !== "" && !k.startsWith("-")) ? k : "Rain";
+    }
     readonly property real volume: Math.max(0, Math.min(1, Number.isFinite(Settings.bgSoundVolume) ? Settings.bgSoundVolume : 0.5))
-    readonly property string eq: Settings.bgSoundEq || "Off"
+    readonly property string eq: {
+        const e = String(Settings.bgSoundEq || "Off").trim();
+        return (e !== "" && !e.startsWith("-")) ? e : "Off";
+    }
     readonly property string timerLabel: Settings.bgSoundTimer || "Off"
     readonly property bool offWhenIdle: Settings.bgSoundOffWhenIdle
 

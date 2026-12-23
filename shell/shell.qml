@@ -239,7 +239,8 @@ ShellRoot {
         // it: opens the visual macOS 26 Liquid Glass Move & Resize tile popover.
         function windowMenu(x: int, y: int): void {
             const window = Apps.focusedWindow();
-            const screen = Quickshell.screens.find(s => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height) ?? primaryScreen();
+            const screens = Quickshell.screens ?? [];
+            const screen = screens.find(s => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height) ?? primaryScreen();
             if (!screen) return;
             Popups.openTilePopover(screen, window, x - screen.x, y - screen.y - Settings.menuBarHeight);
         }
