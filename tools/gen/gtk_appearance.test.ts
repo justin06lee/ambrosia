@@ -38,11 +38,12 @@ describe("session/gtk-appearance", () => {
             expect(readFileSync(join(xdg, "gtk-4.0/settings.ini"), "utf8")).toContain("gtk-application-prefer-dark-theme=true");
             expect(readFileSync(join(xdg, "gtk-4.0/settings.ini"), "utf8")).toContain("gtk-enable-animations=true");
 
-            // Turn on Increase Contrast, Reduce Transparency & Reduce Motion
+            // Turn on Increase Contrast, Reduce Transparency, Differentiate Without Color & Reduce Motion
             writeFileSync(join(xdg, "ambrosia/settings.json"), JSON.stringify({
                 increaseContrast: true,
                 showBorders: false,
                 reduceTransparency: true,
+                differentiateWithoutColor: true,
                 reduceMotion: true,
             }));
             runGtkAppearance(xdg, "sync");
@@ -51,7 +52,10 @@ describe("session/gtk-appearance", () => {
             expect(css3).toContain("/* ambrosia-a11y-begin */");
             expect(css3).toContain("#8e8d8b");
             expect(css3).toContain("#2b2a29");
+            expect(css3).toContain("switch, scale slider");
+            expect(css3).toContain("button.titlebutton:not(:backdrop):not(:disabled).close image");
             expect(css4).toContain("/* ambrosia-a11y-begin */");
+            expect(css4).toContain("windowcontrols > button.close:not(:backdrop):not(:disabled) > image");
             expect(readFileSync(join(xdg, "gtk-4.0/settings.ini"), "utf8")).toContain("gtk-enable-animations=false");
 
             // Re-running sync must not duplicate the managed block
@@ -64,6 +68,7 @@ describe("session/gtk-appearance", () => {
                 increaseContrast: false,
                 showBorders: false,
                 reduceTransparency: false,
+                differentiateWithoutColor: false,
                 reduceMotion: false,
             }));
             runGtkAppearance(xdg, "light");
