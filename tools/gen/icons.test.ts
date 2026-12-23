@@ -145,9 +145,11 @@ test("all hardware device icons are emitted in devices/scalable and devices/smal
     "packagemanager", "virtualization", "gaming", "audioeditor",
     "torrent", "chat", "backup", "scanner", "broadcast", "dbclient", "diffmerge", "newsfeed",
     "vpn", "ftpClient", "markdown", "cad3d", "photoRaw", "apiClient", "colorMeter", "hexEditor",
+    "containers", "aiStudio", "musicStream", "musicStudio", "latexEditor", "downloadManager",
   ]) {
     expect(d.appIcons[app]).toBeDefined();
   }
+  expect(theme.links[`${ICON_THEME_ROOT}/devices/scalable/drive-thunderbolt.svg`]).toBe("drive-harddisk-ieee1394.svg");
   for (const place of [
     "folder-cloud", "folder-development", "folder-applications", "folder-templates",
     "folder-favorites", "folder-locked", "folder-books", "folder-recent",
