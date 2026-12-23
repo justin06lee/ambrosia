@@ -384,6 +384,9 @@ struct Walk {
     size_t limit = SIZE_MAX; // stop queueing folders past this many rows
     std::function<void()> progress;
 
+    Walk(Tree &t, std::shared_mutex *lk, int ino, const std::atomic<bool> &s)
+        : tree(t), lock(lk), inotify(ino), stop(s) {}
+
     std::shared_mutex own; // the tree's lock when it has none (only the walk sees it)
     std::mutex m;
     std::condition_variable cv;
@@ -923,7 +926,8 @@ void Index::Core::remove(quint32 e)
         const auto f = tree.folders.find(i);
         if (f != tree.folders.end()) {
             if (f->second.wd >= 0) {
-                inotify_rm_watch(tree.inotify, f->second.wd);
+                if (tree.inotify >= 0)
+                    inotify_rm_watch(tree.inotify, f->second.wd);
                 tree.wds.erase(f->second.wd);
             }
             tree.folders.erase(f);
@@ -1110,9 +1114,11 @@ void Index::Core::check()
         if (tree.flags[e] & IsGone)
             continue;
         const std::string path = tree.path(e);
-        const int wd = inotify_add_watch(tree.inotify, path.c_str(), WatchMask);
+        const int wd = tree.inotify >= 0 ? inotify_add_watch(tree.inotify, path.c_str(), WatchMask) : -1;
         struct stat st;
-        if (wd < 0 || ::stat(path.c_str(), &st) != 0 || st.st_dev != tree.dev) {
+        if (::stat(path.c_str(), &st) != 0 || st.st_dev != tree.dev || !S_ISDIR(st.st_mode)) {
+            if (wd >= 0)
+                inotify_rm_watch(tree.inotify, wd);
             WriteLock w(&lock);
             remove(e);
             any = true;
@@ -1122,7 +1128,8 @@ void Index::Core::check()
             WriteLock w(&lock);
             auto &folder = tree.folders[e];
             folder.wd = wd;
-            tree.wds.set(wd, e);
+            if (wd >= 0)
+                tree.wds.set(wd, e);
         }
         if (const auto f = tree.folders.find(e); f != tree.folders.end() && stampOf(st) != f->second.stamp) {
             reread(e, path, stampOf(st), toWalk);
@@ -1303,14 +1310,26 @@ bool Index::Core::load()
             return false;
         t.added.emplace(v[0], v[1]);
     }
-    t.gone = size_t(in.u64());
+    (void)in.u64(); // serialized gone count; recomputed below from actual IsGone flags
     if (!in.ok)
         return false;
-    for (size_t i = 0; i < rows; ++i)
+    size_t actualGone = 0;
+    quint32 lastOrig = 0;
+    bool hasOrig = false;
+    for (size_t i = 0; i < rows; ++i) {
         if ((t.parent[i] != None && (t.parent[i] >= rows || t.parent[i] == i))
-            || t.name[i] >= t.folded.size() || (t.orig[i] != None && t.orig[i] >= t.originals.size())
+            || t.name[i] >= t.folded.size() || (i > 0 && t.name[i] < t.name[i - 1])
+            || (t.orig[i] != None && (t.orig[i] >= t.originals.size() || (hasOrig && t.orig[i] < lastOrig)))
             || t.tags[i] >= t.tagSets.size())
             return false;
+        if (t.orig[i] != None) {
+            lastOrig = t.orig[i];
+            hasOrig = true;
+        }
+        if (t.flags[i] & IsGone)
+            ++actualGone;
+    }
+    t.gone = actualGone;
     t.compact();
     t.shrink();
     WriteLock w(&lock);

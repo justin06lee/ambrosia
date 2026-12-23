@@ -84,9 +84,9 @@ struct Tiff {
     }
     QString ascii(qsizetype at, quint32 count) const
     {
-        if (at < 0 || at + qsizetype(count) > n)
+        if (at < 0 || count == 0 || count > 65536 || qsizetype(count) > n || at > n - qsizetype(count))
             return {};
-        QByteArray text(reinterpret_cast<const char *>(p + at), count);
+        QByteArray text(reinterpret_cast<const char *>(p + at), qsizetype(count));
         if (const qsizetype end = text.indexOf('\0'); end >= 0)
             text.truncate(end);
         return QString::fromLatin1(text).trimmed();
@@ -280,8 +280,8 @@ void readPng(QIODevice &file, Picture &pic)
             if (end > 0 && end + 2 < data.size() && data[end + 1] == 0) {
                 // qUncompress wants the size first; bound input to prevent zlib bomb OOM.
                 const QByteArray zipped = data.mid(end + 2);
-                if (zipped.size() <= (256 << 10)) {
-                    const quint32 guess = std::min<quint32>(quint32(zipped.size()) * 4, 2 * 1024 * 1024);
+                if (zipped.size() <= (64 << 10)) {
+                    const quint32 guess = std::min<quint32>(quint32(zipped.size()) * 4, 512 * 1024);
                     const char size[4] = {char(guess >> 24), char(guess >> 16), char(guess >> 8), char(guess)};
                     pic.profile = iccName(qUncompress(QByteArray(size, 4) + zipped));
                 }
@@ -367,9 +367,9 @@ QString pdfString(const QByteArray &data, qsizetype at)
                 bytes += c;
             }
         }
-    } else if (at < data.size() && data[at] == '<') {
-        const qsizetype end = data.indexOf('>', at);
-        if (end < 0)
+    } else if (at + 1 < data.size() && data[at] == '<' && data[at + 1] != '<') {
+        const qsizetype end = data.indexOf('>', at + 1);
+        if (end < 0 || end - at - 1 > 8192)
             return {};
         QByteArray hex = data.mid(at + 1, end - at - 1);
         hex.replace(' ', "").replace('\n', "").replace('\r', "");
