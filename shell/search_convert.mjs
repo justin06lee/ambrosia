@@ -305,7 +305,7 @@ export function parseLocalItems(text) {
         const detail = (parts[2] ?? "").trim();
         const extra = (parts[3] ?? "").trim();
         if (!title) continue;
-        if (kind === "note" || kind === "event" || kind === "reminder")
+        if (kind === "note" || kind === "event" || kind === "reminder" || kind === "mail" || kind === "contact" || kind === "music")
             out.push({ kind, title, detail, extra });
     }
     return out;
