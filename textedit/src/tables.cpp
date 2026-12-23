@@ -58,8 +58,11 @@ QVariantList edgesList(const QString &text)
     if (sides.size() != 4)
         return {};
     QVariantList edges;
-    for (const QString &side : sides)
-        edges << QVariantMap{{QStringLiteral("w"), side.section(QLatin1Char(' '), 0, 0).toDouble()}, {QStringLiteral("color"), side.section(QLatin1Char(' '), 1, 1)}};
+    for (const QString &side : sides) {
+        const qreal raw = side.section(QLatin1Char(' '), 0, 0).toDouble();
+        const qreal w = std::isfinite(raw) ? qBound(0.0, raw, 100.0) : 0.0;
+        edges << QVariantMap{{QStringLiteral("w"), w}, {QStringLiteral("color"), side.section(QLatin1Char(' '), 1, 1)}};
+    }
     return edges;
 }
 
@@ -103,7 +106,7 @@ QTextCharFormat dressed(QTextCharFormat base, qreal border, const QColor &border
     else
         base.clearProperty(Fill);
     base.setProperty(Valign, upright);
-    base.setProperty(Width, qMax(0.0, width));
+    base.setProperty(Width, std::isfinite(width) ? qBound(0.0, width, 10000.0) : 0.0);
     return base;
 }
 
@@ -328,7 +331,8 @@ QList<Box> lay(QTextDocument *document, bool *moved)
             if (qAbs(by) < 0.01)
                 continue;
             for (QTextBlock block = one.first; block.isValid(); block = block.next()) {
-                block.layout()->setPosition(block.layout()->position() + QPointF(0, by));
+                if (block.layout())
+                    block.layout()->setPosition(block.layout()->position() + QPointF(0, by));
                 if (block == one.last)
                     break;
             }

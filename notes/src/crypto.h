@@ -257,7 +257,7 @@ inline QByteArray randomBytes(int n)
 
 inline QString encryptNote(const QString &plaintext, const QString &password, int iterations = 100000)
 {
-    if (password.isEmpty())
+    if (password.isEmpty() || iterations < 1 || iterations > 1000000)
         return {};
     const QByteArray salt = randomBytes(16);
     const QByteArray nonce = randomBytes(12);
