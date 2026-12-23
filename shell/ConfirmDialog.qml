@@ -27,7 +27,7 @@ Item {
     property bool revealPassword: false
     property int accountIndex: 0
     function begin() {
-        password.text = "";
+        password.text = confirmation?.initial ?? "";
         revealPassword = false;
         waiting = false;
         const list = confirmation?.accounts ?? [];

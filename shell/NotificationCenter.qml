@@ -158,6 +158,36 @@ Item {
             items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
         else if (widgetId === "weather") {
             const isF = Settings.regionTemperature === "fahrenheit";
+            const curLoc = (Settings.ncWeatherLocation || "").trim();
+            const setCity = (city) => {
+                Settings.ncWeatherLocation = city;
+                weatherForceReader.running = false;
+                weatherForceReader.running = true;
+            };
+            const presets = ["Cupertino", "San Francisco", "New York", "London", "Seoul", "Tokyo", "Sydney"];
+            items.push({ text: "Location", submenu: () => {
+                const sub = [
+                    { text: "Current Location", checked: curLoc === "", action: () => setCity("") },
+                    { separator: true },
+                ];
+                for (let i = 0; i < presets.length; i++) {
+                    const c = presets[i];
+                    sub.push({ text: c, checked: curLoc.toLowerCase() === c.toLowerCase(), action: () => setCity(c) });
+                }
+                sub.push({ separator: true });
+                sub.push({ text: "Custom Location…", action: () => Popups.confirm(Popups.screen ?? Quickshell.screens[0], {
+                    glyph: "search",
+                    title: "Weather Location",
+                    text: "Enter a city name or postal code. Leave blank to use your current location.",
+                    placeholder: "City name (e.g. Seoul)",
+                    initial: curLoc,
+                    password: true,
+                    shown: true,
+                    accept: "Set Location",
+                    action: val => setCity(String(val || "").trim()),
+                }) });
+                return sub;
+            } });
             items.push({ text: isF ? "Switch to Celsius (°C)" : "Switch to Fahrenheit (°F)", action: () => { Settings.regionTemperature = isF ? "celsius" : "fahrenheit"; } });
             items.push({ text: "Refresh Weather", action: () => { if (!weatherForceReader.running) weatherForceReader.running = true; } });
             items.push({ text: "Language & Region Settings…", action: () => { Popups.close(); Session.settings("language"); } });
@@ -327,14 +357,19 @@ Item {
             + 'for _, ln in rows[:6]: print(ln)\n']
         stdout: StdioCollector {
             onStreamFinished: {
-                nc.recentNotes = NcNotes.parseRecentNotes(text, 3, clock.date);
+                nc.recentNotes = NcNotes.parseRecentNotes(text, 3, clock.date, Settings.clock24);
             }
         }
     }
 
+    readonly property string weatherUrl: {
+        const loc = (Settings.ncWeatherLocation || "").trim();
+        return "https://wttr.in/" + (loc ? encodeURIComponent(loc) : "") + "?format=j1";
+    }
+
     Process {
         id: weatherReader
-        command: ["sh", "-c", 'c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if [ -s "$c" ] && [ -n "$(find "$c" -mmin -15 2>/dev/null)" ]; then cat "$c"; exit 0; fi; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 4 "https://wttr.in/?format=j1" -o "$c.tmp" 2>/dev/null; then mv -f "$c.tmp" "$c"; cat "$c"; elif [ -s "$c" ]; then cat "$c"; fi']
+        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if [ -s "$c" ] && [ -n "$(find "$c" -mmin -15 2>/dev/null)" ]; then cat "$c"; exit 0; fi; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 4 "$url" -o "$c.tmp" 2>/dev/null; then mv -f "$c.tmp" "$c"; cat "$c"; elif [ -s "$c" ]; then cat "$c"; fi', "sh", nc.weatherUrl]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "") nc.weatherRaw = text;
@@ -343,7 +378,7 @@ Item {
     }
     Process {
         id: weatherForceReader
-        command: ["sh", "-c", 'c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 5 "https://wttr.in/?format=j1" -o "$c.tmp" 2>/dev/null; then mv -f "$c.tmp" "$c"; cat "$c"; fi']
+        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 5 "$url" -o "$c.tmp" 2>/dev/null; then mv -f "$c.tmp" "$c"; cat "$c"; fi', "sh", nc.weatherUrl]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "") nc.weatherRaw = text;
