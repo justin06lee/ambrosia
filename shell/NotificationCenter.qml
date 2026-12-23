@@ -575,7 +575,7 @@ Item {
                 easing.type: Easing.OutQuart
             }
         }
-        Behavior on opacity { NumberAnimation { duration: nc.open ? Theme.fade.base : Theme.fade.fast } }
+        Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : (nc.open ? Theme.fade.base : Theme.fade.fast) } }
 
         // macOS 26 Notification Center header: sleek "Notification Center" title + circular × clear button
         // (only shown when notifications exist; no Do Not Disturb capsule cluttering the top).

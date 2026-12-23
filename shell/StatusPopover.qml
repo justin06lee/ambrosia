@@ -898,7 +898,7 @@ Item {
             anchors.fill: parent
             radius: height / 2
             color: sw.checked ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.16))
-            Behavior on color { ColorAnimation { duration: 130 } }
+            Behavior on color { ColorAnimation { duration: Settings.reduceMotion ? 0 : 130 } }
 
             Rectangle {
                 visible: Theme.differentiateWithoutColor && sw.checked

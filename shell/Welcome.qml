@@ -146,7 +146,7 @@ PanelWindow {
         opacity: welcome.open ? 1 : 0
 
         GlassPane { anchors.fill: parent; material: "thin" }
-        Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+        Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base } }
 
         // Something that changes with `asking`, so that a frame is drawn.
         Rectangle {
@@ -243,7 +243,7 @@ PanelWindow {
                 spacing: Theme.space.s4
                 opacity: welcome.page === 0 ? 1 : 0
                 visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+                Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base } }
 
                 Icon {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -280,7 +280,7 @@ PanelWindow {
                 spacing: Theme.space.s2
                 opacity: welcome.page === 1 ? 1 : 0
                 visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+                Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base } }
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -401,7 +401,7 @@ PanelWindow {
                 spacing: Theme.space.s2
                 opacity: welcome.page === 2 ? 1 : 0
                 visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+                Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base } }
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter

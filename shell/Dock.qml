@@ -982,7 +982,7 @@ PanelWindow {
 
         Behavior on x { id: followX; enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
         Behavior on y { id: followY; enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
-        Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
+        Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.fast } }
 
         // Unified macOS 26 Liquid Glass speech-bubble capsule + smooth 18x6.5pt
         // S-curve caret drawn as ONE continuous closed shape (zero seam line).
@@ -1176,7 +1176,7 @@ PanelWindow {
             Behavior on pressScale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
             scale: pressScale * item.zoom
             opacity: item.dimmed ? 0.56 : 1.0
-            Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
+            Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.fast } }
 
             // Fanned back layers for a Dock stack (Downloads with 2+ items), peeking
             // softly behind the newest item's icon just like macOS's Dock Stack.
