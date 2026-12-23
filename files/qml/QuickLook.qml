@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
 import QtQuick.Shapes
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import QtMultimedia
 import Ambrosia
 import Files
@@ -185,6 +186,11 @@ Window {
             }
             if (look.flowed) {
                 flow.copyAll();
+                event.accepted = true;
+                return;
+            }
+            if (info.url.toString() !== "") {
+                FileOps.copyToClipboard([info.url]);
                 event.accepted = true;
                 return;
             }
@@ -563,42 +569,159 @@ Window {
                     wheel.accepted = true;
                 }
             }
-            // macOS 27 Quick Look Live Text (OCR) pill button on raster images
-            Rectangle {
-                id: qlLiveTextPill
-                property string feedback: ""
-                Timer {
-                    id: qlLiveTextReset
-                    interval: 2400
-                    onTriggered: qlLiveTextPill.feedback = ""
-                }
+            // macOS 27 Quick Look Copy Subject & Live Text (OCR) pill buttons on raster images
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: qlContextMenu.open()
+            }
+            Row {
                 visible: look.picture && shown.status === Image.Ready && !/\.pdf$/i.test(info.name)
                 anchors { right: parent.right; bottom: parent.bottom; margins: 12 }
-                width: qlLtLbl.implicitWidth + 20
-                height: 28
-                radius: 14
-                color: qlLtMa.containsMouse ? "#e8222226" : "#cc161618"
-                border.width: 0.5
-                border.color: Qt.rgba(1, 1, 1, 0.24)
-                Label {
-                    id: qlLtLbl
-                    anchors.centerIn: parent
-                    text: qlLiveTextPill.feedback !== "" ? qlLiveTextPill.feedback : "Live Text"
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                    color: "#ffffff"
-                }
-                MouseArea {
-                    id: qlLtMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        const extracted = FileOps.copyLiveText(info.url);
-                        qlLiveTextPill.feedback = extracted !== "" ? "Copied Live Text" : "No Text Found";
-                        qlLiveTextReset.restart();
+                spacing: 8
+
+                Rectangle {
+                    id: qlSubjectPill
+                    property string feedback: ""
+                    Timer {
+                        id: qlSubjectReset
+                        interval: 2400
+                        onTriggered: qlSubjectPill.feedback = ""
+                    }
+                    width: qlSubLbl.implicitWidth + 20
+                    height: 28
+                    radius: 14
+                    color: qlSubMa.containsMouse ? "#e8222226" : "#cc161618"
+                    border.width: 0.5
+                    border.color: Qt.rgba(1, 1, 1, 0.24)
+                    Label {
+                        id: qlSubLbl
+                        anchors.centerIn: parent
+                        text: qlSubjectPill.feedback !== "" ? qlSubjectPill.feedback : "Copy Subject"
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                        color: "#ffffff"
+                    }
+                    MouseArea {
+                        id: qlSubMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            const ok = FileOps.copySubject(info.url);
+                            qlSubjectPill.feedback = ok ? "Copied Subject" : "Subject Failed";
+                            qlSubjectReset.restart();
+                        }
                     }
                 }
+
+                Rectangle {
+                    id: qlLiveTextPill
+                    property string feedback: ""
+                    Timer {
+                        id: qlLiveTextReset
+                        interval: 2400
+                        onTriggered: qlLiveTextPill.feedback = ""
+                    }
+                    width: qlLtLbl.implicitWidth + 20
+                    height: 28
+                    radius: 14
+                    color: qlLtMa.containsMouse ? "#e8222226" : "#cc161618"
+                    border.width: 0.5
+                    border.color: Qt.rgba(1, 1, 1, 0.24)
+                    Label {
+                        id: qlLtLbl
+                        anchors.centerIn: parent
+                        text: qlLiveTextPill.feedback !== "" ? qlLiveTextPill.feedback : "Live Text"
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                        color: "#ffffff"
+                    }
+                    MouseArea {
+                        id: qlLtMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            const extracted = FileOps.copyLiveText(info.url);
+                            qlLiveTextPill.feedback = extracted !== "" ? "Copied Live Text" : "No Text Found";
+                            qlLiveTextReset.restart();
+                        }
+                    }
+                }
+            }
+        }
+        Platform.Menu {
+            id: qlContextMenu
+            readonly property bool isRaster: look.picture && !/\.pdf$/i.test(info.name)
+            readonly property bool isPdf: /\.pdf$/i.test(info.name)
+            Platform.MenuItem {
+                visible: !info.isDir
+                text: info.appName !== "" ? ("Open with " + info.appName) : "Open"
+                onTriggered: {
+                    App.openFile(info.url);
+                    look.finder.closeLook();
+                }
+            }
+            Platform.MenuSeparator { visible: !info.isDir }
+            Platform.MenuItem {
+                text: "Copy"
+                enabled: info.url.toString() !== ""
+                onTriggered: FileOps.copyToClipboard([info.url])
+            }
+            Platform.MenuItem {
+                text: "Copy Pathname"
+                enabled: info.url.toString() !== ""
+                onTriggered: FileOps.copyPathnames([info.url])
+            }
+            Platform.MenuItem {
+                visible: qlContextMenu.isRaster
+                text: "Copy Subject"
+                onTriggered: {
+                    const ok = FileOps.copySubject(info.url);
+                    qlSubjectPill.feedback = ok ? "Copied Subject" : "Subject Failed";
+                    qlSubjectReset.restart();
+                }
+            }
+            Platform.MenuItem {
+                visible: qlContextMenu.isRaster
+                text: "Copy Live Text"
+                onTriggered: {
+                    const extracted = FileOps.copyLiveText(info.url);
+                    qlLiveTextPill.feedback = extracted !== "" ? "Copied Live Text" : "No Text Found";
+                    qlLiveTextReset.restart();
+                }
+            }
+            Platform.MenuSeparator { visible: look.picture || qlContextMenu.isPdf }
+            Platform.MenuItem {
+                visible: look.picture
+                text: "Rotate Left"
+                onTriggered: {
+                    look.finder.rotateLeft([info.url]);
+                    turned.restart();
+                }
+            }
+            Platform.MenuItem {
+                visible: look.picture || qlContextMenu.isPdf
+                text: "Markup"
+                onTriggered: {
+                    App.markup(info.url);
+                    look.finder.closeLook();
+                }
+            }
+            Platform.MenuItem {
+                visible: qlContextMenu.isRaster
+                text: "Remove Background"
+                onTriggered: FileOps.removeBackground([info.url])
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: look.full ? "Exit Full Screen" : "Enter Full Screen"
+                onTriggered: look.full ? look.showNormal() : look.showFullScreen()
+            }
+            Platform.MenuItem {
+                text: "Move to Trash"
+                enabled: info.url.toString() !== ""
+                onTriggered: FileOps.trash([info.url])
             }
         }
         Rectangle {
