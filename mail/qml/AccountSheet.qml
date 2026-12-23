@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 
@@ -11,7 +12,21 @@ Rectangle {
     color: Look.sheetScrim
     z: 45
 
-    MouseArea { anchors.fill: parent; onClicked: {} }
+    function dismiss() {
+        sheet.visible = false;
+        sheet.closed();
+    }
+
+    function submitSignIn() {
+        if (emailIn.text.trim() === "") {
+            emailIn.input.forceActiveFocus();
+            return;
+        }
+        MailStore.addAccount(nameIn.text, emailIn.text, imapIn.text, smtpIn.text, passIn.text);
+        sheet.dismiss();
+    }
+
+    MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
 
     Rectangle {
         anchors.centerIn: parent
@@ -21,6 +36,8 @@ Rectangle {
         color: Look.sheetFill
         border.width: 1
         border.color: Look.sheetRim
+
+        MouseArea { anchors.fill: parent }
 
         Column {
             id: sheetCol
@@ -69,10 +86,12 @@ Rectangle {
             }
 
             component InputLine: Rectangle {
+                id: il
                 property alias placeholder: ph.text
                 property alias text: inp.text
                 property alias input: inp
                 property bool secret: false
+                signal submitted()
                 width: parent.width; height: 28; radius: 6
                 color: Look.fieldFill
                 border.width: 1
@@ -90,8 +109,29 @@ Rectangle {
                     id: inp
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter
-                    echoMode: secret ? TextInput.Password : TextInput.Normal
+                    echoMode: il.secret ? TextInput.Password : TextInput.Normal
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
+                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onReturnPressed: il.submitted()
+                    Keys.onEnterPressed: il.submitted()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                inp.forceActiveFocus();
+                                ilCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: ilCtxMenu
+                        Platform.MenuItem { text: "Cut"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.cut() }
+                        Platform.MenuItem { text: "Copy"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: inp.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: inp.text.length > 0; onTriggered: inp.selectAll() }
+                    }
                 }
                 Text {
                     id: ph
@@ -102,11 +142,11 @@ Rectangle {
                 }
             }
 
-            InputLine { id: nameIn; placeholder: "Account Name (e.g. Google, Work)" }
-            InputLine { id: emailIn; placeholder: "Email Address" }
-            InputLine { id: imapIn; placeholder: "IMAP Server (e.g. imap.gmail.com:993)" }
-            InputLine { id: smtpIn; placeholder: "SMTP Server (e.g. smtp.gmail.com:465)" }
-            InputLine { id: passIn; placeholder: "App Password"; secret: true }
+            InputLine { id: nameIn; placeholder: "Account Name (e.g. Google, Work)"; onSubmitted: emailIn.input.forceActiveFocus() }
+            InputLine { id: emailIn; placeholder: "Email Address"; onSubmitted: imapIn.input.forceActiveFocus() }
+            InputLine { id: imapIn; placeholder: "IMAP Server (e.g. imap.gmail.com:993)"; onSubmitted: smtpIn.input.forceActiveFocus() }
+            InputLine { id: smtpIn; placeholder: "SMTP Server (e.g. smtp.gmail.com:465)"; onSubmitted: passIn.input.forceActiveFocus() }
+            InputLine { id: passIn; placeholder: "App Password"; secret: true; onSubmitted: sheet.submitSignIn() }
 
             Item {
                 width: parent.width; height: 32
@@ -115,24 +155,27 @@ Rectangle {
                     spacing: 10
                     Rectangle {
                         width: 76; height: 24; radius: 12; color: Look.formPush
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
-                        MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
                     Rectangle {
                         width: 84; height: 24; radius: 12; color: Look.accent
+                        opacity: emailIn.text.trim() !== "" ? 1 : 0.45
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
                         Text { anchors.centerIn: parent; text: "Sign In"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: {
-                                if (emailIn.text.trim() === "") return;
-                                MailStore.addAccount(nameIn.text, emailIn.text, imapIn.text, smtpIn.text, passIn.text);
-                                sheet.visible = false;
-                                sheet.closed();
-                            }
+                            enabled: emailIn.text.trim() !== ""
+                            onClicked: sheet.submitSignIn()
                         }
                     }
                 }
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }

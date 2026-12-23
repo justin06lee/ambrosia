@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Calendar
 import "calendar.mjs" as Logic
@@ -158,6 +159,24 @@ Rectangle {
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Name"
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            name.forceActiveFocus();
+                            calNameCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: calNameCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: name.selectedText.length > 0; onTriggered: name.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: name.selectedText.length > 0; onTriggered: name.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: name.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: name.text.length > 0; onTriggered: name.selectAll() }
+                }
             }
         }
 
@@ -248,6 +267,24 @@ Rectangle {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 onTextChanged: sheet.descriptionText = text
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            descEdit.forceActiveFocus();
+                            calDescCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: calDescCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: descEdit.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: descEdit.text.length > 0; onTriggered: descEdit.selectAll() }
+                }
             }
         }
 
@@ -312,6 +349,8 @@ Rectangle {
             height: 24
             radius: 7
             color: pubMouse.pressed ? (sheet.dark ? "#444343" : "#dcdcdc") : (sheet.dark ? "#353333" : "#ebebeb")
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: Look.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Publish…"
@@ -334,12 +373,16 @@ Rectangle {
             Rectangle {
                 width: 72; height: 24; radius: 7
                 color: cancelMouse.pressed ? (sheet.dark ? "#444343" : "#dcdcdc") : (sheet.dark ? "#353333" : "#ebebeb")
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: Look.fieldRim
                 Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.dark ? "#e0e0e0" : "#242424"; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
                 MouseArea { id: cancelMouse; anchors.fill: parent; onClicked: sheet.finish(false) }
             }
             Rectangle {
                 width: 72; height: 24; radius: 7
                 color: !sheet.activeControls ? (sheet.dark ? "#353333" : "#ebebeb") : (okMouse.pressed ? "#0066d6" : "#0078fb")
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: Look.fieldRim
                 Text { anchors.centerIn: parent; text: "OK"; color: sheet.activeControls ? "#ffffff" : (sheet.dark ? "#e0e0e0" : "#242424"); font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
                 MouseArea { id: okMouse; anchors.fill: parent; onClicked: sheet.finish(true) }
             }

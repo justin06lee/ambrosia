@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Reminders
 import "reminders.mjs" as Logic
@@ -213,6 +214,24 @@ Rectangle {
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Name"
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            name.forceActiveFocus();
+                            remNameCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: remNameCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: name.selectedText.length > 0; onTriggered: name.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: name.selectedText.length > 0; onTriggered: name.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: name.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: name.text.length > 0; onTriggered: name.selectAll() }
+                }
             }
         }
         Label {
@@ -309,6 +328,24 @@ Rectangle {
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
                         selectionColor: Look.selection; selectedTextColor: Look.text; selectByMouse: true
                         renderType: Text.NativeRendering
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => {
+                                if (mouse.button === Qt.RightButton) {
+                                    tagsField.forceActiveFocus();
+                                    tagsCtxMenu.open();
+                                }
+                            }
+                        }
+                        Platform.Menu {
+                            id: tagsCtxMenu
+                            Platform.MenuItem { text: "Cut"; enabled: tagsField.selectedText.length > 0; onTriggered: tagsField.cut() }
+                            Platform.MenuItem { text: "Copy"; enabled: tagsField.selectedText.length > 0; onTriggered: tagsField.copy() }
+                            Platform.MenuItem { text: "Paste"; onTriggered: tagsField.paste() }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: tagsField.text.length > 0; onTriggered: tagsField.selectAll() }
+                        }
                     }
                     Label { visible: tagsField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "#work #urgent"; color: Look.second; opacity: 0.6 }
                 }
@@ -343,6 +380,24 @@ Rectangle {
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
                         selectionColor: Look.selection; selectedTextColor: Look.text; selectByMouse: true
                         renderType: Text.NativeRendering
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => {
+                                if (mouse.button === Qt.RightButton) {
+                                    textField.forceActiveFocus();
+                                    kwCtxMenu.open();
+                                }
+                            }
+                        }
+                        Platform.Menu {
+                            id: kwCtxMenu
+                            Platform.MenuItem { text: "Cut"; enabled: textField.selectedText.length > 0; onTriggered: textField.cut() }
+                            Platform.MenuItem { text: "Copy"; enabled: textField.selectedText.length > 0; onTriggered: textField.copy() }
+                            Platform.MenuItem { text: "Paste"; onTriggered: textField.paste() }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: textField.text.length > 0; onTriggered: textField.selectAll() }
+                        }
                     }
                     Label { visible: textField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "Optional text"; color: Look.second; opacity: 0.6 }
                 }
