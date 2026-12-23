@@ -486,5 +486,10 @@ describe("Spotlight unit conversions and natural math", () => {
         const n1 = evaluateQuickInfo("nato SFO");
         expect(n1?.answer).toBe("Sierra · Foxtrot · Oscar");
         expect(n1?.copyValue).toBe("Sierra Foxtrot Oscar");
+
+        const t1 = evaluateQuickInfo("time in Dublin", new Date("2026-12-22T15:30:00Z"));
+        expect(t1?.detail).toContain("Europe/Dublin");
+        const t2 = evaluateQuickInfo("3pm PST to Auckland", new Date("2026-12-22T15:30:00Z"));
+        expect(t2?.detail).toContain("Auckland");
     });
 });
