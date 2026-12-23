@@ -113,8 +113,10 @@ export PLASMA_INTEGRATION_USE_PORTAL=1
 export GTK_USE_PORTAL=1
 export GDK_DEBUG=portals
 
-set -a
-. /usr/share/ambrosia/environment.d/50-ambrosia-fonts.conf
-set +a
+if [ -r /usr/share/ambrosia/environment.d/50-ambrosia-fonts.conf ]; then
+  set -a
+  . /usr/share/ambrosia/environment.d/50-ambrosia-fonts.conf
+  set +a
+fi
 
 exec /usr/bin/startplasma-wayland "$@"

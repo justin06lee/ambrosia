@@ -3413,7 +3413,8 @@ QImage slides(const KArchiveDirectory *root, const QString &main, int box)
     const Sheet layout = readSheet(root, layoutPath, deck, false);
     const Sheet slide = readSheet(root, slidePath, deck, false);
 
-    const int width = std::max(512, std::min(2 * box, 1024)), height = qRound(width * size.height() / size.width());
+    const int width = std::max(512, std::min(2 * box, 1024));
+    const int height = std::clamp(qRound(width * size.height() / size.width()), 1, 2048);
     const double k = width / size.width(); // px an EMU
     QImage image(width, height, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::white);
