@@ -2,24 +2,100 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QProcess>
+#include <QSet>
 #include <QStandardPaths>
 #include <QString>
+#include <QStringList>
 #include <QTemporaryFile>
 
-// Respect System Settings ▸ General ▸ Language & Region ▸ Live Text (default on).
+// Respect System Settings ▸ General ▸ Language & Region ▸ Live Text (default on),
+// cached by settings.json mtime so hover checks stay allocation-free.
 inline bool kitLiveTextEnabled()
 {
     const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
         + QStringLiteral("/ambrosia/settings.json");
-    QFile f(cfg);
-    if (!f.open(QIODevice::ReadOnly))
-        return true;
-    const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
-    return obj.value(QStringLiteral("liveText")).toBool(true);
+    static qint64 s_mtime = -2;
+    static bool s_enabled = true;
+    const QFileInfo fi(cfg);
+    const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
+    if (mt != s_mtime) {
+        s_mtime = mt;
+        s_enabled = true;
+        QFile f(cfg);
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+            s_enabled = obj.value(QStringLiteral("liveText")).toBool(true);
+        }
+    }
+    return s_enabled;
+}
+
+// Resolve installed tesseract traineddata language string combining English
+// with the user's system locale language when available (e.g. "eng+kor").
+inline QString kitTesseractLangs(const QString &bin)
+{
+    static QString s_cached;
+    static bool s_checked = false;
+    if (s_checked)
+        return s_cached;
+    s_checked = true;
+
+    QProcess listProc;
+    listProc.start(bin, {QStringLiteral("--list-langs")});
+    if (!listProc.waitForStarted(2000) || !listProc.waitForFinished(3000)
+        || listProc.exitStatus() != QProcess::NormalExit || listProc.exitCode() != 0) {
+        return s_cached;
+    }
+    QSet<QString> installed;
+    const QStringList lines = QString::fromUtf8(listProc.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    for (const QString &raw : lines) {
+        const QString code = raw.trimmed();
+        if (!code.isEmpty() && !code.contains(QLatin1Char(' ')) && !code.contains(QLatin1Char(':')))
+            installed.insert(code);
+    }
+    if (installed.isEmpty())
+        return s_cached;
+
+    QStringList wanted;
+    if (installed.contains(QStringLiteral("eng")))
+        wanted << QStringLiteral("eng");
+
+    QStringList localeCodes;
+    switch (QLocale().language()) {
+    case QLocale::Korean:     localeCodes << QStringLiteral("kor"); break;
+    case QLocale::Japanese:   localeCodes << QStringLiteral("jpn"); break;
+    case QLocale::Chinese:
+        localeCodes << (QLocale().script() == QLocale::TraditionalHanScript ? QStringLiteral("chi_tra") : QStringLiteral("chi_sim"));
+        break;
+    case QLocale::French:     localeCodes << QStringLiteral("fra"); break;
+    case QLocale::German:     localeCodes << QStringLiteral("deu"); break;
+    case QLocale::Spanish:    localeCodes << QStringLiteral("spa"); break;
+    case QLocale::Italian:    localeCodes << QStringLiteral("ita"); break;
+    case QLocale::Portuguese: localeCodes << QStringLiteral("por"); break;
+    case QLocale::Russian:    localeCodes << QStringLiteral("rus"); break;
+    case QLocale::Arabic:     localeCodes << QStringLiteral("ara"); break;
+    case QLocale::Dutch:      localeCodes << QStringLiteral("nld"); break;
+    case QLocale::Polish:     localeCodes << QStringLiteral("pol"); break;
+    case QLocale::Swedish:    localeCodes << QStringLiteral("swe"); break;
+    case QLocale::Turkish:    localeCodes << QStringLiteral("tur"); break;
+    case QLocale::Vietnamese: localeCodes << QStringLiteral("vie"); break;
+    case QLocale::Thai:       localeCodes << QStringLiteral("tha"); break;
+    case QLocale::Hindi:      localeCodes << QStringLiteral("hin"); break;
+    case QLocale::Ukrainian:  localeCodes << QStringLiteral("ukr"); break;
+    default: break;
+    }
+    for (const QString &c : std::as_const(localeCodes)) {
+        if (installed.contains(c) && !wanted.contains(c))
+            wanted << c;
+    }
+    s_cached = wanted.join(QLatin1Char('+'));
+    return s_cached;
 }
 
 // Shared macOS-style Live Text (OCR) helper backed by local tesseract.
@@ -41,8 +117,13 @@ inline QString kitExtractLiveText(const QImage &image)
     if (!image.save(path, "PNG"))
         return {};
 
+    QStringList args{path, QStringLiteral("stdout"), QStringLiteral("--psm"), QStringLiteral("3")};
+    const QString langs = kitTesseractLangs(bin);
+    if (!langs.isEmpty())
+        args << QStringLiteral("-l") << langs;
+
     QProcess proc;
-    proc.start(bin, {path, QStringLiteral("stdout"), QStringLiteral("--psm"), QStringLiteral("3")});
+    proc.start(bin, args);
     if (!proc.waitForStarted(3000) || !proc.waitForFinished(12000)) {
         proc.kill();
         return {};
