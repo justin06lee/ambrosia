@@ -303,6 +303,57 @@ Item {
                 font.pixelSize: 12
                 color: Look.second
             }
+            // Live recent locations autocomplete from Prefs.recentLocations (0 px when unfocused or no matches).
+            Rectangle {
+                readonly property var hits: {
+                    if (!placeField.activeFocus) return [];
+                    const q = placeField.text.trim().toLowerCase();
+                    const all = Prefs.recentLocations || [];
+                    return all.filter(loc => {
+                        const s = String(loc || "").trim();
+                        if (s === "" || s.toLowerCase() === q) return false;
+                        return q === "" || s.toLowerCase().includes(q);
+                    }).slice(0, 4);
+                }
+                visible: hits.length > 0
+                width: parent.width
+                height: visible ? (locSugCol.implicitHeight + 6) : 0
+                radius: 6
+                color: Look.dark ? "#2c2b2a" : "#f7f7f7"
+                border.width: 0.5
+                border.color: Look.rim
+                Column {
+                    id: locSugCol
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: 3 }
+                    Repeater {
+                        model: parent.parent.hits
+                        Rectangle {
+                            required property var modelData
+                            width: parent.width; height: 22; radius: 4
+                            color: locSugMa.containsMouse ? Theme.accent.bg : "transparent"
+                            Label {
+                                x: 8; width: parent.width - 16
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: String(parent.modelData)
+                                font.pixelSize: 11
+                                color: locSugMa.containsMouse ? "#ffffff" : Look.text
+                            }
+                            MouseArea {
+                                id: locSugMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    placeField.text = String(parent.modelData);
+                                    card.commit();
+                                    box.forceActiveFocus();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             Rule {}
             Item {
                 width: parent.width
@@ -731,6 +782,59 @@ Item {
                         text: "Add Invitees"
                         font.pixelSize: 12
                         color: Look.faint
+                    }
+                }
+                // Live recent invitees autocomplete from Prefs.recentAttendees (0 px when unfocused or no matches).
+                Rectangle {
+                    readonly property var hits: {
+                        if (!inviteeField.activeFocus) return [];
+                        const q = inviteeField.text.trim().toLowerCase();
+                        const existing = (card.at?.event.attendees || []).map(a => String(a.email || a.name || "").toLowerCase());
+                        const all = Prefs.recentAttendees || [];
+                        return all.filter(att => {
+                            const s = String(att || "").trim();
+                            if (s === "" || existing.includes(s.toLowerCase())) return false;
+                            return q === "" || s.toLowerCase().includes(q);
+                        }).slice(0, 4);
+                    }
+                    visible: hits.length > 0
+                    width: parent.width
+                    height: visible ? (attSugCol.implicitHeight + 6) : 0
+                    radius: 6
+                    color: Look.dark ? "#2c2b2a" : "#f7f7f7"
+                    border.width: 0.5
+                    border.color: Look.rim
+                    Column {
+                        id: attSugCol
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 3 }
+                        Repeater {
+                            model: parent.parent.hits
+                            Rectangle {
+                                required property var modelData
+                                width: parent.width; height: 22; radius: 4
+                                color: attSugMa.containsMouse ? Theme.accent.bg : "transparent"
+                                Label {
+                                    x: 8; width: parent.width - 16
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    elide: Text.ElideRight
+                                    text: String(parent.modelData)
+                                    font.pixelSize: 11
+                                    color: attSugMa.containsMouse ? "#ffffff" : Look.text
+                                }
+                                MouseArea {
+                                    id: attSugMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        const chosen = String(parent.modelData);
+                                        inviteeField.text = "";
+                                        Prefs.noteAttendee(chosen);
+                                        card.change((each) => Logic.addAttendee(each, chosen));
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
