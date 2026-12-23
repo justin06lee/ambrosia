@@ -2235,7 +2235,10 @@ QString Editor::keep(const QByteArray &bytes, const QString &suffix)
         QSaveFile file(path);
         if (!file.open(QIODevice::WriteOnly))
             return {};
-        file.write(bytes);
+        if (file.write(bytes) != bytes.size()) {
+            file.cancelWriting();
+            return {};
+        }
         if (!file.commit())
             return {};
     }
@@ -2429,7 +2432,10 @@ QString Editor::adopt(const QString &path)
         QSaveFile out(dest);
         if (!out.open(QIODevice::WriteOnly))
             return {};
-        out.write(bytes);
+        if (out.write(bytes) != bytes.size()) {
+            out.cancelWriting();
+            return {};
+        }
         if (!out.commit())
             return {};
     }
