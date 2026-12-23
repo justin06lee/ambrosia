@@ -137,13 +137,26 @@ describe("an event that repeats", () => {
     test("the 31st only in months that have one", () => {
         expect(on("FREQ=MONTHLY", "2026-12-31", "2027-01-01", "2027-05-31")).toEqual(["2027-01-31", "2027-03-31", "2027-05-31"]);
     });
-    test("the second Tuesday, the last Friday", () => {
+    test("the second Tuesday, the last Friday, and the last day of the month", () => {
         expect(on("FREQ=MONTHLY;BYDAY=2TU", "2026-12-08", "2026-12-01", "2027-02-28")).toEqual(["2026-12-08", "2027-01-12", "2027-02-09"]);
         expect(on("FREQ=MONTHLY;BYDAY=-1FR", "2026-12-25", "2026-12-01", "2027-02-28")).toEqual(["2026-12-25", "2027-01-29", "2027-02-26"]);
+        expect(on("FREQ=MONTHLY;BYMONTHDAY=-1", "2027-01-31", "2027-01-01", "2027-04-30")).toEqual(["2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"]);
+        const negRule = C.readRule("FREQ=MONTHLY;BYMONTHDAY=-1");
+        expect(negRule.odd).toBe(false);
+        expect(negRule.monthDay).toBe(-1);
+        expect(C.writeRule(negRule, true)).toBe("FREQ=MONTHLY;BYMONTHDAY=-1");
     });
-    test("a leap day in leap years", () => {
+    test("a leap day in leap years, and yearly nth weekday (Thanksgiving / Memorial Day)", () => {
         expect(on("FREQ=YEARLY", "2024-02-29", "2025-01-01", "2032-12-31")).toEqual(["2028-02-29", "2032-02-29"]);
         expect(on("FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=25", "2020-12-25", "2026-01-01", "2027-12-31")).toEqual(["2026-12-25", "2027-12-25"]);
+        expect(on("FREQ=YEARLY;BYMONTH=11;BYDAY=4TH", "2025-11-27", "2025-01-01", "2028-12-31"))
+            .toEqual(["2025-11-27", "2026-11-26", "2027-11-25", "2028-11-23"]);
+        expect(on("FREQ=YEARLY;BYMONTH=5;BYDAY=-1MO", "2026-05-25", "2026-01-01", "2028-12-31"))
+            .toEqual(["2026-05-25", "2027-05-31", "2028-05-29"]);
+        const thx = C.readRule("FREQ=YEARLY;BYMONTH=11;BYDAY=4TH");
+        expect(thx.odd).toBe(false);
+        expect(C.repeatValue(thx)).toBe("custom");
+        expect(C.writeRule(thx, true)).toBe("FREQ=YEARLY;BYMONTH=11;BYDAY=4TH");
     });
     test("one that lasts days shows while any of them is in view", () => {
         const each = plain({ allDay: true, start: { date: "2026-12-06", time: "" }, end: { date: "2026-12-08", time: "" }, repeat: C.readRule("FREQ=WEEKLY") });
@@ -671,18 +684,24 @@ describe("archive and print builders", () => {
 
         const monthM = C.buildPrintModel("month", "2026-12-10", "2026-12-10", [cal], [], [], false, false, 0, false, true);
         expect(monthM.view).toBe("month");
+        expect(monthM.title).toBe("December 2026");
         expect(monthM.weeks.length).toBe(6);
         expect(monthM.weekNums.length).toBe(6);
         expect(monthM.byDay["2026-12-10"].length).toBe(1);
         expect(monthM.byDay["2026-12-10"][0].title).toBe("Design Review");
 
         const weekM = C.buildPrintModel("week", "2026-12-10", "2026-12-10", [cal], [], [], false, false, 0, false, false);
+        expect(weekM.title).toBe("December 2026");
         expect(weekM.sections.length).toBe(7);
         const thu = weekM.sections.find((s: any) => s.day === "2026-12-10");
         expect(thu.events[0].title).toBe("Design Review");
         expect(thu.events[0].location).toBe("Room 2");
 
+        const dayM = C.buildPrintModel("day", "2026-12-10", "2026-12-10", [cal], [], [], false, false, 0, false, false);
+        expect(dayM.title).toBe("December 10, 2026");
+
         const yearM = C.buildPrintModel("year", "2026-12-10", "2026-12-10", [cal], [], [], false, false, 0, false, false);
+        expect(yearM.title).toBe("2026");
         expect(yearM.year).toBe(2026);
         expect(yearM.busy["2026-12-10"]).toBe(true);
     });
@@ -793,7 +812,9 @@ describe("built-in US Holidays calendar", () => {
         expect(byTitle["Labor Day"]).toBe("2026-09-07");
         expect(byTitle["Thanksgiving Day"]).toBe("2026-11-26");
         expect(byTitle["Christmas Day"]).toBe("2026-12-25");
-        expect(hols.every((h: any) => h.allDay && h.holiday && h.readOnly && C.isHoliday(h.key))).toBe(true);
+        expect(hols.every((h: any) => h.allDay && h.holiday && h.readOnly && C.isHoliday(h.key) && h.end.date === h.start.date && C.lastDay(h) === h.start.date)).toBe(true);
+        const xmas = hols.find((h: any) => h.title === "Christmas Day");
+        expect(C.whenText(xmas, false)).toBe("Dec 25, 2026");
 
         const decOnly = C.withHolidays([], "2026-12-01", "2026-12-31");
         expect(decOnly.map((h: any) => h.start.date)).toEqual(["2026-12-24", "2026-12-25", "2026-12-31"]);
@@ -820,10 +841,11 @@ describe("Birthdays vCard calendar and system clipboard VEVENT paste", () => {
             { name: "Alan Turing", month: 2, day: 29, birthYear: 0 },
         ]);
         const evs = C.birthdayEvents(parsed, "2026-01-01", "2026-12-31");
-        expect(evs.map((e: any) => [e.title, e.start.date, e.birthday, C.isBirthday(e.key)])).toEqual([
-            ["Ada Lovelace’s 36th Birthday", "2026-12-10", true, true],
-            ["Alan Turing’s Birthday", "2026-02-28", true, true],
+        expect(evs.map((e: any) => [e.title, e.start.date, e.end.date, e.birthday, C.isBirthday(e.key)])).toEqual([
+            ["Ada Lovelace’s 36th Birthday", "2026-12-10", "2026-12-10", true, true],
+            ["Alan Turing’s Birthday", "2026-02-28", "2026-02-28", true, true],
         ]);
+        expect(C.whenText(evs[0], false)).toBe("Dec 10, 2026");
 
         const cal = home();
         const exported = C.exportText(cal, "b");
