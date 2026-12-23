@@ -1604,15 +1604,8 @@ Item {
                         items.push({ text: "Copy Notification Text", action: () => Session.copyText(copyBody) });
                         items.push({ separator: true });
                     }
-                    if (app && !Settings.notificationsOff.includes(app)) {
-                        items.push({
-                            text: "Turn Off Notifications from “" + app + "”",
-                            action: () => {
-                                Settings.notificationsOff = Settings.notificationsOff.concat([app]);
-                                NotificationStore.clearApp(app);
-                            }
-                        });
-                    }
+                    for (const entry of NotificationStore.appMenuEntries(app, () => NotificationStore.clearApp(app)))
+                        items.push(entry);
                     if (group.stacked)
                         items.push({ text: "Clear All from “" + app + "”", action: () => NotificationStore.clearApp(app) });
                     else
