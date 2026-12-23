@@ -89,6 +89,7 @@ Singleton {
     property alias regionTemperature: adapter.regionTemperature
     property alias regionMeasurement: adapter.regionMeasurement
     property alias regionFirstDay: adapter.regionFirstDay
+    property alias liveText: adapter.liveText
     // Search: the kinds of result turned off, of "apps", "settings",
     // "calculator", "files" and "folders", and kinds of file as
     // "files:images" (Search.qml's kinds).
@@ -158,7 +159,7 @@ Singleton {
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds", "clockAnalog", "clockFlash",
         "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "notificationsWhenMirroring", "notificationsWhenLocked", "notificationsWhenSleeping", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
-        "regionTemperature", "regionMeasurement", "regionFirstDay",
+        "regionTemperature", "regionMeasurement", "regionFirstDay", "liveText",
         "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
@@ -296,12 +297,13 @@ Singleton {
             property bool notificationsWhenLocked: true
             property bool notificationsWhenSleeping: false
             property list<string> ncHiddenWidgets: []
-            property list<string> ncWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "photos"]
+            property list<string> ncWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "photos", "music"]
             property list<string> ncWorldClockCities: ["CUP", "NYC", "LON", "TYO"]
             property string ncWeatherLocation: ""
             property string regionTemperature: "celsius"
             property string regionMeasurement: "metric"
             property string regionFirstDay: ""
+            property bool liveText: true
             property list<string> searchOff: []
             property list<string> searchHistory: []
             property bool searchRelatedContent: true
