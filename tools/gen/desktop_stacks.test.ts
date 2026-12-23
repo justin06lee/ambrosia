@@ -98,4 +98,22 @@ describe("Desktop Stacks & Mounted External Drives", () => {
             foldersFirstDesktop: true,
         });
     });
+
+    test("parses Finder tags, resolves tag colors, and stacks Desktop files by Tags", () => {
+        expect(Stacks.parseTagList("Red, Blue, red, Work")).toEqual(["Red", "Blue", "Work"]);
+        expect(Stacks.tagColor("Red")).toBe("#ff3b30");
+        expect(Stacks.tagColor("Blue")).toBe("#007aff");
+        const files = [
+            { name: "a.pdf", path: "/d/a.pdf", kind: "application/pdf", tags: ["Red"] },
+            { name: "b.png", path: "/d/b.png", kind: "image/png", tags: ["Red", "Work"] },
+            { name: "c.txt", path: "/d/c.txt", kind: "text/plain", tags: [] },
+            { name: "d.txt", path: "/d/d.txt", kind: "text/plain", tags: [] },
+        ];
+        const stacked = Stacks.buildDesktopItems([], files, true, {}, "tags");
+        expect(stacked.map((x: any) => x.name)).toEqual(["Red", "No Tags"]);
+        expect(stacked[0].isStack).toBe(true);
+        expect(stacked[0].stackCount).toBe(2);
+        expect(stacked[1].isStack).toBe(true);
+        expect(stacked[1].stackCount).toBe(2);
+    });
 });

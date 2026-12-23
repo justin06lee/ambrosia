@@ -578,6 +578,39 @@ Item {
         }
     }
 
+    function toggleTag(paths, tagName) {
+        if (!paths || paths.length === 0 || !tagName) return;
+        Quickshell.execDetached(["python3", "-c",
+            'import os, sys\n'
+            + 'tag = sys.argv[1]\n'
+            + 'for p in sys.argv[2:]:\n'
+            + '  try:\n'
+            + '    raw = os.getxattr(p, "user.xdg.tags").decode("utf-8", "ignore")\n'
+            + '  except OSError:\n'
+            + '    raw = ""\n'
+            + '  cur = [t.strip() for t in raw.split(",") if t.strip()]\n'
+            + '  low = [t.lower() for t in cur]\n'
+            + '  if tag.lower() in low:\n'
+            + '    nxt = [t for t in cur if t.lower() != tag.lower()]\n'
+            + '  else:\n'
+            + '    nxt = cur + [tag]\n'
+            + '  try:\n'
+            + '    if nxt: os.setxattr(p, "user.xdg.tags", ",".join(nxt).encode("utf-8"))\n'
+            + '    else: os.removexattr(p, "user.xdg.tags")\n'
+            + '  except OSError: pass\n',
+            tagName].concat(paths));
+        reread.restart();
+    }
+    function clearTags(paths) {
+        if (!paths || paths.length === 0) return;
+        Quickshell.execDetached(["python3", "-c",
+            'import os, sys\n'
+            + 'for p in sys.argv[1:]:\n'
+            + '  try: os.removexattr(p, "user.xdg.tags")\n'
+            + '  except OSError: pass\n'].concat(paths));
+        reread.restart();
+    }
+
     function thingMenu() {
         const one = chosen.length === 1 ? chosen[0] : "";
         const item = one !== "" ? shown.find(t => t.path === one) : null;
@@ -642,6 +675,24 @@ Item {
                 enabled: one !== "",
                 submenu: () => FileKinds.shareEntries(one, mime, () => desk.copyPathnames(desk.chosen))
             },
+            {
+                text: "Tags",
+                enabled: localSel.length > 0,
+                submenu: () => {
+                    const curTags = (item && Array.isArray(item.tags)) ? item.tags.map(t => t.toLowerCase()) : [];
+                    const standard = ["Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Gray"];
+                    const rows = standard.map(name => ({
+                        text: name,
+                        checked: curTags.includes(name.toLowerCase()),
+                        action: () => desk.toggleTag(localSel, name),
+                    }));
+                    if (curTags.length > 0) {
+                        rows.push({ separator: true });
+                        rows.push({ text: "Clear Tags", action: () => desk.clearTags(localSel) });
+                    }
+                    return rows;
+                }
+            },
             { separator: true },
             { text: "Show in Files", enabled: one !== "", action: () => Session.reveal(one) }
         );
@@ -699,17 +750,19 @@ Item {
             'cd "$1" 2>/dev/null || exit 0; for name in *; do [ -e "$name" ] || [ -L "$name" ] || continue;'
             + ' mime="$(file -bL --mime-type -- "$name")";'
             + ' if [ "$mime" = "inode/directory" ]; then sz="$(ls -A -- "$name" 2>/dev/null | wc -l | tr -d " ")"; else sz="$(stat -c %s -- "$name" 2>/dev/null || echo 0)"; fi;'
-            + ' printf "%s\\t%s\\t%s\\t%s\\n" "$(stat -c %Y -- "$name" 2>/dev/null || echo 0)" "$sz" "$mime" "$name"; done',
+            + ' tags="$(getfattr --only-values -n user.xdg.tags -- "$name" 2>/dev/null | tr "\\n\\t" "  ")";'
+            + ' printf "%s\\t%s\\t%s\\t%s\\t%s\\n" "$(stat -c %Y -- "$name" 2>/dev/null || echo 0)" "$sz" "$mime" "$tags" "$name"; done',
             "sh", desk.folder]
         stdout: StdioCollector {
             onStreamFinished: {
-                desk.things = text.split("\n").map(line => line.split("\t")).filter(parts => parts.length >= 4).map(parts => {
-                    const name = parts.slice(3).join("\t");
+                desk.things = text.split("\n").map(line => line.split("\t")).filter(parts => parts.length >= 5).map(parts => {
+                    const name = parts.slice(4).join("\t");
                     const path = desk.folder + "/" + name;
                     const kind = parts[2];
                     const sz = Number(parts[1]) || 0;
+                    const tags = Stacks.parseTagList(parts[3]);
                     return { name: name, path: path, kind: kind, modified: Number(parts[0]),
-                        info: desk.formatItemInfo(sz, kind),
+                        info: desk.formatItemInfo(sz, kind), tags: tags,
                         icon: FileKinds.iconFor(kind, path), spare: FileKinds.icon(kind) };
                 });
                 if (desk.awaited && desk.things.some(thing => thing.path === desk.awaited)) {
@@ -1001,6 +1054,27 @@ Item {
                     shadowOpacity: 0.8
                     shadowBlur: 0.4
                     shadowVerticalOffset: 1
+                }
+            }
+
+            // Colored Finder tag dots above the filename (only shown when item has user.xdg.tags).
+            Row {
+                visible: !thing.editing && Array.isArray(thing.modelData.tags) && thing.modelData.tags.length > 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: frame.y + frame.height - 4
+                spacing: -2
+                z: 4
+                Repeater {
+                    model: Array.isArray(thing.modelData.tags) ? thing.modelData.tags.slice(0, 3) : []
+                    Rectangle {
+                        required property string modelData
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: Stacks.tagColor(modelData)
+                        border.width: 1
+                        border.color: "#ffffff"
+                    }
                 }
             }
 
