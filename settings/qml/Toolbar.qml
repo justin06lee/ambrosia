@@ -31,8 +31,8 @@ Item {
 
         Repeater {
             model: [
-                { glyph: "back", enabled: toolbar.settings.canGoBack, act: () => toolbar.settings.back() },
-                { glyph: "forward", enabled: toolbar.settings.canGoForward, act: () => toolbar.settings.forward() },
+                { glyph: "back", name: "Back", enabled: toolbar.settings.canGoBack, act: () => toolbar.settings.back() },
+                { glyph: "forward", name: "Forward", enabled: toolbar.settings.canGoForward, act: () => toolbar.settings.forward() },
             ]
             Item {
                 id: button
@@ -40,6 +40,12 @@ Item {
                 required property int index
                 width: Look.control
                 height: Look.control
+                activeFocusOnTab: modelData.enabled
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.name
+                Keys.onSpacePressed: (event) => { if (button.modelData.enabled) { button.modelData.act(); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if (button.modelData.enabled) { button.modelData.act(); event.accepted = true; } }
+                Keys.onEnterPressed: (event) => { if (button.modelData.enabled) { button.modelData.act(); event.accepted = true; } }
 
                 Rectangle {
                     anchors.centerIn: parent
@@ -48,6 +54,16 @@ Item {
                     radius: height / 2
                     color: Theme.color.fill.tertiary
                     visible: tap.pressed && button.modelData.enabled
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 30
+                    height: 28
+                    radius: height / 2
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                    visible: button.activeFocus && button.modelData.enabled
                 }
                 Glyph {
                     anchors.centerIn: parent
