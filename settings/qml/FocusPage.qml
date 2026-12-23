@@ -10,8 +10,46 @@ Page {
     id: page
 
     readonly property bool dndOn: Preferences.all.doNotDisturb ?? false
+    readonly property double dndUntil: Number(Preferences.all.dndUntil ?? 0)
     readonly property bool shareAcrossDevices: Preferences.all.focusShareAcrossDevices ?? true
     readonly property bool focusStatusOn: Preferences.all.focusStatus ?? true
+
+    function dndBadge() {
+        if (!dndOn) return "";
+        if (dndUntil > Date.now()) {
+            const fmt = (Preferences.all.clock24 ?? false) ? "HH:mm" : "h:mm AP";
+            return qsTr("Until ") + Qt.formatTime(new Date(dndUntil), fmt);
+        }
+        return qsTr("On");
+    }
+
+    function eveningTargetMs() {
+        const d = new Date();
+        const target = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 19, 0, 0, 0);
+        if (target.getTime() <= d.getTime() + 60000) {
+            target.setDate(target.getDate() + 1);
+            target.setHours(7, 0, 0, 0);
+        }
+        return target.getTime();
+    }
+
+    function dndDurationChoice() {
+        if (!dndOn || dndUntil <= Date.now()) return "manual";
+        return (dndUntil - Date.now()) <= 3700000 ? "hour" : "evening";
+    }
+
+    function applyDndDuration(choice) {
+        if (choice === "manual") {
+            Preferences.set("doNotDisturb", true);
+            Preferences.set("dndUntil", 0);
+        } else if (choice === "hour") {
+            Preferences.set("doNotDisturb", true);
+            Preferences.set("dndUntil", Date.now() + 3600000);
+        } else if (choice === "evening") {
+            Preferences.set("doNotDisturb", true);
+            Preferences.set("dndUntil", eveningTargetMs());
+        }
+    }
 
     component FocusRow: Item {
         id: row
@@ -62,7 +100,7 @@ Page {
             name: qsTr("Do Not Disturb")
             glyph: "focus"
             tint: "indigo"
-            badge: page.dndOn ? qsTr("On") : ""
+            badge: page.dndBadge()
             onClicked: focusSheet.openFor("dnd", qsTr("Do Not Disturb"))
         }
         FocusRow {
@@ -173,7 +211,24 @@ Page {
                 firstLine: Look.switchHeight
                 Switch {
                     checked: page.dndOn
-                    onToggled: Preferences.set("doNotDisturb", !page.dndOn)
+                    onToggled: {
+                        const next = !page.dndOn;
+                        Preferences.set("doNotDisturb", next);
+                        if (!next) Preferences.set("dndUntil", 0);
+                    }
+                }
+            }
+            FormRow {
+                label: qsTr("Duration")
+                PopUpButton {
+                    enabled: page.dndOn
+                    items: [
+                        { text: qsTr("Until Turned Off"), value: "manual" },
+                        { text: qsTr("For 1 Hour"), value: "hour" },
+                        { text: (new Date().getHours() >= 19) ? qsTr("Until Tomorrow Morning") : qsTr("Until This Evening"), value: "evening" },
+                    ]
+                    current: page.dndDurationChoice()
+                    onChosen: (value) => page.applyDndDuration(value)
                 }
             }
         }
