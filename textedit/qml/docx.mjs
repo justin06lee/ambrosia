@@ -850,12 +850,13 @@ export function parse(parts) {
             return;
         const table = ++tables;
         const read = [], above = [];
-        const wide = (tc) => Math.max(1, Number(val(child(tc, "w:tcPr"), "w:gridSpan")) || 1);
-        const across = (row) => (Number(val(child(row, "w:trPr"), "w:gridBefore")) || 0)
+        const wide = (tc) => Math.max(1, Math.min(64, Number(val(child(tc, "w:tcPr"), "w:gridSpan")) || 1));
+        const before = (row) => Math.max(0, Math.min(64, Number(val(child(row, "w:trPr"), "w:gridBefore")) || 0));
+        const across = (row) => before(row)
             + wrapped(row, "w:tc").reduce((sum, tc) => sum + wide(tc), 0);
         const columns = Math.max(grid.length, Math.max.apply(null, rows.map(across)));
         rows.forEach((row, r) => {
-            let c = Number(val(child(row, "w:trPr"), "w:gridBefore")) || 0;
+            let c = before(row);
             for (const tc of wrapped(row, "w:tc")) {
                 const pr = child(tc, "w:tcPr");
                 const span = wide(tc);

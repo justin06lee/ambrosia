@@ -2445,8 +2445,12 @@ void Editor::setModel(const QVariantMap &model, const QUrl &package)
             const QVariantMap in = paragraphs.at(end).toMap().value(QStringLiteral("cell")).toMap();
             if (in.isEmpty() || in.value(QStringLiteral("table")) != cell.value(QStringLiteral("table")))
                 break;
-            rows = qMax(rows, in.value(QStringLiteral("row")).toInt() + qMax(1, in.value(QStringLiteral("rows")).toInt()));
-            columns = qMax(columns, in.value(QStringLiteral("column")).toInt() + qMax(1, in.value(QStringLiteral("columns")).toInt()));
+            const int rAt = qBound(0, in.value(QStringLiteral("row")).toInt(), 1000);
+            const int rSpan = qBound(1, in.value(QStringLiteral("rows")).toInt(), 1000);
+            const int cAt = qBound(0, in.value(QStringLiteral("column")).toInt(), 60);
+            const int cSpan = qBound(1, in.value(QStringLiteral("columns")).toInt(), 60);
+            rows = qMax(rows, rAt + rSpan);
+            columns = qMax(columns, cAt + cSpan);
         }
         if (first)
             helper(cursor);

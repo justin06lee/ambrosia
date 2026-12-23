@@ -452,4 +452,15 @@ test("XML reader guards prototype entity/namespace keys, null source, and deep f
     expect(parsed.paragraphs[0].align).toBe("left");
     expect(parsed.paragraphs[0].runs[0].text).toBe("Safe");
     expect(parsed.paragraphs[0].runs[0].background).toBe("");
+
+    // Huge gridSpan / gridBefore values are clamped to prevent DoS loops
+    const hugeTbl = `<?xml version="1.0" encoding="UTF-8"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+  <w:tbl><w:tr><w:trPr><w:gridBefore w:val="999999"/></w:trPr>
+    <w:tc><w:tcPr><w:gridSpan w:val="99999999"/></w:tcPr><w:p><w:r><w:t>Cell</w:t></w:r></w:p></w:tc>
+  </w:tr></w:tbl>
+</w:body></w:document>`;
+    const parsedTbl = Docx.parse({ "word/document.xml": hugeTbl });
+    expect(parsedTbl.paragraphs[0].cell.column).toBeLessThanOrEqual(64);
+    expect(parsedTbl.paragraphs[0].cell.columns).toBeLessThanOrEqual(64);
 });
