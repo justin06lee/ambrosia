@@ -88,81 +88,85 @@ Item {
     }
 
     Component.onCompleted: {
-        try {
-            const url = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/settings.json";
-            const xhr = new XMLHttpRequest();
-            xhr.open("GET", url);
-            xhr.onreadystatechange = function() {
-                if (xhr.readyState !== XMLHttpRequest.DONE) return;
-                if (!xhr.responseText) return;
-                try {
-                    const data = JSON.parse(xhr.responseText);
-                    if (typeof data.lockShowUser === "boolean") lock.prefShowUser = data.lockShowUser;
-                    if (typeof data.lockShowHints === "boolean") lock.prefShowHints = data.lockShowHints;
-                    if (typeof data.lockPasswordHint === "string") lock.prefPasswordHint = data.lockPasswordHint;
-                    if (typeof data.lockShowMessage === "boolean") lock.prefShowMessage = data.lockShowMessage;
-                    if (typeof data.lockMessage === "string") lock.prefLockMessage = data.lockMessage;
-                    if (typeof data.lockShowLiveActivities === "boolean") lock.prefShowLiveActivities = data.lockShowLiveActivities;
-                    if (typeof data.lockShowPowerButtons === "boolean") lock.prefShowPowerButtons = data.lockShowPowerButtons;
-                    if (typeof data.largeClock === "string") lock.prefShowLargeClock = data.largeClock !== "never";
-                    if (typeof data.screenSaverClock === "boolean" && !data.screenSaverClock) lock.prefShowLargeClock = false;
-                    if (typeof data.lockClockWeight === "string") lock.prefClockWeight = data.lockClockWeight;
-                    if (typeof data.lockClockFont === "string") lock.prefClockFont = data.lockClockFont;
-                    if (typeof data.clock24 === "boolean") lock.prefClock24Mode = data.clock24 ? 1 : 0;
-                    if (typeof data.reduceTransparency === "boolean") lock.prefReduceTransparency = data.reduceTransparency;
-                    if (typeof data.increaseContrast === "boolean") lock.prefIncreaseContrast = data.increaseContrast;
-                    if (typeof data.showBorders === "boolean") lock.prefShowBorders = data.showBorders;
-                    if (typeof data.reduceMotion === "boolean") lock.prefReduceMotion = data.reduceMotion;
-                    const dndExpired = typeof data.dndUntil === "number" && data.dndUntil > 0 && Date.now() >= data.dndUntil;
-                    if (data.doNotDisturb === true && !dndExpired) {
-                        const fm = String(data.focusMode || "dnd");
-                        if (fm === "sleep") lock.prefFocusLabel = "Sleep";
-                        else if (fm === "reduce") lock.prefFocusLabel = "Reduce Interruptions";
-                        else if (fm.indexOf("custom:") === 0 && typeof data.focusCustomList === "string") {
-                            const cid = fm.slice(7);
-                            let name = "Focus";
-                            try {
-                                const parsed = JSON.parse(data.focusCustomList);
-                                if (Array.isArray(parsed)) {
-                                    for (let i = 0; i < parsed.length; i++)
-                                        if (parsed[i] && parsed[i].id === cid && parsed[i].name) name = String(parsed[i].name);
-                                }
-                            } catch (e) {}
-                            lock.prefFocusLabel = name;
+        const cfgBase = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation);
+        if (cfgBase) {
+            try {
+                const url = cfgBase + "/ambrosia/settings.json";
+                const xhr = new XMLHttpRequest();
+                xhr.open("GET", url);
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState !== XMLHttpRequest.DONE) return;
+                    if (!xhr.responseText) return;
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        if (!data || typeof data !== "object") return;
+                        if (typeof data.lockShowUser === "boolean") lock.prefShowUser = data.lockShowUser;
+                        if (typeof data.lockShowHints === "boolean") lock.prefShowHints = data.lockShowHints;
+                        if (typeof data.lockPasswordHint === "string") lock.prefPasswordHint = data.lockPasswordHint;
+                        if (typeof data.lockShowMessage === "boolean") lock.prefShowMessage = data.lockShowMessage;
+                        if (typeof data.lockMessage === "string") lock.prefLockMessage = data.lockMessage;
+                        if (typeof data.lockShowLiveActivities === "boolean") lock.prefShowLiveActivities = data.lockShowLiveActivities;
+                        if (typeof data.lockShowPowerButtons === "boolean") lock.prefShowPowerButtons = data.lockShowPowerButtons;
+                        if (typeof data.largeClock === "string") lock.prefShowLargeClock = data.largeClock !== "never";
+                        if (typeof data.screenSaverClock === "boolean" && !data.screenSaverClock) lock.prefShowLargeClock = false;
+                        if (typeof data.lockClockWeight === "string") lock.prefClockWeight = data.lockClockWeight;
+                        if (typeof data.lockClockFont === "string") lock.prefClockFont = data.lockClockFont;
+                        if (typeof data.clock24 === "boolean") lock.prefClock24Mode = data.clock24 ? 1 : 0;
+                        if (typeof data.reduceTransparency === "boolean") lock.prefReduceTransparency = data.reduceTransparency;
+                        if (typeof data.increaseContrast === "boolean") lock.prefIncreaseContrast = data.increaseContrast;
+                        if (typeof data.showBorders === "boolean") lock.prefShowBorders = data.showBorders;
+                        if (typeof data.reduceMotion === "boolean") lock.prefReduceMotion = data.reduceMotion;
+                        const dndExpired = typeof data.dndUntil === "number" && data.dndUntil > 0 && Date.now() >= data.dndUntil;
+                        if (data.doNotDisturb === true && !dndExpired) {
+                            const fm = String(data.focusMode || "dnd");
+                            if (fm === "sleep") lock.prefFocusLabel = "Sleep";
+                            else if (fm === "reduce") lock.prefFocusLabel = "Reduce Interruptions";
+                            else if (fm.indexOf("custom:") === 0 && typeof data.focusCustomList === "string") {
+                                const cid = fm.slice(7);
+                                let name = "Focus";
+                                try {
+                                    const parsed = JSON.parse(data.focusCustomList);
+                                    if (Array.isArray(parsed)) {
+                                        for (let i = 0; i < parsed.length; i++)
+                                            if (parsed[i] && parsed[i].id === cid && parsed[i].name) name = String(parsed[i].name);
+                                    }
+                                } catch (e) {}
+                                lock.prefFocusLabel = name;
+                            } else {
+                                lock.prefFocusLabel = "Do Not Disturb";
+                            }
                         } else {
-                            lock.prefFocusLabel = "Do Not Disturb";
+                            lock.prefFocusLabel = "";
                         }
-                    } else {
-                        lock.prefFocusLabel = "";
-                    }
-                } catch (e) {}
-            };
-            xhr.send();
-        } catch (e) {}
-        try {
-            const tUrl = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/timer-state.json";
-            const txhr = new XMLHttpRequest();
-            txhr.open("GET", tUrl);
-            txhr.onreadystatechange = function() {
-                if (txhr.readyState !== XMLHttpRequest.DONE || !txhr.responseText) return;
-                try {
-                    const td = JSON.parse(txhr.responseText);
-                    if (td && td.active) {
-                        const paused = Boolean(td.paused);
-                        const endsAt = Number(td.endsAt || 0);
-                        const rem = paused ? Number(td.remainingSeconds || 0) : Math.ceil((endsAt - Date.now()) / 1000);
-                        if (rem > 0) {
-                            lock.liveTimerPaused = paused;
-                            lock.liveTimerEndsAt = endsAt;
-                            lock.liveTimerRemaining = rem;
-                            lock.liveTimerLabel = String(td.label || "");
-                            lock.liveTimerActive = true;
+                    } catch (e) {}
+                };
+                xhr.send();
+            } catch (e) {}
+            try {
+                const tUrl = cfgBase + "/ambrosia/timer-state.json";
+                const txhr = new XMLHttpRequest();
+                txhr.open("GET", tUrl);
+                txhr.onreadystatechange = function() {
+                    if (txhr.readyState !== XMLHttpRequest.DONE || !txhr.responseText) return;
+                    try {
+                        const td = JSON.parse(txhr.responseText);
+                        if (td && td.active) {
+                            const paused = Boolean(td.paused);
+                            const endsAt = Number(td.endsAt || 0);
+                            const rem = paused ? Number(td.remainingSeconds || 0) : Math.ceil((endsAt - Date.now()) / 1000);
+                            if (Number.isFinite(rem) && rem > 0) {
+                                lock.liveTimerPaused = paused;
+                                lock.liveTimerEndsAt = endsAt;
+                                lock.liveTimerRemaining = rem;
+                                lock.liveTimerLabel = String(td.label || "");
+                                lock.liveTimerActive = true;
+                            }
                         }
-                    }
-                } catch (e) {}
-            };
-            txhr.send();
-        } catch (e) {}
+                    } catch (e) {}
+                };
+                txhr.send();
+            } catch (e) {}
+        }
     }
 
     function answer(password) {
@@ -270,12 +274,16 @@ Item {
         id: userModel
         readonly property int lastIndex: 0
         readonly property string lastUser: kscreenlocker_userName
-        Component.onCompleted: append({
-            name: kscreenlocker_userName,
-            realName: kscreenlocker_userName,
-            icon: kscreenlocker_userImage === "" ? ""
-                : "file://" + kscreenlocker_userImage.split("/").map(encodeURIComponent).join("/"),
-        })
+        Component.onCompleted: {
+            const img = typeof kscreenlocker_userImage === "string" ? kscreenlocker_userImage : "";
+            append({
+                name: kscreenlocker_userName,
+                realName: kscreenlocker_userName,
+                icon: img === "" ? ""
+                    : img.startsWith("file://") ? img
+                    : "file://" + img.split("/").map(encodeURIComponent).join("/"),
+            });
+        }
     }
     ListModel {
         id: sessionModel
