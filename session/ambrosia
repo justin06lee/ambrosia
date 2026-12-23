@@ -20,6 +20,8 @@ case $1 in
   search) function=search ;;
   control-center) function=controlCenter ;;
   notification-center) function=notificationCenter ;;
+  quick-note) function=quickNote ;;
+  sleep-display) function=sleepDisplay ;;
   force-quit) function=forceQuit ;;
   log-out) function=logOut ;;
   emoji) function=emoji ;;

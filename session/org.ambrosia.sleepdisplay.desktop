@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Put Display to Sleep
+Comment=Turn off displays immediately
+Icon=preferences-desktop-display
+Exec=/usr/bin/ambrosia sleep-display
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=

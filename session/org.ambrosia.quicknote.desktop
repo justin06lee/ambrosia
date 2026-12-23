@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Quick Note
+Comment=Create a new note in Notes
+Icon=org.ambrosia.notes
+Exec=/usr/bin/ambrosia quick-note
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=
