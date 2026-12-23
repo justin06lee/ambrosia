@@ -123,14 +123,15 @@ test("the theme takes nothing from Breeze it doesn't mean to", async () => {
   );
   expect(wrong).toEqual([]);
 
-  // No Breeze -symbolic icon may be shadowed by a colored app tile or colored device icon
-  // (e.g. kate-symbolic, utilities-terminal-symbolic, audio-speakers-symbolic, drive-harddisk-symbolic).
-  const coloredAppOrDev = new Set([
-    ...tileIconNames(),
-    ...Object.values(d.deviceIcons).flatMap((dev) => dev.names),
-  ]);
+  // No Breeze -symbolic icon may be shadowed by ANY colored icon in our theme
+  // (apps/scalable, devices/scalable, places/scalable, mimetypes/scalable).
+  const coloredOnly = new Set(
+    all
+      .filter(([, size]) => size !== "symbolic")
+      .map(([, , name]) => name),
+  );
   const symShadowedByColored = shadowed(names, context.keys()).filter(
-    ([name, found]) => name.endsWith("-symbolic") && coloredAppOrDev.has(found),
+    ([name, found]) => name.endsWith("-symbolic") && !found.endsWith("-symbolic") && coloredOnly.has(found),
   );
   expect(symShadowedByColored).toEqual([]);
 });

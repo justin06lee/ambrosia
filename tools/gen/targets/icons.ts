@@ -221,7 +221,10 @@ export function iconTheme(drawn: Record<string, string>, art: Art): IconTheme {
     const large = place.glyph ? pressed(art.folder, place.glyph) : onto(art.folder, "");
     const small = place.glyph ? glyphSvg(d.glyphs[place.glyph]) : undefined;
     put(PLACES, place.names, large);
-    if (small) put(PLACES_SMALL, place.names, small);
+    if (small) {
+      put(PLACES_SMALL, place.names, small);
+      put(PLACES_SYMBOLIC, place.names.map((n) => `${n}-symbolic`), small);
+    }
     others.push({ name: place.names[0]!, large, small });
   }
   for (const [name, color] of Object.entries(d.folderTints)) {
@@ -229,14 +232,20 @@ export function iconTheme(drawn: Record<string, string>, art: Art): IconTheme {
     put(PLACES, [`folder-${name}`], large);
     others.push({ name: `folder-${name}`, large });
   }
+  const trashGlyph = glyphSvg(d.glyphs.trash);
   for (const [name, which] of Object.entries(d.trash)) {
-    const [large, small] = [onto(art[which], ""), glyphSvg(d.glyphs.trash)];
+    const large = onto(art[which], "");
     put(PLACES, [name], large);
-    put(PLACES_SMALL, [name], small);
-    others.push({ name, large, small });
+    put(PLACES_SMALL, [name], trashGlyph);
+    others.push({ name, large, small: trashGlyph });
   }
+  put(PLACES_SYMBOLIC, Object.keys(d.trash).map((n) => `${n}-symbolic`), trashGlyph);
   const symbol = glyphSvg(d.folderSymbol, true);
-  put(PLACES_SYMBOLIC, ["folder-symbolic", "inode-directory-symbolic"], symbol);
+  put(
+    PLACES_SYMBOLIC,
+    ["folder-symbolic", "inode-directory-symbolic", ...Object.keys(d.folderTints).map((name) => `folder-${name}-symbolic`)],
+    symbol,
+  );
   others.push({ name: "folder-symbolic", small: symbol });
   for (const action of d.folderActions) {
     const small = glyphSvg(d.glyphs[action.glyph]);
