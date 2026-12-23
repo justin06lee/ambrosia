@@ -1,4 +1,5 @@
 #include "client.h"
+#include "../../kit/clock.h"
 
 #include <QDateTime>
 #include <QDBusConnection>
@@ -44,6 +45,23 @@ QString tapbackEmoji(int assocType) {
     case 2005: return QStringLiteral("❓");
     default: return {};
     }
+}
+
+QString attachmentSummary(const QJsonArray &attachments) {
+    if (attachments.isEmpty())
+        return {};
+    if (attachments.size() > 1)
+        return QStringLiteral("📎 %1 Attachments").arg(attachments.size());
+    const QJsonObject first = attachments.first().toObject();
+    const QString mime = first.value(QStringLiteral("mimeType")).toString().toLower();
+    const QString name = first.value(QStringLiteral("transferName")).toString().trimmed();
+    if (mime.startsWith(QLatin1String("image/")))
+        return name.isEmpty() ? QStringLiteral("📷 Photo") : QStringLiteral("📷 ") + name;
+    if (mime.startsWith(QLatin1String("video/")))
+        return name.isEmpty() ? QStringLiteral("🎬 Video") : QStringLiteral("🎬 ") + name;
+    if (mime.startsWith(QLatin1String("audio/")))
+        return name.isEmpty() ? QStringLiteral("🎵 Audio") : QStringLiteral("🎵 ") + name;
+    return name.isEmpty() ? QStringLiteral("📎 Attachment") : QStringLiteral("📎 ") + name;
 }
 }
 
@@ -194,17 +212,6 @@ QString MessagesClient::initialsOf(const QString &name) const
     return name.trimmed().left(2).toUpper();
 }
 
-static bool ambrosiaClock24()
-{
-    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/settings.json");
-    QFile f(path);
-    if (!f.open(QIODevice::ReadOnly))
-        return false;
-    const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
-    return obj.value(QStringLiteral("clock24")).toBool(false);
-}
-
 QString MessagesClient::formatTimestamp(qint64 ms) const
 {
     if (ms <= 0)
@@ -212,12 +219,12 @@ QString MessagesClient::formatTimestamp(qint64 ms) const
     const QDateTime dt = QDateTime::fromMSecsSinceEpoch(ms);
     const QDate today = QDate::currentDate();
     if (dt.date() == today)
-        return dt.toString(ambrosiaClock24() ? QStringLiteral("HH:mm") : QStringLiteral("h:mm AP"));
+        return kitFormatTimeShort(dt.time());
     if (dt.date().daysTo(today) == 1)
         return QStringLiteral("Yesterday");
     if (dt.date().daysTo(today) < 7)
         return dt.toString(QStringLiteral("dddd"));
-    return dt.toString(QStringLiteral("M/d/yy"));
+    return kitFormatShortDate(dt.date());
 }
 
 void MessagesClient::seedWelcome()
@@ -378,18 +385,40 @@ void MessagesClient::refreshChats()
             QString addr;
             if (!parts.isEmpty())
                 addr = parts.first().toObject().value(QStringLiteral("address")).toString();
-            const QString name = resolveName(addr, display);
+            QString name = display.trimmed();
+            if (name.isEmpty() && parts.size() > 1) {
+                QStringList members;
+                for (const QJsonValue &pv : parts) {
+                    const QString pAddr = pv.toObject().value(QStringLiteral("address")).toString();
+                    const QString resolved = resolveName(pAddr, {});
+                    const QString shortName = resolved.contains(QLatin1Char(' ')) ? resolved.section(QLatin1Char(' '), 0, 0) : resolved;
+                    if (!shortName.isEmpty() && !members.contains(shortName))
+                        members.append(shortName);
+                }
+                if (members.size() == 2)
+                    name = members.at(0) + QStringLiteral(" & ") + members.at(1);
+                else if (members.size() == 3)
+                    name = members.at(0) + QStringLiteral(", ") + members.at(1) + QStringLiteral(" & ") + members.at(2);
+                else if (members.size() > 3)
+                    name = members.at(0) + QStringLiteral(", ") + members.at(1)
+                        + QStringLiteral(" & %1 others").arg(members.size() - 2);
+            }
+            if (name.isEmpty())
+                name = resolveName(addr, display);
             const QJsonObject last = c.value(QStringLiteral("lastMessage")).toObject();
-            const QString text = last.value(QStringLiteral("text")).toString().simplified();
+            QString text = last.value(QStringLiteral("text")).toString();
+            text.remove(QChar(0xFFFC));
+            text = text.simplified();
             const qint64 ts = last.value(QStringLiteral("dateCreated")).toVariant().toLongLong();
             const bool isImessage = guid.startsWith(QLatin1String("iMessage"), Qt::CaseInsensitive);
+            const QString attPreview = attachmentSummary(last.value(QStringLiteral("attachments")).toArray());
             list.append(QVariantMap{
                 {QStringLiteral("guid"), guid},
                 {QStringLiteral("name"), name},
                 {QStringLiteral("initials"), initialsOf(name)},
                 {QStringLiteral("address"), addr},
                 {QStringLiteral("service"), isImessage ? QStringLiteral("iMessage") : QStringLiteral("SMS")},
-                {QStringLiteral("preview"), text.isEmpty() ? QStringLiteral("Attachment") : text},
+                {QStringLiteral("preview"), text.isEmpty() ? (attPreview.isEmpty() ? QStringLiteral("Attachment") : attPreview) : text},
                 {QStringLiteral("timeLabel"), formatTimestamp(ts)},
                 {QStringLiteral("unread"), c.value(QStringLiteral("hasUnread")).toBool(false)},
                 {QStringLiteral("tint"), palette.at(idx % palette.size())},
@@ -433,11 +462,12 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
             return;
         const QJsonArray arr = QJsonDocument::fromJson(reply->readAll()).object().value(QStringLiteral("data")).toArray();
 
-        // Collect tapback reactions keyed by target message GUID
+        // Fold tapback additions (2000–2005) and removals (3000–3005) in chronological
+        // order (arr is DESC) so un-reacted tapbacks are removed cleanly.
         QHash<QString, QStringList> reactionsByGuid;
         QList<QJsonObject> normal;
-        for (const QJsonValue &v : arr) {
-            const QJsonObject m = v.toObject();
+        for (int i = int(arr.size()) - 1; i >= 0; --i) {
+            const QJsonObject m = arr.at(i).toObject();
             const int assocType = m.value(QStringLiteral("associatedMessageType")).toInt(0);
             const QString assocGuid = m.value(QStringLiteral("associatedMessageGuid")).toString();
             if (assocType >= 2000 && assocType <= 2005 && !assocGuid.isEmpty()) {
@@ -447,18 +477,28 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
                     reactionsByGuid[target].append(em);
                 continue;
             }
+            if (assocType >= 3000 && assocType <= 3005 && !assocGuid.isEmpty()) {
+                const QString target = assocGuid.section(QLatin1Char('/'), -1);
+                const QString em = tapbackEmoji(assocType - 1000);
+                if (!em.isEmpty())
+                    reactionsByGuid[target].removeOne(em);
+                continue;
+            }
             if (assocType >= 3000)
                 continue;
             normal.append(m);
         }
-        std::reverse(normal.begin(), normal.end());
 
         const bool isImessage = chatGuid.startsWith(QLatin1String("iMessage"), Qt::CaseInsensitive);
         QVariantList out;
         for (const QJsonObject &m : normal) {
             const QString guid = m.value(QStringLiteral("guid")).toString();
-            const QString text = m.value(QStringLiteral("text")).toString();
-            if (text.trimmed().isEmpty())
+            QString text = m.value(QStringLiteral("text")).toString();
+            text.remove(QChar(0xFFFC));
+            text = text.trimmed();
+            if (text.isEmpty())
+                text = attachmentSummary(m.value(QStringLiteral("attachments")).toArray());
+            if (text.isEmpty())
                 continue;
             const bool fromMe = m.value(QStringLiteral("isFromMe")).toBool(false);
             const qint64 ts = m.value(QStringLiteral("dateCreated")).toVariant().toLongLong();
@@ -555,13 +595,18 @@ void MessagesClient::sendTapback(const QString &messageGuid, const QString &reac
 {
     if (messageGuid.isEmpty() || reaction.isEmpty())
         return;
-    // Optimistically reflect tapback in UI
+    // Optimistically toggle tapback in UI (clicking an existing reaction removes it).
+    bool removing = false;
     for (int i = 0; i < m_activeMessages.size(); ++i) {
         QVariantMap m = m_activeMessages[i].toMap();
         if (m.value(QStringLiteral("guid")).toString() == messageGuid) {
             QStringList rx = m.value(QStringLiteral("reactions")).toStringList();
-            if (!rx.contains(reaction))
+            if (rx.contains(reaction)) {
+                rx.removeOne(reaction);
+                removing = true;
+            } else {
                 rx.append(reaction);
+            }
             m[QStringLiteral("reactions")] = rx;
             m_activeMessages[i] = m;
             break;
@@ -591,7 +636,7 @@ void MessagesClient::sendTapback(const QString &messageGuid, const QString &reac
     QJsonObject body;
     body[QStringLiteral("chatGuid")] = m_activeChatGuid;
     body[QStringLiteral("selectedMessageGuid")] = messageGuid;
-    body[QStringLiteral("reaction")] = kind;
+    body[QStringLiteral("reaction")] = removing ? (QLatin1Char('-') + kind) : kind;
     QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
     connect(reply, &QNetworkReply::finished, reply, &QObject::deleteLater);
 }
