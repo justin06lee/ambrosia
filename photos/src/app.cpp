@@ -279,6 +279,12 @@ void App::share(const QString &target, const QStringList &paths) const
     kitShareFiles(target, paths);
 }
 
+void App::copyText(const QString &text) const
+{
+    if (!text.isEmpty() && QGuiApplication::clipboard())
+        QGuiApplication::clipboard()->setText(text);
+}
+
 bool App::copySubject(const QString &path) const
 {
     if (path.isEmpty())

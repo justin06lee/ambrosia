@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
+import Qt.labs.platform as Platform
 import Ambrosia
 import Preview
 
@@ -35,6 +36,43 @@ Item {
         copiedRow = label;
         copiedClear.restart();
     }
+    function copyAllVisibleInfo() {
+        const lines = [];
+        if (tab === "general") {
+            for (const c of cards)
+                for (const r of c)
+                    if (r.value && r.value !== "-")
+                        lines.push(r.label + ": " + r.value);
+        } else if (tab === "more") {
+            const rows = more[group]?.rows ?? [];
+            for (const r of rows)
+                if (r[1] && r[1] !== "-")
+                    lines.push(r[0] + ": " + r[1]);
+        }
+        if (lines.length > 0)
+            App.copy(lines.join("\n"));
+    }
+
+    Platform.Menu {
+        id: rowMenu
+        property string rowLabel: ""
+        property string rowValue: ""
+        Platform.MenuItem {
+            text: "Copy Value"
+            enabled: rowMenu.rowValue !== "" && rowMenu.rowValue !== "-"
+            onTriggered: panel.copyField(rowMenu.rowLabel, rowMenu.rowValue)
+        }
+        Platform.MenuItem {
+            text: "Copy Row"
+            enabled: rowMenu.rowLabel !== "" && rowMenu.rowValue !== "" && rowMenu.rowValue !== "-"
+            onTriggered: App.copy(rowMenu.rowLabel + ": " + rowMenu.rowValue)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Copy All Info"
+            onTriggered: panel.copyAllVisibleInfo()
+        }
+    }
     onPdfChanged: tab = "general"
 
     readonly property var general: pdf
@@ -68,13 +106,13 @@ Item {
     }
 
     readonly property color bg: Look.dark ? "#302b27" : "#f0efee"
-    readonly property color leftRule: Look.dark ? "#4e4945" : "#dbdad9"
-    readonly property color topRule: Look.dark ? "#413c39" : "#dbdad9"
+    readonly property color leftRule: Theme.increaseContrast ? (Look.dark ? "#8a8581" : "#8c8b8a") : (Look.dark ? "#4e4945" : "#dbdad9")
+    readonly property color topRule: Theme.increaseContrast ? (Look.dark ? "#827d7a" : "#8c8b8a") : (Look.dark ? "#413c39" : "#dbdad9")
     readonly property color segTrack: Look.dark ? "#4e4946" : "#e0e0e0"
     readonly property color segActive: Look.dark ? "#107fff" : "#0074fb"
     readonly property color segDivider: Look.dark ? "#6a6561" : "#c9c8c7"
     readonly property color cardFill: Look.dark ? "#37332f" : "#e9e9e9"
-    readonly property color rowRule: Look.dark ? "#4e4a46" : "#e0e0e0"
+    readonly property color rowRule: Theme.increaseContrast ? (Look.dark ? "#888480" : "#969696") : (Look.dark ? "#4e4a46" : "#e0e0e0")
     readonly property color labelInk: Look.dark ? "#ffffff" : "#000000"
     readonly property color valueInk: Look.dark ? "#898481" : "#8c8b8a"
 
@@ -231,8 +269,17 @@ Item {
                                 }
                                 MouseArea {
                                     anchors.fill: parent
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: infoRow.modelData.value !== "-" ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                    onClicked: panel.copyField(infoRow.modelData.label, infoRow.modelData.value)
+                                    onClicked: (mouse) => {
+                                        if (mouse.button === Qt.RightButton) {
+                                            rowMenu.rowLabel = infoRow.modelData.label;
+                                            rowMenu.rowValue = infoRow.modelData.value;
+                                            rowMenu.open();
+                                        } else {
+                                            panel.copyField(infoRow.modelData.label, infoRow.modelData.value);
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -353,8 +400,17 @@ Item {
                             }
                             MouseArea {
                                 anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 cursorShape: mRow.modelData[1] !== "-" ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                onClicked: panel.copyField(mRow.modelData[0], mRow.modelData[1])
+                                onClicked: (mouse) => {
+                                    if (mouse.button === Qt.RightButton) {
+                                        rowMenu.rowLabel = String(mRow.modelData[0] ?? "");
+                                        rowMenu.rowValue = String(mRow.modelData[1] ?? "");
+                                        rowMenu.open();
+                                    } else {
+                                        panel.copyField(mRow.modelData[0], mRow.modelData[1]);
+                                    }
+                                }
                             }
                         }
                     }
