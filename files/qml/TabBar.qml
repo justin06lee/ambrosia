@@ -45,8 +45,10 @@ Item {
         height: 28
         radius: 14
         color: Finder.tabTrough
-        border.width: 0.5
-        border.color: Finder.tabRim
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
+            : Finder.tabRim
         readonly property real share: (width - 4) / Math.max(1, bar.count)
 
         function tabAt(x) {
@@ -60,8 +62,10 @@ Item {
             height: 24
             radius: 12
             color: Finder.tabFront
-            border.width: 0.5
-            border.color: Finder.tabFrontRim
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+            border.color: (Theme.increaseContrast || Theme.showBorders)
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28))
+                : Finder.tabFrontRim
         }
         Repeater {
             model: bar.count
@@ -313,15 +317,32 @@ Item {
     }
 
     Rectangle {
+        id: plusBtn
         x: bar.width - 8 - 28
         width: 28
         height: 28
         radius: 14
         color: Finder.tabPlusFill
-        border.width: 0.5
-        border.color: Finder.tabPlusRim
+        border.width: plusDrop.containsDrag ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
+        border.color: plusDrop.containsDrag ? Theme.accent.bg
+            : (Theme.increaseContrast || Theme.showBorders)
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.26))
+                : Finder.tabPlusRim
+        activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: "New Tab"
+        Keys.onSpacePressed: (event) => { bar.finder.newTab(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { bar.finder.newTab(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { bar.finder.newTab(); event.accepted = true; }
+        Rectangle {
+            visible: plusBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2
+            radius: 16
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
         Rectangle {
             anchors.fill: parent
             radius: 14
@@ -339,6 +360,21 @@ Item {
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
                 PathSvg { path: "M5 0.500V9.500M0.500 5H9.500" }
+            }
+        }
+        DropArea {
+            id: plusDrop
+            anchors.fill: parent
+            keys: ["text/uri-list"]
+            onEntered: (drag) => {
+                if (drag.urls && drag.urls.length > 0)
+                    drag.accept(Qt.CopyAction);
+            }
+            onDropped: (drop) => {
+                if (drop.urls && drop.urls.length > 0) {
+                    bar.finder.newTab(drop.urls[0]);
+                    drop.accept(Qt.CopyAction);
+                }
             }
         }
         MouseArea {

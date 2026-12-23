@@ -48,6 +48,8 @@ Rectangle {
         text: bar.words
         style: Theme.text.callout
         color: Theme.color.label.secondary
+        Accessible.role: Accessible.StaticText
+        Accessible.name: bar.words
     }
 
     // macOS 26 Icon View size slider: 80 pt track, 16 pt right inset, 4 pt track height,
@@ -60,6 +62,10 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: 80
         height: 24
+        activeFocusOnTab: visible
+        Accessible.role: Accessible.Slider
+        Accessible.name: "Icon Size"
+        Accessible.description: (bar.finder.iconSize ?? 64) + " pt"
 
         readonly property int minSize: 20
         readonly property int maxSize: 212
@@ -74,6 +80,19 @@ Rectangle {
             const raw = minSize + f * (maxSize - minSize);
             bar.finder.iconSize = Math.round(raw / 4) * 4;
         }
+        function nudgeSize(delta) {
+            const cur = bar.finder.iconSize ?? 64;
+            bar.finder.iconSize = Math.max(minSize, Math.min(maxSize, Math.round((cur + delta) / 4) * 4));
+        }
+
+        Keys.onLeftPressed: (event) => { nudgeSize(-8); event.accepted = true; }
+        Keys.onRightPressed: (event) => { nudgeSize(8); event.accepted = true; }
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Minus) { nudgeSize(-8); event.accepted = true; }
+            else if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) { nudgeSize(8); event.accepted = true; }
+            else if (event.key === Qt.Key_Home) { bar.finder.iconSize = minSize; event.accepted = true; }
+            else if (event.key === Qt.Key_End) { bar.finder.iconSize = maxSize; event.accepted = true; }
+        }
 
         // Unfilled track
         Rectangle {
@@ -82,6 +101,8 @@ Rectangle {
             height: 4
             radius: 2
             color: Finder.statusSliderTrack
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24)
         }
 
         // Active accent fill left of knob
@@ -103,8 +124,10 @@ Rectangle {
             height: slider.knobH
             radius: height / 2
             color: "#ffffff"
-            border.width: Finder.dark ? 0 : 0.5
-            border.color: Qt.rgba(0, 0, 0, 0.08)
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : (Finder.dark ? 0 : 0.5)
+            border.color: (Theme.increaseContrast || Theme.showBorders)
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35))
+                : Qt.rgba(0, 0, 0, 0.08)
 
             layer.enabled: !Finder.dark
             layer.effect: MultiEffect {
@@ -113,6 +136,29 @@ Rectangle {
                 shadowBlur: 0.20
                 shadowVerticalOffset: 1
                 shadowHorizontalOffset: 0
+            }
+        }
+
+        // Keyboard focus ring (visible only under Full Keyboard Access Tab focus)
+        Rectangle {
+            visible: slider.activeFocus
+            x: knob.x - 2
+            y: knob.y - 2
+            width: knob.width + 4
+            height: knob.height + 4
+            radius: height / 2
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
+
+        WheelHandler {
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: (wheel) => {
+                if (wheel.angleDelta.y !== 0) {
+                    slider.nudgeSize(wheel.angleDelta.y > 0 ? 4 : -4);
+                    wheel.accepted = true;
+                }
             }
         }
 

@@ -61,6 +61,24 @@ Item {
                 height: Finder.scopePill
                 radius: 5
                 color: chosen ? Finder.scopePillFill : "transparent"
+                border.width: (Theme.increaseContrast || Theme.showBorders) && chosen ? 1 : 0
+                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24)
+                activeFocusOnTab: visible
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData.name
+                Accessible.checked: chosen
+                Keys.onSpacePressed: (event) => { bar.finder.setSearchScope(scope.modelData.scope); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { bar.finder.setSearchScope(scope.modelData.scope); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { bar.finder.setSearchScope(scope.modelData.scope); event.accepted = true; }
+                Rectangle {
+                    visible: scope.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: -2
+                    radius: 7
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                }
                 Label {
                     id: name
                     anchors.centerIn: parent
@@ -78,6 +96,7 @@ Item {
 
     // macOS Finder "Save" Smart Folder pill button at the right end of row 1.
     Rectangle {
+        id: saveBtn
         visible: !bar.finder.isPanel
         anchors.right: parent.right
         anchors.rightMargin: 12
@@ -88,6 +107,23 @@ Item {
         color: saveMa.pressed ? Theme.accent.bg
             : saveMa.containsMouse ? (Finder.dark ? "#464341" : "#dedede")
             : Finder.scopePillFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24)
+        activeFocusOnTab: visible
+        Accessible.role: Accessible.Button
+        Accessible.name: "Save Search"
+        Keys.onSpacePressed: (event) => { bar.finder.openSaveSearch(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { bar.finder.openSaveSearch(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { bar.finder.openSaveSearch(); event.accepted = true; }
+        Rectangle {
+            visible: saveBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2
+            radius: 7
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
         Label {
             id: saveLbl
             anchors.centerIn: parent
