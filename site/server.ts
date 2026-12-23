@@ -46,9 +46,10 @@ const write = (fn: (review: Review) => void) => {
   return next;
 };
 
+const rawPort = Number(process.env.PORT ?? 4747);
 const server = Bun.serve({
   hostname: process.env.HOST ?? "127.0.0.1",
-  port: Number(process.env.PORT ?? 4747),
+  port: Number.isInteger(rawPort) && rawPort > 0 && rawPort <= 65535 ? rawPort : 4747,
   // No hot module reload: Bun's HMR re-imports the markdown docs incorrectly
   // after they change. A plain page refresh rebuilds them correctly.
   development: { hmr: false, console: true },

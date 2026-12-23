@@ -20,11 +20,13 @@ const VERDICTS: { id: review.Verdict; label: string }[] = [
 
 type ThemeChoice = "light" | "dark" | "auto";
 const system = matchMedia("(prefers-color-scheme: dark)");
-let themeChoice = (localStorage.getItem("ambrosia-theme") as ThemeChoice | null) ?? "auto";
+const storedTheme = localStorage.getItem("ambrosia-theme");
+let themeChoice: ThemeChoice = storedTheme === "light" || storedTheme === "dark" || storedTheme === "auto" ? storedTheme : "auto";
 
 function applyAppearance() {
   root.dataset.theme = themeChoice === "auto" ? (system.matches ? "dark" : "light") : themeChoice;
-  const accent = localStorage.getItem("ambrosia-accent") ?? t.accent.default;
+  const storedAccent = localStorage.getItem("ambrosia-accent");
+  const accent = storedAccent && ACCENTS.includes(storedAccent) ? storedAccent : t.accent.default;
   if (accent === t.accent.default) delete root.dataset.accent;
   else root.dataset.accent = accent;
   for (const b of document.querySelectorAll<HTMLElement>("[data-theme-choice]")) b.classList.toggle("on", b.dataset.themeChoice === themeChoice);
@@ -53,11 +55,13 @@ function appearanceControls() {
 // Review UI -----------------------------------------------------------------
 
 const timeAgo = (iso: string) => {
-  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  const ts = new Date(iso).getTime();
+  if (!Number.isFinite(ts)) return "";
+  const s = (Date.now() - ts) / 1000;
   if (s < 60) return "just now";
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(ts).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 
 function verdictControl(item: Item) {
@@ -92,7 +96,8 @@ function thread(item: Item) {
 }
 
 function renderThread(item: Item) {
-  const list = document.querySelector(`[data-thread="${item.id}"]`);
+  const safeId = CSS.escape(item.id);
+  const list = document.querySelector(`[data-thread="${safeId}"]`);
   if (!list) return;
   list.replaceChildren(...review.getItem(item.id).thread.map((m) =>
     h("div", { class: `message ${m.author}` },
@@ -105,8 +110,9 @@ function refreshReview() {
   for (const item of items) {
     const { verdict } = review.getItem(item.id);
     if (verdict) reviewed++;
-    for (const b of document.querySelectorAll<HTMLElement>(`[data-verdicts="${item.id}"] [data-verdict]`)) b.classList.toggle("on", b.dataset.verdict === verdict);
-    const nav = document.querySelector<HTMLElement>(`[data-nav="${item.id}"]`);
+    const safeId = CSS.escape(item.id);
+    for (const b of document.querySelectorAll<HTMLElement>(`[data-verdicts="${safeId}"] [data-verdict]`)) b.classList.toggle("on", b.dataset.verdict === verdict);
+    const nav = document.querySelector<HTMLElement>(`[data-nav="${safeId}"]`);
     if (nav) nav.dataset.verdict = verdict ?? "";
     renderThread(item);
   }
@@ -115,8 +121,12 @@ function refreshReview() {
 
 async function copyReview(button: HTMLButtonElement) {
   const md = review.toMarkdown(new Map(items.map((i) => [i.id, i.title])));
-  await navigator.clipboard.writeText(md);
-  button.textContent = "Copied";
+  try {
+    await navigator.clipboard.writeText(md);
+    button.textContent = "Copied";
+  } catch {
+    button.textContent = "Copy failed";
+  }
   setTimeout(() => (button.textContent = "Copy review"), 1600);
 }
 
@@ -201,7 +211,13 @@ async function main() {
   // Links from outside jump straight to their section once the fonts have
   // loaded and settled the layout; the sidebar glides.
   history.scrollRestoration = "manual";
-  const jump = () => document.querySelector(location.hash || "#overview")?.scrollIntoView({ behavior: "instant" });
+  const byHash = (hash: string) => {
+    const raw = (hash || "#overview").slice(1);
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch {}
+    return document.getElementById(id || "overview");
+  };
+  const jump = () => byHash(location.hash)?.scrollIntoView({ behavior: "instant" });
   const faces = ["400 13px Inter", "600 13px Inter", "700 26px Inter", "12px 'JetBrains Mono'"];
   if (location.hash) Promise.all(faces.map((f) => document.fonts.load(f))).then(() => requestAnimationFrame(jump));
   addEventListener("hashchange", jump);
@@ -210,7 +226,7 @@ async function main() {
     const link = (e.target as Element).closest<HTMLAnchorElement>("a[href^='#']");
     if (!link) return;
     e.preventDefault();
-    document.querySelector(link.hash)?.scrollIntoView({ behavior: glide.matches ? "smooth" : "instant" });
+    byHash(link.hash)?.scrollIntoView({ behavior: glide.matches ? "smooth" : "instant" });
     history.replaceState(null, "", link.hash);
   });
 }
