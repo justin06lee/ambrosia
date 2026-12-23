@@ -1,4 +1,5 @@
 #include "printing.h"
+#include "clock.h"
 
 #include "shadow.h"
 
@@ -165,7 +166,7 @@ bool composePrintPdf(const QString &sourcePath, const QString &outPath, const QS
     const int pages = doc.pageCount();
     const int dpi = 300;
     const double scale = std::clamp(scalePercent, 25, 400) / 100.0;
-    const QString dateText = QLocale().toString(QDate::currentDate(), QLocale::ShortFormat);
+    const QString dateText = kitFormatShortDate(QDate::currentDate());
 
     QPdfWriter writer(outPath);
     writer.setResolution(dpi);

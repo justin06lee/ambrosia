@@ -20,6 +20,8 @@ namespace KitClockDetail
 struct CachedSettings {
     int clock24 = -1;     // -1 unset, 0 12-hour, 1 24-hour
     int firstWeekday = -1; // -1 unset, 0 Sunday .. 6 Saturday
+    int dayFirst = -1;     // -1 unset, 0 M/d or ISO, 1 d/M
+    QString shortDateFmt;  // empty when unset
 };
 
 inline const CachedSettings &read()
@@ -46,6 +48,20 @@ inline const CachedSettings &read()
             else if (fd == QLatin1String("thursday")) s_cache.firstWeekday = 4;
             else if (fd == QLatin1String("friday")) s_cache.firstWeekday = 5;
             else if (fd == QLatin1String("saturday")) s_cache.firstWeekday = 6;
+            const QString df = obj.value(QLatin1String("regionDateFormat")).toString().trimmed();
+            if (df == QLatin1String("8/19/26")) {
+                s_cache.shortDateFmt = QStringLiteral("M/d/yy");
+                s_cache.dayFirst = 0;
+            } else if (df == QLatin1String("19/8/26")) {
+                s_cache.shortDateFmt = QStringLiteral("d/M/yy");
+                s_cache.dayFirst = 1;
+            } else if (df == QLatin1String("2026-08-19")) {
+                s_cache.shortDateFmt = QStringLiteral("yyyy-MM-dd");
+                s_cache.dayFirst = 0;
+            } else if (df == QLatin1String("19.08.2026")) {
+                s_cache.shortDateFmt = QStringLiteral("dd.MM.yyyy");
+                s_cache.dayFirst = 1;
+            }
         }
     }
     return s_cache;
@@ -95,4 +111,27 @@ inline QString kitFormatTimeSeconds(const QTime &t, const QLocale &locale = QLoc
     QString fmt = locale.timeFormat(QLocale::LongFormat);
     fmt.replace(zone, QStringLiteral(" "));
     return locale.toString(t, fmt.trimmed());
+}
+
+inline bool kitDayFirst()
+{
+    const int pref = KitClockDetail::read().dayFirst;
+    if (pref >= 0)
+        return pref == 1;
+    const QString format = QLocale().dateFormat(QLocale::ShortFormat);
+    const qsizetype day = format.indexOf(QLatin1Char('d')), month = format.indexOf(QLatin1Char('M'));
+    return day >= 0 && month >= 0 && day < month;
+}
+
+inline QString kitFormatShortDate(const QDate &date, const QLocale &locale = QLocale())
+{
+    const QString &fmt = KitClockDetail::read().shortDateFmt;
+    if (!fmt.isEmpty())
+        return locale.toString(date, fmt);
+    return locale.toString(date, QLocale::ShortFormat);
+}
+
+inline QString kitFormatShortDateTime(const QDateTime &dt, const QLocale &locale = QLocale())
+{
+    return kitFormatShortDate(dt.date(), locale) + QLatin1Char(' ') + kitFormatTimeShort(dt.time(), locale);
 }

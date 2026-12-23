@@ -148,15 +148,13 @@ int App::firstWeekday() const
 
 bool App::dayFirst() const
 {
-    const QString format = QLocale().dateFormat(QLocale::ShortFormat);
-    const qsizetype day = format.indexOf(QLatin1Char('d')), month = format.indexOf(QLatin1Char('M'));
-    return day >= 0 && month >= 0 && day < month;
+    return kitDayFirst();
 }
 
 QString App::shortDate(const QString &day) const
 {
     const QDate date = QDate::fromString(day, Qt::ISODate);
-    return date.isValid() ? QLocale().toString(date, QLocale::ShortFormat) : day;
+    return date.isValid() ? kitFormatShortDate(date) : day;
 }
 
 void App::decorate(QQuickWindow *window, int radius)
@@ -383,7 +381,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
     const QString view = model.value(QStringLiteral("view"), QStringLiteral("month")).toString();
     const QString title = model.value(QStringLiteral("title"), QStringLiteral("Calendar")).toString();
     const QString today = model.value(QStringLiteral("today")).toString();
-    const QString printedAt = QLocale().toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
+    const QString printedAt = kitFormatShortDateTime(QDateTime::currentDateTime());
 
     auto drawHeaderFooter = [&](int pageNum) {
         painter.fillRect(QRectF(0, 0, W, H), Qt::white);

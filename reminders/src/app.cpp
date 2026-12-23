@@ -123,15 +123,13 @@ bool App::hour24() const
 
 bool App::dayFirst() const
 {
-    const QString format = QLocale().dateFormat(QLocale::ShortFormat);
-    const qsizetype day = format.indexOf(QLatin1Char('d')), month = format.indexOf(QLatin1Char('M'));
-    return day >= 0 && month >= 0 && day < month;
+    return kitDayFirst();
 }
 
 QString App::shortDate(const QString &day) const
 {
     const QDate date = QDate::fromString(day, Qt::ISODate);
-    return date.isValid() ? QLocale().toString(date, QLocale::ShortFormat) : day;
+    return date.isValid() ? kitFormatShortDate(date) : day;
 }
 
 void App::copyText(const QString &text)
@@ -187,7 +185,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
     const qreal margin = 32.0;
     const QRectF body(margin, margin, W - margin * 2.0, H - margin * 2.0);
     const QColor accent(model.value(QStringLiteral("color"), QStringLiteral("#007aff")).toString());
-    const QString printedAt = QLocale().toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
+    const QString printedAt = kitFormatShortDateTime(QDateTime::currentDateTime());
 
     int pageNum = 1;
     auto drawHeaderFooter = [&](int num) {
