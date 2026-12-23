@@ -57,6 +57,28 @@ Controls.Popup {
             }
         }
     }
+    function jump(first) {
+        for (let k = 0; k < items.length; ++k) {
+            const idx = first ? k : (items.length - 1 - k);
+            if (items[idx].value !== undefined && items[idx].enabled !== false) {
+                lit = idx;
+                return;
+            }
+        }
+    }
+    function typeAhead(ch) {
+        const lower = String(ch || "").toLowerCase();
+        if (!lower || lower.length !== 1) return;
+        const start = lit >= 0 ? lit + 1 : 0;
+        for (let k = 0; k < items.length; ++k) {
+            const idx = (start + k) % items.length;
+            const it = items[idx];
+            if (it && it.value !== undefined && it.enabled !== false && String(it.text || "").toLowerCase().startsWith(lower)) {
+                lit = idx;
+                return;
+            }
+        }
+    }
 
     padding: 5
     // Kept in the window, as a Mac keeps a menu on the screen: a long menu
@@ -86,8 +108,8 @@ Controls.Popup {
     background: Rectangle {
         radius: 12
         color: Look.menu
-        border.width: 1
-        border.color: Look.menuRim
+        border.width: Theme.increaseContrast ? 1.5 : 1
+        border.color: Theme.increaseContrast ? (Look.dark ? "#9a9896" : "#636366") : Look.menuRim
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -107,6 +129,15 @@ Controls.Popup {
         Keys.onReturnPressed: menu.choose(menu.lit)
         Keys.onEnterPressed: menu.choose(menu.lit)
         Keys.onSpacePressed: menu.choose(menu.lit)
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Home) { menu.jump(true); event.accepted = true; return; }
+            if (event.key === Qt.Key_End) { menu.jump(false); event.accepted = true; return; }
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)) === 0
+                && event.text && event.text.length === 1 && event.text.charCodeAt(0) >= 32) {
+                menu.typeAhead(event.text);
+                event.accepted = true;
+            }
+        }
 
         Repeater {
             model: menu.items

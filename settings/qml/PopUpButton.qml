@@ -18,8 +18,32 @@ Item {
     implicitWidth: (filled ? 11 : 0) + label.implicitWidth + Look.popupTextGap + Look.popupChevronWidth + Look.popupEnd
     implicitHeight: Look.popupHeight
     opacity: enabled ? 1 : 0.45
+    activeFocusOnTab: true
     Accessible.role: Accessible.ComboBox
     Accessible.name: text
+
+    function openMenu() {
+        menu.openOver(button);
+        menu.x = label.x - 25; // the menu's text over the button's
+    }
+
+    Keys.onSpacePressed: openMenu()
+    Keys.onReturnPressed: openMenu()
+    Keys.onEnterPressed: openMenu()
+    Keys.onDownPressed: openMenu()
+    Keys.onUpPressed: openMenu()
+
+    Rectangle {
+        visible: button.activeFocus
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: Look.pushRadius + 3
+        color: "transparent"
+        border.width: 2.5
+        border.color: Theme.accentName === "blue"
+            ? (Look.dark ? "#286d9b" : "#97b7fb")
+            : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
+    }
 
     Rectangle {
         visible: button.filled || Theme.increaseContrast || Theme.showBorders
@@ -51,10 +75,7 @@ Item {
     }
     MouseArea {
         anchors.fill: parent
-        onClicked: {
-            menu.openOver(button);
-            menu.x = label.x - 25; // the menu's text over the button's
-        }
+        onClicked: button.openMenu()
     }
     PopupMenu {
         id: menu
