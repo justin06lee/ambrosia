@@ -71,6 +71,10 @@ FocusScope {
 
     // A row in view, below the headers, scrolling as little as it takes.
     function positionAt(row) {
+        if (pane.model.groupBy !== "none") {
+            list.positionViewAtIndex(row, ListView.Contain);
+            return;
+        }
         const top = row * Finder.row;
         let to = list.contentY;
         if (top < to + list.topMargin)
@@ -300,8 +304,10 @@ FocusScope {
         height: parent.height - y
         clip: true
 
-        // Stripes, behind the rows and down through the empty space.
+        // Stripes, behind the rows and down through the empty space (hidden when
+        // Use Groups section headers break the uniform row pitch, as in Finder).
         Item {
+            visible: pane.model.groupBy === "none"
             anchors.fill: list
             Repeater {
                 model: Math.ceil(list.height / Finder.row / 2) + 2
@@ -332,6 +338,33 @@ FocusScope {
             currentIndex: pane.finder.current
             highlightFollowsCurrentItem: false
             keyNavigationEnabled: false
+            section.property: pane.model.groupBy !== "none" ? "group" : ""
+            section.criteria: ViewSection.FullString
+            section.delegate: Item {
+                required property string section
+                width: list.width
+                height: 26
+                Rectangle {
+                    x: pane.stripeLeft
+                    width: pane.stripeRight - pane.stripeLeft
+                    height: parent.height
+                    color: Finder.listGround
+                    Label {
+                        x: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: section
+                        font.pixelSize: 12
+                        font.weight: 600
+                        color: Theme.color.label.secondary
+                    }
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: 1 / Screen.devicePixelRatio
+                        color: Finder.listHeaderRule
+                    }
+                }
+            }
 
             // Whether a point in a row is on its disclosure triangle, or its name.
             function onTriangle(row, x) {
