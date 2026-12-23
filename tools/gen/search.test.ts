@@ -492,4 +492,37 @@ describe("Spotlight unit conversions and natural math", () => {
         const t2 = evaluateQuickInfo("3pm PST to Auckland", new Date("2026-12-22T15:30:00Z"));
         expect(t2?.detail).toContain("Auckland");
     });
+
+    test("evaluates Spotlight service-name port lookup, dB gain, transfer time, prime factorization, GCD/LCM, and duration math", () => {
+        const p1 = evaluateQuickInfo("port postgres");
+        expect(p1?.answer).toBe("5432 · PostgreSQL");
+        const p2 = evaluateQuickInfo("port ssh");
+        expect(p2?.answer).toBe("22 · SSH / SFTP");
+        const p3 = evaluateQuickInfo("port wireguard");
+        expect(p3?.answer).toBe("51820 · WireGuard");
+
+        const db1 = evaluateQuickInfo("db 6");
+        expect(db1?.answer).toContain("amplitude");
+        expect(db1?.detail).toContain("+6 dB");
+
+        const dl = evaluateQuickInfo("download 50 GB at 500 Mbps");
+        expect(dl?.answer).toBe("13m 20s");
+        const cp = evaluateQuickInfo("transfer 10 GB at 500 MB/s");
+        expect(cp?.answer).toBe("20s");
+
+        const f1 = evaluateQuickInfo("factor 360");
+        expect(f1?.answer).toBe("2³ × 3² × 5");
+        const f2 = evaluateQuickInfo("isprime 997");
+        expect(f2?.answer).toBe("997 is prime");
+
+        const g1 = evaluateQuickInfo("gcd 48 18");
+        expect(g1?.answer).toBe("GCD = 6");
+        const l1 = evaluateQuickInfo("lcm 12 18");
+        expect(l1?.answer).toBe("LCM = 36");
+
+        const d1 = evaluateQuickInfo("2h 45m + 1h 35m");
+        expect(d1?.answer).toBe("4h 20m");
+        const d2 = evaluateQuickInfo("3h 10m - 45m");
+        expect(d2?.answer).toBe("2h 25m");
+    });
 });

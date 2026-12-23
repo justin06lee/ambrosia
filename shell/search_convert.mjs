@@ -1079,8 +1079,8 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         }
     }
 
-    // Common TCP/UDP port quick lookup (e.g. "port 22", "port 443", "port 5432")
-    const portM = s.match(/^port\s+(\d{1,5})$/i);
+    // Common TCP/UDP port quick lookup (e.g. "port 22", "port 443", "port 5432", "port ssh", "port postgres")
+    const portM = s.match(/^port\s+([a-z0-9\-_]{1,20})$/i);
     if (portM) {
         const WELL_KNOWN_PORTS = {
             "20": ["FTP Data", "TCP"], "21": ["FTP Control", "TCP"], "22": ["SSH / SFTP", "TCP"],
@@ -1089,17 +1089,30 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             "110": ["POP3", "TCP"], "123": ["NTP", "UDP"], "143": ["IMAP", "TCP"],
             "161": ["SNMP", "UDP"], "389": ["LDAP", "TCP/UDP"], "443": ["HTTPS / QUIC", "TCP/UDP"],
             "445": ["SMB", "TCP"], "465": ["SMTPS", "TCP"], "587": ["SMTP Submission", "TCP"],
-            "631": ["IPP / CUPS", "TCP/UDP"], "636": ["LDAPS", "TCP"], "993": ["IMAPS", "TCP"],
-            "995": ["POP3S", "TCP"], "1433": ["SQL Server", "TCP"], "1883": ["MQTT", "TCP"],
-            "2049": ["NFS", "TCP/UDP"], "3000": ["Dev HTTP Server", "TCP"], "3306": ["MySQL / MariaDB", "TCP"],
-            "3389": ["RDP", "TCP/UDP"], "5000": ["Dev HTTP / UPnP", "TCP"], "5173": ["Vite Dev Server", "TCP"],
-            "5353": ["mDNS / Bonjour", "UDP"], "5432": ["PostgreSQL", "TCP"], "5900": ["VNC / Screen Sharing", "TCP"],
-            "6379": ["Redis / Valkey", "TCP"], "8000": ["HTTP Alt / Dev", "TCP"], "8080": ["HTTP Proxy / Alt", "TCP"],
-            "8443": ["HTTPS Alt", "TCP"], "9090": ["Prometheus", "TCP"], "27017": ["MongoDB", "TCP"],
+            "631": ["IPP / CUPS", "TCP/UDP"], "636": ["LDAPS", "TCP"], "853": ["DNS over TLS", "TCP"],
+            "993": ["IMAPS", "TCP"], "995": ["POP3S", "TCP"], "1433": ["SQL Server", "TCP"],
+            "1883": ["MQTT", "TCP"], "2049": ["NFS", "TCP/UDP"], "3000": ["Dev HTTP Server", "TCP"],
+            "3306": ["MySQL / MariaDB", "TCP"], "3389": ["RDP", "TCP/UDP"], "5000": ["Dev HTTP / UPnP", "TCP"],
+            "5173": ["Vite Dev Server", "TCP"], "5353": ["mDNS / Bonjour", "UDP"], "5432": ["PostgreSQL", "TCP"],
+            "5672": ["AMQP / RabbitMQ", "TCP"], "5900": ["VNC / Screen Sharing", "TCP"],
+            "6379": ["Redis / Valkey", "TCP"], "6443": ["Kubernetes API", "TCP"],
+            "8000": ["HTTP Alt / Dev", "TCP"], "8080": ["HTTP Proxy / Alt", "TCP"],
+            "8443": ["HTTPS Alt", "TCP"], "9090": ["Prometheus", "TCP"], "9092": ["Kafka", "TCP"],
+            "11434": ["Ollama", "TCP"], "27017": ["MongoDB", "TCP"], "51820": ["WireGuard", "UDP"],
         };
-        const pInfo = WELL_KNOWN_PORTS[portM[1]];
+        const q = portM[1].toLowerCase();
+        const portAliases = {
+            ssh: "22", sftp: "22", ftp: "21", smtp: "25", dns: "53", http: "80", https: "443",
+            ntp: "123", imap: "143", imaps: "993", smb: "445", samba: "445", cups: "631",
+            mysql: "3306", mariadb: "3306", rdp: "3389", mdns: "5353", bonjour: "5353",
+            postgres: "5432", postgresql: "5432", amqp: "5672", rabbitmq: "5672", vnc: "5900",
+            redis: "6379", valkey: "6379", k8s: "6443", kubernetes: "6443", kafka: "9092",
+            ollama: "11434", mongo: "27017", mongodb: "27017", wireguard: "51820", wg: "51820",
+        };
+        const portNum = /^\d+$/.test(q) ? q : (portAliases[q] || "");
+        const pInfo = portNum ? WELL_KNOWN_PORTS[portNum] : null;
         if (pInfo) {
-            return { answer: `${portM[1]} · ${pInfo[0]}`, copyValue: `${portM[1]} ${pInfo[0]}`, detail: `${pInfo[1]} port ${portM[1]}`, category: "Network", icon: "network-server" };
+            return { answer: `${portNum} · ${pInfo[0]}`, copyValue: `${portNum} ${pInfo[0]}`, detail: `${pInfo[1]} port ${portNum}`, category: "Network", icon: "network-server" };
         }
     }
 
@@ -2451,6 +2464,149 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 detail: `NATO phonetic spelling for “${natoM[1].trim()}”`,
                 category: "Reference",
                 icon: "accessories-dictionary",
+            };
+        }
+    }
+
+    // Audio / RF decibel gain converter: "db 6", "db -3", "gain +10db"
+    const dbM = low.match(/^(?:db|gain)\s+([+\-]?\d+(?:\.\d+)?)\s*(?:db)?$/);
+    if (dbM) {
+        const db = parseFloat(dbM[1]);
+        if (Number.isFinite(db) && db >= -120 && db <= 120) {
+            const amp = Math.pow(10, db / 20);
+            const pwr = Math.pow(10, db / 10);
+            const fmt = (v) => v >= 100 ? v.toFixed(1) : v >= 1 ? v.toFixed(3).replace(/\.?0+$/, "") : v.toPrecision(3);
+            const sign = db > 0 ? "+" : "";
+            const ans = `${fmt(amp)}× amplitude · ${fmt(pwr)}× power`;
+            return {
+                answer: ans,
+                copyValue: `${fmt(amp)}x`,
+                detail: `${sign}${db} dB gain (voltage/SPL ×${fmt(amp)}, power ×${fmt(pwr)})`,
+                category: "Science",
+                icon: "org.ambrosia.calculator",
+            };
+        }
+    }
+
+    // File download / transfer time estimator: "download 50 GB at 500 Mbps", "transfer 100 GB at 1 GB/s"
+    const dlM = low.match(/^(?:download|transfer|copy)\s+(\d+(?:\.\d+)?)\s*(kb|mb|gb|tb)\s+(?:at|@|over)\s+(\d+(?:\.\d+)?)\s*(kbps|mbps|gbps|kb\/s|mb\/s|gb\/s)$/);
+    if (dlM) {
+        const sizeVal = parseFloat(dlM[1]);
+        const sizeUnit = dlM[2];
+        const rateVal = parseFloat(dlM[3]);
+        const rateUnit = dlM[4];
+        const sizeMult = sizeUnit === "tb" ? 1e12 : sizeUnit === "gb" ? 1e9 : sizeUnit === "mb" ? 1e6 : 1e3;
+        const rateBytesPerSec = rateUnit.endsWith("/s")
+            ? rateVal * (rateUnit.startsWith("gb") ? 1e9 : rateUnit.startsWith("mb") ? 1e6 : 1e3)
+            : (rateVal * (rateUnit === "gbps" ? 1e9 : rateUnit === "mbps" ? 1e6 : 1e3)) / 8;
+        if (sizeVal > 0 && rateBytesPerSec > 0) {
+            const totalSec = Math.round((sizeVal * sizeMult) / rateBytesPerSec);
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const sec = totalSec % 60;
+            const chunks = [];
+            if (h > 0) chunks.push(`${h}h`);
+            if (m > 0 || h > 0) chunks.push(`${m}m`);
+            if (h === 0) chunks.push(`${sec}s`);
+            const ans = chunks.join(" ") || "< 1s";
+            const mbps = ((rateBytesPerSec * 8) / 1e6).toFixed(1).replace(/\.0$/, "");
+            const mbs = (rateBytesPerSec / 1e6).toFixed(1).replace(/\.0$/, "");
+            return {
+                answer: ans,
+                copyValue: ans,
+                detail: `${dlM[1]} ${sizeUnit.toUpperCase()} @ ${mbs} MB/s (${mbps} Mbps)`,
+                category: "Network",
+                icon: "network-server",
+            };
+        }
+    }
+
+    // Prime factorization & primality check: "factor 360", "isprime 997"
+    const facM = low.match(/^(?:factor|factors|prime|isprime)\s+(\d{1,12})$/);
+    if (facM) {
+        const orig = parseInt(facM[1], 10);
+        if (orig >= 2 && orig <= 1e12) {
+            let n = orig;
+            const counts = [];
+            let d = 2;
+            while (d * d <= n) {
+                let c = 0;
+                while (n % d === 0) { n = Math.floor(n / d); c++; }
+                if (c > 0) counts.push([d, c]);
+                d += d === 2 ? 1 : 2;
+            }
+            if (n > 1) counts.push([n, 1]);
+            const sup = (e) => String(e).replace(/[0-9]/g, ch => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+ch]);
+            const isPrime = counts.length === 1 && counts[0][1] === 1;
+            const expr = counts.map(([p, e]) => e === 1 ? String(p) : `${p}${sup(e)}`).join(" × ");
+            const divisors = counts.reduce((acc, [, e]) => acc * (e + 1), 1);
+            return {
+                answer: isPrime ? `${orig} is prime` : expr,
+                copyValue: isPrime ? `${orig} is prime` : expr,
+                detail: isPrime ? `Prime number (divisors: 1, ${orig})` : `Prime factorization of ${orig} · ${divisors} divisors`,
+                category: "Calculator",
+                icon: "org.ambrosia.calculator",
+            };
+        }
+    }
+
+    // Greatest Common Divisor & Least Common Multiple: "gcd 48 18", "lcm 12 18"
+    const gcdM = low.match(/^(gcd|lcm)\s+(\d{1,10})(?:[\s,]+(\d{1,10}))+$/);
+    if (gcdM) {
+        const op = gcdM[1];
+        const nums = low.slice(op.length).trim().split(/[\s,]+/).map(x => parseInt(x, 10)).filter(x => x > 0);
+        if (nums.length >= 2) {
+            const gcd2 = (a, b) => { while (b !== 0) { const t = b; b = a % b; a = t; } return a; };
+            const g = nums.reduce((a, b) => gcd2(a, b));
+            const l = nums.reduce((a, b) => (a / gcd2(a, b)) * b);
+            const ans = String(op === "gcd" ? g : l);
+            return {
+                answer: `${op.toUpperCase()} = ${ans}`,
+                copyValue: ans,
+                detail: `For (${nums.join(", ")}) · GCD = ${g} · LCM = ${l}`,
+                category: "Calculator",
+                icon: "org.ambrosia.calculator",
+            };
+        }
+    }
+
+    // Time duration arithmetic: "2h 45m + 1h 35m", "3h 10m - 45m", "1h 20m 30s + 40m 45s"
+    const durOpM = low.match(/^((?:\d+(?:\.\d+)?\s*(?:h|hr|hrs|m|min|mins|s|sec|secs)\s*)+)\s*([+\-])\s*((?:\d+(?:\.\d+)?\s*(?:h|hr|hrs|m|min|mins|s|sec|secs)\s*)+)$/);
+    if (durOpM) {
+        const parseDur = (part) => {
+            let total = 0;
+            let matched = false;
+            const re = /(\d+(?:\.\d+)?)\s*(hrs?|h|mins?|m|secs?|s)\b/g;
+            let m;
+            while ((m = re.exec(part)) !== null) {
+                matched = true;
+                const v = parseFloat(m[1]);
+                const u = m[2];
+                total += u.startsWith("h") ? v * 3600 : u.startsWith("m") ? v * 60 : v;
+            }
+            return matched ? total : NaN;
+        };
+        const a = parseDur(durOpM[1]);
+        const b = parseDur(durOpM[3]);
+        if (Number.isFinite(a) && Number.isFinite(b)) {
+            const rawSec = Math.round(durOpM[2] === "+" ? a + b : a - b);
+            const neg = rawSec < 0;
+            const absSec = Math.abs(rawSec);
+            const h = Math.floor(absSec / 3600);
+            const m = Math.floor((absSec % 3600) / 60);
+            const sec = absSec % 60;
+            const parts = [];
+            if (h > 0) parts.push(`${h}h`);
+            if (m > 0) parts.push(`${m}m`);
+            if (sec > 0 || parts.length === 0) parts.push(`${sec}s`);
+            const ans = (neg ? "-" : "") + parts.join(" ");
+            const totalMin = Number((rawSec / 60).toFixed(2));
+            return {
+                answer: ans,
+                copyValue: ans,
+                detail: `${totalMin} min · ${rawSec.toLocaleString("en-US")} sec`,
+                category: "Time",
+                icon: "org.kde.kclock",
             };
         }
     }
