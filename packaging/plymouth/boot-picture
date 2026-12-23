@@ -11,7 +11,7 @@
 # systemd or udev), `splash` goes on the kernel's command line where
 # systemd-boot or syslinux keeps it, and the initramfs is built again.
 # Off takes `splash` away again and leaves the rest. Safe to run twice.
-set -eu
+set -euo pipefail
 want=${1:-on}
 [[ $want == on || $want == off ]] || { echo "usage: boot-picture [on|off]" >&2; exit 2; }
 [[ $EUID == 0 ]] || { echo "boot-picture: run it as root" >&2; exit 1; }
@@ -28,14 +28,16 @@ done
 [[ -f /etc/kernel/cmdline ]] && lines+=("/etc/kernel/cmdline:")
 
 if [[ $want == off ]]; then
-  for line in "${lines[@]}"; do
-    file=${line%%:*} key=${line#*:}
-    if [[ -n $key ]]; then
-      sed -i -E "/^[[:space:]]*${key}[[:space:]]+.*\<splash\>/s/[[:space:]]+splash\>//g" "$file"
-    else
-      sed -i -E 's/(^|[[:space:]]+)splash(\>|$)/\1/g; s/^[[:space:]]+//; s/[[:space:]]+$//' "$file"
-    fi
-  done
+  if (( ${#lines[@]} > 0 )); then
+    for line in "${lines[@]}"; do
+      file=${line%%:*} key=${line#*:}
+      if [[ -n $key ]]; then
+        sed -i -E "/^[[:space:]]*${key}[[:space:]]+.*\<splash\>/s/[[:space:]]+splash\>//g" "$file"
+      else
+        sed -i -E 's/(^|[[:space:]]+)splash(\>|$)/\1/g; s/^[[:space:]]+//; s/[[:space:]]+$//' "$file"
+      fi
+    done
+  fi
   echo "boot-picture: off (the kernel's text is back at the next start)"
   exit 0
 fi

@@ -10,6 +10,7 @@ compgen -G "$out/pkg/ambrosia-desktop-*.pkg.tar.zst" >/dev/null || { echo "build
 command -v rsvg-convert >/dev/null || { echo "build-iso: needs rsvg-convert (librsvg), for the boot menu's picture" >&2; exit 1; }
 
 profile="$out/profile" work="$out/work"
+trap 'rm -rf "$profile"' EXIT
 rm -rf "$profile" "$work"
 cp -a "$root/iso" "$profile"
 

@@ -3,7 +3,7 @@
 # the live image pacman-init.service populates it at boot.
 
 populate_ambrosia() {
-	if usr/bin/pacman-key -l >/dev/null 2>&1; then
+	if [ -x usr/bin/pacman-key ] && usr/bin/pacman-key -l >/dev/null 2>&1; then
 		usr/bin/pacman-key --populate ambrosia
 	fi
 }
@@ -21,9 +21,7 @@ SigLevel = Required DatabaseOptional
 }
 
 post_install() {
-	if [ -x usr/bin/pacman-key ]; then
-		populate_ambrosia
-	fi
+	populate_ambrosia
 	explicit_siglevels
 }
 
