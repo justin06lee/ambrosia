@@ -151,7 +151,11 @@ Rectangle {
         radius: 16
         color: Look.cardFill
         border.width: 1
-        border.color: Look.formRim
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : Look.formRim
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true

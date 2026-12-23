@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // View ▸ Time Zone…, pixel-matched to macOS 27.3 Calendar's
@@ -112,6 +113,15 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: {
+            if (sheet.cityMenuOpen) sheet.cityMenuOpen = false;
+            else sheet.dismiss();
+        }
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
@@ -133,7 +143,11 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -287,6 +301,19 @@ Item {
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; tzCityMenu.open(); }
+                }
+                Platform.Menu {
+                    id: tzCityMenu
+                    Platform.MenuItem { text: "Cut"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: cityInput.canPaste; onTriggered: cityInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: cityInput.text.length > 0; onTriggered: cityInput.selectAll() }
+                }
             }
 
             // Inner right dropdown button (x=431..454.5 -> local x=211.5, y=4, w=23.5, h=18, r=4.5)
