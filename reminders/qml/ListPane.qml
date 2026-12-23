@@ -284,13 +284,23 @@ Item {
     Item {
         id: keys
         Keys.onPressed: (event) => {
+            const window = pane.window;
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                if (pane.dragging)
+                    pane.endDrag(false);
+                else
+                    window.choose("");
+                event.accepted = true;
+                return;
+            }
             if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))
                 return;
-            const window = pane.window;
             const extend = (event.modifiers & Qt.ShiftModifier) !== 0;
             switch (event.key) {
             case Qt.Key_Up: window.step(-1, extend); break;
             case Qt.Key_Down: window.step(1, extend); break;
+            case Qt.Key_Home: window.step(-100000, extend); break;
+            case Qt.Key_End: window.step(100000, extend); break;
             // A parent's subtasks put away and brought out.
             case Qt.Key_Left:
             case Qt.Key_Right: {
@@ -869,6 +879,12 @@ Item {
                 Keys.onReturnPressed: editor.next()
                 Keys.onEnterPressed: editor.next()
                 Keys.onEscapePressed: editor.done()
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        editor.done();
+                        event.accepted = true;
+                    }
+                }
                 Keys.onTabPressed: (event) => {
                     if (editor.plainNotes)
                         notesInput.forceActiveFocus();
@@ -907,6 +923,12 @@ Item {
                 Keys.onReturnPressed: editor.next()
                 Keys.onEnterPressed: editor.next()
                 Keys.onEscapePressed: editor.done()
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        editor.done();
+                        event.accepted = true;
+                    }
+                }
                 Keys.onBacktabPressed: titleInput.forceActiveFocus()
                 Keys.onUpPressed: titleInput.forceActiveFocus()
                 MouseArea {

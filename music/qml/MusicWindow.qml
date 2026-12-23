@@ -580,8 +580,15 @@ Window {
                 else if (cmd && alt && !shift && event.key === Qt.Key_L) { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; event.accepted = true; }
                 else if (cmd && alt && !shift && event.key === Qt.Key_E) { win.openEQPresets(); event.accepted = true; }
                 else if (cmd && !shift && !alt && event.key === Qt.Key_I) { win.openSongInfo(null); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_W) { win.close(); event.accepted = true; }
                 else if (cmd && shift && !alt && event.key === Qt.Key_R) { win.revealCurrentTrack(); event.accepted = true; }
-                else if ((event.key === Qt.Key_Escape || (cmd && event.key === Qt.Key_Period)) && win.infoOpen) { win.infoOpen = false; event.accepted = true; }
+                else if (event.key === Qt.Key_Escape || (cmd && event.key === Qt.Key_Period)) {
+                    if (win.infoOpen) { win.infoOpen = false; event.accepted = true; }
+                    else if (win.fullScreenPlayerOpen) { win.exitFullScreenPlayer(); event.accepted = true; }
+                    else if (win.visualizerOpen) { win.visualizerOpen = false; event.accepted = true; }
+                    else if (win.queueOpen) { win.queueOpen = false; event.accepted = true; }
+                    else if (win.lyricsOpen) { win.lyricsOpen = false; event.accepted = true; }
+                }
             }
         }
 
