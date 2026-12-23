@@ -1163,10 +1163,28 @@ PanelWindow {
                     }
                     switch (event.key) {
                     case Qt.Key_Escape:
-                        if (search.scopeMode !== "" && field.text === "")
+                        if (field.text !== "")
+                            field.text = "";
+                        else if (search.scopeMode !== "")
                             search.scopeMode = "";
                         else
                             Popups.searchOpen = false;
+                        break;
+                    case Qt.Key_Right:
+                        if (!cmd && !alt && field.cursorPosition === field.text.length && search.ghostCompletion !== ""
+                                && (search.results[search.current] ?? search.results[0])) {
+                            field.text = (search.results[search.current] ?? search.results[0]).name;
+                            field.cursorPosition = field.text.length;
+                            break;
+                        }
+                        return;
+                    case Qt.Key_PageDown:
+                        if (search.results.length > 0)
+                            search.current = Math.min(search.results.length - 1, search.current + 6);
+                        break;
+                    case Qt.Key_PageUp:
+                        if (search.results.length > 0)
+                            search.current = Math.max(0, search.current - 6);
                         break;
                     case Qt.Key_Tab:
                         if (search.ghostCompletion !== "" && (search.results[search.current] ?? search.results[0])) {
@@ -1297,6 +1315,8 @@ PanelWindow {
         Column {
             id: list
             anchors { top: fieldRow.bottom; topMargin: 1 + Theme.space.s1; left: parent.left; right: parent.right; leftMargin: Theme.space.s2; rightMargin: Theme.space.s2 }
+            Accessible.role: Accessible.List
+            Accessible.name: "Search Results"
 
             Repeater {
                 model: search.displayRows
@@ -1310,6 +1330,8 @@ PanelWindow {
                     readonly property bool highlighted: !isHeading && search.current === modelData.resultIndex
                     width: list.width
                     height: isHeading ? (modelData.divider ? 28 : 22) : (isCalcHero ? 56 : search.rowHeight)
+                    Accessible.role: isHeading ? Accessible.Grouping : Accessible.ListItem
+                    Accessible.name: isHeading ? String(modelData.label ?? "") : String(item?.name ?? "")
 
                     // Subtle inset divider before subsequent category headings
                     Rectangle {
