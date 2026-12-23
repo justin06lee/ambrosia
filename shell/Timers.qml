@@ -20,7 +20,7 @@ Singleton {
 
     FileView {
         id: stateFile
-        path: Quickshell.env("HOME") + "/.config/ambrosia/timer-state.json"
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/timer-state.json"
         printErrors: false
     }
 

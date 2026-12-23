@@ -260,7 +260,8 @@ Singleton {
     // The app of a desktop entry brought forward, or started if no window of
     // it is open (a notification's app, clicked in the center).
     function activateEntry(entryId) {
-        const id = entryId.replace(/\.desktop$/, "");
+        const id = String(entryId || "").replace(/\.desktop$/, "");
+        if (!id) return;
         for (let row = 0; row < tasksModel.rowCount(); row++) {
             const appId = (get(tasksModel.makeModelIndex(row), TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "");
             if (appId === id && windowsOf(row).length > 0) {
@@ -314,10 +315,10 @@ Singleton {
     function forceQuit(row) {
         const pids = [];
         for (const window of windowsOf(row)) {
-            const pid = get(window, TaskManager.AbstractTasksModel.AppPid);
-            if (pid > 0 && !pids.includes(String(pid))) pids.push(String(pid));
+            const pid = Number(get(window, TaskManager.AbstractTasksModel.AppPid));
+            if (Number.isInteger(pid) && pid > 1 && !pids.includes(String(pid))) pids.push(String(pid));
         }
-        if (pids.length > 0) Quickshell.execDetached(["kill", "-KILL"].concat(pids));
+        if (pids.length > 0) Quickshell.execDetached(["kill", "-KILL", "--"].concat(pids));
     }
 
     // Hides every window of a specific Dock app row (or shows them if all hidden).
@@ -393,7 +394,7 @@ Singleton {
             loginItems = loginItems.concat([clean]);
             Quickshell.execDetached(["sh", "-c",
                 'cfg="${XDG_CONFIG_HOME:-$HOME/.config}"; mkdir -p -- "$cfg/autostart" || exit 1; '
-                + 'for d in "${XDG_DATA_HOME:-$HOME/.local/share}/applications" /usr/local/share/applications /usr/share/applications; do '
+                + 'for d in "${XDG_DATA_HOME:-$HOME/.local/share}/applications" /usr/local/share/applications /usr/share/applications /var/lib/flatpak/exports/share/applications; do '
                 + 'if [ -f "$d/$1.desktop" ]; then ln -sf -- "$d/$1.desktop" "$cfg/autostart/$1.desktop"; exit 0; fi; done',
                 "sh", clean]);
         }
@@ -515,7 +516,7 @@ Singleton {
         const app = activeName;
         // The app's name at a title's end is left out, as the bar calls it
         // or as the app calls itself (Terminal's windows end in Konsole).
-        const quoted = [app, activeId.split(".").pop()].filter(name => name !== "")
+        const quoted = [app, String(activeId || "").replace(/\.desktop$/, "").split(".").pop()].filter(name => name !== "")
             .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
         const tail = quoted.length === 0 ? null : new RegExp("\\s+[—–-]\\s+(" + quoted.join("|") + ")(\\s*<\\d+>)?$", "i");
         const shown = windows.filter(window => !get(window, TaskManager.AbstractTasksModel.IsMinimized));
