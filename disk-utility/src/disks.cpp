@@ -14,6 +14,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJSEngine>
+#include <QPointer>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QStorageInfo>
@@ -21,6 +22,7 @@
 #include <QThread>
 
 #include <cerrno>
+#include <cmath>
 #include <cstring>
 #include <fcntl.h>
 #include <memory>
@@ -74,11 +76,12 @@ QString osRelease(const QString &key)
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly))
             continue;
-        const QStringList lines = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'));
+        const QStringList lines = QString::fromUtf8(file.read(64 * 1024)).split(QLatin1Char('\n'));
         for (const QString &line : lines) {
             if (line.startsWith(key + QLatin1Char('='))) {
                 QString value = line.mid(key.size() + 1).trimmed();
-                if (value.size() >= 2 && (value.startsWith(QLatin1Char('"')) || value.startsWith(QLatin1Char('\''))))
+                if (value.size() >= 2 && ((value.startsWith(QLatin1Char('"')) && value.endsWith(QLatin1Char('"')))
+                                          || (value.startsWith(QLatin1Char('\'')) && value.endsWith(QLatin1Char('\'')))))
                     value = value.mid(1, value.size() - 2);
                 return value;
             }
@@ -837,11 +840,11 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
         Q_EMIT imageOpDone(false, QStringLiteral("Selected item is not backed by a writable disk image file."));
         return;
     }
-    const qint64 target = qint64(newBytes);
-    if (target < 1048576) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Disk image size must be at least 1 MB."));
+    if (!std::isfinite(newBytes) || newBytes < 1048576.0 || newBytes > double(1LL << 50)) {
+        Q_EMIT imageOpDone(false, QStringLiteral("Disk image size must be between 1 MB and 1 PB."));
         return;
     }
+    const qint64 target = qint64(newBytes);
     const qint64 aligned = ((target + 511) / 512) * 512;
     const qint64 oldSize = info.size();
     Q_EMIT imageOpLine(QStringLiteral("Resizing %1 from %2 to %3 bytes…").arg(backingPath).arg(oldSize).arg(aligned));
@@ -1068,8 +1071,8 @@ void Disks::partition(const QString &block, const QStringList &filesystems, cons
 
 void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cleanupPathOnFail)
 {
-    const int srcDup = ::dup(srcFd);
-    const int dstDup = ::dup(dstFd);
+    const int srcDup = ::fcntl(srcFd, F_DUPFD_CLOEXEC, 0);
+    const int dstDup = ::fcntl(dstFd, F_DUPFD_CLOEXEC, 0);
     if (srcDup < 0 || dstDup < 0) {
         if (srcDup >= 0) ::close(srcDup);
         if (dstDup >= 0) ::close(dstDup);
@@ -1079,7 +1082,8 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
         return;
     }
 
-    auto *thread = QThread::create([this, srcDup, dstDup, totalBytes, cleanupPathOnFail] {
+    QPointer<Disks> self(this);
+    auto *thread = QThread::create([self, srcDup, dstDup, totalBytes, cleanupPathOnFail] {
         constexpr size_t kChunk = 1024 * 1024;
         std::vector<char> buf(kChunk);
         qint64 copied = 0;
@@ -1120,23 +1124,29 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
                 const QString msg = totalBytes > 0
                     ? QStringLiteral("Copied %1 MB of %2 MB…").arg(copied / (1024 * 1024)).arg(qMax<qint64>(1, totalBytes / (1024 * 1024)))
                     : QStringLiteral("Copied %1 MB…").arg(copied / (1024 * 1024));
-                QMetaObject::invokeMethod(this, [this, msg] { Q_EMIT imageOpLine(msg); }, Qt::QueuedConnection);
+                if (self)
+                    QMetaObject::invokeMethod(self, [self, msg] { if (self) Q_EMIT self->imageOpLine(msg); }, Qt::QueuedConnection);
             }
         }
-        if (ok) {
-            ::fsync(dstDup);
-        } else if (!cleanupPathOnFail.isEmpty()) {
-            QFile::remove(cleanupPathOnFail);
+        if (ok && ::fsync(dstDup) != 0 && errno != EINVAL) {
+            ok = false;
+            errMsg = QStringLiteral("Sync error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
         }
+        if (!ok && !cleanupPathOnFail.isEmpty())
+            QFile::remove(cleanupPathOnFail);
         ::close(srcDup);
         ::close(dstDup);
 
-        QMetaObject::invokeMethod(this, [this, ok, copied, errMsg] {
-            if (ok)
-                Q_EMIT imageOpLine(QStringLiteral("Completed transfer of %1 bytes.").arg(copied));
-            m_later.start();
-            Q_EMIT imageOpDone(ok, ok ? QString() : errMsg);
-        }, Qt::QueuedConnection);
+        if (self) {
+            QMetaObject::invokeMethod(self, [self, ok, copied, errMsg] {
+                if (!self)
+                    return;
+                if (ok)
+                    Q_EMIT self->imageOpLine(QStringLiteral("Completed transfer of %1 bytes.").arg(copied));
+                self->m_later.start();
+                Q_EMIT self->imageOpDone(ok, ok ? QString() : errMsg);
+            }, Qt::QueuedConnection);
+        }
     });
     connect(thread, &QThread::finished, thread, &QObject::deleteLater);
     thread->start();
@@ -1246,11 +1256,13 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
         Q_EMIT imageOpDone(false, QStringLiteral("Disk image not found: %1").arg(sourcePath));
         return;
     }
-    auto *thread = QThread::create([this, sourcePath, scanForRestore, totalBytes = fi.size()] {
+    QPointer<Disks> self(this);
+    auto *thread = QThread::create([self, sourcePath, scanForRestore, totalBytes = fi.size()] {
         QFile file(sourcePath);
         if (!file.open(QIODevice::ReadOnly)) {
             const QString err = file.errorString();
-            QMetaObject::invokeMethod(this, [this, err] { Q_EMIT imageOpDone(false, err); }, Qt::QueuedConnection);
+            if (self)
+                QMetaObject::invokeMethod(self, [self, err] { if (self) Q_EMIT self->imageOpDone(false, err); }, Qt::QueuedConnection);
             return;
         }
         // Inspect image header/trailer signatures (ISO9660, GPT, MBR, SquashFS, DMG, QCOW2, Btrfs, XFS, ext, NTFS/exFAT, zstd, xz, gzip).
@@ -1299,10 +1311,13 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
         else if (head.size() >= 512 && static_cast<unsigned char>(head[510]) == 0x55 && static_cast<unsigned char>(head[511]) == 0xAA)
             detected = QStringLiteral("Master Boot Record (MBR)");
 
-        QMetaObject::invokeMethod(this, [this, detected, totalBytes] {
-            Q_EMIT imageOpLine(QStringLiteral("Format: %1 (%2 bytes)").arg(detected).arg(totalBytes));
-            Q_EMIT imageOpLine(QStringLiteral("Verifying readability and computing SHA-256 checksum…"));
-        }, Qt::QueuedConnection);
+        if (self) {
+            QMetaObject::invokeMethod(self, [self, detected, totalBytes] {
+                if (!self) return;
+                Q_EMIT self->imageOpLine(QStringLiteral("Format: %1 (%2 bytes)").arg(detected).arg(totalBytes));
+                Q_EMIT self->imageOpLine(QStringLiteral("Verifying readability and computing SHA-256 checksum…"));
+            }, Qt::QueuedConnection);
+        }
 
         file.seek(0);
         QCryptographicHash sha(QCryptographicHash::Sha256);
@@ -1310,10 +1325,13 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
         qint64 readTotal = 0;
         qint64 lastReported = 0;
         while (!file.atEnd()) {
+            if (!self)
+                return;
             const qint64 n = file.read(buf.data(), buf.size());
             if (n < 0) {
                 const QString err = file.errorString();
-                QMetaObject::invokeMethod(this, [this, err] { Q_EMIT imageOpDone(false, err); }, Qt::QueuedConnection);
+                if (self)
+                    QMetaObject::invokeMethod(self, [self, err] { if (self) Q_EMIT self->imageOpDone(false, err); }, Qt::QueuedConnection);
                 return;
             }
             if (n == 0)
@@ -1325,18 +1343,22 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
                 const QString msg = QStringLiteral("Verified %1 MB of %2 MB…")
                     .arg(readTotal / (1024 * 1024))
                     .arg(qMax<qint64>(1, totalBytes / (1024 * 1024)));
-                QMetaObject::invokeMethod(this, [this, msg] { Q_EMIT imageOpLine(msg); }, Qt::QueuedConnection);
+                if (self)
+                    QMetaObject::invokeMethod(self, [self, msg] { if (self) Q_EMIT self->imageOpLine(msg); }, Qt::QueuedConnection);
             }
         }
         const QString hex = QString::fromLatin1(sha.result().toHex());
-        QMetaObject::invokeMethod(this, [this, hex, readTotal, scanForRestore, detected] {
-            Q_EMIT imageOpLine(QStringLiteral("SHA-256: %1").arg(hex));
-            if (scanForRestore)
-                Q_EMIT imageOpLine(QStringLiteral("Image scanned (%1, %2 bytes) and ready for block restore.").arg(detected).arg(readTotal));
-            else
-                Q_EMIT imageOpLine(QStringLiteral("Checksum verified successfully (%1 bytes read with 0 errors).").arg(readTotal));
-            Q_EMIT imageOpDone(true, {});
-        }, Qt::QueuedConnection);
+        if (self) {
+            QMetaObject::invokeMethod(self, [self, hex, readTotal, scanForRestore, detected] {
+                if (!self) return;
+                Q_EMIT self->imageOpLine(QStringLiteral("SHA-256: %1").arg(hex));
+                if (scanForRestore)
+                    Q_EMIT self->imageOpLine(QStringLiteral("Image scanned (%1, %2 bytes) and ready for block restore.").arg(detected).arg(readTotal));
+                else
+                    Q_EMIT self->imageOpLine(QStringLiteral("Checksum verified successfully (%1 bytes read with 0 errors).").arg(readTotal));
+                Q_EMIT self->imageOpDone(true, {});
+            }, Qt::QueuedConnection);
+        }
     });
     connect(thread, &QThread::finished, thread, &QObject::deleteLater);
     thread->start();
