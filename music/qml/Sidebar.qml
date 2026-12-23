@@ -15,6 +15,7 @@ Item {
     signal navigate(string section, string playlistId)
     signal newPlaylistRequested()
     signal exportPlaylistRequested(string playlistId)
+    signal renamePlaylistRequested(string playlistId, string currentName)
 
     width: Look.sidebarWidth
     clip: true
@@ -239,6 +240,42 @@ Item {
                 const list = Library.tracksForPlaylist(playlistMenu.targetId);
                 if (list.length > 0) Library.playFromList(list, 0);
             }
+        }
+        Platform.MenuItem {
+            text: "Shuffle"
+            enabled: playlistMenu.targetId !== ""
+            onTriggered: {
+                const list = Library.tracksForPlaylist(playlistMenu.targetId);
+                if (list.length > 0) {
+                    Library.shuffle = true;
+                    Library.playFromList(list, 0);
+                }
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Play Next"
+            enabled: playlistMenu.targetId !== ""
+            onTriggered: {
+                const list = Library.tracksForPlaylist(playlistMenu.targetId);
+                for (let i = list.length - 1; i >= 0; --i)
+                    if (list[i]?.path) Library.playNext(list[i].path);
+            }
+        }
+        Platform.MenuItem {
+            text: "Play Later"
+            enabled: playlistMenu.targetId !== ""
+            onTriggered: {
+                const list = Library.tracksForPlaylist(playlistMenu.targetId);
+                for (let i = 0; i < list.length; ++i)
+                    if (list[i]?.path) Library.addToQueue(list[i].path);
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Rename Playlist…"
+            enabled: playlistMenu.targetId !== ""
+            onTriggered: sidebar.renamePlaylistRequested(playlistMenu.targetId, playlistMenu.targetName)
         }
         Platform.MenuItem {
             text: "Export Playlist…"
