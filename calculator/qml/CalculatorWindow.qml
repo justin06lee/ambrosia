@@ -74,11 +74,13 @@ Window {
     readonly property real keysY: 133
     readonly property color face: "#272422"
 
-    // "basic", "scientific" or "programmer": kept, as a Mac's view is
+    // "basic", "scientific", "programmer", or "mathnotes": kept, as a Mac's view is
     // (changed by setMode: each has its own kind of sum).
     property string mode: "basic"
     readonly property bool scientific: mode === "scientific"
     readonly property bool programmer: mode === "programmer"
+    readonly property bool mathNotes: mode === "mathnotes"
+    property string mathNotesText: ""
     // 2nd is down: the keys with a second meaning show and do it.
     property bool second: false
     // The Programmer view's: the base numbers are shown and typed in, the
@@ -87,7 +89,7 @@ Window {
     property int base: 16
     property string charMode: "none"
     property bool binaryShown: true
-    readonly property int wide: scientific ? 674 : programmer ? 488 : 230
+    readonly property int wide: mathNotes ? 440 : scientific ? 674 : programmer ? 488 : 230
     // The sums = has worked out (history.mjs), newest first; which of
     // them is chosen in the sidebar (-1: none); whether the sidebar is
     // asked for, and there (the Programmer view has none).
@@ -108,7 +110,7 @@ Window {
     property string historyQuery: ""
     property bool speakButtonPressed: false
     property bool speakResult: false
-    readonly property bool sidebar: historyShown && !programmer && !rpn
+    readonly property bool sidebar: historyShown && !programmer && !rpn && !mathNotes
     readonly property int side: sidebar ? 220 : 0
     readonly property int across: wide + side
     // How numbers are written (View ▸ Decimal Places and Hide Thousands
@@ -125,7 +127,7 @@ Window {
     // lines' units (units.mjs's ids; "" until first switched on) and
     // which line is typed into. Kept, as a Mac's are.
     property bool converting: false
-    readonly property bool convert: converting && !programmer
+    readonly property bool convert: converting && !programmer && !mathNotes
     property string unitTop: ""
     property string unitBottom: ""
     property bool inputBelow: false
@@ -139,12 +141,12 @@ Window {
     }
     // View ▸ RPN Mode is on (works in Basic, Scientific, Programmer, and with Convert).
     property bool reverse: false
-    readonly property bool rpn: reverse
+    readonly property bool rpn: reverse && !mathNotes
     readonly property int extra: (convert && rpn) ? (scientific ? 168 : 200)
         : convert ? 53
         : rpn ? (programmer ? 62 : scientific ? 62 : 90)
         : 0
-    readonly property int tall: programmer ? ((binaryShown ? 582 : 505) + extra) : (408 + extra)
+    readonly property int tall: mathNotes ? 480 : (programmer ? ((binaryShown ? 582 : 505) + extra) : (408 + extra))
     // Where the programmer's keys begin.
     readonly property int progKeysY: (binaryShown ? 254 : 177) + extra
     Settings {
@@ -171,6 +173,7 @@ Window {
         property string recentUnitsJson: "[]"
         property alias speakButtonPressed: win.speakButtonPressed
         property alias speakResult: win.speakResult
+        property alias mathNotesText: win.mathNotesText
     }
     // The window as large as its view: the limits are moved out of the way
     // first (Qt holds a new size to them) and closed on it after; KWin
@@ -534,6 +537,8 @@ Window {
         run();
     }
     function keyPressed(event) {
+        if (mathNotes)
+            return;
         // The sheet takes the keys while it asks: Escape is Cancel.
         if (deleting) {
             if (event.key === Qt.Key_Escape)
@@ -635,20 +640,21 @@ Window {
     }
     onSidebarChanged: now = Date.now()
 
-    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
-    Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; onActivated: win.act("copyExpr", win.copyExpression); onActivatedAmbiguously: win.act("copyExpr", win.copyExpression) }
-    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; enabled: !win.programmer && !win.rpn && win.history.length > 0; onActivated: win.act("saveHistory", win.saveHistoryAs); onActivatedAmbiguously: win.act("saveHistory", win.saveHistoryAs) }
-    Shortcut { sequences: ["Ctrl+V", "Meta+V"]; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
-    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: !win.programmer && !win.rpn; onActivated: win.act("find", win.openHistorySearch); onActivatedAmbiguously: win.act("find", win.openHistorySearch) }
-    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: win.sidebar && win.history.length > 0; onActivated: win.act("all", win.chooseAll); onActivatedAmbiguously: win.act("all", win.chooseAll) }
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !win.mathNotes; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
+    Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: !win.mathNotes; onActivated: win.act("copyExpr", win.copyExpression); onActivatedAmbiguously: win.act("copyExpr", win.copyExpression) }
+    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; enabled: !win.programmer && !win.rpn && !win.mathNotes && win.history.length > 0; onActivated: win.act("saveHistory", win.saveHistoryAs); onActivatedAmbiguously: win.act("saveHistory", win.saveHistoryAs) }
+    Shortcut { sequences: ["Ctrl+V", "Meta+V"]; enabled: !win.mathNotes; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
+    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: !win.programmer && !win.rpn && !win.mathNotes; onActivated: win.act("find", win.openHistorySearch); onActivatedAmbiguously: win.act("find", win.openHistorySearch) }
+    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: !win.mathNotes && win.sidebar && win.history.length > 0; onActivated: win.act("all", win.chooseAll); onActivatedAmbiguously: win.act("all", win.chooseAll) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("basic", () => win.setMode("basic")); onActivatedAmbiguously: win.act("basic", () => win.setMode("basic")) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("scientific", () => win.setMode("scientific")); onActivatedAmbiguously: win.act("scientific", () => win.setMode("scientific")) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("programmer", () => win.setMode("programmer")); onActivatedAmbiguously: win.act("programmer", () => win.setMode("programmer")) }
-    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.act("rpn", () => win.setReverse(!win.reverse)); onActivatedAmbiguously: win.act("rpn", () => win.setReverse(!win.reverse)) }
-    Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: !win.programmer; onActivated: win.act("convert", () => win.setConverting(!win.converting)); onActivatedAmbiguously: win.act("convert", () => win.setConverting(!win.converting)) }
-    Shortcut { sequences: ["Meta+Ctrl+S"]; enabled: !win.programmer && !win.rpn; onActivated: win.act("history", () => win.historyShown = !win.historyShown); onActivatedAmbiguously: win.act("history", () => win.historyShown = !win.historyShown) }
+    Shortcut { sequences: ["Ctrl+4", "Meta+4"]; onActivated: win.act("mathnotes", () => win.setMode("mathnotes")); onActivatedAmbiguously: win.act("mathnotes", () => win.setMode("mathnotes")) }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; enabled: !win.mathNotes; onActivated: win.act("rpn", () => win.setReverse(!win.reverse)); onActivatedAmbiguously: win.act("rpn", () => win.setReverse(!win.reverse)) }
+    Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: !win.programmer && !win.mathNotes; onActivated: win.act("convert", () => win.setConverting(!win.converting)); onActivatedAmbiguously: win.act("convert", () => win.setConverting(!win.converting)) }
+    Shortcut { sequences: ["Meta+Ctrl+S"]; enabled: !win.programmer && !win.rpn && !win.mathNotes; onActivated: win.act("history", () => win.historyShown = !win.historyShown); onActivatedAmbiguously: win.act("history", () => win.historyShown = !win.historyShown) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
 
     Loader {
@@ -659,8 +665,9 @@ Window {
         Platform.MenuItem { text: "Basic"; checkable: true; checked: win.mode === "basic"; onTriggered: win.setMode("basic") }
         Platform.MenuItem { text: "Scientific"; checkable: true; checked: win.mode === "scientific"; onTriggered: win.setMode("scientific") }
         Platform.MenuItem { text: "Programmer"; checkable: true; checked: win.mode === "programmer"; onTriggered: win.setMode("programmer") }
+        Platform.MenuItem { text: "Math Notes"; checkable: true; checked: win.mode === "mathnotes"; onTriggered: win.setMode("mathnotes") }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer; onTriggered: win.setConverting(!win.converting) }
+        Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer && !win.mathNotes; onTriggered: win.setConverting(!win.converting) }
     }
     // The units, in a window of their own: made when first asked for.
     Loader {
@@ -789,7 +796,7 @@ Window {
             onClicked: win.askDelete()
         }
         RoundButton {
-            visible: !win.programmer && !win.rpn
+            visible: !win.programmer && !win.rpn && !win.mathNotes
             x: win.sidebar ? 176 : 96
             y: 8
             width: 36
@@ -809,9 +816,17 @@ Window {
             Item { id: underMode; y: 40; width: 1; height: 1 }
         }
 
+        // View ▸ Math Notes (⌘4): live variable & equation scratchpad (0 px when inactive).
+        Loader {
+            anchors.fill: parent
+            active: win.mathNotes
+            sourceComponent: Component { MathNotesPanel { window: win } }
+        }
+
         // The display and the keys, beside the sidebar.
         Item {
             id: pane
+            visible: !win.mathNotes
             x: win.side
             width: win.wide
             height: parent.height
