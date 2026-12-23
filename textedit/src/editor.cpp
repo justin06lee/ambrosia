@@ -5,6 +5,7 @@
 
 #include <QAbstractTextDocumentLayout>
 #include <QClipboard>
+#include <QFile>
 #include <QFont>
 #include <QFontMetricsF>
 #include <QGuiApplication>
@@ -22,9 +23,11 @@
 #include <QTextFrame>
 #include <QTextList>
 #include <QTextTable>
+#include <QUuid>
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <memory>
 
 namespace
@@ -2640,9 +2643,12 @@ void Editor::truly(QTextDocument *copy) const
 bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &paper, int scale) const
 {
     const QTextDocument *document = text_();
-    if (!document)
+    const QString dest = file.toLocalFile();
+    if (!document || dest.isEmpty())
         return false;
-    QPdfWriter writer(file.toLocalFile());
+    const QString tmpDest = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    {
+    QPdfWriter writer(tmpDest);
     writer.setTitle(title);
     writer.setCreator(QStringLiteral("TextEdit"));
     if (paper.isEmpty())
@@ -2686,17 +2692,25 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     // its page already, with what Qt doesn't draw of a table: each cell's
     // fill under the text and its border over it.
     QPainter painter(&writer);
-    if (!painter.isActive())
+    if (!painter.isActive()) {
+        QFile::remove(tmpDest);
         return false;
+    }
     const QSizeF page = copy->pageSize();
-    if (page.width() <= 0 || page.height() <= 0)
+    if (page.width() <= 0 || page.height() <= 0) {
+        painter.end();
+        QFile::remove(tmpDest);
         return false;
+    }
     painter.scale(writer.width() / page.width(), writer.height() / page.height());
     const int pages = qMax(1, copy->pageCount());
     const QList<Tables::Box> boxes = Tables::lay(copy.get(), nullptr);
     for (int at = 0; at < pages; ++at) {
-        if (at > 0 && !writer.newPage())
+        if (at > 0 && !writer.newPage()) {
+            painter.end();
+            QFile::remove(tmpDest);
             return false;
+        }
         painter.save();
         painter.translate(0, -at * page.height());
         const QRectF view(0, at * page.height(), page.width(), page.height());
@@ -2733,6 +2747,12 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
             painter.drawRect(box.rect);
         }
         painter.restore();
+    }
+    painter.end();
+    }
+    if (std::rename(QFile::encodeName(tmpDest).constData(), QFile::encodeName(dest).constData()) != 0) {
+        QFile::remove(tmpDest);
+        return false;
     }
     return true;
 }
