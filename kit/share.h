@@ -2,6 +2,7 @@
 
 #include <QClipboard>
 #include <QDesktopServices>
+#include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QImage>
@@ -11,6 +12,7 @@
 #include <QStandardPaths>
 #include <QString>
 #include <QStringList>
+#include <QTemporaryFile>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -110,16 +112,37 @@ inline void kitShareText(const QString &target, const QString &subject, const QS
         return;
     }
 
-    if (kind == QLatin1String("messages") || kind == QLatin1String("notes")) {
+    if (kind == QLatin1String("notes")) {
         const QString combined = (!title.isEmpty() && !text.isEmpty() && !text.startsWith(title))
             ? (title + QStringLiteral("\n\n") + text)
             : (text.isEmpty() ? title : text);
         if (auto *cb = QGuiApplication::clipboard())
             cb->setText(combined);
-        const QString exe = kind == QLatin1String("messages")
-            ? QStringLiteral("ambrosia-messages")
-            : QStringLiteral("ambrosia-notes");
-        if (!QStandardPaths::findExecutable(exe).isEmpty())
-            QProcess::startDetached(exe, {});
+        const QString exe = QStandardPaths::findExecutable(QStringLiteral("ambrosia-notes"));
+        if (!exe.isEmpty()) {
+            QTemporaryFile tmp(QDir::tempPath() + QStringLiteral("/ambrosia-share-note-XXXXXX.txt"));
+            tmp.setAutoRemove(false);
+            if (tmp.open()) {
+                tmp.write(combined.toUtf8());
+                tmp.flush();
+                const QString path = tmp.fileName();
+                tmp.close();
+                QProcess::startDetached(exe, {path});
+            } else {
+                QProcess::startDetached(exe, {QStringLiteral("--new")});
+            }
+        }
+        return;
+    }
+
+    if (kind == QLatin1String("messages")) {
+        const QString combined = (!title.isEmpty() && !text.isEmpty() && !text.startsWith(title))
+            ? (title + QStringLiteral("\n\n") + text)
+            : (text.isEmpty() ? title : text);
+        if (auto *cb = QGuiApplication::clipboard())
+            cb->setText(combined);
+        const QString exe = QStandardPaths::findExecutable(QStringLiteral("ambrosia-messages"));
+        if (!exe.isEmpty())
+            QProcess::startDetached(exe, {QStringLiteral("--new")});
     }
 }

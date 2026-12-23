@@ -31,8 +31,26 @@ inline QString kitRecentsFile(const QString &app)
     return state + QStringLiteral("/ambrosia/") + app + QStringLiteral("-recents.json");
 }
 
+// Read System Settings ▸ Desktop & Dock ▸ Recent documents, applications, and servers
+// (~/.config/ambrosia/settings.json "recentItemsLimit", default 10, clamped 0..50).
+inline int kitRecentItemsLimit()
+{
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/settings.json");
+    QFile f(cfg);
+    if (!f.open(QIODevice::ReadOnly))
+        return 10;
+    const QJsonValue v = QJsonDocument::fromJson(f.readAll()).object().value(QStringLiteral("recentItemsLimit"));
+    if (!v.isDouble())
+        return 10;
+    return qBound(0, v.toInt(10), 50);
+}
+
 inline QStringList kitRecents(const QString &app)
 {
+    const int limit = kitRecentItemsLimit();
+    if (limit <= 0)
+        return {};
     QFile file(kitRecentsFile(app));
     if (!file.open(QIODevice::ReadOnly))
         return {};
@@ -40,8 +58,11 @@ inline QStringList kitRecents(const QString &app)
     const QJsonArray files = QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("files")).toArray();
     for (const QJsonValue &one : files) {
         const QUrl url(one.toString());
-        if (url.isLocalFile() && QFileInfo::exists(url.toLocalFile()) && !out.contains(url.toString()))
+        if (url.isLocalFile() && QFileInfo::exists(url.toLocalFile()) && !out.contains(url.toString())) {
             out.append(url.toString());
+            if (out.size() >= limit)
+                break;
+        }
     }
     return out;
 }
@@ -80,10 +101,13 @@ inline void kitNoteRecent(const QString &app, const QUrl &file)
 {
     if (!file.isLocalFile())
         return;
+    const int limit = kitRecentItemsLimit();
+    if (limit <= 0)
+        return;
     QStringList files = kitRecents(app);
     files.removeAll(file.toString());
     files.prepend(file.toString());
-    while (files.size() > 10)
+    while (files.size() > limit)
         files.removeLast();
     kitWriteRecents(app, files);
 }
