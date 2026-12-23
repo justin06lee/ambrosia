@@ -35,12 +35,21 @@ function formatHour(hhmm, clock24) {
     return `${h - 12}PM`;
 }
 
+function formatWeekday(dateStr, index) {
+    if (index === 0) return "Today";
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+    if (!m) return `Day ${index + 1}`;
+    const d = new Date(Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)));
+    const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    return names[d.getUTCDay()] || `Day ${index + 1}`;
+}
+
 export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     if (!raw || typeof raw !== "string") return null;
     let data;
     try {
         data = JSON.parse(raw);
-    } catch (_) {
+    } catch (e) {
         return null;
     }
     const cur = data?.current_condition?.[0];
@@ -51,9 +60,15 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     const tempVal = parseInt(useFahrenheit ? cur.temp_F : cur.temp_C, 10);
     if (!Number.isFinite(tempVal)) return null;
 
+    const feelsVal = parseInt(useFahrenheit ? cur.FeelsLikeF : cur.FeelsLikeC, 10);
+    const humidityVal = parseInt(cur.humidity, 10);
+    const uvVal = parseInt(cur.uvIndex, 10);
+    const windVal = parseInt(useFahrenheit ? cur.windspeedMiles : cur.windspeedKmph, 10);
+
     const cond = cur.weatherDesc?.[0]?.value || "Clear";
     const kind = weatherKind(cur.weatherCode);
-    const day0 = data?.weather?.[0];
+    const daysRaw = Array.isArray(data?.weather) ? data.weather : [];
+    const day0 = daysRaw[0];
     const highVal = day0 ? parseInt(useFahrenheit ? day0.maxtempF : day0.maxtempC, 10) : tempVal;
     const lowVal = day0 ? parseInt(useFahrenheit ? day0.mintempF : day0.mintempC, 10) : tempVal;
 
@@ -69,6 +84,42 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
         };
     });
 
+    const dailyParsed = daysRaw.slice(0, 3).map((d, idx) => {
+        const lo = parseInt(useFahrenheit ? d.mintempF : d.mintempC, 10);
+        const hi = parseInt(useFahrenheit ? d.maxtempF : d.maxtempC, 10);
+        const slots = Array.isArray(d.hourly) ? d.hourly : [];
+        const mid = slots[Math.min(4, Math.max(0, slots.length - 1))] || slots[0];
+        const dk = weatherKind(mid ? mid.weatherCode : cur.weatherCode);
+        return {
+            label: formatWeekday(d.date, idx),
+            low: Number.isFinite(lo) ? `${lo}°` : "--",
+            high: Number.isFinite(hi) ? `${hi}°` : "--",
+            lowVal: Number.isFinite(lo) ? lo : tempVal,
+            highVal: Number.isFinite(hi) ? hi : tempVal,
+            kind: dk,
+            glyph: weatherGlyph(dk, false),
+        };
+    });
+    let spanMin = Infinity;
+    let spanMax = -Infinity;
+    for (let i = 0; i < dailyParsed.length; ++i) {
+        if (dailyParsed[i].lowVal < spanMin) spanMin = dailyParsed[i].lowVal;
+        if (dailyParsed[i].highVal > spanMax) spanMax = dailyParsed[i].highVal;
+    }
+    if (!Number.isFinite(spanMin) || !Number.isFinite(spanMax) || spanMax <= spanMin) {
+        spanMin = tempVal - 5;
+        spanMax = tempVal + 5;
+    }
+    const daily = dailyParsed.map(d => ({
+        label: d.label,
+        low: d.low,
+        high: d.high,
+        kind: d.kind,
+        glyph: d.glyph,
+        barStart: Math.max(0, Math.min(1, (d.lowVal - spanMin) / (spanMax - spanMin))),
+        barEnd: Math.max(0, Math.min(1, (d.highVal - spanMin) / (spanMax - spanMin))),
+    }));
+
     const obs = String(cur.localObsDateTime || "");
     const pm = obs.toUpperCase().includes("PM");
     const am = obs.toUpperCase().includes("AM");
@@ -82,6 +133,10 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
         city,
         temp: `${tempVal}°`,
         unit: useFahrenheit ? "°F" : "°C",
+        feelsLike: Number.isFinite(feelsVal) ? `${feelsVal}°` : `${tempVal}°`,
+        humidity: Number.isFinite(humidityVal) ? `${humidityVal}%` : "",
+        uvIndex: Number.isFinite(uvVal) ? `${uvVal}` : "",
+        wind: Number.isFinite(windVal) ? `${windVal} ${useFahrenheit ? "mph" : "km/h"}` : "",
         condition: cond,
         kind,
         glyph: weatherGlyph(kind, night),
@@ -89,5 +144,6 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
         low: Number.isFinite(lowVal) ? `L:${lowVal}°` : "",
         night,
         hourly,
+        daily,
     };
 }

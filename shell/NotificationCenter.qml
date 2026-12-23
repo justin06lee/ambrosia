@@ -1289,12 +1289,17 @@ Item {
         }
     }
 
-    // macOS 27 Weather medium widget: sky gradient, current temperature (°C/°F), High/Low, and 5 hourly slots.
+    // macOS 27 Weather medium widget: sky gradient, current temperature (°C/°F), High/Low, 5 hourly slots,
+    // and click-to-expand 3-day forecast + Feels Like / Humidity / UV strip (0 px delta at rest).
     component WeatherWidget: Item {
         id: wWidget
         readonly property var info: nc.weather
+        property bool expanded: false
+        readonly property int dailyCount: (info?.daily ?? []).length
         width: nc.width
-        height: 158
+        height: expanded && info !== null ? (176 + Math.max(1, dailyCount) * 24 + 26) : 158
+        onHeightChanged: nc.moved()
+        Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
         layer.effect: MultiEffect {
             saturation: nc.widgetStyle === "clear" ? -1.0 : 0.0
@@ -1323,14 +1328,20 @@ Item {
         }
         MouseArea {
             anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
             onClicked: {
-                if (!weatherForceReader.running) weatherForceReader.running = true;
+                if (wWidget.info === null) {
+                    if (!weatherForceReader.running) weatherForceReader.running = true;
+                } else {
+                    wWidget.expanded = !wWidget.expanded;
+                }
             }
         }
 
         Item {
             anchors { fill: parent; margins: Theme.space.s4 }
             visible: wWidget.info !== null
+            clip: true
 
             Column {
                 anchors { left: parent.left; top: parent.top }
@@ -1381,14 +1392,15 @@ Item {
             }
 
             Rectangle {
-                anchors { left: parent.left; right: parent.right; bottom: hourlyRow.top; bottomMargin: 8 }
+                id: hourlySep
+                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 72 }
                 height: 0.5
                 color: Qt.rgba(1, 1, 1, 0.24)
             }
 
             Row {
                 id: hourlyRow
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                anchors { left: parent.left; right: parent.right; top: hourlySep.bottom; topMargin: 8 }
                 Repeater {
                     model: wWidget.info?.hourly ?? []
                     Column {
@@ -1412,6 +1424,129 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData.temp
                             font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: "#ffffff"
+                        }
+                    }
+                }
+            }
+
+            // Expanded 3-Day Forecast + Feels Like / Humidity / UV / Refresh strip
+            Column {
+                visible: wWidget.expanded
+                anchors { left: parent.left; right: parent.right; top: hourlyRow.bottom; topMargin: 10 }
+                spacing: 6
+
+                Rectangle {
+                    width: parent.width
+                    height: 0.5
+                    color: Qt.rgba(1, 1, 1, 0.24)
+                }
+
+                Item {
+                    width: parent.width
+                    height: 18
+                    Label {
+                        anchors { left: parent.left; right: weatherRefreshBtn.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                        elide: Text.ElideRight
+                        font.pixelSize: 10
+                        font.weight: Font.Medium
+                        color: Qt.rgba(1, 1, 1, 0.86)
+                        text: {
+                            const parts = [];
+                            if (wWidget.info?.feelsLike) parts.push("Feels " + wWidget.info.feelsLike);
+                            if (wWidget.info?.humidity) parts.push("Humidity " + wWidget.info.humidity);
+                            if (wWidget.info?.uvIndex) parts.push("UV " + wWidget.info.uvIndex);
+                            if (wWidget.info?.wind) parts.push(wWidget.info.wind);
+                            return parts.join(" · ");
+                        }
+                    }
+                    Rectangle {
+                        id: weatherRefreshBtn
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        width: 20
+                        height: 18
+                        radius: 9
+                        color: weatherRefMa.containsMouse ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(1, 1, 1, 0.14)
+                        Label {
+                            anchors.centerIn: parent
+                            text: "↻"
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            color: "#ffffff"
+                        }
+                        MouseArea {
+                            id: weatherRefMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (!weatherForceReader.running) weatherForceReader.running = true;
+                            }
+                        }
+                    }
+                }
+
+                Repeater {
+                    model: wWidget.info?.daily ?? []
+                    Item {
+                        required property var modelData
+                        width: parent.width
+                        height: 20
+                        Label {
+                            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                            width: 44
+                            text: modelData.label
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            color: "#ffffff"
+                        }
+                        Label {
+                            x: 48
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 22
+                            horizontalAlignment: Text.AlignHCenter
+                            text: modelData.glyph
+                            font.pixelSize: 12
+                            color: modelData.kind === "sun" ? "#ffd60a" : "#ffffff"
+                        }
+                        Label {
+                            x: 74
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 30
+                            horizontalAlignment: Text.AlignRight
+                            text: modelData.low
+                            font.pixelSize: 11
+                            font.weight: Font.Medium
+                            color: Qt.rgba(1, 1, 1, 0.72)
+                        }
+                        Rectangle {
+                            id: rangeTrack
+                            x: 112
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.max(40, parent.width - 150)
+                            height: 4
+                            radius: 2
+                            color: Qt.rgba(0, 0, 0, 0.22)
+                            Rectangle {
+                                x: Math.round(rangeTrack.width * (modelData.barStart ?? 0))
+                                width: Math.max(8, Math.round(rangeTrack.width * Math.max(0.08, (modelData.barEnd ?? 1) - (modelData.barStart ?? 0))))
+                                height: parent.height
+                                radius: 2
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0.0; color: "#5ac8fa" }
+                                    GradientStop { position: 0.5; color: "#ffd60a" }
+                                    GradientStop { position: 1.0; color: "#ff9f0a" }
+                                }
+                            }
+                        }
+                        Label {
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            width: 32
+                            horizontalAlignment: Text.AlignRight
+                            text: modelData.high
+                            font.pixelSize: 11
                             font.weight: Font.DemiBold
                             color: "#ffffff"
                         }
