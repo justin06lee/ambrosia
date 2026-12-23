@@ -26,6 +26,7 @@ struct Reading {
     // An OpenDocument text: its pictures are wherever it put them.
     bool open = false;
     qint64 taken = 0;
+    int entries = 0;
     bool media = false;
 };
 
@@ -45,10 +46,12 @@ QString textOf(const QByteArray &data)
 
 void walk(const KArchiveDirectory *directory, const QString &under, Reading &reading, int depth = 0)
 {
-    if (depth > 32)
+    if (depth > 32 || reading.entries >= 4096)
         return;
     const QStringList names = directory->entries();
     for (const QString &name : names) {
+        if (++reading.entries > 4096)
+            return;
         const KArchiveEntry *entry = directory->entry(name);
         if (!entry)
             continue;
@@ -73,6 +76,7 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
             // By its name alone: nothing in a zip says where on the disk
             // a file of it goes.
             QString normalized = name;
+            normalized.remove(QChar(0));
             normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
             const QString plain = QFileInfo(normalized).fileName();
             if (plain.isEmpty() || plain == QLatin1String(".") || plain == QLatin1String(".."))
@@ -82,7 +86,7 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
                 continue;
             reading.taken += bytes.size();
             QFile out(reading.folder + QLatin1Char('/') + plain);
-            if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size())
+            if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size() && out.flush())
                 reading.media = true;
         }
     }

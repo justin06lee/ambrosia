@@ -14,6 +14,7 @@
 #include <QPolygonF>
 #include <QRegularExpression>
 
+#include <cmath>
 #include <functional>
 
 namespace
@@ -197,7 +198,7 @@ QVariantList Document::moreInfo(int page) const
         if (at >= 0)
             version = QString::fromLatin1(head.mid(at + 5, 3)).trimmed();
         linearized = head.contains("/Linearized");
-        if (!encrypted) {
+        if (!encrypted && !file.isSequential() && file.size() > 0) {
             const qint64 tailStart = qMax<qint64>(0, file.size() - 65536);
             file.seek(tailStart);
             const QByteArray tail = file.read(65536);
@@ -210,7 +211,8 @@ QVariantList Document::moreInfo(int page) const
     pdfRows.append(row(QStringLiteral("Pages"), open ? QLocale().toString(m_document->pageCount()) : QString()));
     if (open && page >= 0 && page < m_document->pageCount()) {
         const QSizeF pts = m_document->pagePointSize(page);
-        pdfRows.append(row(QStringLiteral("Page Points"), QStringLiteral("%1 × %2 pt").arg(qRound(pts.width())).arg(qRound(pts.height()))));
+        if (std::isfinite(pts.width()) && std::isfinite(pts.height()) && pts.width() > 0 && pts.height() > 0 && pts.width() <= 1e6 && pts.height() <= 1e6)
+            pdfRows.append(row(QStringLiteral("Page Points"), QStringLiteral("%1 × %2 pt").arg(qRound(pts.width())).arg(qRound(pts.height()))));
     }
     pdfRows.append(row(QStringLiteral("Linearized"), linearized ? QStringLiteral("Yes") : QStringLiteral("No")));
     pdfRows.append(row(QStringLiteral("Outline Items"), QLocale().toString(m_outline.size())));
@@ -252,11 +254,14 @@ void Document::searchMore()
     // carry on while a long document is gone through.
     QElapsedTimer spent;
     spent.start();
+    static constexpr int kMaxSearchMatches = 20000;
     const int pages = pageCount();
-    while (m_searched < pages && spent.elapsed() < 10) {
+    while (m_searched < pages && m_matches.size() < kMaxSearchMatches && spent.elapsed() < 10) {
         const QList<QPdfLink> found = m_search->resultsOnPage(m_searched);
         m_firstOnPage.append(found.isEmpty() ? -1 : int(m_matches.size()));
         for (const QPdfLink &link : found) {
+            if (m_matches.size() >= kMaxSearchMatches)
+                break;
             QString before = link.contextBefore().simplified();
             if (before.size() > 44)
                 before = QStringLiteral("…") + before.right(43).trimmed();
@@ -267,7 +272,7 @@ void Document::searchMore()
         }
         ++m_searched;
     }
-    if (m_searched >= pages)
+    if (m_searched >= pages || m_matches.size() >= kMaxSearchMatches)
         m_searchTimer.stop();
     ++m_matchRevision;
     Q_EMIT matchesChanged();
@@ -442,15 +447,16 @@ QVariantMap Document::selectAll(int page) const
 
 QString Document::allText() const
 {
+    static constexpr qsizetype kMaxAllTextChars = 32 << 20;
     QString text;
     const int pages = pageCount();
-    for (int page = 0; page < pages; ++page) {
+    for (int page = 0; page < pages && text.size() < kMaxAllTextChars; ++page) {
         const QString on = m_document->getAllText(page).text();
         if (on.isEmpty())
             continue;
         if (!text.isEmpty())
             text += QLatin1Char('\n');
-        text += on;
+        text += on.left(kMaxAllTextChars - text.size());
     }
     return text;
 }

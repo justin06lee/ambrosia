@@ -5,6 +5,8 @@
 #include <QPainter>
 #include <QPdfDocument>
 
+#include <cmath>
+
 namespace
 {
 QMutex s_lock;
@@ -43,21 +45,21 @@ QImage Pages::requestImage(const QString &id, QSize *size, const QSize &requeste
     if (!ok || !document || page < 0 || page >= document->pageCount())
         return {};
     const QSizeF points = document->pagePointSize(page);
-    if (points.isEmpty())
+    if (!std::isfinite(points.width()) || !std::isfinite(points.height()) || points.width() <= 0 || points.height() <= 0)
         return {};
     // The size asked for; a width alone takes the page's shape, nothing the
     // page's own size in points.
-    QSize want = requested;
-    if (want.width() <= 0 && want.height() <= 0)
-        want = points.toSize();
-    else if (want.height() <= 0)
-        want.setHeight(qMax(1, qRound(want.width() * points.height() / points.width())));
-    else if (want.width() <= 0)
-        want.setWidth(qMax(1, qRound(want.height() * points.width() / points.height())));
-    want = QSize(qMax(1, want.width()), qMax(1, want.height()));
-    const int longer = qMax(want.width(), want.height());
+    QSizeF wantF(requested.width(), requested.height());
+    if (wantF.width() <= 0 && wantF.height() <= 0)
+        wantF = points;
+    else if (wantF.height() <= 0)
+        wantF.setHeight(wantF.width() * points.height() / points.width());
+    else if (wantF.width() <= 0)
+        wantF.setWidth(wantF.height() * points.width() / points.height());
+    const qreal longer = qMax(wantF.width(), wantF.height());
     if (longer > longest)
-        want = QSize(qMax(1, want.width() * longest / longer), qMax(1, want.height() * longest / longer));
+        wantF *= qreal(longest) / longer;
+    const QSize want(qBound(1, qRound(wantF.width()), longest), qBound(1, qRound(wantF.height()), longest));
     const QImage drawn = document->render(page, want);
     if (drawn.isNull())
         return {};

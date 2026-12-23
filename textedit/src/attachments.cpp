@@ -312,7 +312,9 @@ QImage AttachmentImages::requestImage(const QString &id, QSize *size, const QSiz
             && (requestedSize.width() < image.width() || requestedSize.height() < image.height()))
             image = image.scaled(requestedSize.boundedTo(image.size()), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     } else if (kept) {
-        const QSize wanted = requestedSize.width() > 0 && requestedSize.height() > 0 ? requestedSize : QSize(64, 64);
+        const QSize wanted = requestedSize.width() > 0 && requestedSize.height() > 0
+            ? QSize(qBound(1, requestedSize.width(), 1024), qBound(1, requestedSize.height(), 1024))
+            : QSize(64, 64);
         image = Attachments::icon(kept->icon).pixmap(wanted).toImage();
     }
     if (size)
@@ -402,6 +404,7 @@ bool Editor::openAttachment(int at) const
         return false;
     static QTemporaryDir folder;
     QString name = names().value(id, Attachments::nameOf(format));
+    name.remove(QChar(0));
     name.replace(QLatin1Char('/'), QLatin1Char(':'));
     name.replace(QLatin1Char('\\'), QLatin1Char(':'));
     if (name.isEmpty() || name == QLatin1String(".") || name == QLatin1String("..") || name.startsWith(QLatin1Char('.')))
@@ -438,7 +441,7 @@ QHash<QString, QString> Editor::names() const
             const QString id = Attachments::idOf(format);
             if (id.isEmpty() || named.contains(id))
                 continue;
-            QString name = Attachments::nameOf(format).replace(QLatin1Char('/'), QLatin1Char(':')).replace(QLatin1Char('\\'), QLatin1Char(':'));
+            QString name = Attachments::nameOf(format).remove(QChar(0)).replace(QLatin1Char('/'), QLatin1Char(':')).replace(QLatin1Char('\\'), QLatin1Char(':'));
             if (name.isEmpty() || name.startsWith(QLatin1Char('.')))
                 name = QStringLiteral("Attachment") + name;
             const int dot = name.lastIndexOf(QLatin1Char('.'));
