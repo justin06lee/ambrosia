@@ -23,7 +23,8 @@ const specimen = (title: string, ...children: Child[]) =>
 /** Copies the preview's icon sprite into the page, so both use one icon set. */
 export function loadIcons() {
   const doc = new DOMParser().parseFromString(previewHtml as unknown as string, "text/html");
-  const sprite = document.getElementById("sprite")!;
+  const sprite = document.getElementById("sprite");
+  if (!sprite) return [];
   for (const symbol of doc.querySelectorAll("svg.sprite symbol")) sprite.append(document.importNode(symbol, true));
   return [...doc.querySelectorAll("svg.sprite symbol[id^='i-']")].map((el) => el.id);
 }
@@ -42,8 +43,10 @@ interface Plot {
 
 function plot({ width, height, x, y, lines, guides = [], dots = [] }: Plot) {
   const pad = 8;
-  const px = (v: number) => pad + ((v - x[0]) / (x[1] - x[0])) * (width - pad * 2);
-  const py = (v: number) => height - pad - ((v - y[0]) / (y[1] - y[0])) * (height - pad * 2);
+  const dx = (x[1] - x[0]) || 1;
+  const dy = (y[1] - y[0]) || 1;
+  const px = (v: number) => pad + ((v - x[0]) / dx) * (width - pad * 2);
+  const py = (v: number) => height - pad - ((v - y[0]) / dy) * (height - pad * 2);
   return s(
     "svg",
     { class: "plot", viewBox: `0 0 ${width} ${height}`, width, height },
@@ -275,8 +278,11 @@ function elevation() {
 
 function springCard(name: string, enter: SolvedSpring, exit: SolvedSpring) {
   const spec = t.spring[name as keyof typeof t.spring];
-  const longest = Math.max(enter.duration, exit.duration);
-  const points = (sp: SolvedSpring) => sp.samples.map((v, i): [number, number] => [(i / (sp.samples.length - 1)) * sp.duration, v]);
+  const longest = Math.max(1, enter.duration, exit.duration);
+  const points = (sp: SolvedSpring) => {
+    const denom = Math.max(1, sp.samples.length - 1);
+    return sp.samples.map((v, i): [number, number] => [(i / denom) * sp.duration, v]);
+  };
   const track = h("div", { class: "track", style: { "--enter": `var(--amb-spring-${name})`, "--exit": `var(--amb-spring-${name}-exit)` } }, h("span", { class: "puck" }));
   const go = () => track.classList.toggle("end");
   track.addEventListener("click", go);
@@ -322,15 +328,17 @@ function input() {
   });
   box.addEventListener("pointermove", (e) => {
     if (!box.hasPointerCapture(e.pointerId)) return;
-    const d = box.clientHeight;
+    const d = Math.max(1, box.clientHeight);
     const x = Math.abs(e.clientY - start);
     const offset = Math.sign(e.clientY - start) * (1 - 1 / ((x * t.input.rubberBand) / d + 1)) * d;
     sheet.style.transform = `translateY(${offset}px)`;
   });
-  box.addEventListener("pointerup", () => {
+  const resetRubber = () => {
     sheet.style.transition = "transform var(--amb-spring-gesture)";
     sheet.style.transform = "";
-  });
+  };
+  box.addEventListener("pointerup", resetRubber);
+  box.addEventListener("pointercancel", resetRubber);
   // Only the names are needed here: the pictures come from dist/web/cursors.css.
   const shapes = Object.keys(pointers({ copy: "", wheel: [] })).map((name) =>
     h("div", { class: "pointer-cell", style: { cursor: `var(--amb-cursor-${name})` } },
@@ -349,7 +357,9 @@ function shellAnatomy() {
   // Rendered at a real screen size, then scaled to fit the column.
   const frame = h("iframe", { class: "preview-frame", title: "ambrosia desktop preview", loading: "lazy", width: 1280, height: 800 });
   const screen = h("div", { class: "preview-screen" }, frame);
-  new ResizeObserver(() => screen.style.setProperty("--scale", `${screen.clientWidth / 1280}`)).observe(screen);
+  new ResizeObserver(() => {
+    if (screen.clientWidth > 0) screen.style.setProperty("--scale", `${screen.clientWidth / 1280}`);
+  }).observe(screen);
   let open = "";
   const sync = () => {
     const root = document.documentElement;

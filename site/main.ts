@@ -20,12 +20,18 @@ const VERDICTS: { id: review.Verdict; label: string }[] = [
 
 type ThemeChoice = "light" | "dark" | "auto";
 const system = matchMedia("(prefers-color-scheme: dark)");
-const storedTheme = localStorage.getItem("ambrosia-theme");
+const readStorage = (key: string): string | null => {
+  try { return localStorage.getItem(key); } catch { return null; }
+};
+const writeStorage = (key: string, value: string) => {
+  try { localStorage.setItem(key, value); } catch {}
+};
+const storedTheme = readStorage("ambrosia-theme");
 let themeChoice: ThemeChoice = storedTheme === "light" || storedTheme === "dark" || storedTheme === "auto" ? storedTheme : "auto";
 
 function applyAppearance() {
   root.dataset.theme = themeChoice === "auto" ? (system.matches ? "dark" : "light") : themeChoice;
-  const storedAccent = localStorage.getItem("ambrosia-accent");
+  const storedAccent = readStorage("ambrosia-accent");
   const accent = storedAccent && ACCENTS.includes(storedAccent) ? storedAccent : t.accent.default;
   if (accent === t.accent.default) delete root.dataset.accent;
   else root.dataset.accent = accent;
@@ -41,12 +47,12 @@ function appearanceControls() {
     h("div", { class: "tool-group segmented" }, themes.map(([id, glyph, label]) =>
       h("button", { class: "tool", "data-theme-choice": id, title: label, "aria-label": label, onclick: () => {
         themeChoice = id;
-        localStorage.setItem("ambrosia-theme", id);
+        writeStorage("ambrosia-theme", id);
         applyAppearance();
       } }, icon(glyph)))),
     h("div", { class: "accent-picker" }, ACCENTS.map((name) =>
       h("button", { class: "accent-dot", "data-accent-choice": name, title: name, "aria-label": `${name} accent`, style: { "--swatch": `var(--amb-accent-option-${name})` }, onclick: () => {
-        localStorage.setItem("ambrosia-accent", name);
+        writeStorage("ambrosia-accent", name);
         applyAppearance();
       } }))),
   ];
@@ -116,9 +122,11 @@ function refreshReview() {
     if (nav) nav.dataset.verdict = verdict ?? "";
     renderThread(item);
   }
-  document.getElementById("progress")!.textContent = `${reviewed} of ${items.length} reviewed`;
+  const progress = document.getElementById("progress");
+  if (progress) progress.textContent = `${reviewed} of ${items.length} reviewed`;
 }
 
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
 async function copyReview(button: HTMLButtonElement) {
   const md = review.toMarkdown(new Map(items.map((i) => [i.id, i.title])));
   try {
@@ -127,7 +135,8 @@ async function copyReview(button: HTMLButtonElement) {
   } catch {
     button.textContent = "Copy failed";
   }
-  setTimeout(() => (button.textContent = "Copy review"), 1600);
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => (button.textContent = "Copy review"), 1600);
 }
 
 // Page ------------------------------------------------------------------------
@@ -191,18 +200,23 @@ async function main() {
   const copy = h("button", { class: "tool-button" }, "Copy review");
   copy.addEventListener("click", () => copyReview(copy));
 
-  document.getElementById("sidebar")!.append(
+  const sidebar = document.getElementById("sidebar");
+  const toolbar = document.getElementById("toolbar");
+  const content = document.getElementById("content");
+  if (!sidebar || !toolbar || !content) return;
+
+  sidebar.append(
     h("a", { class: "brand", href: "#overview" }, icon("i-bowl", 18), h("span", null, "ambrosia"), h("small", null, "Design review")),
     h("nav", null, nav()),
     h("p", { class: "progress", id: "progress" }));
 
-  document.getElementById("toolbar")!.append(
+  toolbar.append(
     h("b", { class: "toolbar-title" }, "Design review"),
     h("span", { class: "spacer" }),
     ...appearanceControls(),
     copy);
 
-  document.getElementById("content")!.append(overview(), ...items.map(section));
+  content.append(overview(), ...items.map(section));
 
   applyAppearance();
   refreshReview();
@@ -222,8 +236,9 @@ async function main() {
   if (location.hash) Promise.all(faces.map((f) => document.fonts.load(f))).then(() => requestAnimationFrame(jump));
   addEventListener("hashchange", jump);
   const glide = matchMedia("(prefers-reduced-motion: no-preference)");
-  document.getElementById("sidebar")!.addEventListener("click", (e) => {
-    const link = (e.target as Element).closest<HTMLAnchorElement>("a[href^='#']");
+  sidebar.addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+    const link = e.target.closest<HTMLAnchorElement>("a[href^='#']");
     if (!link) return;
     e.preventDefault();
     byHash(link.hash)?.scrollIntoView({ behavior: glide.matches ? "smooth" : "instant" });

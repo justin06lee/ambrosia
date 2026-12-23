@@ -28,10 +28,18 @@ export const allItems = () => state.items;
 export const onChange = (fn: () => void) => listeners.add(fn);
 const emit = () => listeners.forEach((fn) => fn());
 
+function validReview(parsed: unknown): Review | null {
+  if (!parsed || typeof parsed !== "object") return null;
+  const candidate = parsed as { items?: unknown };
+  if (!candidate.items || typeof candidate.items !== "object" || Array.isArray(candidate.items)) return null;
+  return parsed as Review;
+}
+
 async function fetchServer(): Promise<Review | null> {
   try {
     const res = await fetch("/api/review", { cache: "no-store" });
-    return res.ok ? ((await res.json()) as Review) : null;
+    if (!res.ok) return null;
+    return validReview(await res.json());
   } catch {
     return null;
   }
@@ -47,10 +55,8 @@ export async function load() {
     addEventListener("focus", refresh);
   } else {
     try {
-      const parsed = JSON.parse(localStorage.getItem(KEY) ?? '{"items":{}}') as Review;
-      state = parsed && typeof parsed === "object" && parsed.items && typeof parsed.items === "object"
-        ? parsed
-        : { items: {} };
+      const parsed = validReview(JSON.parse(localStorage.getItem(KEY) ?? '{"items":{}}'));
+      state = parsed ?? { items: {} };
     } catch {
       state = { items: {} };
     }
@@ -73,7 +79,10 @@ async function update(id: string, change: { verdict?: Verdict | null; message?: 
         headers: { "content-type": "application/json" },
         body: JSON.stringify(change),
       });
-      if (res.ok) state = (await res.json()) as Review;
+      if (res.ok) {
+        const next = validReview(await res.json());
+        if (next) state = next;
+      }
     } catch {
       return;
     }
@@ -81,6 +90,7 @@ async function update(id: string, change: { verdict?: Verdict | null; message?: 
     const item = Object.prototype.hasOwnProperty.call(state.items, id)
       ? state.items[id]!
       : (state.items[id] = { thread: [] });
+    if (!Array.isArray(item.thread)) item.thread = [];
     if (change.verdict !== undefined) item.verdict = change.verdict;
     if (change.message) item.thread.push({ author: "you", text: change.message, at: new Date().toISOString() });
     try {
@@ -99,9 +109,10 @@ export function toMarkdown(titles: Map<string, string>): string {
   const lines = ["# ambrosia design review", ""];
   for (const [id, title] of titles) {
     const item = getItem(id);
-    if (!item.verdict && item.thread.length === 0) continue;
+    const msgs = Array.isArray(item.thread) ? item.thread : [];
+    if (!item.verdict && msgs.length === 0) continue;
     lines.push(`## ${title}${item.verdict ? ` (${label[item.verdict]})` : ""}`, "");
-    for (const m of item.thread) lines.push(`- **${m.author}:** ${m.text.replace(/\n+/g, " ")}`);
+    for (const m of msgs) lines.push(`- **${m.author}:** ${String(m.text ?? "").replace(/\r?\n+/g, " ")}`);
     lines.push("");
   }
   return lines.join("\n");
