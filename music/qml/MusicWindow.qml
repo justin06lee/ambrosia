@@ -457,6 +457,9 @@ Window {
         function onPlaybackChanged() {
             const t = Library.currentTrack;
             const p = t && t.path ? String(t.path) : "";
+            // Sound Check: gently clamp peak volume ceiling when enabled.
+            if (Prefs.soundCheck && !win.crossfadeRamping && Library.playing && Library.volume > 0.85)
+                Library.volume = 0.85;
             if (win.sleepTimerMode === "track" && win.sleepTimerTrackPath !== "" && p !== "" && p !== win.sleepTimerTrackPath) {
                 win.sleepTimerMode = "";
                 win.sleepTimerTrackPath = "";
@@ -1780,7 +1783,7 @@ Window {
             Timer {
                 interval: 33
                 repeat: true
-                running: visualizerOverlay.visible
+                running: visualizerOverlay.visible && !Theme.reduceMotion
                 onTriggered: {
                     visualizerOverlay.phase += Library.playing ? 0.055 : 0.014;
                     vizCanvas.requestPaint();
@@ -2238,6 +2241,29 @@ Window {
                                 elide: Text.ElideRight
                                 font.family: Theme.uiFont; font.pixelSize: 13
                                 color: Qt.rgba(1, 1, 1, 0.72); renderType: Text.NativeRendering
+                            }
+                            Rectangle {
+                                readonly property string badgeText: {
+                                    if (!Prefs.losslessAudio) return "";
+                                    const p = String((Library.currentTrack && Library.currentTrack.path) || "");
+                                    if (/\.(dsf|dff)$/i.test(p)) return "Hi-Res Lossless";
+                                    if (/\.(flac|alac|wav|aiff|aif|ape|wv)$/i.test(p))
+                                        return Prefs.losslessStreaming === "hires" ? "Hi-Res Lossless" : "Lossless";
+                                    return "";
+                                }
+                                visible: badgeText !== ""
+                                width: fsLosslessLbl.implicitWidth + 10
+                                height: 16
+                                radius: 4
+                                color: Qt.rgba(1, 1, 1, 0.16)
+                                Text {
+                                    id: fsLosslessLbl
+                                    anchors.centerIn: parent
+                                    text: parent.badgeText
+                                    font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.DemiBold
+                                    color: Qt.rgba(1, 1, 1, 0.88)
+                                    renderType: Text.NativeRendering
+                                }
                             }
                         }
                         Rectangle {
