@@ -76,8 +76,9 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
         auto *mime = new QMimeData();
         mime->setUrls(urls);
         mime->setText(paths.join(QLatin1Char('\n')));
-        if (paths.size() == 1 && QFileInfo(paths.constFirst()).size() <= 32 * 1024 * 1024
-            && QMimeDatabase().mimeTypeForFile(paths.constFirst()).name().startsWith(QLatin1String("image/"))) {
+        const QFileInfo firstInfo(paths.constFirst());
+        if (paths.size() == 1 && firstInfo.isFile() && firstInfo.size() <= 32 * 1024 * 1024
+            && QMimeDatabase().mimeTypeForFile(paths.constFirst(), QMimeDatabase::MatchExtension).name().startsWith(QLatin1String("image/"))) {
             const QImage img(paths.constFirst());
             if (!img.isNull())
                 mime->setImageData(img);

@@ -26,6 +26,8 @@
 
 inline QString kitRecentsFile(const QString &app)
 {
+    if (app.isEmpty() || app.contains(QLatin1Char('/')) || app.contains(QLatin1Char('\\')) || app.contains(QLatin1String("..")) || app.contains(QChar(0)))
+        return {};
     QString state = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
     if (state.isEmpty())
         state = QDir::homePath() + QStringLiteral("/.local/state");
@@ -53,9 +55,10 @@ inline int kitRecentItemsLimit()
 inline QStringList kitRecents(const QString &app)
 {
     const int limit = kitRecentItemsLimit();
-    if (limit <= 0)
+    const QString path = kitRecentsFile(app);
+    if (limit <= 0 || path.isEmpty())
         return {};
-    QFile file(kitRecentsFile(app));
+    QFile file(path);
     if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
         return {};
     QStringList out;
@@ -93,6 +96,8 @@ inline QVariantList kitRecentRows(const QString &app)
 inline void kitWriteRecents(const QString &app, const QStringList &files)
 {
     const QString path = kitRecentsFile(app);
+    if (path.isEmpty())
+        return;
     QDir().mkpath(QFileInfo(path).absolutePath());
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
