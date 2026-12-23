@@ -103,7 +103,7 @@ struct Tiff {
     {
         if (at <= 0 || at + 2 > n)
             return;
-        const int entries = u16(at);
+        const int entries = std::min<int>(u16(at), 512);
         for (int i = 0; i < entries; ++i) {
             const qsizetype entry = at + 2 + 12 * i;
             if (entry + 12 > n)
@@ -122,6 +122,8 @@ void readTiff(const uchar *p, qsizetype n, Picture &pic)
     if (n < 8 || !((p[0] == 'I' && p[1] == 'I') || (p[0] == 'M' && p[1] == 'M')))
         return;
     const Tiff tiff{p, n, p[0] == 'I'};
+    if (tiff.u16(2) != 42)
+        return;
     qsizetype exif = 0;
     tiff.ifd(tiff.u32(4), [&](quint16 tag, quint16, quint32 count, qsizetype value) {
         switch (tag) {
@@ -141,7 +143,7 @@ void readTiff(const uchar *p, qsizetype n, Picture &pic)
         case 0x0128: pic.exifUnit = tiff.u16(value); break;
         case 0x8769: exif = tiff.u32(value); break;
         case 0x8773: // InterColorProfile (ICC embedded in TIFF)
-            if (pic.profile.isEmpty() && value >= 0 && value + qsizetype(count) <= n)
+            if (pic.profile.isEmpty() && count > 0 && count <= (4 << 20) && value >= 0 && value + qsizetype(count) <= n)
                 pic.profile = iccName(QByteArray(reinterpret_cast<const char *>(p + value), qsizetype(count)));
             break;
         }
@@ -275,12 +277,14 @@ void readPng(QIODevice &file, Picture &pic)
             pic.dpiY = be32(d + 4) * 0.0254;
         } else if (type == "iCCP") {
             const qsizetype end = data.indexOf('\0');
-            if (end > 0 && end + 2 < data.size()) {
-                // qUncompress wants the size first; it grows past a guess.
+            if (end > 0 && end + 2 < data.size() && data[end + 1] == 0) {
+                // qUncompress wants the size first; bound input to prevent zlib bomb OOM.
                 const QByteArray zipped = data.mid(end + 2);
-                const quint32 guess = quint32(zipped.size()) * 4;
-                const char size[4] = {char(guess >> 24), char(guess >> 16), char(guess >> 8), char(guess)};
-                pic.profile = iccName(qUncompress(QByteArray(size, 4) + zipped));
+                if (zipped.size() <= (256 << 10)) {
+                    const quint32 guess = std::min<quint32>(quint32(zipped.size()) * 4, 2 * 1024 * 1024);
+                    const char size[4] = {char(guess >> 24), char(guess >> 16), char(guess >> 8), char(guess)};
+                    pic.profile = iccName(qUncompress(QByteArray(size, 4) + zipped));
+                }
             }
         } else if (type == "sRGB" && pic.profile.isEmpty()) {
             pic.profile = QStringLiteral("sRGB IEC61966-2.1");
@@ -335,7 +339,7 @@ QString pdfString(const QByteArray &data, qsizetype at)
     QByteArray bytes;
     if (at < data.size() && data[at] == '(') {
         int depth = 1;
-        for (++at; at < data.size() && depth > 0; ++at) {
+        for (++at; at < data.size() && depth > 0 && bytes.size() < 4096; ++at) {
             const char c = data[at];
             if (c == '\\' && at + 1 < data.size()) {
                 const char e = data[++at];

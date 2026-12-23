@@ -103,10 +103,13 @@ struct Searcher {
         return hit;
     }
 
-    void walk(const std::string &path)
+    void walk(const std::string &rawPath, int depth = 0)
     {
-        if (over())
+        if (over() || depth > 64)
             return;
+        std::string path = rawPath;
+        while (path.size() > 1 && path.back() == '/')
+            path.pop_back();
         if (path == "/proc" || path == "/sys" || path == "/dev" || path == "/run")
             return;
         const int fd = openQuiet(AT_FDCWD, path.c_str(), O_RDONLY | O_DIRECTORY);
@@ -149,7 +152,7 @@ struct Searcher {
             flush();
         std::sort(dirs.begin(), dirs.end());
         for (const std::string &dir : dirs)
-            walk(dir);
+            walk(dir, depth + 1);
     }
 };
 
