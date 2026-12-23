@@ -469,4 +469,16 @@ test("xml handles single-quoted '>' attrs & uppercase &#X...; refs, and ODT acce
     const parsedTricky = Odt.parse({ "content.xml": tricky });
     expect(parsedTricky.paragraphs[0].align).toBe("left");
     expect(parsedTricky.paragraphs[0].runs[0].family).toBe("constructor");
+
+    // Huge table covered-cell repeats & spans are clamped to prevent OOM/DoS
+    const hugeOdt = `<office:document-content ${ns} xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"><office:body><office:text>`
+        + `<table:table><table:table-row>`
+        + `<table:covered-table-cell table:number-columns-repeated="999999"/>`
+        + `<table:table-cell table:number-columns-spanned="999999" table:number-rows-spanned="999999"><text:p>X</text:p></table:table-cell>`
+        + `</table:table-row></table:table>`
+        + `</office:text></office:body></office:document-content>`;
+    const parsedHuge = Odt.parse({ "content.xml": hugeOdt });
+    expect(parsedHuge.paragraphs[0].cell.column).toBeLessThanOrEqual(256);
+    expect(parsedHuge.paragraphs[0].cell.columns).toBeLessThanOrEqual(64);
+    expect(parsedHuge.paragraphs[0].cell.rows).toBeLessThanOrEqual(1000);
 });

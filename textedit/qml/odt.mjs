@@ -813,14 +813,14 @@ export function parse(parts) {
                     continue;
                 const look = cellLook(tc.a["table:style-name"]);
                 if (tc.n === "table:covered-table-cell") {
-                    const times = Math.max(1, Math.min(1000, Number(tc.a["table:number-columns-repeated"] ?? "1") || 1));
-                    for (let n = 0; n < times; ++n)
+                    const times = Math.max(1, Math.min(256, Number(tc.a["table:number-columns-repeated"] ?? "1") || 1));
+                    for (let n = 0; n < times && c < 256; ++n)
                         places[r][c++] = { look, over: null };
                     continue;
                 }
                 const one = { row: r, column: c, look, node: tc,
-                              columns: Math.max(1, Number(tc.a["table:number-columns-spanned"] ?? "1") || 1),
-                              rows: Math.max(1, Number(tc.a["table:number-rows-spanned"] ?? "1") || 1) };
+                              columns: Math.max(1, Math.min(64, Number(tc.a["table:number-columns-spanned"] ?? "1") || 1)),
+                              rows: Math.max(1, Math.min(1000, Number(tc.a["table:number-rows-spanned"] ?? "1") || 1)) };
                 places[r][c++] = { look, over: null };
                 read.push(one);
             }
