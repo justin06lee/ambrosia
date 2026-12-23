@@ -25,7 +25,7 @@ Rectangle {
         height: 32
         property real phase: 0
         NumberAnimation on phase {
-            running: root.spinning
+            running: root.spinning && !Theme.reduceMotion
             from: 0; to: 12; duration: 900; loops: Animation.Infinite
         }
         onPhaseChanged: requestPaint()

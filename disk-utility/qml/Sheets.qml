@@ -194,6 +194,7 @@ Rectangle {
         sheets.doneText = text;
     }
     function close() {
+        passwordBox.input.text = "";
         mode = "";
         window.takeKeys();
     }
@@ -738,7 +739,7 @@ Rectangle {
             visible: sheets.mode === "unlock"
             anchors.fill: parent
             FieldName { x: 160 - implicitWidth; y: 62; text: "Password:" }
-            Field { id: passwordBox; x: 167; y: 58; input.echoMode: TextInput.Password; input.enabled: !sheets.unlocking }
+            Field { id: passwordBox; x: 167; y: 58; input.echoMode: TextInput.Password; input.Accessible.passwordEdit: true; input.enabled: !sheets.unlocking }
             Label {
                 visible: sheets.wrong
                 x: 167
@@ -765,12 +766,13 @@ Rectangle {
                 clip: true
                 Rectangle {
                     id: runner
+                    x: Theme.reduceMotion ? (track.width - width) / 2 : 0
                     width: 110
                     height: parent.height
                     radius: 3
                     color: Theme.accent.bg
                     SequentialAnimation on x {
-                        running: track.visible && sheets.visible
+                        running: track.visible && sheets.visible && !Theme.reduceMotion
                         loops: Animation.Infinite
                         NumberAnimation { from: -110; to: track.width; duration: 1400; easing.type: Easing.InOutSine }
                     }
