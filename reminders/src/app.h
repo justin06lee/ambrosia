@@ -48,6 +48,7 @@ public:
     QColor accent() const;
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
+    Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     bool active() const { return m_options.active; }
     bool offscreen() const;
     bool hour24() const;

@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/titlebar.h"
 #include "docx.h"
 #include "../../kit/placing.h"
 #include "../../kit/recents.h"
@@ -82,6 +83,11 @@ bool App::differentiateWithoutColor() const
     if (!m_options.appearance.isEmpty())
         return false;
     return kitDifferentiateWithoutColor();
+}
+
+void App::titleBarDoubleClick(QQuickWindow *window) const
+{
+    kitTitleBarDoubleClick(window);
 }
 
 QStringList App::families() const
