@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Preview
 
@@ -75,7 +76,7 @@ Rectangle {
             radius: 6
             color: Theme.dark ? "#1a1919" : "#ffffff"
             border.width: 1
-            border.color: entry.activeFocus ? "transparent" : (Theme.dark ? "#353332" : "#dcdcdc")
+            border.color: entry.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888685" : "#8c8c8c") : (Theme.dark ? "#353332" : "#dcdcdc"))
             Accessible.role: Accessible.EditableText
             Accessible.name: "Page"
             Rectangle {
@@ -105,6 +106,29 @@ Rectangle {
                 Keys.onReturnPressed: sheet.done(true)
                 Keys.onEnterPressed: sheet.done(true)
                 Keys.onEscapePressed: sheet.done(false)
+                Keys.onUpPressed: {
+                    const cur = Math.max(1, Math.min(sheet.pages, (parseInt(text) || 1) + 1));
+                    text = String(cur);
+                    selectAll();
+                }
+                Keys.onDownPressed: {
+                    const cur = Math.max(1, Math.min(sheet.pages, (parseInt(text) || 1) - 1));
+                    text = String(cur);
+                    selectAll();
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; goEntryMenu.open(); }
+                }
+                Platform.Menu {
+                    id: goEntryMenu
+                    Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
+                }
             }
         }
 
