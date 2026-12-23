@@ -41,7 +41,7 @@ Window {
     // True sRGB measured from live active macOS 27.3 Golden Gate Settings (Dark & Light).
     property color strip: dark ? "#312e2d" : "#ffffff"
     property color ground: dark ? "#272423" : "#ffffff"
-    property color hairline: Theme.increaseContrast ? (dark ? "#7d7c7a" : "#8c8c8c") : (dark ? "#393837" : "#e8e8e8")
+    property color hairline: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#7d7c7a" : "#8c8c8c") : (dark ? "#393837" : "#e8e8e8")
     property color accent: Theme.accent.bg
     property bool tabPill: true
     readonly property color titleInk: looksActive ? (dark ? "#a6a4a2" : "#565656")
@@ -86,8 +86,8 @@ Window {
         anchors.fill: parent
         radius: 16
         color: prefs.ground
-        border.width: Theme.increaseContrast ? 1 : 0
-        border.color: Theme.increaseContrast ? (prefs.dark ? "#8c8a8a" : "#8c8c8c") : "transparent"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (prefs.dark ? "#8c8a8a" : "#8c8c8c") : "transparent"
         clip: true
 
         // Unified seamless header: 32 pt title bar + 56 pt tab strip (88 pt total).
@@ -327,7 +327,7 @@ Window {
                 radius: 12
                 color: prefs.dark ? "#2c2a29" : "#ffffff"
                 border.width: 1
-                border.color: prefs.dark ? "#464442" : "#dcdcdc"
+                border.color: (Theme.increaseContrast || Theme.showBorders) ? (prefs.dark ? "#9a9a9a" : "#444444") : (prefs.dark ? "#464442" : "#dcdcdc")
                 MouseArea { anchors.fill: parent }
                 Column {
                     id: helpCol
@@ -395,8 +395,8 @@ Window {
         if (idx >= 0 && idx < tabs.length) current = idx;
     }
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+."]; onActivated: prefs.close() }
-    Shortcut { sequence: "Escape"; onActivated: prefs.helpTitle !== "" ? prefs.dismissHelp() : prefs.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: prefs.close() }
+    Shortcut { sequences: ["Escape", "Ctrl+.", "Meta+."]; onActivated: prefs.helpTitle !== "" ? prefs.dismissHelp() : prefs.close() }
     Shortcut { sequences: ["Ctrl+Shift+]", "Meta+Shift+]", "Ctrl+Tab"]; onActivated: prefs.stepTab(1) }
     Shortcut { sequences: ["Ctrl+Shift+[", "Meta+Shift+[", "Ctrl+Shift+Tab", "Ctrl+Backtab"]; onActivated: prefs.stepTab(-1) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: prefs.selectTab(0) }
