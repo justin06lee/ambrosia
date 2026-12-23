@@ -147,6 +147,13 @@ test("all hardware device icons are emitted in devices/scalable and devices/smal
   ]) {
     expect(d.appIcons[app]).toBeDefined();
   }
+  for (const place of [
+    "folder-cloud", "folder-development", "folder-applications", "folder-templates",
+    "folder-favorites", "folder-locked", "folder-books", "folder-recent",
+  ]) {
+    expect(theme.files[`${ICON_THEME_ROOT}/places/scalable/${place}.svg`]).toBeDefined();
+    expect(theme.files[`${ICON_THEME_ROOT}/places/small/${place}.svg`]).toBeDefined();
+  }
   for (const dev of Object.values(d.deviceIcons)) {
     const canon = dev.names[0]!;
     const large = theme.files[`${ICON_THEME_ROOT}/devices/scalable/${canon}.svg`];

@@ -683,6 +683,13 @@ export const glyphs = {
   network: circle(12, 12, 8.5) + "M3.5 12h17M12 3.5c2.4 2.5 3.5 5.5 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.5-3.5-8.5s1.1-6 3.5-8.5z",
   trash: "M4.5 6.5h15M9.5 6.5V4.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7M6.3 6.5l.9 12.6a1.6 1.6 0 0 0 1.6 1.4h6.4a1.6 1.6 0 0 0 1.6-1.4l.9-12.6M10 10v7M14 10v7",
   recent: circle(12, 12, 8.75) + "M12 7v5.2l3.4 2.1",
+  cloud: "M7.2 17.8h10a3.6 3.6 0 0 0 .5-7.1 5.2 5.2 0 0 0-10-1.4A4.2 4.2 0 0 0 7.2 17.8z",
+  developer: "M8.8 8.2L4.5 12l4.3 3.8M15.2 8.2L19.5 12l-4.3 3.8M13.2 6.8l-2.4 10.4",
+  applications: box(4.5, 4.5, 6.2, 6.2, 1.4) + box(13.3, 4.5, 6.2, 6.2, 1.4) + box(4.5, 13.3, 6.2, 6.2, 1.4) + box(13.3, 13.3, 6.2, 6.2, 1.4),
+  templates: box(4.5, 4.5, 15, 15, 2) + "M4.5 9.5h15M10 9.5v10",
+  favorites: "M12 4.4l2.3 4.7 5.2.8-3.8 3.6.9 5.2L12 16.2l-4.6 2.5.9-5.2-3.8-3.6 5.2-.8z",
+  locked: box(6, 10.6, 12, 8.8, 2) + "M8.5 10.6V8.2a3.5 3.5 0 0 1 7 0v2.4",
+  library: "M12 6.5c-2-1.4-4.8-1.6-7.5-.7v11.7c2.7-.9 5.5-.7 7.5.7m0-11.7c2-1.4 4.8-1.6 7.5-.7v11.7c-2.7-.9-5.5-.7-7.5.7m0-11.7v11.7",
   folderNew: folderLine + "M12 10.4v5.6M9.2 13.2h5.6",
   folderSync: folderLine + "M9.3 12.5a2.8 2.8 0 0 1 5-1.1M14.7 13.9a2.8 2.8 0 0 1-5 1.1M14.6 9.6v1.9h-1.9M9.4 16.8v-1.9h1.9",
   folderStash: folderLine + "M12 10.2v5.4M9.8 13.4l2.2 2.2 2.2-2.2",
@@ -711,6 +718,14 @@ export const places: { names: string[]; glyph?: Glyph }[] = [
   { names: ["folder-videos", "folder-video"], glyph: "videos" },
   { names: ["folder-public", "folder-publicshare"], glyph: "public" },
   { names: ["folder-network", "folder-remote", "network-workgroup"], glyph: "network" },
+  { names: ["folder-cloud"], glyph: "cloud" },
+  { names: ["folder-development", "folder-git"], glyph: "developer" },
+  { names: ["folder-applications"], glyph: "applications" },
+  { names: ["folder-templates"], glyph: "templates" },
+  { names: ["folder-favorites", "folder-bookmark", "folder-important"], glyph: "favorites" },
+  { names: ["folder-locked", "folder-private"], glyph: "locked" },
+  { names: ["folder-books", "folder-library"], glyph: "library" },
+  { names: ["folder-recent"], glyph: "recent" },
 ];
 
 /** A folder given a color (Dolphin's shortcut menu offers a row of them), as
