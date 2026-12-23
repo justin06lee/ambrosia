@@ -10,6 +10,7 @@
 #include <QVariant>
 #include <QWheelEvent>
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -308,6 +309,8 @@ private:
     static double placeOf(const QObject *list, bool vertical) { return list->property(vertical ? "contentY" : "contentX").toDouble(); }
     void place(bool vertical, double at)
     {
+        if (!m_owner || !std::isfinite(at))
+            return;
         // On whole pixels: text in a list stays sharp while it moves.
         m_owner->setProperty(vertical ? "contentY" : "contentX", std::round(at));
     }
@@ -385,11 +388,13 @@ private:
         // The fingers' speed over their last tenth of a second; none if
         // they had stopped before lifting.
         QPointF speed;
-        if (m_samples.size() > 1 && wheel->timestamp() - m_samples.constLast().time < 60) {
+        if (m_samples.size() > 1 && wheel->timestamp() >= m_samples.constLast().time
+            && wheel->timestamp() - m_samples.constLast().time < 60
+            && m_samples.constLast().time > m_samples.constFirst().time) {
             QPoint moved;
             for (qsizetype i = 1; i < m_samples.size(); ++i)
                 moved += m_samples.at(i).moved;
-            const double took = m_samples.constLast().time - m_samples.constFirst().time;
+            const double took = double(m_samples.constLast().time - m_samples.constFirst().time);
             if (took > 0)
                 speed = QPointF(-moved.x() / took, -moved.y() / took);
         }
@@ -602,7 +607,11 @@ protected:
             }
             const int low = bar.bar->property("minimum").toInt();
             const int high = bar.bar->property("maximum").toInt();
-            const int set = qBound(low, qRound(to), high);
+            if (low > high) {
+                bar.over = true;
+                continue;
+            }
+            const int set = int(std::clamp<double>(std::round(to), double(low), double(high)));
             if (set != bar.set) {
                 bar.bar->setProperty("value", set);
                 bar.set = bar.bar->property("value").toInt();
@@ -642,11 +651,13 @@ private:
     void letGo(const QWheelEvent *wheel)
     {
         QPointF speed;
-        if (m_samples.size() > 1 && wheel->timestamp() - m_samples.constLast().time < 60) {
+        if (m_samples.size() > 1 && wheel->timestamp() >= m_samples.constLast().time
+            && wheel->timestamp() - m_samples.constLast().time < 60
+            && m_samples.constLast().time > m_samples.constFirst().time) {
             QPoint moved;
             for (qsizetype i = 1; i < m_samples.size(); ++i)
                 moved += m_samples.at(i).moved;
-            const double took = m_samples.constLast().time - m_samples.constFirst().time;
+            const double took = double(m_samples.constLast().time - m_samples.constFirst().time);
             if (took > 0)
                 speed = QPointF(moved.x() / took, moved.y() / took);
         }
@@ -663,7 +674,7 @@ private:
             const int now = bar.bar->property("value").toInt();
             if (now == bar.from || std::abs(moved) < 8 || std::abs(fast) < 0.05)
                 continue;
-            bar.each = (now - bar.from) / moved;
+            bar.each = double(qint64(now) - qint64(bar.from)) / moved;
             bar.speed = fast;
             bar.from = bar.set = now;
             carried.append(bar);
