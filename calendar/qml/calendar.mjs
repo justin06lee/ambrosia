@@ -540,6 +540,8 @@ export const dayAlerts = [
 // An alert in words, for one that is none of the choices: "45 minutes
 // before", "3 hours after".
 export function alertText(alert) {
+    if (!Number.isFinite(alert))
+        return "";
     if (alert === 0)
         return "At time of event";
     const size = Math.abs(alert);
@@ -1915,8 +1917,11 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
         const inM = text.match(inDaysRe);
         if (inM) {
             const mult = inM[2].toLowerCase().startsWith("w") ? 7 : 1;
-            day = addDays(todayStr, Number(inM[1]) * mult);
-            text = text.replace(inDaysRe, " ");
+            const delta = Number(inM[1]) * mult;
+            if (Number.isFinite(delta) && delta >= 0 && delta <= 36500) {
+                day = addDays(todayStr, delta);
+                text = text.replace(inDaysRe, " ");
+            }
         } else {
             const wdNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
             const wdShort = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];

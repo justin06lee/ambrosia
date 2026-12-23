@@ -193,4 +193,7 @@ test("slideshow export filename, music label, and total duration formatting", ()
   expect(Logic.slideshowMusicLabel("/home/u/Music/Chill Vibes.m4a")).toBe("Chill Vibes");
   expect(Logic.formatSlideshowDuration(10, 4500)).toBe("0:45");
   expect(Logic.formatSlideshowDuration(20, 4500)).toBe("1:30");
+  expect(Logic.formatSlideshowDuration(Infinity, 4500)).toBe("0:00");
+  expect(Logic.formatSpeed(Infinity)).toBe("1×");
+  expect(Logic.megapixels(Infinity, NaN)).toBe("");
 });
