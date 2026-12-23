@@ -137,6 +137,9 @@ test("all hardware device icons are emitted in devices/scalable and devices/smal
   for (const kind of ["ebook", "vector", "installerPkg", "torrent", "pgpKey", "subtitle"]) {
     expect(d.fileKinds[kind]).toBeDefined();
   }
+  for (const app of ["dictionary", "character-map", "clock", "weather", "contacts"]) {
+    expect(d.appIcons[app]).toBeDefined();
+  }
   for (const dev of Object.values(d.deviceIcons)) {
     const canon = dev.names[0]!;
     const large = theme.files[`${ICON_THEME_ROOT}/devices/scalable/${canon}.svg`];
