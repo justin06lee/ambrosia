@@ -107,7 +107,7 @@ Rectangle {
             verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignRight
             text: String(root.decimals)
             font.family: Theme.uiFont; font.pixelSize: 11; color: root.ctrlText
-            onTextEdited: { var v = parseInt(text); if (!isNaN(v)) root.decimals = Math.max(0, Math.min(20, v)); }
+            onTextEdited: { var v = parseInt(text, 10); if (!isNaN(v)) root.decimals = Math.max(0, Math.min(20, v)); }
         }
     }
     Rectangle {
@@ -163,7 +163,7 @@ Rectangle {
             verticalAlignment: TextInput.AlignVCenter; horizontalAlignment: TextInput.AlignRight
             text: String(root.exponentLimit)
             font.family: Theme.uiFont; font.pixelSize: 11; color: root.ctrlText
-            onTextEdited: { var v = parseInt(text); if (!isNaN(v)) root.exponentLimit = Math.max(0, Math.min(99, v)); }
+            onTextEdited: { var v = parseInt(text, 10); if (!isNaN(v)) root.exponentLimit = Math.max(0, Math.min(99, v)); }
         }
     }
 

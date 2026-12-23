@@ -505,7 +505,7 @@ Window {
                     Connections {
                         target: panel
                         function onScalingChanged() {
-                            if (parseInt(input.text) !== panel.scaling)
+                            if (parseInt(input.text, 10) !== panel.scaling)
                                 input.text = String(panel.scaling);
                         }
                     }

@@ -226,7 +226,7 @@ export function readRule(value, start) {
     if (freq === undefined)
         return null;
     const rule = {
-        freq: freq, interval: Math.max(1, parseInt(said.INTERVAL) || 1), count: Math.max(0, parseInt(said.COUNT) || 0),
+        freq: freq, interval: Math.max(1, parseInt(said.INTERVAL, 10) || 1), count: Math.max(0, parseInt(said.COUNT, 10) || 0),
         until: "", days: [], nth: null, monthDay: 0, month: 0, setPos: 0, weekStart: 1, odd: false,
     };
     if (said.UNTIL !== undefined) {
@@ -267,19 +267,19 @@ export function readRule(value, start) {
             else
                 rule.odd = true;
         } else if (key === "BYMONTHDAY" && /^-?\d+$/.test(value) && (freq === "monthly" || freq === "yearly")) {
-            const md = parseInt(value);
+            const md = parseInt(value, 10);
             if (md === 0 || md < -31 || md > 31)
                 rule.odd = true;
             else
                 rule.monthDay = md;
         } else if (key === "BYMONTH" && /^\d+$/.test(value) && freq === "yearly") {
-            const mo = parseInt(value);
+            const mo = parseInt(value, 10);
             if (mo >= 1 && mo <= 12)
                 rule.month = mo;
             else
                 rule.odd = true;
         } else if (key === "BYSETPOS" && /^-?\d+$/.test(value) && (freq === "monthly" || freq === "yearly")) {
-            const sp = parseInt(value);
+            const sp = parseInt(value, 10);
             if (sp !== 0 && sp >= -366 && sp <= 366)
                 rule.setPos = sp;
             else

@@ -95,8 +95,8 @@ Rectangle {
 
         SmallStepper {
             x: 43; y: 1
-            onStepUp: root.inputsText = String((parseInt(root.inputsText || "0") || 0) + 1)
-            onStepDown: root.inputsText = String(Math.max(0, (parseInt(root.inputsText || "0") || 0) - 1))
+            onStepUp: root.inputsText = String((parseInt(root.inputsText || "0", 10) || 0) + 1)
+            onStepDown: root.inputsText = String(Math.max(0, (parseInt(root.inputsText || "0", 10) || 0) - 1))
         }
 
         Text {
@@ -128,8 +128,8 @@ Rectangle {
 
         SmallStepper {
             x: 160; y: 1
-            onStepUp: root.outputsText = String((parseInt(root.outputsText || "0") || 0) + 1)
-            onStepDown: root.outputsText = String(Math.max(0, (parseInt(root.outputsText || "0") || 0) - 1))
+            onStepUp: root.outputsText = String((parseInt(root.outputsText || "0", 10) || 0) + 1)
+            onStepDown: root.outputsText = String(Math.max(0, (parseInt(root.outputsText || "0", 10) || 0) - 1))
         }
 
         Text {

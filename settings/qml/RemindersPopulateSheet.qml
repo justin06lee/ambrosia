@@ -15,9 +15,9 @@ Item {
     property string listsText: "5"
     property string remindersText: "6"
     readonly property int computedTotal: {
-        var a = parseInt(accountsText) || 0
-        var l = parseInt(listsText) || 0
-        var r = parseInt(remindersText) || 0
+        var a = parseInt(accountsText, 10) || 0
+        var l = parseInt(listsText, 10) || 0
+        var r = parseInt(remindersText, 10) || 0
         return a * l * r
     }
 

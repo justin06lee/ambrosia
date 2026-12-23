@@ -191,12 +191,12 @@ function parseCustomRule(rule) {
             const m = /^([+-]?\d+)(SU|MO|TU|WE|TH|FR|SA)$/.exec(said[k]);
             if (!m)
                 return null;
-            const n = parseInt(m[1]);
+            const n = parseInt(m[1], 10);
             if (!n || n < -5 || n > 5)
                 return null;
             nth = { n, day: dayCodes.indexOf(m[2]) };
         } else if (k === "BYMONTHDAY" && freq === "MONTHLY" && /^-?\d+$/.test(said[k])) {
-            const md = parseInt(said[k]);
+            const md = parseInt(said[k], 10);
             if (md === 0 || md < -31 || md > 31)
                 return null;
             monthDay = md;
