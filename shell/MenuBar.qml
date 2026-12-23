@@ -370,10 +370,11 @@ PanelWindow {
         return list.concat(bar.windowsEnd());
     }
 
-    // An app's own Edit menu ends as a Mac's does, with Emoji & Symbols.
+    // An app's own Edit menu ends as a Mac's does, with Start Dictation and Emoji & Symbols.
     function appEditMenu(own) {
         return Array.from(own).filter(item => item).concat([
             { separator: true },
+            { text: "Start Dictation…", action: () => Session.settings("keyboard") },
             { text: "Emoji & Symbols", shortcut: "⌃⌘Space", action: () => Popups.toggleEmoji(bar.screen) },
         ]);
     }

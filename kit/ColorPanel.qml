@@ -1568,7 +1568,13 @@ Window {
                 Platform.Menu {
                     id: wellMenu
                     Platform.MenuItem { text: "Copy Hex (#" + panel.hex(panel.value) + ")"; onTriggered: panel.copyText("#" + panel.hex(panel.value)) }
+                    Platform.MenuItem {
+                        visible: panel.showsAlpha && panel.colorAlpha < 0.999
+                        text: "Copy Hex with Alpha (#" + panel.hex(panel.value) + Math.round(panel.colorAlpha * 255).toString(16).padStart(2, "0").toUpperCase() + ")"
+                        onTriggered: panel.copyText("#" + panel.hex(panel.value) + Math.round(panel.colorAlpha * 255).toString(16).padStart(2, "0").toUpperCase())
+                    }
                     Platform.MenuItem { text: "Copy RGB (" + panel.cssRgb(panel.value) + ")"; onTriggered: panel.copyText(panel.cssRgb(panel.value)) }
+                    Platform.MenuItem { text: "Copy HSL (" + panel.cssHsl(panel.value) + ")"; onTriggered: panel.copyText(panel.cssHsl(panel.value)) }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Paste Color"; onTriggered: panel.pasteColor() }
                 }

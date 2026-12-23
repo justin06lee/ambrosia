@@ -243,8 +243,20 @@ Page {
             PopUpButton {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                items: [{ text: qsTr("Automatic"), value: "auto" }]
-                current: "auto"
+                items: {
+                    const out = [{ text: qsTr("Automatic"), value: "auto" }];
+                    for (let i = 0; i < Sound.inputs.length; i++) {
+                        const dev = Sound.inputs[i];
+                        out.push({ text: dev.title || dev.name, value: dev.name });
+                    }
+                    return out;
+                }
+                current: {
+                    const saved = Preferences.all.dictationMicrophone ?? "auto";
+                    if (saved === "auto") return "auto";
+                    return Sound.inputs.some(d => d.name === saved) ? saved : "auto";
+                }
+                onChosen: (value) => Preferences.set("dictationMicrophone", value)
             }
         }
     }

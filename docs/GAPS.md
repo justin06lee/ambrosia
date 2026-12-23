@@ -486,7 +486,7 @@ it is a copy.
     Dock Stacks, Liquid Glass, Control Center, Force Quit, Emoji/Globe, and
     Accessibility). Short of a Mac's: a Mac opens the menu a found row is in
     and points at it, ours names the menu beside it; a menu an app fills only
-    as it opens isn't searched; no AutoFill or Start Dictation in Edit. (Help search capsule measured and
+    as it opens isn't searched; no AutoFill in Edit (Start Dictation… and Emoji & Symbols end every Edit menu since round 1901). (Help search capsule measured and
     `pixeq`-matched to live macOS 27.3 Golden Gate in round 769.)
 11. **The Dock's right side: Downloads opens as a stack, seen on KWin.**
     Since round 7 clicking Downloads opens its newest things as a grid on
