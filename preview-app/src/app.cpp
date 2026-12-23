@@ -1978,10 +1978,19 @@ QUrl App::duplicateFile(const QUrl &source) const
     const QString base = fi.completeBaseName();
     const QString ext = fi.suffix().isEmpty() ? QString() : (QLatin1Char('.') + fi.suffix());
     QString dst = dir + QLatin1Char('/') + base + QStringLiteral(" copy") + ext;
-    for (int n = 2; QFileInfo::exists(dst); ++n)
+    for (int n = 2; QFileInfo::exists(dst) && n < 10000; ++n)
         dst = dir + QLatin1Char('/') + base + QStringLiteral(" copy ") + QString::number(n) + ext;
-    if (!QFile::copy(src, dst))
+    if (QFileInfo::exists(dst))
         return {};
+    const QString tmp = dst + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+    if (!QFile::copy(src, tmp)) {
+        QFile::remove(tmp);
+        return {};
+    }
+    if (::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(dst).constData()) != 0) {
+        QFile::remove(tmp);
+        return {};
+    }
     return QUrl::fromLocalFile(dst);
 }
 

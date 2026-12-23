@@ -134,7 +134,7 @@ QString Tags::create()
 {
     const QString base = QStringLiteral("Untitled Tag");
     QString name = base;
-    for (int n = 2; std::any_of(m_tags.begin(), m_tags.end(), [&](const Tag &tag) { return tag.name.compare(name, Qt::CaseInsensitive) == 0; }); ++n)
+    for (int n = 2; std::any_of(m_tags.begin(), m_tags.end(), [&](const Tag &tag) { return tag.name.compare(name, Qt::CaseInsensitive) == 0; }) && n < 10000; ++n)
         name = base + QLatin1Char(' ') + QString::number(n);
     m_tags.append({name, QString()});
     save();

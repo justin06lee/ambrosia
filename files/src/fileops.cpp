@@ -123,11 +123,12 @@ QString copyName(const QUrl &url)
     static const QRegularExpression copied(QStringLiteral(" copy( \\d+)?$"));
     base.remove(copied);
     const QUrl dir = parentUrl(url);
-    for (int n = 1;; ++n) {
+    for (int n = 1; n < 10000; ++n) {
         const QString candidate = base + (n == 1 ? QStringLiteral(" copy") : QStringLiteral(" copy %1").arg(n)) + ext;
         if (!exists(childUrl(dir, candidate)))
             return candidate;
     }
+    return base + QStringLiteral(" copy ") + QUuid::createUuid().toString(QUuid::Id128).left(8) + ext;
 }
 
 // "“notes.md”" for one item, "3 Items" for more, as Finder's menus say.
@@ -550,8 +551,10 @@ void FileOps::alert(const QString &text, const QString &detail)
 int FileOps::newFolder(const QUrl &dir)
 {
     QString name = QStringLiteral("untitled folder");
-    for (int n = 2; exists(childUrl(dir, name)); ++n)
+    for (int n = 2; exists(childUrl(dir, name)) && n < 10000; ++n)
         name = QStringLiteral("untitled folder %1").arg(n);
+    if (exists(childUrl(dir, name)))
+        return -1;
     const QUrl url = childUrl(dir, name);
     KIO::MkdirJob *job = KIO::mkdir(url);
     FileUndoManager::self()->recordJob(FileUndoManager::Mkdir, {}, url, job);
@@ -563,8 +566,10 @@ int FileOps::newFolderWithSelection(const QUrl &dir, const QList<QUrl> &urls)
     if (!dir.isLocalFile() || urls.isEmpty())
         return -1;
     QString name = QStringLiteral("New Folder With Items");
-    for (int n = 2; exists(childUrl(dir, name)); ++n)
+    for (int n = 2; exists(childUrl(dir, name)) && n < 10000; ++n)
         name = QStringLiteral("New Folder With Items %1").arg(n);
+    if (exists(childUrl(dir, name)))
+        return -1;
     const QUrl dest = childUrl(dir, name);
     if (!QDir().mkpath(dest.toLocalFile()))
         return -1;
@@ -625,8 +630,10 @@ int FileOps::makeAlias(const QList<QUrl> &urls)
         const QUrl dir = parentUrl(urls[i]);
         const QString original = urls[i].adjusted(QUrl::StripTrailingSlash).fileName();
         QString name = original + QStringLiteral(" alias");
-        for (int n = 2; exists(childUrl(dir, name)) || made.contains(childUrl(dir, name)); ++n)
+        for (int n = 2; (exists(childUrl(dir, name)) || made.contains(childUrl(dir, name))) && n < 10000; ++n)
             name = QStringLiteral("%1 alias %2").arg(original).arg(n);
+        if (exists(childUrl(dir, name)) || made.contains(childUrl(dir, name)))
+            continue;
         const QUrl to = childUrl(dir, name);
         made << to;
         KIO::CopyJob *job = KIO::linkAs(urls[i], to, KIO::HideProgressInfo);
@@ -665,8 +672,10 @@ int FileOps::compress(const QList<QUrl> &urls)
     const QDir dir(QFileInfo(paths.first()).absolutePath());
     const QString stem = paths.size() == 1 ? QFileInfo(paths.first()).fileName() : QStringLiteral("Archive");
     QString name = stem + QStringLiteral(".zip");
-    for (int n = 2; dir.exists(name); ++n)
+    for (int n = 2; dir.exists(name) && n < 10000; ++n)
         name = QStringLiteral("%1 %2.zip").arg(stem).arg(n);
+    if (dir.exists(name))
+        return -1;
     const QString to = dir.filePath(name);
     const int id = ++m_next;
     auto *job = new CompressJob(paths, to, this);

@@ -185,8 +185,10 @@ QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool repl
         target = info.dir().filePath(QStringLiteral(".amb-trim-%1-%2.%3").arg(nonce, info.completeBaseName(), ext));
     } else {
         target = info.dir().filePath(QStringLiteral("%1 (Trimmed).%2").arg(info.completeBaseName(), ext));
-        for (int n = 2; QFileInfo::exists(target); ++n)
+        for (int n = 2; QFileInfo::exists(target) && n < 10000; ++n)
             target = info.dir().filePath(QStringLiteral("%1 (Trimmed %2).%3").arg(info.completeBaseName()).arg(n).arg(ext));
+        if (QFileInfo::exists(target))
+            return {};
     }
     QFile::remove(target);
     const QString startSec = QString::number(double(startMs) / 1000.0, 'f', 3);

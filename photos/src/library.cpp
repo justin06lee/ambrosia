@@ -1882,9 +1882,9 @@ int Library::duplicate(const QStringList &paths)
         const QString stem = fi.completeBaseName();
         const QString ext = fi.suffix().isEmpty() ? QString() : (QLatin1Char('.') + fi.suffix());
         QString dest = dir + QLatin1Char('/') + stem + QStringLiteral(" copy") + ext;
-        for (int n = 2; QFileInfo::exists(dest); ++n)
+        for (int n = 2; QFileInfo::exists(dest) && n < 10000; ++n)
             dest = dir + QLatin1Char('/') + stem + QStringLiteral(" copy %1").arg(n) + ext;
-        if (!QFile::copy(path, dest))
+        if (QFileInfo::exists(dest) || !copyKeeping(path, dest))
             continue;
         ++made;
         if (m_favorites.contains(path))
