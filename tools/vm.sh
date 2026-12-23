@@ -55,8 +55,14 @@ boot() {
 }
 
 iso() {
-  local newest
-  newest=$(ls -t "$root"/out/iso/*.iso 2>/dev/null | head -n1)
+  local f newest=""
+  shopt -s nullglob
+  for f in "$root"/out/iso/*.iso; do
+    if [[ -z "$newest" || "$f" -nt "$newest" ]]; then
+      newest=$f
+    fi
+  done
+  shopt -u nullglob
   [[ -n "$newest" ]] || { echo "vm: no image in out/iso (sudo make iso)" >&2; exit 1; }
   echo "$newest"
 }
@@ -74,7 +80,9 @@ case "${1:-}" in
     ;;
   installed) shift; boot "$@" ;;
   shot)
-    hmp "screendump $(realpath "$2") -f png"
+    out_path=$(realpath "${2:?usage: tools/vm.sh shot out.png}")
+    [[ "$out_path" != *[[:space:]]* ]] || { echo "vm: shot path cannot contain whitespace" >&2; exit 1; }
+    hmp "screendump $out_path -f png"
     sleep 1
     ;;
   key) shift; for k in "$@"; do hmp "sendkey $k"; sleep 0.1; done ;;
@@ -84,7 +92,7 @@ case "${1:-}" in
     declare -A shifted=(['_']=minus ['~']=grave_accent ['|']=backslash ['>']=dot ['<']=comma [':']=semicolon
       ['"']=apostrophe ['+']=equal ['?']=slash ['!']=1 ['@']=2 ['#']=3 ['$']=4 ['%']=5 ['^']=6 ['&']=7
       ['*']=8 ['(']=9 [')']=0 ['{']=bracket_left ['}']=bracket_right)
-    text=$2
+    text=${2:?usage: tools/vm.sh type 'text'}
     for ((i = 0; i < ${#text}; i++)); do
       c=${text:i:1}
       if [[ -n "${named[$c]:-}" ]]; then k=${named[$c]}
