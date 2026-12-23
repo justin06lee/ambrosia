@@ -445,3 +445,18 @@ test("a document's paper in an OpenDocument text: its size, on its side when wid
     const metric = Odt.parse(parts).paper;
     expect([Math.round(metric.width), Math.round(metric.height)]).toEqual([595, 842]);
 });
+
+test("xml handles single-quoted '>' attrs & uppercase &#X...; refs, and ODT accepts #rgb & rgb() colors", () => {
+    const parsed = Odt.xml("<root><item note='a > b' label=\"O'Brien > 0\">&#X2713;</item></root>", false);
+    const item = parsed.c[0].c[0];
+    expect(item.a.note).toBe("a > b");
+    expect(item.a.label).toBe("O'Brien > 0");
+    expect(item.t).toBe("✓");
+
+    const ns = 'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"';
+    const content = `<office:document-content ${ns}><office:automatic-styles>`
+        + `<style:style style:name="T1" style:family="text"><style:text-properties fo:color="#f0a" fo:background-color="rgb(16, 32, 48)"/></style:style>`
+        + `</office:automatic-styles><office:body><office:text><text:p><text:span text:style-name="T1">Color</text:span></text:p></office:text></office:body></office:document-content>`;
+    const doc = Odt.parse({ "content.xml": content });
+    expect(doc.paragraphs[0].runs[0]).toMatchObject({ text: "Color", color: "#ff00aa", background: "#102030" });
+});

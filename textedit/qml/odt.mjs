@@ -76,9 +76,24 @@ export function length(value) {
     return isFinite(number) ? hundredth(number) : undefined;
 }
 
-// "#FF0000" as "#ff0000"; anything else ("transparent") as none.
+// "#FF0000", "#f00", or "rgb(255, 0, 0)" as "#ff0000"; anything else ("transparent") as none.
 function colorOf(value) {
-    return value !== undefined && /^#[0-9a-fA-F]{6}$/.test(value) ? value.toLowerCase() : "";
+    if (value === undefined)
+        return "";
+    const v = String(value).trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(v))
+        return v;
+    if (/^#[0-9a-f]{3}$/.test(v))
+        return "#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    const m = /^rgb\(\s*([0-9.]+%?)\s*,\s*([0-9.]+%?)\s*,\s*([0-9.]+%?)\s*\)$/.exec(v);
+    if (m) {
+        const hex2 = (s) => {
+            const n = s.endsWith("%") ? parseFloat(s) * 2.55 : parseFloat(s);
+            return Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+        };
+        return "#" + hex2(m[1]) + hex2(m[2]) + hex2(m[3]);
+    }
+    return "";
 }
 
 const alignments = { start: "left", left: "left", center: "center", end: "right", right: "right", justify: "justify" };

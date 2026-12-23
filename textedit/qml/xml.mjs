@@ -6,10 +6,10 @@ const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" };
 function unescaped(text) {
     if (text.indexOf("&") < 0)
         return text;
-    return text.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (whole, name) => {
+    return text.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (whole, name) => {
         if (name[0] === "#") {
-            const code = name[1] === "x" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
-            return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
+            const code = name[1] === "x" || name[1] === "X" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+            return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : "";
         }
         return entities[name] ?? whole;
     });
@@ -78,10 +78,21 @@ export function xml(source, namespaces, mixed) {
             at = end < 0 ? length : end + 2;
             continue;
         }
-        // (A ">" inside an attribute's quotes is not the tag's end.)
-        let gt = source.indexOf(">", lt);
-        while (gt >= 0 && source.slice(lt, gt).split("\"").length % 2 === 0)
-            gt = source.indexOf(">", gt + 1);
+        // (A ">" inside either single- or double-quoted attributes is not the tag's end.)
+        let gt = -1;
+        let quote = 0;
+        for (let k = lt + 1; k < length; ++k) {
+            const c = source.charCodeAt(k);
+            if (quote !== 0) {
+                if (c === quote)
+                    quote = 0;
+            } else if (c === 34 || c === 39) {
+                quote = c;
+            } else if (c === 62) {
+                gt = k;
+                break;
+            }
+        }
         if (gt < 0)
             break;
         at = gt + 1;
