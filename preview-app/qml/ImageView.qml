@@ -890,7 +890,7 @@ Item {
                 return "new";
             }
             property int alphaTol: 0
-            function drag(x, y) {
+            function drag(x, y, constrain = false) {
                 if (doing === "alpha") {
                     const dist = Math.hypot(x - alphaStart.x, y - alphaStart.y);
                     alphaTol = Math.min(180, Math.round(14 + dist * 0.85));
@@ -919,7 +919,7 @@ Item {
                         view.rememberMarks();
                         markMoved = true;
                     }
-                    let made = doing === "mark" ? Markup.moved(hadMark, dx, dy) : Markup.resized(hadMark, doing.slice(5), Math.round(place.x), Math.round(place.y));
+                    let made = doing === "mark" ? Markup.moved(hadMark, dx, dy) : Markup.resized(hadMark, doing.slice(5), Math.round(place.x), Math.round(place.y), constrain);
                     if (made.kind === "text" && doing !== "mark")
                         made.h = sheet.heightOf(made);
                     view.replaceMark(view.chosen, made);
@@ -1036,7 +1036,7 @@ Item {
             onPositionChanged: (mouse) => {
                 pointer = Qt.point(mouse.x, mouse.y);
                 if (pressed && doing !== "")
-                    drag(mouse.x, mouse.y);
+                    drag(mouse.x, mouse.y, !!(mouse.modifiers & Qt.ShiftModifier));
                 else if (!pressed)
                     over = hit(mouse.x, mouse.y);
             }

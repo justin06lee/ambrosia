@@ -83,6 +83,19 @@ describe("moving and reshaping", () => {
         expect(Markup.handles(words).map(h => h.name)).toEqual(["w", "e"]);
         expect(Markup.resized(words, "e", 200, 999)).toMatchObject({ x: 20, y: 200, w: 180, h: 24 });
     });
+    test("Shift-constrain snaps lines to 45° and keeps squares/loupes 1:1; loupe zoom clamps", () => {
+        const snapped = Markup.resized(line, "b", 110, 22, true);
+        expect(snapped.y2).toBe(10); // snapped horizontally to 0°
+        const diag = Markup.resized(line, "b", 110, 105, true);
+        expect(Math.abs((diag.x2 - diag.x1) - (diag.y2 - diag.y1))).toBeLessThanOrEqual(1); // 45° diagonal
+        const sq = Markup.resized(box, "se", 150, 90, true);
+        expect(sq.w).toBe(sq.h);
+        const loupe = Markup.made("loupe", 100, 100, 80, style);
+        const bigLoupe = Markup.resized(loupe, "se", 220, 140, false);
+        expect(bigLoupe.w).toBe(bigLoupe.h);
+        expect(Markup.styled(loupe, "zoom", 10).zoom).toBe(4.0);
+        expect(Markup.styled(loupe, "zoom", 0.5).zoom).toBe(1.25);
+    });
 });
 
 describe("how a mark is drawn", () => {
