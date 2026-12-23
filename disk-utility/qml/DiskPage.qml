@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import DiskUtility
 
@@ -251,9 +252,50 @@ Item {
                             height: 1
                             color: Look.tableRim
                         }
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onClicked: {
+                                rowMenu.fieldName = String(row.modelData[0] ?? "").replace(/:$/, "");
+                                rowMenu.fieldValue = String(row.modelData[1] ?? "");
+                                rowMenu.open();
+                            }
+                        }
                     }
                 }
             }
+        }
+    }
+
+    Platform.Menu {
+        id: rowMenu
+        property string fieldName: ""
+        property string fieldValue: ""
+        Platform.MenuItem {
+            text: rowMenu.fieldValue !== "" ? ("Copy “" + (rowMenu.fieldValue.length > 36 ? rowMenu.fieldValue.slice(0, 35) + "…" : rowMenu.fieldValue) + "”") : "Copy Value"
+            enabled: rowMenu.fieldValue !== ""
+            onTriggered: App.copyText(rowMenu.fieldValue)
+        }
+        Platform.MenuItem {
+            text: "Copy Row"
+            enabled: rowMenu.fieldName !== "" && rowMenu.fieldValue !== ""
+            onTriggered: App.copyText(rowMenu.fieldName + ": " + rowMenu.fieldValue)
+        }
+        Platform.MenuItem {
+            visible: rowMenu.fieldName.indexOf("Mount Point") === 0 && rowMenu.fieldValue.startsWith("/")
+            text: "Show in Files"
+            onTriggered: App.reveal(rowMenu.fieldValue)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Copy All Disk Info"
+            enabled: page.window.item !== null
+            onTriggered: page.window.copySelected()
+        }
+        Platform.MenuItem {
+            text: "Save Disk Info…"
+            enabled: page.window.item !== null
+            onTriggered: page.window.saveDiskInfo()
         }
     }
 }

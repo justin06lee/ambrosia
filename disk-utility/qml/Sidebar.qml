@@ -262,13 +262,27 @@ Item {
     Platform.Menu {
         id: menu
         Platform.MenuItem { text: "Get Info"; enabled: sidebar.window.may.info; onTriggered: sidebar.window.showInfo() }
+        Platform.MenuItem { text: "Save Disk Info…"; enabled: sidebar.window.item !== null; onTriggered: sidebar.window.saveDiskInfo() }
         Platform.MenuItem { text: "Rename"; enabled: sidebar.window.may.rename; onTriggered: sidebar.window.startRename() }
         Platform.MenuItem { text: "Show in Files"; enabled: sidebar.window.item?.mounted ?? false; onTriggered: sidebar.window.reveal() }
+        Platform.MenuItem {
+            text: "Copy Device Path"
+            enabled: !!(sidebar.window.item && sidebar.window.item.block && sidebar.window.item.block.device)
+            onTriggered: App.copyText(sidebar.window.item.block.device)
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: sidebar.window.may.mountLabel; enabled: sidebar.window.may.mount; onTriggered: sidebar.window.toggleMount() }
         Platform.MenuItem { text: "Eject"; enabled: sidebar.window.may.eject; onTriggered: sidebar.window.eject(sidebar.window.chosen) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Run First Aid…"; enabled: sidebar.window.may.firstAid; onTriggered: sidebar.window.askFirstAid() }
         Platform.MenuItem { text: "Erase…"; enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askErase() }
+        Platform.MenuItem { text: "Partition…"; enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askPartition() }
+        Platform.MenuItem { text: "Restore…"; enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askRestore() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: sidebar.window.item ? ("Image from “" + sidebar.window.item.name + "”…") : "Image from Device…"
+            enabled: !!(sidebar.window.item && sidebar.window.item.block && sidebar.window.item.block.path)
+            onTriggered: sidebar.window.askImageFromDevice()
+        }
     }
 }
