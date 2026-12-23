@@ -168,6 +168,42 @@ Window {
         }
     }
     onClosing: if (pendingSend !== null) flushPendingSend()
+    property string remindToastText: ""
+    Timer {
+        id: remindToastTimer
+        interval: 3500
+        onTriggered: win.remindToastText = ""
+    }
+    function remindSelected(preset) {
+        if (selectedId === "") return;
+        const m = currentMsg;
+        const d = new Date();
+        let label = "";
+        if (preset === "1h") {
+            d.setHours(d.getHours() + 1, d.getMinutes(), 0, 0);
+            label = "in 1 hour (" + Qt.formatTime(d, "h:mm AP") + ")";
+        } else if (preset === "tonight") {
+            if (d.getHours() >= 21) d.setDate(d.getDate() + 1);
+            d.setHours(21, 0, 0, 0);
+            label = "Tonight at 9:00 PM";
+        } else if (preset === "tomorrow") {
+            d.setDate(d.getDate() + 1);
+            d.setHours(8, 0, 0, 0);
+            label = "Tomorrow at 8:00 AM";
+        } else {
+            const daysUntilMon = ((8 - d.getDay()) % 7) || 7;
+            d.setDate(d.getDate() + daysUntilMon);
+            d.setHours(8, 0, 0, 0);
+            label = "Next Monday at 8:00 AM";
+        }
+        const pad = (n) => (n < 10 ? "0" : "") + n;
+        const dueIso = "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate())
+            + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
+        if (App.scheduleReminder(String(m.subject || "(No Subject)"), String(m.sender || ""), dueIso)) {
+            remindToastText = "Reminder set: " + label;
+            remindToastTimer.restart();
+        }
+    }
     function selfAccountEmail() {
         return MailStore.accounts.length > 0 ? String(MailStore.accounts[0].email || "").trim() : "";
     }
@@ -1099,6 +1135,31 @@ Window {
             id: composeSheet
             visible: false
             onSendRequested: (draftId, to, cc, subject, body) => win.queueSend(draftId, to, cc, subject, body)
+        }
+        // macOS 27 Mail Remind Me confirmation pill (0 px when idle).
+        Rectangle {
+            visible: win.remindToastText !== ""
+            anchors {
+                right: parent.right
+                bottom: parent.bottom
+                rightMargin: 16
+                bottomMargin: 16
+            }
+            width: remToastLbl.implicitWidth + 24
+            height: 32
+            radius: 16
+            color: Look.dark ? "#ee2c2a29" : "#f6ffffff"
+            border.width: 0.75
+            border.color: Look.dark ? "#4c4a48" : "#d4d4d4"
+            z: 38
+            Text {
+                id: remToastLbl
+                anchors.centerIn: parent
+                text: win.remindToastText
+                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                color: Look.ink
+                renderType: Text.NativeRendering
+            }
         }
         // macOS 27 Mail Undo Send live countdown banner (0 px when idle).
         Rectangle {
