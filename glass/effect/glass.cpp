@@ -38,8 +38,10 @@
 #include "x11window.h"
 #endif
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -251,13 +253,27 @@ void GlassEffect::retireBlur()
 
 void GlassEffect::readGlassTint()
 {
-    if (QFile::exists(m_settingsPath) && !m_settingsWatcher.files().contains(m_settingsPath))
+    const QFileInfo fi(m_settingsPath);
+    if (fi.exists() && !m_settingsWatcher.files().contains(m_settingsPath))
         m_settingsWatcher.addPath(m_settingsPath);
-    QFile file(m_settingsPath);
+    const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
+    const qint64 sz = fi.exists() ? fi.size() : -1;
+    if (mt == m_lastSettingsMtime && sz == m_lastSettingsSize)
+        return;
+    m_lastSettingsMtime = mt;
+    m_lastSettingsSize = sz;
+
     float next = 0.5f;
     bool nextReduceTransparency = false;
-    if (file.open(QIODevice::ReadOnly)) {
-        const QJsonObject obj = QJsonDocument::fromJson(file.read(1024 * 1024)).object();
+    if (fi.exists()) {
+        QFile file(m_settingsPath);
+        if (!file.open(QIODevice::ReadOnly))
+            return;
+        QJsonParseError err{};
+        const QJsonDocument doc = QJsonDocument::fromJson(file.read(1024 * 1024), &err);
+        if (err.error != QJsonParseError::NoError || !doc.isObject())
+            return;
+        const QJsonObject obj = doc.object();
         const QJsonValue v = obj.value(QStringLiteral("glassTint"));
         if (v.isDouble() && std::isfinite(v.toDouble()))
             next = std::clamp(float(v.toDouble()), 0.0f, 1.0f);

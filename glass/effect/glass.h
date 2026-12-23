@@ -174,6 +174,8 @@ private:
     bool m_retiring = false;
     float m_glassTint = 0.5f;
     bool m_reduceTransparency = false;
+    qint64 m_lastSettingsMtime = -2;
+    qint64 m_lastSettingsSize = -2;
     QString m_settingsPath;
     QFileSystemWatcher m_settingsWatcher;
 #if KWIN_BUILD_X11

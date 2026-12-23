@@ -53,7 +53,7 @@ Button::Button(DecorationButtonType type, Decoration *decoration, QObject *paren
         m_linger->setInterval(lingerMs);
         connect(m_linger, &QTimer::timeout, this, &Button::offerPlaces);
         connect(this, &DecorationButton::hoveredChanged, this, [this, decoration](bool hovered) {
-            if (hovered && isEnabled() && decoration->window()->isActive() && QCursor::pos() != m_offeredAt)
+            if (hovered && isEnabled() && decoration && decoration->window() && decoration->window()->isActive() && QCursor::pos() != m_offeredAt)
                 m_linger->start();
             else
                 m_linger->stop();
@@ -68,7 +68,7 @@ Button::Button(DecorationButtonType type, Decoration *decoration, QObject *paren
 void Button::offerPlaces()
 {
     auto *deco = static_cast<Decoration *>(decoration());
-    if (!isHovered() || isPressed() || !deco->window()->isActive())
+    if (!deco || !deco->window() || !isHovered() || isPressed() || !deco->window()->isActive())
         return;
     m_offeredAt = QCursor::pos();
     const QPointF corner = QPointF(m_offeredAt) - deco->pointer();
@@ -113,6 +113,8 @@ void Button::paint(QPainter *painter, const QRectF &)
     if (!isVisible())
         return;
     auto *deco = static_cast<Decoration *>(decoration());
+    if (!deco || !deco->window())
+        return;
     const auto &t = deco->tokens();
     const QRectF r = geometry();
     const bool hovered = isEnabled() && deco->lightsHovered();

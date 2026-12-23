@@ -57,10 +57,12 @@ static QFileSystemWatcher *a11yWatcher()
                 w->addPath(cfg);
             if (QFileInfo::exists(file))
                 w->addPath(file);
-            QObject::connect(w, &QFileSystemWatcher::directoryChanged, w, [w, file](const QString &) {
+            auto rewatch = [w, file](const QString &) {
                 if (QFileInfo::exists(file) && !w->files().contains(file))
                     w->addPath(file);
-            });
+            };
+            QObject::connect(w, &QFileSystemWatcher::directoryChanged, w, rewatch);
+            QObject::connect(w, &QFileSystemWatcher::fileChanged, w, rewatch);
         }
         return w;
     }();
