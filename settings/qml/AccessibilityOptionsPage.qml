@@ -639,7 +639,8 @@ Page {
                     lineHeight: 14
                     textFormat: Text.RichText
                     text: qsTr("Plays background sounds to mask unwanted environmental noise. These sounds can minimize distractions, increase sense of focus, and help you cope with symptoms related to tinnitus.")
-                        + "<br><font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("Learn more…") + "</font>"
+                        + "<br><a href='help' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#007aff") + ";'>" + qsTr("Learn more…") + "</a>"
+                    onLinkActivated: if (page.settings && page.settings.showHelp) page.settings.showHelp("accessibility:audio")
                 }
             }
             Switch {

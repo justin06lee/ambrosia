@@ -50,7 +50,8 @@ Page {
                 color: Theme.color.label.secondary
                 textFormat: Text.RichText
                 text: qsTr("Connect to accessories you can use for activities such as streaming music, typing, and gaming.")
-                    + " <font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("Learn more…") + "</font>"
+                    + " <a href='help' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#007aff") + ";'>" + qsTr("Learn more…") + "</a>"
+                onLinkActivated: if (page.settings && page.settings.showHelp) page.settings.showHelp("bluetooth")
             }
             Switch {
                 x: parent.width - Look.boxPadding - width
