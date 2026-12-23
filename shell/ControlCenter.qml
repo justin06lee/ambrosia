@@ -48,13 +48,25 @@ Item {
     // Keyboard focus index (-1 at rest so zero visual change until keyboard navigation).
     property int focusIndex: -1
     readonly property int moduleCount: 12
+    // Live active PipeWire microphone capture apps (drives top macOS Privacy capsule; 0 px when idle).
+    readonly property var micApps: {
+        const out = [];
+        for (const node of Pipewire.nodes.values) {
+            if (!node || !node.isStream || node.isSink || !node.audio) continue;
+            const nm = String(node.properties?.["application.name"] || node.nickname || node.description || node.name || "").trim();
+            if (!nm || /monitor|ambrosia/i.test(nm)) continue;
+            if (!out.includes(nm)) out.push(nm);
+        }
+        return out;
+    }
+    readonly property int privacyOffset: micApps.length > 0 ? 36 : 0
 
     width: 4 * unit + 3 * gap + 2 * pad
-    height: rowCount * unit + (rowCount - 1) * gap + 2 * pad
+    height: privacyOffset + rowCount * unit + (rowCount - 1) * gap + 2 * pad
     visible: shown
 
     function cell(column, row) {
-        return Qt.point(pad + column * (unit + gap), pad + row * (unit + gap));
+        return Qt.point(pad + column * (unit + gap), privacyOffset + pad + row * (unit + gap));
     }
     function span(cells) {
         return cells * unit + (cells - 1) * gap;
@@ -249,6 +261,54 @@ Item {
                 duration: cc.open ? Theme.choreography.controlCenter.fadeIn : Theme.choreography.controlCenter.fadeOut
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: [...Theme.fade.curve, 1, 1]
+            }
+        }
+
+        // macOS 27 live Microphone Privacy Indicator banner (0 px when no app is capturing audio).
+        Item {
+            id: micBanner
+            visible: cc.micApps.length > 0
+            x: cc.pad
+            y: cc.pad
+            width: cc.width - 2 * cc.pad
+            height: visible ? 28 : 0
+
+            Glass {
+                anchors.fill: parent
+                material: "clear"
+                radius: 14
+                tint: cc.ccGlassTint
+                rimColor: cc.ccRimColor
+                edgeColor: cc.ccEdgeColor
+                ring: true
+            }
+            Row {
+                anchors.centerIn: parent
+                spacing: 6
+                Rectangle {
+                    width: 8
+                    height: 8
+                    radius: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#ff9500"
+                }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Microphone · " + cc.micApps.join(", ")
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: cc.ccInk
+                    elide: Text.ElideRight
+                    width: Math.min(implicitWidth, micBanner.width - 36)
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    Popups.close();
+                    Session.settings("privacy");
+                }
             }
         }
 
