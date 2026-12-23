@@ -783,6 +783,7 @@ PanelWindow {
                             viewAs("Automatic", "automatic"),
                             { separator: true },
                             { text: "Open in Files", action: () => Session.open(folderTile.folder) },
+                            { text: "New Terminal at Folder", action: () => Session.openTerminal(folderTile.folder) },
                             { text: "Remove from Dock", action: () => dock.togglePinnedFolder(folderTile.folder) },
                         ]);
                     }
@@ -857,6 +858,7 @@ PanelWindow {
                         viewAs("Automatic", "automatic"),
                         { separator: true },
                         { text: "Open in Files", action: () => Session.open(downloads.folder) },
+                        { text: "New Terminal at Folder", action: () => Session.openTerminal(downloads.folder) },
                     ]);
                 }
             }

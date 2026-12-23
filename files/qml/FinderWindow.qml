@@ -1388,11 +1388,15 @@ Window {
             ] },
             { separator: true },
             { text: viewOptionsOpen ? "Hide View Options" : "Show View Options", run: () => toggleViewOptions() },
-        ] : [
+        ].concat(local ? [
+            { separator: true },
+            { text: "New Terminal at Folder", run: () => App.openTerminal(url) },
+        ] : []) : [
             { text: "Open", run: () => openSelection() },
         ].concat(selectedCount === 1 && !isPanel && folder.isDirAt(shownRow) ? [
             { text: "Open in New Tab", run: () => newTab(folder.urlAt(shownRow)) },
             { text: "Open in New Window", run: () => App.openWindow(folder.urlAt(shownRow)) },
+            { text: "New Terminal at Folder", run: () => App.openTerminal(folder.urlAt(shownRow)) },
             { text: Prefs.hasCustomFavorite(folder.urlAt(shownRow)) ? "Remove from Sidebar" : "Add to Sidebar",
               run: () => {
                   const u = folder.urlAt(shownRow);
@@ -1464,8 +1468,10 @@ Window {
             rows.push({ text: "Open in New Tab", run: () => newTab(u) });
             rows.push({ text: "Open in New Window", run: () => App.openWindow(u) });
         }
-        if (u.toString().startsWith("file://"))
+        if (u.toString().startsWith("file://")) {
+            rows.push({ text: "New Terminal at Folder", run: () => App.openTerminal(u) });
             rows.push({ text: "Get Info", run: () => App.openInfo(u) });
+        }
         if (placeItem.custom === true || placeItem.smart === true) {
             if (rows.length > 0) rows.push({ separator: true });
             rows.push({
@@ -1497,6 +1503,18 @@ Window {
         }
         if (isLocal) {
             if (rows.length > 0) rows.push({ separator: true });
+            if (!crumb.item) {
+                rows.push({ text: "New Terminal at Folder", run: () => App.openTerminal(u) });
+                rows.push({
+                    text: Prefs.hasCustomFavorite(u) ? "Remove from Sidebar" : "Add to Sidebar",
+                    run: () => Prefs.hasCustomFavorite(u) ? Prefs.removeCustomFavorite(u) : Prefs.addCustomFavorite(u)
+                });
+                rows.push({
+                    text: App.isInDock(u) ? "Remove from Dock" : "Add to Dock",
+                    run: () => App.toggleDockFolder(u)
+                });
+                rows.push({ separator: true });
+            }
             rows.push({ text: "Get Info", run: () => App.openInfo(u) });
             rows.push({ text: "Copy “" + crumb.name + "” as Pathname", run: () => FileOps.copyPathnames([u]) });
         }

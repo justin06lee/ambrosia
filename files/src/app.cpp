@@ -755,6 +755,29 @@ bool App::toggleDockFolder(const QUrl &url) const
     return out.commit();
 }
 
+bool App::openTerminal(const QUrl &url) const
+{
+    if (!url.isLocalFile())
+        return false;
+    QFileInfo fi(url.toLocalFile());
+    const QString dir = fi.isDir() ? fi.absoluteFilePath() : fi.absolutePath();
+    if (dir.isEmpty() || !QDir(dir).exists())
+        return false;
+    if (!QStandardPaths::findExecutable(QStringLiteral("konsole")).isEmpty())
+        return QProcess::startDetached(QStringLiteral("konsole"), {QStringLiteral("--workdir"), dir});
+    if (!QStandardPaths::findExecutable(QStringLiteral("ghostty")).isEmpty())
+        return QProcess::startDetached(QStringLiteral("ghostty"), {QStringLiteral("--working-directory=") + dir});
+    if (!QStandardPaths::findExecutable(QStringLiteral("alacritty")).isEmpty())
+        return QProcess::startDetached(QStringLiteral("alacritty"), {QStringLiteral("--working-directory"), dir});
+    if (!QStandardPaths::findExecutable(QStringLiteral("kitty")).isEmpty())
+        return QProcess::startDetached(QStringLiteral("kitty"), {QStringLiteral("--directory"), dir});
+    if (!QStandardPaths::findExecutable(QStringLiteral("foot")).isEmpty())
+        return QProcess::startDetached(QStringLiteral("foot"), {QStringLiteral("--working-directory"), dir});
+    if (!QStandardPaths::findExecutable(QStringLiteral("xterm")).isEmpty())
+        return QProcess::startDetached(QStringLiteral("xterm"), {}, dir);
+    return false;
+}
+
 void App::Trash(const QStringList &urls)
 {
     QList<QUrl> list;

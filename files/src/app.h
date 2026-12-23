@@ -131,6 +131,8 @@ public:
     // Pin or unpin a local folder as a live Dock Stack in settings.json (`dockFolders`).
     Q_INVOKABLE bool isInDock(const QUrl &url) const;
     Q_INVOKABLE bool toggleDockFolder(const QUrl &url) const;
+    // Services ▸ New Terminal at Folder: opens the system terminal at a local folder.
+    Q_INVOKABLE bool openTerminal(const QUrl &url) const;
     // Get Info (⌘I): the item's Info window, brought forward if it's open.
     Q_INVOKABLE void openInfo(const QUrl &url);
     // An Open or Save panel (Portal): a Finder window with `panel` set, not

@@ -139,6 +139,7 @@ PanelWindow {
             ] },
             { separator: true },
             { text: "Show View Options", shortcut: "⌘J", action: () => Popups.openDesktopViewOptions(window.screen) },
+            { text: "New Terminal at Folder", action: () => Session.openTerminal((Quickshell.env("HOME") || "") + "/Desktop") },
         ];
     }
     Process {
