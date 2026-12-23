@@ -730,7 +730,7 @@ PanelWindow {
     }
 
     readonly property var player: Mpris.players.values.find(each => each.isPlaying) ?? Mpris.players.values[0] ?? null
-    // Active PipeWire microphone capture apps (drives macOS orange privacy dot beside Control Center).
+    // Active PipeWire microphone & camera capture apps (drives macOS green/orange/purple privacy dot beside Control Center).
     readonly property var micApps: {
         const out = [];
         for (const node of Pipewire.nodes.values) {
@@ -741,7 +741,22 @@ PanelWindow {
         }
         return out;
     }
+    readonly property var cameraApps: {
+        const out = [];
+        for (const node of Pipewire.nodes.values) {
+            if (!node || !node.isStream || node.isSink || node.audio) continue;
+            const mc = String(node.properties?.["media.class"] || "");
+            if (mc !== "Stream/Input/Video") continue;
+            const nm = String(node.properties?.["application.name"] || node.nickname || node.description || node.name || "").trim();
+            if (!nm || /ambrosia|spectacle|kwin/i.test(nm)) continue;
+            if (!out.includes(nm)) out.push(nm);
+        }
+        return out;
+    }
     readonly property bool micInUse: micApps.length > 0
+    readonly property bool cameraInUse: cameraApps.length > 0
+    readonly property bool privacyActive: cameraInUse || micInUse || Popups.recordingActive
+    readonly property color privacyDotColor: cameraInUse ? "#30d158" : micInUse ? "#ff9500" : "#af52de"
     function nowPlayingMenu() {
         const player = bar.player;
         if (!player) return [{ text: "Not Playing", enabled: false }];
@@ -1180,8 +1195,13 @@ PanelWindow {
             onAltPressed: { Popups.close(); Session.settings("menubar"); }
             onRightPressed: {
                 const items = [];
-                if (bar.micInUse) {
+                if (bar.cameraInUse)
+                    items.push({ text: "Camera: " + bar.cameraApps.join(", "), enabled: false });
+                if (bar.micInUse)
                     items.push({ text: "Microphone: " + bar.micApps.join(", "), enabled: false });
+                if (Popups.recordingActive)
+                    items.push({ text: "Screen Recording Active", enabled: false });
+                if (bar.privacyActive) {
                     items.push({ text: "Privacy & Security Settings…", action: () => Session.settings("privacy") });
                     items.push({ separator: true });
                 }
@@ -1198,14 +1218,14 @@ PanelWindow {
                 if (Brightness.available)
                     Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + delta * 0.05)));
             }
-            // macOS orange microphone-in-use privacy indicator dot (0 px when idle).
+            // macOS privacy indicator dot (green = camera, orange = mic, purple = screen capture; 0 px when idle).
             Rectangle {
-                visible: bar.micInUse
+                visible: bar.privacyActive
                 anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 4 }
                 width: 5
                 height: 5
                 radius: 2.5
-                color: "#ff9500"
+                color: bar.privacyDotColor
             }
         }
         // The clock opens Notification Center; Option-click or middle-click toggles Do Not Disturb (and dims while active, as on macOS).
