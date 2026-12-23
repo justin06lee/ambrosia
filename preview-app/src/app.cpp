@@ -198,13 +198,17 @@ bool App::newFromClipboard()
     const QImage img = cb->image();
     if (img.isNull())
         return false;
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/ambrosia-preview-clipboard");
+    QString tmpBase = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    if (tmpBase.isEmpty())
+        tmpBase = QDir::tempPath();
+    const QString dir = tmpBase + QStringLiteral("/ambrosia-preview-clipboard");
     if (!QDir().mkpath(dir))
         return false;
+    QFile::setPermissions(dir, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
     QString path = dir + QStringLiteral("/Untitled.png");
-    for (int n = 2; QFileInfo::exists(path); ++n)
+    for (int n = 2; QFileInfo::exists(path) && n < 10000; ++n)
         path = QStringLiteral("%1/Untitled %2.png").arg(dir).arg(n);
-    if (!img.save(path, "PNG"))
+    if (QFileInfo::exists(path) || !img.save(path, "PNG"))
         return false;
     Q_EMIT openRequested({QUrl::fromLocalFile(path).toString()});
     return true;

@@ -358,7 +358,10 @@ FileOps::FileOps(QObject *parent)
     // KIO notes whether the Trash is empty in trashrc, whoever fills or
     // empties it.
     auto *watch = new KDirWatch(this);
-    watch->addFile(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/trashrc"));
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    watch->addFile(cfgDir + QStringLiteral("/trashrc"));
     connect(watch, &KDirWatch::dirty, this, &FileOps::readTrash);
     connect(watch, &KDirWatch::created, this, &FileOps::readTrash);
     readTrash();
@@ -1457,7 +1460,10 @@ void FileOps::sweepTrash()
 {
     if (!Prefs::instance()->trashExpires())
         return;
-    const QString info = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/Trash/info");
+    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (dataDir.isEmpty())
+        dataDir = QDir::homePath() + QStringLiteral("/.local/share");
+    const QString info = dataDir + QStringLiteral("/Trash/info");
     const QDateTime now = QDateTime::currentDateTime();
     QList<QUrl> old;
     const QStringList records = QDir(info).entryList({QStringLiteral("*.trashinfo")}, QDir::Files);

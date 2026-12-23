@@ -71,7 +71,10 @@ QJSValue Watcher::files()
 QString Watcher::dayTime() const
 {
     // What the Settings window keeps (qml/Prefs.qml).
-    const QSettings prefs(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/reminders.conf"),
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    const QSettings prefs(cfgDir + QStringLiteral("/ambrosia/reminders.conf"),
                           QSettings::IniFormat);
     if (!prefs.value(QStringLiteral("reminders/todayNotify"), true).toBool())
         return {};

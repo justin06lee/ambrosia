@@ -486,7 +486,12 @@ constexpr Bucket buckets[] = {{128, "normal"}, {256, "large"}, {512, "x-large"},
 
 const QString &cacheRoot()
 {
-    static const QString root = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/thumbnails/");
+    static const QString root = [] {
+        QString cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+        if (cache.isEmpty())
+            cache = QDir::homePath() + QStringLiteral("/.cache");
+        return cache + QStringLiteral("/thumbnails/");
+    }();
     return root;
 }
 
@@ -819,9 +824,19 @@ QString Thumbnailer::source(const QUrl &url, const QString &name, bool isDir, qi
     if (url.isLocalFile())
         path = url.toLocalFile();
     // The home Trash's items are files in ~/.local/share/Trash/files.
-    else if (url.scheme() == QLatin1String("trash") && url.path().startsWith(QLatin1String("/0-")))
-        path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QLatin1String("/Trash/files/") + url.path().mid(3);
-    else
+    else if (url.scheme() == QLatin1String("trash") && url.path().startsWith(QLatin1String("/0-"))) {
+        QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+        if (data.isEmpty())
+            data = QDir::homePath() + QLatin1String("/.local/share");
+        const QString trashDir = QDir::cleanPath(data + QLatin1String("/Trash/files"));
+        const QString rel = url.path().mid(3);
+        if (rel.isEmpty() || rel.contains(QChar(0)))
+            return {};
+        const QString joined = QDir::cleanPath(trashDir + QLatin1Char('/') + rel);
+        if (!joined.startsWith(trashDir + QLatin1Char('/')))
+            return {};
+        path = joined;
+    } else
         return {};
     return QStringLiteral("image://thumb/") + QString::number(mtime) + QLatin1Char('/') + QString::fromLatin1(QUrl::toPercentEncoding(path))
         + (kind == Kind::Audio ? QStringLiteral("/audio") : QString());

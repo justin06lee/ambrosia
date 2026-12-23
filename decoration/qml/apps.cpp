@@ -33,12 +33,16 @@ QString Apps::icon(const QString &desktopFile) const
 
 QVariantMap Apps::badges() const
 {
-    QFile file(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) + QStringLiteral("/ambrosia-badges.json"));
+    const QString runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (runtime.isEmpty()) {
+        return {};
+    }
+    QFile file(runtime + QStringLiteral("/ambrosia-badges.json"));
     // A few lines at most; anything larger isn't the shell's.
     if (!file.open(QIODevice::ReadOnly) || file.size() > 65536) {
         return {};
     }
-    return QJsonDocument::fromJson(file.readAll()).object().toVariantMap();
+    return QJsonDocument::fromJson(file.read(65536)).object().toVariantMap();
 }
 
 void Apps::invokeKWin(const QString &shortcut) const

@@ -34,6 +34,14 @@ struct Category {
     QStringList paths;
 };
 
+QString trashRoot()
+{
+    QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (data.isEmpty())
+        data = QDir::homePath() + u"/.local/share"_s;
+    return QDir::cleanPath(data + u"/Trash"_s);
+}
+
 QList<Category> categoriesToScan()
 {
     const QString home = QDir::homePath();
@@ -41,14 +49,13 @@ QList<Category> categoriesToScan()
         {QT_TR_NOOP("Applications"), {u"/usr"_s, u"/opt"_s}},
         {QT_TR_NOOP("Documents"), {home + u"/Desktop"_s, home + u"/Documents"_s, home + u"/Downloads"_s,
                                    home + u"/Pictures"_s, home + u"/Music"_s, home + u"/Videos"_s}},
-        {QT_TR_NOOP("Trash"), {QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/Trash"_s}},
+        {QT_TR_NOOP("Trash"), {trashRoot()}},
     };
 }
 
 KConfigGroup trashSettings()
 {
-    const QString trash = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/Trash"_s;
-    return KSharedConfig::openConfig(u"ktrashrc"_s)->group(trash);
+    return KSharedConfig::openConfig(u"ktrashrc"_s)->group(trashRoot());
 }
 }
 
@@ -94,7 +101,7 @@ Storage::Storage(QObject *parent)
                     roots.insert(QDir::cleanPath(p));
             }
         }
-        roots.insert(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/Trash/files"_s);
+        roots.insert(trashRoot() + u"/files"_s);
         for (const QByteArray &rawLine : lines) {
             const int tab = rawLine.indexOf('\t');
             if (tab <= 0)
@@ -161,7 +168,7 @@ void Storage::loadCategory(const QString &name)
     m_details.clear();
     QStringList paths;
     if (name == tr("Trash")) {
-        const QString trashFiles = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/Trash/files"_s;
+        const QString trashFiles = trashRoot() + u"/files"_s;
         if (QFileInfo::exists(trashFiles))
             paths << trashFiles;
     } else if (name == tr("System Data")) {
@@ -211,7 +218,7 @@ void Storage::trashItem(const QString &path, const QString &categoryName)
         return;
     // Only allow trashing canonical user home items (never home itself or Trash).
     const QString home = QDir::cleanPath(QFileInfo(QDir::homePath()).canonicalFilePath());
-    const QString trash = QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/Trash"_s);
+    const QString trash = trashRoot();
     const QString clean = QDir::cleanPath(QFileInfo(path).canonicalFilePath());
     if (home.isEmpty() || clean.isEmpty() || !clean.startsWith(home + u"/"_s))
         return;

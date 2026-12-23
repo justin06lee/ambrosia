@@ -179,7 +179,10 @@ int main(int argc, char *argv[])
     options.info = parser.value(infoOpt);
     options.look = parser.isSet(lookOpt);
     // The sidebar, from the command line or ~/.config/ambrosia/files.conf.
-    const QSettings settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/files.conf"),
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    const QSettings settings(cfgDir + QStringLiteral("/ambrosia/files.conf"),
                              QSettings::IniFormat);
     options.sidebar = parser.isSet(sidebar) ? parser.value(sidebar) : settings.value(QStringLiteral("sidebar"), QStringLiteral("flush")).toString();
     if (const QStringList wh = parser.value(size).split(QLatin1Char('x')); wh.size() == 2)
