@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { convertUnits, evaluateMath, evaluateQuickInfo, parseDefineQuery, parseDictionaryJson, parseFilePath, parseLocalItems, parseWebTarget, parseWordNetText } from "../../shell/search_convert.mjs";
+import { convertUnits, evaluateMath, evaluateQuickInfo, formatCountdown, parseDefineQuery, parseDictionaryJson, parseFilePath, parseLocalItems, parseTimerQuery, parseWebTarget, parseWordNetText } from "../../shell/search_convert.mjs";
 
 describe("Spotlight unit conversions and natural math", () => {
     test("converts length, compound height, mass, temperature, volume, data, speed, area, time, and angles", () => {
@@ -202,5 +202,18 @@ describe("Spotlight unit conversions and natural math", () => {
         const wn = parseWordNetText("serendipity", wnOut);
         expect(wn?.partOfSpeech).toBe("noun");
         expect(wn?.definition).toBe("good luck in making unexpected and fortunate discoveries");
+    });
+
+    test("parses Spotlight countdown timer queries and formats countdown clocks", () => {
+        expect(parseTimerQuery("timer 5m")).toEqual({ seconds: 300, label: "", display: "5 min" });
+        expect(parseTimerQuery("timer 25 min focus")).toEqual({ seconds: 1500, label: "focus", display: "25 min" });
+        expect(parseTimerQuery("set timer for 1h 30m roast")).toEqual({ seconds: 5400, label: "roast", display: "1 hr 30 min" });
+        expect(parseTimerQuery("timer 90s")).toEqual({ seconds: 90, label: "", display: "1 min 30 sec" });
+        expect(parseTimerQuery("timer 1:30 tea")).toEqual({ seconds: 90, label: "tea", display: "1 min 30 sec" });
+        expect(parseTimerQuery("timer 10")).toEqual({ seconds: 600, label: "", display: "10 min" });
+        expect(parseTimerQuery("timer")).toBeNull();
+        expect(formatCountdown(42)).toBe("00:42");
+        expect(formatCountdown(300)).toBe("05:00");
+        expect(formatCountdown(3665)).toBe("1:01:05");
     });
 });

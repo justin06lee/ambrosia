@@ -490,6 +490,48 @@ PanelWindow {
             found.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
             return found.slice(0, maxRows);
         }
+        // Spotlight Live Countdown Timer (`timer 5m`, `timer 25m focus`, or active timer controls).
+        const timerReq = Convert.parseTimerQuery(query.trim());
+        if (timerReq !== null) {
+            const title = "Start " + timerReq.display + " Timer" + (timerReq.label ? (" — “" + timerReq.label + "”") : "");
+            found.push({
+                name: title,
+                copyValue: timerReq.display,
+                detail: "Countdown shown live in Menu Bar",
+                icon: "preferences-system-time",
+                category: "Timer",
+                calc: true,
+                expr: timerReq.label || "Countdown Timer",
+                rank: 9.7,
+                open: () => Timers.start(timerReq.seconds, timerReq.label)
+            });
+        } else if (Timers.active && (q === "timer" || q === "countdown" || q === "stop timer" || q === "cancel timer" || q === "pause timer")) {
+            const lbl = Timers.label ? (Timers.label + " · " + Timers.formatted) : Timers.formatted;
+            found.push({
+                name: (Timers.paused ? "Resume Timer (" : "Pause Timer (") + lbl + ")",
+                detail: "Menu Bar Timer",
+                icon: "preferences-system-time",
+                category: "Timer",
+                rank: 9.65,
+                open: () => Timers.togglePause()
+            });
+            found.push({
+                name: "Add 1 Minute to Timer",
+                detail: "Current: " + lbl,
+                icon: "preferences-system-time",
+                category: "Timer",
+                rank: 9.55,
+                open: () => Timers.addMinute()
+            });
+            found.push({
+                name: "Cancel Timer",
+                detail: "Stop " + lbl,
+                icon: "preferences-system-time",
+                category: "Timer",
+                rank: 9.5,
+                open: () => Timers.cancel()
+            });
+        }
         const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim(), currencyRates, { temperature: Settings.regionTemperature, measurement: Settings.regionMeasurement });
         if (conv !== null)
             found.push({ name: conv.answer, copyValue: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Session.copyText(conv.answer); } });
@@ -694,7 +736,7 @@ PanelWindow {
         if (sliced.length <= 1) return sliced;
         const top = sliced[0];
         const rest = sliced.slice(1);
-        const order = ["Definition", "Applications", "Actions", "Clipboard", "Websites", "System Settings", "Contacts", "Mail", "Notes", "Events", "Reminders", "Music", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files", "Web Search"];
+        const order = ["Timer", "Definition", "Applications", "Actions", "Clipboard", "Websites", "System Settings", "Contacts", "Mail", "Notes", "Events", "Reminders", "Music", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files", "Web Search"];
         rest.sort((a, b) => {
             const ia = order.indexOf(a.category), ib = order.indexOf(b.category);
             return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || (b.rank - a.rank) || a.name.localeCompare(b.name);
