@@ -3233,4 +3233,98 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2361–R2369 100% repo clipboard null safety, Shell/LockScreen/Settings/Watch/Kit fixes stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide invariant: zero unchecked QGuiApplication::clipboard()-> dereferences
+        const cppDirs = [
+            "activity-monitor/src", "calculator/src", "calendar/src", "disk-utility/src",
+            "files/src", "fontbook/src", "kit", "mail/src", "messages/src", "music/src",
+            "notes/src", "photos/src", "preview-app/src", "reminders/src", "settings/src", "textedit/src",
+        ];
+        for (const dir of cppDirs) {
+            for (const entry of readdirSync(join(ROOT, dir))) {
+                if (!entry.endsWith(".cpp") && !entry.endsWith(".h")) continue;
+                const rel = `${dir}/${entry}`;
+                const txt = readFileSync(join(ROOT, rel), "utf8");
+                if (txt.includes("QGuiApplication::clipboard()->"))
+                    missing.push(`${rel} dereferences QGuiApplication::clipboard()-> without null check`);
+            }
+        }
+
+        // R2361: Shell Settings reload clobber guard, NotificationStore null/alert parity, Apps Stage Manager/FS state, Wallpaper/Hud a11y
+        if (!readFileSync(join(ROOT, "shell/Settings.qml"), "utf8").includes("property bool reloading: true"))
+            missing.push("shell/Settings.qml missing reloading clobber guard");
+        if (!readFileSync(join(ROOT, "shell/NotificationStore.qml"), "utf8").includes('hints["sound-name"]'))
+            missing.push("shell/NotificationStore.qml missing hints[sound-name] routing");
+        if (!readFileSync(join(ROOT, "shell/Apps.qml"), "utf8").includes('activeFullScreenOn = ""'))
+            missing.push("shell/Apps.qml missing activeFullScreenOn clear on !index.valid");
+        if (!readFileSync(join(ROOT, "shell/Wallpaper.qml"), "utf8").includes("Settings.reduceMotion ? 0 : 400"))
+            missing.push("shell/Wallpaper.qml missing reduceMotion crossfade gate");
+        if (!readFileSync(join(ROOT, "shell/Hud.qml"), "utf8").includes("if (!Settings.uiSoundEffects)"))
+            missing.push("shell/Hud.qml missing Settings.uiSoundEffects volume pop gate");
+
+        // R2362: DesktopIcons/Stack atomic zip & reload race, SDDM/LockScreen integer pixelSize & Focus expiry
+        const deskQml = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
+        if (!deskQml.includes('clean === ".."') || !deskQml.includes("os.replace(tmp, out)"))
+            missing.push("shell/DesktopIcons.qml missing .. rename guard or atomic zip");
+        const stackQml = readFileSync(join(ROOT, "shell/Stack.qml"), "utf8");
+        if (!stackQml.includes("property bool pendingReload: false") || !stackQml.includes("os.replace(tmp, out)"))
+            missing.push("shell/Stack.qml missing pendingReload race guard or atomic zip");
+        if (!readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8").includes("Math.max(1, Math.round(112 * root.u))"))
+            missing.push("packaging/sddm-theme/Main.qml missing integer Math.round font.pixelSize");
+        if (!readFileSync(join(ROOT, "session/plasma-shell/org.ambrosia.desktop/contents/lockscreen/LockScreen.qml"), "utf8").includes("const dndExpired"))
+            missing.push("LockScreen.qml missing expired dndUntil guard");
+
+        // R2363: Shell-wide uiSoundEffects gating, Dock reduceMotion/URL safety, NC UTC/PID atomic writes
+        const dockQml = readFileSync(join(ROOT, "shell/Dock.qml"), "utf8");
+        if (!dockQml.includes("FileKinds.url(dock.trashDir)") || !dockQml.includes("!Settings.reduceMotion && opacity > 0"))
+            missing.push("shell/Dock.qml missing FileKinds.url() or reduceMotion tooltip preservation");
+        for (const sf of ["shell/ControlCenter.qml", "shell/StatusPopover.qml", "shell/Screenshot.qml", "shell/MenuBar.qml", "shell/Search.qml"]) {
+            if (!readFileSync(join(ROOT, sf), "utf8").includes("Settings.uiSoundEffects"))
+                missing.push(`${sf} missing Settings.uiSoundEffects gating`);
+        }
+        const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        if (!ncQml.includes("toISOString()") || !ncQml.includes('f"{path}.{os.getpid()}.tmp"'))
+            missing.push("shell/NotificationCenter.qml missing UTC COMPLETED timestamp or PID-scoped atomic tmp");
+
+        // R2364–R2366: Preview EditProvider, Settings C++ backends & Watch daemons
+        if (!readFileSync(join(ROOT, "preview-app/src/edits.cpp"), "utf8").includes("wanted.height() < picture.height()"))
+            missing.push("preview-app/src/edits.cpp missing height-only downscale check");
+        if (!readFileSync(join(ROOT, "settings/src/app.cpp"), "utf8").includes("QDBusConnectionInterface *iface = bus.interface()"))
+            missing.push("settings/src/app.cpp missing null D-Bus interface guard");
+        if (!readFileSync(join(ROOT, "settings/src/power.cpp"), "utf8").includes("std::clamp(hours, 1, 24 * 30)"))
+            missing.push("settings/src/power.cpp missing history hours clamp");
+        if (!readFileSync(join(ROOT, "settings/src/access.cpp"), "utf8").includes("notifyApps(0)"))
+            missing.push("settings/src/access.cpp missing SETTINGS_MOUSE notifyApps(0)");
+        if (!readFileSync(join(ROOT, "settings/src/displays.cpp"), "utf8").includes("std::clamp(scale, 0.5, 4.0)"))
+            missing.push("settings/src/displays.cpp missing setScale bounds clamp");
+        if (!readFileSync(join(ROOT, "settings/src/storage.cpp"), "utf8").includes("QProcess::FailedToStart"))
+            missing.push("settings/src/storage.cpp missing FailedToStart error recovery");
+        if (!readFileSync(join(ROOT, "settings/src/about.cpp"), "utf8").includes("const qsizetype vat = desc.indexOf"))
+            missing.push("settings/src/about.cpp missing %VERSION% indexOf bounds guard");
+        if (!readFileSync(join(ROOT, "settings/src/updates.cpp"), "utf8").includes("disconnectTransaction();"))
+            missing.push("settings/src/updates.cpp missing disconnectTransaction() before run");
+        if (!readFileSync(join(ROOT, "settings/src/trackpad.cpp"), "utf8").includes("dryRun("))
+            missing.push("settings/src/trackpad.cpp missing dryRun guard");
+        if (!readFileSync(join(ROOT, "settings/src/bluetooth.cpp"), "utf8").includes("dryRun("))
+            missing.push("settings/src/bluetooth.cpp missing dryRun guard");
+
+        // R2368–R2369: Kit C++ headers & QML panels
+        if (!readFileSync(join(ROOT, "kit/selection.h"), "utf8").includes("qBound(0, m_start, maxPos)"))
+            missing.push("kit/selection.h missing cursor bounds clamp");
+        if (!readFileSync(join(ROOT, "kit/tableredraw.h"), "utf8").includes("if (!selectedBefore)"))
+            missing.push("kit/tableredraw.h missing null selectedBefore guard");
+        if (!readFileSync(join(ROOT, "kit/speech.h"), "utf8").includes("trimmed.left(65536)"))
+            missing.push("kit/speech.h missing 64 KiB stdin speech cap");
+        if (!readFileSync(join(ROOT, "kit/FindReplacePanel.qml"), "utf8").includes("onValueChanged: if (cbInput.text !== value)"))
+            missing.push("kit/FindReplacePanel.qml missing two-way ComboBoxField sync");
+        if (!readFileSync(join(ROOT, "kit/SpellingPanel.qml"), "utf8").includes("onWordChanged: if (wordInput.text !== word)"))
+            missing.push("kit/SpellingPanel.qml missing two-way wordInput sync");
+        if (!readFileSync(join(ROOT, "kit/SavePanel.qml"), "utf8").includes('readonly property bool able: fileName() !== ""'))
+            missing.push("kit/SavePanel.qml missing fileName() able validation");
+
+        expect(missing).toEqual([]);
+    });
 });
