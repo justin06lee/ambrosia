@@ -305,6 +305,7 @@ Item {
     }
 
     Label {
+        id: windowTitleLabel
         visible: !toolbar.isPanel
         x: nav.width + Finder.titleGap
         y: Finder.toolbarTop
@@ -315,6 +316,40 @@ Item {
         text: toolbar.finder.placeName
         style: Theme.text.title3
         color: toolbar.finder.looksActive ? Theme.color.label.primary : Theme.color.label.tertiary
+
+        function openPathPopup() {
+            const raw = toolbar.finder.url.toString();
+            if (!raw.startsWith("file://"))
+                return;
+            const path = decodeURIComponent(raw.slice(7)).replace(/\/+$/, "") || "/";
+            const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
+            const list = [];
+            for (let i = parts.length; i >= 1; i--) {
+                const sub = "/" + parts.slice(0, i).join("/");
+                list.push({ value: "file://" + sub, text: parts[i - 1] });
+            }
+            list.push({ value: "file:///", text: "/" });
+            titlePathMenu.items = list;
+            titlePathMenu.current = "file://" + path;
+            titlePathMenu.openOver(windowTitleLabel);
+        }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: (mouse) => {
+                const cmd = (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                if (mouse.button === Qt.RightButton || cmd) {
+                    windowTitleLabel.openPathPopup();
+                    mouse.accepted = true;
+                } else {
+                    mouse.accepted = false;
+                }
+            }
+        }
+        PopupMenu {
+            id: titlePathMenu
+            onChosen: (value) => toolbar.finder.go(Qt.url(value))
+        }
     }
 
     Capsule {
