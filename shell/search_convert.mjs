@@ -921,8 +921,8 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         }
     }
 
-    // IPv4 CIDR subnet calculator: "192.168.1.0/24", "10.0.0.1/16"
-    const cidrM = s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+    // IPv4 CIDR subnet calculator: "192.168.1.0/24", "cidr 192.168.1.0/24", "subnet 10.0.0.1/16"
+    const cidrM = s.match(/^(?:(?:cidr|subnet)\s+)?(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/i);
     if (cidrM) {
         const octs = [Number(cidrM[1]), Number(cidrM[2]), Number(cidrM[3]), Number(cidrM[4])];
         const prefix = Number(cidrM[5]);
@@ -1771,6 +1771,131 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 detail: `International Morse for “${body}”`,
                 category: "Conversion",
                 icon: "utilities-terminal",
+            };
+        }
+    }
+
+    // Direct Roman numeral decoding: "roman MMXXVI" -> 2026
+    const romanStrM = s.match(/^roman\s+([IVXLCDM]+)$/i);
+    if (romanStrM) {
+        const str = romanStrM[1].toUpperCase();
+        const vals = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+        let sum = 0;
+        for (let i = 0; i < str.length; i++) {
+            const cur = vals[str[i]];
+            const nxt = i + 1 < str.length ? vals[str[i + 1]] : 0;
+            sum += cur < nxt ? -cur : cur;
+        }
+        if (sum >= 1 && sum <= 3999) {
+            return {
+                answer: String(sum),
+                copyValue: String(sum),
+                detail: `Arabic value of Roman ${str}`,
+                category: "Conversion",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+
+    // Unicode / codepoint lookup: "unicode U+2318", "unicode ⌘", "ascii 65"
+    const uniHexM = s.match(/^(?:unicode|uni|codepoint)\s+(?:u\+|0x)?([0-9a-f]{2,6})$/i);
+    if (uniHexM) {
+        const cp = parseInt(uniHexM[1], 16);
+        if (cp >= 0x20 && cp <= 0x10FFFF && !(cp >= 0xD800 && cp <= 0xDFFF)) {
+            const ch = String.fromCodePoint(cp);
+            const hex = "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+            return {
+                answer: ch,
+                copyValue: ch,
+                detail: `${hex} · Decimal ${cp} · HTML &#${cp};`,
+                category: "Reference",
+                icon: "accessories-character-map",
+            };
+        }
+    }
+    const asciiDecM = low.match(/^ascii\s+(\d{2,3})$/);
+    if (asciiDecM) {
+        const cp = parseInt(asciiDecM[1], 10);
+        if (cp >= 32 && cp <= 126) {
+            const ch = String.fromCodePoint(cp);
+            const hex = "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+            return {
+                answer: ch,
+                copyValue: ch,
+                detail: `ASCII ${cp} · ${hex} · 0x${cp.toString(16).toUpperCase()}`,
+                category: "Reference",
+                icon: "accessories-character-map",
+            };
+        }
+    }
+    const uniCharM = s.match(/^(?:unicode|uni|codepoint)\s+(.)$/u);
+    if (uniCharM) {
+        const ch = uniCharM[1];
+        const cp = ch.codePointAt(0);
+        if (cp !== undefined) {
+            const hex = "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+            return {
+                answer: `${cp} (${hex})`,
+                copyValue: hex,
+                detail: `Character “${ch}” · 0x${cp.toString(16).toUpperCase()} · HTML &#${cp};`,
+                category: "Reference",
+                icon: "accessories-character-map",
+            };
+        }
+    }
+
+    // IPv4 <-> 32-bit integer / hex: "ip2int 192.168.1.1", "int2ip 3232235777", "int2ip 0xC0A80101"
+    const ip2intM = low.match(/^ip2int\s+(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (ip2intM) {
+        const octs = [1, 2, 3, 4].map((i) => parseInt(ip2intM[i], 10));
+        if (octs.every((o) => o >= 0 && o <= 255)) {
+            const val = (((octs[0] << 24) | (octs[1] << 16) | (octs[2] << 8) | octs[3]) >>> 0);
+            const hex = "0x" + val.toString(16).toUpperCase().padStart(8, "0");
+            return {
+                answer: String(val),
+                copyValue: String(val),
+                detail: `IPv4 ${octs.join(".")} · ${hex}`,
+                category: "Network",
+                icon: "preferences-system-network",
+            };
+        }
+    }
+    const int2ipM = low.match(/^int2ip\s+(0x[0-9a-f]{1,8}|\d{1,10})$/);
+    if (int2ipM) {
+        const val = int2ipM[1].startsWith("0x") ? parseInt(int2ipM[1], 16) : parseInt(int2ipM[1], 10);
+        if (Number.isFinite(val) && val >= 0 && val <= 0xFFFFFFFF) {
+            const ip = `${(val >>> 24) & 255}.${(val >>> 16) & 255}.${(val >>> 8) & 255}.${val & 255}`;
+            const hex = "0x" + (val >>> 0).toString(16).toUpperCase().padStart(8, "0");
+            return {
+                answer: ip,
+                copyValue: ip,
+                detail: `Decimal ${val} · ${hex}`,
+                category: "Network",
+                icon: "preferences-system-network",
+            };
+        }
+    }
+
+    // Audio / Video bitrate file size estimator: "bitrate 8 Mbps for 10m", "bitrate 320 kbps for 1h"
+    const brM = low.match(/^bitrate\s+(\d+(?:\.\d+)?)\s*(kbps|mbps|gbps)\s+(?:for|over)\s+(\d+(?:\.\d+)?)\s*(s|sec|secs|m|min|mins|h|hr|hrs)$/);
+    if (brM) {
+        const rate = parseFloat(brM[1]);
+        const rMult = brM[2] === "gbps" ? 1e9 : brM[2] === "mbps" ? 1e6 : 1e3;
+        const dur = parseFloat(brM[3]);
+        const dUnit = brM[4];
+        const secs = dUnit.startsWith("h") ? dur * 3600 : dUnit.startsWith("m") ? dur * 60 : dur;
+        if (rate > 0 && secs > 0) {
+            const bytes = (rate * rMult / 8) * secs;
+            const fmtSize = (b) => b >= 1e9 ? `${(b / 1e9).toFixed(2).replace(/\.?0+$/, "")} GB`
+                : b >= 1e6 ? `${(b / 1e6).toFixed(1).replace(/\.0$/, "")} MB`
+                : `${(b / 1e3).toFixed(1).replace(/\.0$/, "")} KB`;
+            const ans = fmtSize(bytes);
+            return {
+                answer: ans,
+                copyValue: ans,
+                detail: `${brM[1]} ${brM[2].toUpperCase()} for ${brM[3]} ${brM[4]} (${(bytes / (1024 * 1024)).toFixed(1)} MiB)`,
+                category: "Conversion",
+                icon: "accessories-calculator",
             };
         }
     }
