@@ -22,7 +22,9 @@ Item {
     property bool includeTrash: false
     property bool includeSent: false
     property var rules: [{ field: "From", op: "contains", value: "" }]
+    property string editingId: ""
     signal created(string name, string matchMode, var rules, bool includeTrash, bool includeSent)
+    signal updated(string id, string name, string matchMode, var rules, bool includeTrash, bool includeSent)
 
     readonly property bool canConfirm: nameInput.text.trim().length > 0
     readonly property int extraRowsHeight: showRules ? Math.max(0, (rules.length - 1) * 28) : 0
@@ -39,6 +41,7 @@ Item {
     readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
 
     function open() {
+        editingId = "";
         nameInput.text = "";
         matchMode = "any";
         matchMenuOpen = false;
@@ -49,17 +52,39 @@ Item {
         nameInput.forceActiveFocus();
     }
 
+    function openEdit(smb) {
+        if (!smb) return;
+        editingId = String(smb.id || "");
+        nameInput.text = String(smb.name || "");
+        matchMode = smb.matchMode === "all" ? "all" : "any";
+        matchMenuOpen = false;
+        includeTrash = Boolean(smb.includeTrash);
+        includeSent = Boolean(smb.includeSent);
+        const src = Array.isArray(smb.rules) && smb.rules.length > 0 ? smb.rules : [{ field: "From", op: "contains", value: "" }];
+        rules = src.map(r => ({ field: String(r.field || "From"), op: String(r.op || "contains"), value: String(r.value || "") }));
+        visible = true;
+        nameInput.forceActiveFocus();
+        nameInput.selectAll();
+    }
+
     function dismiss() {
         matchMenuOpen = false;
+        editingId = "";
         visible = false;
     }
 
     function submit() {
         const trimmed = nameInput.text.trim();
         if (trimmed === "") return;
+        const id = editingId;
+        const copyRules = rules.map(r => ({ field: String(r.field || "From"), op: String(r.op || "contains"), value: String(r.value || "") }));
         matchMenuOpen = false;
+        editingId = "";
         visible = false;
-        created(trimmed, matchMode, rules, includeTrash, includeSent);
+        if (id !== "")
+            updated(id, trimmed, matchMode, copyRules, includeTrash, includeSent);
+        else
+            created(trimmed, matchMode, copyRules, includeTrash, includeSent);
     }
 
     function addRule(afterIdx) {
