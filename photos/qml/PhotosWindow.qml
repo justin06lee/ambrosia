@@ -602,6 +602,11 @@ Window {
     function newSmartAlbum() {
         smartAlbumSheet.open();
     }
+    function editSmartAlbum(id) {
+        const found = Library.smartAlbums.find(s => s.id === id);
+        if (found)
+            smartAlbumSheet.openEdit(found);
+    }
     function deleteSmartAlbum(id) {
         if (source === "smart:" + id)
             go("library");
@@ -853,9 +858,16 @@ Window {
         id: photoMenu
         Platform.MenuItem { text: "Get Info"; onTriggered: info.show() }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Edit Photo"; visible: !win.filmOpen; onTriggered: win.toggleEditMode() }
+        Platform.MenuItem { text: "Auto Enhance"; visible: !win.filmOpen; onTriggered: win.autoEnhancePicked() }
+        Platform.MenuItem { text: "Copy Adjustments"; visible: !win.filmOpen; onTriggered: win.copyAdjustments() }
+        Platform.MenuItem { text: "Paste Adjustments"; visible: !win.filmOpen && win.copiedAdjustments !== null; onTriggered: win.pasteAdjustments() }
+        Platform.MenuItem { text: "Revert to Original"; visible: !win.filmOpen; onTriggered: win.revertEditsPicked() }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: win.targetFavorite ? "Unfavorite" : "Favorite"; onTriggered: win.toggleFavorite() }
         Platform.MenuItem { text: "Rotate Left"; onTriggered: win.rotate(true) }
         Platform.MenuItem { text: "Rotate Right"; onTriggered: win.rotate(false) }
+        Platform.MenuItem { text: win.named(win.targetCount === 1 ? "Duplicate 1 Photo" : "Duplicate " + win.targetCount + " Photos"); onTriggered: win.duplicatePicked() }
         Platform.MenuSeparator {}
         Platform.Menu {
             id: addMenu
@@ -882,8 +894,17 @@ Window {
         Platform.MenuItem { text: "Copy"; onTriggered: win.copyPicked() }
         Platform.MenuItem { text: "Copy Subject"; visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.copySubjectPicked() }
         Platform.MenuItem { text: "Copy Live Text"; visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.copyLiveTextPicked() }
+        Platform.Menu {
+            title: "Share"
+            Platform.MenuItem { text: "Mail"; onTriggered: win.sharePicked("mail") }
+            Platform.MenuItem { text: "Messages"; onTriggered: win.sharePicked("messages") }
+            Platform.MenuItem { text: "Notes"; onTriggered: win.sharePicked("notes") }
+        }
         Platform.MenuItem { text: win.named(win.targetCount === 1 ? "Export 1 Photo…" : "Export " + win.targetCount + " Photos…"); onTriggered: win.exportPicked() }
+        Platform.MenuItem { text: "Set Desktop Picture"; visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.setDesktopPicture() }
+        Platform.MenuItem { text: "Play Slideshow"; visible: win.canPlay; onTriggered: win.playSlideshow() }
         Platform.MenuItem { text: "Show in Files"; onTriggered: win.reveal() }
+        Platform.MenuItem { text: "Print…"; onTriggered: win.printPicked() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: win.named(win.source === "hidden" ? (win.targetCount === 1 ? "Unhide Photo" : "Unhide " + win.targetCount + " Photos")
@@ -1198,6 +1219,9 @@ Window {
                     win.sidebarShown = true;
                     win.go("smart:" + id);
                 }
+            }
+            onUpdated: (id, name, matchMode, rules) => {
+                Library.updateSmartAlbum(id, name, matchMode, rules);
             }
         }
         LibraryChooserSheet {

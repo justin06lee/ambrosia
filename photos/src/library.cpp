@@ -928,6 +928,32 @@ QString Library::newSmartAlbum(const QString &name, const QString &matchMode, co
     return made.id;
 }
 
+void Library::updateSmartAlbum(const QString &id, const QString &name, const QString &matchMode, const QVariantList &rules)
+{
+    SmartAlbum *target = smartAlbum(id);
+    if (!target)
+        return;
+    const QString trimmed = name.trimmed();
+    if (!trimmed.isEmpty())
+        target->name = trimmed;
+    target->matchMode = matchMode.compare(QLatin1String("any"), Qt::CaseInsensitive) == 0
+        ? QStringLiteral("any")
+        : QStringLiteral("all");
+    target->rules.clear();
+    for (const QVariant &v : rules) {
+        const QVariantMap m = v.toMap();
+        target->rules.append(SmartRule{
+            m.value(QStringLiteral("field"), QStringLiteral("Photo")).toString(),
+            m.value(QStringLiteral("op"), QStringLiteral("is")).toString(),
+            m.value(QStringLiteral("value")).toString(),
+        });
+    }
+    if (target->rules.isEmpty())
+        target->rules.append(SmartRule{QStringLiteral("Photo"), QStringLiteral("is"), QStringLiteral("favorite")});
+    save();
+    tell(true);
+}
+
 void Library::renameSmartAlbum(const QString &id, const QString &name)
 {
     SmartAlbum *which = smartAlbum(id);

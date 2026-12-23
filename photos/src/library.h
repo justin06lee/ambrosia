@@ -121,6 +121,7 @@ public:
 
     // Live Smart Albums evaluated dynamically from predicate rules.
     Q_INVOKABLE QString newSmartAlbum(const QString &name, const QString &matchMode, const QVariantList &rules);
+    Q_INVOKABLE void updateSmartAlbum(const QString &id, const QString &name, const QString &matchMode, const QVariantList &rules);
     Q_INVOKABLE void renameSmartAlbum(const QString &id, const QString &name);
     Q_INVOKABLE void deleteSmartAlbum(const QString &id);
     Q_INVOKABLE QString smartAlbumName(const QString &id) const;
