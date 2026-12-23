@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // File ▸ Publish Calendar…, pixel-matched to macOS 27.3 Calendar's
@@ -78,6 +79,21 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+    Platform.Menu {
+        id: pubMenu
+        property var targetField: null
+        Platform.MenuItem { text: "Cut"; enabled: pubMenu.targetField && pubMenu.targetField.selectedText.length > 0 && pubMenu.targetField.echoMode !== TextInput.Password; onTriggered: pubMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: pubMenu.targetField && pubMenu.targetField.selectedText.length > 0 && pubMenu.targetField.echoMode !== TextInput.Password; onTriggered: pubMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: pubMenu.targetField && pubMenu.targetField.canPaste; onTriggered: pubMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: pubMenu.targetField && pubMenu.targetField.text.length > 0; onTriggered: pubMenu.targetField.selectAll() }
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
@@ -140,7 +156,11 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -197,8 +217,15 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
+                KeyNavigation.tab: urlInput
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; pubMenu.targetField = nameInput; pubMenu.open(); }
+                }
             }
         }
 
@@ -234,8 +261,15 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
+                KeyNavigation.tab: loginInput
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; pubMenu.targetField = urlInput; pubMenu.open(); }
+                }
             }
         }
 
@@ -263,8 +297,15 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
+                KeyNavigation.tab: pwInput
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; pubMenu.targetField = loginInput; pubMenu.open(); }
+                }
             }
         }
 
@@ -295,6 +336,12 @@ Item {
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; pubMenu.targetField = pwInput; pubMenu.open(); }
+                }
             }
         }
 

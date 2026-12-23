@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Inspector Time Zone city picker sheet, pixel-matched to macOS 27.3 Calendar's
@@ -15,8 +16,8 @@ Item {
     implicitWidth: 230
     implicitHeight: 114
 
-    property string cityText: "<NO LOC>"
-    property string resolvedZone: "<NO LOC>"
+    property string cityText: matchNib ? "<NO LOC>" : ""
+    property string resolvedZone: matchNib ? "<NO LOC>" : ""
     property var cityOptions: [
         "Cupertino, United States",
         "New York, United States",
@@ -65,6 +66,12 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
@@ -95,7 +102,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: true
 
         // Bold 13pt heading "Type a city name:" (20, 8, 170×16)
@@ -159,6 +170,9 @@ Item {
                     sheet.resolvedZone = text;
                 }
                 color: sheet.labelInk
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 verticalAlignment: TextInput.AlignVCenter
@@ -166,6 +180,19 @@ Item {
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; inspTzMenu.open(); }
+                }
+                Platform.Menu {
+                    id: inspTzMenu
+                    Platform.MenuItem { text: "Cut"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: cityInput.canPaste; onTriggered: cityInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: cityInput.text.length > 0; onTriggered: cityInput.selectAll() }
+                }
             }
 
             // Inner dropdown pill (width - 23.5, y=4, 19×14, r=4)

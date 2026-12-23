@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Calendar Group Info sheet, pixel-matched to macOS 27.3 Calendar's
@@ -61,6 +62,21 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+    Platform.Menu {
+        id: groupInfoMenu
+        property var targetField: null
+        Platform.MenuItem { text: "Cut"; enabled: groupInfoMenu.targetField && groupInfoMenu.targetField.selectedText.length > 0; onTriggered: groupInfoMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: groupInfoMenu.targetField && groupInfoMenu.targetField.selectedText.length > 0; onTriggered: groupInfoMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: groupInfoMenu.targetField && groupInfoMenu.targetField.canPaste; onTriggered: groupInfoMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: groupInfoMenu.targetField && groupInfoMenu.targetField.text.length > 0; onTriggered: groupInfoMenu.targetField.selectAll() }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: sheet.dark ? "#66000000" : "#33000000"
@@ -91,7 +107,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: true
 
         // 64×64 Ambrosia blue folder glyph at (20, 20)
@@ -168,10 +188,22 @@ Item {
                 text: sheet.groupName
                 onTextChanged: sheet.groupName = text
                 color: sheet.labelInk
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
+                KeyNavigation.tab: descEdit
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; groupInfoMenu.targetField = nameInput; groupInfoMenu.open(); }
+                }
             }
         }
 
@@ -201,15 +233,25 @@ Item {
             border.color: sheet.fieldRim
 
             TextEdit {
+                id: descEdit
                 anchors.fill: parent
                 anchors.margins: 6
                 text: sheet.groupDescription
                 onTextChanged: sheet.groupDescription = text
                 color: sheet.labelInk
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 wrapMode: TextEdit.Wrap
                 clip: true
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; groupInfoMenu.targetField = descEdit; groupInfoMenu.open(); }
+                }
             }
         }
 
