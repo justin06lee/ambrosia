@@ -182,12 +182,19 @@ Item {
                 width: Look.boxWidth + 1
                 spacing: 9
                 Rectangle {
+                    id: addPhotoTile
                     width: 108.5
                     height: 72
                     radius: Look.tileRadius
                     color: Look.box
+                    activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Add Photo…")
+                    Keys.onSpacePressed: (event) => { Preferences.addWallpaperPicture(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { Preferences.addWallpaperPicture(); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { Preferences.addWallpaperPicture(); event.accepted = true; }
+                    border.width: addPhotoTile.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                    border.color: addPhotoTile.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : "transparent")
                     Glyph {
                         x: 54.25 - 18
                         y: 8
@@ -243,12 +250,19 @@ Item {
             Row {
                 spacing: 10
                 Rectangle {
+                    id: customColorTile
                     width: 48.5
                     height: 48.5
                     radius: width / 2
                     color: Look.face
+                    activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Custom Color")
+                    Keys.onSpacePressed: (event) => { Colors.show(root.isColor ? root.current : "#000000", (color) => Preferences.wallpaper = color.toString(), root.Window.window); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { Colors.show(root.isColor ? root.current : "#000000", (color) => Preferences.wallpaper = color.toString(), root.Window.window); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { Colors.show(root.isColor ? root.current : "#000000", (color) => Preferences.wallpaper = color.toString(), root.Window.window); event.accepted = true; }
+                    border.width: customColorTile.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                    border.color: customColorTile.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : "transparent")
                     Glyph {
                         anchors.centerIn: parent
                         size: 28

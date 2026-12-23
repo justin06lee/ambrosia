@@ -80,8 +80,24 @@ Page {
 
     Box {
         Item {
+            id: locationRow
             width: parent.width
             height: 42
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Location Services")
+            Keys.onSpacePressed: (event) => { locationSheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { locationSheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { locationSheet.open = true; event.accepted = true; }
+            Rectangle {
+                visible: locationRow.activeFocus
+                anchors.fill: parent
+                anchors.margins: 2
+                radius: 6
+                color: "transparent"
+                border.width: 2
+                border.color: Look.focusRing
+            }
             PaneIcon {
                 x: Look.navIconX
                 anchors.verticalCenter: parent.verticalCenter
@@ -124,6 +140,21 @@ Page {
                 required property var modelData
                 width: parent ? parent.width : Look.boxWidth
                 height: 52
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: row.modelData.name
+                Keys.onSpacePressed: (event) => { page.settings.choose("privacy-apps?" + row.modelData.id); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { page.settings.choose("privacy-apps?" + row.modelData.id); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { page.settings.choose("privacy-apps?" + row.modelData.id); event.accepted = true; }
+                Rectangle {
+                    visible: row.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    radius: 6
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Look.focusRing
+                }
                 PaneIcon {
                     x: Look.navIconX
                     anchors.verticalCenter: parent.verticalCenter

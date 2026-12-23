@@ -29,8 +29,24 @@ Page {
             service: ({ name: qsTr("VPN"), kind: "vpn", state: Network.vpn.state ?? "" })
         }
         Item {
+            id: firewallRow
             width: parent.width
             height: 52
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Firewall: ") + (page.firewallOn ? qsTr("Active") : qsTr("Inactive"))
+            Keys.onSpacePressed: (event) => { firewallSheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { firewallSheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { firewallSheet.open = true; event.accepted = true; }
+            Rectangle {
+                visible: firewallRow.activeFocus
+                anchors.fill: parent
+                anchors.margins: 2
+                radius: 6
+                color: "transparent"
+                border.width: 2
+                border.color: Look.focusRing
+            }
             PaneIcon {
                 x: 11
                 y: 12

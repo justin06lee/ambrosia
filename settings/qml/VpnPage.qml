@@ -62,6 +62,21 @@ Page {
                     name: "info"
                     size: 17
                     color: Theme.color.label.secondary
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("VPN Info")
+                    Keys.onSpacePressed: (event) => { App.openModule("kcm_networkmanagement"); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { App.openModule("kcm_networkmanagement"); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { App.openModule("kcm_networkmanagement"); event.accepted = true; }
+                    Rectangle {
+                        visible: info.activeFocus
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: 4
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Look.focusRing
+                    }
                     MouseArea { anchors.fill: parent; onClicked: App.openModule("kcm_networkmanagement") }
                 }
             }
@@ -87,8 +102,15 @@ Page {
                 height: Look.popupHeight
                 radius: Look.pushRadius
                 color: addMouse.pressed ? Look.facePressed : Look.windowFace
+                activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: qsTr("Add VPN Configuration")
+                Keys.onSpacePressed: (event) => { addMenu.openUnder(addButton); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { addMenu.openUnder(addButton); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { addMenu.openUnder(addButton); event.accepted = true; }
+                Keys.onDownPressed: (event) => { addMenu.openUnder(addButton); event.accepted = true; }
+                border.width: addButton.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                border.color: addButton.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : "transparent")
                 Glyph {
                     x: 15
                     anchors.verticalCenter: parent.verticalCenter
