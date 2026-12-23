@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QDateTime>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -26,8 +27,10 @@ struct CachedSettings {
 
 inline const CachedSettings &read()
 {
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/settings.json");
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    const QString cfg = cfgDir + QStringLiteral("/ambrosia/settings.json");
     static qint64 s_mtime = -2;
     static CachedSettings s_cache;
     const QFileInfo fi(cfg);
@@ -36,7 +39,7 @@ inline const CachedSettings &read()
         s_mtime = mt;
         s_cache = CachedSettings{};
         QFile f(cfg);
-        if (f.open(QIODevice::ReadOnly)) {
+        if (f.size() <= 1024 * 1024 && f.open(QIODevice::ReadOnly)) {
             const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
             if (obj.contains(QLatin1String("clock24")))
                 s_cache.clock24 = obj.value(QLatin1String("clock24")).toBool(false) ? 1 : 0;

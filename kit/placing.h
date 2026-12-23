@@ -129,11 +129,14 @@ public:
     {
         // The windows that were full screen when the last session ended:
         // taken (read and removed), each to be used once.
-        QFile file(fullPath());
-        if (file.open(QIODevice::ReadOnly)) {
-            m_full = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-            file.close();
-            file.remove();
+        const QString fp = fullPath();
+        if (!fp.isEmpty()) {
+            QFile file(fp);
+            if (file.open(QIODevice::ReadOnly)) {
+                m_full = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+                file.close();
+                file.remove();
+            }
         }
     }
 
@@ -216,8 +219,10 @@ private:
         const QString id = qGuiApp ? qGuiApp->sessionId() : QString();
         if (id.isEmpty())
             return QString();
-        return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/ambrosia/") + id
-            + QStringLiteral("-full");
+        QString base = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+        if (base.isEmpty())
+            base = QDir::homePath() + QStringLiteral("/.local/state");
+        return base + QStringLiteral("/ambrosia/") + id + QStringLiteral("-full");
     }
 
     // A named window closing while full screen: out of full screen first,
@@ -231,10 +236,12 @@ private:
 #ifdef KIT_PLACING_RESUMES
         if (kitKeeping()) {
             const QString path = fullPath();
-            QDir().mkpath(QFileInfo(path).path());
-            QFile file(path);
-            if (file.open(QIODevice::WriteOnly | QIODevice::Append))
-                file.write(name.toUtf8() + '\n');
+            if (!path.isEmpty()) {
+                QDir().mkpath(QFileInfo(path).path());
+                QFile file(path);
+                if (file.open(QIODevice::WriteOnly | QIODevice::Append))
+                    file.write(name.toUtf8() + '\n');
+            }
         }
 #endif
         window->setWindowStates(window->windowStates() & ~Qt::WindowFullScreen);

@@ -54,9 +54,14 @@ public:
     {
         QVariantList out;
         const QTextDocument *document = m_document ? m_document->textDocument() : nullptr;
-        if (!document || m_start >= m_end)
+        const QAbstractTextDocumentLayout *layout = document ? document->documentLayout() : nullptr;
+        if (!document || !layout)
             return out;
-        const QAbstractTextDocumentLayout *layout = document->documentLayout();
+        const int maxPos = qMax(0, document->characterCount() - 1);
+        const int start = qBound(0, m_start, maxPos);
+        const int end = qBound(0, m_end, maxPos);
+        if (start >= end)
+            return out;
         const qreal across = document->textWidth() > 0 ? document->textWidth() : layout->documentSize().width();
         const qreal outerLeft = document->documentMargin(), outerRight = across - document->documentMargin();
         // Cells selected together (a selection from one cell into
@@ -65,8 +70,8 @@ public:
         // line of each, from edge to edge of its text.
         if (m_cells) {
             QTextCursor chosen(m_document->textDocument());
-            chosen.setPosition(m_start);
-            chosen.setPosition(m_end, QTextCursor::KeepAnchor);
+            chosen.setPosition(start);
+            chosen.setPosition(end, QTextCursor::KeepAnchor);
             if (chosen.hasComplexSelection()) {
                 int row = 0, rows = 0, column = 0, columns = 0;
                 chosen.selectedTableCells(&row, &rows, &column, &columns);
@@ -108,7 +113,7 @@ public:
             last = QRectF();
             open = false;
         };
-        for (QTextBlock block = document->findBlock(m_start); block.isValid() && block.position() < m_end; block = block.next()) {
+        for (QTextBlock block = document->findBlock(start); block.isValid() && block.position() < end; block = block.next()) {
             const QRectF bounds = layout->blockBoundingRect(block);
             if (bounds.bottom() < m_top) {
                 flush();
@@ -141,14 +146,14 @@ public:
                 // The line's characters, and for a paragraph's last line
                 // the mark that ends it.
                 const int from = first + line.textStart(), to = closing ? mark : from + line.textLength();
-                if (m_start >= (closing ? to + 1 : to) || m_end <= from) {
-                    if (m_end <= from)
+                if (start >= (closing ? to + 1 : to) || end <= from) {
+                    if (end <= from)
                         break;
                     continue;
                 }
-                const bool before = m_start < from, after = m_end > to;
-                const qreal x0 = before ? left : origin.x() + line.cursorToX(m_start - first);
-                const qreal x1 = after ? right : origin.x() + line.cursorToX(qMin(m_end, to) - first);
+                const bool before = start < from, after = end > to;
+                const qreal x0 = before ? left : origin.x() + line.cursorToX(start - first);
+                const qreal x1 = after ? right : origin.x() + line.cursorToX(qMin(end, to) - first);
                 const qreal y = origin.y() + line.y();
                 QRectF rect(qMin(x0, x1), y, qAbs(x1 - x0), line.height());
                 // What lies between this line and the one before, when
