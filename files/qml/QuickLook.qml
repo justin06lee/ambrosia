@@ -563,6 +563,43 @@ Window {
                     wheel.accepted = true;
                 }
             }
+            // macOS 27 Quick Look Live Text (OCR) pill button on raster images
+            Rectangle {
+                id: qlLiveTextPill
+                property string feedback: ""
+                Timer {
+                    id: qlLiveTextReset
+                    interval: 2400
+                    onTriggered: qlLiveTextPill.feedback = ""
+                }
+                visible: look.picture && shown.status === Image.Ready && !/\.pdf$/i.test(info.name)
+                anchors { right: parent.right; bottom: parent.bottom; margins: 12 }
+                width: qlLtLbl.implicitWidth + 20
+                height: 28
+                radius: 14
+                color: qlLtMa.containsMouse ? "#e8222226" : "#cc161618"
+                border.width: 0.5
+                border.color: Qt.rgba(1, 1, 1, 0.24)
+                Label {
+                    id: qlLtLbl
+                    anchors.centerIn: parent
+                    text: qlLiveTextPill.feedback !== "" ? qlLiveTextPill.feedback : "Live Text"
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: "#ffffff"
+                }
+                MouseArea {
+                    id: qlLtMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        const extracted = FileOps.copyLiveText(info.url);
+                        qlLiveTextPill.feedback = extracted !== "" ? "Copied Live Text" : "No Text Found";
+                        qlLiveTextReset.restart();
+                    }
+                }
+            }
         }
         Rectangle {
             id: pictureMask
