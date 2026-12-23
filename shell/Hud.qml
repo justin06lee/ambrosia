@@ -38,6 +38,8 @@ Scope {
     }
 
     function popVolume() {
+        if (!Settings.uiSoundEffects)
+            return;
         const now = Date.now();
         if (now - lastPopMs >= 90) {
             lastPopMs = now;
@@ -110,20 +112,28 @@ Scope {
             return;
         }
         const said = call?.payload?.data ?? [];
+        const clamp01 = v => {
+            const n = Number(v);
+            return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
+        };
         switch (call?.member) {
-        case "volumeChanged":
+        case "volumeChanged": {
             // Percent, and what counts as full (150 with "raise maximum volume").
-            show(said[0] > 0 ? "speaker" : "speakerOff", said[0] / (said[1] > 0 ? said[1] : 100), "", "volume");
-            if (said[0] > 0)
+            const v = Number(said[0]) || 0;
+            const max = Number(said[1]) > 0 ? Number(said[1]) : 100;
+            show(v > 0 ? "speaker" : "speakerOff", clamp01(v / max), "", "volume");
+            if (v > 0)
                 popVolume();
             break;
+        }
         case "brightnessChanged":
         case "keyboardBrightnessChanged":
-            show("sun", said[0] / 100, "", "brightness");
+            show("sun", clamp01((Number(said[0]) || 0) / 100), "", "brightness");
             break;
         case "microphoneVolumeChanged": {
-            const max = said[1] > 0 ? said[1] : 100;
-            show("mic", said[0] > 0 ? said[0] / max : 0, "", "mic");
+            const v = Number(said[0]) || 0;
+            const max = Number(said[1]) > 0 ? Number(said[1]) : 100;
+            show("mic", v > 0 ? clamp01(v / max) : 0, "", "mic");
             break;
         }
         case "kbdLayoutChanged":
