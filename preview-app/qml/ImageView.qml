@@ -223,6 +223,12 @@ Item {
         burn(index);
         changed(App.flip(source, quarter, sideways), quarter);
     }
+    function removeBackground() {
+        if (!editable)
+            return;
+        burn(index);
+        changed(App.removeBackground(source, quarter), quarter);
+    }
     function resize(width, height, dpi, resample) {
         if (!editable)
             return;

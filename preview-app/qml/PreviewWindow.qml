@@ -767,6 +767,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: win.editable; onActivated: win.act("adjustColor", win.adjustColor); onActivatedAmbiguously: win.act("adjustColor", win.adjustColor) }
     Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.canMarkup || win.markupShown; onActivated: win.act("markup", win.toggleMarkup); onActivatedAmbiguously: win.act("markup", win.toggleMarkup) }
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.editable; onActivated: win.act("crop", () => win.view.crop()); onActivatedAmbiguously: win.act("crop", () => win.view.crop()) }
+    Shortcut { sequences: ["Ctrl+Shift+K", "Meta+Shift+K"]; enabled: win.editable; onActivated: win.act("removeBackground", () => win.view.removeBackground()); onActivatedAmbiguously: win.act("removeBackground", () => win.view.removeBackground()) }
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")) }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
     Shortcut { sequences: ["Ctrl+A", "Meta+A"]; onActivated: win.act("selectAll", win.selectAll); onActivatedAmbiguously: win.act("selectAll", win.selectAll) }

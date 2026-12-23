@@ -189,6 +189,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Flip Horizontal"; enabled: bar.preview.editable; onTriggered: bar.view.flip(true) }
         Platform.MenuItem { text: "Flip Vertical"; enabled: bar.preview.editable; onTriggered: bar.view.flip(false) }
         Platform.MenuItem { text: "Crop"; shortcut: "Ctrl+K"; enabled: bar.preview.editable && (bar.view?.selected ?? false); onTriggered: bar.preview.act("crop", () => bar.view.crop()) }
+        Platform.MenuItem { text: "Remove Background"; shortcut: "Ctrl+Shift+K"; enabled: bar.preview.editable; onTriggered: bar.preview.act("removeBackground", () => bar.view.removeBackground()) }
     }
     Menu {
         title: "Window"
