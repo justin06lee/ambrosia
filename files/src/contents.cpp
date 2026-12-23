@@ -77,12 +77,16 @@ struct Searcher {
         }
         const size_t k = needle.size();
         size_t keep = 0;
+        size_t totalRead = 0;
         bool first = true, hit = false;
         for (;;) {
             const ssize_t n = ::read(fd, buffer.data() + keep, Chunk);
             if (n < 0 && errno == EINTR)
                 continue;
             if (n <= 0)
+                break;
+            totalRead += size_t(n);
+            if (totalRead > size_t(MaxSize))
                 break;
             // A NUL near the start: a binary file, which rg skips too.
             if (first && memchr(buffer.data() + keep, 0, std::min<size_t>(size_t(n), 8192)))
@@ -126,6 +130,8 @@ struct Searcher {
                 break;
             for (long offset = 0; offset < n && !over();) {
                 const auto *d = reinterpret_cast<const Dirent64 *>(names + offset);
+                if (d->reclen == 0 || offset + long(d->reclen) > n)
+                    break;
                 offset += d->reclen;
                 // Hidden items, and the folders rg's ignore files usually leave out.
                 if (d->name[0] == '.' || !strcmp(d->name, "node_modules") || !strcmp(d->name, "__pycache__"))
@@ -163,7 +169,7 @@ void Contents::search(const QString &text, const QStringList &dirs, const std::a
 {
     std::string needle = text.toUtf8().toStdString();
     std::transform(needle.begin(), needle.end(), needle.begin(), lower);
-    if (needle.empty())
+    if (needle.empty() || needle.size() > (64 << 10))
         return;
     // Gentle on the disk and the processor: this thread only.
     setpriority(PRIO_PROCESS, gettid(), 15);

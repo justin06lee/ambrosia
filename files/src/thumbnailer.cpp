@@ -158,6 +158,8 @@ Kind kindOf(const QString &name)
              || type.startsWith(QLatin1String("application/vnd.ms-word.")) || type.startsWith(QLatin1String("application/vnd.ms-excel.sheet."))
              || type.startsWith(QLatin1String("application/vnd.ms-powerpoint.")))
         kind = Kind::Office;
+    if (kinds.size() >= 2048)
+        kinds.clear();
     kinds.insert(ext, kind);
     return kind;
 }
@@ -251,7 +253,7 @@ Exif readExif(const QByteArray &head)
                     }
                     ifd = u32(base + 2 + 12 * count);
                 }
-                if (offset && size && tiff + qsizetype(offset) + qsizetype(size) <= end)
+                if (offset && size && size <= (512 << 10) && tiff + qsizetype(offset) + qsizetype(size) <= end)
                     exif.thumb = head.mid(tiff + offset, size);
             }
         }
@@ -379,6 +381,8 @@ void blurAlpha(QImage &image, int r)
 // shape, unframed.
 QImage framed(const QImage &image, int box, bool page = false)
 {
+    if (box <= 0)
+        return {};
     QImage out(box, box, QImage::Format_ARGB32_Premultiplied);
     out.fill(Qt::transparent);
     if (image.isNull())
@@ -809,7 +813,7 @@ QQuickImageResponse *Thumbnailer::requestImageResponse(const QString &id, const 
     job->row = parts.mid(2).contains(QLatin1String("row"));
     job->uri = QUrl::fromLocalFile(job->path).toString(QUrl::FullyEncoded);
     if (requestedSize.isValid() && !requestedSize.isEmpty())
-        job->box = std::max(requestedSize.width(), requestedSize.height());
+        job->box = std::clamp(std::max(requestedSize.width(), requestedSize.height()), 16, 2048);
     auto *response = new Response(job);
     Pool::instance().add(job);
     return response;
