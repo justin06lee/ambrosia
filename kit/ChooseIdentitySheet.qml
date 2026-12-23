@@ -46,6 +46,7 @@ Rectangle {
         x: 16; y: 9; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = "#3ba9ea"
             ctx.beginPath()

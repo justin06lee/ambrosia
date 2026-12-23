@@ -318,7 +318,7 @@ Window {
             id: page
             y: prefs.headerHeight + 0.5
             width: parent.width
-            sourceComponent: prefs.tabs[prefs.current]?.page ?? null
+            sourceComponent: (Array.isArray(prefs.tabs) && prefs.current >= 0 && prefs.current < prefs.tabs.length) ? (prefs.tabs[prefs.current]?.page ?? null) : null
         }
 
         // In-window Help sheet triggered by tab HelpCircle (?) buttons.
