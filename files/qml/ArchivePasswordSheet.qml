@@ -15,6 +15,7 @@ Rectangle {
     property bool dark: Theme.dark
     property string promptText: "Prompt"
     property string password: ""
+    onPasswordChanged: if (pwdInput.text !== password) pwdInput.text = password
     property bool storeInKeychain: true
 
     signal cancelClicked()
@@ -54,11 +55,14 @@ Rectangle {
         border.width: 1
         border.color: root.fieldBorder
         TextInput {
+            id: pwdInput
             x: 8; y: 0; width: parent.width - 16; height: 26
             echoMode: TextInput.Password
             Accessible.passwordEdit: true
             text: root.password
             onTextChanged: root.password = text
+            onAccepted: root.okClicked(root.password, root.storeInKeychain)
+            Keys.onEscapePressed: root.cancelClicked()
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13

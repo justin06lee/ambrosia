@@ -13,9 +13,13 @@ Item {
 
     property string headingText: "Set up a password to open this Note:"
     property string oldPassword: ""
+    onOldPasswordChanged: if (oldPwdInput.text !== oldPassword) oldPwdInput.text = oldPassword
     property string newPassword: ""
+    onNewPasswordChanged: if (newPwdInput.text !== newPassword) newPwdInput.text = newPassword
     property string verifyPassword: ""
+    onVerifyPasswordChanged: if (verifyPwdInput.text !== verifyPassword) verifyPwdInput.text = verifyPassword
     property string passwordHint: ""
+    onPasswordHintChanged: if (hintInput.text !== passwordHint) hintInput.text = passwordHint
     property string oldPwStatus: matchNib ? "Do not localize" : ""
     property string mismatchWarning: matchNib ? "The passwords don\u2019t match." : ""
     property string importantNotice: "IMPORTANT: If you forget this password, you won\u2019t be able to view your locked notes."
@@ -84,6 +88,7 @@ Item {
         }
 
         TextInput {
+            id: oldPwdInput
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 6
@@ -143,6 +148,7 @@ Item {
         }
 
         TextInput {
+            id: newPwdInput
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 6
@@ -202,6 +208,7 @@ Item {
         }
 
         TextInput {
+            id: verifyPwdInput
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 6
@@ -250,6 +257,7 @@ Item {
         }
 
         TextEdit {
+            id: hintInput
             anchors.fill: parent
             anchors.margins: 6
             text: root.passwordHint

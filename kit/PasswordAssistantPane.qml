@@ -17,6 +17,7 @@ Rectangle {
     property bool activeControls: true
     property string passwordType: "Manual"
     property string suggestion: ""
+    onSuggestionChanged: if (sugInput.text !== suggestion) sugInput.text = suggestion
     property int passwordLength: 12
     property int minLength: 8
     property int maxLength: 31

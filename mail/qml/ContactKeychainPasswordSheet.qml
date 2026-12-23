@@ -16,6 +16,7 @@ Rectangle {
     property string descriptionText: "<Panel Description>\n<Do Not Localize>"
     property string reasonText: "<Panel Reason>\n<Do Not Localize>"
     property string passwordText: ""
+    onPasswordTextChanged: if (pwdInput.text !== passwordText) pwdInput.text = passwordText
     property bool rememberInKeychain: false
 
     signal cancelClicked()
@@ -77,10 +78,13 @@ Rectangle {
         x: 102; y: 122; width: 215; height: 26; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
+            id: pwdInput
             x: 6; y: 0; width: parent.width - 12; height: parent.height
             text: root.passwordText; echoMode: TextInput.Password; Accessible.passwordEdit: true; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: TextInput.AlignVCenter
             onTextChanged: root.passwordText = text
+            onAccepted: root.okClicked()
+            Keys.onEscapePressed: root.cancelClicked()
         }
     }
 

@@ -15,6 +15,7 @@ Item {
     property string messageText: "Message Text"
     property string informativeText: "Informative Text"
     property string password: ""
+    onPasswordChanged: if (pwdInput.text !== password) pwdInput.text = password
     property string cancelText: "Cancel"
     property string unlockText: "Unlock"
 
@@ -170,6 +171,7 @@ Item {
             clip: true
             onTextChanged: root.password = text
             onAccepted: root.unlocked(root.password)
+            Keys.onEscapePressed: root.cancelled()
         }
     }
 

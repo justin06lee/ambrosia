@@ -19,7 +19,9 @@ Item {
     property string explanationText: "Enter your Apple Account and password to access your Apple Music library and store purchases."
     property string errorText: ""
     property string accountText: ""
+    onAccountTextChanged: if (acctInput.text !== accountText) acctInput.text = accountText
     property string passwordText: ""
+    onPasswordTextChanged: if (storePwInput.text !== passwordText) storePwInput.text = passwordText
     property bool rememberPassword: true
     property string checkboxLabel: "Remember this password"
     property var onSignIn: null
