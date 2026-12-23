@@ -14,6 +14,8 @@
 #include <QDBusReply>
 #include <QDBusVariant>
 #include <QDateTime>
+#include <QDir>
+#include <QFile>
 #include <algorithm>
 
 using namespace Qt::StringLiterals;
@@ -84,6 +86,21 @@ int defaultSleepAfter(const QString &source)
 {
     return source == u"AC" ? 900 : source == u"Battery" ? 600 : 300;
 }
+
+int sysfsBatteryCycleCount()
+{
+    const QDir ps(u"/sys/class/power_supply"_s);
+    for (const QString &entry : ps.entryList({u"BAT*"_s, u"macsmc-battery"_s}, QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
+        QFile f(ps.filePath(entry + u"/cycle_count"_s));
+        if (f.open(QIODevice::ReadOnly)) {
+            bool ok = false;
+            const int n = QString::fromLatin1(f.readAll()).trimmed().toInt(&ok);
+            if (ok && n > 0)
+                return n;
+        }
+    }
+    return -1;
+}
 }
 
 Power::Power(QObject *parent)
@@ -131,7 +148,9 @@ void Power::read()
         const double capacity = busProperty(upower, m_battery, device, u"Capacity"_s).toDouble();
         m_capacity = capacity > 0 ? qRound(capacity) : -1;
         const QVariant cyclesVar = busProperty(upower, m_battery, device, u"ChargeCycles"_s);
-        const int cycles = cyclesVar.isValid() ? cyclesVar.toInt() : -1;
+        int cycles = cyclesVar.isValid() ? cyclesVar.toInt() : -1;
+        if (cycles < 0)
+            cycles = sysfsBatteryCycleCount();
         m_chargeCycles = cycles >= 0 ? cycles : -1;
         m_energyRate = busProperty(upower, m_battery, device, u"EnergyRate"_s).toDouble();
         m_chargeLimitSupported = busProperty(upower, m_battery, device, u"ChargeThresholdSupported"_s).toBool();
