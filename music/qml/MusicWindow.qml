@@ -201,6 +201,14 @@ Window {
         const pl = Library.playlists.find(p => p.id === selectedPlaylist);
         playlistDescSheet.open(pl ? pl.name : "Playlist Description", "");
     }
+    function renamePlaylistPrompt(plId, currentName) {
+        if (!plId) return;
+        promptShortStringSheet.open("Playlist Name:", currentName || "", val => {
+            const trimmed = String(val || "").trim();
+            if (trimmed !== "")
+                Library.renamePlaylist(plId, trimmed);
+        });
+    }
     function openConvertID3() { convertID3Sheet.open(); }
     function openBurnSettings() { burnSettingsSheet.open(); }
     function openHomeSharing() { homeSharingSheet.open("My Library"); }
@@ -466,6 +474,7 @@ Window {
             selectedPlaylist: win.selectedPlaylist
             onNavigate: (sec, pl) => win.go(sec, pl)
             onNewPlaylistRequested: win.createNewPlaylist()
+            onRenamePlaylistRequested: (plId, name) => win.renamePlaylistPrompt(plId, name)
             onExportPlaylistRequested: plId => {
                 win.go("playlist", plId);
                 win.exportSelectedPlaylist();
@@ -1034,7 +1043,21 @@ Window {
                                     renderType: Text.NativeRendering
                                 }
                             }
-                            MouseArea { anchors.fill: parent; onClicked: win.selectedArtist = modelData.artist }
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onPressed: mouse => {
+                                    if (mouse.button === Qt.RightButton) {
+                                        win.selectedArtist = modelData.artist;
+                                        artistContextMenu.artistName = modelData.artist;
+                                        artistContextMenu.open();
+                                    }
+                                }
+                                onClicked: mouse => {
+                                    if (mouse.button === Qt.LeftButton)
+                                        win.selectedArtist = modelData.artist;
+                                }
+                            }
                         }
                     }
 
@@ -1092,7 +1115,21 @@ Window {
                             Glyph { anchors.centerIn: parent; name: "playlists"; width: 38; height: 38; color: Look.accent }
                         }
                         Text { y: 170; width: 164; elide: Text.ElideRight; text: modelData.name; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
-                        MouseArea { anchors.fill: parent; onClicked: win.go("playlist", modelData.id) }
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onPressed: mouse => {
+                                if (mouse.button === Qt.RightButton) {
+                                    playlistGridMenu.targetId = modelData.id;
+                                    playlistGridMenu.targetName = modelData.name;
+                                    playlistGridMenu.open();
+                                }
+                            }
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.LeftButton)
+                                    win.go("playlist", modelData.id);
+                            }
+                        }
                     }
                 }
             }
@@ -1260,7 +1297,21 @@ Window {
                                 MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Library.removeFromQueue(index) }
                             }
                         }
-                        MouseArea { anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: parent.right; rightMargin: 28 } onClicked: Library.playQueueAt(index) }
+                        MouseArea {
+                            anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: parent.right; rightMargin: 28 }
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onPressed: mouse => {
+                                if (mouse.button === Qt.RightButton) {
+                                    queueContextMenu.queueIdx = index;
+                                    queueContextMenu.track = modelData;
+                                    queueContextMenu.open();
+                                }
+                            }
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.LeftButton)
+                                    Library.playQueueAt(index);
+                            }
+                        }
                     }
                 }
             }
@@ -1285,7 +1336,7 @@ Window {
             readonly property var track: Library.currentTrack
             readonly property bool hasTrack: !!(track && track.path)
             readonly property bool isFav: hasTrack && (Library.favorites, Library.isFavorite(track.path))
-            readonly property real progress: Library.durationMs > 0 ? Math.max(0, Math.min(1, Library.positionMs / Library.durationMs)) : 0
+            readonly property real progress: Library.duration > 0 ? Math.max(0, Math.min(1, Library.position / Library.duration)) : 0
 
             DragHandler {
                 target: null
@@ -1305,13 +1356,13 @@ Window {
 
                 Image {
                     anchors.fill: parent
-                    source: (miniView.track && miniView.track.artwork) ? miniView.track.artwork : ""
+                    source: (miniView.track && miniView.track.art) ? miniView.track.art : ""
                     fillMode: Image.PreserveAspectCrop
                     visible: status === Image.Ready
                 }
                 Text {
                     anchors.centerIn: parent
-                    visible: !miniView.track || !miniView.track.artwork
+                    visible: !miniView.track || !miniView.track.art
                     text: "♫"
                     font.pixelSize: 28
                     color: Look.tertiary
@@ -1396,9 +1447,9 @@ Window {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        enabled: miniView.hasTrack && Library.durationMs > 0
+                        enabled: miniView.hasTrack && Library.duration > 0
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: mouse => Library.seek(Math.round(Math.max(0, Math.min(1, mouse.x / Math.max(1, width))) * Library.durationMs))
+                        onClicked: mouse => Library.seek(Math.round(Math.max(0, Math.min(1, mouse.x / Math.max(1, width))) * Library.duration))
                     }
                 }
 
@@ -2347,7 +2398,18 @@ Window {
                                 MouseArea {
                                     id: qRowMa
                                     anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                                    onClicked: Library.playQueueAt(parent.index)
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    onPressed: mouse => {
+                                        if (mouse.button === Qt.RightButton) {
+                                            queueContextMenu.queueIdx = parent.index;
+                                            queueContextMenu.track = parent.modelData;
+                                            queueContextMenu.open();
+                                        }
+                                    }
+                                    onClicked: mouse => {
+                                        if (mouse.button === Qt.LeftButton)
+                                            Library.playQueueAt(parent.index);
+                                    }
                                 }
                             }
                         }
@@ -2555,6 +2617,191 @@ Window {
             text: "Copy Album Info"
             enabled: albumContextMenu.album !== null
             onTriggered: App.copyText((albumContextMenu.album.album || "") + (albumContextMenu.album.artist ? (" — " + albumContextMenu.album.artist) : ""))
+        }
+    }
+
+    Platform.Menu {
+        id: artistContextMenu
+        property string artistName: ""
+        readonly property var artistTracks: artistName !== "" ? Library.tracksForArtist(artistName) : []
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+
+        Platform.MenuItem {
+            text: "Play"
+            enabled: artistContextMenu.artistTracks.length > 0
+            onTriggered: Library.playFromList(artistContextMenu.artistTracks, 0)
+        }
+        Platform.MenuItem {
+            text: "Shuffle"
+            enabled: artistContextMenu.artistTracks.length > 0
+            onTriggered: {
+                Library.shuffle = true;
+                Library.playFromList(artistContextMenu.artistTracks, 0);
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Play Next"
+            enabled: artistContextMenu.artistTracks.length > 0
+            onTriggered: {
+                const list = artistContextMenu.artistTracks;
+                for (let i = list.length - 1; i >= 0; --i)
+                    if (list[i]?.path) Library.playNext(list[i].path);
+            }
+        }
+        Platform.MenuItem {
+            text: "Play Later"
+            enabled: artistContextMenu.artistTracks.length > 0
+            onTriggered: {
+                const list = artistContextMenu.artistTracks;
+                for (let i = 0; i < list.length; ++i)
+                    if (list[i]?.path) Library.addToQueue(list[i].path);
+            }
+        }
+        Platform.Menu {
+            id: artistAddPlMenu
+            title: "Add to Playlist"
+            enabled: artistContextMenu.artistTracks.length > 0
+            Instantiator {
+                model: Library.playlists
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    onTriggered: {
+                        for (const tr of artistContextMenu.artistTracks)
+                            if (tr.path) Library.addToPlaylist(modelData.id, tr.path);
+                    }
+                }
+                onObjectAdded: (idx, obj) => artistAddPlMenu.insertItem(idx, obj)
+                onObjectRemoved: (idx, obj) => artistAddPlMenu.removeItem(obj)
+            }
+            Platform.MenuSeparator { visible: Library.playlists.length > 0 }
+            Platform.MenuItem {
+                text: "New Playlist"
+                onTriggered: {
+                    const plId = Library.createPlaylist(artistContextMenu.artistName || "New Playlist");
+                    if (plId) {
+                        for (const tr of artistContextMenu.artistTracks)
+                            if (tr.path) Library.addToPlaylist(plId, tr.path);
+                    }
+                }
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Copy Artist Name"
+            enabled: artistContextMenu.artistName !== ""
+            onTriggered: App.copyText(artistContextMenu.artistName)
+        }
+    }
+
+    Platform.Menu {
+        id: playlistGridMenu
+        property string targetId: ""
+        property string targetName: ""
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+
+        Platform.MenuItem {
+            text: "Open Playlist"
+            enabled: playlistGridMenu.targetId !== ""
+            onTriggered: win.go("playlist", playlistGridMenu.targetId)
+        }
+        Platform.MenuItem {
+            text: "Play"
+            enabled: playlistGridMenu.targetId !== ""
+            onTriggered: {
+                const list = Library.tracksForPlaylist(playlistGridMenu.targetId);
+                if (list.length > 0) Library.playFromList(list, 0);
+            }
+        }
+        Platform.MenuItem {
+            text: "Shuffle"
+            enabled: playlistGridMenu.targetId !== ""
+            onTriggered: {
+                const list = Library.tracksForPlaylist(playlistGridMenu.targetId);
+                if (list.length > 0) {
+                    Library.shuffle = true;
+                    Library.playFromList(list, 0);
+                }
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Play Next"
+            enabled: playlistGridMenu.targetId !== ""
+            onTriggered: {
+                const list = Library.tracksForPlaylist(playlistGridMenu.targetId);
+                for (let i = list.length - 1; i >= 0; --i)
+                    if (list[i]?.path) Library.playNext(list[i].path);
+            }
+        }
+        Platform.MenuItem {
+            text: "Play Later"
+            enabled: playlistGridMenu.targetId !== ""
+            onTriggered: {
+                const list = Library.tracksForPlaylist(playlistGridMenu.targetId);
+                for (let i = 0; i < list.length; ++i)
+                    if (list[i]?.path) Library.addToQueue(list[i].path);
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Rename Playlist…"
+            enabled: playlistGridMenu.targetId !== ""
+            onTriggered: win.renamePlaylistPrompt(playlistGridMenu.targetId, playlistGridMenu.targetName)
+        }
+        Platform.MenuItem {
+            text: "Export Playlist…"
+            enabled: playlistGridMenu.targetId !== ""
+            onTriggered: {
+                win.go("playlist", playlistGridMenu.targetId);
+                win.exportSelectedPlaylist();
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Delete Playlist"
+            enabled: playlistGridMenu.targetId !== ""
+            onTriggered: Library.deletePlaylist(playlistGridMenu.targetId)
+        }
+    }
+
+    Platform.Menu {
+        id: queueContextMenu
+        property int queueIdx: -1
+        property var track: ({})
+        readonly property string trackPath: String(track?.path || "")
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+
+        Platform.MenuItem {
+            text: "Play Now"
+            enabled: queueContextMenu.queueIdx >= 0
+            onTriggered: Library.playQueueAt(queueContextMenu.queueIdx)
+        }
+        Platform.MenuItem {
+            text: "Remove from Playing Next"
+            enabled: queueContextMenu.queueIdx >= 0
+            onTriggered: Library.removeFromQueue(queueContextMenu.queueIdx)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Get Info"
+            enabled: queueContextMenu.trackPath !== ""
+            onTriggered: win.openSongInfo(queueContextMenu.track)
+        }
+        Platform.MenuItem {
+            text: "Show in Files"
+            enabled: queueContextMenu.trackPath !== ""
+            onTriggered: App.revealInFiles(queueContextMenu.trackPath)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Clear Playing Next"
+            enabled: Library.queue.length > 0
+            onTriggered: Library.clearQueue()
         }
     }
 }
