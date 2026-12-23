@@ -384,7 +384,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 visible: person.faceless || photo.status !== Image.Ready
-                                text: person.shown.split(/\s+/).slice(0, 2).map(word => word.charAt(0).toUpperCase()).join("")
+                                text: person.shown.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => word.charAt(0).toUpperCase()).join("")
                                 color: root.ink
                                 font.family: Theme.uiFont
                                 font.pixelSize: Math.max(1, Math.round(parent.width * 0.38))
@@ -547,7 +547,7 @@ Item {
                     anchors.right: go.visible ? go.left : (hintBtn.visible ? hintBtn.left : parent.right)
                     anchors.rightMargin: (go.visible || hintBtn.visible ? 6 : 10) * root.u
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: keyboard.capsLock
+                    visible: typeof keyboard !== "undefined" && keyboard && Boolean(keyboard.capsLock)
                     size: 16 * root.u
                     color: root.faint
                     path: "M12 4.5 5 12h4v3.5h6V12h4zM9 18.5h6"
@@ -563,6 +563,8 @@ Item {
                     height: width
                     radius: width / 2
                     color: Qt.alpha(root.ink, hintArea.pressed ? 0.30 : (root.hintRevealed ? 0.24 : 0.16))
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Show Password Hint"
                     Text {
                         anchors.centerIn: parent
                         text: "?"
@@ -588,6 +590,8 @@ Item {
                     height: width
                     radius: width / 2
                     color: Qt.alpha(root.ink, goArea.pressed ? 0.3 : 0.16)
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Submit Password"
                     Glyph {
                         anchors.centerIn: parent
                         size: 14 * root.u
@@ -733,7 +737,7 @@ Item {
                     text: parent.parent.layoutShort
                     color: root.ink
                     font.family: Theme.uiFont
-                    font.pixelSize: Math.round(11 * root.u)
+                    font.pixelSize: Math.max(1, Math.round(11 * root.u))
                     font.weight: Font.DemiBold
                 }
                 MouseArea {

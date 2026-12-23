@@ -15,7 +15,7 @@ while IFS= read -r profile; do
     [ -f "$dir/$profile" ] && [ -r "$dir/$profile" ] || continue
     while IFS= read -r binding; do
       case $binding in
-        '' | '#'*) ;;
+        '' | '#'* | -*) ;;
         *) set -- "$@" "$binding" ;;
       esac
     done <"$dir/$profile"
