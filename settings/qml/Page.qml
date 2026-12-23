@@ -42,6 +42,6 @@ Flickable {
         radius: 3
         color: Theme.dark ? "#73ffffff" : "#59000000"
         opacity: page.moving || page.scrolling ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+        Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
     }
 }

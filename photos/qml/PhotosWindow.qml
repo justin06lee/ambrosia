@@ -1141,7 +1141,7 @@ Window {
                 width: parent.width
                 height: Look.scrim
                 opacity: win.viewing ? 0 : 1
-                Behavior on opacity { NumberAnimation { duration: 160 } }
+                Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160 } }
                 gradient: Gradient {
                     GradientStop { position: 0; color: Qt.alpha(Look.ground, 0.94) }
                     GradientStop { position: 0.46; color: Qt.alpha(Look.ground, 0.72) }
@@ -1158,7 +1158,7 @@ Window {
                 font.weight: 700
                 color: Look.title
                 opacity: win.heading !== "" ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 160 } }
+                Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160 } }
             }
 
             Viewer {
@@ -1166,7 +1166,7 @@ Window {
                 anchors.fill: parent
                 visible: opacity > 0
                 opacity: win.viewing ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic } }
                 window: win
                 shelf: shelf
             }

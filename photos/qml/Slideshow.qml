@@ -465,7 +465,7 @@ Window {
         border.color: "#24ffffff"
         opacity: show.controls ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200 } }
         HoverHandler { id: over }
 
         Row {

@@ -45,7 +45,7 @@ Item {
     z: 100 + Math.max(0, settings.sheets.indexOf(sheet))
     visible: opacity > 0
     opacity: open ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
+    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.fast } }
 
     // Escape puts back a field being typed in (a NameField's revert) and
     // closes; Return keeps what's typed, then presses the default button.
@@ -170,7 +170,7 @@ Item {
             radius: 3
             color: Theme.dark ? "#73ffffff" : "#59000000"
             opacity: body.moving || body.scrolling ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+            Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
         }
         Rectangle {
             id: rule

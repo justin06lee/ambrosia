@@ -144,7 +144,7 @@ Rectangle {
                         radius: height / 2
                         color: Finder.progressFill
                         Behavior on width {
-                            enabled: row.jobFraction >= 0 && row.pillWidth < 0
+                            enabled: row.jobFraction >= 0 && row.pillWidth < 0 && !Theme.reduceMotion
                             NumberAnimation { duration: 250 }
                         }
                         SequentialAnimation on x {

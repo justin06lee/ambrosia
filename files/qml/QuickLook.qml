@@ -253,7 +253,7 @@ Window {
         opacity: !look.full || look.awake ? 1 : 0
         visible: opacity > 0
         Behavior on opacity {
-            NumberAnimation { duration: 200 }
+            NumberAnimation { duration: Theme.reduceMotion ? 0 : 200 }
         }
         Rectangle {
             visible: look.full
@@ -797,7 +797,7 @@ Window {
                         radius: width / 2
                         color: flow.sheet ? "#55000000" : Theme.color.label.tertiary
                         opacity: parent.active && parent.size < 1 ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+                        Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                     }
                     background: null
                 }

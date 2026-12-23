@@ -138,7 +138,7 @@ Window {
             anchors.fill: parent
             opacity: (!pipWin.playing || hover.hovered || pipScrub.pressed) ? 1 : 0
             visible: opacity > 0
-            Behavior on opacity { NumberAnimation { duration: 160 } }
+            Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160 } }
 
             // Soft vignette for contrast behind controls.
             Rectangle {
