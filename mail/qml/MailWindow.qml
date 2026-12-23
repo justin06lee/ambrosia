@@ -516,6 +516,10 @@ Window {
         }
         composeSheet.openWith(toAddr, subj, bodyText, dId, cc, bcc);
     }
+    function openMailto(uri) {
+        const parsed = App.parseMailto(uri);
+        openCompose(parsed.to ?? "", parsed.subject ?? "", parsed.body ?? "", "", parsed.cc ?? "", parsed.bcc ?? "");
+    }
     function quoteColorHex(name) {
         const key = String(name || "").trim().toLowerCase();
         if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(key)) return key;
@@ -811,7 +815,7 @@ Window {
                 if (App.isMailFileArg(App.initialMailto))
                     importMailPaths([App.mailFilePath(App.initialMailto)]);
                 else
-                    openCompose(App.initialMailto.replace(/^mailto:/, ""), "", "", "");
+                    openMailto(App.initialMailto);
             }
         }
     }
@@ -852,7 +856,7 @@ Window {
     Connections {
         target: App
         function onRaiseRequested() { App.activate(win); }
-        function onComposeMailto(uri) { win.openCompose(uri.replace(/^mailto:/, ""), "", "", ""); }
+        function onComposeMailto(uri) { win.openMailto(uri); }
         function onImportFileRequested(path) { win.importMailPaths([path]); }
         function onImportFilesChosen(paths) { win.importMailPaths(paths); }
     }
