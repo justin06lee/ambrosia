@@ -211,18 +211,22 @@ function putAway(windows, into) {
 
 // Brings them back, in front of everything, `front` (if any) on top.
 function bringBack(windows, front) {
+    const alive = windows.filter(w => w && !w.deleted);
+    if (alive.length === 0) {
+        return;
+    }
     busy = true;
     try {
         quietly(() => {
-            for (const window of windows) {
+            for (const window of alive) {
                 window.minimized = false;
             }
         });
-        hidden = hidden.filter(window => !windows.includes(window));
-        for (const window of windows) {
+        hidden = hidden.filter(window => !alive.includes(window));
+        for (const window of alive) {
             effects.activeWindow = window;
         }
-        if (front) {
+        if (front && !front.deleted) {
             effects.activeWindow = front;
         }
     } finally {
@@ -246,7 +250,7 @@ registerShortcut("Ambrosia Hide App", "Hide the App in Front", "Meta+Ctrl+Alt+H"
 registerShortcut("Ambrosia Hide Others", "Hide Every App but the One in Front", "Meta+Ctrl+Alt+Shift+H", () => {
     const front = effects.activeWindow;
     const app = front && hides(front) ? appOf(front) : "";
-    putAway(effects.stackingOrder.filter(window => hides(window) && appOf(window) != app));
+    putAway(effects.stackingOrder.filter(window => hides(window) && window != front && (!app || appOf(window) != app)));
 });
 
 registerShortcut("Ambrosia Show All", "Show Every Hidden App", "", () => {
@@ -316,7 +320,7 @@ effects.windowActivated.connect(window => {
     }
     forget();
     const app = appOf(window);
-    const rest = hidden.filter(other => appOf(other) == app);
+    const rest = app ? hidden.filter(other => appOf(other) == app) : [];
     // Chosen in ⌘Tab a moment ago: its other windows come with it.
     const chosen = Date.now() - switched < 200;
     switched = 0;
@@ -337,6 +341,12 @@ effects.windowDeleted.connect(window => {
     }
     hidden = hidden.filter(other => other != window);
     aside = aside.filter(other => other != window);
+    if (window.ambrosiaOpening) {
+        delete window.ambrosiaOpening;
+    }
+    if (window.ambrosiaHeld) {
+        delete window.ambrosiaHeld;
+    }
     if (window.ambrosiaLeaving) {
         left(window);
     }
