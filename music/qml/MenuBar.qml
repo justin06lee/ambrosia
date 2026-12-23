@@ -108,6 +108,18 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Shuffle"; checkable: true; checked: Library.shuffle; onTriggered: Library.shuffle = !Library.shuffle }
         Platform.MenuItem { text: "Repeat: " + Library.repeatMode; onTriggered: Library.cycleRepeat() }
+        Platform.MenuSeparator {}
+        Menu {
+            title: "Sleep Timer"
+            Platform.MenuItem { text: "Off"; checkable: true; checked: bar.win.sleepTimerMode === ""; onTriggered: bar.win.setSleepTimer("") }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "15 Minutes"; checkable: true; checked: bar.win.sleepTimerMode === "15m"; onTriggered: bar.win.setSleepTimer("15m") }
+            Platform.MenuItem { text: "30 Minutes"; checkable: true; checked: bar.win.sleepTimerMode === "30m"; onTriggered: bar.win.setSleepTimer("30m") }
+            Platform.MenuItem { text: "45 Minutes"; checkable: true; checked: bar.win.sleepTimerMode === "45m"; onTriggered: bar.win.setSleepTimer("45m") }
+            Platform.MenuItem { text: "1 Hour"; checkable: true; checked: bar.win.sleepTimerMode === "60m"; onTriggered: bar.win.setSleepTimer("60m") }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "When Current Song Ends"; checkable: true; checked: bar.win.sleepTimerMode === "track"; onTriggered: bar.win.setSleepTimer("track") }
+        }
     }
     Menu {
         title: "Window"
