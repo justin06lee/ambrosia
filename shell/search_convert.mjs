@@ -1624,6 +1624,156 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             };
         }
     }
+
+    // Body Mass Index (BMI) calculator: "bmi 70kg 175cm", "bmi 160lb 5'10\"", "bmi 160 lbs 70 in"
+    const bmiM = low.match(/^bmi\s+(\d+(?:\.\d+)?)\s*(kg|kgs|kilograms?|lb|lbs|pounds?)\s+(?:(\d+)\s*'\s*(\d+(?:\.\d+)?)\s*"?|(\d+(?:\.\d+)?)\s*(cm|m|in|inch|inches))$/);
+    if (bmiM) {
+        const wRaw = parseFloat(bmiM[1]);
+        const wUnit = bmiM[2];
+        const kg = wUnit.startsWith("kg") || wUnit.startsWith("kilogram") ? wRaw : wRaw * 0.45359237;
+        let meters = 0;
+        if (bmiM[3] !== undefined) {
+            const ft = parseInt(bmiM[3], 10);
+            const inch = parseFloat(bmiM[4]);
+            meters = (ft * 12 + inch) * 0.0254;
+        } else {
+            const hRaw = parseFloat(bmiM[5]);
+            const hUnit = bmiM[6];
+            meters = hUnit === "cm" ? hRaw / 100 : hUnit === "m" ? hRaw : hRaw * 0.0254;
+        }
+        if (kg > 0 && meters > 0.3 && meters < 3.0) {
+            const bmi = kg / (meters * meters);
+            const cat = bmi < 18.5 ? "Underweight"
+                : bmi < 25 ? "Normal weight"
+                : bmi < 30 ? "Overweight"
+                : "Obese";
+            const ans = bmi.toFixed(1);
+            return {
+                answer: `${ans} (${cat})`,
+                copyValue: ans,
+                detail: `BMI · ${kg.toFixed(1)} kg, ${(meters * 100).toFixed(0)} cm`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+
+    // Running / Cycling Pace calculator: "pace 5km in 25m", "pace 10k in 48:30", "pace 26.2 mi in 3h 30m"
+    const paceM = low.match(/^pace\s+(\d+(?:\.\d+)?)\s*(k|km|kilometers?|mi|mile|miles)\s+(?:in|for)\s+(.+)$/);
+    if (paceM) {
+        const distVal = parseFloat(paceM[1]);
+        const distUnit = paceM[2];
+        const timeStr = paceM[3].trim();
+        let totalSec = 0;
+        const colonM = timeStr.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+        if (colonM) {
+            if (colonM[3] !== undefined) {
+                totalSec = parseInt(colonM[1], 10) * 3600 + parseInt(colonM[2], 10) * 60 + parseInt(colonM[3], 10);
+            } else {
+                totalSec = parseInt(colonM[1], 10) * 60 + parseInt(colonM[2], 10);
+            }
+        } else {
+            const hM = timeStr.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)/);
+            const mM = timeStr.match(/(\d+(?:\.\d+)?)\s*(?:m|min|mins|minute|minutes)/);
+            const sM = timeStr.match(/(\d+(?:\.\d+)?)\s*(?:s|sec|secs|second|seconds)/);
+            if (hM || mM || sM) {
+                totalSec = (hM ? parseFloat(hM[1]) * 3600 : 0)
+                    + (mM ? parseFloat(mM[1]) * 60 : 0)
+                    + (sM ? parseFloat(sM[1]) : 0);
+            }
+        }
+        const km = distUnit.startsWith("m") ? distVal * 1.609344 : distVal;
+        if (km > 0 && totalSec > 0) {
+            const secPerKm = totalSec / km;
+            const secPerMi = secPerKm * 1.609344;
+            const kmh = km / (totalSec / 3600);
+            const mph = kmh / 1.609344;
+            const fmtPace = (sp) => {
+                const m = Math.floor(sp / 60);
+                const sec = Math.round(sp % 60);
+                return sec === 60 ? `${m + 1}:00` : `${m}:${String(sec).padStart(2, "0")}`;
+            };
+            const ans = `${fmtPace(secPerKm)} /km`;
+            return {
+                answer: ans,
+                copyValue: ans,
+                detail: `${fmtPace(secPerMi)} /mi · ${kmh.toFixed(1)} km/h (${mph.toFixed(1)} mph)`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+
+    // SemVer comparison: "semver 2.1.0 vs 2.1.10", "compare 1.10.0 vs 1.2.9"
+    const semM = s.match(/^(?:semver|version|compare)\s+v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\s+(?:vs|to|and)\s+v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/i);
+    if (semM) {
+        const parseSem = (v) => {
+            const dash = v.indexOf("-");
+            const core = (dash >= 0 ? v.slice(0, dash) : v).split(".").map((n) => parseInt(n, 10));
+            const pre = dash >= 0 ? v.slice(dash + 1) : "";
+            return { core, pre };
+        };
+        const a = parseSem(semM[1]);
+        const b = parseSem(semM[2]);
+        let cmp = 0;
+        for (let i = 0; i < 3 && cmp === 0; i++) {
+            if (a.core[i] !== b.core[i]) cmp = a.core[i] < b.core[i] ? -1 : 1;
+        }
+        if (cmp === 0 && a.pre !== b.pre) {
+            if (!a.pre) cmp = 1;
+            else if (!b.pre) cmp = -1;
+            else cmp = a.pre < b.pre ? -1 : 1;
+        }
+        const sym = cmp < 0 ? "<" : cmp > 0 ? ">" : "=";
+        const word = cmp < 0 ? `${semM[2]} is newer` : cmp > 0 ? `${semM[1]} is newer` : "Identical versions";
+        const ans = `${semM[1]} ${sym} ${semM[2]}`;
+        return {
+            answer: ans,
+            copyValue: ans,
+            detail: `SemVer · ${word}`,
+            category: "Reference",
+            icon: "utilities-terminal",
+        };
+    }
+
+    // Bidirectional International Morse Code: "morse SOS", "morse ... --- ..."
+    const morseM = s.match(/^morse\s+(.+)$/i);
+    if (morseM) {
+        const TO_MORSE = {
+            A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....",
+            I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.",
+            Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-",
+            Y: "-.--", Z: "--..", "0": "-----", "1": ".----", "2": "..---", "3": "...--",
+            "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.",
+        };
+        const FROM_MORSE = {};
+        for (const k of Object.keys(TO_MORSE)) FROM_MORSE[TO_MORSE[k]] = k;
+        const body = morseM[1].trim();
+        if (/^[.\-/\s]+$/.test(body) && /[.-]/.test(body)) {
+            const decoded = body.split(/\s*\/\s*|\s{3,}/).map((word) =>
+                word.trim().split(/\s+/).map((sym) => FROM_MORSE[sym] || "?").join("")
+            ).join(" ");
+            return {
+                answer: decoded,
+                copyValue: decoded,
+                detail: `Morse decoded (${body})`,
+                category: "Conversion",
+                icon: "utilities-terminal",
+            };
+        }
+        const encoded = body.toUpperCase().split(/\s+/).map((word) =>
+            word.split("").map((ch) => TO_MORSE[ch] || "").filter(Boolean).join(" ")
+        ).filter(Boolean).join(" / ");
+        if (encoded) {
+            return {
+                answer: encoded,
+                copyValue: encoded,
+                detail: `International Morse for “${body}”`,
+                category: "Conversion",
+                icon: "utilities-terminal",
+            };
+        }
+    }
     return null;
 }
 
