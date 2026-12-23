@@ -19,7 +19,13 @@ export interface OKLCH {
 export function parseOklch(input: string): OKLCH {
   const m = input.trim().match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+(-?[\d.]+)\s*(?:\/\s*([\d.]+))?\s*\)$/);
   if (!m) throw new Error(`not an oklch() color: ${input}`);
-  return { l: +m[1]!, c: +m[2]!, h: +m[3]!, a: m[4] === undefined ? 1 : +m[4] };
+  const l = Number(m[1]);
+  const c = Number(m[2]);
+  const h = Number(m[3]);
+  const a = m[4] === undefined ? 1 : Number(m[4]);
+  if (!Number.isFinite(l) || !Number.isFinite(c) || !Number.isFinite(h) || !Number.isFinite(a))
+    throw new Error(`not an oklch() color: ${input}`);
+  return { l, c, h, a: Math.max(0, Math.min(1, a)) };
 }
 
 /** OKLCH → linear-light sRGB, unclamped (Björn Ottosson's OKLab matrices). */
@@ -88,21 +94,23 @@ export function contrast(a: RGBA, b: RGBA): number {
 /** Shifts lightness toward `direction` until the color reaches `min` contrast on `bg`. */
 export function ensureContrast(color: OKLCH, bg: RGBA, min: number, direction: -1 | 1): OKLCH {
   let c = { ...color };
-  while (contrast(oklchToRgba(c), bg) < min && c.l > 0 && c.l < 1) {
+  while (contrast(oklchToRgba(c), bg) < min && (direction > 0 ? c.l < 1 : c.l > 0)) {
     c = { ...c, l: Math.max(0, Math.min(1, +(c.l + direction * 0.005).toFixed(4))) };
   }
   return c;
 }
 
-const hex2 = (n: number) => n.toString(16).padStart(2, "0");
+const hex2 = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
 
 export const toHex = ({ r, g, b }: RGBA) => `#${hex2(r)}${hex2(g)}${hex2(b)}`;
 
 /** Qt's 8-digit form is #AARRGGBB. */
-export const toQtHex = (c: RGBA) =>
-  c.a >= 1 ? toHex(c) : `#${hex2(Math.round(c.a * 255))}${toHex(c).slice(1)}`;
+export const toQtHex = (c: RGBA) => {
+  const a = Math.max(0, Math.min(1, c.a));
+  return a >= 1 ? toHex(c) : `#${hex2(Math.round(a * 255))}${toHex(c).slice(1)}`;
+};
 
-const alphaText = (a: number) => +a.toFixed(3);
+const alphaText = (a: number) => +Math.max(0, Math.min(1, a)).toFixed(3);
 
 export const toCss = (c: RGBA) =>
   c.a >= 1 ? toHex(c) : `rgba(${c.r}, ${c.g}, ${c.b}, ${alphaText(c.a)})`;

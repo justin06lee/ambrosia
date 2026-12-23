@@ -69,6 +69,7 @@ const server = Bun.serve({
           const item = Object.prototype.hasOwnProperty.call(review.items, id)
             ? review.items[id]!
             : (review.items[id] = { thread: [] });
+          if (!Array.isArray(item.thread)) item.thread = [];
           if (body.verdict !== undefined) item.verdict = body.verdict;
           if (message) item.thread.push({ author: "you", text: message, at: new Date().toISOString() });
         });
@@ -92,7 +93,15 @@ const server = Bun.serve({
     try {
       const realRoot = realpathSync(root);
       const realFull = realpathSync(full);
-      if (!realFull.startsWith(realRoot + sep)) return new Response("Not found", { status: 404 });
+      const allowed = STATIC.some((prefix) => {
+        try {
+          const realPrefix = realpathSync(resolve(realRoot, prefix));
+          return realFull === realPrefix || realFull.startsWith(realPrefix + sep);
+        } catch {
+          return false;
+        }
+      });
+      if (!allowed) return new Response("Not found", { status: 404 });
     } catch {
       return new Response("Not found", { status: 404 });
     }

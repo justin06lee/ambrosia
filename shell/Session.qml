@@ -13,14 +13,17 @@ Singleton {
     property string userName: Quickshell.env("USER") ?? ""
 
     function launch(desktopId) {
-        Quickshell.execDetached(["kstart", "--application", desktopId]);
+        if (!desktopId || String(desktopId).startsWith("-")) return;
+        Quickshell.execDetached(["kstart", "--application", String(desktopId)]);
     }
     function run(command) {
+        if (!command || command.length === 0) return;
         Quickshell.execDetached(["kstart", "--"].concat(command));
     }
     // Opens a file, folder or URL in the app that handles it.
     function open(url) {
-        Quickshell.execDetached(["kioclient", "exec", url]);
+        if (!url) return;
+        Quickshell.execDetached(["kioclient", "exec", String(url)]);
     }
     // Opens dropped file URLs with a specific desktop application (Dock drag-drop).
     function openWith(desktopId, urls) {
@@ -44,6 +47,7 @@ Singleton {
     // asked by its own name (another file manager may hold FileManager1's),
     // or in whichever file manager answers when Files isn't running.
     function reveal(path) {
+        if (!path) return;
         Quickshell.execDetached(["sh", "-c",
             'for name in org.ambrosia.files org.freedesktop.FileManager1; do busctl --user --auto-start="$2" call "$name"'
             + ' /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "$1" "" >/dev/null 2>&1 && break; set -- "$1" yes; done',
@@ -215,10 +219,10 @@ Singleton {
         printErrors: false
         onLoaded: {
             const raw = text();
-            session.volumeFeedback = (raw && raw.length <= (1 << 20)) ? session.parseVolumeFeedback(raw) : false;
+            session.volumeFeedback = (raw && raw.length <= (1 << 20)) ? session.parseVolumeFeedback(raw) : true;
         }
         onFileChanged: reload()
-        onLoadFailed: session.volumeFeedback = false
+        onLoadFailed: session.volumeFeedback = true
     }
     function sound(name) {
         if (name === "service-login" && !Settings.startupSound)
@@ -257,6 +261,7 @@ Singleton {
     }
 
     function shutdownCall(method) {
+        if (method !== "logout" && method !== "logoutAndReboot" && method !== "logoutAndShutdown") return;
         leavingBy = method;
         Quickshell.execDetached(["sh", "-c",
             'kwriteconfig6 --file ksmserverrc --group General --key loginMode "$1";'

@@ -150,7 +150,9 @@ Scope {
                             && banner.notification.urgency !== NotificationUrgency.Critical
                             && !(Settings.notificationsAlerts ?? []).includes(banner.appName)
                             && banner.notification.expireTimeout !== 0 && !banner.hovered
-                        interval: banner.notification?.expireTimeout > 0 ? banner.notification.expireTimeout : 5000
+                        interval: banner.notification?.expireTimeout > 0
+                            ? Math.min(Math.max(1000, banner.notification.expireTimeout), 60000)
+                            : 5000
                         onTriggered: NotificationStore.bannerDone(banner.nid)
                     }
                 }
