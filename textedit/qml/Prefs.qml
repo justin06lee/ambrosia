@@ -68,6 +68,8 @@ QtObject {
     // The Styles sheet's favorites of the user's own, as JSON:
     // [{ name, font, whole, style, ruler }] (StylesSheet.qml).
     property alias favoriteStyles: saved.favoriteStyles
+    // macOS 26/27 Format ▸ Math Results: "insert" | "suggest" | "off"
+    property alias mathResults: saved.mathResults
 
     readonly property string plainFont: plainFamily !== "" ? plainFamily : Theme.monoFont
 
@@ -156,6 +158,7 @@ QtObject {
         property string copyright: ""
         property bool darkBackground: true
         property string favoriteStyles: "[]"
+        property string mathResults: "insert"
     }
     property FontMetrics plainFirst: FontMetrics { font.family: Theme.monoFont; font.pointSize: 11 }
     property FontMetrics plainNow: FontMetrics { font.family: prefs.plainFont; font.pointSize: prefs.plainSize }

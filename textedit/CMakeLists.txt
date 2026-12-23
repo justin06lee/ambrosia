@@ -65,6 +65,7 @@ set_source_files_properties(../kit/CertDisplaySheet.qml PROPERTIES QT_RESOURCE_A
 set_source_files_properties(../kit/CertGroupSheet.qml PROPERTIES QT_RESOURCE_ALIAS CertGroupSheet.qml)
 set_source_files_properties(../kit/CertTrustSheet.qml PROPERTIES QT_RESOURCE_ALIAS CertTrustSheet.qml)
 set_source_files_properties(../kit/ChooseIdentitySheet.qml PROPERTIES QT_RESOURCE_ALIAS ChooseIdentitySheet.qml)
+set_source_files_properties(../calculator/qml/mathnotes.mjs PROPERTIES QT_RESOURCE_ALIAS mathnotes.mjs)
 set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-textedit
     URI TextEditor
@@ -93,6 +94,7 @@ qt_add_qml_module(ambrosia-textedit
         ../kit/Fonts.qml
         ../kit/PrefRadio.qml
         ../kit/PrintPanel.qml
+        ../calculator/qml/mathnotes.mjs
         ../kit/PageSetupPanel.qml
         ../kit/Printing.qml
         ../kit/SavePanel.qml

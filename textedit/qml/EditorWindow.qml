@@ -8,6 +8,7 @@ import "rtf.mjs" as Rtf
 import "docx.mjs" as Docx
 import "odt.mjs" as Odt
 import "html.mjs" as Html
+import "mathnotes.mjs" as MathNotes
 
 // A TextEdit window, measured from macOS 27's (Look.qml): the title bar
 // with the lights, the document's icon and name; for rich text the format
@@ -1099,9 +1100,49 @@ Window {
     property bool dataDetectors: Prefs.dataDetectors
     property bool textReplacement: Prefs.textReplacement
     property bool smartCopyPaste: Prefs.smartCopyPaste
+    property string mathSuggestion: ""
+    function refreshMathSuggestion() {
+        if (Prefs.mathResults === "off" || readOnly || !edit || edit.selectionStart !== edit.selectionEnd) {
+            mathSuggestion = "";
+            return;
+        }
+        const pos = edit.cursorPosition;
+        if (pos <= 1) {
+            mathSuggestion = "";
+            return;
+        }
+        const before = String(edit.getText(0, pos) || "").replace(/\u2029/g, "\n").replace(/\u2028/g, "\n");
+        const curLine = before.slice(before.lastIndexOf("\n") + 1);
+        if (!/=\s*$/.test(curLine)) {
+            mathSuggestion = "";
+            return;
+        }
+        const solved = MathNotes.evaluateMathNotes(before, { places: 8, grouped: true });
+        const last = solved.lines.length > 0 ? solved.lines[solved.lines.length - 1] : null;
+        mathSuggestion = (last && last.kind === "eval" && last.formatted !== "") ? last.formatted : "";
+    }
+    function acceptMathSuggestion() {
+        if (mathSuggestion === "" || readOnly || !edit)
+            return false;
+        const pos = edit.cursorPosition;
+        const prevChar = pos > 0 ? String(edit.getText(pos - 1, pos) || "") : "";
+        const text = (prevChar === " " ? "" : " ") + mathSuggestion;
+        mathSuggestion = "";
+        edit.insert(pos, text);
+        edit.cursorPosition = pos + text.length;
+        return true;
+    }
     function smartKey(event) {
         if (readOnly || (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
             return false;
+        if (mathSuggestion !== "") {
+            if (event.key === Qt.Key_Tab || (Prefs.mathResults === "insert" && event.key === Qt.Key_Space))
+                return acceptMathSuggestion();
+            if (event.key === Qt.Key_Escape) {
+                mathSuggestion = "";
+                return true;
+            }
+        }
         const isBoundary = event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab
             || (event.text.length === 1 && ".,;:!?".includes(event.text));
         if (Prefs.autoCorrect && Prefs.spelling && (!Prefs.spellRichOnly || rich) && edit.selectionStart === edit.selectionEnd && isBoundary) {
@@ -1389,7 +1430,8 @@ Window {
             rightPadding: Look.richInset
             onContentSizeChanged: win.laid += 1
             onWidthChanged: win.laid += 1
-            onTextChanged: win.laid += 1
+            onTextChanged: { win.laid += 1; win.refreshMathSuggestion(); }
+            onCursorPositionChanged: win.refreshMathSuggestion()
             TapHandler {
                 acceptedButtons: Qt.LeftButton
                 onDoubleTapped: (point) => win.openAttachmentAt(point.position.x, point.position.y)
@@ -1418,7 +1460,7 @@ Window {
                     win.tableGo(hands.tableKey(event.key === Qt.Key_Tab ? "tab" : "backtab"));
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Tab && bare)
-                    event.accepted = hands.indentList(1);
+                    event.accepted = win.mathSuggestion !== "" ? win.acceptMathSuggestion() : hands.indentList(1);
                 else if (event.key === Qt.Key_Backtab && bare)
                     event.accepted = hands.indentList(-1);
                 else
@@ -1436,7 +1478,8 @@ Window {
             rightPadding: Look.plainInset
             onContentSizeChanged: win.laid += 1
             onWidthChanged: win.laid += 1
-            onTextChanged: win.laid += 1
+            onTextChanged: { win.laid += 1; win.refreshMathSuggestion(); }
+            onCursorPositionChanged: win.refreshMathSuggestion()
             Keys.onPressed: (event) => event.accepted = win.smartKey(event)
         }
     }
@@ -2223,6 +2266,50 @@ Window {
             id: alert
             anchors.fill: parent
             window: win
+        }
+
+        // Live Math Results pill (Format ▸ Math Results; 0 px when idle).
+        Rectangle {
+            visible: win.mathSuggestion !== ""
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.rightMargin: 16
+            anchors.bottomMargin: win.showWordCount ? 44 : 12
+            z: 21
+            width: teMathRow.implicitWidth + 18
+            height: 24
+            radius: 12
+            color: Look.dark ? "#e8342b1c" : "#f5fff6e5"
+            border.width: 0.5
+            border.color: Look.dark ? "#80ff9f0a" : "#80d98200"
+
+            Row {
+                id: teMathRow
+                anchors.centerIn: parent
+                spacing: 6
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "= " + win.mathSuggestion
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                    color: Look.dark ? "#ff9f0a" : "#b86b00"
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Prefs.mathResults === "insert" ? "␣ / ⇥ Insert" : "⇥ Insert"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 10
+                    color: Look.dark ? "#adacab" : "#707070"
+                    renderType: Text.NativeRendering
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: win.acceptMathSuggestion()
+            }
         }
 
         // Live Word Count / Document Statistics pill (Edit ▸ Show Word Count).

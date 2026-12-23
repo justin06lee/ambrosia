@@ -5,6 +5,7 @@ import QtQuick.Window
 import Qt.labs.platform as Platform
 import Ambrosia
 import Messages
+import "mathnotes.mjs" as MathNotes
 
 // Native macOS 26 Liquid Glass Ambrosia Messages window backed by BlueBubbles.
 Window {
@@ -1219,6 +1220,59 @@ Window {
                 }
             }
 
+            // macOS 26/27 Messages inline Math Results pill above composer (0 px when idle)
+            Rectangle {
+                id: composeMathPill
+                readonly property string answer: {
+                    const txt = String(composeInput.text || "");
+                    if (!/=\s*$/.test(txt)) return "";
+                    const solved = MathNotes.evaluateMathNotes(txt, { places: 8, grouped: true });
+                    const last = solved.lines.length > 0 ? solved.lines[solved.lines.length - 1] : null;
+                    return (last && last.kind === "eval" && last.formatted !== "") ? last.formatted : "";
+                }
+                function accept() {
+                    if (answer === "") return false;
+                    const suffix = composeInput.text.endsWith(" ") ? answer : (" " + answer);
+                    composeInput.text += suffix;
+                    composeInput.cursorPosition = composeInput.text.length;
+                    return true;
+                }
+                visible: answer !== ""
+                anchors { right: composeBar.right; bottom: composeBar.top; bottomMargin: 6 }
+                width: cmpMathRow.implicitWidth + 18
+                height: 24
+                radius: 12
+                color: Look.dark ? "#e8342b1c" : "#f5fff6e5"
+                border.width: 0.5
+                border.color: Look.dark ? "#80ff9f0a" : "#80d98200"
+                z: 14
+
+                Row {
+                    id: cmpMathRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "= " + composeMathPill.answer
+                        font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.DemiBold
+                        color: Look.dark ? "#ff9f0a" : "#b86b00"
+                        renderType: Text.NativeRendering
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "⇥ Insert"
+                        font.family: Theme.uiFont; font.pixelSize: 10
+                        color: Look.secondary
+                        renderType: Text.NativeRendering
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: composeMathPill.accept()
+                }
+            }
+
             // Soft drop shadow beneath floating compose bar pill
             Rectangle {
                 anchors.fill: composeBar
@@ -1270,6 +1324,12 @@ Window {
                     font.family: Theme.uiFont; font.pixelSize: 14; color: Look.ink; clip: true
                     selectByMouse: true
                     selectionColor: Theme.textHighlight
+                    Keys.onPressed: event => {
+                        if (event.key === Qt.Key_Tab && composeMathPill.answer !== "") {
+                            if (composeMathPill.accept())
+                                event.accepted = true;
+                        }
+                    }
                     Keys.onReturnPressed: {
                         if (text.trim() !== "") {
                             MessagesClient.sendText(text);
