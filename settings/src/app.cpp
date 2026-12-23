@@ -75,6 +75,8 @@ void findPointers(bool *mouse, bool *trackpad)
 // shape cut out so it doesn't show through the transparent corners.
 KWindowShadow *makeShadow(QQuickWindow *window, int radius, qreal dpr)
 {
+    radius = std::clamp(radius, 0, 128);
+    dpr = (std::isfinite(dpr) && dpr > 0) ? std::clamp(dpr, 1.0, 4.0) : 1.0;
     struct Layer {
         qreal y, blur, opacity;
     };
@@ -83,12 +85,16 @@ KWindowShadow *makeShadow(QQuickWindow *window, int radius, qreal dpr)
     const int core = 2 * radius + 1;
     const int side = 2 * pad + core;
     QImage image(QSize(side, side) * dpr, QImage::Format_ARGB32_Premultiplied);
+    if (image.isNull() || image.width() <= 0 || image.height() <= 0)
+        return nullptr;
     image.setDevicePixelRatio(dpr);
     image.fill(Qt::transparent);
     const QRectF body(pad, pad, core, core);
     for (const Layer &layer : layers) {
         // A box blur three times over approximates a Gaussian.
         QImage mask(image.size(), QImage::Format_Alpha8);
+        if (mask.isNull() || mask.width() <= 0 || mask.height() <= 0)
+            return nullptr;
         mask.fill(0);
         {
             QPainter p(&mask);
