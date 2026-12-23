@@ -228,8 +228,10 @@ Item {
         height: menu.fieldHeight
         radius: height / 2
         color: Theme.dark ? "#202020" : "#fcfcfc"
-        border.width: 0.75
-        border.color: Theme.dark ? "#545454" : "#e9e9e9"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? "#9a9a9a" : "#767676")
+            : (Theme.dark ? "#545454" : "#e9e9e9")
 
         Icon {
             id: magnifier
@@ -473,7 +475,9 @@ Item {
             x: 11
             width: parent.width - 2 * x
             height: 1
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+            color: Theme.increaseContrast
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10))
         }
 
         Rectangle {
@@ -481,6 +485,8 @@ Item {
             anchors.fill: parent
             radius: 8
             color: Theme.accent.bg
+            border.width: Theme.increaseContrast && row.highlighted ? 1 : 0
+            border.color: Theme.accent.fg
             opacity: row.highlighted ? 1 : 0
         }
 

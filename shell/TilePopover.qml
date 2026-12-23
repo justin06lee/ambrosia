@@ -170,8 +170,10 @@ Item {
 
         ShapePath {
             fillColor: Theme.dark ? "#44403f" : "#fefefe"
-            strokeColor: Theme.dark ? "#666361" : "#b1b1b1"
-            strokeWidth: 1
+            strokeColor: Theme.increaseContrast
+                ? (Theme.dark ? "#a8a5a3" : "#5e5e5e")
+                : (Theme.dark ? "#666361" : "#b1b1b1")
+            strokeWidth: Theme.increaseContrast ? 1.5 : 1
             joinStyle: ShapePath.RoundJoin
 
             // Start on left edge just below top-left corner, trace clockwise.
@@ -250,6 +252,8 @@ Item {
             anchors.fill: parent
             radius: 7
             color: cell.hot ? Theme.accent.bg : "transparent"
+            border.width: (Theme.increaseContrast || Theme.showBorders) && cell.hot ? 1 : 0
+            border.color: Theme.dark ? "#ffffff" : "#000000"
         }
 
         // Exact 25.5 x 20 pt mini-screen frame with 1.75 pt rounded border.
@@ -410,7 +414,9 @@ Item {
             text: "Move & Resize"
             font.pixelSize: 11
             font.weight: Font.DemiBold
-            color: Theme.dark ? "#7c7a78" : "#b8b8b8"
+            color: Theme.increaseContrast
+                ? (Theme.dark ? "#d2d0ce" : "#424242")
+                : (Theme.dark ? "#7c7a78" : "#b8b8b8")
         }
         Label {
             visible: popover.activeMoveSubtitle !== ""
@@ -441,7 +447,9 @@ Item {
             y: 78
             width: 207
             height: 1
-            color: Theme.dark ? "#625e5d" : "#e7e7e7"
+            color: Theme.increaseContrast
+                ? (Theme.dark ? "#9c9997" : "#8c8c8c")
+                : (Theme.dark ? "#625e5d" : "#e7e7e7")
         }
 
         // Section 2: Fill & Arrange
@@ -451,7 +459,9 @@ Item {
             text: "Fill & Arrange"
             font.pixelSize: 11
             font.weight: Font.DemiBold
-            color: Theme.dark ? "#7c7a78" : "#b8b8b8"
+            color: Theme.increaseContrast
+                ? (Theme.dark ? "#d2d0ce" : "#424242")
+                : (Theme.dark ? "#7c7a78" : "#b8b8b8")
         }
         Label {
             visible: popover.activeArrangeSubtitle !== ""
@@ -482,7 +492,9 @@ Item {
             y: 157
             width: 207
             height: 1
-            color: Theme.dark ? "#625e5d" : "#e7e7e7"
+            color: Theme.increaseContrast
+                ? (Theme.dark ? "#9c9997" : "#8c8c8c")
+                : (Theme.dark ? "#625e5d" : "#e7e7e7")
         }
 
         // Bottom row: Full Screen (or Zoom when Option is held)
@@ -495,6 +507,8 @@ Item {
             height: 24
             radius: 6
             color: fsRow.fsHot ? Theme.accent.bg : "transparent"
+            border.width: (Theme.increaseContrast || Theme.showBorders) && fsRow.fsHot ? 1 : 0
+            border.color: Theme.dark ? "#ffffff" : "#000000"
 
             // Crisp 12x9.5 pt split-window icon on left (x = 10.5 inside row -> x = 16.5 in body).
             Rectangle {
