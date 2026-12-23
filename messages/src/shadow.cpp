@@ -37,21 +37,16 @@ QImage drawShadowSheet(int radius) {
 }
 }
 
-namespace MessagesShadow {
-
-QMargins margins() {
-    return QMargins(kPad, kPad - kOffsetY, kPad, kPad + kOffsetY);
-}
-
-void install(QQuickWindow *window, int radius) {
-    if (!window) return;
+KWindowShadow *makeShadow(QQuickWindow *window, int radius, qreal /*dpr*/) {
+    auto *shadow = new KWindowShadow(window);
+    if (!window) return shadow;
     const QImage sheet = drawShadowSheet(radius);
     const int w = sheet.width();
     const int h = sheet.height();
     const int edge = kPad + radius;
     const int midW = w - 2 * edge;
     const int midH = h - 2 * edge;
-    if (midW <= 0 || midH <= 0) return;
+    if (midW <= 0 || midH <= 0) return shadow;
 
     auto makeTile = [&](const QRect &rect) {
         auto tile = KWindowShadowTile::Ptr::create();
@@ -59,9 +54,8 @@ void install(QQuickWindow *window, int radius) {
         return tile;
     };
 
-    auto *shadow = new KWindowShadow(window);
     shadow->setWindow(window);
-    shadow->setPadding(margins());
+    shadow->setPadding(MessagesShadow::margins());
     shadow->setTopLeftTile(makeTile(QRect(0, 0, edge, edge)));
     shadow->setTopTile(makeTile(QRect(edge, 0, midW, edge)));
     shadow->setTopRightTile(makeTile(QRect(w - edge, 0, edge, edge)));
@@ -70,7 +64,19 @@ void install(QQuickWindow *window, int radius) {
     shadow->setBottomLeftTile(makeTile(QRect(0, h - edge, edge, edge)));
     shadow->setBottomTile(makeTile(QRect(edge, h - edge, midW, edge)));
     shadow->setBottomRightTile(makeTile(QRect(w - edge, h - edge, edge, edge)));
-    shadow->create();
+    return shadow;
+}
+
+namespace MessagesShadow {
+
+QMargins margins() {
+    return QMargins(kPad, kPad - kOffsetY, kPad, kPad + kOffsetY);
+}
+
+void install(QQuickWindow *window, int radius) {
+    if (!window) return;
+    if (auto *shadow = makeShadow(window, radius, window->devicePixelRatio()))
+        shadow->create();
 }
 
 }

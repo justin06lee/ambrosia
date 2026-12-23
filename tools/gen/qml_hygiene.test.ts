@@ -263,6 +263,7 @@ describe("QML runtime hygiene", () => {
             expect(cmake).toContain("PrintPanel.qml");
             expect(cmake).toContain("Printing.qml");
             expect(readFileSync(join(ROOT, app, "qml/MenuBar.qml"), "utf8")).toContain("Print…");
+            expect(readFileSync(join(ROOT, app, "src/shadow.h"), "utf8")).toContain("makeShadow(");
         }
         expect(readFileSync(join(ROOT, "music/CMakeLists.txt"), "utf8")).toContain("PrintSheet.qml");
         expect(readFileSync(join(ROOT, "music/qml/MenuBar.qml"), "utf8")).toContain("Print…");
