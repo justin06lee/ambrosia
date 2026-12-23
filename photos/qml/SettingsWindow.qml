@@ -160,12 +160,28 @@ PreferencesWindow {
                 onToggled: Prefs.memoriesNotify = !checked
             }
             SettingPush {
+                id: resetMemBtn
                 x: 129.5; y: 356; width: 190.5
-                text: "Reset Suggested Memories"
+                property bool done: false
+                text: done ? "Suggested Memories Reset" : "Reset Suggested Memories"
+                onClicked: {
+                    Prefs.memoriesResetAt = Date.now();
+                    done = true;
+                    resetMemTimer.restart();
+                }
+                Timer { id: resetMemTimer; interval: 2200; onTriggered: resetMemBtn.done = false }
             }
             SettingPush {
+                id: resetPplBtn
                 x: 129.5; y: 388; width: 215
-                text: "Reset Suggested People & Pets"
+                property bool done: false
+                text: done ? "People & Pets Reset" : "Reset Suggested People & Pets"
+                onClicked: {
+                    Prefs.peopleResetAt = Date.now();
+                    done = true;
+                    resetPplTimer.restart();
+                }
+                Timer { id: resetPplTimer; interval: 2200; onTriggered: resetPplBtn.done = false }
             }
 
             FieldLabel { topY: 429; text: "Importing:" }
@@ -316,7 +332,9 @@ PreferencesWindow {
     Component {
         id: sharedLibrary
         Item {
-            implicitHeight: 183
+            id: sharedLibPane
+            property bool showInfo: false
+            implicitHeight: showInfo ? 228 : 183
 
             Text {
                 x: 108; y: 40; width: 364
@@ -330,7 +348,15 @@ PreferencesWindow {
             }
             PushButton {
                 x: 243.5; y: 119; width: 93
-                text: "Learn More"
+                text: sharedLibPane.showInfo ? "Hide Info" : "Learn More"
+                onClicked: sharedLibPane.showInfo = !sharedLibPane.showInfo
+            }
+            SubNote {
+                visible: sharedLibPane.showInfo
+                x: 84; y: 156; width: 412
+                horizontalAlignment: Text.AlignHCenter
+                color: settings.colors.label.secondary
+                text: "Ambrosia Photos keeps your library locally in " + Library.root + ". Enable iCloud Photos in the iCloud tab to configure shared library preferences."
             }
         }
     }

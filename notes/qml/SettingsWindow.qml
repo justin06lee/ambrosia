@@ -254,9 +254,11 @@ PreferencesWindow {
             }
 
             Rectangle {
+                id: changePwBtn
                 x: 157; y: 578.5 + settings.darkExtra
                 width: 143; height: 24; radius: 6
-                color: settings.ctrlFill
+                property string notice: ""
+                color: changePwMa.pressed ? (settings.dark ? "#4b4947" : "#dcdcdc") : settings.ctrlFill
                 Text {
                     anchors.centerIn: parent
                     text: "Change Password…"
@@ -264,12 +266,22 @@ PreferencesWindow {
                     font.family: Theme.uiFont; font.pixelSize: 13
                     renderType: Text.NativeRendering
                 }
+                MouseArea {
+                    id: changePwMa
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        changePwBtn.notice = "Use File ▸ Lock Note (or Remove Lock) on any note to set or change its ChaCha20-Poly1305 password.";
+                        notesNoticeTimer.restart();
+                    }
+                }
             }
 
             Rectangle {
+                id: helpBtn
                 x: 504; y: 578.5 + settings.darkExtra
                 width: 24; height: 24; radius: 12
-                color: settings.ctrlFill
+                color: helpMa.pressed ? (settings.dark ? "#4b4947" : "#dcdcdc") : settings.ctrlFill
                 Text {
                     anchors.centerIn: parent
                     text: "?"
@@ -277,6 +289,34 @@ PreferencesWindow {
                     font.family: Theme.uiFont; font.pixelSize: 13
                     renderType: Text.NativeRendering
                 }
+                MouseArea {
+                    id: helpMa
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        changePwBtn.notice = changePwBtn.notice === ""
+                            ? "Notes are stored as Markdown files in ~/.local/share/ambrosia/notes. Changes here apply immediately."
+                            : "";
+                        if (changePwBtn.notice !== "")
+                            notesNoticeTimer.restart();
+                    }
+                }
+            }
+
+            Text {
+                visible: changePwBtn.notice !== ""
+                x: 157; y: 608 + settings.darkExtra
+                width: 371
+                wrapMode: Text.WordWrap
+                text: changePwBtn.notice
+                color: settings.colors.label.secondary
+                font.family: Theme.uiFont; font.pixelSize: 11
+                renderType: Text.NativeRendering
+            }
+            Timer {
+                id: notesNoticeTimer
+                interval: 5500
+                onTriggered: changePwBtn.notice = ""
             }
         }
     }

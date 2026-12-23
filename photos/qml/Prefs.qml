@@ -26,6 +26,8 @@ QtObject {
     property alias icloudPhotos: saved.icloudPhotos
     property alias icloudDownloadOriginals: saved.icloudDownloadOriginals
     property alias sharedAlbums: saved.sharedAlbums
+    property alias memoriesResetAt: saved.memoriesResetAt
+    property alias peopleResetAt: saved.peopleResetAt
 
     property Settings saved: Settings {
         id: saved
@@ -50,5 +52,7 @@ QtObject {
         property bool icloudPhotos: false
         property bool icloudDownloadOriginals: true
         property bool sharedAlbums: false
+        property double memoriesResetAt: 0
+        property double peopleResetAt: 0
     }
 }
