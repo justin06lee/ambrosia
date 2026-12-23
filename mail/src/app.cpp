@@ -27,6 +27,8 @@
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
+#include <QUrl>
+#include <QUrlQuery>
 #include <QUuid>
 
 #include <cmath>
@@ -283,6 +285,40 @@ QString App::mailFilePath(const QString &arg) const
     if (trimmed.startsWith(QLatin1String("file://"), Qt::CaseInsensitive))
         return QUrl(trimmed).toLocalFile();
     return trimmed;
+}
+
+QVariantMap App::parseMailto(const QString &raw) const
+{
+    QVariantMap out;
+    const QString trimmed = raw.trimmed();
+    if (trimmed.isEmpty())
+        return out;
+    const QUrl url = trimmed.startsWith(QLatin1String("mailto:"), Qt::CaseInsensitive)
+        ? QUrl(trimmed)
+        : QUrl(QStringLiteral("mailto:") + trimmed);
+    QString to = url.path(QUrl::FullyDecoded).trimmed();
+    QString cc, bcc, subject, body;
+    const QUrlQuery query(url);
+    for (const auto &item : query.queryItems(QUrl::FullyDecoded)) {
+        const QString k = item.first.trimmed().toLower();
+        const QString &v = item.second;
+        if (k == QLatin1String("to") && !v.trimmed().isEmpty())
+            to = to.isEmpty() ? v.trimmed() : (to + QStringLiteral(", ") + v.trimmed());
+        else if (k == QLatin1String("cc") && !v.trimmed().isEmpty())
+            cc = cc.isEmpty() ? v.trimmed() : (cc + QStringLiteral(", ") + v.trimmed());
+        else if (k == QLatin1String("bcc") && !v.trimmed().isEmpty())
+            bcc = bcc.isEmpty() ? v.trimmed() : (bcc + QStringLiteral(", ") + v.trimmed());
+        else if (k == QLatin1String("subject") && subject.isEmpty())
+            subject = v;
+        else if (k == QLatin1String("body"))
+            body = body.isEmpty() ? v : (body + QLatin1Char('\n') + v);
+    }
+    out.insert(QStringLiteral("to"), to);
+    out.insert(QStringLiteral("cc"), cc);
+    out.insert(QStringLiteral("bcc"), bcc);
+    out.insert(QStringLiteral("subject"), subject);
+    out.insert(QStringLiteral("body"), body);
+    return out;
 }
 
 void App::Show(const QString &mailto, const QString &token)

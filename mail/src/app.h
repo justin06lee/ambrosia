@@ -74,6 +74,7 @@ public:
     Q_INVOKABLE void chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName, const QString &mboxContent);
     Q_INVOKABLE bool isMailFileArg(const QString &arg) const;
     Q_INVOKABLE QString mailFilePath(const QString &arg) const;
+    Q_INVOKABLE QVariantMap parseMailto(const QString &raw) const;
     bool speaking() const { return m_speech.speaking(); }
     bool hour24() const { return kitClock24(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
