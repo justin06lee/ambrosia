@@ -117,6 +117,7 @@ public:
     Q_INVOKABLE QVariantList reminderFiles() const;
     Q_INVOKABLE bool writeReminders(const QString &id, const QString &text);
     Q_INVOKABLE void openReminders() const;
+    Q_INVOKABLE void openSettings(const QString &pane) const;
     Q_INVOKABLE void openUrl(const QString &raw) const;
     // System clipboard text for RFC 5545 VEVENT copy/paste across apps.
     Q_INVOKABLE void copyText(const QString &text) const;

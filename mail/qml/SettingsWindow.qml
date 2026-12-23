@@ -95,8 +95,13 @@ PreferencesWindow {
     }
 
     component HelpCircle: Rectangle {
+        id: helpBtn
+        property string helpTitle: "Mail Help"
+        property string helpBody: ""
         width: 24; height: 24; radius: 12
-        color: settings.btnFace
+        color: helpArea.containsMouse ? Qt.lighter(settings.btnFace, settings.dark ? 1.2 : 0.94) : settings.btnFace
+        Accessible.role: Accessible.Button
+        Accessible.name: helpTitle
         Text {
             anchors.centerIn: parent
             text: "?"
@@ -105,6 +110,13 @@ PreferencesWindow {
             font.pixelSize: 13
             font.weight: 500
             renderType: Text.NativeRendering
+        }
+        MouseArea {
+            id: helpArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: settings.showHelp(helpBtn.helpTitle, helpBtn.helpBody)
         }
     }
 
@@ -176,7 +188,11 @@ PreferencesWindow {
                 onToggled: Prefs.followUpSuggestions = !Prefs.followUpSuggestions
             }
 
-            HelpCircle { x: 503; y: 232 }
+            HelpCircle {
+                x: 503; y: 232
+                helpTitle: "General Mail Settings"
+                helpBody: "Choose how often Mail checks for new messages, which sound plays when new mail arrives, how Dock unread counts are calculated, and where downloaded attachments are saved."
+            }
         }
     }
 
@@ -231,7 +247,11 @@ PreferencesWindow {
                 text: "Sync All Mail"
                 onClicked: MailStore.syncAll()
             }
-            HelpCircle { x: 503; y: 232 }
+            HelpCircle {
+                x: 503; y: 232
+                helpTitle: "Mail Accounts"
+                helpBody: "View configured IMAP and local mail accounts. Click Sync All Mail to fetch new messages immediately, or add and edit accounts from Mail ▸ Add Account…"
+            }
         }
     }
 
@@ -334,7 +354,11 @@ PreferencesWindow {
                 }
             }
 
-            HelpCircle { x: 513; y: 254 }
+            HelpCircle {
+                x: 513; y: 254
+                helpTitle: "Fonts & Colors"
+                helpBody: "Customize the fonts used for your mailbox list, message list, and message body, choose fixed-width fonts for plain-text mail, and colorize quoted replies by nesting level."
+            }
         }
     }
 
@@ -455,7 +479,11 @@ PreferencesWindow {
             }
             Caption11 { x: 41; y: 378 + dShift; text: "Visible messages are marked as read when opening a conversation." }
 
-            HelpCircle { x: 503; y: 372 + dShift }
+            HelpCircle {
+                x: 503; y: 372 + dShift
+                helpTitle: "Viewing Messages"
+                helpBody: "Control message list preview length, conversation threading, contact photos, dark message backgrounds, and when visible messages are marked as read."
+            }
         }
     }
 

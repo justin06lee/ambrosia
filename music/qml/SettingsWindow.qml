@@ -91,8 +91,13 @@ PreferencesWindow {
     }
 
     component HelpCircle: Rectangle {
+        id: helpBtn
+        property string helpTitle: "Music Help"
+        property string helpBody: ""
         width: 24; height: 24; radius: 12
-        color: settings.btnFace
+        color: helpArea.containsMouse ? Qt.lighter(settings.btnFace, settings.dark ? 1.2 : 0.94) : settings.btnFace
+        Accessible.role: Accessible.Button
+        Accessible.name: helpTitle
         Text {
             anchors.centerIn: parent
             text: "?"
@@ -101,6 +106,13 @@ PreferencesWindow {
             font.pixelSize: 13
             font.weight: 500
             renderType: Text.NativeRendering
+        }
+        MouseArea {
+            id: helpArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: settings.showHelp(helpBtn.helpTitle, helpBtn.helpBody)
         }
     }
 
@@ -175,7 +187,11 @@ PreferencesWindow {
             }
 
             Rectangle { x: 0; y: 289.5; width: parent.width; height: 1; color: settings.sepColor }
-            HelpCircle { x: 20; y: 303 }
+            HelpCircle {
+                x: 20; y: 303
+                helpTitle: "General Music Settings"
+                helpBody: "Configure your Music library name, automatic downloads, star ratings, and library sync options. Use File ▸ Library to import or export M3U/M3U8 playlists."
+            }
             FlatButton { x: parent.width - 164; y: 303; width: 66; text: "Cancel"; onClicked: settings.close() }
             FlatButton { x: parent.width - 86; y: 303; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
         }
@@ -287,7 +303,11 @@ PreferencesWindow {
             }
 
             Rectangle { x: 0; y: 391.5; width: parent.width; height: 1; color: settings.sepColor }
-            HelpCircle { x: 20; y: 405 }
+            HelpCircle {
+                x: 20; y: 405
+                helpTitle: "Playback Settings"
+                helpBody: "Adjust Crossfade Songs, Sound Enhancer, Sound Check loudness normalization, and Audio Quality settings for local playback."
+            }
             FlatButton { x: parent.width - 164; y: 405; width: 66; text: "Cancel"; onClicked: settings.close() }
             FlatButton { x: parent.width - 86; y: 405; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
         }
@@ -341,7 +361,11 @@ PreferencesWindow {
             }
 
             Rectangle { x: 0; y: 299.5; width: parent.width; height: 1; color: settings.sepColor }
-            HelpCircle { x: 20; y: 313 }
+            HelpCircle {
+                x: 20; y: 313
+                helpTitle: "Music Files Settings"
+                helpBody: "Choose where your Music Media folder lives, whether Music keeps imported tracks organized, and configure import encoding options."
+            }
             FlatButton { x: 630; y: 313; width: 66; text: "Cancel"; onClicked: settings.close() }
             FlatButton { x: 708; y: 313; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
         }
@@ -424,7 +448,11 @@ PreferencesWindow {
             }
 
             Rectangle { x: 0; y: 342.5; width: parent.width; height: 1; color: settings.sepColor }
-            HelpCircle { x: 20; y: 356 }
+            HelpCircle {
+                x: 20; y: 356
+                helpTitle: "Advanced Music Settings"
+                helpBody: "Control MiniPlayer and video floating window behavior, animated artwork, and dialog warnings."
+            }
             FlatButton { x: 718; y: 356; width: 66; text: "Cancel"; onClicked: settings.close() }
             FlatButton { x: 796; y: 356; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
         }
