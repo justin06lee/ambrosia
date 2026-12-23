@@ -263,3 +263,23 @@ test("battery formatting and app helper folding for the Energy tab", () => {
     expect(folded[0].sleep).toBe(true);
     expect(folded[0].helperCount).toBe(2);
 });
+
+test("formatProcessTable exports CSV and TSV tables with headers and proper escaping", () => {
+    const cols = [
+        { key: "cpu", title: "% CPU", kind: "percent" },
+        { key: "pid", title: "PID", kind: "int" },
+        { key: "user", title: "User", kind: "text" },
+    ];
+    const procs = [
+        { pid: 42, name: 'Worker, "Main"', cpu: 12.5, user: "justin" },
+        { pid: 99, name: "ambrosia-shell", cpu: 3.1, user: "justin" },
+    ];
+    const csv = Monitor.formatProcessTable(procs, cols, "csv");
+    expect(csv).toBe(
+        'Process Name,% CPU,PID,User\n"Worker, ""Main""",12.5,42,justin\nambrosia-shell,3.1,99,justin\n'
+    );
+    const tsv = Monitor.formatProcessTable(procs, cols, "tsv");
+    expect(tsv).toBe(
+        'Process Name\t% CPU\tPID\tUser\nWorker, "Main"\t12.5\t42\tjustin\nambrosia-shell\t3.1\t99\tjustin\n'
+    );
+});

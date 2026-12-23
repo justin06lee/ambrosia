@@ -31,11 +31,14 @@ Platform.MenuBar {
 
     Menu {
         title: "File"
+        Platform.MenuItem { text: "Export Process List…"; shortcut: "Ctrl+S"; enabled: bar.monitor.rows.length > 0; onTriggered: bar.monitor.act("exportList", bar.monitor.exportProcessList) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.monitor.act("close", bar.monitor.close) }
     }
     Menu {
         title: "Edit"
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.monitor.selected >= 0; onTriggered: bar.monitor.act("copy", bar.monitor.copy) }
+        Platform.MenuItem { text: "Copy All Visible Processes"; enabled: bar.monitor.rows.length > 0; onTriggered: bar.monitor.copyAllRows() }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.monitor.act("selectAll", bar.monitor.selectAll) }
     }
     Menu {
