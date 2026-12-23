@@ -16,6 +16,7 @@
 #include <QGuiApplication>
 #include <QPalette>
 #include <QQmlEngine>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
@@ -207,4 +208,35 @@ void App::copyText(const QString &text) const
 {
     if (QClipboard *cb = QGuiApplication::clipboard())
         cb->setText(text);
+}
+
+void App::saveTextFile(const QString &suggestedName, const QString &content)
+{
+    if (m_choosing)
+        return;
+    m_choosing = true;
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Save Disk Info"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setFileMode(QFileDialog::AnyFile);
+    dialog->setDefaultSuffix(QStringLiteral("txt"));
+    dialog->setNameFilters({QStringLiteral("Text Files (*.txt)"), QStringLiteral("All Files (*)")});
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    if (dir.isEmpty() || !QFileInfo(dir).isDir())
+        dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    if (dir.isEmpty() || !QFileInfo(dir).isDir())
+        dir = QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
+    const QString name = suggestedName.trimmed().isEmpty() ? QStringLiteral("Disk Info.txt") : suggestedName.trimmed();
+    dialog->selectFile(QDir(dir).filePath(name));
+    connect(dialog, &QFileDialog::finished, this, [this, dialog, content](int result) {
+        m_choosing = false;
+        if (result != QDialog::Accepted || dialog->selectedFiles().isEmpty())
+            return;
+        QSaveFile out(dialog->selectedFiles().constFirst());
+        if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            out.write(content.toUtf8());
+            out.commit();
+        }
+    });
+    dialog->open();
 }

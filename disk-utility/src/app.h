@@ -83,6 +83,7 @@ public:
     Q_INVOKABLE QString folderName(const QString &path) const;
     Q_INVOKABLE bool exists(const QString &path) const;
     Q_INVOKABLE void copyText(const QString &text) const;
+    Q_INVOKABLE void saveTextFile(const QString &suggestedName, const QString &content);
 
 public Q_SLOTS:
     // A second launch: open these disk images (none: bring the window

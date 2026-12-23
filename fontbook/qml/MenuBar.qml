@@ -49,6 +49,7 @@ Platform.MenuBar {
     Menu {
         title: "Edit"
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.book.infoFamily !== null; onTriggered: bar.book.act("copy", bar.book.copySelected) }
+        Platform.MenuItem { text: "Copy Sample Text"; shortcut: "Ctrl+Shift+C"; onTriggered: bar.book.act("copySample", bar.book.copySampleText) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: bar.book.selectedDisabled ? "Activate" : "Deactivate"

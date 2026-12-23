@@ -150,6 +150,17 @@ Window {
             lines.push("Capacity: " + told.capacity);
         App.copyText(lines.join("\n"));
     }
+    function saveDiskInfo() {
+        if (!item)
+            return;
+        const rows = Logic.info(all, item);
+        const title = item.name || "Untitled";
+        const lines = [title, "=".repeat(Math.max(8, title.length)), ""];
+        for (let i = 0; i < rows.length; i++)
+            lines.push(rows[i][0] + ": " + rows[i][1]);
+        const safe = title.replace(/[\/\\:*?"<>|]/g, "-").trim() || "Disk";
+        App.saveTextFile(safe + " Info.txt", lines.join("\n") + "\n");
+    }
     function openImage() {
         App.chooseImage();
     }
@@ -684,6 +695,7 @@ Window {
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; enabled: win.item?.mounted ?? false; onActivated: win.act("reveal", win.reveal); onActivatedAmbiguously: win.act("reveal", win.reveal) }
     Shortcut { sequences: ["Ctrl+Alt+O", "Meta+Alt+O"]; onActivated: win.act("open", win.openImage); onActivatedAmbiguously: win.act("open", win.openImage) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("info", win.showInfo); onActivatedAmbiguously: win.act("info", win.showInfo) }
+    Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.item !== null; onActivated: win.act("saveInfo", win.saveDiskInfo); onActivatedAmbiguously: win.act("saveInfo", win.saveDiskInfo) }
     Shortcut { sequences: ["Ctrl+E", "Meta+E"]; onActivated: win.act("eject", () => win.eject(win.chosen)); onActivatedAmbiguously: win.act("eject", () => win.eject(win.chosen)) }
     Shortcut { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; onActivated: win.act("erase", win.askErase); onActivatedAmbiguously: win.act("erase", win.askErase) }
     Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; onActivated: win.act("restore", win.askRestore); onActivatedAmbiguously: win.act("restore", win.askRestore) }
