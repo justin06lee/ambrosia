@@ -173,6 +173,7 @@ private:
     bool m_valid = false;
     bool m_retiring = false;
     float m_glassTint = 0.5f;
+    bool m_reduceTransparency = false;
     QString m_settingsPath;
     QFileSystemWatcher m_settingsWatcher;
 #if KWIN_BUILD_X11

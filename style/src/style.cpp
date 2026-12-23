@@ -67,21 +67,29 @@ struct A11yPrefs {
 
 const A11yPrefs &a11yPrefs()
 {
-    static qint64 s_mtime = -1;
+    static const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
+    static qint64 s_mtime = -2;
+    static QElapsedTimer s_check;
     static A11yPrefs s_prefs;
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
-    const qint64 mt = QFileInfo(cfg).lastModified().toMSecsSinceEpoch();
-    if (mt != s_mtime) {
-        s_mtime = mt;
-        QSettings s(cfg, QSettings::IniFormat);
-        s.beginGroup(QStringLiteral("Ambrosia"));
-        s_prefs.increaseContrast = s.value(QStringLiteral("IncreaseContrast"), false).toBool();
-        s_prefs.showBorders = s.value(QStringLiteral("ShowBorders"), false).toBool();
-        s_prefs.reduceTransparency = s.value(QStringLiteral("ReduceTransparency"), false).toBool();
-        s.endGroup();
-        s.beginGroup(QStringLiteral("KDE"));
-        s_prefs.reduceMotion = s.value(QStringLiteral("AnimationDurationFactor"), 1.0).toDouble() == 0.0;
-        s.endGroup();
+    if (!s_check.isValid() || s_check.elapsed() >= 200) {
+        s_check.start();
+        const QFileInfo fi(cfg);
+        const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
+        if (mt != s_mtime) {
+            s_mtime = mt;
+            s_prefs = A11yPrefs{};
+            if (fi.exists()) {
+                QSettings s(cfg, QSettings::IniFormat);
+                s.beginGroup(QStringLiteral("Ambrosia"));
+                s_prefs.increaseContrast = s.value(QStringLiteral("IncreaseContrast"), false).toBool();
+                s_prefs.showBorders = s.value(QStringLiteral("ShowBorders"), false).toBool();
+                s_prefs.reduceTransparency = s.value(QStringLiteral("ReduceTransparency"), false).toBool();
+                s.endGroup();
+                s.beginGroup(QStringLiteral("KDE"));
+                s_prefs.reduceMotion = s.value(QStringLiteral("AnimationDurationFactor"), 1.0).toDouble() == 0.0;
+                s.endGroup();
+            }
+        }
     }
     return s_prefs;
 }

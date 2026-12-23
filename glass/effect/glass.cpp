@@ -246,14 +246,17 @@ void GlassEffect::readGlassTint()
         m_settingsWatcher.addPath(m_settingsPath);
     QFile file(m_settingsPath);
     float next = 0.5f;
+    bool nextReduceTransparency = false;
     if (file.open(QIODevice::ReadOnly)) {
         const QJsonObject obj = QJsonDocument::fromJson(file.readAll()).object();
         const QJsonValue v = obj.value(QStringLiteral("glassTint"));
         if (v.isDouble())
             next = std::clamp(float(v.toDouble()), 0.0f, 1.0f);
+        nextReduceTransparency = obj.value(QStringLiteral("reduceTransparency")).toBool(false);
     }
-    if (std::abs(next - m_glassTint) > 0.001f) {
+    if (std::abs(next - m_glassTint) > 0.001f || nextReduceTransparency != m_reduceTransparency) {
         m_glassTint = next;
+        m_reduceTransparency = nextReduceTransparency;
         effects->addRepaintFull();
     }
 }
@@ -558,6 +561,10 @@ void GlassEffect::prePaintScreen(ScreenPrePaintData &data)
 
 bool GlassEffect::shouldBlur(const EffectWindow *w, int mask, const WindowPaintData &data) const
 {
+    if (m_reduceTransparency) {
+        return false;
+    }
+
     if (effects->activeFullScreenEffect() && !w->data(WindowForceBlurRole).toBool()) {
         return false;
     }

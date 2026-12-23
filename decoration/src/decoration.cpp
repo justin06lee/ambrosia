@@ -6,6 +6,8 @@
 #include <KDecoration3/DecorationSettings>
 #include <KDecoration3/ScaleHelpers>
 
+#include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QFontMetricsF>
 #include <QHoverEvent>
 #include <QPainter>
@@ -38,6 +40,30 @@ static QString title(const QString &caption, const QString &windowClass)
     return caption;
 }
 
+// One shared kdeglobals watcher across all KWin-decorated windows so toggling
+// Increase Contrast, Show Borders, or Differentiate Without Color updates every
+// open window frame and traffic light live without opening per-window FDs.
+static QFileSystemWatcher *a11yWatcher()
+{
+    static QFileSystemWatcher *watcher = []() {
+        auto *w = new QFileSystemWatcher;
+        const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        if (!cfg.isEmpty()) {
+            const QString file = cfg + QStringLiteral("/kdeglobals");
+            if (QFileInfo::exists(cfg))
+                w->addPath(cfg);
+            if (QFileInfo::exists(file))
+                w->addPath(file);
+            QObject::connect(w, &QFileSystemWatcher::directoryChanged, w, [w, file](const QString &) {
+                if (QFileInfo::exists(file) && !w->files().contains(file))
+                    w->addPath(file);
+            });
+        }
+        return w;
+    }();
+    return watcher;
+}
+
 using namespace KDecoration3;
 
 // The frame has no borders, as on a Mac; KWin still lets an edge be grabbed
@@ -67,6 +93,10 @@ bool Decoration::init()
     connect(w, &DecoratedWindow::nextScaleChanged, this, &Decoration::updateLayout);
     connect(w, &DecoratedWindow::paletteChanged, this, &Decoration::updateScheme);
     connect(settings().get(), &DecorationSettings::fontChanged, this, [this] { update(); });
+    if (auto *watcher = a11yWatcher()) {
+        connect(watcher, &QFileSystemWatcher::fileChanged, this, &Decoration::updateScheme);
+        connect(watcher, &QFileSystemWatcher::directoryChanged, this, &Decoration::updateScheme);
+    }
 
     updateScheme();
     return true;
