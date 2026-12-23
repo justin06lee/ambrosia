@@ -11,6 +11,7 @@ let baseUrl = "";
 let calEvents: Record<string, { etag: string; ics: string }> = {};
 let pushedPuts: string[] = [];
 let deletedPaths: string[] = [];
+let drivePostBodies: unknown[] = [];
 
 async function runIcloud(args: string[], stdinText = "") {
   const proc = Bun.spawn(["python3", SCRIPT, ...args], {
@@ -46,11 +47,12 @@ beforeAll(() => {
   calEvents = {
     "evt-1": {
       etag: '"e1"',
-      ics: "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:evt-1\r\nSUMMARY:Design Review\r\nDTSTART:20261216T100000Z\r\nDTEND:20261216T110000Z\r\nEND:VEVENT\r\nEND:VCALENDAR",
+      ics: "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:evt-1\r\nSUMMARY:Design Review\r\nDTSTART:20261216T100000Z\r\nDTEND:20261216T110000Z\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nUID:alarm-nested-uid\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR",
     },
   };
   pushedPuts = [];
   deletedPaths = [];
+  drivePostBodies = [];
 
   server = Bun.serve({
     port: 0,
@@ -174,10 +176,13 @@ beforeAll(() => {
 
       // --- Mock Tier 2 Services ---
       if (path === "/drivews/retrieveItemDetailsInFolders") {
+        const text = await req.text();
+        drivePostBodies.push(text ? JSON.parse(text) : null);
         return Response.json([
           {
             items: [
               { type: "FILE", name: "Roadmap", extension: "txt", downloadUrl: `${baseUrl}/files/roadmap.txt` },
+              { type: "FILE", name: "BlockedLocal", extension: "txt", downloadUrl: "file:///etc/passwd" },
             ],
           },
         ]);
@@ -207,6 +212,10 @@ beforeAll(() => {
             {
               recordName: "note-1",
               fields: { Title: { value: "Packing List" }, Snippet: { value: "- Charger\n- AirPods" } },
+            },
+            {
+              recordName: "note-2",
+              fields: { Title: { value: "Packing List" }, Snippet: { value: "- Passport" } },
             },
           ],
         });
@@ -289,9 +298,16 @@ test("Tier 2: iCloud Web 2FA flow unlocks Drive, Photos, Notes, and Reminders sy
 
   const syncAll = await runIcloud(["sync"]);
   expect(syncAll.code).toBe(0);
+  // Drive POST must serialize the JSON list payload (R2495 regression)
+  expect(Array.isArray(drivePostBodies[0])).toBe(true);
+  expect((drivePostBodies[0] as Array<{ drivewsid?: string }>)[0]?.drivewsid).toBe("FOLDER::com.apple.CloudDocs::root");
   expect(readFileSync(join(tmpRoot, "iCloud Drive", "Roadmap.txt"), "utf8")).toContain("Ambrosia iCloud Drive Sync OK");
+  // Non-HTTP downloadUrl (file://) must be rejected and never written locally
+  expect(existsSync(join(tmpRoot, "iCloud Drive", "BlockedLocal.txt"))).toBe(false);
   expect(existsSync(join(tmpRoot, "Pictures", "iCloud Photos", "sunset.jpg"))).toBe(true);
-  expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "packing-list.md"), "utf8")).toContain("# Packing List");
+  // Colliding note titles deduplicate instead of overwriting each other
+  expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "packing-list.md"), "utf8")).toContain("- Charger");
+  expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "packing-list-note-2.md"), "utf8")).toContain("- Passport");
   expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "reminders", "icloud-reminders.ics"), "utf8")).toContain("Buy espresso beans");
 
   // Logout wipes credentials and resets state
