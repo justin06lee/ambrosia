@@ -29,6 +29,7 @@
 #include <QImageWriter>
 #include <QPdfDocument>
 #include <QSaveFile>
+#include <QMimeData>
 #include <QMimeDatabase>
 #include <QPageLayout>
 #include <QPageSize>
@@ -420,125 +421,169 @@ bool App::flip(const QUrl &file, int quarterTurns, bool sideways)
     });
 }
 
+namespace {
+QImage extractSubjectCutout(const QImage &src)
+{
+    QImage img = src.convertToFormat(QImage::Format_ARGB32);
+    img.setDotsPerMeterX(src.dotsPerMeterX());
+    img.setDotsPerMeterY(src.dotsPerMeterY());
+    if (src.colorSpace().isValid())
+        img.setColorSpace(src.colorSpace());
+    const int w = img.width(), h = img.height();
+    if (w < 2 || h < 2)
+        return img;
+
+    double sumR = 0, sumG = 0, sumB = 0;
+    int borderCount = 0;
+    auto samplePixel = [&](int x, int y) {
+        const QRgb px = reinterpret_cast<const QRgb *>(img.constScanLine(y))[x];
+        if (qAlpha(px) < 16)
+            return;
+        sumR += qRed(px);
+        sumG += qGreen(px);
+        sumB += qBlue(px);
+        ++borderCount;
+    };
+    const int stepX = qMax(1, w / 64), stepY = qMax(1, h / 64);
+    for (int x = 0; x < w; x += stepX) {
+        samplePixel(x, 0);
+        samplePixel(x, h - 1);
+    }
+    for (int y = 0; y < h; y += stepY) {
+        samplePixel(0, y);
+        samplePixel(w - 1, y);
+    }
+    if (borderCount == 0)
+        return img;
+    const double bgR = sumR / borderCount, bgG = sumG / borderCount, bgB = sumB / borderCount;
+
+    auto colorDistSq = [](int r1, int g1, int b1, double r2, double g2, double b2) {
+        const double dr = r1 - r2, dg = g1 - g2, db = b1 - b2;
+        return 0.299 * dr * dr + 0.587 * dg * dg + 0.114 * db * db;
+    };
+
+    const double hardThreshSq = 38.0 * 38.0;
+    const double stepThreshSq = 20.0 * 20.0;
+    QVector<quint8> bg(w * h, 0);
+    QVector<int> queue;
+    queue.reserve(w * 4 + h * 4);
+
+    auto trySeed = [&](int x, int y) {
+        const int idx = y * w + x;
+        if (bg[idx])
+            return;
+        const QRgb px = reinterpret_cast<const QRgb *>(img.constScanLine(y))[x];
+        if (qAlpha(px) < 16 || colorDistSq(qRed(px), qGreen(px), qBlue(px), bgR, bgG, bgB) <= hardThreshSq) {
+            bg[idx] = 1;
+            queue.append(idx);
+        }
+    };
+    for (int x = 0; x < w; ++x) {
+        trySeed(x, 0);
+        trySeed(x, h - 1);
+    }
+    for (int y = 1; y < h - 1; ++y) {
+        trySeed(0, y);
+        trySeed(w - 1, y);
+    }
+
+    const int dx[4] = {-1, 1, 0, 0};
+    const int dy[4] = {0, 0, -1, 1};
+    for (int head = 0; head < queue.size(); ++head) {
+        const int cur = queue[head];
+        const int cx = cur % w, cy = cur / w;
+        const QRgb cpx = reinterpret_cast<const QRgb *>(img.constScanLine(cy))[cx];
+        const int cr = qRed(cpx), cg = qGreen(cpx), cb = qBlue(cpx);
+        for (int k = 0; k < 4; ++k) {
+            const int nx = cx + dx[k], ny = cy + dy[k];
+            if (nx < 0 || nx >= w || ny < 0 || ny >= h)
+                continue;
+            const int nidx = ny * w + nx;
+            if (bg[nidx])
+                continue;
+            const QRgb npx = reinterpret_cast<const QRgb *>(img.constScanLine(ny))[nx];
+            if (qAlpha(npx) < 16
+                || (colorDistSq(qRed(npx), qGreen(npx), qBlue(npx), bgR, bgG, bgB) <= hardThreshSq
+                    && colorDistSq(qRed(npx), qGreen(npx), qBlue(npx), cr, cg, cb) <= stepThreshSq)) {
+                bg[nidx] = 1;
+                queue.append(nidx);
+            }
+        }
+    }
+
+    const double softMaxSq = 58.0 * 58.0;
+    for (int y = 0; y < h; ++y) {
+        QRgb *line = reinterpret_cast<QRgb *>(img.scanLine(y));
+        for (int x = 0; x < w; ++x) {
+            const int idx = y * w + x;
+            if (bg[idx]) {
+                line[x] = qRgba(0, 0, 0, 0);
+                continue;
+            }
+            bool touchesBg = false;
+            for (int k = 0; k < 4; ++k) {
+                const int nx = x + dx[k], ny = y + dy[k];
+                if (nx >= 0 && nx < w && ny >= 0 && ny < h && bg[ny * w + nx]) {
+                    touchesBg = true;
+                    break;
+                }
+            }
+            if (touchesBg) {
+                const QRgb px = line[x];
+                const double d2 = colorDistSq(qRed(px), qGreen(px), qBlue(px), bgR, bgG, bgB);
+                if (d2 < softMaxSq) {
+                    const double frac = qBound(0.0, (d2 - hardThreshSq) / (softMaxSq - hardThreshSq), 1.0);
+                    line[x] = qRgba(qRed(px), qGreen(px), qBlue(px), int(qAlpha(px) * frac));
+                }
+            }
+        }
+    }
+    return img;
+}
+} // namespace
+
 bool App::removeBackground(const QUrl &file, int quarterTurns)
 {
     return change(file, quarterTurns, [](const QImage &src) {
-        QImage img = src.convertToFormat(QImage::Format_ARGB32);
-        img.setDotsPerMeterX(src.dotsPerMeterX());
-        img.setDotsPerMeterY(src.dotsPerMeterY());
-        if (src.colorSpace().isValid())
-            img.setColorSpace(src.colorSpace());
-        const int w = img.width(), h = img.height();
-        if (w < 2 || h < 2)
-            return img;
-
-        double sumR = 0, sumG = 0, sumB = 0;
-        int borderCount = 0;
-        auto samplePixel = [&](int x, int y) {
-            const QRgb px = reinterpret_cast<const QRgb *>(img.constScanLine(y))[x];
-            if (qAlpha(px) < 16)
-                return;
-            sumR += qRed(px);
-            sumG += qGreen(px);
-            sumB += qBlue(px);
-            ++borderCount;
-        };
-        const int stepX = qMax(1, w / 64), stepY = qMax(1, h / 64);
-        for (int x = 0; x < w; x += stepX) {
-            samplePixel(x, 0);
-            samplePixel(x, h - 1);
-        }
-        for (int y = 0; y < h; y += stepY) {
-            samplePixel(0, y);
-            samplePixel(w - 1, y);
-        }
-        if (borderCount == 0)
-            return img;
-        const double bgR = sumR / borderCount, bgG = sumG / borderCount, bgB = sumB / borderCount;
-
-        auto colorDistSq = [](int r1, int g1, int b1, double r2, double g2, double b2) {
-            const double dr = r1 - r2, dg = g1 - g2, db = b1 - b2;
-            return 0.299 * dr * dr + 0.587 * dg * dg + 0.114 * db * db;
-        };
-
-        const double hardThreshSq = 38.0 * 38.0;
-        const double stepThreshSq = 20.0 * 20.0;
-        QVector<quint8> bg(w * h, 0);
-        QVector<int> queue;
-        queue.reserve(w * 4 + h * 4);
-
-        auto trySeed = [&](int x, int y) {
-            const int idx = y * w + x;
-            if (bg[idx])
-                return;
-            const QRgb px = reinterpret_cast<const QRgb *>(img.constScanLine(y))[x];
-            if (qAlpha(px) < 16 || colorDistSq(qRed(px), qGreen(px), qBlue(px), bgR, bgG, bgB) <= hardThreshSq) {
-                bg[idx] = 1;
-                queue.append(idx);
-            }
-        };
-        for (int x = 0; x < w; ++x) {
-            trySeed(x, 0);
-            trySeed(x, h - 1);
-        }
-        for (int y = 1; y < h - 1; ++y) {
-            trySeed(0, y);
-            trySeed(w - 1, y);
-        }
-
-        const int dx[4] = {-1, 1, 0, 0};
-        const int dy[4] = {0, 0, -1, 1};
-        for (int head = 0; head < queue.size(); ++head) {
-            const int cur = queue[head];
-            const int cx = cur % w, cy = cur / w;
-            const QRgb cpx = reinterpret_cast<const QRgb *>(img.constScanLine(cy))[cx];
-            const int cr = qRed(cpx), cg = qGreen(cpx), cb = qBlue(cpx);
-            for (int k = 0; k < 4; ++k) {
-                const int nx = cx + dx[k], ny = cy + dy[k];
-                if (nx < 0 || nx >= w || ny < 0 || ny >= h)
-                    continue;
-                const int nidx = ny * w + nx;
-                if (bg[nidx])
-                    continue;
-                const QRgb npx = reinterpret_cast<const QRgb *>(img.constScanLine(ny))[nx];
-                if (qAlpha(npx) < 16
-                    || (colorDistSq(qRed(npx), qGreen(npx), qBlue(npx), bgR, bgG, bgB) <= hardThreshSq
-                        && colorDistSq(qRed(npx), qGreen(npx), qBlue(npx), cr, cg, cb) <= stepThreshSq)) {
-                    bg[nidx] = 1;
-                    queue.append(nidx);
-                }
-            }
-        }
-
-        const double softMaxSq = 58.0 * 58.0;
-        for (int y = 0; y < h; ++y) {
-            QRgb *line = reinterpret_cast<QRgb *>(img.scanLine(y));
-            for (int x = 0; x < w; ++x) {
-                const int idx = y * w + x;
-                if (bg[idx]) {
-                    line[x] = qRgba(0, 0, 0, 0);
-                    continue;
-                }
-                bool touchesBg = false;
-                for (int k = 0; k < 4; ++k) {
-                    const int nx = x + dx[k], ny = y + dy[k];
-                    if (nx >= 0 && nx < w && ny >= 0 && ny < h && bg[ny * w + nx]) {
-                        touchesBg = true;
-                        break;
-                    }
-                }
-                if (touchesBg) {
-                    const QRgb px = line[x];
-                    const double d2 = colorDistSq(qRed(px), qGreen(px), qBlue(px), bgR, bgG, bgB);
-                    if (d2 < softMaxSq) {
-                        const double frac = qBound(0.0, (d2 - hardThreshSq) / (softMaxSq - hardThreshSq), 1.0);
-                        line[x] = qRgba(qRed(px), qGreen(px), qBlue(px), int(qAlpha(px) * frac));
-                    }
-                }
-            }
-        }
-        return img;
+        return extractSubjectCutout(src);
     });
+}
+
+bool App::copySubject(const QUrl &file, int quarterTurns)
+{
+    QImage src = Edits::read(file.toLocalFile());
+    if (src.isNull())
+        return false;
+    if (quarterTurns % 4 != 0)
+        src = src.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
+    QImage cutout = extractSubjectCutout(src);
+    if (cutout.isNull())
+        return false;
+
+    const int w = cutout.width(), h = cutout.height();
+    int minX = w, minY = h, maxX = -1, maxY = -1;
+    for (int y = 0; y < h; ++y) {
+        const QRgb *line = reinterpret_cast<const QRgb *>(cutout.constScanLine(y));
+        for (int x = 0; x < w; ++x) {
+            if (qAlpha(line[x]) > 8) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+        }
+    }
+    if (maxX >= minX && maxY >= minY)
+        cutout = cutout.copy(minX, minY, maxX - minX + 1, maxY - minY + 1);
+
+    auto *mime = new QMimeData;
+    mime->setImageData(cutout);
+    QByteArray png;
+    QBuffer buf(&png);
+    if (buf.open(QIODevice::WriteOnly) && cutout.save(&buf, "PNG"))
+        mime->setData(QStringLiteral("image/png"), png);
+    QGuiApplication::clipboard()->setMimeData(mime);
+    return true;
 }
 
 namespace {

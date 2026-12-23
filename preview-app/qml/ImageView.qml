@@ -229,6 +229,12 @@ Item {
         burn(index);
         changed(App.removeBackground(source, quarter), quarter);
     }
+    function copySubject() {
+        if (!editable)
+            return;
+        burn(index);
+        App.copySubject(source, quarter);
+    }
     function resize(width, height, dpi, resample) {
         if (!editable)
             return;
@@ -796,7 +802,7 @@ Item {
             width: flick.contentWidth
             height: flick.contentHeight
             hoverEnabled: true
-            acceptedButtons: Qt.LeftButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
 
             readonly property var handles: [
                 { name: "nw", fx: 0, fy: 0 }, { name: "n", fx: 0.5, fy: 0 }, { name: "ne", fx: 1, fy: 0 }, { name: "e", fx: 1, fy: 0.5 },
@@ -935,6 +941,33 @@ Item {
             }
             onPressed: (mouse) => {
                 view.window.takeKeys();
+                if (mouse.button === Qt.RightButton) {
+                    doing = "";
+                    const items = [];
+                    if (!view.failed)
+                        items.push({ text: "Copy", value: "copy" });
+                    if (view.editable) {
+                        items.push({ text: "Copy Subject", value: "copySubject" });
+                        items.push({ text: "Remove Background", value: "removeBackground" });
+                        if (view.selected)
+                            items.push({ text: "Crop", value: "crop" });
+                    }
+                    items.push({});
+                    items.push({ text: "Actual Size", value: "actualSize" });
+                    items.push({ text: "Zoom to Fit", value: "zoomToFit" });
+                    items.push({ text: "Zoom In", value: "zoomIn" });
+                    items.push({ text: "Zoom Out", value: "zoomOut" });
+                    items.push({});
+                    items.push({ text: "Rotate Left", value: "rotateLeft" });
+                    items.push({ text: "Rotate Right", value: "rotateRight" });
+                    items.push({});
+                    items.push({ text: view.window.inspecting ? "Hide Inspector" : "Show Inspector", value: "inspect" });
+                    imageContextMenu.items = items;
+                    imageContextMenu.x = Math.max(6, Math.min(view.width - imageContextMenu.implicitWidth - 6, mouse.x - flick.contentX));
+                    imageContextMenu.y = Math.max(6, Math.min(view.height - imageContextMenu.implicitHeight - 6, mouse.y - flick.contentY));
+                    imageContextMenu.open();
+                    return;
+                }
                 doing = hit(mouse.x, mouse.y);
                 pointer = Qt.point(mouse.x, mouse.y);
                 if (doing.startsWith("mark")) {
@@ -1047,6 +1080,25 @@ Item {
                     color: "white"
                 }
             }
+        }
+    }
+
+    PopupMenu {
+        id: imageContextMenu
+        parent: view
+        minimumWidth: 184
+        onChosen: (value) => {
+            if (value === "copy") view.copy();
+            else if (value === "copySubject") view.copySubject();
+            else if (value === "removeBackground") view.removeBackground();
+            else if (value === "crop") view.crop();
+            else if (value === "actualSize") view.actualSize();
+            else if (value === "zoomToFit") view.zoomToFit();
+            else if (value === "zoomIn") view.zoomIn();
+            else if (value === "zoomOut") view.zoomOut();
+            else if (value === "rotateLeft") view.rotate(-1);
+            else if (value === "rotateRight") view.rotate(1);
+            else if (value === "inspect") view.window.inspect();
         }
     }
 
