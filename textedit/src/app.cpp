@@ -114,6 +114,13 @@ bool App::reduceTransparency() const
     return kitReduceTransparency();
 }
 
+bool App::showWindowTitleIcons() const
+{
+    if (!m_options.appearance.isEmpty())
+        return false;
+    return kitShowWindowTitleIcons();
+}
+
 void App::titleBarDoubleClick(QQuickWindow *window) const
 {
     kitTitleBarDoubleClick(window);
