@@ -30,4 +30,30 @@ describe("Accessibility Background Sounds procedural synthesizer", () => {
             expect(peak).toBeLessThan(32700);
         }
     });
+
+    test("applies Equalizer spectral shaping (Warm lowers high-frequency energy vs Crisp)", () => {
+        const diffEnergy = (eq: string) => {
+            const proc = Bun.spawnSync([
+                "python3", "shell/bg_sounds.py",
+                "--kind", "Balanced Noise",
+                "--volume", "0.6",
+                "--eq", eq,
+                "--frames", "1200",
+                "--seed", "7",
+            ]);
+            expect(proc.exitCode).toBe(0);
+            const view = new DataView(proc.stdout.buffer, proc.stdout.byteOffset, proc.stdout.byteLength);
+            let hf = 0;
+            let prev = view.getInt16(0, true);
+            for (let i = 1; i < 1200; i++) {
+                const cur = view.getInt16(i * 4, true);
+                hf += Math.abs(cur - prev);
+                prev = cur;
+            }
+            return hf / 1200;
+        };
+        const warmHf = diffEnergy("Warm");
+        const crispHf = diffEnergy("Crisp");
+        expect(crispHf).toBeGreaterThan(warmHf * 1.5);
+    });
 });
