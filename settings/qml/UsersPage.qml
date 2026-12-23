@@ -15,6 +15,8 @@ Page {
     // The user whose sheet is open.
     property var shown: null
     readonly property var current: shown ? Accounts.users.find(user => user.path === shown.path) ?? shown : null
+    property string shownGroupName: ""
+    readonly property var currentGroup: shownGroupName !== "" ? (Accounts.groups.find(g => g.name === shownGroupName) ?? null) : null
     function nameOf(user) {
         return user.fullName !== "" ? user.fullName : user.name;
     }
@@ -93,6 +95,42 @@ Page {
                 x: parent.width - Look.boxPadding - width - 2
                 y: 11.5
                 onClicked: guestSheet.open = true
+            }
+        }
+        Repeater {
+            model: Accounts.groups
+            Item {
+                id: groupRow
+                required property var modelData
+                width: parent ? parent.width : Look.boxWidth
+                height: 54
+                PaneIcon {
+                    x: Look.boxPadding
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: 28
+                    glyph: "users"
+                    tint: "gray"
+                }
+                Column {
+                    x: 50
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+                    Label { text: groupRow.modelData.name }
+                    Label {
+                        readonly property int mCount: (groupRow.modelData.members ?? []).length
+                        text: mCount === 0 ? qsTr("Group") : qsTr("Group · %n member(s)", "", mCount)
+                        style: Theme.text.caption
+                        color: Theme.color.label.secondary
+                    }
+                }
+                InfoButton {
+                    x: groupRow.width - Look.boxPadding - width - 2
+                    y: 11.5
+                    onClicked: {
+                        page.shownGroupName = groupRow.modelData.name;
+                        groupInfoSheet.open = true;
+                    }
+                }
             }
         }
     }
@@ -183,7 +221,15 @@ Page {
         settings: page.settings
         sheetWidth: 420
         below: 24
-        onAccepted: close()
+        readonly property string problem: Accounts.groupNameProblem(newGroupField.text)
+        readonly property bool canCreate: newGroupField.text.trim() !== "" && problem === ""
+        onOpenChanged: if (open) newGroupField.text = ""
+        onAccepted: {
+            if (!canCreate)
+                return;
+            Accounts.createGroup(newGroupField.text.trim());
+            close();
+        }
         Label {
             text: qsTr("New Group")
             font.weight: 600
@@ -193,10 +239,20 @@ Page {
             FormRow {
                 label: qsTr("Group name")
                 NameField {
+                    id: newGroupField
                     width: 220
-                    placeholder: qsTr("Required")
+                    placeholder: qsTr("lowercase, e.g. developers")
+                    onCommitted: if (groupSheet.canCreate) groupSheet.accepted()
                 }
             }
+        }
+        Label {
+            visible: groupSheet.problem !== ""
+            width: parent.width
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.palette.red
+            text: groupSheet.problem
         }
         trailing: [
             PushButton {
@@ -206,7 +262,55 @@ Page {
             PushButton {
                 text: qsTr("Create Group")
                 primary: true
-                onClicked: groupSheet.close()
+                enabled: groupSheet.canCreate
+                onClicked: groupSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: groupInfoSheet
+        settings: page.settings
+        sheetWidth: 420
+        below: 24
+        onAccepted: close()
+        Label {
+            text: page.currentGroup?.name ?? page.shownGroupName
+            font.weight: 600
+        }
+        Box {
+            width: parent.width
+            Repeater {
+                model: Accounts.users
+                FormRow {
+                    id: memberRow
+                    required property var modelData
+                    readonly property bool isMember: (page.currentGroup?.members ?? []).includes(modelData.name)
+                    label: page.nameOf(modelData)
+                    Switch {
+                        checked: memberRow.isMember
+                        onToggled: Accounts.setGroupMember(page.shownGroupName, memberRow.modelData.name, !checked)
+                    }
+                }
+            }
+        }
+        leading: [
+            PushButton {
+                text: qsTr("Delete Group")
+                enabled: page.shownGroupName !== ""
+                onClicked: {
+                    Accounts.deleteGroup(page.shownGroupName);
+                    page.shownGroupName = "";
+                    groupInfoSheet.close();
+                }
+            }
+        ]
+        trailing: [
+            PushButton {
+                text: qsTr("Done")
+                primary: true
+                minimumWidth: 70
+                onClicked: groupInfoSheet.accepted()
             }
         ]
     }
