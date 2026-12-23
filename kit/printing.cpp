@@ -27,6 +27,7 @@
 #include <QThread>
 
 #include <algorithm>
+#include <cstdio>
 #include <cups/cups.h>
 #include <sys/socket.h>
 
@@ -595,19 +596,23 @@ bool Cups::savePdf(const QUrl &file, const QUrl &target, const QString &title, c
     if (scalePercent != 100 || headerFooter) {
         const QString tmp = dest + u".ambrosia-tmp"_s;
         QFile::remove(tmp);
-        ok = composePrintPdf(src, tmp, title, scalePercent, headerFooter);
+        ok = composePrintPdf(src, tmp, title, scalePercent, headerFooter) && QFileInfo(tmp).size() > 0;
         if (ok) {
-            QFile::remove(dest);
-            ok = QFile::rename(tmp, dest);
+            ok = std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(dest).constData()) == 0;
             if (!ok)
                 QFile::remove(tmp);
+        } else {
+            QFile::remove(tmp);
         }
     } else if (sameFile) {
         ok = true;
     } else {
-        if (QFileInfo::exists(dest))
-            QFile::remove(dest);
-        ok = QFile::copy(src, dest);
+        const QString tmp = dest + u".ambrosia-tmp"_s;
+        QFile::remove(tmp);
+        ok = QFile::copy(src, tmp) && QFileInfo(tmp).size() > 0
+            && std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(dest).constData()) == 0;
+        if (!ok)
+            QFile::remove(tmp);
     }
     if (ok)
         QProcess::startDetached(u"/usr/lib/ambrosia/sound"_s, {u"complete"_s});

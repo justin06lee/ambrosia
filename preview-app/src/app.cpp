@@ -1488,18 +1488,22 @@ int exportDpi(const QVariantMap &options)
 
 bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString *why)
 {
+    const QFileInfo origInfo(pdfPath);
     const QString tmp = pdfPath + QStringLiteral(".enc.tmp");
     QFile::remove(tmp);
+    auto commitAtomic = [&]() -> bool {
+        if (QFileInfo(tmp).size() <= 0)
+            return false;
+        QFile::setPermissions(tmp, origInfo.permissions());
+        return std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(pdfPath).constData()) == 0;
+    };
     const QString qpdf = QStandardPaths::findExecutable(QStringLiteral("qpdf"));
     if (!qpdf.isEmpty()) {
         QProcess proc;
         proc.start(qpdf, {QStringLiteral("--encrypt"), password, password, QStringLiteral("256"),
                           QStringLiteral("--"), pdfPath, tmp});
-        if (proc.waitForFinished(30000) && proc.exitCode() == 0 && QFileInfo::exists(tmp)) {
-            QFile::remove(pdfPath);
-            if (QFile::rename(tmp, pdfPath))
-                return true;
-        }
+        if (proc.waitForFinished(30000) && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
+            return true;
         QFile::remove(tmp);
     }
     const QString gs = QStandardPaths::findExecutable(QStringLiteral("gs"));
@@ -1510,11 +1514,8 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
                         QStringLiteral("-sUserPassword=") + password,
                         QStringLiteral("-sOwnerPassword=") + password,
                         QStringLiteral("-sOutputFile=") + tmp, pdfPath});
-        if (proc.waitForFinished(30000) && proc.exitCode() == 0 && QFileInfo::exists(tmp)) {
-            QFile::remove(pdfPath);
-            if (QFile::rename(tmp, pdfPath))
-                return true;
-        }
+        if (proc.waitForFinished(30000) && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
+            return true;
         QFile::remove(tmp);
     }
     if (why)
@@ -1554,9 +1555,14 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
     if (fromPdf && format == QLatin1String("pdf")) {
         if (filter.isEmpty() || filter == QLatin1String("none")) {
             if (QFileInfo(from) != QFileInfo(to)) {
-                QFile::remove(to);
-                if (!QFile::copy(from, to))
+                const QString tmp = to + QStringLiteral(".ambrosia-tmp");
+                QFile::remove(tmp);
+                const bool copied = QFile::copy(from, tmp) && QFileInfo(tmp).size() > 0
+                    && std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(to).constData()) == 0;
+                if (!copied) {
+                    QFile::remove(tmp);
                     return fail(QStringLiteral("The file couldn’t be written there."));
+                }
             }
             return maybeEncrypt();
         }
