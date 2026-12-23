@@ -231,8 +231,10 @@ void App::openSettings(const QString &tab)
         return;
     }
     auto *window = qobject_cast<QQuickWindow *>(object);
-    if (!window)
+    if (!window) {
+        object->deleteLater();
         return;
+    }
     window->show();
     if (!m_options.grab.isEmpty()) {
         QTimer::singleShot(800, window, [this, window] {
@@ -257,8 +259,10 @@ void App::openClipboard()
         return;
     }
     auto *window = qobject_cast<QQuickWindow *>(object);
-    if (!window)
+    if (!window) {
+        object->deleteLater();
         return;
+    }
     connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
     m_clipboard = window;
     window->show();
@@ -415,11 +419,15 @@ void App::keep()
 
 int App::restore()
 {
+    static constexpr qint64 kMaxKeptWindowsBytes = 4 << 20;
     m_keeping = true;
     QFile file(keptPath());
-    if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
+    if (!file.open(QIODevice::ReadOnly))
         return 0;
-    const QJsonArray windows = QJsonDocument::fromJson(file.read(4 << 20)).object().value(QLatin1String("windows")).toArray();
+    const QByteArray raw = file.read(kMaxKeptWindowsBytes + 1);
+    if (raw.size() > kMaxKeptWindowsBytes)
+        return 0;
+    const QJsonArray windows = QJsonDocument::fromJson(raw).object().value(QLatin1String("windows")).toArray();
     int came = 0;
     for (const QJsonValue &each : windows) {
         QJsonObject kept = each.toObject();
@@ -478,8 +486,11 @@ bool App::accepts(const QString &name, const QStringList &globs, const QStringLi
     static QHash<QString, QRegularExpression> patterns;
     for (const QString &glob : globs) {
         auto it = patterns.find(glob);
-        if (it == patterns.end())
+        if (it == patterns.end()) {
+            if (patterns.size() >= 512)
+                patterns.clear();
             it = patterns.insert(glob, QRegularExpression::fromWildcard(glob, Qt::CaseInsensitive));
+        }
         if (it->match(name).hasMatch())
             return true;
     }
@@ -561,6 +572,10 @@ void App::openProgress()
         return;
     }
     m_progress = qobject_cast<QQuickWindow *>(object);
+    if (!m_progress) {
+        object->deleteLater();
+        return;
+    }
     connect(m_progress, &QQuickWindow::closing, m_progress, &QObject::deleteLater);
 }
 
@@ -758,13 +773,17 @@ static QString canonicalFolderPath(const QUrl &url)
 
 bool App::isInDock(const QUrl &url) const
 {
+    static constexpr qint64 kMaxSettingsBytes = 1 << 20;
     const QString path = canonicalFolderPath(url);
     if (path.isEmpty())
         return false;
     QFile in(ambrosiaSettingsPath());
     if (!in.open(QIODevice::ReadOnly))
         return false;
-    const QJsonArray arr = QJsonDocument::fromJson(in.read(1 << 20)).object().value(QStringLiteral("dockFolders")).toArray();
+    const QByteArray raw = in.read(kMaxSettingsBytes + 1);
+    if (raw.size() > kMaxSettingsBytes)
+        return false;
+    const QJsonArray arr = QJsonDocument::fromJson(raw).object().value(QStringLiteral("dockFolders")).toArray();
     for (const QJsonValue &v : arr) {
         if (v.toString() == path)
             return true;
@@ -774,6 +793,7 @@ bool App::isInDock(const QUrl &url) const
 
 bool App::toggleDockFolder(const QUrl &url) const
 {
+    static constexpr qint64 kMaxSettingsBytes = 1 << 20;
     const QString path = canonicalFolderPath(url);
     if (path.isEmpty())
         return false;
@@ -782,8 +802,11 @@ bool App::toggleDockFolder(const QUrl &url) const
     QJsonObject obj;
     {
         QFile in(settingsPath);
-        if (in.open(QIODevice::ReadOnly))
-            obj = QJsonDocument::fromJson(in.read(1 << 20)).object();
+        if (in.open(QIODevice::ReadOnly)) {
+            const QByteArray raw = in.read(kMaxSettingsBytes + 1);
+            if (raw.size() <= kMaxSettingsBytes)
+                obj = QJsonDocument::fromJson(raw).object();
+        }
     }
     QJsonArray next;
     bool removed = false;
@@ -1110,7 +1133,7 @@ void App::decorate(QQuickWindow *window, int radius)
 
 void App::shown(QQuickWindow *window, double loadMs, double firstMs)
 {
-    if (!window->property("first").toBool())
+    if (!window || !window->property("first").toBool())
         return;
     if (m_options.bench) {
         std::printf("first_ms=%.2f load_ms=%.2f\n", firstMs, loadMs);

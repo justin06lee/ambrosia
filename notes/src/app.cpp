@@ -92,7 +92,10 @@ QStringList App::takeKept() const
     const QJsonArray kept = kitKeptWindows(QStringLiteral("notes"));
     QFile::remove(kitKeptPath(QStringLiteral("notes")));
     for (const QJsonValue &each : kept) {
-        const QString key = each.toArray().first().toString();
+        const QJsonArray arr = each.toArray();
+        if (arr.isEmpty())
+            continue;
+        const QString key = arr.first().toString();
         if (!key.isEmpty() && !keys.contains(key))
             keys.append(key);
     }
@@ -117,8 +120,10 @@ void App::choosePictures(QQuickWindow *asker)
     dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Attach"));
     dialog->setNameFilter(QStringLiteral("All Files (*);;Pictures (%1);;PDF Documents (*.pdf)").arg(patterns.join(QLatin1Char(' '))));
     const QStringList docs = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
-    if (!docs.isEmpty())
+    if (!docs.isEmpty() && QFileInfo(docs.first()).isDir())
         dialog->setDirectory(docs.first());
+    else
+        dialog->setDirectory(QDir::homePath());
     connect(dialog, &QFileDialog::finished, this, [this, dialog, asked = QPointer<QQuickWindow>(asker)](int result) {
         m_choosing = false;
         QStringList chosen;
@@ -147,8 +152,10 @@ void App::chooseImportFiles()
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
     dialog->setNameFilter(QStringLiteral("Notes Documents (*.md *.markdown *.txt *.html *.htm);;All Files (*)"));
     const QStringList docs = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
-    if (!docs.isEmpty())
+    if (!docs.isEmpty() && QFileInfo(docs.first()).isDir())
         dialog->setDirectory(docs.first());
+    else
+        dialog->setDirectory(QDir::homePath());
     connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
         if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty())
             Q_EMIT importFilesChosen(dialog->selectedFiles());

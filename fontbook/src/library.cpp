@@ -259,11 +259,17 @@ QString embedding(FT_Face face)
     return QStringLiteral("Installable embedding. This font may be embedded in documents and permanently installed on the remote system.");
 }
 
-// The same bytes in both files.
+// The same bytes in both files (bounded to real font file sizes).
 bool sameFile(const QString &a, const QString &b)
 {
+    static constexpr qint64 kMaxFontCompareBytes = 128 << 20;
     QFile first(a), second(b);
-    if (!first.open(QIODevice::ReadOnly) || !second.open(QIODevice::ReadOnly) || first.size() != second.size())
+    if (!first.open(QIODevice::ReadOnly) || !second.open(QIODevice::ReadOnly))
+        return false;
+    if (first.isSequential() || second.isSequential())
+        return false;
+    const qint64 sz = first.size();
+    if (sz < 0 || sz > kMaxFontCompareBytes || sz != second.size())
         return false;
     QCryptographicHash one(QCryptographicHash::Sha1), two(QCryptographicHash::Sha1);
     return one.addData(&first) && two.addData(&second) && one.result() == two.result();
@@ -420,8 +426,18 @@ QStringList Library::userFolders() const
 
 bool Library::isUser(const QString &file) const
 {
+    if (file.isEmpty())
+        return false;
+    const QFileInfo fi(file);
+    QString clean = fi.canonicalFilePath();
+    if (clean.isEmpty())
+        clean = QDir::cleanPath(fi.absoluteFilePath());
     for (const QString &folder : userFolders()) {
-        if (file.startsWith(folder + QLatin1Char('/')))
+        const QFileInfo dfi(folder);
+        QString base = dfi.canonicalFilePath();
+        if (base.isEmpty())
+            base = QDir::cleanPath(dfi.absoluteFilePath());
+        if (clean.startsWith(base + QLatin1Char('/')))
             return true;
     }
     return false;
@@ -454,7 +470,7 @@ void Library::refresh()
     FcObjectSet *wanted = FcObjectSetBuild(FC_FAMILY, FC_FAMILYLANG, FC_STYLE, FC_STYLELANG, FC_FILE, FC_INDEX, FC_FONTFORMAT, FC_POSTSCRIPT_NAME,
                                            FC_FULLNAME, FC_WEIGHT, FC_SLANT, FC_WIDTH, FC_SPACING, FC_LANG, FC_CHARSET, FC_VARIABLE, FC_COLOR,
                                            FC_CAPABILITY, FC_SCALABLE, nullptr);
-    FcFontSet *set = FcFontList(config, all, wanted);
+    FcFontSet *set = (config && all && wanted) ? FcFontList(config, all, wanted) : nullptr;
 
     QList<Face> faces;
     QSet<QString> instanced; // files that name their own styles
@@ -473,9 +489,12 @@ void Library::refresh()
     }
     if (set)
         FcFontSetDestroy(set);
-    FcObjectSetDestroy(wanted);
-    FcPatternDestroy(all);
-    FcConfigDestroy(config);
+    if (wanted)
+        FcObjectSetDestroy(wanted);
+    if (all)
+        FcPatternDestroy(all);
+    if (config)
+        FcConfigDestroy(config);
 
     // A variable font is listed once as itself and once for each style it
     // names: the named ones are its styles, itself only where it names none.
@@ -499,6 +518,8 @@ void Library::refresh()
                 continue;
             seenFiles.insert(filePath);
             FcFontSet *fs = FcFontSetCreate();
+            if (!fs)
+                continue;
             if (FcFreeTypeQueryAll(reinterpret_cast<const FcChar8 *>(QFile::encodeName(filePath).constData()), -1, nullptr, nullptr, fs) > 0) {
                 for (int i = 0; i < fs->nfont; ++i) {
                     Face face = faceOf(fs->fonts[i]);
@@ -591,12 +612,16 @@ QString Library::disabledStorePath() const
 
 void Library::loadDisabled()
 {
+    static constexpr qint64 kMaxDisabledStoreBytes = 4 << 20;
     m_disabledFiles.clear();
     m_disabledPaths.clear();
     QFile f(disabledStorePath());
-    if (!f.open(QIODevice::ReadOnly) || f.size() > (4 << 20))
+    if (!f.open(QIODevice::ReadOnly))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20));
+    const QByteArray raw = f.read(kMaxDisabledStoreBytes + 1);
+    if (raw.size() > kMaxDisabledStoreBytes)
+        return;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw);
     if (!doc.isObject())
         return;
     const QJsonObject obj = doc.object();
@@ -757,6 +782,8 @@ QVariantMap Library::inspect(const QUrl &url)
     const QString file = url.isLocalFile() ? url.toLocalFile() : url.toString();
     QVariantMap result{{QStringLiteral("ok"), false}, {QStringLiteral("file"), file}, {QStringLiteral("name"), QFileInfo(file).fileName()}};
     FcFontSet *set = FcFontSetCreate();
+    if (!set)
+        return result;
     int count = 0;
     FcFreeTypeQueryAll(reinterpret_cast<const FcChar8 *>(QFile::encodeName(file).constData()), static_cast<unsigned int>(-1), nullptr, &count, set);
     QList<Face> faces;
@@ -820,11 +847,17 @@ QVariantMap Library::install(const QList<QUrl> &files)
     for (const QUrl &url : files) {
         const QString source = url.isLocalFile() ? url.toLocalFile() : url.toString();
         const QFileInfo info(source);
+        const QString baseName = info.fileName();
+        if (!info.isFile() || baseName.isEmpty() || baseName == QLatin1String(".") || baseName == QLatin1String("..")
+            || baseName.contains(QLatin1Char('/')) || baseName.contains(QLatin1Char('\\')) || baseName.contains(QChar(0))) {
+            failed << (baseName.isEmpty() ? source : baseName);
+            continue;
+        }
         // Is it a font at all?
         int count = 0;
         FcPattern *pattern = FcFreeTypeQuery(reinterpret_cast<const FcChar8 *>(QFile::encodeName(source).constData()), 0, nullptr, &count);
         if (!pattern) {
-            failed << info.fileName();
+            failed << baseName;
             continue;
         }
         const QString family = named(pattern, FC_FAMILY, FC_FAMILYLANG);
@@ -832,14 +865,17 @@ QVariantMap Library::install(const QList<QUrl> &files)
 
         // Under its own name; a different file already there by that name
         // keeps it, and this one takes a number.
-        QString target = folder + QLatin1Char('/') + info.fileName();
+        const QString suffix = info.suffix();
+        const QString stem = suffix.isEmpty() ? baseName : info.completeBaseName();
+        QString target = folder + QLatin1Char('/') + baseName;
         bool there = false;
         for (int n = 2; QFileInfo::exists(target) && n < 10000; ++n) {
             if (sameFile(source, target)) {
                 there = true;
                 break;
             }
-            target = folder + QLatin1Char('/') + info.completeBaseName() + QLatin1Char(' ') + QString::number(n) + QLatin1Char('.') + info.suffix();
+            target = folder + QLatin1Char('/') + stem + QLatin1Char(' ') + QString::number(n)
+                + (suffix.isEmpty() ? QString() : QLatin1Char('.') + suffix);
         }
         if (!there) {
             if (QFileInfo::exists(target)) {

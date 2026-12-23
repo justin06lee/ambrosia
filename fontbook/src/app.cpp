@@ -199,8 +199,10 @@ void App::chooseFonts()
                                 QStringLiteral("application/x-font-type1"), QStringLiteral("application/octet-stream")});
     dialog->setNameFilters({QStringLiteral("Fonts (*.ttf *.otf *.ttc *.otc *.pfb *.pfa)"), QStringLiteral("All Files (*)")});
     const QStringList downloads = QStandardPaths::standardLocations(QStandardPaths::DownloadLocation);
-    if (!downloads.isEmpty())
+    if (!downloads.isEmpty() && QFileInfo(downloads.first()).isDir())
         dialog->setDirectory(downloads.first());
+    else
+        dialog->setDirectory(QDir::homePath());
     connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
         m_choosing = false;
         if (result == QDialog::Accepted && !dialog->selectedUrls().isEmpty())
@@ -227,9 +229,11 @@ int App::copyFontsTo(const QString &destDir, const QStringList &files) const
             continue;
         seen.insert(src);
         const QFileInfo info(src);
-        if (!info.isFile())
+        const QString fileName = info.fileName();
+        if (!info.isFile() || fileName.isEmpty() || fileName == QLatin1String(".") || fileName == QLatin1String("..")
+            || fileName.contains(QLatin1Char('/')) || fileName.contains(QLatin1Char('\\')) || fileName.contains(QChar(0)))
             continue;
-        const QString target = destDir + QLatin1Char('/') + info.fileName();
+        const QString target = destDir + QLatin1Char('/') + fileName;
         if (QDir::cleanPath(info.absoluteFilePath()) == QDir::cleanPath(QFileInfo(target).absoluteFilePath())) {
             ++copied;
             continue;
@@ -252,6 +256,7 @@ void App::exportFonts(QQuickWindow *window, const QString &name, const QStringLi
     if (files.isEmpty())
         return;
     QString folderName = name.trimmed();
+    folderName.remove(QChar(0));
     folderName.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
     if (folderName.isEmpty() || folderName == QLatin1String(".") || folderName == QLatin1String(".."))
         folderName = QStringLiteral("Fonts");
@@ -263,7 +268,7 @@ void App::exportFonts(QQuickWindow *window, const QString &name, const QStringLi
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
     dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Export"));
     const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-    dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
+    dialog->setDirectory((!docs.isEmpty() && QFileInfo(docs).isDir()) ? docs : QDir::homePath());
     connect(dialog, &QFileDialog::fileSelected, this, [this, folderName, files](const QString &baseDir) {
         const QString dest = baseDir + QLatin1Char('/') + folderName;
         const int count = copyFontsTo(dest, files);
