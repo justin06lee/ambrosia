@@ -292,7 +292,7 @@ PanelWindow {
 
     function servicesMenu() {
         return [
-            { text: "New Note", action: () => Session.launch("org.ambrosia.notes") },
+            { text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) },
             { text: "New TextEdit Document", action: () => Session.launch("org.ambrosia.textedit") },
             { text: "New Email from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
                 'body=$(wl-paste --no-newline 2>/dev/null | head -c 4000); '

@@ -10,6 +10,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDir>
+#include <QFileInfo>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 
@@ -40,12 +41,14 @@ int main(int argc, char *argv[])
     parser.setApplicationDescription(QStringLiteral("Ambrosia's Notes: notes in folders, kept as Markdown files"));
     parser.addHelpOption();
     parser.addVersionOption();
+    parser.addPositionalArgument(QStringLiteral("files"), QStringLiteral("Markdown/text/HTML files to import as notes."), QStringLiteral("[files...]"));
     const QCommandLineOption appearance(QStringLiteral("appearance"), QStringLiteral("Force light or dark."), QStringLiteral("mode"));
     const QCommandLineOption grab(QStringLiteral("grab"), QStringLiteral("Save the window to a PNG once it has drawn, then quit."), QStringLiteral("file"));
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw windows as the active one (for grabs)."));
     const QCommandLineOption store(QStringLiteral("store"), QStringLiteral("Keep the notes in this directory, not the usual one."), QStringLiteral("directory"));
     const QCommandLineOption show(QStringLiteral("show"), QStringLiteral("Show something over the window: format (for grabs)."), QStringLiteral("what"));
-    parser.addOptions({appearance, grab, active, store, show});
+    const QCommandLineOption newNote(QStringList{QStringLiteral("n"), QStringLiteral("new")}, QStringLiteral("Create a new note immediately."));
+    parser.addOptions({appearance, grab, active, store, show, newNote});
     parser.process(app);
 
     App::Options options;
@@ -53,18 +56,28 @@ int main(int argc, char *argv[])
     options.grab = parser.value(grab);
     options.active = parser.isSet(active);
     options.show = parser.value(show);
+    options.newNote = parser.isSet(newNote);
+    for (const QString &f : parser.positionalArguments())
+        options.files.append(QFileInfo(f).absoluteFilePath());
     const QString root = parser.isSet(store) ? QDir(parser.value(store)).absolutePath() : QString();
 
     // One Notes over the usual notes: a second launch brings the first
-    // forward (with its activation token) and leaves. One started on a
-    // directory of its own, or for a grab, stands apart.
+    // forward (with its activation token, --new flag, and any files) and
+    // leaves. One started on a directory of its own, or for a grab, stands apart.
     QDBusConnection bus = QDBusConnection::sessionBus();
     const bool usual = options.grab.isEmpty() && root.isEmpty();
     if (usual && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.notes"))) {
-        QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.notes"), QStringLiteral("/org/ambrosia/notes"),
-                                                           QStringLiteral("org.ambrosia.Notes"), QStringLiteral("Show"));
-        call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
-        bus.call(call);
+        if (options.newNote || !options.files.isEmpty()) {
+            QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.notes"), QStringLiteral("/org/ambrosia/notes"),
+                                                               QStringLiteral("org.ambrosia.Notes"), QStringLiteral("OpenRequest"));
+            call << options.newNote << options.files << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        } else {
+            QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.notes"), QStringLiteral("/org/ambrosia/notes"),
+                                                               QStringLiteral("org.ambrosia.Notes"), QStringLiteral("Show"));
+            call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        }
         return 0;
     }
 
