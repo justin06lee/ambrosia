@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/titlebar.h"
 
 #include <KWindowShadow>
 #include <KWindowSystem>
@@ -285,6 +286,11 @@ void App::zoom(QQuickWindow *window)
     }
     QDBusInterface(kwin, QStringLiteral("/Scripting/Script%1").arg(id.value()), QStringLiteral("org.kde.kwin.Script"), bus)
         .call(QStringLiteral("run"));
+}
+
+void App::offerWindowMenu(int localX, int localY) const
+{
+    kitOfferWindowMenu(localX, localY);
 }
 
 void App::Show(const QString &pane, const QString &token)

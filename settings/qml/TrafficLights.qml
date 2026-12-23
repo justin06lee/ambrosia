@@ -25,7 +25,7 @@ Row {
             { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, off: !lights.closable,
               act: () => lights.window.close() },
             { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => lights.window.showMinimized() },
-            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyphColor: Theme.windowControls.zoomGlyph, glyph: Theme.windowGlyphs.plus, off: !lights.zoomable,
+            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyphColor: Theme.windowControls.zoomGlyph, glyph: Theme.windowGlyphs.plus, off: !lights.zoomable, isZoom: true,
               act: () => App.zoom(lights.window) },
         ]
 
@@ -67,7 +67,29 @@ Row {
                     PathSvg { path: light.modelData.glyph }
                 }
             }
-            TapHandler { enabled: !light.modelData.off; onTapped: light.modelData.act() }
+            HoverHandler {
+                id: lightHover
+                enabled: !light.modelData.off && light.modelData.isZoom === true
+                onHoveredChanged: {
+                    if (hovered && lights.active) tileLinger.restart();
+                    else tileLinger.stop();
+                }
+            }
+            Timer {
+                id: tileLinger
+                interval: 600
+                onTriggered: {
+                    if (!lightHover.hovered || tap.pressed || !lights.active) return;
+                    const pt = light.mapToItem(null, 0, light.height + 6);
+                    App.offerWindowMenu(Math.round(pt.x), Math.round(pt.y));
+                }
+            }
+            TapHandler {
+                id: tap
+                enabled: !light.modelData.off
+                onPressedChanged: if (pressed) tileLinger.stop()
+                onTapped: { tileLinger.stop(); light.modelData.act(); }
+            }
         }
     }
 }
