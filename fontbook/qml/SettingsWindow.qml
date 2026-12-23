@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import FontBook
 
@@ -96,7 +97,7 @@ PreferencesWindow {
                 radius: 6
                 color: settings.dark ? "#191919" : "#ffffff"
                 border.width: 1
-                border.color: maxInput.activeFocus ? "transparent" : (settings.dark ? "#3a3938" : "#dedede")
+                border.color: maxInput.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : (settings.dark ? "#3a3938" : "#dedede"))
                 Rectangle {
                     visible: maxInput.activeFocus
                     anchors.fill: parent
@@ -127,6 +128,19 @@ PreferencesWindow {
                     selectedTextColor: settings.colors.label.primary
                     renderType: Text.NativeRendering
                     selectByMouse: true
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; maxMenu.open(); }
+                    }
+                    Platform.Menu {
+                        id: maxMenu
+                        Platform.MenuItem { text: "Cut"; enabled: maxInput.selectedText.length > 0; onTriggered: maxInput.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: maxInput.selectedText.length > 0; onTriggered: maxInput.copy() }
+                        Platform.MenuItem { text: "Paste"; enabled: maxInput.canPaste; onTriggered: maxInput.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: maxInput.text.length > 0; onTriggered: maxInput.selectAll() }
+                    }
                 }
             }
         }
