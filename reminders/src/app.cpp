@@ -362,6 +362,31 @@ void App::Show(const QString &token)
     Q_EMIT showRequested();
 }
 
+void App::OpenFiles(const QStringList &files, const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT showRequested();
+    QList<QUrl> urls;
+    for (const QString &path : files) {
+        if (!path.isEmpty())
+            urls.append(QUrl::fromLocalFile(path));
+    }
+    if (!urls.isEmpty())
+        Q_EMIT filesGiven(urls);
+}
+
+QList<QUrl> App::takeFiles()
+{
+    QList<QUrl> urls;
+    for (const QString &path : std::as_const(m_options.files)) {
+        if (!path.isEmpty())
+            urls.append(QUrl::fromLocalFile(path));
+    }
+    m_options.files.clear();
+    return urls;
+}
+
 QVariantMap App::readIcsFile(const QUrl &url) const
 {
     const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();

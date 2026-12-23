@@ -272,7 +272,14 @@ void Library::importFiles(const QStringList &paths)
     QString firstImported;
     for (const QString &src : paths) {
         const QFileInfo fi(src);
-        if (!fi.exists() || !isAudioSuffix(fi.suffix()))
+        if (!fi.exists())
+            continue;
+        const QString ext = fi.suffix().toLower();
+        if (ext == QLatin1String("m3u") || ext == QLatin1String("m3u8")) {
+            importPlaylistM3u(src);
+            continue;
+        }
+        if (!isAudioSuffix(fi.suffix()))
             continue;
         QString dst = m_root + QLatin1Char('/') + fi.fileName();
         if (QDir::cleanPath(src) != QDir::cleanPath(dst) && !QFileInfo::exists(dst))
