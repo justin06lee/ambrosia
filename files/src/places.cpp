@@ -237,7 +237,9 @@ QVariantList Places::sections() const
             cfgBase = QDir::homePath() + QStringLiteral("/.config");
         QFile f(cfgBase + QStringLiteral("/ambrosia/icloud.json"));
         if (f.open(QIODevice::ReadOnly) && f.size() <= (1024 * 1024)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.read(1024 * 1024)).object();
+            QJsonParseError err;
+            const QJsonDocument doc = QJsonDocument::fromJson(f.read(1024 * 1024), &err);
+            const QJsonObject obj = (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
             if (obj.value(QStringLiteral("signedIn")).toBool(false)
                 && obj.value(QStringLiteral("services")).toObject().value(QStringLiteral("drive")).toBool(true)) {
                 QDir().mkpath(icloudDir);

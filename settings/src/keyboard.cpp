@@ -210,8 +210,9 @@ QJsonObject loadReplacementsObject()
     QFile f(path);
     if (f.exists()) {
         if (QFileInfo(path).isFile() && f.open(QIODevice::ReadOnly) && f.size() <= (1 << 20)) {
-            const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20));
-            if (doc.isObject())
+            QJsonParseError err;
+            const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20), &err);
+            if (err.error == QJsonParseError::NoError && doc.isObject())
                 return doc.object();
         }
         return {};
