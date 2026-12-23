@@ -94,4 +94,6 @@ private:
     QString m_path;
     QJsonObject m_settings;
     QFileSystemWatcher m_watcher;
+    qint64 m_lastMtime = -1;
+    qint64 m_lastSize = -1;
 };

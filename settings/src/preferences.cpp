@@ -2,6 +2,7 @@
 
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QProcess>
@@ -10,9 +11,12 @@
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonParseError>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QWindow>
+#include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -72,11 +76,25 @@ Preferences::Preferences(QObject *parent)
 
 void Preferences::read()
 {
+    const QFileInfo fi(m_path);
+    if (!fi.isFile())
+        return;
+    if (!m_watcher.files().contains(m_path))
+        m_watcher.addPath(m_path);
+    const qint64 mtime = fi.lastModified().toMSecsSinceEpoch();
+    const qint64 sz = fi.size();
+    if (mtime == m_lastMtime && sz == m_lastSize && !m_settings.isEmpty())
+        return;
     QFile file(m_path);
     if (!file.open(QIODevice::ReadOnly))
         return;
-    m_watcher.addPath(m_path);
-    const QJsonObject settings = QJsonDocument::fromJson(file.read(1 << 20)).object();
+    QJsonParseError err{};
+    const QJsonDocument doc = QJsonDocument::fromJson(file.read(1 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return;
+    m_lastMtime = mtime;
+    m_lastSize = sz;
+    const QJsonObject settings = doc.object();
     if (settings.isEmpty() || settings == m_settings)
         return;
     m_settings = settings;
@@ -237,6 +255,8 @@ QVariantMap Preferences::all() const
 
 void Preferences::set(const QString &key, const QVariant &value)
 {
+    if (key.isEmpty())
+        return;
     read();
     m_settings.insert(key, QJsonValue::fromVariant(value));
     write();
@@ -249,7 +269,7 @@ int Preferences::dockSize() const
 
 void Preferences::setDockSize(int size)
 {
-    set(QStringLiteral("dockSize"), size);
+    set(QStringLiteral("dockSize"), std::clamp(size, 16, 128));
 }
 
 qreal Preferences::dockMagnification() const
@@ -259,7 +279,9 @@ qreal Preferences::dockMagnification() const
 
 void Preferences::setDockMagnification(qreal amount)
 {
-    set(QStringLiteral("dockMagnification"), amount);
+    if (!std::isfinite(amount))
+        return;
+    set(QStringLiteral("dockMagnification"), std::clamp(amount, 0.0, 1.0));
 }
 
 QString Preferences::dockPosition() const

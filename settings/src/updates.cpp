@@ -94,6 +94,12 @@ void Updates::run(const QString &state, const QString &method, const QVariantLis
             return;
         }
         m_path = reply.value().path();
+        if (m_path.isEmpty()) {
+            m_state = u"failed"_s;
+            m_error = tr("PackageKit returned an empty transaction path.");
+            Q_EMIT changed();
+            return;
+        }
         QDBusConnection bus = QDBusConnection::systemBus();
         bus.connect(service, m_path, transaction, u"Package"_s, this, SLOT(onPackage(uint, QString, QString)));
         bus.connect(service, m_path, transaction, u"Finished"_s, this, SLOT(onFinished(uint, uint)));
@@ -148,7 +154,10 @@ void Updates::onProperties(const QString &, const QVariantMap &changed, const QS
     const auto percent = changed.constFind(u"Percentage"_s);
     if (percent == changed.constEnd())
         return;
-    const uint value = percent->toUInt();
+    bool ok = false;
+    const uint value = percent->toUInt(&ok);
+    if (!ok)
+        return;
     m_percent = value > 100 ? 0 : int(value); // 101 means not known
     Q_EMIT this->changed();
 }

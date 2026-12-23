@@ -35,7 +35,7 @@ bool isSafeDesktopFile(const QString &file)
 {
     if (file.isEmpty() || !file.endsWith(u".desktop"_s))
         return false;
-    if (file.contains(u'/') || file.contains(u'\\') || file.contains(u".."))
+    if (file.contains(u'/') || file.contains(u'\\') || file.contains(u"..") || file.contains(QChar(0)))
         return false;
     return QFileInfo(file).fileName() == file;
 }
@@ -95,7 +95,7 @@ void LoginItems::add(const QString &file)
     QDir().mkpath(autostartFolder());
     const QString target = autostartFolder() + u'/' + file;
     const QString source = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, file);
-    if (source.isEmpty() || (!QFile::exists(target) && !QFile::copy(source, target)))
+    if (source.isEmpty() || !QFileInfo(source).isFile() || (!QFile::exists(target) && !QFile::copy(source, target)))
         qWarning("Settings: couldn't add %s to login items", qPrintable(file));
     Q_EMIT changed();
 }
@@ -143,7 +143,7 @@ QVariantList LoginItems::background() const
             p.waitForFinished(200);
             return {};
         }
-        const QStringList lines = QString::fromUtf8(p.readAllStandardOutput()).split(u'\n', Qt::SkipEmptyParts);
+        const QStringList lines = QString::fromUtf8(p.read(256 * 1024)).split(u'\n', Qt::SkipEmptyParts);
         return lines.size() == units.size() ? lines : QStringList{};
     };
     const QStringList activeStates = batchQuery(u"is-active"_s);
