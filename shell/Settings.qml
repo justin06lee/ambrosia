@@ -92,6 +92,9 @@ Singleton {
     property alias desktopStackGroup: adapter.desktopStackGroup
     property alias desktopIconSize: adapter.desktopIconSize
     property alias desktopGridSpacing: adapter.desktopGridSpacing
+    property alias desktopTextSize: adapter.desktopTextSize
+    property alias desktopShowItemInfo: adapter.desktopShowItemInfo
+    property alias desktopShowPreview: adapter.desktopShowPreview
     property alias desktopShowItems: adapter.desktopShowItems
     property alias stageManagerShowItems: adapter.stageManagerShowItems
     property alias clickWallpaperToShowDesktop: adapter.clickWallpaperToShowDesktop
@@ -138,7 +141,7 @@ Singleton {
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
         "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
         "regionTemperature", "regionMeasurement", "regionFirstDay",
-        "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopShowItems",
+        "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
         "startupSound", "globeKeyAction", "welcome", "migrated", "dockRecents", "stackSort",
@@ -281,6 +284,9 @@ Singleton {
             property string desktopStackGroup: "kind"
             property int desktopIconSize: 0
             property int desktopGridSpacing: 0
+            property int desktopTextSize: 0
+            property bool desktopShowItemInfo: false
+            property bool desktopShowPreview: true
             property bool desktopShowItems: true
             property bool stageManagerShowItems: false
             property string clickWallpaperToShowDesktop: "always"
