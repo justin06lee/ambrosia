@@ -73,6 +73,7 @@ public:
     // Show a file in its folder, or a folder, in Files
     // (org.freedesktop.FileManager1).
     Q_INVOKABLE void reveal(const QString &path);
+    Q_INVOKABLE void copyText(const QString &text) const;
     // Set Desktop Picture: updates Ambrosia's live wallpaper in settings.json.
     Q_INVOKABLE bool setDesktopPicture(const QString &path) const;
     // File ▸ Share: Mail, Messages, Notes.

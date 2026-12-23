@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Photos
 import "photos.mjs" as Logic
@@ -79,6 +80,74 @@ Window {
     // (⌘W and ⌘I come by the window's menus, which close what is in front.)
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: panel.window.act("info", panel.close) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: panel.window.act("close", panel.close) }
+
+    function copyPhotoInfo() {
+        if (!panel.one)
+            return;
+        const lines = [];
+        if (panel.about.title) lines.push("Title: " + panel.about.title);
+        if (panel.about.name) lines.push("Filename: " + panel.about.name);
+        if (panel.about.taken !== undefined)
+            lines.push("Date: " + Logic.dayTitle(panel.about.taken) + " " + Logic.timeText(panel.about.taken, App.hour24));
+        if (panel.about.camera) lines.push("Camera: " + panel.about.camera);
+        if (panel.about.lens) lines.push("Lens: " + panel.about.lens);
+        if ((panel.about.width ?? 0) > 0) lines.push("Dimensions: " + panel.about.width + " × " + panel.about.height);
+        if (panel.about.bytes) lines.push("Size: " + panel.about.bytes);
+        if (panel.exposure.length > 0) lines.push("Exposure: " + panel.exposure.join(" · "));
+        if (panel.about.path) lines.push("Path: " + panel.about.path);
+        if (lines.length > 0)
+            App.copyText(lines.join("\n"));
+    }
+
+    Platform.Menu {
+        id: fieldMenu
+        property var edit: null
+        Platform.MenuItem {
+            text: "Cut"
+            enabled: fieldMenu.edit !== null && fieldMenu.edit.selectedText.length > 0
+            onTriggered: fieldMenu.edit.cut()
+        }
+        Platform.MenuItem {
+            text: "Copy"
+            enabled: fieldMenu.edit !== null && fieldMenu.edit.selectedText.length > 0
+            onTriggered: fieldMenu.edit.copy()
+        }
+        Platform.MenuItem {
+            text: "Paste"
+            enabled: fieldMenu.edit !== null && fieldMenu.edit.canPaste
+            onTriggered: fieldMenu.edit.paste()
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Select All"
+            enabled: fieldMenu.edit !== null && fieldMenu.edit.text.length > 0
+            onTriggered: fieldMenu.edit.selectAll()
+        }
+    }
+    Platform.Menu {
+        id: photoInfoMenu
+        Platform.MenuItem {
+            text: "Copy Photo Info"
+            enabled: panel.one
+            onTriggered: panel.copyPhotoInfo()
+        }
+        Platform.MenuItem {
+            text: "Copy Filename"
+            enabled: panel.one && (panel.about.name ?? "") !== ""
+            onTriggered: App.copyText(panel.about.name)
+        }
+        Platform.MenuItem {
+            text: "Copy File Path"
+            enabled: panel.one && (panel.about.path ?? "") !== ""
+            onTriggered: App.copyText(panel.about.path)
+        }
+        Platform.MenuSeparator { visible: panel.one && (panel.about.path ?? "") !== "" }
+        Platform.MenuItem {
+            text: "Show in Files"
+            visible: panel.one && (panel.about.path ?? "") !== ""
+            onTriggered: App.reveal(panel.about.path)
+        }
+    }
 
     component Words: Text {
         font.family: Theme.uiFont
@@ -192,6 +261,11 @@ Window {
                         focus = false;
                     }
                     Keys.onEscapePressed: { text = ""; focus = false; }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; fieldMenu.edit = batchTitle; fieldMenu.open(); }
+                    }
                     Text {
                         visible: batchTitle.text === "" && !batchTitle.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
@@ -233,6 +307,11 @@ Window {
                         focus = false;
                     }
                     Keys.onEscapePressed: { text = ""; focus = false; }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; fieldMenu.edit = batchCaption; fieldMenu.open(); }
+                    }
                     Text {
                         visible: batchCaption.text === "" && !batchCaption.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
@@ -276,6 +355,11 @@ Window {
                         focus = false;
                     }
                     Keys.onEscapePressed: { text = ""; focus = false; }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; fieldMenu.edit = batchKw; fieldMenu.open(); }
+                    }
                     Text {
                         visible: batchKw.text === "" && !batchKw.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
@@ -349,6 +433,11 @@ Window {
                     Component.onCompleted: fill()
                     onEditingFinished: keep()
                     Keys.onEscapePressed: { text = was; focus = false; }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; fieldMenu.edit = title; fieldMenu.open(); }
+                    }
                     Text {
                         visible: title.text === "" && !title.activeFocus
                         text: "Add a Title"
@@ -382,6 +471,11 @@ Window {
                 color: Look.well
                 border.width: 1
                 border.color: Look.wellLine
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onClicked: photoInfoMenu.open()
+                }
                 Column {
                     id: well
                     width: parent.width
@@ -509,6 +603,11 @@ Window {
                     Component.onCompleted: fill()
                     onActiveFocusChanged: if (!activeFocus) keep()
                     Keys.onEscapePressed: { text = was; focus = false; }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; fieldMenu.edit = captionField; fieldMenu.open(); }
+                    }
                     Text {
                         visible: captionField.text === "" && !captionField.activeFocus
                         text: "Add a Caption"
@@ -568,6 +667,11 @@ Window {
                     Component.onCompleted: fill()
                     onEditingFinished: keep()
                     Keys.onEscapePressed: { text = was; focus = false; }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; fieldMenu.edit = kwInput; fieldMenu.open(); }
+                    }
                     Text {
                         visible: kwInput.text === "" && !kwInput.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
