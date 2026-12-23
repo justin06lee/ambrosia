@@ -85,6 +85,29 @@ Page {
                         required property var modelData
                         width: parent ? parent.width : Look.boxWidth
                         height: 42
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: row.modelData.name
+                        function activate() {
+                            if (row.modelData.subpage) {
+                                page.settings.choose("accessibility-options?" + row.modelData.id);
+                            } else {
+                                page.activeToggleRow = row.modelData;
+                                featureSheet.open = true;
+                            }
+                        }
+                        Keys.onSpacePressed: (event) => { row.activate(); event.accepted = true; }
+                        Keys.onReturnPressed: (event) => { row.activate(); event.accepted = true; }
+                        Keys.onEnterPressed: (event) => { row.activate(); event.accepted = true; }
+                        Rectangle {
+                            visible: row.activeFocus
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            radius: 6
+                            color: "transparent"
+                            border.width: 2
+                            border.color: Look.focusRing
+                        }
                         PaneIcon {
                             x: Look.navIconX
                             anchors.verticalCenter: parent.verticalCenter
@@ -105,14 +128,7 @@ Page {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: {
-                                if (row.modelData.subpage) {
-                                    page.settings.choose("accessibility-options?" + row.modelData.id);
-                                } else {
-                                    page.activeToggleRow = row.modelData;
-                                    featureSheet.open = true;
-                                }
-                            }
+                            onClicked: row.activate()
                         }
                     }
                 }

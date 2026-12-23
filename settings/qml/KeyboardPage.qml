@@ -329,8 +329,30 @@ Page {
             }
 
             ListView {
+                id: replacementsList
                 anchors { left: parent.left; right: parent.right; top: repHead.bottom; bottom: parent.bottom }
                 clip: true
+                activeFocusOnTab: true
+                Accessible.role: Accessible.List
+                Accessible.name: qsTr("Text Replacements")
+                Keys.onUpPressed: (event) => {
+                    if (count > 0) replacementsSheet.selectedRow = replacementsSheet.selectedRow <= 0 ? 0 : replacementsSheet.selectedRow - 1;
+                    event.accepted = true;
+                }
+                Keys.onDownPressed: (event) => {
+                    if (count > 0) replacementsSheet.selectedRow = Math.min(count - 1, replacementsSheet.selectedRow + 1);
+                    event.accepted = true;
+                }
+                Keys.onPressed: (event) => {
+                    if (count <= 0) return;
+                    if (event.key === Qt.Key_Home) { replacementsSheet.selectedRow = 0; event.accepted = true; }
+                    else if (event.key === Qt.Key_End) { replacementsSheet.selectedRow = count - 1; event.accepted = true; }
+                    else if ((event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace) && replacementsSheet.selectedRow >= 0 && replacementsSheet.selectedRow < count) {
+                        const row = Keyboard.textReplacements[replacementsSheet.selectedRow];
+                        if (row && row.replace) Keyboard.removeTextReplacement(row.replace);
+                        event.accepted = true;
+                    }
+                }
                 model: Keyboard.textReplacements
                 delegate: Rectangle {
                     required property int index
@@ -338,6 +360,8 @@ Page {
                     readonly property bool sel: index === replacementsSheet.selectedRow
                     width: parent ? parent.width : 400
                     height: 24
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: modelData.replace + " → " + modelData.with
                     color: sel ? Theme.accent.bg : (index % 2 === 1 ? (Theme.dark ? "#242424" : "#f9f9f9") : "transparent")
 
                     Text {
@@ -377,6 +401,8 @@ Page {
                     id: repKeyField
                     anchors { fill: parent; leftMargin: 7; rightMargin: 7 }
                     verticalAlignment: TextInput.AlignVCenter
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: qsTr("Replace")
                     font.family: Theme.uiFont; font.pixelSize: 12
                     color: Theme.color.label.primary; selectionColor: Theme.textHighlight; selectedTextColor: Theme.color.label.primary
                     clip: true; selectByMouse: true; activeFocusOnTab: true
@@ -410,6 +436,8 @@ Page {
                     id: repValField
                     anchors { fill: parent; leftMargin: 7; rightMargin: 7 }
                     verticalAlignment: TextInput.AlignVCenter
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: qsTr("With")
                     font.family: Theme.uiFont; font.pixelSize: 12
                     color: Theme.color.label.primary; selectionColor: Theme.textHighlight; selectedTextColor: Theme.color.label.primary
                     clip: true; selectByMouse: true; activeFocusOnTab: true

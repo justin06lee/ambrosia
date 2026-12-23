@@ -376,6 +376,9 @@ Page {
                 id: twoFactorCode
                 anchors.fill: parent
                 opacity: 0
+                activeFocusOnTab: true
+                Accessible.role: Accessible.EditableText
+                Accessible.name: qsTr("Six-digit verification code")
                 maximumLength: 6
                 inputMethodHints: Qt.ImhDigitsOnly
                 validator: RegularExpressionValidator { regularExpression: /[0-9]{0,6}/ }
