@@ -40,7 +40,20 @@ Sheet {
     Box {
         width: parent.width
         FormRow {
+            label: qsTr("Style")
+            PopUpButton {
+                items: [
+                    { text: qsTr("Digital"), value: "digital" },
+                    { text: qsTr("Analog"), value: "analog" },
+                ]
+                current: (Preferences.all.clockAnalog ?? false) ? "analog" : "digital"
+                onChosen: (v) => Preferences.set("clockAnalog", v === "analog")
+            }
+        }
+        FormRow {
             label: qsTr("Use a 24-hour clock")
+            enabled: !(Preferences.all.clockAnalog ?? false)
+            opacity: enabled ? 1 : 0.45
             Switch {
                 checked: Preferences.all.clock24 ?? false
                 onToggled: Preferences.set("clock24", !checked)
@@ -48,7 +61,7 @@ Sheet {
         }
         FormRow {
             label: qsTr("Show AM/PM")
-            enabled: !(Preferences.all.clock24 ?? false)
+            enabled: !(Preferences.all.clockAnalog ?? false) && !(Preferences.all.clock24 ?? false)
             opacity: enabled ? 1 : 0.45
             Switch {
                 checked: Preferences.all.clockAmPm ?? true
@@ -56,7 +69,18 @@ Sheet {
             }
         }
         FormRow {
+            label: qsTr("Flash the time separators")
+            enabled: !(Preferences.all.clockAnalog ?? false)
+            opacity: enabled ? 1 : 0.45
+            Switch {
+                checked: Preferences.all.clockFlash ?? false
+                onToggled: Preferences.set("clockFlash", !checked)
+            }
+        }
+        FormRow {
             label: qsTr("Display the time with seconds")
+            enabled: !(Preferences.all.clockAnalog ?? false)
+            opacity: enabled ? 1 : 0.45
             Switch {
                 checked: Preferences.all.clockSeconds ?? false
                 onToggled: Preferences.set("clockSeconds", !checked)
