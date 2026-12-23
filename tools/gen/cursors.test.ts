@@ -60,11 +60,12 @@ test("no name is claimed twice, and the names apps ask for are all there", () =>
   const asked = [
     // CSS's names, which Wayland's cursor-shape protocol, GTK 4 and Qt 6 use.
     "default", "context-menu", "help", "pointer", "progress", "wait", "cell", "crosshair", "text", "vertical-text",
-    "alias", "copy", "move", "no-drop", "not-allowed", "grab", "grabbing", "all-scroll", "col-resize", "row-resize",
+    "alias", "copy", "move", "no-drop", "not-allowed", "grab", "grabbing", "all-scroll", "all-resize", "col-resize", "row-resize",
     "n-resize", "e-resize", "s-resize", "w-resize", "ne-resize", "nw-resize", "se-resize", "sw-resize",
     "ew-resize", "ns-resize", "nesw-resize", "nwse-resize", "zoom-in", "zoom-out",
     // X11's, which Xwayland apps and older toolkits still use.
-    "left_ptr", "hand1", "hand2", "xterm", "watch", "left_ptr_watch", "cross", "fleur", "question_arrow",
+    "left_ptr", "right_ptr", "center_ptr", "up-arrow", "down-arrow", "left-arrow", "right-arrow",
+    "hand1", "hand2", "xterm", "watch", "left_ptr_watch", "cross", "fleur", "question_arrow",
     "sb_h_double_arrow", "sb_v_double_arrow", "top_left_corner", "top_right_corner", "bottom_left_corner",
     "bottom_right_corner", "top_side", "bottom_side", "left_side", "right_side",
     // Qt's and KDE's own.

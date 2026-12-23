@@ -94,6 +94,15 @@ const arrowShape: P[] = [
   [0, 0], [0, 16.5], [3.7, 13], [6.1, 18.7], [8.6, 17.6], [6.2, 12], [11.6, 12],
 ];
 const arrow: Group = { ink, rim: paper, rimWidth: RIM, fills: [poly(shift(arrowShape, ...TIP))] };
+const RIGHT_TIP: P = [26, 4];
+const rightArrow: Group = {
+  ink, rim: paper, rimWidth: RIM,
+  fills: [poly(arrowShape.map(([x, y]) => [RIGHT_TIP[0] - x, RIGHT_TIP[1] + y]))],
+};
+/** Centered directional arrow pointing up (rotated cleanly for down/left/right). */
+const dirArrowUp: P[] = [
+  [16, 6], [21.5, 13.5], [17.8, 13.5], [17.8, 25], [14.2, 25], [14.2, 13.5], [10.5, 13.5],
+];
 
 /** Where a badge sits beside the arrow, and how big it is. */
 const BADGE: P = [20.5, 22.5];
@@ -272,8 +281,13 @@ export const pointers = (colors: Colors): Record<string, Cursor> => ({
   "col-resize": still([16, 16], [black([divider])], ["split_h", "14fef782d02440884392942c11205230"]),
   "row-resize": still([16, 16], [black([turn(divider, 90)])], ["split_v", "2870a09082c103050810ffdffffe0204"]),
   move: still([16, 16], [black([0, 90, 180, 270].map((a) => turn(fourWayArm, a)))], [
-    "all-scroll", "fleur", "size_all", "4498f0e0c1937ffe01fd06f973665830", "9081237383d90e509aa00f00170e968f",
+    "all-scroll", "all-resize", "fleur", "size_all", "4498f0e0c1937ffe01fd06f973665830", "9081237383d90e509aa00f00170e968f",
   ]),
+  right_ptr: still(RIGHT_TIP, [rightArrow], ["top_right_arrow"]),
+  "up-arrow": still([16, 6], [black([dirArrowUp])], ["center_ptr", "sb_up_arrow", "way-up"]),
+  "down-arrow": still([16, 26], [black([turn(dirArrowUp, 180)])], ["sb_down_arrow"]),
+  "left-arrow": still([6, 16], [black([turn(dirArrowUp, -90)])], ["sb_left_arrow"]),
+  "right-arrow": still([26, 16], [black([turn(dirArrowUp, 90)])], ["sb_right_arrow"]),
 
   "zoom-in": still([14, 14], [
     { ink, rim: paper, rimWidth: 0.8, lines: [{ d: "M19.2 19.2L25.2 25.2", width: 2.6 }], fills: [disc(14, 14, 7.2)] },
