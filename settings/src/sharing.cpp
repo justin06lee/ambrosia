@@ -11,6 +11,7 @@
 #include <QDBusReply>
 #include <QGuiApplication>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QStandardPaths>
 
 using namespace Qt::StringLiterals;
@@ -58,9 +59,14 @@ void Sharing::read()
     if (m_printerAvailable) {
         QProcess p;
         p.start(cupsctl, {});
-        if (p.waitForFinished(1200) && p.exitCode() == 0) {
-            const QString out = QString::fromUtf8(p.readAllStandardOutput());
-            m_printerSharing = out.contains(u"_share_printers=1"_s);
+        if (p.waitForFinished(1200)) {
+            if (p.exitCode() == 0) {
+                const QString out = QString::fromUtf8(p.readAllStandardOutput());
+                m_printerSharing = out.contains(u"_share_printers=1"_s);
+            }
+        } else {
+            p.kill();
+            p.waitForFinished(200);
         }
     }
 
@@ -159,7 +165,8 @@ void Sharing::copyAddress(const QString &text) const
 void Sharing::setHostname(const QString &name)
 {
     const QString wanted = name.trimmed();
-    if (wanted.isEmpty() || wanted == m_hostname)
+    static const QRegularExpression validHost(u"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$"_s);
+    if (wanted.isEmpty() || wanted == m_hostname || !validHost.match(wanted).hasMatch())
         return;
     if (dryRun(qPrintable(u"set the static hostname to "_s + wanted + u" (hostnamed)"_s)))
         return;

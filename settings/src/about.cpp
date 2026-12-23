@@ -26,7 +26,7 @@ const QString hostnamedPath = QStringLiteral("/org/freedesktop/hostname1");
 QString readFile(const QString &path)
 {
     QFile file(path);
-    return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).trimmed() : QString();
+    return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.read(2 << 20)).trimmed() : QString();
 }
 
 // KEY=value from os-release, quotes taken off.
@@ -39,7 +39,8 @@ QString osRelease(const QString &key)
         for (const QString &line : text.split(QLatin1Char('\n'))) {
             if (line.startsWith(key + QLatin1Char('='))) {
                 QString value = line.mid(key.size() + 1).trimmed();
-                if (value.size() >= 2 && (value.startsWith(QLatin1Char('"')) || value.startsWith(QLatin1Char('\''))))
+                if (value.size() >= 2 && ((value.startsWith(QLatin1Char('"')) && value.endsWith(QLatin1Char('"')))
+                                          || (value.startsWith(QLatin1Char('\'')) && value.endsWith(QLatin1Char('\'')))))
                     value = value.mid(1, value.size() - 2);
                 return value;
             }
@@ -92,7 +93,7 @@ QString chipName()
         return hardware;
     QFile dtModel(QStringLiteral("/proc/device-tree/model"));
     if (dtModel.open(QIODevice::ReadOnly)) {
-        QByteArray raw = dtModel.readAll();
+        QByteArray raw = dtModel.read(4096);
         raw.replace('\0', ' ');
         const QString s = QString::fromUtf8(raw).simplified();
         if (!s.isEmpty())

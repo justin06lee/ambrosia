@@ -26,7 +26,8 @@ QString bytesText(qint64 bytes)
         return QStringLiteral("%1 MB").arg(bytes / 1e6, 0, 'f', 1);
     if (bytes >= 1000LL)
         return QStringLiteral("%1 KB").arg(qRound(bytes / 1e3));
-    return QStringLiteral("%1 bytes").arg(std::max<qint64>(0, bytes));
+    const qint64 clamped = std::max<qint64>(0, bytes);
+    return clamped == 1 ? QStringLiteral("1 byte") : QStringLiteral("%1 bytes").arg(clamped);
 }
 
 struct Category {
@@ -196,9 +197,9 @@ void Storage::loadCategory(const QString &name)
     m_detailsLoading = true;
     Q_EMIT detailsChanged();
     if (!QStandardPaths::findExecutable(u"ionice"_s).isEmpty())
-        m_detailDu.start(u"ionice"_s, QStringList{u"-c3"_s, u"nice"_s, u"-n19"_s, u"du"_s, u"-xbd"_s, u"1"_s} + paths);
+        m_detailDu.start(u"ionice"_s, QStringList{u"-c3"_s, u"nice"_s, u"-n19"_s, u"du"_s, u"-xbd"_s, u"1"_s, u"--"_s} + paths);
     else
-        m_detailDu.start(u"du"_s, QStringList{u"-xbd"_s, u"1"_s} + paths);
+        m_detailDu.start(u"du"_s, QStringList{u"-xbd"_s, u"1"_s, u"--"_s} + paths);
 }
 
 void Storage::revealInFiles(const QString &path) const
@@ -218,7 +219,9 @@ void Storage::trashItem(const QString &path, const QString &categoryName)
         return;
     // Only allow trashing canonical user home items (never home itself or Trash).
     const QString home = QDir::cleanPath(QFileInfo(QDir::homePath()).canonicalFilePath());
-    const QString trash = trashRoot();
+    const QString trashRaw = trashRoot();
+    const QString trashCanon = QFileInfo(trashRaw).canonicalFilePath();
+    const QString trash = trashCanon.isEmpty() ? trashRaw : QDir::cleanPath(trashCanon);
     const QString clean = QDir::cleanPath(QFileInfo(path).canonicalFilePath());
     if (home.isEmpty() || clean.isEmpty() || !clean.startsWith(home + u"/"_s))
         return;
@@ -266,9 +269,9 @@ void Storage::next()
         return;
     }
     if (!QStandardPaths::findExecutable(u"ionice"_s).isEmpty())
-        m_du.start(u"ionice"_s, QStringList{u"-c3"_s, u"nice"_s, u"-n19"_s, u"du"_s, u"-xsbc"_s} + paths);
+        m_du.start(u"ionice"_s, QStringList{u"-c3"_s, u"nice"_s, u"-n19"_s, u"du"_s, u"-xsbc"_s, u"--"_s} + paths);
     else
-        m_du.start(u"du"_s, QStringList{u"-xsbc"_s} + paths);
+        m_du.start(u"du"_s, QStringList{u"-xsbc"_s, u"--"_s} + paths);
 }
 
 QString Storage::volume() const

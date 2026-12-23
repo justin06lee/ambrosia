@@ -92,7 +92,7 @@ bool encrypted(const QString &sys, QSet<QString> &visited)
     visited.insert(canon);
     for (const QString &probe : {canon + u"/dm/uuid"_s, canon + u"/../dm/uuid"_s}) {
         QFile uuid(probe);
-        if (uuid.open(QIODevice::ReadOnly) && uuid.readAll().startsWith("CRYPT-"))
+        if (uuid.open(QIODevice::ReadOnly) && uuid.read(64).startsWith("CRYPT-"))
             return true;
     }
     const QDir slaves(canon + u"/slaves"_s);
@@ -161,7 +161,7 @@ QString Privacy::diskEncryption() const
     if (!mounts.open(QIODevice::ReadOnly))
         return {};
     QString source;
-    for (const QByteArray &line : mounts.readAll().split('\n')) {
+    for (const QByteArray &line : mounts.read(4 << 20).split('\n')) {
         const QList<QByteArray> fields = line.split(' ');
         const int dash = fields.indexOf("-");
         if (fields.size() > 4 && fields.at(4) == "/" && dash > 0 && dash + 2 < fields.size())
