@@ -10,6 +10,7 @@
 #include <KWindowSystem>
 
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QImageReader>
 #include <QLocale>
@@ -20,6 +21,7 @@
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
+#include <QWindow>
 
 App *App::s_instance = nullptr;
 
@@ -45,8 +47,25 @@ App *App::create(QQmlEngine *, QJSEngine *)
 
 void App::openFile(const QString &path)
 {
-    if (!path.isEmpty() && !QProcess::startDetached(QStringLiteral("xdg-open"), {path}))
-        qWarning("Notes: couldn’t open %s", qPrintable(path));
+    const QString trimmed = path.trimmed();
+    if (trimmed.isEmpty())
+        return;
+    QString target;
+    const QUrl parsed(trimmed);
+    const QString scheme = parsed.scheme().toLower();
+    if (parsed.isValid() && scheme.size() > 1) {
+        if (scheme != QLatin1String("file") && scheme != QLatin1String("http")
+            && scheme != QLatin1String("https") && scheme != QLatin1String("mailto")
+            && scheme != QLatin1String("tel")) {
+            qWarning("Notes: blocked unsupported URL scheme %s", qPrintable(scheme));
+            return;
+        }
+        target = parsed.toString();
+    } else {
+        target = QUrl::fromLocalFile(QFileInfo(trimmed).absoluteFilePath()).toString();
+    }
+    if (!QProcess::startDetached(QStringLiteral("xdg-open"), {target}))
+        qWarning("Notes: couldn’t open %s", qPrintable(target));
 }
 
 QString App::frameFor(const QString &key) const
@@ -111,6 +130,12 @@ void App::choosePictures(QQuickWindow *asker)
         if (!chosen.isEmpty() && asked)
             Q_EMIT picturesChosen(chosen, asked);
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        QWindow *parent = asker ? static_cast<QWindow *>(asker) : QGuiApplication::focusWindow();
+        if (parent)
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -128,6 +153,11 @@ void App::chooseImportFiles()
         if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty())
             Q_EMIT importFilesChosen(dialog->selectedFiles());
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 

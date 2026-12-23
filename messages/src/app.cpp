@@ -138,8 +138,12 @@ void App::shown(QQuickWindow *window)
 void App::activate(QQuickWindow *window)
 {
     if (!window) return;
+    if (window->visibility() == QWindow::Minimized)
+        window->showNormal();
+    window->show();
     window->raise();
     window->requestActivate();
+    KWindowSystem::activateWindow(window);
 }
 
 void App::finishGrab(QQuickWindow *window, const QString &path)
@@ -159,8 +163,14 @@ void App::copyText(const QString &text)
 void App::openUrl(const QString &url)
 {
     const QUrl parsed = QUrl::fromUserInput(url.trimmed());
-    if (parsed.isValid())
+    const QString scheme = parsed.scheme().toLower();
+    if (parsed.isValid()
+        && (scheme == QLatin1String("http") || scheme == QLatin1String("https")
+            || scheme == QLatin1String("mailto") || scheme == QLatin1String("tel")
+            || scheme == QLatin1String("sms") || scheme == QLatin1String("facetime")
+            || scheme == QLatin1String("maps") || scheme == QLatin1String("geo"))) {
         QDesktopServices::openUrl(parsed);
+    }
 }
 
 void App::playSendSound() const
@@ -177,8 +187,15 @@ void App::playReceivedSound(const QString &soundName) const
     const QString key = soundName.trimmed().toLower();
     if (key == QLatin1String("none") || key == QLatin1String("off"))
         return;
+    bool safeKey = !key.isEmpty() && key.size() <= 48;
+    for (const QChar c : key) {
+        if (!(c.isLower() || c.isDigit() || c == QLatin1Char('-') || c == QLatin1Char('_'))) {
+            safeKey = false;
+            break;
+        }
+    }
     QString soundPath;
-    if (!key.isEmpty() && key != QLatin1String("note") && key != QLatin1String("default")) {
+    if (safeKey && key != QLatin1String("note") && key != QLatin1String("default")) {
         const QString themed = QStringLiteral("/usr/share/sounds/ambrosia-%1/stereo/bell.wav").arg(key);
         if (QFile::exists(themed))
             soundPath = themed;
@@ -302,6 +319,10 @@ bool App::saveTextFile(const QUrl &url, const QString &text) const
     QSaveFile out(path);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    out.write(text.toUtf8());
+    const QByteArray payload = text.toUtf8();
+    if (out.write(payload) != payload.size()) {
+        out.cancelWriting();
+        return false;
+    }
     return out.commit();
 }
