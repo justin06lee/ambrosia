@@ -392,9 +392,10 @@ PreferencesWindow {
                 PrefCheck {
                     x: 98; y: 97.5
                     dark: settings.dark
-                    enabled: false
-                    front: false
-                    checked: true
+                    front: settings.looksActive
+                    accent: settings.checkAccent
+                    checked: Prefs.localOnlyAlerts
+                    onToggled: Prefs.localOnlyAlerts = !Prefs.localOnlyAlerts
                     text: "Use these default alerts on only this computer"
                 }
             }
@@ -465,11 +466,11 @@ PreferencesWindow {
             PrefCheck {
                 x: 36; y: 19.5
                 dark: settings.dark
-                enabled: false
                 front: settings.looksActive
                 accent: settings.checkAccent
                 text: "Recognize Event Details"
-                checked: false
+                checked: Prefs.recognizeEventDetails
+                onToggled: Prefs.recognizeEventDetails = !Prefs.recognizeEventDetails
             }
             Text {
                 x: 36; y: 39.5
@@ -559,17 +560,43 @@ PreferencesWindow {
             Rectangle { x: 36; y: 272; width: parent.width - 56; height: 1; color: settings.ruleColor }
 
             Rectangle {
+                id: removeRecentsBtn
                 x: 36; y: 293.5
                 width: 280.5; height: 24
                 radius: 6
-                color: settings.dark ? "#302e2d" : "#f5f5f5"
+                readonly property bool canClear: Prefs.hasRecents
+                color: !canClear
+                    ? (settings.dark ? "#302e2d" : "#f5f5f5")
+                    : (removeRecentsMa.pressed
+                        ? (settings.dark ? "#4b4948" : "#e2e2e2")
+                        : (removeRecentsMa.containsMouse
+                            ? (settings.dark ? "#42403f" : "#ebebeb")
+                            : (settings.dark ? "#3a3837" : "#ffffff")))
+                border.width: canClear ? 0.5 : 0
+                border.color: settings.dark ? "#545251" : "#d0d0d0"
                 Text {
                     anchors.centerIn: parent
                     text: "Remove all recent locations and attendees"
-                    color: settings.dark ? "#6d6c6b" : "#b8b8b8"
+                    color: removeRecentsBtn.canClear
+                        ? settings.colors.label.primary
+                        : (settings.dark ? "#6d6c6b" : "#b8b8b8")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     renderType: Text.NativeRendering
+                }
+                MouseArea {
+                    id: removeRecentsMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    enabled: removeRecentsBtn.canClear
+                    cursorShape: removeRecentsBtn.canClear ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: {
+                        Prefs.clearRecents();
+                        settings.showHelp(
+                            "Recent Locations and Attendees Removed",
+                            "All saved recent event locations and invitees have been cleared from Calendar."
+                        );
+                    }
                 }
             }
             HelpCircle {

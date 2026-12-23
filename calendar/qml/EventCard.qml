@@ -108,6 +108,8 @@ Item {
         const now = { title: titleField.text.trim() || "New Event", location: placeField.text.trim(), url: urlField.text.trim(), notes: notesField.text.trim() };
         if (now.title === was.title && now.location === was.location && now.url === was.url && now.notes === was.notes)
             return;
+        if (now.location !== "")
+            Prefs.noteLocation(now.location);
         was = now;
         window.alter(filled, (each) => {
             each.title = now.title;
@@ -715,6 +717,7 @@ Item {
                         const raw = text.trim();
                         if (raw !== "") {
                             text = "";
+                            Prefs.noteAttendee(raw);
                             card.change((each) => Logic.addAttendee(each, raw));
                         } else {
                             focus = false;

@@ -494,8 +494,10 @@ Window {
             return;
         const fresh = Logic.freshEvent(Date.now(), parsed.day, parsed.allDay ? "" : parsed.time, parsed.duration, { alert: Prefs.alertFor(parsed.allDay) });
         fresh.title = parsed.title;
-        if (parsed.location)
+        if (parsed.location) {
             fresh.location = parsed.location;
+            Prefs.noteLocation(parsed.location);
+        }
         change([calendar.id], () => Logic.insert(calendar, fresh));
         if (hidden.includes(calendar.id))
             Prefs.setHidden(calendar.id, false);
