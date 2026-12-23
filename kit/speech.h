@@ -38,7 +38,9 @@ inline double kitSpeechRate()
         s_rate = 0.5;
         QFile f(cfg);
         if (f.open(QIODevice::ReadOnly)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.read(1024 * 1024)).object();
+            QJsonParseError err;
+            const QJsonDocument doc = QJsonDocument::fromJson(f.read(1024 * 1024), &err);
+            const QJsonObject obj = (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
             if (obj.contains(QLatin1String("speechRate"))) {
                 const double raw = obj.value(QLatin1String("speechRate")).toDouble(0.5);
                 s_rate = std::isfinite(raw) ? std::clamp(raw, 0.0, 1.0) : 0.5;

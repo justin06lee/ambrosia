@@ -45,7 +45,11 @@ inline int kitRecentItemsLimit()
     QFile f(cfg);
     if (!f.open(QIODevice::ReadOnly))
         return 10;
-    const QJsonValue v = QJsonDocument::fromJson(f.read(1 << 20)).object().value(QStringLiteral("recentItemsLimit"));
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return 10;
+    const QJsonValue v = doc.object().value(QStringLiteral("recentItemsLimit"));
     if (!v.isDouble())
         return 10;
     const double raw = v.toDouble(10.0);
@@ -62,7 +66,11 @@ inline QStringList kitRecents(const QString &app)
     if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
         return {};
     QStringList out;
-    const QJsonArray files = QJsonDocument::fromJson(file.read(4 << 20)).object().value(QStringLiteral("files")).toArray();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(file.read(4 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return {};
+    const QJsonArray files = doc.object().value(QStringLiteral("files")).toArray();
     for (const QJsonValue &one : files) {
         const QUrl url(one.toString());
         if (url.isLocalFile() && QFileInfo::exists(url.toLocalFile()) && !out.contains(url.toString())) {

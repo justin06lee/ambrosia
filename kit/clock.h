@@ -43,7 +43,9 @@ inline const CachedSettings &read()
         s_cache = CachedSettings{};
         QFile f(cfg);
         if (f.open(QIODevice::ReadOnly)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.read(1024 * 1024)).object();
+            QJsonParseError err;
+            const QJsonDocument doc = QJsonDocument::fromJson(f.read(1024 * 1024), &err);
+            const QJsonObject obj = (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
             if (obj.contains(QLatin1String("clock24")))
                 s_cache.clock24 = obj.value(QLatin1String("clock24")).toBool(false) ? 1 : 0;
             const QString fd = obj.value(QLatin1String("regionFirstDay")).toString().trimmed().toLower();

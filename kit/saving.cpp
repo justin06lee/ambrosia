@@ -151,8 +151,11 @@ QVariantList Places::knownTags() const
     const QString store = cfg + QStringLiteral("/ambrosia/files/tags.json");
     QFile f(store);
     if (f.open(QIODevice::ReadOnly) && f.size() <= (4 << 20)) {
-        const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20));
-        const QJsonArray arr = doc.isArray() ? doc.array() : doc.object().value(QStringLiteral("tags")).toArray();
+        QJsonParseError err;
+        const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
+        const QJsonArray arr = (err.error == QJsonParseError::NoError)
+            ? (doc.isArray() ? doc.array() : doc.object().value(QStringLiteral("tags")).toArray())
+            : QJsonArray{};
         for (const QJsonValue &v : arr) {
             const QJsonObject o = v.toObject();
             if (o.value(QStringLiteral("hidden")).toBool())
