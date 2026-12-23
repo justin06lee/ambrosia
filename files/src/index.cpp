@@ -240,7 +240,7 @@ struct Tree {
     {
         thread_local std::vector<quint32> chain;
         chain.clear();
-        for (quint32 i = e; i != 0 && i != None; i = parent[i])
+        for (quint32 i = e, steps = 0; i != 0 && i != None && i < parent.size() && steps < 512; i = parent[i], ++steps)
             chain.push_back(i);
         std::string p = chain.empty() ? root : prefix;
         for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
@@ -252,7 +252,7 @@ struct Tree {
     int depth(quint32 e) const
     {
         int d = 0;
-        for (quint32 i = e; i != 0 && i != None; i = parent[i])
+        for (quint32 i = e, steps = 0; i != 0 && i != None && i < parent.size() && steps < 512; i = parent[i], ++steps)
             ++d;
         return d;
     }
@@ -674,7 +674,10 @@ struct Index::Core {
 
     QString snapshotPath() const
     {
-        return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/ambrosia/files/index");
+        QString cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+        if (cache.isEmpty())
+            cache = QDir::homePath() + QStringLiteral("/.cache");
+        return cache + QStringLiteral("/ambrosia/files/index");
     }
     int threads() const { return int(std::clamp(std::thread::hardware_concurrency() / 2, 1u, 4u)); }
 
@@ -1252,12 +1255,16 @@ bool Index::Core::load()
     in.vec(t.parent);
     in.vec(t.flags);
     in.vec(t.tags);
-    t.tagSets.resize(size_t(std::min<quint64>(in.u64(), 0xffff)));
+    const quint64 tagCount = in.u64();
+    if (!in.ok || tagCount == 0 || tagCount > 0xffff)
+        return false;
+    t.tagSets.resize(size_t(tagCount));
     for (std::string &s : t.tagSets)
         s = in.str();
     const size_t rows = t.name.size();
-    if (!in.ok || rows == 0 || t.orig.size() != rows || t.parent.size() != rows || t.flags.size() != rows || t.tags.size() != rows
-        || t.tagSets.empty())
+    if (!in.ok || rows == 0 || t.folded.empty() || t.folded.back() != '\0'
+        || (!t.originals.empty() && t.originals.back() != '\0')
+        || t.orig.size() != rows || t.parent.size() != rows || t.flags.size() != rows || t.tags.size() != rows)
         return false;
     for (size_t i = 1; i < t.tagSets.size(); ++i)
         t.tagIds.emplace(t.tagSets[i], quint16(i));
@@ -1281,7 +1288,8 @@ bool Index::Core::load()
     if (!in.ok)
         return false;
     for (size_t i = 0; i < rows; ++i)
-        if ((t.parent[i] != None && t.parent[i] >= rows) || t.name[i] >= t.folded.size() || (t.orig[i] != None && t.orig[i] >= t.originals.size())
+        if ((t.parent[i] != None && (t.parent[i] >= rows || t.parent[i] == i))
+            || t.name[i] >= t.folded.size() || (t.orig[i] != None && t.orig[i] >= t.originals.size())
             || t.tags[i] >= t.tagSets.size())
             return false;
     t.compact();
