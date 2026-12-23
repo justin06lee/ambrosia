@@ -17,6 +17,24 @@ QtObject {
     property bool notifyUnknown: true
     property bool notifyMentions: true
     property bool conversationBackgrounds: true
+    property string chatBackgroundsJson: "{}"
+    function backgroundFor(guid) {
+        if (!guid) return "none";
+        try {
+            const map = JSON.parse(chatBackgroundsJson || "{}");
+            return typeof map[guid] === "string" ? map[guid] : "none";
+        } catch (e) {
+            return "none";
+        }
+    }
+    function setBackgroundFor(guid, key) {
+        if (!guid) return;
+        let map = {};
+        try { map = JSON.parse(chatBackgroundsJson || "{}") || {}; } catch (e) { map = {}; }
+        if (!key || key === "none") delete map[guid];
+        else map[guid] = key;
+        chatBackgroundsJson = JSON.stringify(map);
+    }
     property bool autoPlayEffects: true
     property bool playSoundEffects: false
     property string receivedSound: "note"
@@ -49,6 +67,7 @@ QtObject {
         property alias notifyUnknown: prefs.notifyUnknown
         property alias notifyMentions: prefs.notifyMentions
         property alias conversationBackgrounds: prefs.conversationBackgrounds
+        property alias chatBackgroundsJson: prefs.chatBackgroundsJson
         property alias autoPlayEffects: prefs.autoPlayEffects
         property alias playSoundEffects: prefs.playSoundEffects
         property alias receivedSound: prefs.receivedSound

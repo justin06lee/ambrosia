@@ -144,6 +144,25 @@ void App::playSendSound() const
         QProcess::startDetached(QStringLiteral("paplay"), { soundPath });
 }
 
+void App::playReceivedSound(const QString &soundName) const
+{
+    const QString key = soundName.trimmed().toLower();
+    if (key == QLatin1String("none") || key == QLatin1String("off"))
+        return;
+    QString soundPath;
+    if (!key.isEmpty() && key != QLatin1String("note") && key != QLatin1String("default")) {
+        const QString themed = QStringLiteral("/usr/share/sounds/ambrosia-%1/stereo/bell.wav").arg(key);
+        if (QFile::exists(themed))
+            soundPath = themed;
+    }
+    if (soundPath.isEmpty())
+        soundPath = QStringLiteral("/usr/share/sounds/ambrosia/stereo/message-new-instant.wav");
+    if (!QFile::exists(soundPath))
+        return;
+    if (!QProcess::startDetached(QStringLiteral("pw-play"), { soundPath }))
+        QProcess::startDetached(QStringLiteral("paplay"), { soundPath });
+}
+
 bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, const QUrl &target, const QSizeF &paper) const
 {
     const QString path = target.isLocalFile() ? target.toLocalFile() : target.toString();
