@@ -334,7 +334,7 @@ Singleton {
             property int recentItemsLimit: 10
             property string menuBarSize: "default"
             property string stackView: "automatic"
-            property list<string> menuBarOrder: ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "focus", "search"]
+            property list<string> menuBarOrder: ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "hearing", "focus", "search"]
             property bool batteryPercentage: false
             property string screenshotSaveTo: "desktop"
             property int screenshotTimer: 0

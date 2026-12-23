@@ -14,7 +14,7 @@ import "focus_schedule.mjs" as FocusSched
 // 308 pt wide, radius 20, crystal-clear glass with bright top/bottom specular
 // meniscus, header title + macOS 27 oblong-knob toggle switch (or live Sound
 // slider), 26x26 circular white/blue active device badges, and a Settings footer row.
-// Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus" | "airdrop" | "nowplaying" | "displays" | "display".
+// Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus" | "airdrop" | "nowplaying" | "displays" | "display" | "hearing".
 Item {
     id: pop
 
@@ -41,6 +41,8 @@ Item {
             if (!Settings.doNotDisturb) Settings.dndUntil = 0;
         } else if (kind === "sound" && sink?.audio) {
             sink.audio.muted = !sink.audio.muted;
+        } else if (kind === "hearing") {
+            Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled;
         }
     }
 
@@ -72,6 +74,8 @@ Item {
             Session.sound("audio-volume-change");
         } else if (kind === "display" && Brightness.available) {
             Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + (delta > 0 ? 0.05 : -0.05))));
+        } else if (kind === "hearing") {
+            Settings.bgSoundVolume = Math.max(0, Math.min(1, Settings.bgSoundVolume + (delta > 0 ? 0.05 : -0.05)));
         }
     }
     function activateSelected(allowHeaderToggle) {
@@ -248,6 +252,7 @@ Item {
         : kind === "airdrop" ? "AirDrop"
         : kind === "displays" ? "Screen Mirroring"
         : kind === "display" ? "Display"
+        : kind === "hearing" ? "Hearing"
         : "Sound"
 
     readonly property string sectionHeading:
@@ -258,6 +263,7 @@ Item {
         : kind === "airdrop" ? ""
         : kind === "displays" ? (Quickshell.screens.length > 1 ? "Connected Displays" : "Display")
         : kind === "display" ? ""
+        : kind === "hearing" ? "Background Sounds"
         : "Output"
 
     readonly property string settingsText:
@@ -267,6 +273,7 @@ Item {
         : kind === "focus" ? "Focus Settings…"
         : kind === "airdrop" ? "AirDrop & Handoff Settings…"
         : (kind === "displays" || kind === "display") ? "Display Settings…"
+        : kind === "hearing" ? "Audio Settings…"
         : "Sound Settings…"
 
     readonly property string settingsPage:
@@ -276,6 +283,7 @@ Item {
         : kind === "focus" ? "focus"
         : kind === "airdrop" ? "sharing"
         : (kind === "displays" || kind === "display") ? "displays"
+        : kind === "hearing" ? "accessibility"
         : "sound"
 
     readonly property var rows: {
@@ -541,6 +549,26 @@ Item {
                 });
             }
             return out;
+        }
+        if (kind === "hearing") {
+            const profiles = ["Rain", "Ocean", "Stream", "Balanced Noise", "Bright Noise", "Dark Noise"];
+            return profiles.map(name => {
+                const isActive = Settings.bgSoundsEnabled && Settings.bgSoundKind === name;
+                return {
+                    label: name,
+                    icon: "headphones",
+                    active: isActive,
+                    detail: (isActive && Settings.bgSoundEq !== "Off") ? Settings.bgSoundEq : "",
+                    action: () => {
+                        if (Settings.bgSoundsEnabled && Settings.bgSoundKind === name) {
+                            Settings.bgSoundsEnabled = false;
+                        } else {
+                            Settings.bgSoundKind = name;
+                            Settings.bgSoundsEnabled = true;
+                        }
+                    }
+                };
+            });
         }
         return [];
     }
@@ -930,14 +958,16 @@ Item {
                 color: pop.ink
             }
             PillSwitch {
-                visible: pop.kind === "wifi" || pop.kind === "bluetooth" || pop.kind === "airdrop"
+                visible: pop.kind === "wifi" || pop.kind === "bluetooth" || pop.kind === "airdrop" || pop.kind === "hearing"
                 anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                 checked: pop.kind === "wifi" ? Networking.wifiEnabled
                     : pop.kind === "airdrop" ? Settings.airdrop !== "off"
+                    : pop.kind === "hearing" ? Settings.bgSoundsEnabled
                     : (pop.btAdapter?.enabled ?? false)
                 onToggled: {
                     if (pop.kind === "wifi") Networking.wifiEnabled = !Networking.wifiEnabled;
                     else if (pop.kind === "airdrop") Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off";
+                    else if (pop.kind === "hearing") Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled;
                     else if (pop.btAdapter) pop.btAdapter.enabled = !pop.btAdapter.enabled;
                 }
             }
@@ -1158,6 +1188,87 @@ Item {
                     enabled: Brightness.available
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: displaySliderWrap.setBright(displaySliderWrap.value + 0.1)
+                }
+            }
+        }
+
+        // Live Background Sounds volume slider row (macOS 27 Hearing popover)
+        Item {
+            id: hearingSliderWrap
+            visible: pop.kind === "hearing"
+            width: parent.width
+            height: visible ? 28 : 0
+
+            readonly property real value: Math.max(0, Math.min(1, Settings.bgSoundVolume))
+            function setBgVol(v) {
+                Settings.bgSoundVolume = Math.max(0, Math.min(1, v));
+            }
+
+            Icon {
+                x: 13
+                anchors.verticalCenter: parent.verticalCenter
+                name: hearingSliderWrap.value <= 0.01 ? "speakerOff" : "speakerLow"
+                size: 21
+                color: pop.ink
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: hearingSliderWrap.setBgVol(Math.max(0, hearingSliderWrap.value - 0.1))
+                }
+            }
+            Item {
+                x: 34.5
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 74.5
+                height: 24
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
+                    height: 6
+                    radius: 3
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(11, hearingSliderWrap.value * parent.width)
+                    height: 6
+                    radius: 3
+                    color: "#ffffff"
+                }
+                Rectangle {
+                    x: Math.max(0, Math.min(parent.width - width, hearingSliderWrap.value * parent.width - width / 2))
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 21
+                    height: 16
+                    radius: 8
+                    color: "#ffffff"
+                    border.width: 0.5
+                    border.color: Qt.rgba(0, 0, 0, 0.14)
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onPressed: mouse => hearingSliderWrap.setBgVol(mouse.x / width)
+                    onPositionChanged: mouse => { if (pressed) hearingSliderWrap.setBgVol(mouse.x / width); }
+                    onWheel: wheel => {
+                        const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+                        if (dy === 0) return;
+                        hearingSliderWrap.setBgVol(hearingSliderWrap.value + (dy > 0 ? 0.05 : -0.05));
+                        wheel.accepted = true;
+                    }
+                }
+            }
+            Icon {
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                name: "speakerHigh"
+                size: 22
+                color: pop.ink
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: hearingSliderWrap.setBgVol(hearingSliderWrap.value + 0.1)
                 }
             }
         }
