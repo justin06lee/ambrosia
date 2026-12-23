@@ -18,14 +18,22 @@ const qint64 largest = 16 * 1024 * 1024;
 // A name that stays inside the directory it is put in.
 bool plain(const QString &name)
 {
-    return !name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QChar(0)) && !name.startsWith(QLatin1Char('.'));
+    return !name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QLatin1Char('\\')) && !name.contains(QChar(0)) && !name.startsWith(QLatin1Char('.'));
+}
+
+QString defaultDataRoot()
+{
+    QString base = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (base.isEmpty())
+        base = QDir::homePath() + QStringLiteral("/.local/share");
+    return base + QStringLiteral("/ambrosia/reminders");
 }
 }
 
 Store *Store::s_instance = nullptr;
 
 Store::Store(const QString &root)
-    : m_root(root.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/ambrosia/reminders") : root)
+    : m_root(root.isEmpty() ? defaultDataRoot() : root)
 {
     s_instance = this;
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
