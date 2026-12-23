@@ -29,8 +29,8 @@ QtObject {
     property bool autoViewNext: false
     property string headerDetail: "default"
     property bool boldUnread: false
-    property bool smartAddresses: false
-    property bool darkMessageBackgrounds: false
+    property bool smartAddresses: true
+    property bool darkMessageBackgrounds: true
     property bool highlightUngrouped: false
     property string highlightColor: "#1537ff"
     property bool includeRelated: true

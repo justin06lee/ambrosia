@@ -24,6 +24,9 @@ Window {
     property bool sidebarShown: true
     property int bodyFontOffset: 0
     readonly property var parsedMessageFont: parsePrefFont(Prefs.fixedWidthPlain ? Prefs.fixedFont : Prefs.messageFont, Prefs.fixedWidthPlain ? Theme.monoFont : Theme.uiFont, 14)
+    readonly property var parsedListFont: parsePrefFont(Prefs.listFont, Theme.uiFont, 13)
+    readonly property int previewLines: Math.max(0, Math.min(5, parseInt(Prefs.listPreview, 10) || 0))
+    readonly property bool lightPaperBody: Look.dark && !Prefs.darkMessageBackgrounds
     readonly property int bodyFontSize: Math.max(10, Math.min(28, parsedMessageFont.size + bodyFontOffset))
     function parsePrefFont(spec, fallbackFamily, fallbackSize) {
         const raw = String(spec || "").trim();
@@ -256,23 +259,42 @@ Window {
         const subj = currentMsg.subject.startsWith("Fwd:") ? currentMsg.subject : ("Fwd: " + currentMsg.subject);
         openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "", "");
     }
+    function nextAfterRemoving(id) {
+        if (!Prefs.autoViewNext) return "";
+        const idx = listed.findIndex(m => m.id === id);
+        if (idx < 0 || listed.length <= 1) return "";
+        const next = idx + 1 < listed.length ? listed[idx + 1] : listed[idx - 1];
+        return next ? next.id : "";
+    }
     function deleteSelected() {
         if (selectedId === "") return;
         const id = selectedId;
+        const nextId = nextAfterRemoving(id);
         selectedId = "";
-        MailStore.deleteMessage(id);
+        if (Prefs.discardTarget === "archive" && mailbox !== "trash" && mailbox !== "archive")
+            MailStore.moveMessage(id, "archive");
+        else
+            MailStore.deleteMessage(id);
+        if (nextId !== "")
+            selectMessage(nextId);
     }
     function archiveSelected() {
         if (selectedId === "") return;
         const id = selectedId;
+        const nextId = nextAfterRemoving(id);
         selectedId = "";
         MailStore.moveMessage(id, "archive");
+        if (nextId !== "")
+            selectMessage(nextId);
     }
     function junkSelected() {
         if (selectedId === "") return;
         const id = selectedId;
+        const nextId = nextAfterRemoving(id);
         selectedId = "";
         MailStore.moveMessage(id, "junk");
+        if (nextId !== "")
+            selectMessage(nextId);
     }
     function toggleReadSelected() {
         if (!currentMsg.id) return;
@@ -594,7 +616,7 @@ Window {
                     readonly property bool unread: !modelData.read
 
                     width: msgList.width
-                    height: 82
+                    height: win.previewLines === 0 ? 52 : (50 + win.previewLines * 16)
 
                     Rectangle {
                         anchors { fill: parent; leftMargin: 8; rightMargin: 8; topMargin: 1; bottomMargin: 1 }
@@ -617,7 +639,7 @@ Window {
                         width: parent.width - 104
                         elide: Text.ElideRight
                         text: (vip ? "★ " : "") + mRow.modelData.sender
-                        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+                        font.family: win.parsedListFont.family; font.pixelSize: win.parsedListFont.size; font.weight: (mRow.unread && Prefs.boldUnread) ? Font.ExtraBold : Font.Bold
                         color: Look.ink
                         renderType: Text.NativeRendering
                     }
@@ -625,7 +647,7 @@ Window {
                         anchors { right: parent.right; rightMargin: 16 }
                         y: 10
                         text: mRow.modelData.dateLabel
-                        font.family: Theme.uiFont; font.pixelSize: 12
+                        font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1)
                         color: Look.secondary
                         renderType: Text.NativeRendering
                     }
@@ -636,7 +658,7 @@ Window {
                         width: parent.width - 54
                         elide: Text.ElideRight
                         text: mRow.modelData.subject
-                        font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                        font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1); font.weight: (mRow.unread && Prefs.boldUnread) ? Font.Bold : Font.Medium
                         color: Look.ink
                         renderType: Text.NativeRendering
                     }
@@ -648,15 +670,16 @@ Window {
                         name: "flag"; filled: true; width: 12; height: 12; color: "#ff9500"
                     }
 
-                    // 2-line preview excerpt
+                    // Configurable 0–5 line preview excerpt (Prefs.listPreview)
                     Text {
+                        visible: win.previewLines > 0
                         x: 28; y: 44
                         width: parent.width - 44
-                        maximumLineCount: 2
+                        maximumLineCount: Math.max(1, win.previewLines)
                         wrapMode: Text.Wrap
                         elide: Text.ElideRight
                         text: mRow.modelData.preview
-                        font.family: Theme.uiFont; font.pixelSize: 12
+                        font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1)
                         color: Look.secondary
                         renderType: Text.NativeRendering
                     }
@@ -747,9 +770,9 @@ Window {
                         width: 106
                         Row {
                             anchors.centerIn: parent; spacing: 0
-                            TBtn { glyph: "archive"; on: actionCaps.hasSel; onAct: { MailStore.moveMessage(win.selectedId, "archive"); win.selectedId = ""; } }
+                            TBtn { glyph: "archive"; on: actionCaps.hasSel; onAct: win.archiveSelected() }
                             TBtn { glyph: "trash";   on: actionCaps.hasSel; onAct: win.deleteSelected() }
-                            TBtn { glyph: "junk";    on: actionCaps.hasSel; onAct: { MailStore.moveMessage(win.selectedId, "junk"); win.selectedId = ""; } }
+                            TBtn { glyph: "junk";    on: actionCaps.hasSel; onAct: win.junkSelected() }
                         }
                     }
                     Capsule {
@@ -836,7 +859,11 @@ Window {
                             width: parent.width - 130
                             spacing: 2
                             Text {
-                                text: win.currentMsg.sender || ""
+                                text: {
+                                    const s = win.currentMsg.sender || "";
+                                    const f = win.currentMsg.from || "";
+                                    return (!Prefs.smartAddresses && f !== "" && f !== s) ? (s + " <" + f + ">") : s;
+                                }
                                 font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold
                                 color: Look.ink
                                 renderType: Text.NativeRendering
@@ -850,6 +877,7 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Text {
+                                visible: Prefs.headerDetail !== "none" || win.showAllHeaders
                                 text: "To: " + (win.currentMsg.to || "")
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary
@@ -858,7 +886,7 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                visible: Boolean(win.currentMsg.cc)
+                                visible: Boolean(win.currentMsg.cc) && (Prefs.headerDetail !== "none" || win.showAllHeaders)
                                 text: "Cc: " + (win.currentMsg.cc || "")
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary
@@ -867,7 +895,7 @@ Window {
                                 renderType: Text.NativeRendering
                             }
                             Column {
-                                visible: win.showAllHeaders
+                                visible: win.showAllHeaders || Prefs.headerDetail === "all"
                                 width: parent.width
                                 spacing: 2
                                 topPadding: 4
@@ -928,17 +956,27 @@ Window {
 
                     Rectangle { width: parent.width; height: 1; color: Look.hairline }
 
-                    TextEdit {
+                    Rectangle {
                         width: parent.width
-                        readOnly: true
-                        selectByMouse: true
-                        wrapMode: TextEdit.Wrap
-                        text: win.showRawSource ? win.rawSourceFor(win.currentMsg) : (win.currentMsg.body || "")
-                        font.family: win.showRawSource ? Theme.monoFont : win.parsedMessageFont.family
-                        font.pixelSize: win.showRawSource ? Math.max(11, win.bodyFontSize - 2) : win.bodyFontSize
-                        color: Look.ink
-                        selectionColor: Theme.textHighlight
-                        selectedTextColor: Look.ink
+                        implicitHeight: bodyEdit.implicitHeight + (win.lightPaperBody ? 28 : 0)
+                        radius: win.lightPaperBody ? 10 : 0
+                        color: win.lightPaperBody ? "#ffffff" : "transparent"
+
+                        TextEdit {
+                            id: bodyEdit
+                            x: win.lightPaperBody ? 14 : 0
+                            y: win.lightPaperBody ? 14 : 0
+                            width: parent.width - (win.lightPaperBody ? 28 : 0)
+                            readOnly: true
+                            selectByMouse: true
+                            wrapMode: TextEdit.Wrap
+                            text: win.showRawSource ? win.rawSourceFor(win.currentMsg) : (win.currentMsg.body || "")
+                            font.family: win.showRawSource ? Theme.monoFont : win.parsedMessageFont.family
+                            font.pixelSize: win.showRawSource ? Math.max(11, win.bodyFontSize - 2) : win.bodyFontSize
+                            color: win.lightPaperBody ? "#1c1c1e" : Look.ink
+                            selectionColor: Theme.textHighlight
+                            selectedTextColor: win.lightPaperBody ? "#1c1c1e" : Look.ink
+                        }
                     }
                 }
             }
