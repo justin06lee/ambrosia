@@ -37,7 +37,7 @@ Rectangle {
     Keys.onReturnPressed: root.doneClicked()
     Keys.onEnterPressed: root.doneClicked()
     Keys.onPressed: event => {
-        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
             root.doneClicked();
             event.accepted = true;
         }
@@ -108,7 +108,8 @@ Rectangle {
         Keys.onDownPressed: event => { cycleMode(); event.accepted = true; }
         Keys.onUpPressed: event => {
             const idx = root.displayModes.indexOf(root.displayMode);
-            root.displayMode = root.displayModes[(idx - 1 + root.displayModes.length) % root.displayModes.length];
+            const base = idx < 0 ? 0 : idx;
+            root.displayMode = root.displayModes[(base - 1 + root.displayModes.length) % root.displayModes.length];
             event.accepted = true;
         }
         Rectangle {
@@ -137,6 +138,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
                 ctx.lineWidth = 1.45
@@ -192,6 +194,7 @@ Rectangle {
                 onTickChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = tick
                     ctx.lineWidth = 1.8

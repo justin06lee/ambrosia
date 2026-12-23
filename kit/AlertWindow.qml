@@ -67,6 +67,8 @@ Window {
             return;
         said = true;
         const typed = input.text;
+        input.text = "";
+        showSecret = false;
         hide();
         answered(role, typed);
     }
@@ -254,6 +256,7 @@ Window {
                         onInkChanged: requestPaint()
                         onPaint: {
                             var ctx = getContext("2d");
+                            if (!ctx) return;
                             ctx.reset();
                             ctx.strokeStyle = ink;
                             ctx.lineWidth = 1.25;

@@ -37,6 +37,7 @@ Rectangle {
             x: 114; y: 26; width: 28; height: 28
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var cx = 14, cy = 14, r = 13.5
                 var g = ctx.createRadialGradient(10, 9, 2, cx, cy, r)

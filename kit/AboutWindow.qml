@@ -154,7 +154,7 @@ Window {
             width: 69
             height: 69
             sourceSize: Qt.size(138, 138)
-            source: about.icon ? "file:///usr/share/icons/Ambrosia/apps/scalable/" + about.icon + ".svg" : ""
+            source: /^[a-z0-9._-]+$/i.test(about.icon) ? ("file:///usr/share/icons/Ambrosia/apps/scalable/" + encodeURIComponent(about.icon) + ".svg") : ""
         }
         Line { line: 126.0; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
         Line {
