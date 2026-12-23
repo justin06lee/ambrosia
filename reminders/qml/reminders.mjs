@@ -305,13 +305,15 @@ function dayAfter(day, repeat) {
     if (repeat === "weekdays" || repeat === "weekends") {
         const wanted = repeat === "weekdays" ? [1, 2, 3, 4, 5] : [0, 6];
         let next = addDays(day, 1);
-        while (!wanted.includes(weekdayOf(next)))
+        let guard = 0;
+        while (!wanted.includes(weekdayOf(next)) && guard++ < 8)
             next = addDays(next, 1);
         return next;
     }
     if (repeat === "weekly" || repeat === "biweekly")
         return addDays(day, repeat === "weekly" ? 7 : 14);
-    const by = { monthly: 1, quarterly: 3, halfyearly: 6, yearly: 12 }[repeat];
+    const byMap = { monthly: 1, quarterly: 3, halfyearly: 6, yearly: 12 };
+    const by = Object.prototype.hasOwnProperty.call(byMap, repeat) ? byMap[repeat] : 0;
     return by ? addMonths(day, by) : day;
 }
 

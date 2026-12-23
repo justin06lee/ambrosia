@@ -196,7 +196,7 @@ export function tree(source) {
             const text = found ? source.slice(i, i + found.index) : source.slice(i);
             node.c.push({ t: name === "title" || name === "textarea" ? decoded(text) : text });
             i = found ? i + found.index + found[0].length : n;
-        } else if (!voids.has(name)) {
+        } else if (!voids.has(name) && stack.length < 256) {
             stack.push(node);
         }
     }
@@ -233,7 +233,10 @@ const namedColors = { aliceblue: "#f0f8ff", antiquewhite: "#faebd7", aqua: "#00f
     turquoise: "#40e0d0", violet: "#ee82ee", wheat: "#f5deb3", white: "#ffffff", whitesmoke: "#f5f5f5", yellow: "#ffff00",
     yellowgreen: "#9acd32" };
 
-const hex2 = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+const hex2 = (v) => {
+    const n = Number(v);
+    return (Number.isFinite(n) ? Math.max(0, Math.min(255, Math.round(n))) : 0).toString(16).padStart(2, "0");
+};
 
 // A color as "#rrggbb"; "" for none (transparent, or nothing we know).
 export function colorOf(value) {
@@ -253,17 +256,23 @@ export function colorOf(value) {
         if (m[4] !== undefined && parseFloat(m[4]) === 0)
             return "";
         const part = (s) => s.endsWith("%") ? parseFloat(s) * 2.55 : parseFloat(s);
-        return "#" + hex2(part(m[1])) + hex2(part(m[2])) + hex2(part(m[3]));
+        const r = part(m[1]), g = part(m[2]), b = part(m[3]);
+        if (!Number.isFinite(r) || !Number.isFinite(g) || !Number.isFinite(b))
+            return "";
+        return "#" + hex2(r) + hex2(g) + hex2(b);
     }
     if ((m = /^hsla?\(\s*([+-]?[0-9.]+)(deg|rad|grad|turn)?[\s,]+([0-9.]+)%[\s,]+([0-9.]+)%(?:[\s,\/]+([0-9.]+%?))?\s*\)$/.exec(v))) {
         if (m[5] !== undefined && parseFloat(m[5]) === 0)
             return "";
         let h = parseFloat(m[1]);
+        const sv = parseFloat(m[3]), lv = parseFloat(m[4]);
+        if (!Number.isFinite(h) || !Number.isFinite(sv) || !Number.isFinite(lv))
+            return "";
         if (m[2] === "rad") h = h * 180 / Math.PI;
         else if (m[2] === "grad") h = h * 0.9;
         else if (m[2] === "turn") h = h * 360;
-        const s = Math.max(0, Math.min(1, parseFloat(m[3]) / 100));
-        const l = Math.max(0, Math.min(1, parseFloat(m[4]) / 100));
+        const s = Math.max(0, Math.min(1, sv / 100));
+        const l = Math.max(0, Math.min(1, lv / 100));
         const c = (1 - Math.abs(2 * l - 1)) * s;
         const hp = (((h % 360) + 360) % 360) / 60;
         const x = c * (1 - Math.abs((hp % 2) - 1));
@@ -280,7 +289,7 @@ export function colorOf(value) {
     // (An attribute's color may be six letters with no #.)
     if (/^[0-9a-f]{6}$/.test(v))
         return "#" + v;
-    return namedColors[v] ?? "";
+    return Object.prototype.hasOwnProperty.call(namedColors, v) ? namedColors[v] : "";
 }
 
 // A length in points (a pixel is one, as Cocoa reads them); em and % of

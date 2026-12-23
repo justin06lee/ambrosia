@@ -543,7 +543,7 @@ export function parse(parts) {
     let tables = 0;
     // The footnotes and endnotes, by their numbers in their parts; those
     // met in the text, in turn: after everything else.
-    const noted = { foot: {}, end: {} }, notes = [];
+    const noted = { foot: Object.create(null), end: Object.create(null) }, notes = [];
     let feet = 0, ends = 0;
     for (const [kind, part, usual, name] of [["foot", "footnotes", "footnotes.xml", "w:footnote"], ["end", "endnotes", "endnotes.xml", "w:endnote"]]) {
         const own = relations(parts, pathOf(part, usual));
@@ -553,6 +553,10 @@ export function parse(parts) {
         }
     }
     const roman = (number) => {
+        if (!Number.isFinite(number) || number <= 0)
+            return "";
+        if (number > 39999)
+            return String(Math.floor(number));
         let out = "";
         for (const [value, letters] of [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]]) {
             while (number >= value) {
