@@ -17,6 +17,7 @@
 #include <QSet>
 #include <QStandardPaths>
 #include <QTimer>
+#include <QUuid>
 
 #include <algorithm>
 #include <cmath>
@@ -406,7 +407,10 @@ Library::Library(QObject *parent)
 
 QString Library::userFolder() const
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/fonts");
+    QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (data.isEmpty())
+        data = QDir::homePath() + QStringLiteral("/.local/share");
+    return data + QStringLiteral("/fonts");
 }
 
 QStringList Library::userFolders() const
@@ -571,13 +575,17 @@ void Library::refresh()
 
 QString Library::disabledConfigPath() const
 {
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + QStringLiteral("/.config");
     return QDir(cfg).filePath(QStringLiteral("fontconfig/conf.d/70-ambrosia-disabled-fonts.conf"));
 }
 
 QString Library::disabledStorePath() const
 {
-    const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (data.isEmpty())
+        data = QDir::homePath() + QStringLiteral("/.local/share");
     return QDir(data).filePath(QStringLiteral("ambrosia/fontbook-disabled.json"));
 }
 
@@ -586,9 +594,9 @@ void Library::loadDisabled()
     m_disabledFiles.clear();
     m_disabledPaths.clear();
     QFile f(disabledStorePath());
-    if (!f.open(QIODevice::ReadOnly))
+    if (!f.open(QIODevice::ReadOnly) || f.size() > (4 << 20))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20));
     if (!doc.isObject())
         return;
     const QJsonObject obj = doc.object();
@@ -715,7 +723,7 @@ QVariantMap Library::details(const QString &family) const
             FT_Face face = nullptr;
             // The low half of fontconfig's index is the face in the file;
             // the high half a variable font's named style.
-            if (FT_New_Face(freetype(), QFile::encodeName(file).constData(), index & 0xFFFF, &face) == 0) {
+            if (freetype() && FT_New_Face(freetype(), QFile::encodeName(file).constData(), index & 0xFFFF, &face) == 0) {
                 style.insert(QStringLiteral("glyphs"), int(face->num_glyphs));
                 style.insert(QStringLiteral("copyright"), sfntName(face, TT_NAME_ID_COPYRIGHT));
                 style.insert(QStringLiteral("unique"), sfntName(face, TT_NAME_ID_UNIQUE_ID));
@@ -826,18 +834,31 @@ QVariantMap Library::install(const QList<QUrl> &files)
         // keeps it, and this one takes a number.
         QString target = folder + QLatin1Char('/') + info.fileName();
         bool there = false;
-        for (int n = 2; QFileInfo::exists(target); ++n) {
+        for (int n = 2; QFileInfo::exists(target) && n < 10000; ++n) {
             if (sameFile(source, target)) {
                 there = true;
                 break;
             }
             target = folder + QLatin1Char('/') + info.completeBaseName() + QLatin1Char(' ') + QString::number(n) + QLatin1Char('.') + info.suffix();
         }
-        if (!there && !QFile::copy(source, target)) {
-            failed << info.fileName();
-            continue;
+        if (!there) {
+            if (QFileInfo::exists(target)) {
+                failed << info.fileName();
+                continue;
+            }
+            const QString tmp = target + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+            if (!QFile::copy(source, tmp)) {
+                QFile::remove(tmp);
+                failed << info.fileName();
+                continue;
+            }
+            QFile::setPermissions(tmp, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther);
+            if (!QFile::rename(tmp, target)) {
+                QFile::remove(tmp);
+                failed << info.fileName();
+                continue;
+            }
         }
-        QFile::setPermissions(target, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther);
         // Qt read the fonts once, as the app started: this one is told to
         // it by hand so its samples draw.
         QFontDatabase::addApplicationFont(target);
@@ -935,6 +956,8 @@ QVariantMap Library::validate(const QStringList &files) const
         };
         if (!fi.exists() || !fi.isReadable() || fi.size() == 0) {
             addError(QStringLiteral("Font file is missing, unreadable, or empty."));
+        } else if (!freetype()) {
+            addError(QStringLiteral("FreeType library failed to initialize."));
         } else {
             FT_Face face0 = nullptr;
             const FT_Error err0 = FT_New_Face(freetype(), QFile::encodeName(path).constData(), 0, &face0);
@@ -1031,17 +1054,22 @@ void Repertoire::load()
     beginResetModel();
     m_codes.clear();
     FT_Face face = nullptr;
-    if (!m_file.isEmpty() && FT_New_Face(freetype(), QFile::encodeName(m_file).constData(), m_index & 0xFFFF, &face) == 0) {
+    if (!m_file.isEmpty() && freetype() && FT_New_Face(freetype(), QFile::encodeName(m_file).constData(), m_index & 0xFFFF, &face) == 0) {
         FT_UInt glyph = 0;
-        for (FT_ULong code = FT_Get_First_Char(face, &glyph); glyph != 0; code = FT_Get_Next_Char(face, code, &glyph)) {
-            if (code < 0x21 || (code >= 0x7F && code <= 0xA0) || code > 0x10FFFF)
-                continue;
-            const QChar::Category category = QChar::category(char32_t(code));
-            if (category == QChar::Other_Control || category == QChar::Other_Format || category == QChar::Separator_Space
-                || category == QChar::Separator_Line || category == QChar::Separator_Paragraph || category == QChar::Other_Surrogate
-                || category == QChar::Other_NotAssigned)
-                continue;
-            m_codes << char32_t(code);
+        FT_ULong code = FT_Get_First_Char(face, &glyph);
+        while (glyph != 0 && m_codes.size() < 200000) {
+            if (code >= 0x21 && !(code >= 0x7F && code <= 0xA0) && code <= 0x10FFFF) {
+                const QChar::Category category = QChar::category(char32_t(code));
+                if (category != QChar::Other_Control && category != QChar::Other_Format && category != QChar::Separator_Space
+                    && category != QChar::Separator_Line && category != QChar::Separator_Paragraph && category != QChar::Other_Surrogate
+                    && category != QChar::Other_NotAssigned) {
+                    m_codes << char32_t(code);
+                }
+            }
+            const FT_ULong next = FT_Get_Next_Char(face, code, &glyph);
+            if (glyph == 0 || next <= code)
+                break;
+            code = next;
         }
         FT_Done_Face(face);
     }

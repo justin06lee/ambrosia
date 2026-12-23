@@ -88,8 +88,12 @@ void Document::load()
 
         QPdfBookmarkModel bookmarks;
         bookmarks.setDocument(m_document.get());
-        const std::function<void(const QModelIndex &)> walk = [&](const QModelIndex &parent) {
+        const std::function<void(const QModelIndex &, int)> walk = [&](const QModelIndex &parent, int depth) {
+            if (depth > 32 || m_outline.size() >= 10000)
+                return;
             for (int row = 0; row < bookmarks.rowCount(parent); ++row) {
+                if (m_outline.size() >= 10000)
+                    return;
                 const QModelIndex index = bookmarks.index(row, 0, parent);
                 m_outline.append(QVariantMap{
                     {QStringLiteral("title"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Title))},
@@ -97,10 +101,10 @@ void Document::load()
                     {QStringLiteral("level"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Level))},
                     {QStringLiteral("y"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Location)).toPointF().y()},
                 });
-                walk(index);
+                walk(index, depth + 1);
             }
         };
-        walk({});
+        walk({}, 0);
     }
     Q_EMIT loaded();
 }
