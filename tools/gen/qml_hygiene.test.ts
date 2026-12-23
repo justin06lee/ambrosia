@@ -2597,4 +2597,67 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("native app engines, atomic QSaveFile persistence, macOS KDE/Konsole/KWin/GTK dconf & Spotlight units stay wired (R2281–R2289)", () => {
+        const missing: string[] = [];
+
+        // R2281: Activity Monitor PID/user search, Disk Utility Thunderbolt/ZFS/Bcachefs, Font Book script search
+        const monMjs = readFileSync(join(ROOT, "activity-monitor/qml/monitor.mjs"), "utf8");
+        if (!monMjs.includes('tok.startsWith("pid:")') || !monMjs.includes('tok.startsWith("user:")'))
+            missing.push("activity-monitor/qml/monitor.mjs missing pid:/user: search");
+        const dskMjs = readFileSync(join(ROOT, "disk-utility/qml/disks.mjs"), "utf8");
+        if (!dskMjs.includes('drive.bus === "thunderbolt"') || !dskMjs.includes('"Bcachefs"'))
+            missing.push("disk-utility/qml/disks.mjs missing Thunderbolt/Bcachefs");
+        const fbMjs = readFileSync(join(ROOT, "fontbook/qml/fontbook.mjs"), "utf8");
+        if (!fbMjs.includes("scriptNames"))
+            missing.push("fontbook/qml/fontbook.mjs missing script-aware search");
+
+        // R2282: Math Notes multi-arg comma fix + currency/sum/avg, Unit category search, Desktop Stacks/Thunderbolt
+        const mnMjs = readFileSync(join(ROOT, "calculator/qml/mathnotes.mjs"), "utf8");
+        if (!mnMjs.includes("sum:") || !mnMjs.includes("^\\d{3}(?!\\d)"))
+            missing.push("calculator/qml/mathnotes.mjs missing sum/avg or thousands-comma tokenizer fix");
+        const stacksMjs = readFileSync(join(ROOT, "shell/desktop_stacks.mjs"), "utf8");
+        if (!stacksMjs.includes('"Spreadsheets"') || !stacksMjs.includes('"drive-thunderbolt"'))
+            missing.push("shell/desktop_stacks.mjs missing Spreadsheets stack or drive-thunderbolt icon");
+
+        // R2283: Notes smart search tokens & Preview Markup Shift-constrain resize
+        const notesMjs = readFileSync(join(ROOT, "notes/qml/notes.mjs"), "utf8");
+        if (!notesMjs.includes('word === "is:pinned"') || !notesMjs.includes('kind === "folder"'))
+            missing.push("notes/qml/notes.mjs missing smart search tokens or folder smart rule");
+        const mkMjs = readFileSync(join(ROOT, "preview-app/qml/markup.mjs"), "utf8");
+        if (!mkMjs.includes("constrain = false") || !mkMjs.includes("lockSquare"))
+            missing.push("preview-app/qml/markup.mjs missing Shift-constrain resize");
+
+        // R2284–R2286: Files Finder kinds, Mail/Messages/Music atomic QSaveFile & Hi-Res Lossless
+        const fmtCpp = readFileSync(join(ROOT, "files/src/format.cpp"), "utf8");
+        if (!fmtCpp.includes("Excel (.xlsx) Spreadsheet") || !fmtCpp.includes("Jupyter Notebook"))
+            missing.push("files/src/format.cpp missing expanded Finder kinds");
+        for (const rel of ["mail/src/store.cpp", "messages/src/client.cpp", "music/src/library.cpp"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("QSaveFile"))
+                missing.push(`${rel} missing atomic QSaveFile persistence`);
+        }
+        const musicLib = readFileSync(join(ROOT, "music/src/library.cpp"), "utf8");
+        if (!musicLib.includes('"alac"') || !musicLib.includes('"aiff"'))
+            missing.push("music/src/library.cpp missing ALAC/AIFF audio scan");
+
+        // R2287–R2289: KDE macOS shortcuts, Konsole ^G/^R override, KWin defaults, GTK dconf fonts & Spotlight pyeong/Mach
+        const kdeTs = readFileSync(join(ROOT, "tools/gen/targets/kde.ts"), "utf8");
+        if (!kdeTs.includes("FindNext:") || !kdeTs.includes("FindPrev:"))
+            missing.push("tools/gen/targets/kde.ts missing macOS FindNext/FindPrev shortcuts");
+        const konsole = readFileSync(join(ROOT, "session/xdg/konsolerc"), "utf8");
+        if (!konsole.includes("FindNext=Ctrl+Shift+G") || !konsole.includes("Replace="))
+            missing.push("session/xdg/konsolerc missing ^G/^R terminal protection");
+        const kwinrc = readFileSync(join(ROOT, "session/xdg/kwinrc"), "utf8");
+        if (!kwinrc.includes("RollOverDesktops=false"))
+            missing.push("session/xdg/kwinrc missing RollOverDesktops=false");
+        const dconfIcons = readFileSync(join(ROOT, "session/dconf/ambrosia.d/01-icons"), "utf8");
+        if (!dconfIcons.includes("font-name='Ambrosia UI 10'") || !dconfIcons.includes("font-antialiasing='grayscale'"))
+            missing.push("session/dconf/ambrosia.d/01-icons missing Ambrosia UI/grayscale typography");
+        const scMjs = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        if (!scMjs.includes("pyeong:") || !scMjs.includes("mach:"))
+            missing.push("shell/search_convert.mjs missing pyeong/mach unit conversions");
+
+        expect(missing).toEqual([]);
+    });
 });
