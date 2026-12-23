@@ -51,6 +51,13 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
+            text: "Print…"
+            shortcut: "Ctrl+P"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: bar.win.printConversation()
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
             text: "Close Window"
             shortcut: "Ctrl+W"
             onTriggered: bar.win.close()
