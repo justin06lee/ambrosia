@@ -330,6 +330,8 @@ QString Printers::queueName(const QString &title) const
     }
     while (name.endsWith(u'_'))
         name.chop(1);
+    while (name.startsWith(u'-') || name.startsWith(u'.') || name.startsWith(u'_'))
+        name.remove(0, 1);
     return name.left(100);
 }
 
@@ -340,9 +342,17 @@ void Printers::add(const QString &address, const QString &title, const QString &
         return;
     if (!uri.contains(u"://"))
         uri = u"ipp://"_s + uri + u"/ipp/print"_s;
+    const QUrl parsedUri(uri);
+    static const QStringList allowedSchemes = {
+        u"ipp"_s, u"ipps"_s, u"http"_s, u"https"_s, u"lpd"_s, u"socket"_s, u"smb"_s, u"usb"_s, u"dnssd"_s,
+    };
+    if (!parsedUri.isValid() || !allowedSchemes.contains(parsedUri.scheme().toLower())) {
+        Q_EMIT addDone(false, tr("That isn't a supported printer address."));
+        return;
+    }
     QString name = queueName(title);
     if (name.isEmpty())
-        name = queueName(QUrl(uri).host());
+        name = queueName(parsedUri.host());
     if (name.isEmpty()) {
         Q_EMIT addDone(false, tr("That isn't a printer's address."));
         return;
@@ -382,14 +392,15 @@ void Printers::add(const QString &address, const QString &title, const QString &
 
 void Printers::remove(const QString &name)
 {
-    if (dryRun("remove a printer (lpadmin)"))
+    const QString clean = name.trimmed();
+    if (clean.isEmpty() || clean.startsWith(u'-') || dryRun("remove a printer (lpadmin)"))
         return;
     // Its saved defaults go with it.
-    const QByteArray gone = name.toUtf8();
+    const QByteArray gone = clean.toUtf8();
     editOptions([&gone](QList<QByteArrayList> &lines) {
         lines.removeIf([&gone](const QByteArrayList &line) { return line.at(1) == gone || line.at(1).startsWith(gone + '/'); });
     });
-    run(u"lpadmin"_s, {u"-x"_s, name}, "remove a printer (lpadmin)");
+    run(u"lpadmin"_s, {u"-x"_s, clean}, "remove a printer (lpadmin)");
 }
 
 void Printers::printTestPage(const QString &name)

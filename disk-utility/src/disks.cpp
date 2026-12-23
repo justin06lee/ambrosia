@@ -802,7 +802,7 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
         it.next();
         totalBytes += it.fileInfo().size();
     }
-    const qint64 imageBytes = qMax<qint64>(16LL * 1024 * 1024, (totalBytes * 13) / 10 + 16LL * 1024 * 1024);
+    const qint64 imageBytes = qMax<qint64>(16LL * 1024 * 1024, totalBytes + totalBytes / 3 + 16LL * 1024 * 1024);
     const qint64 aligned = ((imageBytes + 4095) / 4096) * 4096;
     {
         QFile out(targetPath);
@@ -912,7 +912,9 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
             const QString out = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
             if (!out.isEmpty())
                 Q_EMIT imageOpLine(out);
-            if (ok && fmt == QLatin1String("read-only"))
+            if (!ok)
+                QFile::remove(targetPath);
+            else if (fmt == QLatin1String("read-only"))
                 QFile::setPermissions(targetPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
             proc->deleteLater();
             Q_EMIT imageOpDone(ok, ok ? QString() : QStringLiteral("Conversion failed (exit code %1).").arg(code));
@@ -951,7 +953,9 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
             });
             connect(proc, &QProcess::finished, this, [this, proc, targetPath, fmt](int code, QProcess::ExitStatus status) {
                 const bool ok = (status == QProcess::NormalExit && code == 0);
-                if (ok && fmt == QLatin1String("read-only"))
+                if (!ok)
+                    QFile::remove(targetPath);
+                else if (fmt == QLatin1String("read-only"))
                     QFile::setPermissions(targetPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
                 proc->deleteLater();
                 Q_EMIT imageOpDone(ok, ok ? QString() : QStringLiteral("gzip decompression failed."));
@@ -962,9 +966,18 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
     }
 
     Q_EMIT imageOpLine(QStringLiteral("Converting %1 → %2 (%3)…").arg(sourcePath, targetPath, targetFormat));
-    QFile::remove(targetPath);
-    if (!QFile::copy(sourcePath, targetPath)) {
+    const QString tmpPath = targetPath + QStringLiteral(".ambrosia-tmp");
+    QFile::remove(tmpPath);
+    if (!QFile::copy(sourcePath, tmpPath)) {
+        QFile::remove(tmpPath);
         Q_EMIT imageOpDone(false, QStringLiteral("Could not write converted disk image to %1.").arg(targetPath));
+        return;
+    }
+    if (QFile::exists(targetPath))
+        QFile::remove(targetPath);
+    if (!QFile::rename(tmpPath, targetPath)) {
+        QFile::remove(tmpPath);
+        Q_EMIT imageOpDone(false, QStringLiteral("Could not finalize converted disk image at %1.").arg(targetPath));
         return;
     }
     if (fmt == QLatin1String("read-only"))

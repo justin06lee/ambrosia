@@ -169,7 +169,7 @@ void App::saveText(const QString &suggestedName, const QString &content)
     dialog->setDefaultSuffix(QStringLiteral("txt"));
     dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Save"));
     dialog->winId();
-    if (QWindow *parent = QGuiApplication::focusWindow())
+    if (QWindow *parent = QGuiApplication::focusWindow(); parent && dialog->windowHandle())
         dialog->windowHandle()->setTransientParent(parent);
     connect(dialog, &QFileDialog::fileSelected, this, [content](const QString &path) {
         if (path.isEmpty())
