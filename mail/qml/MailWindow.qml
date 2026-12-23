@@ -169,6 +169,67 @@ Window {
     }
     onClosing: if (pendingSend !== null) flushPendingSend()
     property string remindToastText: ""
+    readonly property var scheduledEmails: {
+        try {
+            const parsed = JSON.parse(Prefs.scheduledEmailsJson || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    function saveScheduledEmails(list) {
+        Prefs.scheduledEmailsJson = JSON.stringify(list);
+    }
+    function scheduleEmail(draftId, to, cc, subject, body, sendAtMs) {
+        const next = scheduledEmails.concat([{
+            id: "mail-sched-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
+            draftId: draftId || "",
+            to: to || "",
+            cc: cc || "",
+            subject: subject || "",
+            body: body || "",
+            sendAt: sendAtMs
+        }]).sort((a, b) => a.sendAt - b.sendAt);
+        saveScheduledEmails(next);
+        const d = new Date(sendAtMs);
+        remindToastText = "Scheduled for " + Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, "h:mm AP");
+        remindToastTimer.restart();
+    }
+    function sendScheduledEmailNow(id) {
+        const item = scheduledEmails.find(x => x.id === id);
+        if (!item) return;
+        saveScheduledEmails(scheduledEmails.filter(x => x.id !== id));
+        const err = MailStore.sendMessage(item.draftId, item.to, item.cc, item.subject, item.body);
+        if (err !== "") {
+            composeSheet.openWith(item.to, item.subject, item.body, item.draftId, item.cc);
+            composeSheet.errorText = err;
+        } else {
+            remindToastText = "Scheduled message sent";
+            remindToastTimer.restart();
+        }
+    }
+    function cancelScheduledEmail(id) {
+        saveScheduledEmails(scheduledEmails.filter(x => x.id !== id));
+        remindToastText = "Scheduled send canceled";
+        remindToastTimer.restart();
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: win.scheduledEmails.length > 0
+        onTriggered: {
+            const now = Date.now();
+            const due = win.scheduledEmails.filter(x => x.sendAt <= now);
+            if (due.length === 0) return;
+            win.saveScheduledEmails(win.scheduledEmails.filter(x => x.sendAt > now));
+            for (let i = 0; i < due.length; i++) {
+                const it = due[i];
+                MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body);
+            }
+            win.remindToastText = due.length === 1 ? "Scheduled message sent" : (due.length + " scheduled messages sent");
+            remindToastTimer.restart();
+        }
+    }
     Timer {
         id: remindToastTimer
         interval: 3500
@@ -1146,6 +1207,54 @@ Window {
             id: composeSheet
             visible: false
             onSendRequested: (draftId, to, cc, subject, body) => win.queueSend(draftId, to, cc, subject, body)
+            onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs)
+        }
+        // macOS 27 Mail Send Later status pill (0 px when no emails scheduled).
+        Rectangle {
+            visible: win.scheduledEmails.length > 0 && win.pendingSend === null
+            anchors { left: parent.left; bottom: parent.bottom; leftMargin: 16; bottomMargin: 16 }
+            width: schedMailRow.implicitWidth + 24
+            height: 36
+            radius: 18
+            color: Look.dark ? "#ee2c2a29" : "#f6ffffff"
+            border.width: 0.75
+            border.color: Look.dark ? "#4c4a48" : "#d4d4d4"
+            z: 38
+
+            Row {
+                id: schedMailRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    readonly property var firstItem: win.scheduledEmails.length > 0 ? win.scheduledEmails[0] : null
+                    text: firstItem
+                        ? ("Send Later (" + win.scheduledEmails.length + ") · " + Qt.formatTime(new Date(firstItem.sendAt), "h:mm AP"))
+                        : ""
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                    color: Look.ink; renderType: Text.NativeRendering
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Send Now"
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.DemiBold
+                    color: Look.accent; renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                        onClicked: if (win.scheduledEmails.length > 0) win.sendScheduledEmailNow(win.scheduledEmails[0].id)
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Cancel"
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                    color: Look.secondary; renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                        onClicked: if (win.scheduledEmails.length > 0) win.cancelScheduledEmail(win.scheduledEmails[0].id)
+                    }
+                }
+            }
         }
         // macOS 27 Mail Remind Me confirmation pill (0 px when idle).
         Rectangle {
