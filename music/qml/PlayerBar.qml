@@ -11,6 +11,7 @@ Item {
     id: playerBar
 
     property bool queueOpen: false
+    property bool showRemaining: false
     signal toggleQueue()
 
     height: Look.playerHeight
@@ -38,8 +39,10 @@ Item {
         anchors.fill: parent
         radius: Look.playerRadius
         color: Look.playerFill
-        border.width: 0.5
-        border.color: Look.playerRim
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Look.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.30))
+            : Look.playerRim
 
         // Crisp vertical Liquid Glass specular meniscus highlight
         Rectangle {
@@ -71,17 +74,27 @@ Item {
             component CtrlBtn: Item {
                 id: cb
                 property string glyph: ""
+                property string label: ""
                 property bool filled: false
                 property bool active: false
                 property real glyphSize: 16
                 signal triggered()
                 width: 28
                 height: 28
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: label || glyph
+                Accessible.checked: active
+                Keys.onSpacePressed: (event) => { cb.triggered(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { cb.triggered(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { cb.triggered(); event.accepted = true; }
                 Rectangle {
                     anchors.fill: parent
                     radius: 14
                     color: cbMouse.pressed ? (Look.dark ? "#30ffffff" : "#22000000")
                          : cbMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent"
+                    border.width: cb.activeFocus ? 2 : 0
+                    border.color: Theme.accent.bg
                 }
                 Glyph {
                     anchors.centerIn: parent
@@ -99,11 +112,11 @@ Item {
                 }
             }
 
-            CtrlBtn { glyph: "shuffle"; active: Library.shuffle; glyphSize: 14; onTriggered: Library.shuffle = !Library.shuffle }
-            CtrlBtn { glyph: "prev"; filled: true; glyphSize: 15; onTriggered: Library.previous() }
-            CtrlBtn { glyph: Library.playing ? "pause" : "play"; filled: true; glyphSize: 18; onTriggered: Library.togglePlay() }
-            CtrlBtn { glyph: "next"; filled: true; glyphSize: 15; onTriggered: Library.next() }
-            CtrlBtn { glyph: "repeat"; active: Library.repeatMode !== "off"; glyphSize: 14; onTriggered: Library.cycleRepeat() }
+            CtrlBtn { glyph: "shuffle"; label: "Shuffle"; active: Library.shuffle; glyphSize: 14; onTriggered: Library.shuffle = !Library.shuffle }
+            CtrlBtn { glyph: "prev"; label: "Previous"; filled: true; glyphSize: 15; onTriggered: Library.previous() }
+            CtrlBtn { glyph: Library.playing ? "pause" : "play"; label: Library.playing ? "Pause" : "Play"; filled: true; glyphSize: 18; onTriggered: Library.togglePlay() }
+            CtrlBtn { glyph: "next"; label: "Next"; filled: true; glyphSize: 15; onTriggered: Library.next() }
+            CtrlBtn { glyph: "repeat"; label: "Repeat"; active: Library.repeatMode !== "off"; glyphSize: 14; onTriggered: Library.cycleRepeat() }
         }
 
         // Center Now Playing LCD (or idle music note emblem matching macOS 26.6.2 Music!)
@@ -254,24 +267,44 @@ Item {
                         Text {
                             id: durLbl
                             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                            text: App.formatTime(Library.duration)
+                            text: playerBar.showRemaining
+                                ? ("-" + App.formatTime(Math.max(0, Library.duration - Library.position)))
+                                : App.formatTime(Library.duration)
                             font.family: Theme.uiFont
                             font.pixelSize: 10
                             font.features: ({ "tnum": 1 })
                             color: Look.tertiary
                             renderType: Text.NativeRendering
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: playerBar.showRemaining = !playerBar.showRemaining
+                            }
                         }
                         Item {
                             id: scrub
                             anchors { left: elapsedLbl.right; leftMargin: 6; right: durLbl.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                             height: 12
                             readonly property real frac: Library.duration > 0 ? Math.max(0, Math.min(1, Library.position / Library.duration)) : 0
+                            activeFocusOnTab: Library.duration > 0
+                            Accessible.role: Accessible.Slider
+                            Accessible.name: "Playback Position"
+                            Keys.onLeftPressed: (event) => { if (Library.duration > 0) { Library.seek(Math.max(0, Library.position - 5000)); event.accepted = true; } }
+                            Keys.onRightPressed: (event) => { if (Library.duration > 0) { Library.seek(Math.min(Library.duration, Library.position + 5000)); event.accepted = true; } }
+                            Keys.onPressed: (event) => {
+                                if (Library.duration <= 0) return;
+                                if (event.key === Qt.Key_Home) { Library.seek(0); event.accepted = true; }
+                                else if (event.key === Qt.Key_End) { Library.seek(Library.duration); event.accepted = true; }
+                            }
 
                             Rectangle {
                                 anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                                 height: 3.5
                                 radius: 1.75
                                 color: Look.dark ? "#44ffffff" : "#22000000"
+                                border.width: scrub.activeFocus ? 1.5 : 0
+                                border.color: Theme.accent.bg
                                 Rectangle {
                                     width: parent.width * scrub.frac
                                     height: parent.height
@@ -297,13 +330,23 @@ Item {
             spacing: 8
 
             Item {
+                id: queueBtn
                 width: 28
                 height: 28
                 anchors.verticalCenter: parent.verticalCenter
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "Playing Next"
+                Accessible.checked: playerBar.queueOpen
+                Keys.onSpacePressed: (event) => { playerBar.toggleQueue(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { playerBar.toggleQueue(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { playerBar.toggleQueue(); event.accepted = true; }
                 Rectangle {
                     anchors.fill: parent
                     radius: 14
                     color: playerBar.queueOpen ? Look.accentSoft : (qMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent")
+                    border.width: queueBtn.activeFocus ? 2 : 0
+                    border.color: Theme.accent.bg
                 }
                 Glyph {
                     anchors.centerIn: parent
@@ -316,9 +359,20 @@ Item {
             }
 
             Item {
+                id: muteBtn
                 width: 24
                 height: 28
                 anchors.verticalCenter: parent.verticalCenter
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: Library.muted ? "Unmute" : "Mute"
+                Keys.onSpacePressed: (event) => { Library.muted = !Library.muted; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { Library.muted = !Library.muted; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { Library.muted = !Library.muted; event.accepted = true; }
+                Rectangle {
+                    visible: muteBtn.activeFocus
+                    anchors.fill: parent; radius: 12; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                }
                 Glyph {
                     anchors.centerIn: parent
                     name: Library.muted || Library.volume <= 0.01 ? "muted" : "speaker"
@@ -334,11 +388,28 @@ Item {
                 width: 68
                 height: 20
                 anchors.verticalCenter: parent.verticalCenter
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Slider
+                Accessible.name: "Volume"
+                function nudgeVol(delta) {
+                    Library.muted = false;
+                    Library.volume = Math.max(0, Math.min(1, Library.volume + delta));
+                }
+                Keys.onLeftPressed: (event) => { nudgeVol(-0.05); event.accepted = true; }
+                Keys.onRightPressed: (event) => { nudgeVol(0.05); event.accepted = true; }
+                Keys.onUpPressed: (event) => { nudgeVol(0.05); event.accepted = true; }
+                Keys.onDownPressed: (event) => { nudgeVol(-0.05); event.accepted = true; }
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Home) { Library.muted = false; Library.volume = 0; event.accepted = true; }
+                    else if (event.key === Qt.Key_End) { Library.muted = false; Library.volume = 1; event.accepted = true; }
+                }
                 Rectangle {
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
                     height: 3.5
                     radius: 1.75
                     color: Look.dark ? "#44ffffff" : "#22000000"
+                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                    border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.25)
                     Rectangle {
                         width: parent.width * (Library.muted ? 0 : Library.volume)
                         height: parent.height
@@ -347,14 +418,29 @@ Item {
                     }
                 }
                 Rectangle {
+                    id: volKnob
                     x: Math.max(0, Math.min(parent.width - width, (Library.muted ? 0 : Library.volume) * parent.width - width / 2))
                     anchors.verticalCenter: parent.verticalCenter
                     width: 11
                     height: 11
                     radius: 5.5
                     color: "#ffffff"
-                    border.width: 0.5
-                    border.color: "#38000000"
+                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+                    border.color: (Theme.increaseContrast || Theme.showBorders) ? "#55000000" : "#38000000"
+                }
+                Rectangle {
+                    visible: volTrack.activeFocus
+                    x: volKnob.x - 2; y: volKnob.y - 2; width: volKnob.width + 4; height: volKnob.height + 4
+                    radius: height / 2; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                }
+                WheelHandler {
+                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                    onWheel: (wheel) => {
+                        if (wheel.angleDelta.y !== 0) {
+                            volTrack.nudgeVol(wheel.angleDelta.y > 0 ? 0.05 : -0.05);
+                            wheel.accepted = true;
+                        }
+                    }
                 }
                 MouseArea {
                     anchors.fill: parent

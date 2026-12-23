@@ -54,7 +54,7 @@ Rectangle {
         radius: 7
         color: "#24201c"
         border.width: 1
-        border.color: searchInput.activeFocus ? "#ff9c00" : "#4a4440"
+        border.color: searchInput.activeFocus ? "#ff9c00" : ((Theme.increaseContrast || Theme.showBorders) ? "#7d7773" : "#4a4440")
         z: 2
 
         Shape {
@@ -94,6 +94,8 @@ Rectangle {
             font.pixelSize: 12
             clip: true
             selectByMouse: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Search History"
             onTextEdited: sidebar.window.historyQuery = text
             Keys.onEscapePressed: (event) => {
                 sidebar.window.closeHistorySearch();

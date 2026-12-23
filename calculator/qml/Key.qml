@@ -47,6 +47,12 @@ Item {
 
     width: 48
     height: 48
+    activeFocusOnTab: key.usable && !key.dimmed
+    Accessible.role: Accessible.Button
+    Accessible.name: key.name || key.label || key.glyph
+    Keys.onSpacePressed: (event) => { if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
+    Keys.onReturnPressed: (event) => { if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
+    Keys.onEnterPressed: (event) => { if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
 
     Behavior on fillColor {
         ColorAnimation { duration: Theme.reduceMotion ? 0 : 80 }
@@ -86,8 +92,8 @@ Item {
         anchors.margins: 1
         radius: Math.max(0, key.cornerRadius - 1)
         color: key.fillColor
-        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(1, 1, 1, 0.42) : "transparent"
+        border.width: key.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+        border.color: key.activeFocus ? Theme.accent.bg : ((Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(1, 1, 1, 0.42) : "transparent")
     }
 
     Text {
