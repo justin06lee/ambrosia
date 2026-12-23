@@ -1171,11 +1171,12 @@ void resetExifOrientation(QByteArray &payload)
 
 QByteArray extractJpegMetadata(const QString &srcPath, bool includeIcc)
 {
+    constexpr qint64 maxJpegBytes = 128ll << 20;
     QFile sf(srcPath);
-    if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > (128 << 20))
+    if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > maxJpegBytes)
         return {};
-    const QByteArray src = sf.readAll();
-    if (src.size() < 4 || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
+    const QByteArray src = sf.read(maxJpegBytes + 1);
+    if (src.size() > maxJpegBytes || src.size() < 4 || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
         return {};
     QByteArray preserved;
     int pos = 2;

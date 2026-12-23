@@ -3532,18 +3532,18 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "activity-monitor/qml/monitor.mjs"), "utf8").includes("(!isFinite(value) || value < 0)"))
             missing.push("activity-monitor/qml/monitor.mjs missing non-finite sort/format guard");
 
-        // R2389: Atomic Preview relocate, canonical same-file guard & bounded JPEG/index reads
+        // R2389 + R2433: Atomic Preview relocate, canonical same-file guard & bounded JPEG/index reads
         const prevApp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
-        if (!prevApp.includes(".ambrosia-replace-") || !prevApp.includes("sf.size() > (128 << 20)"))
-            missing.push("preview-app/src/app.cpp missing atomic relocate staging or 128MiB JPEG metadata cap");
+        if (!prevApp.includes(".ambrosia-replace-") || !prevApp.includes("sf.read(maxJpegBytes + 1)"))
+            missing.push("preview-app/src/app.cpp missing atomic relocate staging or bounded 128MiB JPEG metadata read");
         if (!readFileSync(join(ROOT, "textedit/src/app.cpp"), "utf8").includes("srcInfo.canonicalFilePath() == dstInfo.canonicalFilePath()"))
             missing.push("textedit/src/app.cpp missing canonical same-file relocate guard");
-        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("sf.size() > (128 << 20)"))
-            missing.push("photos/src/library.cpp missing 128MiB JPEG metadata cap");
-        if (!readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8").includes("sf.size() > (128 << 20)"))
-            missing.push("files/src/fileops.cpp missing 128MiB JPEG metadata cap");
-        if (!readFileSync(join(ROOT, "files/src/index.cpp"), "utf8").includes("file.size() > (256 << 20)"))
-            missing.push("files/src/index.cpp missing 256MiB index snapshot cap");
+        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("sf.read(maxJpegBytes + 1)"))
+            missing.push("photos/src/library.cpp missing bounded 128MiB JPEG metadata read");
+        if (!readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8").includes("sf.read(maxJpegBytes + 1)"))
+            missing.push("files/src/fileops.cpp missing bounded 128MiB JPEG metadata read");
+        if (!readFileSync(join(ROOT, "files/src/index.cpp"), "utf8").includes("file.read(maxSnapshotBytes + 1)"))
+            missing.push("files/src/index.cpp missing bounded 256MiB index snapshot read");
 
         expect(missing).toEqual([]);
     });

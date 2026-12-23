@@ -1236,10 +1236,13 @@ void Index::Core::write()
 
 bool Index::Core::load()
 {
+    constexpr qint64 maxSnapshotBytes = 256ll << 20;
     QFile file(snapshotPath());
-    if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > (256 << 20))
+    if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > maxSnapshotBytes)
         return false;
-    const QByteArray data = file.readAll();
+    const QByteArray data = file.read(maxSnapshotBytes + 1);
+    if (data.size() > maxSnapshotBytes)
+        return false;
     Reader in{data.constData(), data.constData() + data.size()};
     char magic[8];
     if (!in.raw(magic, 8) || std::memcmp(magic, Magic, 8) != 0)
