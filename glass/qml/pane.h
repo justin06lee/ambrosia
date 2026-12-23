@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QPointer>
 #include <QQuickItem>
 
 namespace Ambrosia
@@ -59,7 +60,7 @@ private:
 
     QString m_material = QStringLiteral("regular");
     qreal m_radius = 0;
-    QQuickWindow *m_window = nullptr;
+    QPointer<QQuickWindow> m_window;
 };
 
 } // namespace Ambrosia

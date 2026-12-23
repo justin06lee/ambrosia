@@ -47,6 +47,7 @@ private:
     void setLightsHovered(bool hovered);
 
     KDecoration3::DecorationButtonGroup *m_lights = nullptr;
+    bool m_schemeReady = false;
     bool m_dark = false;
     bool m_diffWithoutColor = false;
     bool m_increaseContrast = false;
