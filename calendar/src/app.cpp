@@ -38,6 +38,7 @@
 #include <QTimer>
 #include <QUuid>
 
+#include <cmath>
 #include <cstdio>
 
 App *App::s_instance = nullptr;
@@ -405,7 +406,10 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
     if (dest.isEmpty())
         return false;
 
-    const QSizeF pagePts = (paper.width() > 72 && paper.height() > 72) ? paper : QSizeF(612.0, 792.0);
+    const QSizeF pagePts = (std::isfinite(paper.width()) && std::isfinite(paper.height())
+                            && paper.width() > 72 && paper.height() > 72
+                            && paper.width() <= 14400 && paper.height() <= 14400)
+        ? paper : QSizeF(612.0, 792.0);
     const QString tmpDest = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
     {
     QPdfWriter writer(tmpDest);
