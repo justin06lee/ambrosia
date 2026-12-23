@@ -13,7 +13,7 @@ import "nc_batteries.mjs" as NcBat
 // 308 pt wide, radius 20, crystal-clear glass with bright top/bottom specular
 // meniscus, header title + macOS 27 oblong-knob toggle switch (or live Sound
 // slider), 26x26 circular white/blue active device badges, and a Settings footer row.
-// Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus" | "airdrop" | "nowplaying".
+// Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus" | "airdrop" | "nowplaying" | "displays" | "display".
 Item {
     id: pop
 
@@ -69,6 +69,8 @@ Item {
             sink.audio.muted = next <= 0.005;
             sink.audio.volume = next;
             Session.sound("audio-volume-change");
+        } else if (kind === "display" && Brightness.available) {
+            Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + (delta > 0 ? 0.05 : -0.05))));
         }
     }
     function activateSelected(allowHeaderToggle) {
@@ -244,6 +246,7 @@ Item {
         : kind === "focus" ? "Focus"
         : kind === "airdrop" ? "AirDrop"
         : kind === "displays" ? "Screen Mirroring"
+        : kind === "display" ? "Display"
         : "Sound"
 
     readonly property string sectionHeading:
@@ -253,6 +256,7 @@ Item {
         : kind === "battery" ? ""
         : kind === "airdrop" ? ""
         : kind === "displays" ? (Quickshell.screens.length > 1 ? "Connected Displays" : "Display")
+        : kind === "display" ? ""
         : "Output"
 
     readonly property string settingsText:
@@ -261,7 +265,7 @@ Item {
         : kind === "battery" ? "Battery Settings…"
         : kind === "focus" ? "Focus Settings…"
         : kind === "airdrop" ? "AirDrop & Handoff Settings…"
-        : kind === "displays" ? "Display Settings…"
+        : (kind === "displays" || kind === "display") ? "Display Settings…"
         : "Sound Settings…"
 
     readonly property string settingsPage:
@@ -270,7 +274,7 @@ Item {
         : kind === "battery" ? "battery"
         : kind === "focus" ? "focus"
         : kind === "airdrop" ? "sharing"
-        : kind === "displays" ? "displays"
+        : (kind === "displays" || kind === "display") ? "displays"
         : "sound"
 
     readonly property var rows: {
@@ -464,6 +468,38 @@ Item {
                 detail: Appearance.nightLight ? "On" : "Off",
                 action: () => Appearance.setNightLight(!Appearance.nightLight)
             });
+            return out;
+        }
+        if (kind === "display") {
+            const out = [
+                {
+                    label: "Dark Mode",
+                    icon: "contrast",
+                    active: Settings.dark,
+                    detail: Settings.dark ? "On" : "Off",
+                    action: () => Appearance.setDark(!Settings.dark)
+                },
+                {
+                    label: "Night Shift",
+                    icon: "nightlight",
+                    active: Appearance.nightLight,
+                    detail: Appearance.nightLight ? "On" : "Off",
+                    action: () => Appearance.setNightLight(!Appearance.nightLight)
+                },
+            ];
+            const screens = Quickshell.screens;
+            for (let i = 0; i < screens.length; i++) {
+                const s = screens[i];
+                const dpr = s.devicePixelRatio || 1;
+                const scaleTxt = dpr !== 1 ? (" · " + Math.round(dpr * 100) + "%") : "";
+                out.push({
+                    label: s.name || ("Display " + (i + 1)),
+                    icon: "display",
+                    active: i === 0,
+                    detail: Math.round(s.width) + "×" + Math.round(s.height) + scaleTxt,
+                    action: () => { Popups.close(); Session.settings("displays"); }
+                });
+            }
             return out;
         }
         return [];
@@ -994,6 +1030,94 @@ Item {
                         sliderWrap.setVol(sliderWrap.value + 0.1);
                         Session.sound("audio-volume-change");
                     }
+                }
+            }
+        }
+
+        // Live Display brightness slider row (macOS 27 Display Menu Bar popover)
+        Item {
+            id: displaySliderWrap
+            visible: pop.kind === "display"
+            width: parent.width
+            height: visible ? 28 : 0
+
+            readonly property real value: Brightness.available ? Brightness.value : 0.75
+            function setBright(v) {
+                if (Brightness.available)
+                    Brightness.set(Math.max(0.05, Math.min(1, v)));
+            }
+
+            Icon {
+                x: 13
+                anchors.verticalCenter: parent.verticalCenter
+                name: "sunMin"
+                size: 18
+                color: pop.ink
+                opacity: Brightness.available ? 0.85 : 0.4
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    enabled: Brightness.available
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: displaySliderWrap.setBright(displaySliderWrap.value - 0.1)
+                }
+            }
+            Item {
+                x: 34.5
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - 74.5
+                height: 24
+                opacity: Brightness.available ? 1 : 0.45
+
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width
+                    height: 6
+                    radius: 3
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(11, displaySliderWrap.value * parent.width)
+                    height: 6
+                    radius: 3
+                    color: "#ffffff"
+                }
+                Rectangle {
+                    x: Math.max(0, Math.min(parent.width - width, displaySliderWrap.value * parent.width - width / 2))
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 21
+                    height: 16
+                    radius: 8
+                    color: "#ffffff"
+                    border.width: 0.5
+                    border.color: Qt.rgba(0, 0, 0, 0.14)
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: Brightness.available
+                    onPressed: mouse => displaySliderWrap.setBright(mouse.x / width)
+                    onPositionChanged: mouse => { if (pressed) displaySliderWrap.setBright(mouse.x / width); }
+                    onWheel: wheel => {
+                        const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+                        if (dy === 0) return;
+                        displaySliderWrap.setBright(displaySliderWrap.value + (dy > 0 ? 0.05 : -0.05));
+                        wheel.accepted = true;
+                    }
+                }
+            }
+            Icon {
+                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                name: "sunMax"
+                size: 19
+                color: pop.ink
+                opacity: Brightness.available ? 0.95 : 0.4
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    enabled: Brightness.available
+                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: displaySliderWrap.setBright(displaySliderWrap.value + 0.1)
                 }
             }
         }

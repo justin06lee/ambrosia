@@ -170,9 +170,9 @@ Page {
             label: qsTr("Status item order")
             PushButton {
                 text: qsTr("Reset Order")
-                enabled: JSON.stringify(Preferences.all.menuBarOrder ?? ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"])
-                    !== JSON.stringify(["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"])
-                onClicked: Preferences.set("menuBarOrder", ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"])
+                enabled: JSON.stringify(Preferences.all.menuBarOrder ?? ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "focus", "search"])
+                    !== JSON.stringify(["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "focus", "search"])
+                onClicked: Preferences.set("menuBarOrder", ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "focus", "search"])
             }
         }
     }
