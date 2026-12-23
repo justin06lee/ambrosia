@@ -410,10 +410,16 @@ void Cups::ask(const QString &printer)
     thread->start();
 }
 
+static QString privatePrintTempBase()
+{
+    const QString runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    return runtime.isEmpty() ? QDir::tempPath() : runtime;
+}
+
 QString Cups::folder()
 {
     if (!m_folder)
-        m_folder = std::make_unique<QTemporaryDir>(QDir::tempPath() + u"/ambrosia-print-XXXXXX"_s);
+        m_folder = std::make_unique<QTemporaryDir>(privatePrintTempBase() + u"/ambrosia-print-XXXXXX"_s);
     return m_folder->isValid() ? m_folder->path() : QString();
 }
 
@@ -479,7 +485,7 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
         QString sendPath = path;
         std::unique_ptr<QTemporaryDir> composedDir;
         if (scalePercent != 100 || headerFooter) {
-            composedDir = std::make_unique<QTemporaryDir>(QDir::tempPath() + u"/ambrosia-print-send-XXXXXX"_s);
+            composedDir = std::make_unique<QTemporaryDir>(privatePrintTempBase() + u"/ambrosia-print-send-XXXXXX"_s);
             if (composedDir->isValid()) {
                 const QString composedTmp = composedDir->filePath(u"print.pdf"_s);
                 if (composePrintPdf(path, composedTmp, title, scalePercent, headerFooter))

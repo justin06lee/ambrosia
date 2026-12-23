@@ -680,8 +680,10 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                 proc.waitForFinished(2000);
                 return QStringLiteral("Timed out sending message.");
             }
-            if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0)
-                return QString::fromUtf8(proc.readAllStandardError()).trimmed();
+            if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
+                proc.setReadChannel(QProcess::StandardError);
+                return QString::fromUtf8(proc.read(64 * 1024)).trimmed();
+            }
         }
     }
 
