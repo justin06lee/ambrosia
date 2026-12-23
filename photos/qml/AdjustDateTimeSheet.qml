@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Image ▸ Adjust Date and Time…, pixel-matched to macOS 27.3 Photos'
@@ -51,9 +52,13 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color dpFill: dark ? "#171717" : "#ffffff"
-    readonly property color dpRim: dark ? "#2e2c2c" : "#ebebeb"
+    readonly property color dpRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#2e2c2c" : "#ebebeb")
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color comboBtnFill: dark ? "#2b2b2b" : "#e8e8e8"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
@@ -80,6 +85,28 @@ Item {
     function dismiss() {
         cityMenuOpen = false;
         visible = false;
+    }
+
+    function submitAdjust() {
+        sheet.adjusted(sheet.adjustedDateText, sheet.timeZoneText, sheet.closestCity);
+        sheet.dismiss();
+    }
+
+    function stepMinutes(delta) {
+        const parsed = Date.parse(sheet.adjustedDateText);
+        const base = isNaN(parsed) ? Date.now() : parsed;
+        const next = new Date(base + delta * 60000);
+        sheet.adjustedDateText = next.toLocaleString();
+        const origMs = Date.parse(sheet.originalDateText);
+        if (!isNaN(origMs)) {
+            const diffMin = Math.round((next.getTime() - origMs) / 60000);
+            if (diffMin === 0)
+                sheet.deltaText = "The original photos will not be adjusted.";
+            else
+                sheet.deltaText = "The original photos will be adjusted by " + Math.abs(diffMin) + (Math.abs(diffMin) === 1 ? " minute." : " minutes.");
+        } else {
+            sheet.deltaText = "The original photos will be adjusted to the new date and time.";
+        }
     }
 
     anchors.fill: parent
@@ -205,11 +232,35 @@ Item {
                 selectByMouse: true
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: sheet.submitAdjust()
+                Keys.onEnterPressed: sheet.submitAdjust()
+                Keys.onUpPressed: sheet.stepMinutes(1)
+                Keys.onDownPressed: sheet.stepMinutes(-1)
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            adjInput.forceActiveFocus();
+                            adjCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: adjCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: adjInput.selectedText.length > 0; onTriggered: { adjInput.cut(); sheet.adjustedDateText = adjInput.text; } }
+                    Platform.MenuItem { text: "Copy"; enabled: adjInput.selectedText.length > 0; onTriggered: adjInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: { adjInput.paste(); sheet.adjustedDateText = adjInput.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: adjInput.text.length > 0; onTriggered: adjInput.selectAll() }
+                }
             }
         }
         Rectangle {
             x: 490.5; y: 100.5; width: 19.5; height: 24; radius: 6
             color: sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Rectangle {
                 x: 3; y: 11.5; width: parent.width - 6; height: 1
                 color: sheet.dark ? "#555353" : "#cbcbcb"
@@ -230,6 +281,10 @@ Item {
                     ctx.moveTo(6.8, 14.8); ctx.lineTo(9.75, 18.2); ctx.lineTo(12.7, 14.8);
                     ctx.stroke();
                 }
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: (mouse) => sheet.stepMinutes(mouse.y < height / 2 ? 1 : -1)
             }
         }
 
@@ -326,6 +381,26 @@ Item {
                 selectByMouse: true
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
+                Keys.onReturnPressed: sheet.submitAdjust()
+                Keys.onEnterPressed: sheet.submitAdjust()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            cityInput.forceActiveFocus();
+                            cityCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: cityCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: cityInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: cityInput.text.length > 0; onTriggered: cityInput.selectAll() }
+                }
             }
 
             Rectangle {
@@ -357,6 +432,8 @@ Item {
         Rectangle {
             x: 20; y: 538; width: 63.5; height: 24; radius: 7
             color: revMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Revert"
@@ -366,13 +443,18 @@ Item {
             }
             MouseArea {
                 id: revMa; anchors.fill: parent
-                onClicked: sheet.adjustedDateText = sheet.originalDateText
+                onClicked: {
+                    sheet.adjustedDateText = sheet.originalDateText;
+                    sheet.deltaText = "The original photos will not be adjusted.";
+                }
             }
         }
 
         Rectangle {
             x: 443; y: 538; width: 68; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -388,6 +470,8 @@ Item {
             color: adjMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Adjust"
@@ -397,10 +481,7 @@ Item {
             }
             MouseArea {
                 id: adjMa; anchors.fill: parent
-                onClicked: {
-                    sheet.adjusted(sheet.adjustedDateText, sheet.timeZoneText, sheet.closestCity);
-                    sheet.dismiss();
-                }
+                onClicked: sheet.submitAdjust()
             }
         }
 
@@ -444,5 +525,10 @@ Item {
                 }
             }
         }
+    }
+
+    Keys.onEscapePressed: {
+        if (sheet.cityMenuOpen) sheet.cityMenuOpen = false;
+        else sheet.dismiss();
     }
 }
