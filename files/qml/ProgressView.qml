@@ -149,7 +149,7 @@ Rectangle {
                             NumberAnimation { duration: 250 }
                         }
                         SequentialAnimation on x {
-                            running: card.animateIndeterminate && fill.sliding && row.pillStart < 0
+                            running: card.animateIndeterminate && fill.sliding && row.pillStart < 0 && !Theme.reduceMotion
                             loops: Animation.Infinite
                             NumberAnimation { from: 0; to: track.width * 3 / 4; duration: 900; easing.type: Easing.InOutQuad }
                             NumberAnimation { from: track.width * 3 / 4; to: 0; duration: 900; easing.type: Easing.InOutQuad }

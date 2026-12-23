@@ -58,7 +58,7 @@ Item {
             to: 360
             duration: 900
             loops: Animation.Infinite
-            running: root.spinning
+            running: root.spinning && !Theme.reduceMotion
         }
     }
 }

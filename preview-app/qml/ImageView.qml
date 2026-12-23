@@ -734,7 +734,7 @@ Item {
                     strokeStyle: ShapePath.DashLine
                     dashPattern: [4, 4]
                     PathSvg { path: lassoMarquee.d }
-                    NumberAnimation on dashOffset { running: lassoMarquee.visible; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
+                    NumberAnimation on dashOffset { running: lassoMarquee.visible && !Theme.reduceMotion; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
                 }
             }
 
@@ -780,7 +780,7 @@ Item {
                         PathLine { x: marquee.width - 0.5; y: marquee.height - 0.5 }
                         PathLine { x: 0.5; y: marquee.height - 0.5 }
                         PathLine { x: 0.5; y: 0.5 }
-                        NumberAnimation on dashOffset { running: marquee.visible && view.selectionShape !== "ellipse"; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
+                        NumberAnimation on dashOffset { running: marquee.visible && view.selectionShape !== "ellipse" && !Theme.reduceMotion; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
                     }
                 }
                 Shape {
@@ -806,7 +806,7 @@ Item {
                         strokeStyle: ShapePath.DashLine
                         dashPattern: [4, 4]
                         PathSvg { path: ellipseMarquee.d }
-                        NumberAnimation on dashOffset { running: marquee.visible && view.selectionShape === "ellipse"; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
+                        NumberAnimation on dashOffset { running: marquee.visible && view.selectionShape === "ellipse" && !Theme.reduceMotion; from: 8; to: 0; duration: 700; loops: Animation.Infinite }
                     }
                 }
                 Repeater {
