@@ -603,14 +603,20 @@ Window {
                         return Library.tracks;
                     }
 
+                    readonly property int rowHeight: Prefs.listSize === "large" ? 56 : Prefs.listSize === "medium" ? 50 : 44
+                    readonly property int titleFontSize: Prefs.listSize === "large" ? 15 : Prefs.listSize === "medium" ? 14 : 13
+                    readonly property int metaFontSize: Prefs.listSize === "large" ? 13 : 12
+                    property var ratingsMap: ({})
+
                     delegate: Rectangle {
                         id: tRow
                         required property int index
                         required property var modelData
                         readonly property bool isPlayingRow: Library.currentTrack.path === modelData.path
+                        readonly property int stars: trackList.ratingsMap[modelData.path] ?? (modelData.favorite ? 5 : 0)
 
                         width: trackList.width
-                        height: 44
+                        height: trackList.rowHeight
                         radius: 8
                         color: isPlayingRow ? Look.accentSoft
                              : rowHover.containsMouse ? Look.hoverRow
@@ -625,43 +631,68 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                                 horizontalAlignment: Text.AlignRight
                                 text: tRow.isPlayingRow ? "▶" : String(tRow.modelData.track > 0 ? tRow.modelData.track : (tRow.index + 1))
-                                font.family: Theme.uiFont; font.pixelSize: 12
+                                font.family: Theme.uiFont; font.pixelSize: trackList.metaFontSize
                                 color: tRow.isPlayingRow ? Look.accent : Look.tertiary
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                width: parent.width * 0.42
+                                width: parent.width * (Prefs.showStarRatings ? 0.34 : 0.42)
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: tRow.modelData.title
-                                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: tRow.isPlayingRow ? Font.DemiBold : Font.Normal
+                                font.family: Theme.uiFont; font.pixelSize: trackList.titleFontSize; font.weight: tRow.isPlayingRow ? Font.DemiBold : Font.Normal
                                 color: tRow.isPlayingRow ? Look.accent : Look.ink
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                width: parent.width * 0.24
+                                width: parent.width * (Prefs.showStarRatings ? 0.20 : 0.24)
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: tRow.modelData.artist
-                                font.family: Theme.uiFont; font.pixelSize: 12
+                                font.family: Theme.uiFont; font.pixelSize: trackList.metaFontSize
                                 color: Look.secondary
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                width: parent.width * 0.20
+                                width: parent.width * (Prefs.showStarRatings ? 0.16 : 0.20)
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: tRow.modelData.album
-                                font.family: Theme.uiFont; font.pixelSize: 12
+                                font.family: Theme.uiFont; font.pixelSize: trackList.metaFontSize
                                 color: Look.secondary
                                 renderType: Text.NativeRendering
+                            }
+                            Row {
+                                visible: Prefs.showStarRatings
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Repeater {
+                                    model: 5
+                                    Text {
+                                        required property int index
+                                        text: (index + 1) <= tRow.stars ? "★" : "☆"
+                                        font.family: Theme.uiFont; font.pixelSize: 12
+                                        color: (index + 1) <= tRow.stars ? Look.accent : Look.tertiary
+                                        renderType: Text.NativeRendering
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                const next = Object.assign({}, trackList.ratingsMap);
+                                                const val = (index + 1) === tRow.stars ? 0 : (index + 1);
+                                                next[tRow.modelData.path] = val;
+                                                trackList.ratingsMap = next;
+                                            }
+                                        }
+                                    }
+                                }
                             }
                             Text {
                                 width: 42
                                 anchors.verticalCenter: parent.verticalCenter
                                 horizontalAlignment: Text.AlignRight
                                 text: App.formatTime(tRow.modelData.duration)
-                                font.family: Theme.uiFont; font.pixelSize: 12
+                                font.family: Theme.uiFont; font.pixelSize: trackList.metaFontSize
                                 font.features: ({ "tnum": 1 })
                                 color: Look.tertiary
                                 renderType: Text.NativeRendering
