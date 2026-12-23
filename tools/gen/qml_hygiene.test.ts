@@ -4567,4 +4567,70 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("77. R2501–R2509 monochrome -symbolic icons, Menu Up-arrow/wrap, StatusIcon/ColorPanel Canvas, DropArea & ColorPicker/OCR hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide invariant: every Qt.openUrlExternally() call is either hardcoded https:// or guarded
+        const qmlRoots = [
+            "shell", "kit", "session", "packaging",
+            "files/qml", "settings/qml", "notes/qml", "calendar/qml", "reminders/qml",
+            "photos/qml", "preview-app/qml", "textedit/qml", "calculator/qml",
+            "mail/qml", "messages/qml", "music/qml", "activity-monitor/qml",
+            "disk-utility/qml", "fontbook/qml",
+        ];
+        for (const r of qmlRoots) {
+            const dir = join(ROOT, r);
+            if (!existsSync(dir)) continue;
+            for (const file of collectQml(dir)) {
+                const lines = readFileSync(file, "utf8").split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i]!;
+                    if (!line.includes("Qt.openUrlExternally(")) continue;
+                    if (line.includes('Qt.openUrlExternally("https://')) continue;
+                    const ctx = lines.slice(Math.max(0, i - 6), i + 1).join("\n");
+                    if (!ctx.includes("isSafeExternalUrl") && !ctx.includes("/^https?:/") && !ctx.includes("https?:"))
+                        missing.push(`${relative(ROOT, file)}:${i + 1} has unguarded dynamic Qt.openUrlExternally()`);
+                }
+            }
+        }
+
+        // R2501–R2503: Complete monochrome -symbolic icon theme (apps/symbolic, devices/symbolic, places/symbolic)
+        const iconsTs = readFileSync(join(ROOT, "design/icons.ts"), "utf8");
+        if (!iconsTs.includes("export const symbolicApps") || !iconsTs.includes("export const symbolicDevices"))
+            missing.push("design/icons.ts missing symbolicApps or symbolicDevices");
+        const iconsTarget = readFileSync(join(ROOT, "tools/gen/targets/icons.ts"), "utf8");
+        if (!iconsTarget.includes('"apps/symbolic"') || !iconsTarget.includes('"devices/symbolic"'))
+            missing.push("tools/gen/targets/icons.ts missing apps/symbolic or devices/symbolic");
+
+        // R2504–R2505: Menu Up-arrow & negative/empty modulo wrap fixes
+        const menuView = readFileSync(join(ROOT, "shell/MenuView.qml"), "utf8");
+        if (!menuView.includes("const base = current < 0 ? (step > 0 ? -1 : count) : current;") || !menuView.includes("Object.prototype.hasOwnProperty.call(keyGlyphs, key)"))
+            missing.push("shell/MenuView.qml missing Up-arrow base fix or proto-safe keyGlyphs");
+        for (const pm of [
+            "activity-monitor/qml/PopupMenu.qml", "files/qml/PopupMenu.qml", "fontbook/qml/PopupMenu.qml",
+            "preview-app/qml/PopupMenu.qml", "settings/qml/PopupMenu.qml", "textedit/qml/PopupMenu.qml",
+            "files/qml/ContextMenu.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, pm), "utf8").includes("let i = lit < 0 ? (by > 0 ? -1 : items.length) : lit;"))
+                missing.push(`${pm} missing lit < 0 Up-arrow fix`);
+        }
+
+        // R2506–R2509: StatusIcon/ColorPanel/FontPanel Canvas, Dock/Desktop/Files/Apps DropArea & ColorPicker/OCR
+        if (!readFileSync(join(ROOT, "shell/StatusIcon.qml"), "utf8").includes("canvas.unloadImage(loadedSource)"))
+            missing.push("shell/StatusIcon.qml missing unloadImage cleanup");
+        const colorPanel = readFileSync(join(ROOT, "kit/ColorPanel.qml"), "utf8");
+        if (!colorPanel.includes("/^file:\\/\\//i.test(savedPalette)") || !colorPanel.includes("Math.floor(px * dpr)"))
+            missing.push("kit/ColorPanel.qml missing file:// paletteImage allowlist or HiDPI getImageData");
+        if (!readFileSync(join(ROOT, "shell/Dock.qml"), "utf8").includes("id: dlDrop\n                    anchors.fill: parent\n                    onContainsDragChanged: dock.activeDrops"))
+            missing.push("shell/Dock.qml missing activeDrops on Downloads DropArea");
+        if (!readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8").includes("function dropOn(urls, dir, offered) {\n        Qt.callLater(springEnd);"))
+            missing.push("files/qml/FinderWindow.qml missing early springEnd in dropOn");
+        if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes('dir="${XDG_RUNTIME_DIR:-/tmp}"; tmp=$(mktemp "$dir/ambrosia-ocr-XXXXXX.png")'))
+            missing.push("shell/Search.qml missing XDG_RUNTIME_DIR OCR temp");
+        if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("re.search(") || !readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("cut -c1-120"))
+            missing.push("shell/MenuBar.qml missing regex qdbus6 ColorPicker parser or UTF-8 cut");
+
+        expect(missing).toEqual([]);
+    });
 });
