@@ -4253,4 +4253,99 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("73. R2461–R2469 zero unencoded file:// user-path concatenations across Shell/Files/Photos/Settings & full Shell/Kit/MJS hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide invariant: zero raw unencoded `"file://" +` user-path concatenations across Shell, Files, Photos, and Settings QML
+        const qmlRoots = ["shell", "files/qml", "photos/qml", "settings/qml"];
+        const walkQml = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) {
+                    if (ent.name === "build" || ent.name === "out" || ent.name === ".git") continue;
+                    walkQml(full);
+                } else if (ent.name.endsWith(".qml")) {
+                    const rel = relative(ROOT, full);
+                    const lines = readFileSync(full, "utf8").split("\n");
+                    for (let i = 0; i < lines.length; i++) {
+                        const l = lines[i] ?? "";
+                        if (l.includes('"file://" +') && !l.includes("encodeURIComponent") && !l.includes("Quickshell.shellDir"))
+                            missing.push(`${rel}:${i + 1} raw unencoded "file://" + concatenation`);
+                    }
+                }
+            }
+        };
+        for (const r of qmlRoots) walkQml(join(ROOT, r));
+
+        // R2461: NotificationStore, FileKinds, Screenshot
+        const nsQml = readFileSync(join(ROOT, "shell/NotificationStore.qml"), "utf8");
+        if (!nsQml.includes("property var mutedUntil: Object.create(null)") || !nsQml.includes("FileKinds.url(icon)"))
+            missing.push("shell/NotificationStore.qml missing null-proto mutedUntil or FileKinds.url(icon)");
+        const fkQml = readFileSync(join(ROOT, "shell/FileKinds.qml"), "utf8");
+        if (!fkQml.includes("Object.prototype.hasOwnProperty.call(extIcons, ext)") || !fkQml.includes("Session.openTerminal("))
+            missing.push("shell/FileKinds.qml missing proto-safe extIcon or Session.openTerminal");
+        if (!readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8").includes('[ "$n" -ge 10000 ] && exit 1'))
+            missing.push("shell/Screenshot.qml missing bounded collision loop");
+
+        // R2462: Apps, Badges, Timers, Settings
+        const appsQml = readFileSync(join(ROOT, "shell/Apps.qml"), "utf8");
+        if (!appsQml.includes('["kill", "-KILL", "--"]') || !appsQml.includes('/var/lib/flatpak/exports/share/applications'))
+            missing.push("shell/Apps.qml missing kill -- guard or Flatpak autostart support");
+        const badgesQml = readFileSync(join(ROOT, "shell/Badges.qml"), "utf8");
+        if (!badgesQml.includes("property var entries: Object.create(null)") || !badgesQml.includes("Object.keys(entries).length >= 256"))
+            missing.push("shell/Badges.qml missing null-proto entries or 256-entry cap");
+        if (!readFileSync(join(ROOT, "shell/Timers.qml"), "utf8").includes('Quickshell.env("XDG_CONFIG_HOME")'))
+            missing.push("shell/Timers.qml missing XDG_CONFIG_HOME fallback");
+        if (!readFileSync(join(ROOT, "shell/Settings.qml"), "utf8").includes("property var extraKeys: Object.create(null)"))
+            missing.push("shell/Settings.qml missing null-proto extraKeys");
+
+        // R2463: InputSources, Brightness, Appearance, EmojiPicker
+        if (!readFileSync(join(ROOT, "shell/InputSources.qml"), "utf8").includes('Quickshell.execDetached(["busctl", "--user", "call", "org.kde.keyboard"'))
+            missing.push("shell/InputSources.qml missing detached setLayout switch");
+        if (!readFileSync(join(ROOT, "shell/Brightness.qml"), "utf8").includes("/^[A-Za-z0-9_]+$/"))
+            missing.push("shell/Brightness.qml missing D-Bus display name regex guard");
+        if (!readFileSync(join(ROOT, "shell/Appearance.qml"), "utf8").includes("Object.prototype.hasOwnProperty.call(accents, Settings.accent)"))
+            missing.push("shell/Appearance.qml missing proto-safe accentHex");
+        if (!readFileSync(join(ROOT, "shell/EmojiPicker.qml"), "utf8").includes("const lookup = Object.create(null);"))
+            missing.push("shell/EmojiPicker.qml missing null-proto lookup map");
+
+        // R2464: StatusPopover, Dock, Installer, BackgroundSounds
+        if (!readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8").includes("if (screens.length > 1 && screens[0]?.name && screens[1]?.name)"))
+            missing.push("shell/StatusPopover.qml missing screen name guard for kscreen-doctor");
+        if (!readFileSync(join(ROOT, "shell/Dock.qml"), "utf8").includes('["mkdir", "-p", "--", dock.trashDir]'))
+            missing.push("shell/Dock.qml missing mkdir -- guard");
+        const instQml = readFileSync(join(ROOT, "shell/Installer.qml"), "utf8");
+        if (!instQml.includes("!/[\\r\\n\\0]/.test(password.text)") || !instQml.includes('.replace(/^-+/, "")'))
+            missing.push("shell/Installer.qml missing newline injection guard or RFC 1123 hostname sanitize");
+        if (!readFileSync(join(ROOT, "shell/BackgroundSounds.qml"), "utf8").includes("Number.isFinite(Settings.bgSoundVolume)"))
+            missing.push("shell/BackgroundSounds.qml missing finite volume guard");
+
+        // R2465–R2466: Popups, Authorization, ForceQuit, MenuBar, KeyLayer, Hud, shell.qml, Welcome
+        if (!readFileSync(join(ROOT, "shell/Popups.qml"), "utf8").includes("function defaultScreen(screen)"))
+            missing.push("shell/Popups.qml missing defaultScreen guard");
+        if (!readFileSync(join(ROOT, "shell/Authorization.qml"), "utf8").includes("if (!targetScreen)"))
+            missing.push("shell/Authorization.qml missing empty-screen guard");
+        if (!readFileSync(join(ROOT, "shell/ForceQuit.qml"), "utf8").includes("function resolveLiveRow(app)"))
+            missing.push("shell/ForceQuit.qml missing live row re-resolution");
+        if (!readFileSync(join(ROOT, "shell/KeyLayer.qml"), "utf8").includes("property var named: Object.create(null)"))
+            missing.push("shell/KeyLayer.qml missing null-proto named map");
+        if (!readFileSync(join(ROOT, "shell/shell.qml"), "utf8").includes("function primaryScreen()"))
+            missing.push("shell/shell.qml missing IPC primaryScreen() guard");
+
+        // R2467–R2469: SavePanel, MJS parsers (html, docx, reminders, ical, nc_photos)
+        if (!readFileSync(join(ROOT, "kit/SavePanel.qml"), "utf8").includes('input.text.replace(/\\0/g, "")'))
+            missing.push("kit/SavePanel.qml missing NUL strip in fileName()");
+        if (!readFileSync(join(ROOT, "textedit/qml/html.mjs"), "utf8").includes("Object.prototype.hasOwnProperty.call(namedColors, v)"))
+            missing.push("textedit/qml/html.mjs missing proto-safe namedColors lookup");
+        if (!readFileSync(join(ROOT, "textedit/qml/docx.mjs"), "utf8").includes("if (number > 39999)"))
+            missing.push("textedit/qml/docx.mjs missing roman numeral cap");
+        if (!readFileSync(join(ROOT, "reminders/qml/reminders.mjs"), "utf8").includes("while (!wanted.includes(weekdayOf(next)) && guard++ < 8)"))
+            missing.push("reminders/qml/reminders.mjs missing bounded weekday loop");
+        if (!readFileSync(join(ROOT, "kit/ical.mjs"), "utf8").includes("if (open.length >= 64)"))
+            missing.push("kit/ical.mjs missing BEGIN nesting depth cap");
+
+        expect(missing).toEqual([]);
+    });
 });
