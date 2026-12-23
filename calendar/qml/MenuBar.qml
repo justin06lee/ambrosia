@@ -139,6 +139,25 @@ Platform.MenuBar {
             onTriggered: bar.calendar.act("info", bar.calendar.showInfo)
         }
         Platform.MenuSeparator {}
+        Menu {
+            title: "Speech"
+            Platform.MenuItem {
+                text: "Start Speaking"
+                enabled: bar.field !== null ? bar.field.selectedText !== "" : (bar.calendar.chosenEvent !== null)
+                onTriggered: {
+                    const ev = bar.calendar.chosenEvent;
+                    const text = bar.field !== null ? bar.field.selectedText
+                        : (ev ? [ev.title, ev.location, ev.notes].filter(s => s && String(s).trim() !== "").join(". ") : "");
+                    if (text !== "") App.speak(text);
+                }
+            }
+            Platform.MenuItem {
+                text: "Stop Speaking"
+                enabled: App.speaking
+                onTriggered: App.stopSpeaking()
+            }
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Find"; shortcut: "Ctrl+F"; onTriggered: bar.calendar.act("search", bar.calendar.search) }
     }
     Menu {

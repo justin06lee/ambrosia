@@ -225,6 +225,23 @@ Platform.MenuBar {
             }
         }
         Platform.MenuSeparator {}
+        Menu {
+            title: "Speech"
+            Platform.MenuItem {
+                text: "Start Speaking"
+                enabled: (bar.field !== null ? bar.field.selectedText !== "" : bar.one)
+                onTriggered: {
+                    const text = bar.field !== null ? bar.field.selectedText : bar.reminders.textForKeys(bar.reminders.targets);
+                    if (text !== "") App.speak(text);
+                }
+            }
+            Platform.MenuItem {
+                text: "Stop Speaking"
+                enabled: App.speaking
+                onTriggered: App.stopSpeaking()
+            }
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Search"; shortcut: "Ctrl+F"; onTriggered: bar.reminders.act("search", bar.reminders.search) }
     }
     Menu {

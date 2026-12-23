@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../kit/speech.h"
+
 #include <QColor>
 #include <QFileSystemWatcher>
 #include <QObject>
@@ -44,6 +46,7 @@ class App : public QObject
     Q_PROPERTY(int firstWeekday READ firstWeekday CONSTANT)
     // This computer's time zone by name ("Europe/Berlin").
     Q_PROPERTY(QString zoneHere READ zoneHere CONSTANT)
+    Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
 
 public:
     struct Options {
@@ -120,6 +123,9 @@ public:
     Q_INVOKABLE QString pasteText() const;
     // Contact vCard files from local address books (~/.local/share/{ambrosia/birthdays.vcf,contacts,kpeoplevcard,evolution/addressbook/system}).
     Q_INVOKABLE QStringList contactVcards() const;
+    bool speaking() const { return m_speech.speaking(); }
+    Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
+    Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
 
 public Q_SLOTS:
     // A second launch: bring the window forward, and take in its files.
@@ -135,6 +141,7 @@ Q_SIGNALS:
     // A list of Reminders' was made, changed or removed.
     void remindersChanged();
     void exportFailed();
+    void speakingChanged();
 
 private:
     QVariantList read(const QStringList &paths) const;
@@ -146,4 +153,5 @@ private:
     QString m_reminders;
     QFileSystemWatcher m_watcher;
     QTimer m_settled;
+    KitSpeech m_speech{this, [this](bool) { Q_EMIT speakingChanged(); }};
 };

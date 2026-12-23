@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../kit/speech.h"
+
 #include <QColor>
 #include <QObject>
 #include <QQuickWindow>
@@ -33,6 +35,7 @@ class App : public QObject
     Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
     // A date is written day first here (10/12/26), not month first.
     Q_PROPERTY(bool dayFirst READ dayFirst CONSTANT)
+    Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
 
 public:
     struct Options {
@@ -70,6 +73,9 @@ public:
     // Render the active Reminders view/list to a crisp vector PDF sized to
     // `paper` (points) for kit/Printing.qml & CUPS.
     Q_INVOKABLE bool makePrintPdf(const QVariantMap &model, const QUrl &target, const QSizeF &paper) const;
+    bool speaking() const { return m_speech.speaking(); }
+    Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
+    Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
 
 public Q_SLOTS:
     // A second launch: bring the window forward.
@@ -78,9 +84,11 @@ public Q_SLOTS:
 Q_SIGNALS:
     void appearanceChanged();
     void showRequested();
+    void speakingChanged();
 
 private:
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
+    KitSpeech m_speech{this, [this](bool) { Q_EMIT speakingChanged(); }};
 };

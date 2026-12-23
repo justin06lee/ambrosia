@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../kit/speech.h"
+
 #include <QColor>
 #include <QImage>
 #include <QMutex>
@@ -51,6 +53,7 @@ class App : public QObject
     // what shows one reads it again when this moves.
     Q_PROPERTY(int revision READ revision NOTIFY pictureChanged)
     Q_PROPERTY(bool clipboardHasImage READ clipboardHasImage NOTIFY clipboardChanged)
+    Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
 
 public:
     struct Options {
@@ -185,6 +188,9 @@ public:
     Q_INVOKABLE QString relocate(const QUrl &from, const QUrl &to) const;
     // Reveals a document in Files (File ▸ Show in Files).
     Q_INVOKABLE void reveal(const QUrl &file) const;
+    bool speaking() const { return m_speech.speaking(); }
+    Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
+    Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
 
     // A URL for each argument: a path (taken from the folder the app was
     // started in) or a URL already.
@@ -205,6 +211,7 @@ Q_SIGNALS:
     void exportMeasured(int asked, qint64 bytes);
     void pictureChanged();
     void clipboardChanged();
+    void speakingChanged();
 
 private:
     QQmlEngine *m_engine = nullptr;
@@ -224,4 +231,5 @@ private:
     // The changed picture in the store, the view told.
     bool change(const QUrl &file, int quarterTurns, const std::function<QImage(const QImage &)> &how);
     bool m_choosing = false;
+    KitSpeech m_speech{this, [this](bool) { Q_EMIT speakingChanged(); }};
 };
