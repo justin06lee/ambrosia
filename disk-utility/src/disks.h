@@ -108,6 +108,9 @@ public:
     // Convert a disk image between compressed (.zst/.gz), read/write (.img),
     // and read-only / DVD/CD master (.iso / read-only .img).
     Q_INVOKABLE void convertImage(const QString &sourcePath, const QString &targetPath, const QString &targetFormat);
+    // Verify a disk image's readability, format signature, and SHA-256 checksum
+    // asynchronously (Images ▸ Verify… and Images ▸ Scan Image for Restore…).
+    Q_INVOKABLE void verifyImage(const QString &sourcePath, bool scanForRestore = false);
     // The room left where a file in this folder would be saved, in bytes;
     // -1 when it can't be told.
     Q_INVOKABLE double roomIn(const QString &folder) const;

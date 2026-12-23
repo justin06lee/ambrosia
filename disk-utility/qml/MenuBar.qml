@@ -82,6 +82,9 @@ Platform.MenuBar {
     }
     Menu {
         title: "Images"
+        Platform.MenuItem { text: "Verify…"; onTriggered: bar.disks.act("verifyImage", bar.disks.askVerifyImage) }
+        Platform.MenuItem { text: "Scan Image for Restore…"; onTriggered: bar.disks.act("scanImage", bar.disks.askScanImageForRestore) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Convert…"; onTriggered: bar.disks.act("convertImage", bar.disks.askConvertImage) }
         Platform.MenuItem { text: "Resize…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("resizeImage", bar.disks.askResizeImage) }
     }

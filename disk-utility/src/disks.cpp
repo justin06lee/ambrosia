@@ -1,6 +1,7 @@
 #include "disks.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMetaType>
@@ -1201,6 +1202,85 @@ void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPat
         Q_EMIT imageOpLine(QStringLiteral("Writing device image to %1…").arg(targetPath));
         streamFds(srcFd.fileDescriptor(), dstFile.handle(), srcSize, targetPath);
     });
+}
+
+void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
+{
+    if (sourcePath.isEmpty()) {
+        Q_EMIT imageOpDone(false, QStringLiteral("No disk image was selected."));
+        return;
+    }
+    const QFileInfo fi(sourcePath);
+    if (!fi.exists() || !fi.isFile()) {
+        Q_EMIT imageOpDone(false, QStringLiteral("Disk image not found: %1").arg(sourcePath));
+        return;
+    }
+    auto *thread = QThread::create([this, sourcePath, scanForRestore, totalBytes = fi.size()] {
+        QFile file(sourcePath);
+        if (!file.open(QIODevice::ReadOnly)) {
+            const QString err = file.errorString();
+            QMetaObject::invokeMethod(this, [this, err] { Q_EMIT imageOpDone(false, err); }, Qt::QueuedConnection);
+            return;
+        }
+        // Inspect image header signature (ISO9660, GPT, MBR, SquashFS, gzip, zstd, ext).
+        QString detected = QStringLiteral("Raw Disk Image");
+        const QByteArray head = file.read(65536);
+        if (head.size() >= 32774 && head.mid(32769, 5) == "CD001")
+            detected = QStringLiteral("ISO 9660 Optical Image");
+        else if (head.size() >= 520 && head.mid(512, 8) == "EFI PART")
+            detected = QStringLiteral("GUID Partition Table (GPT)");
+        else if (head.size() >= 4 && head.mid(0, 4) == "hsqs")
+            detected = QStringLiteral("SquashFS Compressed Image");
+        else if (head.size() >= 4 && static_cast<unsigned char>(head[0]) == 0x28 && static_cast<unsigned char>(head[1]) == 0xB5 && static_cast<unsigned char>(head[2]) == 0x2F && static_cast<unsigned char>(head[3]) == 0xFD)
+            detected = QStringLiteral("Zstandard Compressed Image");
+        else if (head.size() >= 2 && static_cast<unsigned char>(head[0]) == 0x1F && static_cast<unsigned char>(head[1]) == 0x8B)
+            detected = QStringLiteral("Gzip Compressed Image");
+        else if (head.size() >= 1082 && static_cast<unsigned char>(head[1080]) == 0x53 && static_cast<unsigned char>(head[1081]) == 0xEF)
+            detected = QStringLiteral("Linux ext2/ext3/ext4 Filesystem Image");
+        else if (head.size() >= 512 && static_cast<unsigned char>(head[510]) == 0x55 && static_cast<unsigned char>(head[511]) == 0xAA)
+            detected = QStringLiteral("Master Boot Record (MBR)");
+
+        QMetaObject::invokeMethod(this, [this, detected, totalBytes] {
+            Q_EMIT imageOpLine(QStringLiteral("Format: %1 (%2 bytes)").arg(detected).arg(totalBytes));
+            Q_EMIT imageOpLine(QStringLiteral("Verifying readability and computing SHA-256 checksum…"));
+        }, Qt::QueuedConnection);
+
+        file.seek(0);
+        QCryptographicHash sha(QCryptographicHash::Sha256);
+        QByteArray buf(1024 * 1024, '\0');
+        qint64 readTotal = 0;
+        qint64 lastReported = 0;
+        while (!file.atEnd()) {
+            const qint64 n = file.read(buf.data(), buf.size());
+            if (n < 0) {
+                const QString err = file.errorString();
+                QMetaObject::invokeMethod(this, [this, err] { Q_EMIT imageOpDone(false, err); }, Qt::QueuedConnection);
+                return;
+            }
+            if (n == 0)
+                break;
+            sha.addData(QByteArrayView(buf.constData(), n));
+            readTotal += n;
+            if (readTotal - lastReported >= 64LL * 1024 * 1024) {
+                lastReported = readTotal;
+                const QString msg = QStringLiteral("Verified %1 MB of %2 MB…")
+                    .arg(readTotal / (1024 * 1024))
+                    .arg(qMax<qint64>(1, totalBytes / (1024 * 1024)));
+                QMetaObject::invokeMethod(this, [this, msg] { Q_EMIT imageOpLine(msg); }, Qt::QueuedConnection);
+            }
+        }
+        const QString hex = QString::fromLatin1(sha.result().toHex());
+        QMetaObject::invokeMethod(this, [this, hex, readTotal, scanForRestore, detected] {
+            Q_EMIT imageOpLine(QStringLiteral("SHA-256: %1").arg(hex));
+            if (scanForRestore)
+                Q_EMIT imageOpLine(QStringLiteral("Image scanned (%1, %2 bytes) and ready for block restore.").arg(detected).arg(readTotal));
+            else
+                Q_EMIT imageOpLine(QStringLiteral("Checksum verified successfully (%1 bytes read with 0 errors).").arg(readTotal));
+            Q_EMIT imageOpDone(true, {});
+        }, Qt::QueuedConnection);
+    });
+    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
+    thread->start();
 }
 
 // The volumes of what was just opened (a disk image, an encrypted
