@@ -103,9 +103,7 @@ case $accent_raw in
   graphite) gnome_accent=slate ;;
   *) gnome_accent=blue ;;
 esac
-red_motion=false
 if [ "$gtk_anim" = false ] || amb_flag reduceMotion; then
-  red_motion=true
   gtk_anim=false
 fi
 

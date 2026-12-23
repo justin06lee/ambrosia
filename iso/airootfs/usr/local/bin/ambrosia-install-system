@@ -7,6 +7,7 @@
 set -euo pipefail
 
 [[ $# -eq 1 && -f "$1" && ! -L "$1" ]] || { echo "usage: ambrosia-install-system ANSWERS" >&2; exit 2; }
+disk="" fullname="" user="" hostname="" timezone="" password_hash=""
 # shellcheck source=/dev/null
 source "$1" # disk fullname user hostname timezone password_hash
 step() { printf '\n\033[1m%s\033[0m\n' "$*"; }

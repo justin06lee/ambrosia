@@ -66,7 +66,7 @@ type)
   for ((i = 0; i < ${#text}; i++)); do
     c=${text:i:1}
     case $c in
-    [a-z0-9]) k=$c ;; [A-Z]) k=shift-${c,,} ;; ' ') k=spc ;; -) k=minus ;; .) k=dot ;; /) k=slash ;;
+    [a-z0-9]) k=$c ;; [A-Z]) k=shift-${c,,} ;; ' ') k=spc ;; -) k=minus ;; .) k="dot" ;; /) k=slash ;;
     *) echo "vm-try: no key for '$c'" >&2; exit 1 ;;
     esac
     hmp sendkey "$k"; sleep 0.08

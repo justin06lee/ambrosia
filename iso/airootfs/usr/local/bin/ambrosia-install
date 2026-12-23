@@ -52,7 +52,7 @@ disks() {
 
 # Wi-Fi networks in reach, each once, strongest first: SSID, SIGNAL, SECURITY.
 wifi() {
-  nmcli -t -f TYPE device | grep -qx wifi || return 1
+  grep -qx wifi < <(nmcli -t -f TYPE device) || return 1
   nmcli device wifi rescan 2>/dev/null || true
   sleep 3
   # nmcli escapes a colon inside a name as \: ; names can't hold a tab.
@@ -154,7 +154,7 @@ case ${1:-} in
     [[ -b "$disk" && "$user" =~ ^[a-z_][a-z0-9_-]{0,31}$ && -n "$password" && -n "$timezone" && "$timezone" != /* && "$timezone" != *..* && -f "/usr/share/zoneinfo/$timezone" ]] || { echo failed; exit 2; }
     hostname=$(tr '[:upper:]' '[:lower:]' <<<"${hostname:-ambrosia}" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//' | cut -c1-63 | sed 's/-*$//')
     hostname=${hostname:-ambrosia}
-    if install_system progress; then echo done; else echo failed; exit 1; fi
+    if install_system progress; then echo "done"; else echo "failed"; exit 1; fi
     exit ;;
   "" | --dialogs) ;;
   *) echo "usage: ambrosia-install [--dialogs | disks | online | wifi | join SSID | timezone | timezones | run]" >&2; exit 2 ;;
