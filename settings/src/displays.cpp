@@ -52,6 +52,8 @@ QString nameOf(const OutputPtr &output)
 
 QString hertz(float rate)
 {
+    if (!std::isfinite(rate) || rate <= 0.0f)
+        return QStringLiteral("60 Hertz");
     const double rounded = std::round(rate);
     return (std::abs(rate - rounded) < 0.005 ? QString::number(int(rounded)) : QString::number(rate, 'f', 2))
         + QStringLiteral(" Hertz");
@@ -75,6 +77,8 @@ QString rotationName(Output::Rotation rotation)
 // its file's.
 QString profileName(const QString &path)
 {
+    if (!QFileInfo(path).isFile())
+        return QFileInfo(path).completeBaseName();
     QFile file(path);
     const QByteArray icc = file.open(QIODevice::ReadOnly) ? file.read(1 << 20) : QByteArray();
     const auto u32 = [&](qsizetype at) { return at + 4 <= icc.size() ? qFromBigEndian<quint32>(icc.constData() + at) : 0u; };
@@ -190,6 +194,8 @@ void Displays::readBrightness()
     const QStringList names = service.isValid() ? service.property("DisplaysDBusNames").toStringList() : QStringList();
     QList<QVariantMap> unclaimed;
     for (const QString &name : names) {
+        if (name.isEmpty())
+            continue;
         const QString path = brightnessPath + QLatin1Char('/') + name;
         QDBusInterface display(brightnessService, path, QStringLiteral("org.kde.ScreenBrightness.Display"));
         const int max = display.property("MaxBrightness").toInt();
@@ -199,7 +205,7 @@ void Displays::readBrightness()
                           {QStringLiteral("label"), display.property("Label")},
                           {QStringLiteral("internal"), display.property("IsInternal")},
                           {QStringLiteral("max"), max},
-                          {QStringLiteral("value"), display.property("Brightness").toInt() / double(max)}});
+                          {QStringLiteral("value"), std::clamp(display.property("Brightness").toInt() / double(max), 0.0, 1.0)}});
     }
     QList<OutputPtr> unmatchedExternal;
     for (const OutputPtr &output : m_config->outputs()) {
@@ -397,6 +403,8 @@ void Displays::setProfile(int id, const QString &profile)
     } else if (profile == QLatin1String("edid")) {
         out->setColorProfileSource(Output::ColorProfileSource::EDID);
     } else {
+        if (!QFileInfo(profile).isFile())
+            return;
         out->setIccProfilePath(profile);
         out->setColorProfileSource(Output::ColorProfileSource::ICC);
     }

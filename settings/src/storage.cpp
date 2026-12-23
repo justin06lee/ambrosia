@@ -64,16 +64,16 @@ Storage::Storage(QObject *parent)
     : QObject(parent)
 {
     connect(&m_du, &QProcess::finished, this, [this](int, QProcess::ExitStatus status) {
-        if (status != QProcess::NormalExit || m_scanning < 0)
+        if (status != QProcess::NormalExit || m_scanning < 0 || m_scanning >= m_sizes.size())
             return;
-        // du's last line is the total, whatever it couldn't read.
-        const QList<QByteArray> lines = m_du.readAllStandardOutput().trimmed().split('\n');
+        // du's last line is the total, whatever it couldn't read (bounded read).
+        const QList<QByteArray> lines = m_du.read(1 << 20).trimmed().split('\n');
         m_sizes[m_scanning] = lines.isEmpty() ? 0 : lines.last().split('\t').first().toLongLong();
         Q_EMIT changed();
         next();
     });
     connect(&m_du, &QProcess::errorOccurred, this, [this](QProcess::ProcessError err) {
-        if (err != QProcess::FailedToStart || m_scanning < 0)
+        if (err != QProcess::FailedToStart || m_scanning < 0 || m_scanning >= m_sizes.size())
             return;
         m_sizes[m_scanning] = 0;
         Q_EMIT changed();
@@ -94,7 +94,7 @@ Storage::Storage(QObject *parent)
         };
         QList<Entry> rows;
         const QString home = QDir::homePath();
-        const QList<QByteArray> lines = m_detailDu.readAllStandardOutput().trimmed().split('\n');
+        const QList<QByteArray> lines = m_detailDu.read(8 << 20).trimmed().split('\n');
         QSet<QString> roots;
         for (const Category &c : categoriesToScan()) {
             if (tr(c.name) == m_detailCategory) {
@@ -288,13 +288,13 @@ qreal Storage::total() const
 qreal Storage::used() const
 {
     const QStorageInfo root = QStorageInfo::root();
-    return qreal(root.bytesTotal() - root.bytesAvailable());
+    return qreal(qMax<qint64>(0, root.bytesTotal() - root.bytesAvailable()));
 }
 
 QString Storage::usedText() const
 {
     const QStorageInfo root = QStorageInfo::root();
-    return tr("%1 of %2 used").arg(bytesText(root.bytesTotal() - root.bytesAvailable()), bytesText(root.bytesTotal()));
+    return tr("%1 of %2 used").arg(bytesText(qMax<qint64>(0, root.bytesTotal() - root.bytesAvailable())), bytesText(qMax<qint64>(0, root.bytesTotal())));
 }
 
 QVariantList Storage::categories() const
