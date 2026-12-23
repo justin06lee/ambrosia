@@ -26,6 +26,7 @@ Page {
         return { name: parts[0], icon: parts[1] ?? "" };
     }).sort((a, b) => a.name.localeCompare(b.name))
     readonly property var off: Preferences.all.notificationsOff ?? []
+    readonly property var quietApps: Preferences.all.notificationsQuiet ?? []
 
     Box {
         Item {
@@ -55,7 +56,8 @@ Page {
                 lineHeight: 14
                 textFormat: Text.RichText
                 text: qsTr("Customize when and how notifications appear, if they play a sound, and which apps can send them.")
-                    + " <font color='" + Look.accentBlue + "'>" + qsTr("Learn more…") + "</font>"
+                    + " <a href='help' style='text-decoration:none; color:" + Look.accentBlue + ";'>" + qsTr("Learn more…") + "</a>"
+                onLinkActivated: if (page.settings && page.settings.showHelp) page.settings.showHelp("notifications")
             }
         }
     }
@@ -206,8 +208,13 @@ Page {
                 id: row
                 required property var modelData
                 readonly property bool allowed: !page.off.includes(modelData.name)
+                readonly property bool quiet: page.quietApps.includes(modelData.name)
                 width: parent.width
                 height: 52
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: appNotifSheet.openFor(row.modelData.name)
+                }
                 Image {
                     id: appIcon
                     x: 10
@@ -231,7 +238,7 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     Label { text: row.modelData.name }
                     Label {
-                        text: row.allowed ? qsTr("Banners") : qsTr("Off")
+                        text: !row.allowed ? qsTr("Off") : row.quiet ? qsTr("Deliver Quietly") : qsTr("Banners")
                         style: Theme.text.caption
                         color: Theme.color.label.secondary
                     }
@@ -246,5 +253,51 @@ Page {
                 }
             }
         }
+    }
+
+    Sheet {
+        id: appNotifSheet
+        settings: page.settings
+        sheetWidth: 400
+        below: 24
+        property string appName: ""
+        readonly property bool appAllowed: appName !== "" && !page.off.includes(appName)
+        readonly property bool appQuiet: appName !== "" && page.quietApps.includes(appName)
+        function openFor(name) {
+            appName = name;
+            open = true;
+        }
+        onAccepted: close()
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Allow notifications from %1").arg(appNotifSheet.appName)
+                Switch {
+                    checked: appNotifSheet.appAllowed
+                    onToggled: Preferences.set("notificationsOff", appNotifSheet.appAllowed
+                        ? page.off.concat([appNotifSheet.appName])
+                        : page.off.filter(each => each !== appNotifSheet.appName))
+                }
+            }
+            FormRow {
+                label: qsTr("Deliver Quietly")
+                description: qsTr("Send notifications directly to Notification Center without banners or sounds.")
+                Switch {
+                    enabled: appNotifSheet.appAllowed
+                    checked: appNotifSheet.appQuiet
+                    onToggled: Preferences.set("notificationsQuiet", appNotifSheet.appQuiet
+                        ? page.quietApps.filter(each => each !== appNotifSheet.appName)
+                        : page.quietApps.concat([appNotifSheet.appName]))
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Done")
+                primary: true
+                minimumWidth: 70
+                onClicked: appNotifSheet.close()
+            }
+        ]
     }
 }

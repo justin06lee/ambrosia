@@ -279,12 +279,16 @@ describe("QML runtime hygiene", () => {
             expect(readFileSync(join(ROOT, app, "src/app.h"), "utf8")).toContain("setDesktopPicture(");
         }
         const emptyClicks: string[] = [];
+        const deadLearnMore: string[] = [];
         for (const file of collectQml(join(ROOT, "settings/qml")).filter(f => f.endsWith("Page.qml"))) {
             const src = readFileSync(file, "utf8");
             if (/onClicked:\s*\{\s*\}/.test(src))
                 emptyClicks.push(relative(ROOT, file));
+            if (/<font[^>]*>.*Learn more/.test(src))
+                deadLearnMore.push(relative(ROOT, file));
         }
         expect(emptyClicks).toEqual([]);
+        expect(deadLearnMore).toEqual([]);
     });
 
     test("no QML/MJS/JS file in shell, session, kit, or native apps uses optional catch binding (unsupported by Qt V4)", () => {

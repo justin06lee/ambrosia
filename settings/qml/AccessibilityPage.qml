@@ -60,7 +60,8 @@ Page {
                     lineHeight: 14
                     textFormat: Text.RichText
                     text: qsTr("Personalize this computer in ways that work best for you with accessibility features for vision, hearing, motor, speech, and cognition.")
-                        + " <font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("Learn more…") + "</font>"
+                        + " <a href='help' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#007aff") + ";'>" + qsTr("Learn more…") + "</a>"
+                    onLinkActivated: if (page.settings && page.settings.showHelp) page.settings.showHelp("accessibility")
                 }
             }
         }
