@@ -5,7 +5,8 @@ export function formatShortWhen(mtimeSec, nowMs, clock24 = false) {
     const sec = Number(mtimeSec);
     if (!Number.isFinite(sec) || sec <= 0) return "";
     const d = new Date(sec * 1000);
-    const now = nowMs instanceof Date ? nowMs : new Date(nowMs ?? Date.now());
+    if (!Number.isFinite(d.getTime())) return "";
+    const now = nowMs instanceof Date && Number.isFinite(nowMs.getTime()) ? nowMs : new Date(nowMs ?? Date.now());
     const sameDay = d.getFullYear() === now.getFullYear()
         && d.getMonth() === now.getMonth()
         && d.getDate() === now.getDate();

@@ -14,6 +14,8 @@ export function formatPhotoDate(epochSec) {
     if (!Number.isFinite(sec) || sec <= 0)
         return "";
     const d = new Date(sec * 1000);
+    if (!Number.isFinite(d.getTime()))
+        return "";
     return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
@@ -32,13 +34,17 @@ export function parseFeaturedPhotos(rawText, limit = 12) {
         const name = parts[2].trim();
         const path = parts.slice(3).join("\t").trim();
         if (!path) continue;
+        let url = "file://" + path;
+        try {
+            url = "file://" + encodeURI(path).replace(/#/g, "%23").replace(/\?/g, "%3F");
+        } catch (e) {}
         out.push({
             mtime: Number.isFinite(mt) ? mt : 0,
             folder: folder,
             title: cleanPhotoTitle(name),
             date: formatPhotoDate(mt),
             path: path,
-            url: "file://" + encodeURI(path).replace(/#/g, "%23").replace(/\?/g, "%3F"),
+            url: url,
         });
     }
     return out;

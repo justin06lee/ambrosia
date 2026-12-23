@@ -63,6 +63,8 @@ export function parseMinutes(hhmm) {
 // True when nowDate falls within [fromHHMM, toHHMM), handling overnight spans
 // such as Sleep 22:00 -> 07:00 and optional weekday filters (days: [0..6] Sun..Sat).
 export function isWithinSchedule(nowDate, fromHHMM, toHHMM, days) {
+    if (!(nowDate instanceof Date) || !Number.isFinite(nowDate.getTime()))
+        return false;
     const from = parseMinutes(fromHHMM);
     const to = parseMinutes(toHHMM);
     if (from < 0 || to < 0 || from === to)

@@ -42,7 +42,11 @@ export function makeMeta(text) {
 }
 
 export function formatClipAge(ts, nowMs = Date.now()) {
-    const diffSec = Math.max(0, Math.floor((nowMs - Number(ts || 0)) / 1000));
+    const nTs = Number(ts || 0);
+    const nNow = Number(nowMs);
+    if (!Number.isFinite(nTs) || !Number.isFinite(nNow))
+        return "Just now";
+    const diffSec = Math.max(0, Math.floor((nNow - nTs) / 1000));
     if (diffSec < 60)
         return "Just now";
     const mins = Math.floor(diffSec / 60);
