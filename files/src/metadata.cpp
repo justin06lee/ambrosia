@@ -472,11 +472,11 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
     // Its resolution: EXIF's, else JFIF's or PNG's, else the 72 dpi
     // Finder takes for a picture that gives none.
     double x = 72, y = 72;
-    if (pic.exifX > 0 && pic.exifY > 0) {
+    if (std::isfinite(pic.exifX) && std::isfinite(pic.exifY) && pic.exifX > 0 && pic.exifY > 0 && pic.exifX <= 1e6 && pic.exifY <= 1e6) {
         const double scale = pic.exifUnit == 3 ? 2.54 : 1;
         x = pic.exifX * scale;
         y = pic.exifY * scale;
-    } else if (pic.dpiX > 0 && pic.dpiY > 0) {
+    } else if (std::isfinite(pic.dpiX) && std::isfinite(pic.dpiY) && pic.dpiX > 0 && pic.dpiY > 0 && pic.dpiX <= 1e6 && pic.dpiY <= 1e6) {
         x = pic.dpiX;
         y = pic.dpiY;
     }
@@ -495,16 +495,16 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
         rows.append({QStringLiteral("Device model"), pic.model, true});
     if (!pic.lens.isEmpty())
         rows.append({QStringLiteral("Lens model"), pic.lens, true});
-    if (pic.fNumber > 0)
+    if (std::isfinite(pic.fNumber) && pic.fNumber > 0)
         rows.append({QStringLiteral("F number"), QStringLiteral("f/") + number(pic.fNumber, 2), true});
-    if (pic.aperture >= 0)
+    if (std::isfinite(pic.aperture) && pic.aperture >= 0)
         rows.append({QStringLiteral("Aperture value"), number(pic.aperture, 4), true});
-    if (pic.exposure >= 1e-6)
+    if (std::isfinite(pic.exposure) && pic.exposure >= 1e-6)
         rows.append({QStringLiteral("Exposure time"),
                      pic.exposure < 1 ? QStringLiteral("1/") + QLocale(QLocale::English).toString(qRound64(1.0 / pic.exposure)) : number(pic.exposure, 1), true});
     if (pic.iso > 0)
         rows.append({QStringLiteral("ISO speed"), QLocale(QLocale::English).toString(pic.iso), true});
-    if (pic.focal > 0)
+    if (std::isfinite(pic.focal) && pic.focal > 0)
         rows.append({QStringLiteral("Focal length"), number(pic.focal, 2) + QStringLiteral(" mm"), true});
     return rows;
 }

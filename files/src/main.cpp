@@ -42,7 +42,9 @@ public:
     QPixmap requestPixmap(const QString &id, QSize *size, const QSize &requested) override
     {
         const QIcon icon = id.startsWith(QLatin1Char('/')) ? QIcon(id) : QIcon::fromTheme(id);
-        const QSize wanted = requested.isValid() ? requested : QSize(32, 32);
+        const QSize wanted = requested.isValid() && !requested.isEmpty()
+            ? QSize(std::clamp(requested.width(), 1, 1024), std::clamp(requested.height(), 1, 1024))
+            : QSize(32, 32);
         QPixmap pixmap = icon.pixmap(wanted);
         if (pixmap.isNull())
             pixmap = QIcon::fromTheme(QStringLiteral("application-x-executable")).pixmap(wanted);
@@ -98,7 +100,10 @@ public:
             svg = out + svg.mid(last);
         }
         QSvgRenderer renderer(svg.toUtf8());
-        QImage image(requested.isValid() ? requested : QSize(64, 64), QImage::Format_ARGB32_Premultiplied);
+        const QSize outSize = requested.isValid() && !requested.isEmpty()
+            ? QSize(std::clamp(requested.width(), 1, 1024), std::clamp(requested.height(), 1, 1024))
+            : QSize(64, 64);
+        QImage image(outSize, QImage::Format_ARGB32_Premultiplied);
         image.fill(Qt::transparent);
         QPainter painter(&image);
         renderer.render(&painter);
@@ -185,8 +190,11 @@ int main(int argc, char *argv[])
     const QSettings settings(cfgDir + QStringLiteral("/ambrosia/files.conf"),
                              QSettings::IniFormat);
     options.sidebar = parser.isSet(sidebar) ? parser.value(sidebar) : settings.value(QStringLiteral("sidebar"), QStringLiteral("flush")).toString();
-    if (const QStringList wh = parser.value(size).split(QLatin1Char('x')); wh.size() == 2)
-        options.size = QSize(wh[0].toInt(), wh[1].toInt());
+    if (const QStringList wh = parser.value(size).split(QLatin1Char('x')); wh.size() == 2) {
+        const int w = wh[0].toInt(), h = wh[1].toInt();
+        if (w > 0 && h > 0)
+            options.size = QSize(w, h);
+    }
     const bool oneShot = options.bench || !options.grab.isEmpty() || !options.panel.isEmpty() || !options.settings.isEmpty() || !options.info.isEmpty();
     const bool expanding = parser.isSet(unarchive);
     const bool quiet = expanding || (parser.isSet(background) && urls.isEmpty());
