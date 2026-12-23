@@ -57,6 +57,10 @@ public:
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE bool makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF &paper) const;
     Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text) const;
+    Q_INVOKABLE void chooseImportMail(QQuickWindow *parent);
+    Q_INVOKABLE void chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName, const QString &mboxContent);
+    Q_INVOKABLE bool isMailFileArg(const QString &arg) const;
+    Q_INVOKABLE QString mailFilePath(const QString &arg) const;
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
@@ -69,6 +73,8 @@ Q_SIGNALS:
     void accentChanged();
     void raiseRequested();
     void composeMailto(const QString &mailto);
+    void importFileRequested(const QString &path);
+    void importFilesChosen(const QStringList &paths);
     void speakingChanged();
 
 private:
