@@ -454,7 +454,8 @@ public:
     Q_INVOKABLE void pastePlain(QQuickItem *edit, QQuickTextDocument *document, bool smartCopyPaste = false)
     {
         QTextDocument *text = document ? document->textDocument() : nullptr;
-        QString pasted = QGuiApplication::clipboard()->text();
+        const QClipboard *cb = QGuiApplication::clipboard();
+        QString pasted = cb ? cb->text() : QString();
         if (!edit || !text || pasted.isEmpty())
             return;
         const int from = edit->property("selectionStart").toInt();
@@ -480,7 +481,11 @@ public:
         select(edit, end, end);
     }
 
-    Q_INVOKABLE bool canPastePlain() const { return !QGuiApplication::clipboard()->text().isEmpty(); }
+    Q_INVOKABLE bool canPastePlain() const
+    {
+        const QClipboard *cb = QGuiApplication::clipboard();
+        return cb && !cb->text().isEmpty();
+    }
 
 private:
     static QString textOf(QQuickItem *edit, int from, int to)

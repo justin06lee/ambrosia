@@ -384,7 +384,8 @@ FileOps::FileOps(QObject *parent)
         m_redone.clear();
         Q_EMIT undoChanged();
     });
-    connect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &FileOps::clipboardChanged);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        connect(cb, &QClipboard::dataChanged, this, &FileOps::clipboardChanged);
     // A tag edit is a command too: it empties Redo, as a new command does.
     connect(Tags::instance(), &Tags::edited, this, [this](const QList<QUrl> &urls, const QList<QStringList> &before, const QList<QStringList> &after) {
         m_tagUndo.append(TagStep{urls, before, after, kioTop()});
@@ -441,13 +442,15 @@ QString FileOps::redoText() const
 
 int FileOps::clipboardCount() const
 {
-    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    const QMimeData *mime = cb ? cb->mimeData() : nullptr;
     return mime && mime->hasUrls() ? int(mime->urls().size()) : 0;
 }
 
 QString FileOps::clipboardPreview() const
 {
-    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    const QMimeData *mime = cb ? cb->mimeData() : nullptr;
     if (!mime)
         return {};
     if (mime->hasUrls() && !mime->urls().isEmpty()) {
@@ -471,7 +474,8 @@ QString FileOps::clipboardPreview() const
 
 QString FileOps::clipboardStatus() const
 {
-    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    const QMimeData *mime = cb ? cb->mimeData() : nullptr;
     if (!mime || mime->formats().isEmpty())
         return QStringLiteral("Clipboard is empty");
     if (mime->hasUrls() && !mime->urls().isEmpty()) {
@@ -494,7 +498,8 @@ QString FileOps::clipboardStatus() const
 
 QString FileOps::clipboardImageData() const
 {
-    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    const QMimeData *mime = cb ? cb->mimeData() : nullptr;
     if (!mime || !mime->hasImage())
         return {};
     QImage img = qvariant_cast<QImage>(mime->imageData());
@@ -1153,7 +1158,8 @@ QString FileOps::copyLiveText(const QUrl &url) const
         return {};
     const QString text = kitExtractLiveText(src);
     if (!text.isEmpty()) {
-        QGuiApplication::clipboard()->setText(text);
+        if (QClipboard *cb = QGuiApplication::clipboard())
+            cb->setText(text);
         QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
     }
     return text;
@@ -1192,9 +1198,13 @@ bool FileOps::copySubject(const QUrl &url) const
     QBuffer buf(&png);
     if (buf.open(QIODevice::WriteOnly) && cutout.save(&buf, "PNG"))
         mime->setData(QStringLiteral("image/png"), png);
-    QGuiApplication::clipboard()->setMimeData(mime);
-    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
-    return true;
+    if (QClipboard *cb = QGuiApplication::clipboard()) {
+        cb->setMimeData(mime);
+        QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+        return true;
+    }
+    delete mime;
+    return false;
 }
 
 int FileOps::removeBackground(const QList<QUrl> &urls)
@@ -1530,7 +1540,10 @@ void FileOps::copyToClipboard(const QList<QUrl> &urls)
     for (const QUrl &url : urls)
         names << (url.isLocalFile() ? url.toLocalFile() : url.toDisplayString());
     mime->setText(names.join(QLatin1Char('\n')));
-    QGuiApplication::clipboard()->setMimeData(mime);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setMimeData(mime);
+    else
+        delete mime;
 }
 
 void FileOps::copyPathnames(const QList<QUrl> &urls)
@@ -1540,25 +1553,29 @@ void FileOps::copyPathnames(const QList<QUrl> &urls)
     QStringList paths;
     for (const QUrl &url : urls)
         paths << (url.isLocalFile() ? url.toLocalFile() : url.toDisplayString());
-    QGuiApplication::clipboard()->setText(paths.join(QLatin1Char('\n')));
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(paths.join(QLatin1Char('\n')));
 }
 
 void FileOps::copyText(const QString &text) const
 {
-    if (!text.isEmpty() && QGuiApplication::clipboard())
-        QGuiApplication::clipboard()->setText(text);
+    if (!text.isEmpty()) {
+        if (QClipboard *cb = QGuiApplication::clipboard())
+            cb->setText(text);
+    }
 }
 
 int FileOps::paste(const QUrl &dir, bool moving)
 {
-    const QMimeData *mime = QGuiApplication::clipboard()->mimeData();
+    QClipboard *cb = QGuiApplication::clipboard();
+    const QMimeData *mime = cb ? cb->mimeData() : nullptr;
     if (!mime || !mime->hasUrls())
         return -1;
     const QList<QUrl> urls = mime->urls();
     if (moving || KIO::isClipboardDataCut(mime)) {
         const int id = move(urls, dir);
         if (!moving && id >= 0)
-            QGuiApplication::clipboard()->clear(); // what was cut is pasted once
+            cb->clear(); // what was cut is pasted once
         return id;
     }
     return copy(urls, dir);

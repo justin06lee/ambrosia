@@ -1608,7 +1608,10 @@ void Editor::copy()
             data->setImageData(image);
     }
     data->setData(ourMime, QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Compact));
-    QGuiApplication::clipboard()->setMimeData(data);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setMimeData(data);
+    else
+        delete data;
 }
 
 void Editor::cut()
@@ -1726,7 +1729,8 @@ QVariantList paragraphsFromHtml(const QString &html)
 void Editor::paste()
 {
     QTextDocument *document = text_();
-    const QMimeData *data = QGuiApplication::clipboard()->mimeData();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    const QMimeData *data = cb ? cb->mimeData() : nullptr;
     if (!document || !data)
         return;
     QVariantList ours;
@@ -1786,7 +1790,8 @@ void Editor::paste()
 void Editor::pastePlain()
 {
     QTextDocument *document = text_();
-    const QMimeData *data = QGuiApplication::clipboard()->mimeData();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    const QMimeData *data = cb ? cb->mimeData() : nullptr;
     if (!document || !data || !data->hasText())
         return;
     QTextCursor cursor(document);
@@ -2580,19 +2585,21 @@ bool Editor::savePicture(const QString &file, const QUrl &to) const
 
 void Editor::copyText(const QString &text) const
 {
-    QGuiApplication::clipboard()->setText(text);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(text);
 }
 
 void Editor::copyLink(const QString &url, const QString &label) const
 {
-    if (url.isEmpty())
+    QClipboard *cb = QGuiApplication::clipboard();
+    if (url.isEmpty() || !cb)
         return;
     const QString shown = label.trimmed().isEmpty() ? url : label.trimmed();
     auto *mime = new QMimeData;
     mime->setText(url);
     mime->setUrls({QUrl::fromUserInput(url)});
     mime->setHtml(QStringLiteral("<a href=\"%1\">%2</a>").arg(url.toHtmlEscaped(), shown.toHtmlEscaped()));
-    QGuiApplication::clipboard()->setMimeData(mime);
+    cb->setMimeData(mime);
 }
 
 QString Editor::pictureAt(int at) const

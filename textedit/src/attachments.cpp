@@ -539,7 +539,8 @@ int Editor::attach(const QStringList &files)
 
 bool Editor::pasteable() const
 {
-    const QMimeData *data = QGuiApplication::clipboard()->mimeData();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    const QMimeData *data = cb ? cb->mimeData() : nullptr;
     if (!data)
         return false;
     if (data->hasFormat(ourMime) && data->data(ourMime) == copiedMark())
@@ -587,7 +588,10 @@ bool Editor::copy() const
     copiedCells() = cells;
     copiedMark() = QByteArray::number(QRandomGenerator::global()->generate64());
     data->setData(ourMime, copiedMark());
-    QGuiApplication::clipboard()->setMimeData(data);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setMimeData(data);
+    else
+        delete data;
     return true;
 }
 
@@ -596,7 +600,8 @@ bool Editor::paste()
     if (m_readOnly)
         return {};
     QTextDocument *document = text_();
-    const QMimeData *data = QGuiApplication::clipboard()->mimeData();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    const QMimeData *data = cb ? cb->mimeData() : nullptr;
     if (!document || !data)
         return false;
     if (data->hasFormat(ourMime) && data->data(ourMime) == copiedMark() && !copied().isEmpty()) {

@@ -179,7 +179,8 @@ void App::activate(QQuickWindow *window)
 
 void App::copy(const QString &text)
 {
-    QGuiApplication::clipboard()->setText(text);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(text);
 }
 
 bool App::clipboardHasImage() const
@@ -290,7 +291,8 @@ void App::copyPicture(const QUrl &file, int quarterTurns, const QRectF &part, bo
         else
             picture = clearWithPath(picture, chosen, false, shape, points);
     }
-    QGuiApplication::clipboard()->setImage(picture);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setImage(picture);
 }
 
 bool App::clearSelection(const QUrl &file, int quarterTurns, const QRectF &part, bool inverted, const QString &shape, const QVariantList &points)
@@ -612,8 +614,12 @@ bool App::copySubject(const QUrl &file, int quarterTurns)
     QBuffer buf(&png);
     if (buf.open(QIODevice::WriteOnly) && cutout.save(&buf, "PNG"))
         mime->setData(QStringLiteral("image/png"), png);
-    QGuiApplication::clipboard()->setMimeData(mime);
-    return true;
+    if (QClipboard *cb = QGuiApplication::clipboard()) {
+        cb->setMimeData(mime);
+        return true;
+    }
+    delete mime;
+    return false;
 }
 
 QString App::copyLiveText(const QUrl &file, int quarterTurns)
@@ -624,8 +630,10 @@ QString App::copyLiveText(const QUrl &file, int quarterTurns)
     if (quarterTurns % 4 != 0)
         src = src.transformed(QTransform().rotate(90 * (quarterTurns % 4)));
     const QString text = kitExtractLiveText(src);
-    if (!text.isEmpty())
-        QGuiApplication::clipboard()->setText(text);
+    if (!text.isEmpty()) {
+        if (QClipboard *cb = QGuiApplication::clipboard())
+            cb->setText(text);
+    }
     return text;
 }
 

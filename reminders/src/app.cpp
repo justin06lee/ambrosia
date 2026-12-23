@@ -134,12 +134,14 @@ QString App::shortDate(const QString &day) const
 
 void App::copyText(const QString &text)
 {
-    QGuiApplication::clipboard()->setText(text);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(text);
 }
 
 QString App::clipboardText() const
 {
-    return QGuiApplication::clipboard()->text();
+    const QClipboard *cb = QGuiApplication::clipboard();
+    return cb ? cb->text() : QString();
 }
 
 void App::openUrl(const QString &url) const

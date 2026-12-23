@@ -142,8 +142,10 @@ QString DocumentFlow::plainText() const
 void DocumentFlow::copyAll() const
 {
     const QString text = plainText();
-    if (!text.isEmpty() && QGuiApplication::clipboard())
-        QGuiApplication::clipboard()->setText(text);
+    if (!text.isEmpty()) {
+        if (QClipboard *cb = QGuiApplication::clipboard())
+            cb->setText(text);
+    }
 }
 
 FlowStrips::FlowStrips() : QQuickImageProvider(QQuickImageProvider::Image, QQmlImageProviderBase::ForceAsynchronousImageLoading) {}

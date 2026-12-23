@@ -150,8 +150,10 @@ void Sharing::setScreenSharing(bool on)
 
 void Sharing::copyAddress(const QString &text) const
 {
-    if (!text.isEmpty() && QGuiApplication::clipboard())
-        QGuiApplication::clipboard()->setText(text);
+    if (!text.isEmpty()) {
+        if (QClipboard *cb = QGuiApplication::clipboard())
+            cb->setText(text);
+    }
 }
 
 void Sharing::setHostname(const QString &name)
