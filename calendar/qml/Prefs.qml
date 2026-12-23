@@ -50,6 +50,46 @@ QtObject {
     property alias showInviteeDeclines: saved.showInviteeDeclines
     property alias openInSeparateWindows: saved.openInSeparateWindows
     property alias askBeforeSending: saved.askBeforeSending
+    property alias localOnlyAlerts: saved.localOnlyAlerts
+    property alias recognizeEventDetails: saved.recognizeEventDetails
+    // Recent locations and attendees recorded when editing events; cleared from Settings ▸ Advanced.
+    readonly property var recentLocations: {
+        try {
+            const parsed = JSON.parse(saved.recentLocations || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    readonly property var recentAttendees: {
+        try {
+            const parsed = JSON.parse(saved.recentAttendees || "[]");
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    readonly property bool hasRecents: recentLocations.length > 0 || recentAttendees.length > 0
+    function noteLocation(value) {
+        const clean = String(value || "").trim();
+        if (clean === "")
+            return;
+        const lower = clean.toLowerCase();
+        const next = [clean].concat(recentLocations.filter(item => String(item).toLowerCase() !== lower)).slice(0, 30);
+        saved.recentLocations = JSON.stringify(next);
+    }
+    function noteAttendee(value) {
+        const clean = String(value || "").trim();
+        if (clean === "")
+            return;
+        const lower = clean.toLowerCase();
+        const next = [clean].concat(recentAttendees.filter(item => String(item).toLowerCase() !== lower)).slice(0, 30);
+        saved.recentAttendees = JSON.stringify(next);
+    }
+    function clearRecents() {
+        saved.recentLocations = "[]";
+        saved.recentAttendees = "[]";
+    }
     // The calendars whose boxes are unticked (their file names).
     readonly property var hiddenList: saved.hidden === "" ? [] : saved.hidden.split("/")
 
@@ -94,5 +134,9 @@ QtObject {
         property bool showInviteeDeclines: true
         property bool openInSeparateWindows: false
         property bool askBeforeSending: true
+        property bool localOnlyAlerts: true
+        property bool recognizeEventDetails: true
+        property string recentLocations: "[]"
+        property string recentAttendees: "[]"
     }
 }
