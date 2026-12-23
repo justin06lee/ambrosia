@@ -1,6 +1,8 @@
+import QtCore
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Messages
 
@@ -108,6 +110,27 @@ Window {
             make: (file, size) => App.makePrintPdf(title, msgs, file, size)
         }, win);
     }
+    property string pendingTranscript: ""
+    function formatTranscript(title, msgs) {
+        const lines = ["Conversation: " + title, ""];
+        for (const m of (msgs || [])) {
+            const text = String(m.text || "").trim();
+            if (!text) continue;
+            const who = m.isFromMe ? "Me" : (m.senderName || m.sender || title);
+            const when = m.dateLabel ? (" [" + m.dateLabel + "]") : "";
+            lines.push(who + when + ": " + text);
+        }
+        return lines.join("\n") + "\n";
+    }
+    function exportTranscript() {
+        if (MessagesClient.activeChatGuid === "") return;
+        const chat = MessagesClient.activeChat();
+        const title = (chat && chat.name) ? chat.name : "Messages Conversation";
+        pendingTranscript = formatTranscript(title, (MessagesClient.activeMessages || []).slice());
+        const safe = String(title).replace(/[\/\\:]/g, "-").slice(0, 80);
+        transcriptDialog.currentFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + safe + ".txt";
+        transcriptDialog.open();
+    }
     function toggleDetails() { if (MessagesClient.activeChatGuid !== "") detailsOpen = !detailsOpen; }
     function activeTextField() {
         const f = win.activeFocusItem;
@@ -168,6 +191,14 @@ Window {
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
     Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.openNewChat(); onActivatedAmbiguously: win.openNewChat() }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: win.printConversation(); onActivatedAmbiguously: win.printConversation() }
+    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: win.exportTranscript(); onActivatedAmbiguously: win.exportTranscript() }
+    Platform.FileDialog {
+        id: transcriptDialog
+        title: "Export Transcript"
+        fileMode: Platform.FileDialog.SaveFile
+        nameFilters: ["Plain Text (*.txt)", "All Files (*)"]
+        onAccepted: App.saveTextFile(file, win.pendingTranscript)
+    }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: MessagesClient.refreshChats(); onActivatedAmbiguously: MessagesClient.refreshChats() }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close(); onActivatedAmbiguously: win.close() }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized(); onActivatedAmbiguously: win.showMinimized() }
