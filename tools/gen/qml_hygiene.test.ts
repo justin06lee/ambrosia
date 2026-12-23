@@ -3753,4 +3753,102 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("68. R2411–R2419 zero broken mktemp --suffix / IFS newline-strip, Shell/Session/ISO/C++/KWin/Style/Input hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide shell-invocation guards across shell/, session/, iso/
+        const shellDirs = ["shell", "session", "iso/airootfs/usr/local/bin"];
+        const walkShell = (dir: string): string[] => {
+            const out: string[] = [];
+            if (!existsSync(dir)) return out;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                if (ent.name === "__pycache__" || ent.name.startsWith(".")) continue;
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) out.push(...walkShell(full));
+                else out.push(full);
+            }
+            return out;
+        };
+        for (const dir of shellDirs) {
+            for (const file of walkShell(join(ROOT, dir))) {
+                const rel = file.slice(ROOT.length + 1);
+                if (/\.(png|jpg|svg|wav|ttf|otf|woff2?)$/i.test(rel)) continue;
+                const src = readFileSync(file, "utf8");
+                if (/mktemp\s+--suffix=[^\s]+\s+[^\s]*XXXXXX\.[a-zA-Z0-9]+/.test(src))
+                    missing.push(`${rel} uses broken mktemp --suffix= with extension template`);
+                if (/IFS=\$\(printf\s+["']\\r\\n["']\)/.test(src))
+                    missing.push(`${rel} uses IFS=$(printf "\\r\\n") which strips trailing newlines in POSIX sh`);
+            }
+        }
+
+        // R2411–R2414: Shell process/prototype/symlink/XDG hardening
+        if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("out=$(mktemp /tmp/ambrosia-note-XXXXXX.txt) || exit 1"))
+            missing.push("shell/MenuBar.qml missing fixed mktemp template");
+        if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes('tmp="$c.$$.tmp"'))
+            missing.push("shell/NotificationCenter.qml missing PID-scoped weather temp file");
+        if (!readFileSync(join(ROOT, "shell/Session.qml"), "utf8").includes('IFS=$(printf "\\\\r\\\\n."); IFS=${IFS%.}'))
+            missing.push("shell/Session.qml missing newline-preserving IFS in pasteFiles");
+        if (!readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8").includes("while [ -e \"$dst\" ] || [ -L \"$dst\" ]"))
+            missing.push("shell/Screenshot.qml missing collision suffix loop in moveShot");
+        if (!readFileSync(join(ROOT, "shell/Appearance.qml"), "utf8").includes('Active "$1" --notify'))
+            missing.push("shell/Appearance.qml missing positional $1 in setNightLight");
+        if (!readFileSync(join(ROOT, "shell/Settings.qml"), "utf8").includes('Quickshell.env("XDG_CONFIG_HOME")'))
+            missing.push("shell/Settings.qml missing XDG_CONFIG_HOME fallback");
+        if (!readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8").includes("const seen = Object.create(null);"))
+            missing.push("shell/StatusPopover.qml missing null-proto Wi-Fi dedup map");
+        const deskQml = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
+        if (!deskQml.includes('f"{out}.{os.getpid()}.tmp"') || !deskQml.includes("1000000000000"))
+            missing.push("shell/DesktopIcons.qml missing PID-scoped compress temp or TB formatting");
+        if (!readFileSync(join(ROOT, "shell/Apps.qml"), "utf8").includes('cfg="${XDG_CONFIG_HOME:-$HOME/.config}"'))
+            missing.push("shell/Apps.qml missing XDG_CONFIG_HOME autostart support");
+        if (!readFileSync(join(ROOT, "shell/Dock.qml"), "utf8").includes("Object.prototype.hasOwnProperty.call(byExt, ext)"))
+            missing.push("shell/Dock.qml missing prototype-safe stackIconFor lookup");
+
+        // R2415: Session & ISO installer POSIX hardening
+        if (!readFileSync(join(ROOT, "session/gtk-appearance"), "utf8").includes('tmp="$css.tmp.$$"'))
+            missing.push("session/gtk-appearance missing atomic GTK3 CSS update");
+        if (!readFileSync(join(ROOT, "session/sound"), "utf8").includes('exec paplay --property=media.role=event -- "$file"'))
+            missing.push("session/sound missing -- separator on paplay");
+        if (!readFileSync(join(ROOT, "session/startambrosia"), "utf8").includes('next="$names/next.$$"'))
+            missing.push("session/startambrosia missing PID-scoped staging dir");
+        if (!readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install"), "utf8").includes("trap 'rm -f -- \"$answers\"' RETURN INT TERM"))
+            missing.push("ambrosia-install missing cleanup trap for answers temp file");
+        if (!readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install-system"), "utf8").includes('safe_fullname=$(printf'))
+            missing.push("ambrosia-install-system missing GECOS sanitization");
+
+        // R2416–R2419: C/C++ hardening across Activity Monitor, Disk Utility, Files, TextEdit, Notes, Style, Decoration, Glass, Input, Settings
+        const samplerCpp = readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8");
+        if (!samplerCpp.includes("kMaxSlurp") || !samplerCpp.includes("NLMSG_LENGTH(sizeof(inet_diag_msg))"))
+            missing.push("activity-monitor/src/sampler.cpp missing bounded slurp or netlink header length check");
+        const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
+        if (!disksCpp.includes("F_DUPFD_CLOEXEC") || !disksCpp.includes("QPointer<Disks> self(this);") || !disksCpp.includes("::fsync(dstDup) != 0"))
+            missing.push("disk-utility/src/disks.cpp missing F_DUPFD_CLOEXEC, QPointer thread safety, or fsync check");
+        if (!readFileSync(join(ROOT, "files/src/foldermodel.cpp"), "utf8").includes("d->reclen < offsetof(Dirent64, name)"))
+            missing.push("files/src/foldermodel.cpp missing getdents64 reclen bounds guard");
+        if (!readFileSync(join(ROOT, "textedit/src/attachments.cpp"), "utf8").includes("QSaveFile sf(outPath);"))
+            missing.push("textedit/src/attachments.cpp missing atomic openAttachment write");
+        if (!readFileSync(join(ROOT, "textedit/src/tables.cpp"), "utf8").includes("while (next < columns && lefts.at(next) < 0)"))
+            missing.push("textedit/src/tables.cpp missing column bounds guard in Tables::lay");
+        if (!readFileSync(join(ROOT, "notes/src/editor.cpp"), "utf8").includes("std::rename(QFile::encodeName(tmp).constData()"))
+            missing.push("notes/src/editor.cpp missing atomic savePicture rename");
+        const styleCpp = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        if (!styleCpp.includes("mt != s_mtime || sz != s_size") || !styleCpp.includes("QWindow *wh = window->windowHandle();"))
+            missing.push("style/src/style.cpp missing mtime+size cache or QWindow null guard");
+        if (!readFileSync(join(ROOT, "decoration/src/decoration.cpp"), "utf8").includes('QDir::homePath() + QStringLiteral("/.config")'))
+            missing.push("decoration/src/decoration.cpp missing XDG fallback");
+        if (!readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8").includes("std::isfinite(x)"))
+            missing.push("glass/effect/glass.cpp missing finiteness guard in ownPane");
+        if (!readFileSync(join(ROOT, "glass/effect/protocol.cpp"), "utf8").includes("if (!glass)"))
+            missing.push("glass/effect/protocol.cpp missing null GlassResource check");
+        const inputC = readFileSync(join(ROOT, "input/src/main.c"), "utf8");
+        if (!inputC.includes("static bool write_all(") || !inputC.includes("umask(0077)"))
+            missing.push("input/src/main.c missing write_all or atomic socket umask");
+        if (!readFileSync(join(ROOT, "settings/src/displays.cpp"), "utf8").includes("if (!std::isfinite(scale))"))
+            missing.push("settings/src/displays.cpp missing finiteness guards");
+        if (!readFileSync(join(ROOT, "settings/src/network.cpp"), "utf8").includes("if (!allowed.contains(m_firewallBackend))"))
+            missing.push("settings/src/network.cpp missing firewall backend allowlist");
+
+        expect(missing).toEqual([]);
+    });
 });
