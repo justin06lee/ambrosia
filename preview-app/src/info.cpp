@@ -185,9 +185,14 @@ QVariantList Info::picture(const QString &path)
 QVariantList Info::pictureMore(const QString &path)
 {
     QVariantList groups;
-    QImageReader reader(path);
-    const QByteArray fmt = reader.format().toUpper();
-    const int frameCount = reader.imageCount();
+    const bool isFile = QFileInfo(path).isFile();
+    QByteArray fmt;
+    int frameCount = 0;
+    if (isFile) {
+        QImageReader reader(path);
+        fmt = reader.format().toUpper();
+        frameCount = reader.imageCount();
+    }
     const QImage picture = Edits::read(path);
     if (!picture.isNull()) {
         QVariantList rows = {

@@ -4,6 +4,7 @@
 
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QLocale>
 #include <QMutexLocker>
 #include <QPdfBookmarkModel>
@@ -88,6 +89,9 @@ void Document::load()
         QMutexLocker locker(m_lock.get());
         if (m_source.isEmpty()) {
             m_document->close();
+        } else if (!QFileInfo(m_source.toLocalFile()).isFile()) {
+            m_document->close();
+            m_failed = true;
         } else {
             const QPdfDocument::Error error = m_document->load(m_source.toLocalFile());
             m_locked = error == QPdfDocument::Error::IncorrectPassword;
@@ -139,7 +143,7 @@ QVariantList Document::info(int page) const
     // "%PDF-1.7" opens the file.
     QString version;
     QFile file(path);
-    if (file.open(QIODevice::ReadOnly)) {
+    if (QFileInfo(path).isFile() && file.open(QIODevice::ReadOnly)) {
         const QByteArray start = file.read(1024);
         const int at = start.indexOf("%PDF-");
         if (at >= 0)
@@ -213,7 +217,7 @@ QVariantList Document::moreInfo(int page) const
     bool linearized = false;
     bool encrypted = m_locked || m_wasUnlocked;
     QFile file(path);
-    if (file.open(QIODevice::ReadOnly)) {
+    if (QFileInfo(path).isFile() && file.open(QIODevice::ReadOnly)) {
         const QByteArray head = file.read(2048);
         const int at = head.indexOf("%PDF-");
         if (at >= 0)

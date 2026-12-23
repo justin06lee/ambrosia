@@ -1,5 +1,6 @@
 #include "edits.h"
 
+#include <QFileInfo>
 #include <QHash>
 #include <QList>
 #include <QImageReader>
@@ -34,6 +35,11 @@ QImage Edits::read(const QString &path, QString *why)
         const auto found = store().pictures.constFind(path);
         if (found != store().pictures.constEnd())
             return *found;
+    }
+    if (!QFileInfo(path).isFile()) {
+        if (why)
+            *why = QStringLiteral("Not a regular file.");
+        return {};
     }
     QImageReader reader(path);
     reader.setAutoTransform(true);

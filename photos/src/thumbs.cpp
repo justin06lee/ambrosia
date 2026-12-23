@@ -127,7 +127,7 @@ private:
     // quarter of the memory, or less).
     void fit()
     {
-        const int cell = std::max(m_asked.width(), m_asked.height());
+        const int cell = std::min(std::max(m_asked.width(), m_asked.height()), 4096);
         if (cell > 0 && std::min(m_picture.width(), m_picture.height()) > cell * 1.15)
             m_picture = m_picture.scaled(cell, cell, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
     }
