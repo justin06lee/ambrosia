@@ -12,6 +12,13 @@ space = C-M-A-space
 # Meta+Ctrl+C and Meta+Ctrl+V), not ⌘C and ⌘V.
 c = C-M-c
 v = C-M-v
-# ⌃⌘T is the app's (Reminders: Mark All Overdue to Today, taken as
-# Meta+Ctrl+T), not ⌘T.
+# ⌃⌘T is the app's (Reminders: Mark All Overdue to Today, Files: Add to
+# Sidebar, taken as Meta+Ctrl+T), not ⌘T.
 t = C-M-t
+# ⌃⌘N (Files: New Folder with Selection), ⌃⌘0 (Files: Use Groups), ⌃⌘H
+# (Preview: Highlight Text — without this line it fell to ⌘H Hide App), and
+# ⌃⌘A (Mail: Archive Message).
+n = C-M-n
+0 = C-M-0
+h = C-M-h
+a = C-M-a

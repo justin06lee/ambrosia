@@ -2503,4 +2503,34 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("every Meta+Ctrl+<key> app shortcut has a matching keyd command-control rule and ⌥⌘M reaches apps", () => {
+        const cc = readFileSync(join(ROOT, "packaging/keyd/command-control"), "utf8");
+        const co = readFileSync(join(ROOT, "packaging/keyd/command-option"), "utf8");
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        const missing: string[] = [];
+        const seenKeys = new Set<string>();
+        for (const app of apps) {
+            const qmlDir = join(ROOT, app, "qml");
+            if (!existsSync(qmlDir)) continue;
+            for (const file of collectQml(qmlDir)) {
+                const src = readFileSync(file, "utf8");
+                for (const m of src.matchAll(/\b(?:Meta\+Ctrl|Ctrl\+Meta)\+([A-Za-z0-9])\b/g)) {
+                    const key = (m[1] ?? "").toLowerCase();
+                    if (!key || seenKeys.has(key)) continue;
+                    seenKeys.add(key);
+                    const re = new RegExp(`^${key}\\s*=\\s*C-M-${key}\\b`, "m");
+                    if (!re.test(cc))
+                        missing.push(`packaging/keyd/command-control missing "${key} = C-M-${key}" (used in ${relative(ROOT, file)})`);
+                }
+            }
+        }
+        if (!/^m\s*=\s*C-A-m\b/m.test(co))
+            missing.push('packaging/keyd/command-option missing "m = C-A-m" (Messages Hide Alerts)');
+        expect(missing).toEqual([]);
+    });
 });
