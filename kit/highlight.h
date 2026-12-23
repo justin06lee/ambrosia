@@ -61,6 +61,27 @@ inline bool kitReduceMotion()
     return v.isBool() ? v.toBool() : false;
 }
 
+inline bool kitIncreaseContrast()
+{
+    const auto obj = kitAmbrosiaSettings();
+    const auto v = obj.value(QStringLiteral("increaseContrast"));
+    return v.isBool() ? v.toBool() : false;
+}
+
+inline bool kitShowBorders()
+{
+    const auto obj = kitAmbrosiaSettings();
+    const auto v = obj.value(QStringLiteral("showBorders"));
+    return v.isBool() ? v.toBool() : false;
+}
+
+inline bool kitReduceTransparency()
+{
+    const auto obj = kitAmbrosiaSettings();
+    const auto v = obj.value(QStringLiteral("reduceTransparency"));
+    return v.isBool() ? v.toBool() : false;
+}
+
 inline QString kitHighlightColor()
 {
     const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
@@ -110,7 +131,10 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     auto lastSpringMs = std::make_shared<int>(kitSpringLoadingDelayMs());
     auto lastTitleIcons = std::make_shared<bool>(kitShowWindowTitleIcons());
     auto lastReduceMotion = std::make_shared<bool>(kitReduceMotion());
-    auto check = [watcher, file, ambFile, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, cb = std::move(onChanged)]() {
+    auto lastContrast = std::make_shared<bool>(kitIncreaseContrast());
+    auto lastBorders = std::make_shared<bool>(kitShowBorders());
+    auto lastReduceTrans = std::make_shared<bool>(kitReduceTransparency());
+    auto check = [watcher, file, ambFile, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, cb = std::move(onChanged)]() {
         if (QFileInfo::exists(file) && !watcher->files().contains(file))
             watcher->addPath(file);
         if (QFileInfo::exists(ambFile) && !watcher->files().contains(ambFile))
@@ -121,15 +145,22 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
         const int nowSpringMs = kitSpringLoadingDelayMs();
         const bool nowTitleIcons = kitShowWindowTitleIcons();
         const bool nowReduceMotion = kitReduceMotion();
+        const bool nowContrast = kitIncreaseContrast();
+        const bool nowBorders = kitShowBorders();
+        const bool nowReduceTrans = kitReduceTransparency();
         if (now != *last || nowDiff != *lastDiff || nowSpring != *lastSpring
             || nowSpringMs != *lastSpringMs || nowTitleIcons != *lastTitleIcons
-            || nowReduceMotion != *lastReduceMotion) {
+            || nowReduceMotion != *lastReduceMotion || nowContrast != *lastContrast
+            || nowBorders != *lastBorders || nowReduceTrans != *lastReduceTrans) {
             *last = now;
             *lastDiff = nowDiff;
             *lastSpring = nowSpring;
             *lastSpringMs = nowSpringMs;
             *lastTitleIcons = nowTitleIcons;
             *lastReduceMotion = nowReduceMotion;
+            *lastContrast = nowContrast;
+            *lastBorders = nowBorders;
+            *lastReduceTrans = nowReduceTrans;
             cb();
         }
     };

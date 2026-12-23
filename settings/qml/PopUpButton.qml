@@ -22,10 +22,12 @@ Item {
     Accessible.name: text
 
     Rectangle {
-        visible: button.filled
+        visible: button.filled || Theme.increaseContrast || Theme.showBorders
         anchors.fill: parent
         radius: Look.pushRadius
-        color: Look.face
+        color: button.filled ? Look.face : "transparent"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.increaseContrast ? (Look.dark ? "#8e8c8a" : "#636366") : (Look.dark ? "#5a5856" : "#b8b8bc")
     }
     Label {
         id: label
