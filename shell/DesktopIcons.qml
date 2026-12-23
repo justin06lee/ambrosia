@@ -82,6 +82,10 @@ Item {
             ordered.sort((a, b) => String(a.kind ?? "").localeCompare(String(b.kind ?? "")) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
         else if (by === "date")
             ordered.sort((a, b) => (b.modified ?? 0) - (a.modified ?? 0) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+        else if (by === "tags") {
+            const tKey = (x) => (Array.isArray(x.tags) && x.tags.length > 0) ? String(x.tags[0]) : "\uffff";
+            ordered.sort((a, b) => tKey(a).localeCompare(tKey(b)) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+        }
         const next = {};
         for (let i = 0; i < ordered.length; i++) {
             const pt = gridPlace(i);
@@ -128,7 +132,10 @@ Item {
             list.sort((a, b) => byFolder(a, b) || a.kind.localeCompare(b.kind) || byName(a, b));
         else if (Settings.desktopSort === "date")
             list.sort((a, b) => byFolder(a, b) || (b.modified - a.modified) || byName(a, b));
-        else
+        else if (Settings.desktopSort === "tags") {
+            const tKey = (x) => (Array.isArray(x.tags) && x.tags.length > 0) ? String(x.tags[0]) : "\uffff";
+            list.sort((a, b) => byFolder(a, b) || tKey(a).localeCompare(tKey(b)) || byName(a, b));
+        } else
             list.sort((a, b) => byFolder(a, b) || byName(a, b));
         return Stacks.buildDesktopItems(drives, list, Settings.desktopStacks, openStacks, Settings.desktopStackGroup || "kind");
     }

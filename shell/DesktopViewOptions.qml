@@ -242,32 +242,39 @@ Item {
                 width: parent.width
                 spacing: 4
                 OptionPill {
-                    width: (parent.width - 12) / 4
+                    width: (parent.width - 16) / 5
                     text: "None"
                     active: Settings.desktopSort === "none"
                     canClick: !Settings.desktopStacks
                     onClicked: Settings.desktopSort = "none"
                 }
                 OptionPill {
-                    width: (parent.width - 12) / 4
+                    width: (parent.width - 16) / 5
                     text: "Name"
                     active: Settings.desktopSort === "name"
                     canClick: !Settings.desktopStacks
                     onClicked: Settings.desktopSort = "name"
                 }
                 OptionPill {
-                    width: (parent.width - 12) / 4
+                    width: (parent.width - 16) / 5
                     text: "Kind"
                     active: Settings.desktopSort === "kind"
                     canClick: !Settings.desktopStacks
                     onClicked: Settings.desktopSort = "kind"
                 }
                 OptionPill {
-                    width: (parent.width - 12) / 4
+                    width: (parent.width - 16) / 5
                     text: "Date"
                     active: Settings.desktopSort === "date"
                     canClick: !Settings.desktopStacks
                     onClicked: Settings.desktopSort = "date"
+                }
+                OptionPill {
+                    width: (parent.width - 16) / 5
+                    text: "Tags"
+                    active: Settings.desktopSort === "tags"
+                    canClick: !Settings.desktopStacks
+                    onClicked: Settings.desktopSort = "tags"
                 }
             }
         }

@@ -107,12 +107,14 @@ PanelWindow {
             { text: "Group Stacks By", enabled: Settings.desktopStacks, submenu: () => [
                 { text: "Kind", checked: (Settings.desktopStackGroup || "kind") === "kind", action: () => Settings.desktopStackGroup = "kind" },
                 { text: "Date Modified", checked: Settings.desktopStackGroup === "date", action: () => Settings.desktopStackGroup = "date" },
+                { text: "Tags", checked: Settings.desktopStackGroup === "tags", action: () => Settings.desktopStackGroup = "tags" },
             ] },
             { text: "Clean Up", enabled: Settings.desktopSort === "none" && !Settings.desktopStacks, action: () => icons.item?.cleanUp() },
             { text: "Clean Up By", enabled: !Settings.desktopStacks, submenu: () => [
                 cleanBy("Name", "name"),
                 cleanBy("Kind", "kind"),
                 cleanBy("Date Modified", "date"),
+                cleanBy("Tags", "tags"),
             ] },
             { text: "Sort By", submenu: () => [
                 sort("None", "none"),
@@ -120,6 +122,7 @@ PanelWindow {
                 sort("Name", "name"),
                 sort("Kind", "kind"),
                 sort("Date Modified", "date"),
+                sort("Tags", "tags"),
             ] },
             { text: "Icon Size", submenu: () => [
                 { text: "Small", checked: Settings.desktopIconSize === 48, action: () => Settings.desktopIconSize = 48 },
