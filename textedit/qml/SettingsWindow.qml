@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import TextEditor
 
@@ -133,7 +134,7 @@ Window {
         radius: 6
         color: settings.fieldFill
         border.width: 1
-        border.color: settings.fieldEdge
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : settings.fieldEdge
         Rectangle {
             visible: input.activeFocus
             anchors.fill: parent
@@ -167,6 +168,19 @@ Window {
                 if (next !== field.value)
                     field.took(next);
             }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; numMenu.open(); }
+            }
+            Platform.Menu {
+                id: numMenu
+                Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+            }
         }
     }
     // Words in a dark field (a new document's properties); Return, Tab or
@@ -183,7 +197,7 @@ Window {
         radius: 6
         color: settings.fieldFill
         border.width: 1
-        border.color: settings.fieldEdge
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : settings.fieldEdge
         Rectangle {
             visible: typed.activeFocus
             anchors.fill: parent
@@ -215,6 +229,19 @@ Window {
                 if (next !== words.value)
                     words.took(next);
             }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; wordMenu.open(); }
+            }
+            Platform.Menu {
+                id: wordMenu
+                Platform.MenuItem { text: "Cut"; enabled: typed.selectedText.length > 0; onTriggered: typed.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: typed.selectedText.length > 0; onTriggered: typed.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: typed.canPaste; onTriggered: typed.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: typed.text.length > 0; onTriggered: typed.selectAll() }
+            }
         }
     }
     // (`big`: the one under the box, a regular control; those in it are small.)
@@ -228,9 +255,23 @@ Window {
         radius: big ? 6 : 5
         readonly property color baseColor: big ? settings.restoreFace : settings.face
         color: pushTap.pressed ? Qt.tint(baseColor, settings.dark ? "#18ffffff" : "#18000000") : baseColor
-        border.width: 0
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: settings.dark ? "#9a9a9a" : "#444444"
+        activeFocusOnTab: enabled
         Accessible.role: Accessible.Button
         Accessible.name: text
+        Keys.onSpacePressed: if (enabled) push.clicked()
+        Keys.onReturnPressed: if (enabled) push.clicked()
+        Keys.onEnterPressed: if (enabled) push.clicked()
+        Rectangle {
+            visible: push.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: push.radius + 2.5
+            color: "transparent"
+            border.width: 2.5
+            border.color: settings.focusRing
+        }
         Text {
             id: pushLabel
             anchors.centerIn: parent

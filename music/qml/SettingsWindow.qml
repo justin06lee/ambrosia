@@ -63,6 +63,23 @@ PreferencesWindow {
         color: fb.primary
             ? (settings.looksActive ? settings.accent : settings.btnFace)
             : (ma.pressed ? settings.btnPressed : settings.btnFace)
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: fb.primary ? (settings.dark ? "#ffffff" : "#1c1c1e") : (settings.dark ? "#9a9a9a" : "#444444")
+        activeFocusOnTab: enabled
+        Accessible.role: Accessible.Button
+        Accessible.name: text
+        Keys.onSpacePressed: if (enabled) fb.clicked()
+        Keys.onReturnPressed: if (enabled) fb.clicked()
+        Keys.onEnterPressed: if (enabled) fb.clicked()
+        Rectangle {
+            visible: fb.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: fb.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: Qt.alpha(Theme.accent.bg, 0.65)
+        }
         Text {
             anchors.centerIn: parent
             text: fb.text

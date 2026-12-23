@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Messages
 
@@ -46,6 +47,23 @@ PreferencesWindow {
         height: 24
         radius: 6
         color: ma.pressed ? settings.btnPressed : settings.btnFace
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: settings.dark ? "#9a9a9a" : "#444444"
+        activeFocusOnTab: enabled
+        Accessible.role: Accessible.Button
+        Accessible.name: text
+        Keys.onSpacePressed: if (enabled) fb.clicked()
+        Keys.onReturnPressed: if (enabled) fb.clicked()
+        Keys.onEnterPressed: if (enabled) fb.clicked()
+        Rectangle {
+            visible: fb.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: fb.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: Qt.alpha(Theme.accent.bg, 0.65)
+        }
         Text {
             anchors.centerIn: parent
             text: fb.text
@@ -71,7 +89,7 @@ PreferencesWindow {
         radius: 6
         color: settings.fieldBg
         border.width: 1
-        border.color: ti.activeFocus ? settings.accent : settings.fieldRim
+        border.color: ti.activeFocus ? settings.accent : ((Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : settings.fieldRim)
         TextInput {
             id: ti
             anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
@@ -86,6 +104,19 @@ PreferencesWindow {
             renderType: Text.NativeRendering
             clip: true
             onTextEdited: ni.edited(text)
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; niMenu.open(); }
+            }
+            Platform.Menu {
+                id: niMenu
+                Platform.MenuItem { text: "Cut"; enabled: ti.selectedText.length > 0; onTriggered: { ti.cut(); ni.edited(ti.text); } }
+                Platform.MenuItem { text: "Copy"; enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: ti.canPaste; onTriggered: { ti.paste(); ni.edited(ti.text); } }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
+            }
         }
         Text {
             visible: ti.text.length === 0 && ni.placeholder.length > 0

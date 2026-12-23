@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Files
 
@@ -414,7 +415,26 @@ PreferencesWindow {
                                         Keys.onReturnPressed: end(true)
                                         Keys.onEnterPressed: end(true)
                                         Keys.onEscapePressed: end(false)
-                                        onActiveFocusChanged: if (!activeFocus) end(true)
+                                        Keys.onPressed: (event) => {
+                                            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                                                end(false);
+                                                event.accepted = true;
+                                            }
+                                        }
+                                        onActiveFocusChanged: if (!activeFocus && !tagEditMenu.visible) end(true)
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            acceptedButtons: Qt.RightButton
+                                            onPressed: (mouse) => { mouse.accepted = true; tagEditMenu.open(); }
+                                        }
+                                        Platform.Menu {
+                                            id: tagEditMenu
+                                            Platform.MenuItem { text: "Cut"; enabled: typed.selectedText.length > 0; onTriggered: typed.cut() }
+                                            Platform.MenuItem { text: "Copy"; enabled: typed.selectedText.length > 0; onTriggered: typed.copy() }
+                                            Platform.MenuItem { text: "Paste"; enabled: typed.canPaste; onTriggered: typed.paste() }
+                                            Platform.MenuSeparator {}
+                                            Platform.MenuItem { text: "Select All"; enabled: typed.text.length > 0; onTriggered: typed.selectAll() }
+                                        }
                                         Component.onCompleted: {
                                             forceActiveFocus();
                                             selectAll();

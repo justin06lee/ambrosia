@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 
@@ -62,6 +63,23 @@ PreferencesWindow {
         height: 24
         radius: 6
         color: ma.pressed ? settings.btnPressed : settings.btnFace
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: settings.dark ? "#9a9a9a" : "#444444"
+        activeFocusOnTab: enabled
+        Accessible.role: Accessible.Button
+        Accessible.name: text
+        Keys.onSpacePressed: if (enabled) fb.clicked()
+        Keys.onReturnPressed: if (enabled) fb.clicked()
+        Keys.onEnterPressed: if (enabled) fb.clicked()
+        Rectangle {
+            visible: fb.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: fb.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: Qt.alpha(Theme.accent.bg, 0.65)
+        }
         Text {
             anchors.centerIn: parent
             text: fb.text
@@ -566,16 +584,34 @@ PreferencesWindow {
                 x: 298.5; y: 220; width: 207; height: 24; radius: 6
                 color: settings.fieldBg
                 border.width: 1
-                border.color: settings.fieldRim
+                border.color: (Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : settings.fieldRim
                 TextInput {
+                    id: domainsInput
                     anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
                     verticalAlignment: TextInput.AlignVCenter
                     text: Prefs.internalDomains
                     color: settings.colors.label.primary
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: settings.colors.label.primary
+                    selectByMouse: true
+                    clip: true
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     renderType: Text.NativeRendering
                     onTextEdited: Prefs.internalDomains = text
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; domainsMenu.open(); }
+                    }
+                    Platform.Menu {
+                        id: domainsMenu
+                        Platform.MenuItem { text: "Cut"; enabled: domainsInput.selectedText.length > 0; onTriggered: { domainsInput.cut(); Prefs.internalDomains = domainsInput.text; } }
+                        Platform.MenuItem { text: "Copy"; enabled: domainsInput.selectedText.length > 0; onTriggered: domainsInput.copy() }
+                        Platform.MenuItem { text: "Paste"; enabled: domainsInput.canPaste; onTriggered: { domainsInput.paste(); Prefs.internalDomains = domainsInput.text; } }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: domainsInput.text.length > 0; onTriggered: domainsInput.selectAll() }
+                    }
                 }
             }
             Label13 { x: 73; y: 254; text: "Send new messages from:" }

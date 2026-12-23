@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Preview
 
@@ -110,7 +111,7 @@ PreferencesWindow {
                 radius: 7
                 color: settings.dark ? "#181818" : "#ffffff"
                 border.width: nameInput.activeFocus ? 0 : 1
-                border.color: settings.dark ? "#383636" : "#d9d9d9"
+                border.color: (Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : (settings.dark ? "#383636" : "#d9d9d9")
                 opacity: Prefs.addAnnotationName ? 1 : 0.45
                 Rectangle {
                     visible: nameInput.activeFocus
@@ -137,6 +138,19 @@ PreferencesWindow {
                     selectedTextColor: settings.colors.label.primary
                     renderType: Text.NativeRendering
                     selectByMouse: true
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; annoNameMenu.open(); }
+                    }
+                    Platform.Menu {
+                        id: annoNameMenu
+                        Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); Prefs.annotationName = nameInput.text; } }
+                        Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                        Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); Prefs.annotationName = nameInput.text; } }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                    }
                 }
             }
         }
