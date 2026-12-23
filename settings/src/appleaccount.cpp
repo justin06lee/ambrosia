@@ -47,8 +47,10 @@ QString AppleAccount::executable() const
 
 QString AppleAccount::configPath() const
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/icloud.json");
+    QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (base.isEmpty())
+        base = QDir::homePath() + QStringLiteral("/.config");
+    return base + QStringLiteral("/ambrosia/icloud.json");
 }
 
 QString AppleAccount::initials() const
@@ -125,7 +127,7 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
         if (tag == QLatin1String("login-app") || tag == QLatin1String("login-web") || tag == QLatin1String("verify-2fa"))
             Q_EMIT authFinished(false, msg.isEmpty() ? QStringLiteral("iCloud helper could not be started") : msg);
     });
-    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc, tag](int code, QProcess::ExitStatus) {
+    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc, tag](int code, QProcess::ExitStatus exitStatus) {
         const QByteArray out = proc->readAllStandardOutput().trimmed();
         const QByteArray err = proc->readAllStandardError().trimmed();
         proc->deleteLater();
@@ -144,7 +146,7 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
             return;
         }
         if (tag == QLatin1String("login-app") || tag == QLatin1String("login-web") || tag == QLatin1String("verify-2fa")) {
-            const bool ok = code == 0 && json.value(QStringLiteral("ok")).toBool(true);
+            const bool ok = exitStatus == QProcess::NormalExit && code == 0 && json.value(QStringLiteral("ok")).toBool(true);
             Q_EMIT authFinished(ok, ok ? QString() : (msg.isEmpty() ? QStringLiteral("Sign-in failed") : msg));
             if (ok)
                 syncNow();

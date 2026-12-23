@@ -287,7 +287,14 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
     if (!source.open(QIODevice::ReadOnly))
         return {{QStringLiteral("ok"), false},
                 {QStringLiteral("error"), package ? QStringLiteral("It is a folder without a rich text document’s text in it.") : source.errorString()}};
-    const QByteArray data = source.readAll();
+    constexpr qint64 maxDocumentBytes = 64ll * 1024 * 1024;
+    if (source.size() > maxDocumentBytes)
+        return {{QStringLiteral("ok"), false},
+                {QStringLiteral("error"), QStringLiteral("The file is too large for TextEdit to open.")}};
+    const QByteArray data = source.read(maxDocumentBytes + 1);
+    if (data.size() > maxDocumentBytes)
+        return {{QStringLiteral("ok"), false},
+                {QStringLiteral("error"), QStringLiteral("The file is too large for TextEdit to open.")}};
     QVariantMap out{{QStringLiteral("ok"), true}, {QStringLiteral("package"), package}};
     // A zip: a Word document's parts for docx.mjs, an OpenDocument
     // text's for odt.mjs, or nothing of ours.
@@ -370,17 +377,22 @@ QVariantMap App::pictures(const QStringList &sources) const
         if (source.startsWith(QLatin1String("data:"), Qt::CaseInsensitive)) {
             // data:[kind][;base64],what
             const int comma = source.indexOf(QLatin1Char(','));
-            if (comma > 0) {
+            if (comma > 0 && source.size() <= 96ll * 1024 * 1024) {
                 const QByteArray what = source.mid(comma + 1).toLatin1();
                 bytes = source.left(comma).endsWith(QLatin1String(";base64"), Qt::CaseInsensitive) ? QByteArray::fromBase64(what)
                                                                                                   : QByteArray::fromPercentEncoding(what);
+                if (bytes.size() > 64ll * 1024 * 1024)
+                    bytes.clear();
             }
         } else {
             const QUrl url(source);
             QFile file(url.isLocalFile() ? url.toLocalFile() : QString());
             if (url.isLocalFile() && file.size() <= 64ll * 1024 * 1024 && file.open(QIODevice::ReadOnly)) {
-                bytes = file.readAll();
-                name = QFileInfo(file).fileName();
+                bytes = file.read(64ll * 1024 * 1024 + 1);
+                if (bytes.size() > 64ll * 1024 * 1024)
+                    bytes.clear();
+                else
+                    name = QFileInfo(file).fileName();
             }
         }
         QString made;
