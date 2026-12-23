@@ -102,6 +102,16 @@ Item {
             Accessible.role: Accessible.Cell
             Accessible.name: day
 
+            Label {
+                visible: Prefs.alternateCalendar
+                x: 6
+                y: Look.dayNumberTop + 2
+                width: Math.max(0, number.x - 10)
+                elide: Text.ElideRight
+                text: Prefs.alternateCalendar ? Logic.alternateDayLabel(cell.day, Prefs.alternateCalendarKind) : ""
+                font.pixelSize: 10
+                color: Look.otherMonth
+            }
             Rectangle {
                 visible: cell.today
                 x: parent.width - Look.todayDiscEnd - width

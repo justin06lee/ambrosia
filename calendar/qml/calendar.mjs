@@ -2162,3 +2162,86 @@ export function parseClipboardEvent(text, now) {
     const cal = parseCalendar(s, "clip", now || Date.now());
     return cal.events.length > 0 ? cal.events[0] : null;
 }
+
+const ISLAMIC_MONTHS = ["Muh", "Saf", "Rab I", "Rab II", "Jum I", "Jum II", "Raj", "Sha", "Ram", "Shaw", "Dhu Q", "Dhu H"];
+const HEBREW_MONTHS = ["Tish", "Hesh", "Kis", "Tev", "Shev", "Adar", "Nis", "Iyy", "Siv", "Tam", "Av", "Elul"];
+
+function gregorianToJdn(y, m, d) {
+    const a = Math.floor((14 - m) / 12);
+    const y2 = y + 4800 - a;
+    const m2 = m + 12 * a - 3;
+    return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+}
+
+function islamicCivilLabel(y, m, d) {
+    const jdn = gregorianToJdn(y, m, d);
+    let l = jdn - 1948440 + 10632;
+    const n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354;
+    const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719)
+        + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+    l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50)
+        - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+    const im = Math.floor((24 * l) / 709);
+    const id = l - Math.floor((709 * im) / 24);
+    const mon = ISLAMIC_MONTHS[Math.max(0, Math.min(11, im - 1))];
+    return id === 1 ? (mon + " 1") : String(id);
+}
+
+function synodicLunarLabel(y, m, d, isKorean) {
+    const jdn = gregorianToJdn(y, m, d);
+    // Reference new moon: 2000-01-06 18:14 UTC (JDN 2451550.26), mean synodic month 29.530588853 days.
+    const daysSince = (jdn - 2451550.26);
+    const cycle = Math.floor(daysSince / 29.530588853);
+    const dayInMonth = Math.floor(daysSince - cycle * 29.530588853) + 1;
+    const lDay = Math.max(1, Math.min(30, dayInMonth));
+    const lMonth = ((cycle % 12) + 12) % 12 + 1;
+    if (isKorean)
+        return lDay === 1 ? (lMonth + ".1") : String(lDay);
+    return lDay === 1 ? ("M" + lMonth + " 1") : String(lDay);
+}
+
+// Secondary alternate calendar day label for Month View (macOS Calendar Settings ▸ General):
+// "chinese", "hebrew", "islamic", or "korean". Uses Intl when available with
+// deterministic pure-math fallbacks so Qt V4 and Bun always produce valid labels.
+export function alternateDayLabel(dayIso, kind) {
+    const k = String(kind || "").toLowerCase();
+    if (!dayIso || (k !== "chinese" && k !== "hebrew" && k !== "islamic" && k !== "korean"))
+        return "";
+    const [y, m, d] = parts(dayIso);
+    if (!y || !m || !d)
+        return "";
+    if (typeof Intl !== "undefined" && typeof Intl.DateTimeFormat === "function") {
+        try {
+            const loc = k === "chinese" ? "en-u-ca-chinese"
+                : k === "hebrew" ? "en-u-ca-hebrew"
+                : k === "islamic" ? "en-u-ca-islamic-civil"
+                : "en-u-ca-dangi";
+            const fmt = new Intl.DateTimeFormat(loc, { month: "short", day: "numeric" });
+            const resolved = fmt.resolvedOptions ? fmt.resolvedOptions().calendar : "";
+            if (resolved && resolved !== "gregory" && resolved !== "iso8601") {
+                const dt = new Date(y, m - 1, d, 12, 0, 0);
+                const ps = fmt.formatToParts ? fmt.formatToParts(dt) : null;
+                if (ps) {
+                    const dayPart = ps.find(p => p.type === "day")?.value ?? "";
+                    const monPart = ps.find(p => p.type === "month")?.value ?? "";
+                    if (dayPart)
+                        return dayPart === "1" && monPart ? (monPart + " 1") : dayPart;
+                }
+                const formatted = fmt.format(dt);
+                if (formatted) return formatted;
+            }
+        } catch (e) {}
+    }
+    if (k === "islamic")
+        return islamicCivilLabel(y, m, d);
+    if (k === "hebrew") {
+        const jdn = gregorianToJdn(y, m, d);
+        const days = jdn - 2451550;
+        const cycle = Math.floor(days / 29.530588853);
+        const hDay = Math.max(1, Math.min(30, Math.floor(days - cycle * 29.530588853) + 1));
+        const hMon = HEBREW_MONTHS[((cycle + 3) % 12 + 12) % 12];
+        return hDay === 1 ? (hMon + " 1") : String(hDay);
+    }
+    return synodicLunarLabel(y, m, d, k === "korean");
+}
