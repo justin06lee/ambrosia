@@ -14,6 +14,7 @@
 #include <QJsonObject>
 #include <QStandardPaths>
 #include <QTimer>
+#include <QWindow>
 
 #include <sys/xattr.h>
 
@@ -26,9 +27,9 @@ bool writeTagsXattr(const QString &path, const QStringList &tags)
     const QByteArray encoded = QFile::encodeName(path);
     const QByteArray value = tags.join(QLatin1Char(',')).toUtf8();
 #ifdef Q_OS_MAC
-    return setxattr(encoded.constData(), "user.xdg.tags", value.constData(), size_t(value.size()), 0, 0) == 0;
+    return setxattr(encoded.constData(), "user.xdg.tags", value.constData(), size_t(value.size()), 0, XATTR_NOFOLLOW) == 0;
 #else
-    return setxattr(encoded.constData(), "user.xdg.tags", value.constData(), size_t(value.size()), 0) == 0;
+    return lsetxattr(encoded.constData(), "user.xdg.tags", value.constData(), size_t(value.size()), 0) == 0;
 #endif
 }
 
@@ -114,6 +115,11 @@ void Places::browse(int id, const QString &folder, const QString &name, const QS
         const QList<QUrl> urls = result == QDialog::Accepted ? dialog->selectedUrls() : QList<QUrl>();
         Q_EMIT browsed(id, !urls.isEmpty() && urls.constFirst().isLocalFile() ? urls.constFirst().toLocalFile() : QString());
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -132,9 +138,12 @@ QVariantList Places::knownTags() const
         + QStringLiteral("/ambrosia/files/tags.json");
     QFile f(store);
     if (f.open(QIODevice::ReadOnly)) {
-        const QJsonArray arr = QJsonDocument::fromJson(f.readAll()).array();
+        const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+        const QJsonArray arr = doc.isArray() ? doc.array() : doc.object().value(QStringLiteral("tags")).toArray();
         for (const QJsonValue &v : arr) {
             const QJsonObject o = v.toObject();
+            if (o.value(QStringLiteral("hidden")).toBool())
+                continue;
             const QString n = o.value(QStringLiteral("name")).toString().trimmed();
             if (!n.isEmpty()) {
                 out.append(QVariantMap{

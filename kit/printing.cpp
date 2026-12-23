@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFont>
+#include <QGuiApplication>
 #include <QHash>
 #include <QLocale>
 #include <QMutex>
@@ -540,14 +541,22 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
     thread->start();
 }
 
+static QString safePdfTitle(const QString &raw)
+{
+    QString name = raw.trimmed();
+    name.replace(u'/', u'-');
+    name.replace(u'\\', u'-');
+    name.remove(QChar(0));
+    if (name.isEmpty() || name == u"."_s || name == u".."_s)
+        name = u"Untitled"_s;
+    return name;
+}
+
 void Cups::preview(const QUrl &file, const QString &title, const QVariantMap &options)
 {
     // Under the document's name, in a folder of its own: Preview's title
     // is the file's.
-    QString name = title;
-    name.replace(u'/', u'-');
-    if (name.isEmpty())
-        name = u"Untitled"_s;
+    const QString name = safePdfTitle(title);
     const QString within = folder() + u"/preview-"_s + QString::number(++m_files);
     QDir().mkpath(within);
     const QString copy = within + u'/' + name + u".pdf"_s;
@@ -568,10 +577,7 @@ QUrl Cups::defaultPdfFolder() const
 
 QUrl Cups::defaultPdfTarget(const QString &title) const
 {
-    QString name = title.trimmed();
-    name.replace(u'/', u'-');
-    if (name.isEmpty())
-        name = u"Untitled"_s;
+    QString name = safePdfTitle(title);
     if (!name.endsWith(u".pdf"_s, Qt::CaseInsensitive))
         name += u".pdf"_s;
     const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
@@ -594,8 +600,8 @@ bool Cups::savePdf(const QUrl &file, const QUrl &target, const QString &title, c
     const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
     const bool sameFile = destInfo.exists() && destInfo.canonicalFilePath() == QFileInfo(src).canonicalFilePath();
     bool ok = false;
+    const QString tmp = dest + u".ambrosia-tmp-"_s + QString::number(QCoreApplication::applicationPid()) + u'-' + QString::number(++m_files);
     if (scalePercent != 100 || headerFooter) {
-        const QString tmp = dest + u".ambrosia-tmp"_s;
         QFile::remove(tmp);
         ok = composePrintPdf(src, tmp, title, scalePercent, headerFooter) && QFileInfo(tmp).size() > 0;
         if (ok) {
@@ -608,7 +614,6 @@ bool Cups::savePdf(const QUrl &file, const QUrl &target, const QString &title, c
     } else if (sameFile) {
         ok = true;
     } else {
-        const QString tmp = dest + u".ambrosia-tmp"_s;
         QFile::remove(tmp);
         ok = QFile::copy(src, tmp) && QFileInfo(tmp).size() > 0
             && std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(dest).constData()) == 0;
@@ -622,10 +627,7 @@ bool Cups::savePdf(const QUrl &file, const QUrl &target, const QString &title, c
 
 bool Cups::savePdfToDesktop(const QUrl &file, const QString &title, const QVariantMap &options)
 {
-    QString name = title.trimmed();
-    name.replace(u'/', u'-');
-    if (name.isEmpty())
-        name = u"Untitled"_s;
+    QString name = safePdfTitle(title);
     if (name.endsWith(u".pdf"_s, Qt::CaseInsensitive))
         name.chop(4);
     const QString desktop = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
@@ -640,10 +642,9 @@ bool Cups::savePdfToDesktop(const QUrl &file, const QString &title, const QVaria
 
 bool Cups::saveWebReceipt(const QUrl &file, const QString &title, const QVariantMap &options)
 {
-    QString name = title.trimmed();
-    name.replace(u'/', u'-');
-    if (name.isEmpty())
-        name = u"Untitled"_s;
+    QString name = safePdfTitle(title);
+    if (name.endsWith(u".pdf"_s, Qt::CaseInsensitive))
+        name.chop(4);
     const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     const QString receipts = (docs.isEmpty() ? QDir::homePath() + u"/Documents"_s : docs) + u"/Web Receipts"_s;
     QDir dir(receipts);
@@ -652,22 +653,12 @@ bool Cups::saveWebReceipt(const QUrl &file, const QString &title, const QVariant
     QString dest = dir.filePath(name + u".pdf"_s);
     for (int n = 2; QFileInfo::exists(dest); ++n)
         dest = dir.filePath(QStringLiteral("%1 %2.pdf").arg(name).arg(n));
-    const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
-    const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
-    const bool ok = (scalePercent != 100 || headerFooter)
-        ? composePrintPdf(file.toLocalFile(), dest, title, scalePercent, headerFooter)
-        : QFile::copy(file.toLocalFile(), dest);
-    if (ok)
-        QProcess::startDetached(u"/usr/lib/ambrosia/sound"_s, {u"complete"_s});
-    return ok;
+    return savePdf(file, QUrl::fromLocalFile(dest), title, options);
 }
 
 void Cups::mailPdf(const QUrl &file, const QString &title, const QVariantMap &options)
 {
-    QString name = title.trimmed();
-    name.replace(u'/', u'-');
-    if (name.isEmpty())
-        name = u"Untitled"_s;
+    const QString name = safePdfTitle(title);
     const QString within = folder() + u"/mail-"_s + QString::number(++m_files);
     QDir().mkpath(within);
     const QString copy = within + u'/' + name + u".pdf"_s;
@@ -694,7 +685,7 @@ void Cups::settings()
 
 void Cups::shade(QQuickWindow *window, int radius)
 {
-    if (!window)
+    if (!window || QGuiApplication::platformName() == QLatin1String("offscreen"))
         return;
     if (!makeShadow(window, radius, window->devicePixelRatio())->create())
         qWarning("Print panel: KWin took no shadow for the window");
