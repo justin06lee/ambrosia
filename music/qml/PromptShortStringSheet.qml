@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Short string prompt sheet (e.g. Open Stream URL / Rename), pixel-matched to
@@ -54,6 +55,12 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
@@ -84,7 +91,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: true
 
         // Prompt label (20, 12, 320×16)
@@ -121,6 +132,9 @@ Item {
                 text: sheet.valueText
                 onTextEdited: sheet.valueText = text
                 color: sheet.labelInk
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter
@@ -128,6 +142,19 @@ Item {
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; promptMenu.open(); }
+                }
+                Platform.Menu {
+                    id: promptMenu
+                    Platform.MenuItem { text: "Cut"; enabled: valInput.selectedText.length > 0; onTriggered: valInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: valInput.selectedText.length > 0; onTriggered: valInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: valInput.canPaste; onTriggered: valInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: valInput.text.length > 0; onTriggered: valInput.selectAll() }
+                }
             }
         }
 

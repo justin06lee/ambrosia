@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 
@@ -42,12 +43,27 @@ Item {
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
 
+    property date startDate: new Date()
+    property date endDate: new Date(Date.now() + 7 * 86400000)
+
+    function formatOofDate(d) {
+        return (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear() + ",   9:00 AM";
+    }
+    function stepOofDate(which, deltaDays) {
+        if (which === "start") {
+            startDate = new Date(startDate.getTime() + deltaDays * 86400000);
+            startText = formatOofDate(startDate);
+        } else {
+            endDate = new Date(endDate.getTime() + deltaDays * 86400000);
+            endText = formatOofDate(endDate);
+        }
+    }
+
     function open() {
-        const now = new Date();
-        const later = new Date(now.getTime() + 7 * 86400000);
-        const fmt = (d) => (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear() + ",   9:00 AM";
-        startText = fmt(now);
-        endText = fmt(later);
+        startDate = new Date();
+        endDate = new Date(startDate.getTime() + 7 * 86400000);
+        startText = formatOofDate(startDate);
+        endText = formatOofDate(endDate);
         oofEnabled = Prefs.oofEnabled;
         scheduleMode = Prefs.oofScheduleMode || "Until disabled";
         internalEdit.text = Prefs.oofInternalReply || "";
@@ -69,6 +85,24 @@ Item {
     anchors.fill: parent
     visible: false
     z: 45
+
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: {
+            if (sheet.menuOpen) sheet.menuOpen = false;
+            else sheet.dismiss();
+        }
+    }
+    Platform.Menu {
+        id: oofEditMenu
+        property var targetField: null
+        Platform.MenuItem { text: "Cut"; enabled: oofEditMenu.targetField && oofEditMenu.targetField.selectedText.length > 0; onTriggered: oofEditMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: oofEditMenu.targetField && oofEditMenu.targetField.selectedText.length > 0; onTriggered: oofEditMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: oofEditMenu.targetField && oofEditMenu.targetField.canPaste; onTriggered: oofEditMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: oofEditMenu.targetField && oofEditMenu.targetField.text.length > 0; onTriggered: oofEditMenu.targetField.selectAll() }
+    }
 
     Rectangle {
         visible: !sheet.matchNib
@@ -132,7 +166,11 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -274,10 +312,17 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
+                Keys.onUpPressed: sheet.stepOofDate("start", 1)
+                Keys.onDownPressed: sheet.stepOofDate("start", -1)
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; oofEditMenu.targetField = startInput; oofEditMenu.open(); }
+                }
             }
         }
-        DateStepper { x: 198.5; y: 50 }
+        DateStepper { x: 198.5; y: 50; onStepUp: sheet.stepOofDate("start", 1); onStepDown: sheet.stepOofDate("start", -1) }
 
         Text {
             x: 236; y: 49; height: 22
@@ -308,10 +353,17 @@ Item {
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
+                Keys.onUpPressed: sheet.stepOofDate("end", 1)
+                Keys.onDownPressed: sheet.stepOofDate("end", -1)
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; oofEditMenu.targetField = endInput; oofEditMenu.open(); }
+                }
             }
         }
-        DateStepper { x: 408; y: 50 }
+        DateStepper { x: 408; y: 50; onStepUp: sheet.stepOofDate("end", 1); onStepDown: sheet.stepOofDate("end", -1) }
 
         // Internal Reply section
         Text {
@@ -339,6 +391,11 @@ Item {
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                     selectByMouse: true
                     Keys.onEscapePressed: sheet.dismiss()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; oofEditMenu.targetField = internalEdit; oofEditMenu.open(); }
+                    }
                 }
             }
         }
@@ -369,6 +426,11 @@ Item {
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                     selectByMouse: true
                     Keys.onEscapePressed: sheet.dismiss()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; oofEditMenu.targetField = externalEdit; oofEditMenu.open(); }
+                    }
                 }
             }
         }
