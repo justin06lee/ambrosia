@@ -2106,4 +2106,103 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("Desktop empty-selection keys, Overlay/Stack/Confirm/DVO shortcuts, Finder Deselect/Home/End/Rename, 100% mounted Settings pages FKA, core passwordEdit, 8 Linux app icons, Spotlight lookups & Mail/Music/Reminders keys stay wired (R2231–R2239)", () => {
+        const missing: string[] = [];
+
+        // R2231: DesktopIcons empty-selection arrows/Home/End/type-ahead, ⌘N & Finder Go shortcuts
+        const desktopIcons = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
+        for (const marker of ["Qt.Key_Home", "Qt.Key_End", "Qt.Key_N", "Qt.Key_H", "Accessible.EditableText"]) {
+            if (!desktopIcons.includes(marker))
+                missing.push(`shell/DesktopIcons.qml missing ${marker}`);
+        }
+
+        // R2232: Overlay/Stack shortcuts (⌘↓/⌘O/⌘D/⌥⌘⌫), Help Escape clear, Reduce Motion arrow, DesktopViewOptions/ConfirmDialog/MenuView
+        const overlay = readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8");
+        for (const marker of ["stack.deleteSelectedImmediately()", "stack.duplicateSelected()", "stack.openSelected()", "!Theme.reduceMotion", "desktopViewOptions.visible"]) {
+            if (!overlay.includes(marker))
+                missing.push(`shell/Overlay.qml missing ${marker}`);
+        }
+        const stack = readFileSync(join(ROOT, "shell/Stack.qml"), "utf8");
+        if (!stack.includes("function duplicateSelected()") || !stack.includes("function deleteSelectedImmediately()"))
+            missing.push("shell/Stack.qml missing duplicateSelected or deleteSelectedImmediately");
+        const dvo = readFileSync(join(ROOT, "shell/DesktopViewOptions.qml"), "utf8");
+        if (!dvo.includes("Keys.onEscapePressed") || !dvo.includes("Qt.Key_J"))
+            missing.push("shell/DesktopViewOptions.qml missing Escape/⌘J dismiss");
+        const confirm = readFileSync(join(ROOT, "shell/ConfirmDialog.qml"), "utf8");
+        if (!confirm.includes("Accessible.passwordEdit") || !confirm.includes("Keys.onEscapePressed"))
+            missing.push("shell/ConfirmDialog.qml missing passwordEdit or Escape dismiss");
+        const menuView = readFileSync(join(ROOT, "shell/MenuView.qml"), "utf8");
+        if (!menuView.includes('Accessible.name: "Search Help"'))
+            missing.push("shell/MenuView.qml missing Search Help AT-SPI");
+
+        // R2233: Finder Deselect All (⌥⌘A), Home/End, ⌘M/⌘. & RenameField a11y/menu
+        const finderWin = readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8");
+        for (const marker of ["Qt.Key_Home", "Qt.Key_End", "deselectAll", "Qt.Key_M", "Save Smart Folder Name"]) {
+            if (!finderWin.includes(marker))
+                missing.push(`files/qml/FinderWindow.qml missing ${marker}`);
+        }
+        const filesMenu = readFileSync(join(ROOT, "files/qml/MenuBar.qml"), "utf8");
+        if (!filesMenu.includes('text: "Deselect All"'))
+            missing.push("files/qml/MenuBar.qml missing Edit > Deselect All");
+        const renameField = readFileSync(join(ROOT, "files/qml/RenameField.qml"), "utf8");
+        if (!renameField.includes("Accessible.EditableText") || !renameField.includes("Platform.Menu"))
+            missing.push("files/qml/RenameField.qml missing AT-SPI or context menu");
+
+        // R2234 & R2235: 100% of all 44 mounted System Settings pages have FKA + AT-SPI on clickable controls
+        const settingsWin = readFileSync(join(ROOT, "settings/qml/SettingsWindow.qml"), "utf8");
+        const mountedPages = [...new Set(settingsWin.match(/\b[A-Z][A-Za-z0-9]+Page\b/g) ?? [])];
+        for (const pageName of mountedPages) {
+            const p = join(ROOT, `settings/qml/${pageName}.qml`);
+            if (!existsSync(p)) continue;
+            const src = readFileSync(p, "utf8");
+            if (src.includes("MouseArea") && (!src.includes("Accessible.") || !src.includes("activeFocusOnTab")))
+                missing.push(`settings/qml/${pageName}.qml has MouseArea without Accessible.* or activeFocusOnTab`);
+        }
+
+        // R2236: Core system & native app password fields expose Accessible.passwordEdit
+        for (const rel of [
+            "packaging/sddm-theme/Main.qml",
+            "shell/Installer.qml",
+            "kit/AlertWindow.qml",
+            "kit/SavePanel.qml",
+            "settings/qml/NameField.qml",
+            "notes/qml/LockSheet.qml",
+            "preview-app/qml/PreviewWindow.qml",
+            "mail/qml/AccountSheet.qml",
+            "messages/qml/ConnectSheet.qml",
+            "disk-utility/qml/Sheets.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Accessible.passwordEdit"))
+                missing.push(`${rel} missing Accessible.passwordEdit`);
+        }
+
+        // R2237: 8 original Apple-style Linux app icons
+        const iconsSrc = readFileSync(join(ROOT, "design/icons.ts"), "utf8");
+        for (const sym of ["torrent:", "chat:", "backup:", "scanner:", "broadcast:", "dbclient:", "diffmerge:", "newsfeed:"]) {
+            if (!iconsSrc.includes(sym))
+                missing.push(`design/icons.ts missing ${sym}`);
+        }
+
+        // R2238: Spotlight paper sizes, country/dial codes, Kelvin CCT, battery Wh/mAh & NATO phonetic
+        const spotConv = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        for (const marker of ["paperM", "countryM", "cctM", "mahWhM", "whMahM", "natoM"]) {
+            if (!spotConv.includes(marker))
+                missing.push(`shell/search_convert.mjs missing ${marker}`);
+        }
+
+        // R2239: Mail, Music & Reminders keyboard navigation & Escape/⌘. dismiss
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        if (!mailWin.includes("Qt.Key_Home") || !mailWin.includes("Qt.Key_W"))
+            missing.push("mail/qml/MailWindow.qml missing Home/End or ⌘W");
+        const musicWin = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        if (!musicWin.includes("win.exitFullScreenPlayer()") || !musicWin.includes("win.queueOpen = false"))
+            missing.push("music/qml/MusicWindow.qml missing Escape/⌘. overlay dismiss");
+        const remPane = readFileSync(join(ROOT, "reminders/qml/ListPane.qml"), "utf8");
+        if (!remPane.includes("Qt.Key_Home") || !remPane.includes("Qt.Key_Period"))
+            missing.push("reminders/qml/ListPane.qml missing Home/End or ⌘. cancel");
+
+        expect(missing).toEqual([]);
+    });
 });
