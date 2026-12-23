@@ -52,6 +52,8 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE void chooseFiles();
+    Q_INVOKABLE void chooseImportPlaylist();
+    Q_INVOKABLE void chooseExportPlaylist(const QString &suggestedName);
     Q_INVOKABLE void finishGrab(QQuickWindow *window, const QString &path);
     Q_INVOKABLE QString formatTime(qint64 ms) const;
     Q_INVOKABLE void revealInFiles(const QString &path) const;
@@ -64,6 +66,8 @@ Q_SIGNALS:
     void accentChanged();
     void raiseRequested();
     void filesChosen(const QStringList &files);
+    void importPlaylistChosen(const QString &path);
+    void exportPlaylistChosen(const QString &path);
 
 private:
     void updateDark();

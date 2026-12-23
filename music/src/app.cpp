@@ -8,6 +8,7 @@
 #include <KWindowSystem>
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QFileDialog>
 #include <QGuiApplication>
@@ -172,6 +173,43 @@ void App::chooseFiles()
             if (!chosen.isEmpty())
                 Q_EMIT filesChosen(chosen);
         }
+    });
+    dialog->open();
+}
+
+void App::chooseImportPlaylist()
+{
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Import Playlist"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::ExistingFile);
+    dialog->setAcceptMode(QFileDialog::AcceptOpen);
+    dialog->setNameFilter(QStringLiteral("Playlists (*.m3u8 *.m3u);;All Files (*)"));
+    const QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
+    if (!music.isEmpty())
+        dialog->setDirectory(music);
+    connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
+        if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty())
+            Q_EMIT importPlaylistChosen(dialog->selectedFiles().first());
+    });
+    dialog->open();
+}
+
+void App::chooseExportPlaylist(const QString &suggestedName)
+{
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Export Playlist"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setFileMode(QFileDialog::AnyFile);
+    dialog->setDefaultSuffix(QStringLiteral("m3u8"));
+    dialog->setNameFilter(QStringLiteral("M3U8 Playlist (*.m3u8);;M3U Playlist (*.m3u);;All Files (*)"));
+    const QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
+    const QString dir = music.isEmpty() ? QDir::homePath() : music;
+    const QString safe = suggestedName.trimmed().isEmpty() ? QStringLiteral("Playlist") : suggestedName.trimmed();
+    dialog->setDirectory(dir);
+    dialog->selectFile(safe.endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive) ? safe : safe + QStringLiteral(".m3u8"));
+    connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
+        if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty())
+            Q_EMIT exportPlaylistChosen(dialog->selectedFiles().first());
     });
     dialog->open();
 }
