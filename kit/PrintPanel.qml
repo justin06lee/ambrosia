@@ -841,10 +841,14 @@ Window {
                     width: 476
                     spacing: 12
 
-                    // Card 1: Printer & Presets (macOS 26: 91 pt tall, hairline at 44.5).
+                    // Card 1: Printer & Presets (macOS 26: 91 pt tall, hairline at 44.5; +44 pt Supply Levels when reported).
                     Rectangle {
+                        id: printerCard
+                        readonly property var activePrinterObj: panel.printers.find(each => each.name === panel.printer) ?? null
+                        readonly property var supplyMarkers: (activePrinterObj && Array.isArray(activePrinterObj.markers)) ? activePrinterObj.markers : []
+                        readonly property bool hasSupplies: supplyMarkers.length > 0
                         width: parent.width
-                        height: 91
+                        height: hasSupplies ? 135 : 91
                         radius: 12
                         color: panel.box
                         border.width: 1
@@ -886,6 +890,50 @@ Window {
                             current: panel.preset
                             items: presetItems
                             onChosen: (value) => panel.applyPreset(value)
+                        }
+                        Rectangle {
+                            visible: printerCard.hasSupplies
+                            x: 12; y: 90.5; width: parent.width - 24; height: 1; color: panel.rule
+                        }
+                        Words {
+                            visible: printerCard.hasSupplies
+                            x: 12; y: 112.5 - height / 2; text: "Supply Levels"
+                        }
+                        Row {
+                            visible: printerCard.hasSupplies
+                            anchors { right: parent.right; rightMargin: 12 }
+                            y: 99
+                            height: 28
+                            spacing: 10
+                            Repeater {
+                                model: printerCard.supplyMarkers
+                                Column {
+                                    required property var modelData
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Math.min(54, Math.max(36, Math.floor(260 / Math.max(1, printerCard.supplyMarkers.length)) - 8))
+                                    spacing: 3
+                                    Rectangle {
+                                        width: parent.width
+                                        height: 6
+                                        radius: 3
+                                        color: panel.dark ? "#3a3938" : "#e5e5ea"
+                                        Rectangle {
+                                            width: Math.max(2, Math.round(parent.width * Math.max(0, Math.min(100, modelData.level)) / 100))
+                                            height: parent.height
+                                            radius: 3
+                                            color: modelData.level <= 15 ? "#ff3b30" : modelData.color
+                                        }
+                                    }
+                                    Words {
+                                        width: parent.width
+                                        horizontalAlignment: Text.AlignHCenter
+                                        text: modelData.level + "%"
+                                        font.pixelSize: 10
+                                        color: modelData.level <= 15 ? "#ff3b30" : panel.quiet
+                                        elide: Text.ElideRight
+                                    }
+                                }
+                            }
                         }
                     }
 
