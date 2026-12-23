@@ -270,10 +270,20 @@ describe("the list", () => {
         const two = [row("a", at(2026, 11, 28), { created: at(2026, 1, 1) }), row("b", at(2026, 1, 1), { created: at(2026, 11, 28) })];
         expect(Notes.sections(two, now, "created", true).map((s: { title: string, rows: { id: string }[] }) => [s.title, s.rows[0].id])).toEqual([["Today", "b"], ["January", "a"]]);
     });
-    test("searching: every word, anywhere", () => {
-        const some = [row("a", now, { plain: "trip plan\npack bags" }), row("b", now, { plain: "plan the party" }), row("c", now, { plain: "bags" })];
+    test("searching: every word, anywhere, plus smart tokens (is:pinned, is:locked, has:checklist, tag:, folder:)", () => {
+        const some = [
+            row("a", now, { plain: "trip plan\npack bags", pinned: true, tags: ["travel"], folder: "Personal" }),
+            row("b", now, { plain: "plan the party", hasChecklist: true, hasUnchecked: true, folder: "Work" }),
+            row("c", now, { plain: "bags", locked: true, pictures: ["pic.png"], folder: "Work/Private" }),
+        ];
         expect(Notes.found(some, "PLAN  ba").map((r: { id: string }) => r.id)).toEqual(["a"]);
         expect(Notes.found(some, "plan").map((r: { id: string }) => r.id)).toEqual(["a", "b"]);
+        expect(Notes.found(some, "is:pinned").map((r: { id: string }) => r.id)).toEqual(["a"]);
+        expect(Notes.found(some, "is:locked").map((r: { id: string }) => r.id)).toEqual(["c"]);
+        expect(Notes.found(some, "has:checklist").map((r: { id: string }) => r.id)).toEqual(["b"]);
+        expect(Notes.found(some, "has:attachments").map((r: { id: string }) => r.id)).toEqual(["c"]);
+        expect(Notes.found(some, "tag:travel").map((r: { id: string }) => r.id)).toEqual(["a"]);
+        expect(Notes.found(some, "folder:work").map((r: { id: string }) => r.id)).toEqual(["b", "c"]);
         expect(Notes.found(some, "  ").length).toBe(3);
     });
     test("how many", () => {
@@ -405,6 +415,9 @@ describe("nested folders and smart folders", () => {
         expect(folded.some((e: any) => e.key === "Projects/2026")).toBe(false);
         expect(Notes.inFolder([r1, r2, r3], "smart:sf1", smarts, now).map((r: any) => r.id)).toEqual(["n1", "n3"]);
         expect(Notes.inFolder([r1, r2, r3], "smart:sf2", smarts, now).map((r: any) => r.id)).toEqual(["n1"]);
+        // Folder prefix and locked smart rules
+        const folderSmart = [{ id: "sf3", name: "In Projects", matchMode: "all", rules: [{ kind: "folder", value: "Projects" }, { kind: "locked", value: "false" }] }];
+        expect(Notes.inFolder([r1, r2, r3], "smart:sf3", folderSmart, now).map((r: any) => r.id)).toEqual(["n1", "n2"]);
         expect(Notes.subfolderFault("2026", "Projects", ["Projects", "Projects/2026"])).toBe("That name is taken.");
         expect(Notes.subfolderFault("2027", "Projects", ["Projects", "Projects/2026"])).toBe("");
     });

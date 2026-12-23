@@ -1117,12 +1117,37 @@ export function sections(rows, now, by, grouped, pinnedApart) {
     return made;
 }
 
-// Every word of what was typed is somewhere in the note.
+// Every word of what was typed is somewhere in the note, plus macOS Notes
+// smart search tokens: is:pinned, is:locked, has:checklist, has:unchecked,
+// has:attachments, tag:<name>, and folder:<name>.
 export function found(rows, query) {
     const words = String(query).toLowerCase().split(/\s+/).filter(word => word !== "");
     if (words.length === 0)
         return rows;
-    return rows.filter(row => words.every(word => row.plain.includes(word)));
+    return rows.filter(row => words.every(word => {
+        if (word === "is:pinned")
+            return !!row.pinned;
+        if (word === "is:locked")
+            return !!row.locked;
+        if (word === "has:checklist" || word === "has:checklists")
+            return !!row.hasChecklist;
+        if (word === "has:unchecked")
+            return !!row.hasUnchecked;
+        if (word === "has:attachment" || word === "has:attachments")
+            return (row.pictures || []).length > 0;
+        if (word.startsWith("tag:")) {
+            const want = word.slice(4).replace(/^#/, "");
+            return want === ""
+                ? (row.tags || []).length > 0
+                : (row.tags || []).some(t => String(t).toLowerCase() === want);
+        }
+        if (word.startsWith("folder:")) {
+            const want = word.slice(7);
+            const f = String(row.folder || "").toLowerCase();
+            return want === "" || f === want || f.endsWith("/" + want) || f.includes(want);
+        }
+        return String(row.plain || "").includes(word);
+    }));
 }
 
 export function countText(count) {
@@ -1161,6 +1186,13 @@ export function matchesSmartRule(row, rule, now) {
     }
     if (kind === "pinned")
         return lowVal === "false" ? !row.pinned : !!row.pinned;
+    if (kind === "locked")
+        return lowVal === "false" ? !row.locked : !!row.locked;
+    if (kind === "folder") {
+        if (lowVal === "") return true;
+        const f = String(row.folder || "").toLowerCase();
+        return f === lowVal || f.startsWith(lowVal + "/");
+    }
     if (kind === "checklists") {
         if (lowVal === "unchecked") return !!row.hasUnchecked;
         if (lowVal === "checked") return !!row.hasChecklist && !row.hasUnchecked;

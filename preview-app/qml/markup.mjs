@@ -390,10 +390,24 @@ export function moved(mark, dx, dy) {
 }
 
 // A mark with one of its handles taken to a point. A side never passes
-// the one across from it.
-export function resized(mark, name, x, y) {
-    if (isLine(mark))
-        return name === "a" ? copy(mark, { x1: x, y1: y }) : copy(mark, { x2: x, y2: y });
+// the one across from it. When `constrain` is true (Shift held) or the mark
+// is a loupe, lines snap to 45° multiples and corner-resized shapes keep 1:1.
+export function resized(mark, name, x, y, constrain = false) {
+    if (isLine(mark)) {
+        let tx = x, ty = y;
+        if (constrain) {
+            const ax = name === "a" ? mark.x2 : mark.x1;
+            const ay = name === "a" ? mark.y2 : mark.y1;
+            const dx = x - ax, dy = y - ay;
+            const len = Math.hypot(dx, dy);
+            if (len > 0) {
+                const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+                tx = Math.round(ax + Math.cos(ang) * len);
+                ty = Math.round(ay + Math.sin(ang) * len);
+            }
+        }
+        return name === "a" ? copy(mark, { x1: tx, y1: ty }) : copy(mark, { x2: tx, y2: ty });
+    }
     const box = bounds(mark);
     const least = mark.kind === "text" ? Math.max(8, (mark.size || 12)) : 1;
     let x1 = box.x, y1 = box.y, x2 = box.x + box.w, y2 = box.y + box.h;
@@ -402,6 +416,15 @@ export function resized(mark, name, x, y) {
     if (mark.kind !== "text") {
         if (name.includes("n")) y1 = Math.min(y, y2 - least);
         if (name.includes("s")) y2 = Math.max(y, y1 + least);
+    }
+    const lockSquare = mark.kind === "loupe" || (constrain && mark.kind !== "text" && name.length === 2);
+    if (lockSquare) {
+        const w = x2 - x1, h = y2 - y1;
+        const side = Math.max(least, Math.max(w, h));
+        if (name.includes("w")) x1 = x2 - side;
+        else x2 = x1 + side;
+        if (name.includes("n")) y1 = y2 - side;
+        else y2 = y1 + side;
     }
     if (mark.kind === "sketch") {
         const sx = box.w > 0 ? (x2 - x1) / box.w : 1, sy = box.h > 0 ? (y2 - y1) / box.h : 1;
@@ -442,6 +465,12 @@ export function styled(mark, key, value) {
         return mark;
     if (key === "ends" && !isLine(mark))
         return mark;
+    if (key === "zoom") {
+        if (mark.kind !== "loupe")
+            return mark;
+        const z = Math.max(1.25, Math.min(4.0, Number(value) || 2.0));
+        return copy(mark, { zoom: z });
+    }
     const more = {};
     more[key] = value;
     return copy(mark, more);
