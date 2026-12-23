@@ -6,6 +6,7 @@ import QtQuick
 import Ambrosia
 import "search_convert.mjs" as Convert
 import "nc_weather.mjs" as NcWeather
+import "clipboard_history.mjs" as ClipHist
 
 // Search (Super+Space, or the magnifier in the menu bar): type to find an
 // app, one of System Settings' panes, a file or a folder, or a sum to work
@@ -291,6 +292,7 @@ PanelWindow {
         { title: "Open Control Center", detail: "System Action", icon: "org.ambrosia.settings", quickKey: "cc", keywords: ["control center", "wifi", "bluetooth", "brightness", "sound"], run: () => Popups.toggleControlCenter(search.home) },
         { title: "Open Notification Center", detail: "System Action", icon: "preferences-desktop-notifications", quickKey: "nc", keywords: ["notification center", "notifications", "widgets", "today"], run: () => Popups.toggleNotificationCenter(search.home) },
         { title: "Clear All Notifications", detail: "Notification Center Action", icon: "preferences-desktop-notifications", quickKey: "cn", keywords: ["clear", "dismiss", "notifications"], run: () => NotificationStore.clearAll() },
+        { title: "Clear Clipboard History", detail: "Spotlight Action", icon: "edit-paste", quickKey: "ccb", keywords: ["clear clipboard", "clipboard", "history", "pasteboard"], run: () => ClipboardHistory.clear() },
         { title: "Compose New Mail", detail: "Mail Action", icon: "org.ambrosia.mail", quickKey: "nm", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "mailto:"]) },
         { title: "Send Message", detail: "Messages Action", icon: "org.ambrosia.messages", quickKey: "sm", keywords: ["send message", "new message", "messages", "chat"], run: () => Session.run(["ambrosia-messages", "--new"]) },
         { title: "New Note", detail: "Notes Action", icon: "org.ambrosia.notes", quickKey: "nn", keywords: ["new note", "notes", "jot", "memo"], run: () => Session.run(["ambrosia-notes", "--new"]) },
@@ -450,6 +452,24 @@ PanelWindow {
                 }
             }
         }
+        // macOS 27 Spotlight Clipboard History (`clip`, `cb`, or matching recent clips).
+        if (!off.includes("clipboard")) {
+            const clipHits = ClipHist.searchClips(ClipboardHistory.entries, query.trim(), Date.now());
+            for (const c of clipHits.items) {
+                found.push({
+                    name: c.preview,
+                    copyValue: c.text,
+                    detail: c.detail,
+                    icon: "edit-paste",
+                    category: "Clipboard",
+                    rank: c.rank,
+                    open: () => {
+                        Session.copyText(c.text);
+                        ClipboardHistory.record(c.text);
+                    }
+                });
+            }
+        }
         if (q.length >= 2 && !off.includes("web") && conv === null && quickInfo === null && answer === undefined && webTarget === null) {
             const rawQ = query.trim();
             found.push({ name: rawQ, detail: "Search the Web", icon: "internet-web-browser", category: "Web Search", rank: 0.05, open: () => Session.open("https://www.google.com/search?q=" + encodeURIComponent(rawQ)) });
@@ -460,7 +480,7 @@ PanelWindow {
         if (sliced.length <= 1) return sliced;
         const top = sliced[0];
         const rest = sliced.slice(1);
-        const order = ["Applications", "Actions", "Websites", "System Settings", "Contacts", "Mail", "Notes", "Events", "Reminders", "Music", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files", "Web Search"];
+        const order = ["Applications", "Actions", "Clipboard", "Websites", "System Settings", "Contacts", "Mail", "Notes", "Events", "Reminders", "Music", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files", "Web Search"];
         rest.sort((a, b) => {
             const ia = order.indexOf(a.category), ib = order.indexOf(b.category);
             return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || (b.rank - a.rank) || a.name.localeCompare(b.name);

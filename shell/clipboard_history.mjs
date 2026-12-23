@@ -1,0 +1,96 @@
+// Pure engine for macOS 27 Spotlight Clipboard History (8-hour rolling buffer).
+
+export const DEFAULT_MAX_ITEMS = 25;
+export const DEFAULT_MAX_CHARS = 8192;
+export const DEFAULT_MAX_AGE_MS = 8 * 60 * 60 * 1000;
+
+export function makePreview(text) {
+    const clean = String(text ?? "").replace(/\s+/g, " ").trim();
+    return clean.length > 96 ? clean.slice(0, 95) + "…" : clean;
+}
+
+export function makeMeta(text) {
+    const s = String(text ?? "");
+    const lines = s.split(/\r?\n/).length;
+    if (lines > 1)
+        return `${lines} lines · ${s.length} chars`;
+    return `${s.length} ${s.length === 1 ? "char" : "chars"}`;
+}
+
+export function formatClipAge(ts, nowMs = Date.now()) {
+    const diffSec = Math.max(0, Math.floor((nowMs - Number(ts || 0)) / 1000));
+    if (diffSec < 60)
+        return "Just now";
+    const mins = Math.floor(diffSec / 60);
+    if (mins < 60)
+        return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    return `${hours}h ago`;
+}
+
+export function pruneClips(entries, nowMs = Date.now(), maxAgeMs = DEFAULT_MAX_AGE_MS) {
+    if (!Array.isArray(entries))
+        return [];
+    return entries.filter(e => e && typeof e.text === "string" && e.text.trim() !== "" && (nowMs - Number(e.ts || 0)) <= maxAgeMs);
+}
+
+export function pushClip(entries, text, nowMs = Date.now(), opts = {}) {
+    const maxItems = opts.maxItems ?? DEFAULT_MAX_ITEMS;
+    const maxChars = opts.maxChars ?? DEFAULT_MAX_CHARS;
+    const maxAgeMs = opts.maxAgeMs ?? DEFAULT_MAX_AGE_MS;
+    const raw = typeof text === "string" ? text : String(text ?? "");
+    if (raw.trim() === "")
+        return pruneClips(entries, nowMs, maxAgeMs);
+    const bounded = raw.length > maxChars ? raw.slice(0, maxChars) : raw;
+    const fresh = pruneClips(entries, nowMs, maxAgeMs).filter(e => e.text !== bounded);
+    const next = [{
+        text: bounded,
+        preview: makePreview(bounded),
+        meta: makeMeta(bounded),
+        ts: nowMs,
+    }].concat(fresh);
+    return next.slice(0, maxItems);
+}
+
+export function parseClipboardQuery(query) {
+    const raw = String(query ?? "").trim();
+    if (!raw)
+        return { explicit: false, filter: "" };
+    const m = raw.match(/^(?:clip|clipboard|cb)(?:\s+(.*))?$/i);
+    if (m)
+        return { explicit: true, filter: (m[1] ?? "").trim().toLowerCase() };
+    return { explicit: false, filter: raw.toLowerCase() };
+}
+
+export function searchClips(entries, query, nowMs = Date.now(), maxAgeMs = DEFAULT_MAX_AGE_MS) {
+    const { explicit, filter } = parseClipboardQuery(query);
+    const live = pruneClips(entries, nowMs, maxAgeMs);
+    if (live.length === 0)
+        return { explicit, items: [] };
+    if (explicit) {
+        const matched = filter === ""
+            ? live
+            : live.filter(e => e.text.toLowerCase().includes(filter));
+        return {
+            explicit: true,
+            items: matched.slice(0, 8).map((e, i) => ({
+                text: e.text,
+                preview: e.preview || makePreview(e.text),
+                detail: `${formatClipAge(e.ts, nowMs)} · ${e.meta || makeMeta(e.text)}`,
+                rank: 9.2 - i * 0.01,
+            })),
+        };
+    }
+    if (filter.length < 3)
+        return { explicit: false, items: [] };
+    const matched = live.filter(e => e.text.toLowerCase().includes(filter));
+    return {
+        explicit: false,
+        items: matched.slice(0, 3).map((e, i) => ({
+            text: e.text,
+            preview: e.preview || makePreview(e.text),
+            detail: `Clipboard · ${formatClipAge(e.ts, nowMs)}`,
+            rank: 1.8 - i * 0.05,
+        })),
+    };
+}

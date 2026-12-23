@@ -39,7 +39,7 @@ QtObject {
             { id: "menubar", name: "Menu Bar", glyph: "menubar", tint: "gray", page: "menubar",
               keywords: ["control center", "menu bar", "clock"] },
             { id: "spotlight", name: "Spotlight", glyph: "spotlight", tint: "blue", page: "spotlight",
-              keywords: ["search", "results", "files", "folders", "calculator"] },
+              keywords: ["search", "results", "clipboard", "files", "folders", "calculator", "quick keys"] },
             { id: "wallpaper", name: "Wallpaper", glyph: "wallpaper", tint: "cyan", page: "wallpaper",
               keywords: ["background", "desktop picture"] },
         ],

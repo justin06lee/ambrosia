@@ -189,6 +189,7 @@ Page {
         Repeater {
             model: [
                 { kind: "apps", name: qsTr("Apps") },
+                { kind: "clipboard", name: qsTr("Clipboard") },
                 { kind: "files", name: qsTr("Files") },
                 { kind: "folders", name: qsTr("Folders") },
             ]
