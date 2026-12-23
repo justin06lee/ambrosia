@@ -259,8 +259,8 @@ export function sorted(processes, key, descending) {
 // Build a depth-first process hierarchy ordered by `sortKey` among siblings.
 // Each returned row carries `depth`, `hasChildren`, and `collapsed`.
 export function hierarchically(processes, sortKey, descending, collapsed) {
-    const byPid = {};
-    const kids = {};
+    const byPid = Object.create(null);
+    const kids = Object.create(null);
     const closed = collapsed || [];
     for (const p of processes) {
         byPid[p.pid] = p;
@@ -274,17 +274,19 @@ export function hierarchically(processes, sortKey, descending, collapsed) {
             roots.push(p);
     }
     const out = [];
-    const visited = {};
-    function markHidden(nodes) {
+    const visited = Object.create(null);
+    function markHidden(nodes, depth) {
+        if (depth > 128) return;
         for (const p of nodes) {
             if (visited[p.pid])
                 continue;
             visited[p.pid] = true;
             if (kids[p.pid] && kids[p.pid].length > 0)
-                markHidden(kids[p.pid]);
+                markHidden(kids[p.pid], depth + 1);
         }
     }
     function walk(nodes, depth) {
+        if (depth > 128) return;
         const ordered = sorted(nodes, sortKey, descending);
         for (const p of ordered) {
             if (visited[p.pid])
@@ -295,7 +297,7 @@ export function hierarchically(processes, sortKey, descending, collapsed) {
             out.push(Object.assign({}, p, { depth: depth, hasChildren: myKids.length > 0, collapsed: isCollapsed }));
             if (myKids.length > 0) {
                 if (isCollapsed)
-                    markHidden(myKids);
+                    markHidden(myKids, depth + 1);
                 else
                     walk(myKids, depth + 1);
             }
@@ -512,7 +514,7 @@ export function formatWatts(watts) {
 // app + renderer/helper energy impact as one row).
 export function foldAppEnergy(processes) {
     const list = processes || [];
-    const byPid = {};
+    const byPid = Object.create(null);
     for (const p of list)
         byPid[p.pid] = p;
 
@@ -521,7 +523,7 @@ export function foldAppEnergy(processes) {
             return null;
         let cur = proc;
         let root = null;
-        const seen = {};
+        const seen = Object.create(null);
         while (cur && !seen[cur.pid]) {
             seen[cur.pid] = true;
             if (cur.icon && cur.icon !== "" && cur.pid !== proc.pid)
@@ -534,9 +536,9 @@ export function foldAppEnergy(processes) {
         return root;
     }
 
-    const folded = {};
+    const folded = Object.create(null);
     const order = [];
-    const childToRoot = {};
+    const childToRoot = Object.create(null);
     for (const p of list) {
         const root = appRootOf(p);
         if (root) {

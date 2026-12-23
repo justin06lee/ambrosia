@@ -142,7 +142,7 @@ function textProps(node, fonts) {
     // without a family is no font: LibreOffice writes such for a font it
     // couldn't name), or by its own.
     const named = a["style:font-name"];
-    const family = (named !== undefined && fonts[named] !== undefined ? fonts[named] : named ?? "") || familyOf(a["fo:font-family"]);
+    const family = (named !== undefined && Object.prototype.hasOwnProperty.call(fonts, named) ? fonts[named] : named ?? "") || familyOf(a["fo:font-family"]);
     if (family)
         out.family = family;
     const size = a["fo:font-size"];
@@ -212,8 +212,9 @@ function paraProps(node) {
     if (!node)
         return out;
     const a = node.a;
-    if (alignments[a["fo:text-align"]])
-        out.align = alignments[a["fo:text-align"]];
+    const alignKey = a["fo:text-align"];
+    if (alignKey !== undefined && Object.prototype.hasOwnProperty.call(alignments, alignKey))
+        out.align = alignments[alignKey];
     if (a["style:contextual-spacing"] !== undefined)
         out.tight = a["style:contextual-spacing"] === "true";
     if (a["fo:break-before"] !== undefined)
@@ -745,7 +746,7 @@ export function parse(parts) {
             if (c.n === "table:table-column") {
                 const width = chain("table-column", c.a["table:style-name"]).reduce((w, one) => one.width ?? w, 0);
                 const times = Math.max(1, Math.min(1000, Number(c.a["table:number-columns-repeated"] ?? "1") || 1));
-                for (let n = 0; n < times; ++n)
+                for (let n = 0; n < times && out.length < 1000; ++n)
                     out.push(width);
             } else if (["table:table-columns", "table:table-header-columns", "table:table-column-group"].includes(c.n)) {
                 columnsOf(c, out);

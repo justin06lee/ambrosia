@@ -510,7 +510,7 @@ export function buildPrintModel(focus, focusStyle, listed, custom, title) {
 // installed across multiple distinct files). Prefers keeping system copies over
 // user copies so "Resolve Automatically" safely moves redundant user copies to Trash.
 export function findDuplicates(families) {
-    const buckets = {};
+    const buckets = Object.create(null);
     for (const fam of (families || [])) {
         for (const st of (fam.styles || [])) {
             const file = st.file || "";
