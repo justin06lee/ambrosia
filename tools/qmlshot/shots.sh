@@ -14,10 +14,12 @@ build=out/build/qmlshot
 shot=$build/qmlshot
 [ -x "$shot" ] || { echo "shots: $shot isn't built (make shell-shots)" >&2; exit 1; }
 
-rm -rf "$build/shell"
-mkdir -p "$build/shell" "$build/wallpapers" out/shots
+rm -rf -- "$build/shell"
+mkdir -p -- "$build/shell" "$build/wallpapers" out/shots
 for file in shell/*; do
-    ln -s "$PWD/$file" "$build/shell/"
+    [ -e "$file" ] || continue
+    case "$file" in *__pycache__) continue ;; esac
+    ln -s -- "$PWD/$file" "$build/shell/"
 done
 for file in shell/*.qml; do
     name=$(basename "$file" .qml)
@@ -41,27 +43,40 @@ for name in nectar-day nectar-night; do
 done
 
 if [ $# -gt 0 ]; then
-    sheets=
-    for name in "$@"; do
-        sheets="$sheets tools/qmlshot/sheets/$name.qml"
+    i=0
+    total=$#
+    echo "shots: $total sheets, light and dark"
+    for arg in "$@"; do
+        i=$((i + 1))
+        sheet="tools/qmlshot/sheets/$arg.qml"
+        name=$(basename -- "$sheet" .qml)
+        for mode in light dark; do
+            dark=
+            [ "$mode" = dark ] && dark=--dark
+            "$shot" "$sheet" "out/shots/shell-$name-$mode.png" --import dist/qml --import tools/qmlshot/stubs \
+                --wallpapers "$build/wallpapers" $dark 2>&1 | grep -v 'qt.qpa.fonts' >&2 || true
+            [ -s "out/shots/shell-$name-$mode.png" ] || { echo "shots: $name ($mode) wasn't drawn" >&2; exit 1; }
+        done
+        echo "[$i/$total] out/shots/shell-$name-light.png out/shots/shell-$name-dark.png"
     done
 else
-    sheets=$(ls tools/qmlshot/sheets/*.qml)
-fi
-total=$(echo $sheets | wc -w | tr -d ' ')
-echo "shots: $total sheets, light and dark"
-count=0
-for sheet in $sheets; do
-    count=$((count + 1))
-    name=$(basename "$sheet" .qml)
-    for mode in light dark; do
-        dark=
-        [ "$mode" = dark ] && dark=--dark
-        # Qt says so on every run where Inter isn't installed (a Mac).
-        "$shot" "$sheet" "out/shots/shell-$name-$mode.png" --import dist/qml --import tools/qmlshot/stubs \
-            --wallpapers "$build/wallpapers" $dark 2>&1 | grep -v 'qt.qpa.fonts' >&2 || true
-        [ -s "out/shots/shell-$name-$mode.png" ] || { echo "shots: $name ($mode) wasn't drawn" >&2; exit 1; }
+    set -- tools/qmlshot/sheets/*.qml
+    total=$#
+    echo "shots: $total sheets, light and dark"
+    count=0
+    for sheet in "$@"; do
+        [ -f "$sheet" ] || continue
+        count=$((count + 1))
+        name=$(basename -- "$sheet" .qml)
+        for mode in light dark; do
+            dark=
+            [ "$mode" = dark ] && dark=--dark
+            # Qt says so on every run where Inter isn't installed (a Mac).
+            "$shot" "$sheet" "out/shots/shell-$name-$mode.png" --import dist/qml --import tools/qmlshot/stubs \
+                --wallpapers "$build/wallpapers" $dark 2>&1 | grep -v 'qt.qpa.fonts' >&2 || true
+            [ -s "out/shots/shell-$name-$mode.png" ] || { echo "shots: $name ($mode) wasn't drawn" >&2; exit 1; }
+        done
+        echo "[$count/$total] out/shots/shell-$name-light.png out/shots/shell-$name-dark.png"
     done
-    echo "[$count/$total] out/shots/shell-$name-light.png out/shots/shell-$name-dark.png"
-done
+fi
 echo "shots: done"
