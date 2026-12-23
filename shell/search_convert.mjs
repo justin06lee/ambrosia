@@ -1,6 +1,10 @@
 // Pure Spotlight math evaluator and unit converter (no dependencies; runs in QML & Bun).
 
-const LENGTH = {
+function nullMap(obj) {
+    return Object.assign(Object.create(null), obj);
+}
+
+const LENGTH = nullMap({
     nm: { factor: 1e-9, label: "nm" }, nanometer: { factor: 1e-9, label: "nm" }, nanometers: { factor: 1e-9, label: "nm" },
     um: { factor: 1e-6, label: "µm" }, "µm": { factor: 1e-6, label: "µm" }, micrometer: { factor: 1e-6, label: "µm" }, micrometers: { factor: 1e-6, label: "µm" },
     mm: { factor: 0.001, label: "mm" }, millimeter: { factor: 0.001, label: "mm" }, millimeters: { factor: 0.001, label: "mm" },
@@ -14,9 +18,9 @@ const LENGTH = {
     nmi: { factor: 1852, label: "nmi" },
     au: { factor: 149597870700, label: "AU" },
     ly: { factor: 9460730472580800, label: "ly" },
-};
+});
 
-const MASS = {
+const MASS = nullMap({
     ug: { factor: 1e-6, label: "µg" }, mcg: { factor: 1e-6, label: "µg" }, "µg": { factor: 1e-6, label: "µg" },
     mg: { factor: 0.001, label: "mg" },
     ct: { factor: 0.2, label: "ct" }, carat: { factor: 0.2, label: "ct" }, carats: { factor: 0.2, label: "ct" },
@@ -28,9 +32,9 @@ const MASS = {
     st: { factor: 6350.29318, label: "st" }, stone: { factor: 6350.29318, label: "st" },
     t: { factor: 1000000, label: "t" }, tonne: { factor: 1000000, label: "t" }, tonnes: { factor: 1000000, label: "t" },
     ton: { factor: 907184.74, label: "ton" }, tons: { factor: 907184.74, label: "ton" },
-};
+});
 
-const VOLUME = {
+const VOLUME = nullMap({
     ml: { factor: 1, label: "mL" }, cc: { factor: 1, label: "mL" }, milliliter: { factor: 1, label: "mL" }, milliliters: { factor: 1, label: "mL" },
     l: { factor: 1000, label: "L" }, liter: { factor: 1000, label: "L" }, liters: { factor: 1000, label: "L" }, litre: { factor: 1000, label: "L" }, litres: { factor: 1000, label: "L" },
     tsp: { factor: 4.92892159375, label: "tsp" }, teaspoon: { factor: 4.92892159375, label: "tsp" }, teaspoons: { factor: 4.92892159375, label: "tsp" },
@@ -40,26 +44,26 @@ const VOLUME = {
     pt: { factor: 473.176473, label: "pt" }, pint: { factor: 473.176473, label: "pt" }, pints: { factor: 473.176473, label: "pt" },
     qt: { factor: 946.352946, label: "qt" }, quart: { factor: 946.352946, label: "qt" }, quarts: { factor: 946.352946, label: "qt" },
     gal: { factor: 3785.411784, label: "gal" }, gallon: { factor: 3785.411784, label: "gal" }, gallons: { factor: 3785.411784, label: "gal" },
-};
+});
 
-const DATA = {
+const DATA = nullMap({
     bit: { factor: 0.125, label: "bit" }, bits: { factor: 0.125, label: "bits" },
     kbit: { factor: 125, label: "kbit" }, mbit: { factor: 125000, label: "Mbit" }, gbit: { factor: 125000000, label: "Gbit" },
     b: { factor: 1, label: "B" }, byte: { factor: 1, label: "B" }, bytes: { factor: 1, label: "B" },
     kb: { factor: 1e3, label: "KB" }, mb: { factor: 1e6, label: "MB" }, gb: { factor: 1e9, label: "GB" }, tb: { factor: 1e12, label: "TB" }, pb: { factor: 1e15, label: "PB" },
     kib: { factor: 1024, label: "KiB" }, mib: { factor: 1024 ** 2, label: "MiB" }, gib: { factor: 1024 ** 3, label: "GiB" }, tib: { factor: 1024 ** 4, label: "TiB" }, pib: { factor: 1024 ** 5, label: "PiB" },
-};
+});
 
-const SPEED = {
+const SPEED = nullMap({
     "m/s": { factor: 1, label: "m/s" }, mps: { factor: 1, label: "m/s" },
     "ft/s": { factor: 0.3048, label: "ft/s" }, fps: { factor: 0.3048, label: "ft/s" },
     "km/h": { factor: 1 / 3.6, label: "km/h" }, kph: { factor: 1 / 3.6, label: "km/h" }, kmh: { factor: 1 / 3.6, label: "km/h" },
     mph: { factor: 0.44704, label: "mph" },
     kn: { factor: 1852 / 3600, label: "kn" }, knot: { factor: 1852 / 3600, label: "kn" }, knots: { factor: 1852 / 3600, label: "kn" },
     mach: { factor: 340.29, label: "Mach" },
-};
+});
 
-const AREA = {
+const AREA = nullMap({
     mm2: { factor: 1e-6, label: "mm²" }, cm2: { factor: 1e-4, label: "cm²" },
     m2: { factor: 1, label: "m²" }, sqm: { factor: 1, label: "m²" }, "sq m": { factor: 1, label: "m²" },
     km2: { factor: 1e6, label: "km²" }, "sq km": { factor: 1e6, label: "km²" },
@@ -70,9 +74,9 @@ const AREA = {
     pyeong: { factor: 3.305785124, label: "pyeong" }, "평": { factor: 3.305785124, label: "평" },
     acre: { factor: 4046.8564224, label: "acres" }, acres: { factor: 4046.8564224, label: "acres" },
     ha: { factor: 10000, label: "ha" }, hectare: { factor: 10000, label: "ha" }, hectares: { factor: 10000, label: "ha" },
-};
+});
 
-const TIME = {
+const TIME = nullMap({
     ns: { factor: 1e-9, label: "ns" }, nanosecond: { factor: 1e-9, label: "ns" }, nanoseconds: { factor: 1e-9, label: "ns" },
     us: { factor: 1e-6, label: "µs" }, "µs": { factor: 1e-6, label: "µs" }, microsecond: { factor: 1e-6, label: "µs" }, microseconds: { factor: 1e-6, label: "µs" },
     ms: { factor: 0.001, label: "ms" }, millisecond: { factor: 0.001, label: "ms" }, milliseconds: { factor: 0.001, label: "ms" },
@@ -83,16 +87,16 @@ const TIME = {
     wk: { factor: 604800, label: "weeks" }, week: { factor: 604800, label: "weeks" }, weeks: { factor: 604800, label: "weeks" },
     mo: { factor: 2629746, label: "months" }, month: { factor: 2629746, label: "months" }, months: { factor: 2629746, label: "months" },
     yr: { factor: 31557600, label: "years" }, year: { factor: 31557600, label: "years" }, years: { factor: 31557600, label: "years" },
-};
+});
 
-const ANGLE = {
+const ANGLE = nullMap({
     deg: { factor: 1, label: "°" }, degree: { factor: 1, label: "°" }, degrees: { factor: 1, label: "°" },
     rad: { factor: 180 / Math.PI, label: "rad" }, radian: { factor: 180 / Math.PI, label: "rad" }, radians: { factor: 180 / Math.PI, label: "rad" },
     grad: { factor: 0.9, label: "grad" }, gon: { factor: 0.9, label: "grad" },
     turn: { factor: 360, label: "turns" }, turns: { factor: 360, label: "turns" }, rev: { factor: 360, label: "rev" },
-};
+});
 
-const ENERGY = {
+const ENERGY = nullMap({
     j: { factor: 1, label: "J" }, joule: { factor: 1, label: "J" }, joules: { factor: 1, label: "J" },
     kj: { factor: 1000, label: "kJ" }, kilojoule: { factor: 1000, label: "kJ" }, kilojoules: { factor: 1000, label: "kJ" },
     mj: { factor: 1e6, label: "MJ" },
@@ -102,9 +106,9 @@ const ENERGY = {
     kwh: { factor: 3600000, label: "kWh" },
     btu: { factor: 1055.05585, label: "BTU" },
     ev: { factor: 1.602176634e-19, label: "eV" },
-};
+});
 
-const PRESSURE = {
+const PRESSURE = nullMap({
     pa: { factor: 1, label: "Pa" },
     hpa: { factor: 100, label: "hPa" }, mbar: { factor: 100, label: "mbar" },
     kpa: { factor: 1000, label: "kPa" },
@@ -114,27 +118,27 @@ const PRESSURE = {
     atm: { factor: 101325, label: "atm" },
     mmhg: { factor: 133.322368, label: "mmHg" }, torr: { factor: 133.322368, label: "mmHg" },
     inhg: { factor: 3386.389, label: "inHg" },
-};
+});
 
-const POWER = {
+const POWER = nullMap({
     w: { factor: 1, label: "W" }, watt: { factor: 1, label: "W" }, watts: { factor: 1, label: "W" },
     kw: { factor: 1000, label: "kW" }, kilowatt: { factor: 1000, label: "kW" }, kilowatts: { factor: 1000, label: "kW" },
     mw: { factor: 1000000, label: "MW" },
     gw: { factor: 1e9, label: "GW" },
     hp: { factor: 745.699872, label: "hp" }, horsepower: { factor: 745.699872, label: "hp" },
     "btu/h": { factor: 0.29307107, label: "BTU/h" },
-};
+});
 
-const FREQUENCY = {
+const FREQUENCY = nullMap({
     hz: { factor: 1, label: "Hz" }, hertz: { factor: 1, label: "Hz" },
     khz: { factor: 1e3, label: "kHz" },
     mhz: { factor: 1e6, label: "MHz" },
     ghz: { factor: 1e9, label: "GHz" },
     thz: { factor: 1e12, label: "THz" },
     rpm: { factor: 1 / 60, label: "RPM" },
-};
+});
 
-const DATA_RATE = {
+const DATA_RATE = nullMap({
     bps: { factor: 0.125, label: "bps" },
     kbps: { factor: 125, label: "kbps" },
     mbps: { factor: 125000, label: "Mbps" },
@@ -145,25 +149,25 @@ const DATA_RATE = {
     "mb/s": { factor: 1e6, label: "MB/s" },
     "gb/s": { factor: 1e9, label: "GB/s" },
     "tb/s": { factor: 1e12, label: "TB/s" },
-};
+});
 
 const GROUPS = [LENGTH, MASS, VOLUME, DATA, DATA_RATE, SPEED, AREA, TIME, ANGLE, ENERGY, PRESSURE, POWER, FREQUENCY];
 
-const TEMP = {
+const TEMP = nullMap({
     c: "c", "°c": "c", celsius: "c",
     f: "f", "°f": "f", fahrenheit: "f",
     k: "k", kelvin: "k",
-};
+});
 
-const DEFAULT_RATES = {
+const DEFAULT_RATES = nullMap({
     EUR: 1, USD: 1.08, GBP: 0.85, JPY: 162, KRW: 1480, CAD: 1.48, AUD: 1.65,
     CHF: 0.96, CNY: 7.82, HKD: 8.42, SGD: 1.45, TWD: 34.8, INR: 90.5,
     MXN: 18.6, BRL: 5.55, SEK: 11.3, NOK: 11.6, DKK: 7.46, NZD: 1.79,
     THB: 37.2, VND: 27400, PHP: 62.5, IDR: 17100, MYR: 4.82, PLN: 4.28,
     TRY: 37.5, AED: 3.97, SAR: 4.05, ZAR: 19.6, ILS: 3.95, CZK: 25.1, HUF: 405,
-};
+});
 
-const CURRENCY_ALIASES = {
+const CURRENCY_ALIASES = nullMap({
     $: "USD", usd: "USD", dollar: "USD", dollars: "USD",
     "€": "EUR", eur: "EUR", euro: "EUR", euros: "EUR",
     "£": "GBP", gbp: "GBP",
@@ -177,9 +181,9 @@ const CURRENCY_ALIASES = {
     pln: "PLN", zloty: "PLN", try: "TRY", lira: "TRY", aed: "AED", dirham: "AED",
     sar: "SAR", riyal: "SAR", zar: "ZAR", rand: "ZAR", ils: "ILS", shekel: "ILS",
     czk: "CZK", koruna: "CZK", huf: "HUF", forint: "HUF",
-};
+});
 
-const ZERO_DECIMAL_CURRENCIES = { JPY: true, KRW: true, VND: true, IDR: true, HUF: true };
+const ZERO_DECIMAL_CURRENCIES = nullMap({ JPY: true, KRW: true, VND: true, IDR: true, HUF: true });
 
 function resolveCurrency(token, rates) {
     const t = String(token ?? "").trim();
@@ -218,7 +222,7 @@ function convertTemp(value, fromKey, toKey) {
     return { out: c + 273.15, label: "K" };
 }
 
-const IMPLICIT_TARGET = {
+const IMPLICIT_TARGET = nullMap({
     km: "mi", kilometers: "mi", kilometer: "mi",
     mi: "km", miles: "km", mile: "km",
     m: "ft", meters: "ft", meter: "ft",
@@ -249,7 +253,7 @@ const IMPLICIT_TARGET = {
     psi: "bar",
     bar: "psi",
     hpa: "inhg",
-};
+});
 
 export function convertUnits(raw, rates = null, prefs = null) {
     const s = String(raw ?? "").trim();
@@ -261,7 +265,7 @@ export function convertUnits(raw, rates = null, prefs = null) {
         const fromCode = resolveCurrency(symCur[1], rates);
         const toCode = resolveCurrency(symCur[3], rates);
         const val = parseFloat(symCur[2].replace(/,/g, ""));
-        const table = Object.assign({}, DEFAULT_RATES, rates || {});
+        const table = Object.assign(Object.create(null), DEFAULT_RATES, rates || {});
         if (fromCode && toCode && fromCode !== toCode && Number.isFinite(val) && table[fromCode] > 0 && table[toCode] > 0) {
             const converted = (val / table[fromCode]) * table[toCode];
             const ans = formatMoney(converted, toCode);
@@ -335,7 +339,7 @@ export function convertUnits(raw, rates = null, prefs = null) {
     const fromCode = resolveCurrency(m[2], rates);
     const toCode = resolveCurrency(m[3], rates);
     if (fromCode && toCode && fromCode !== toCode) {
-        const table = Object.assign({}, DEFAULT_RATES, rates || {});
+        const table = Object.assign(Object.create(null), DEFAULT_RATES, rates || {});
         if (table[fromCode] > 0 && table[toCode] > 0) {
             const converted = (value / table[fromCode]) * table[toCode];
             const ans = formatMoney(converted, toCode);
@@ -374,13 +378,13 @@ export function parseLocalItems(text) {
     return out;
 }
 
-const MATH_FUNCS = {
+const MATH_FUNCS = nullMap({
     sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
     sin: Math.sin, cos: Math.cos, tan: Math.tan,
     asin: Math.asin, acos: Math.acos, atan: Math.atan,
     ln: Math.log, log: Math.log10, log10: Math.log10, log2: Math.log2,
     floor: Math.floor, ceil: Math.ceil, round: Math.round, exp: Math.exp,
-};
+});
 
 export function evaluateMath(raw) {
     const trimmed = String(raw ?? "").trim();
@@ -423,35 +427,42 @@ export function evaluateMath(raw) {
     }
 
     let at = 0;
+    let recDepth = 0;
+    const MAX_DEPTH = 64;
     const peek = () => src[at];
     function atom() {
-        if (peek() === "(") {
-            at++;
-            const val = sum();
-            if (peek() !== ")") throw 0;
-            at++;
-            return val;
-        }
-        const ident = /^[a-zA-Z][a-zA-Z0-9]*/.exec(src.slice(at));
-        if (ident) {
-            const name = ident[0].toLowerCase();
-            at += ident[0].length;
-            if (name === "pi") return Math.PI;
-            if (name === "tau") return Math.PI * 2;
-            if (name === "e") return Math.E;
-            if (MATH_FUNCS[name] && peek() === "(") {
+        if (++recDepth > MAX_DEPTH) throw 0;
+        try {
+            if (peek() === "(") {
                 at++;
-                const arg = sum();
+                const val = sum();
                 if (peek() !== ")") throw 0;
                 at++;
-                return MATH_FUNCS[name](arg);
+                return val;
             }
-            throw 0;
+            const ident = /^[a-zA-Z][a-zA-Z0-9]*/.exec(src.slice(at));
+            if (ident) {
+                const name = ident[0].toLowerCase();
+                at += ident[0].length;
+                if (name === "pi") return Math.PI;
+                if (name === "tau") return Math.PI * 2;
+                if (name === "e") return Math.E;
+                if (MATH_FUNCS[name] && peek() === "(") {
+                    at++;
+                    const arg = sum();
+                    if (peek() !== ")") throw 0;
+                    at++;
+                    return MATH_FUNCS[name](arg);
+                }
+                throw 0;
+            }
+            const num = /^(\d+\.?\d*|\.\d+)/.exec(src.slice(at));
+            if (!num) throw 0;
+            at += num[0].length;
+            return parseFloat(num[0]);
+        } finally {
+            --recDepth;
         }
-        const num = /^(\d+\.?\d*|\.\d+)/.exec(src.slice(at));
-        if (!num) throw 0;
-        at += num[0].length;
-        return parseFloat(num[0]);
     }
     function primary() {
         let val = atom();
@@ -462,11 +473,16 @@ export function evaluateMath(raw) {
         return val;
     }
     function unary() {
-        if (peek() === "-") { at++; return -unary(); }
-        if (peek() === "+") { at++; return unary(); }
-        const base = primary();
-        if (peek() === "^") { at++; return Math.pow(base, unary()); }
-        return base;
+        if (++recDepth > MAX_DEPTH) throw 0;
+        try {
+            if (peek() === "-") { at++; return -unary(); }
+            if (peek() === "+") { at++; return unary(); }
+            const base = primary();
+            if (peek() === "^") { at++; return Math.pow(base, unary()); }
+            return base;
+        } finally {
+            --recDepth;
+        }
     }
     function product() {
         let val = unary();
@@ -495,7 +511,7 @@ export function evaluateMath(raw) {
     }
 }
 
-const WORLD_CITIES = {
+const WORLD_CITIES = nullMap({
     utc: { name: "UTC", tz: "UTC" }, gmt: { name: "GMT", tz: "UTC" },
     pst: { name: "Pacific Time", tz: "America/Los_Angeles" }, pdt: { name: "Pacific Time", tz: "America/Los_Angeles" }, pt: { name: "Pacific Time", tz: "America/Los_Angeles" },
     mst: { name: "Mountain Time", tz: "America/Denver" }, mdt: { name: "Mountain Time", tz: "America/Denver" }, mt: { name: "Mountain Time", tz: "America/Denver" },
@@ -570,7 +586,7 @@ const WORLD_CITIES = {
     nzst: { name: "New Zealand Time", tz: "Pacific/Auckland" }, nzdt: { name: "New Zealand Time", tz: "Pacific/Auckland" },
     eet: { name: "Eastern European Time", tz: "Europe/Athens" },
     wet: { name: "Western European Time", tz: "Europe/Lisbon" },
-};
+});
 
 function tzOffsetMinutes(date, timeZone) {
     const parts = {};
@@ -638,12 +654,12 @@ function isoWeekNumber(date) {
     return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
 }
 
-const MONTH_MAP = {
+const MONTH_MAP = nullMap({
     jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
     apr: 4, april: 4, may: 5, jun: 6, june: 6,
     jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9, september: 9,
     oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
-};
+});
 
 function parseNaturalDateUtc(expr, mode, todayDate) {
     const iso = expr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -1166,7 +1182,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     // Common TCP/UDP port quick lookup (e.g. "port 22", "port 443", "port 5432", "port ssh", "port postgres")
     const portM = s.match(/^port\s+([a-z0-9\-_]{1,20})$/i);
     if (portM) {
-        const WELL_KNOWN_PORTS = {
+        const WELL_KNOWN_PORTS = nullMap({
             "20": ["FTP Data", "TCP"], "21": ["FTP Control", "TCP"], "22": ["SSH / SFTP", "TCP"],
             "23": ["Telnet", "TCP"], "25": ["SMTP", "TCP"], "53": ["DNS", "TCP/UDP"],
             "67": ["DHCP Server", "UDP"], "68": ["DHCP Client", "UDP"], "80": ["HTTP", "TCP"],
@@ -1183,16 +1199,16 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             "8000": ["HTTP Alt / Dev", "TCP"], "8080": ["HTTP Proxy / Alt", "TCP"],
             "8443": ["HTTPS Alt", "TCP"], "9090": ["Prometheus", "TCP"], "9092": ["Kafka", "TCP"],
             "11434": ["Ollama", "TCP"], "27017": ["MongoDB", "TCP"], "51820": ["WireGuard", "UDP"],
-        };
+        });
         const q = portM[1].toLowerCase();
-        const portAliases = {
+        const portAliases = nullMap({
             ssh: "22", sftp: "22", ftp: "21", smtp: "25", dns: "53", http: "80", https: "443",
             ntp: "123", imap: "143", imaps: "993", smb: "445", samba: "445", cups: "631",
             mysql: "3306", mariadb: "3306", rdp: "3389", mdns: "5353", bonjour: "5353",
             postgres: "5432", postgresql: "5432", amqp: "5672", rabbitmq: "5672", vnc: "5900",
             redis: "6379", valkey: "6379", k8s: "6443", kubernetes: "6443", kafka: "9092",
             ollama: "11434", mongo: "27017", mongodb: "27017", wireguard: "51820", wg: "51820",
-        };
+        });
         const portNum = /^\d+$/.test(q) ? q : (portAliases[q] || "");
         const pInfo = portNum ? WELL_KNOWN_PORTS[portNum] : null;
         if (pInfo) {
@@ -1273,7 +1289,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const cronM = s.match(/^cron\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)$/i);
     if (cronM) {
         const [, min, hr, dom, mon, dow] = cronM;
-        const DOW = { "0": "Sun", "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" };
+        const DOW = nullMap({ "0": "Sun", "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" });
         const fmtDow = (v) => {
             if (v === "*") return "";
             if (v === "1-5") return "Mon–Fri";
@@ -1864,14 +1880,14 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     // Bidirectional International Morse Code: "morse SOS", "morse ... --- ..."
     const morseM = s.match(/^morse\s+(.+)$/i);
     if (morseM) {
-        const TO_MORSE = {
+        const TO_MORSE = nullMap({
             A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....",
             I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.",
             Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-",
             Y: "-.--", Z: "--..", "0": "-----", "1": ".----", "2": "..---", "3": "...--",
             "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.",
-        };
-        const FROM_MORSE = {};
+        });
+        const FROM_MORSE = Object.create(null);
         for (const k of Object.keys(TO_MORSE)) FROM_MORSE[TO_MORSE[k]] = k;
         const body = morseM[1].trim();
         if (/^[.\-/\s]+$/.test(body) && /[.-]/.test(body)) {
