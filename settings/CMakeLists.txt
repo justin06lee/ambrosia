@@ -158,6 +158,7 @@ qt_add_qml_module(ambrosia-settings
         qml/PrivacyPage.qml
         qml/PrivacyAppsPage.qml
         qml/KeyboardPage.qml
+        qml/KeyboardShortcutsSheet.qml
         qml/MousePage.qml
         qml/TrackpadPage.qml
         qml/PrintersPage.qml

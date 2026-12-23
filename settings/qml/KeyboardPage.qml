@@ -120,7 +120,6 @@ Page {
             }
         }
         Item {
-            visible: App.hasModule("kcm_keys")
             width: parent.width
             height: 44
             PushButton {
@@ -128,7 +127,7 @@ Page {
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Keyboard Shortcuts…")
-                onClicked: App.openModule("kcm_keys")
+                onClicked: shortcutsSheet.open = true
             }
         }
     }
@@ -450,5 +449,10 @@ Page {
                 onClicked: dictLangSheet.accepted()
             }
         ]
+    }
+
+    KeyboardShortcutsSheet {
+        id: shortcutsSheet
+        settings: page.settings
     }
 }
