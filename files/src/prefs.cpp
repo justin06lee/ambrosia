@@ -26,7 +26,18 @@ const QStringList defaultSidebar{u"recents"_s, u"shared"_s, u"applications"_s, u
 // The home Trash, as KDE's trash names it in ktrashrc.
 QString trashGroup()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/Trash"_s;
+    QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (data.isEmpty())
+        data = QDir::homePath() + u"/.local/share"_s;
+    return data + u"/Trash"_s;
+}
+
+QString filesConfPath()
+{
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + u"/.config"_s;
+    return cfg + u"/ambrosia/files.conf"_s;
 }
 
 }
@@ -45,7 +56,7 @@ Prefs *Prefs::create(QQmlEngine *, QJSEngine *)
 
 Prefs::Prefs(QObject *parent)
     : QObject(parent)
-    , m_settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/ambrosia/files.conf"_s, QSettings::IniFormat)
+    , m_settings(filesConfPath(), QSettings::IniFormat)
 {
 }
 
@@ -268,10 +279,16 @@ void Prefs::setArchiveRevealExpanded(bool on)
 QString Prefs::archiveDestinationDir(const QString &archivePath) const
 {
     const QString where = archiveExpandInto();
-    if (where == "downloads"_L1)
-        return QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
-    if (where == "desktop"_L1)
-        return QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    if (where == "downloads"_L1) {
+        const QString dl = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+        if (!dl.isEmpty())
+            return dl;
+    }
+    if (where == "desktop"_L1) {
+        const QString dt = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+        if (!dt.isEmpty())
+            return dt;
+    }
     return QFileInfo(archivePath).canonicalPath();
 }
 
