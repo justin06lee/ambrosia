@@ -179,6 +179,17 @@ Window {
         else
             App.copyText(infoFamily.family);
     }
+    function copySampleText() {
+        if (customSample !== "") {
+            App.copyText(customSample);
+            return;
+        }
+        if (infoFamily) {
+            App.copyText(opened === "" && view === "samples" ? Book.line(infoFamily) : Book.specimen(infoFamily));
+            return;
+        }
+        App.copyText("ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n1234567890");
+    }
     function move(by) {
         if (listedFamilies.length === 0)
             return;
@@ -546,6 +557,7 @@ Window {
     Shortcut { sequences: ["Ctrl+-", "Meta+-"]; onActivated: win.act("smaller", () => win.setSize(win.size - 0.1)); onActivatedAmbiguously: win.act("smaller", () => win.setSize(win.size - 0.1)) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("info", () => win.infoShown = !win.infoShown); onActivatedAmbiguously: win.act("info", () => win.infoShown = !win.infoShown) }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !toolbar.search.editing && win.infoFamily !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
+    Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: !toolbar.search.editing; onActivated: win.act("copySample", win.copySampleText); onActivatedAmbiguously: win.act("copySample", win.copySampleText) }
     Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown); onActivatedAmbiguously: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown) }
     Shortcut { sequences: ["Ctrl+Alt+Right", "Meta+Alt+Right"]; enabled: win.opened !== ""; onActivated: win.act("nextFace", () => win.step(1)); onActivatedAmbiguously: win.act("nextFace", () => win.step(1)) }
     Shortcut { sequences: ["Ctrl+Alt+Left", "Meta+Alt+Left"]; enabled: win.opened !== ""; onActivated: win.act("prevFace", () => win.step(-1)); onActivatedAmbiguously: win.act("prevFace", () => win.step(-1)) }

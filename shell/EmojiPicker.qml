@@ -148,6 +148,7 @@ Item {
         }
     }
     property bool copiedToast: false
+    property string copiedToastText: "Copied"
     Timer {
         id: copiedTimer
         interval: 900
@@ -165,6 +166,16 @@ Item {
     function copyCurrent() {
         if (!currentCell) return;
         Session.copyText(currentCell.emoji);
+        copiedToastText = "Copied";
+        copiedToast = true;
+        copiedTimer.restart();
+    }
+    function copyCodepoint() {
+        if (!currentCell) return;
+        const cp = codepointLabel(currentCell.emoji);
+        if (!cp) return;
+        Session.copyText(cp);
+        copiedToastText = "Copied " + cp;
         copiedToast = true;
         copiedTimer.restart();
     }
@@ -517,7 +528,8 @@ Item {
                             break;
                         }
                         if (command && event.key === Qt.Key_C) {
-                            if (selectedText !== "") Session.copyText(selectedText);
+                            if (event.modifiers & Qt.AltModifier) panel.copyCodepoint();
+                            else if (selectedText !== "") Session.copyText(selectedText);
                             else panel.copyCurrent();
                             break;
                         }
@@ -753,7 +765,7 @@ Item {
                 }
             }
             Label {
-                text: panel.copiedToast ? "Copied" : (panel.currentCell ? panel.titleCase(panel.currentCell.name) : "")
+                text: panel.copiedToast ? panel.copiedToastText : (panel.currentCell ? panel.titleCase(panel.currentCell.name) : "")
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 color: panel.copiedToast ? Theme.accent.bg : Theme.color.label.primary
@@ -766,6 +778,12 @@ Item {
                 font.pixelSize: 10
                 font.features: ({ "tnum": 1 })
                 color: Theme.color.label.secondary
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: panel.copyCodepoint()
+                }
             }
         }
     }
@@ -788,7 +806,7 @@ Item {
         opacity: panel.wanted === "" ? 1 : 0.35
 
         readonly property var tabsModel: {
-            if (panel.symbolsMode) return panel.mappedSymbolGroups;
+            if (panel.symbolsMode) return panel.wanted === "" ? panel.sections : panel.mappedSymbolGroups;
             return panel.wanted === "" ? panel.sections : (panel.groups.length > 0 ? [{ glyph: "clock" }].concat(panel.groups) : []);
         }
 
