@@ -72,6 +72,8 @@ Window {
     }
     function accept() {
         const button = shown.find(each => each.primary) ?? shown[shown.length - 1];
+        if (!button)
+            return;
         if (secret && input.text === "" && !button.cancel)
             return;
         answer(button.role);
@@ -162,13 +164,13 @@ Window {
                 && (event.key === Qt.Key_W || event.key === Qt.Key_Period)
 
             Image {
-                visible: alert.icon !== ""
+                visible: alert.icon !== "" && /^[a-z0-9._-]+$/i.test(alert.icon)
                 x: alert.centered ? 98 : 20
                 y: 20
                 width: 64
                 height: 64
                 sourceSize: Qt.size(128, 128)
-                source: alert.icon ? "file:///usr/share/icons/Ambrosia/apps/scalable/" + alert.icon + ".svg" : ""
+                source: /^[a-z0-9._-]+$/i.test(alert.icon) ? ("file:///usr/share/icons/Ambrosia/apps/scalable/" + encodeURIComponent(alert.icon) + ".svg") : ""
             }
             Column {
                 id: column
@@ -240,6 +242,12 @@ Window {
                         anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter }
                         width: 16
                         height: 16
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: alert.showSecret ? "Hide password" : "Show password"
+                        Keys.onSpacePressed: alert.showSecret = !alert.showSecret
+                        Keys.onReturnPressed: alert.showSecret = !alert.showSecret
+                        Keys.onEnterPressed: alert.showSecret = !alert.showSecret
                         property bool shown: alert.showSecret
                         property color ink: alert.dark ? "#9e9c9a" : "#6e6e73"
                         onShownChanged: requestPaint()
@@ -296,6 +304,16 @@ Window {
                             Accessible.name: told.text
                             Keys.onSpacePressed: alert.answer(button.told.role)
                             Keys.onReturnPressed: alert.answer(button.told.role)
+                            Keys.onEnterPressed: alert.answer(button.told.role)
+                            Rectangle {
+                                visible: button.activeFocus
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                radius: parent.radius + 3
+                                color: "transparent"
+                                border.width: 2.5
+                                border.color: alert.focusRing
+                            }
                             Rectangle {
                                 anchors.fill: parent
                                 radius: parent.radius
@@ -341,6 +359,16 @@ Window {
                             Accessible.name: told.text
                             Keys.onSpacePressed: alert.answer(stackButton.told.role)
                             Keys.onReturnPressed: alert.answer(stackButton.told.role)
+                            Keys.onEnterPressed: alert.answer(stackButton.told.role)
+                            Rectangle {
+                                visible: stackButton.activeFocus
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                radius: parent.radius + 3
+                                color: "transparent"
+                                border.width: 2.5
+                                border.color: alert.focusRing
+                            }
                             Rectangle {
                                 anchors.fill: parent
                                 radius: parent.radius
