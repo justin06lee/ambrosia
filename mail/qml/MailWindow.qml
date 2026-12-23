@@ -1318,15 +1318,25 @@ Window {
                 TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
                 component TBtn: Item {
+                    id: tb
                     property string glyph: ""
+                    property string label: ""
                     property bool on: true
                     property color tint: Look.ink
                     signal act()
                     width: 34; height: 34
                     anchors.verticalCenter: parent.verticalCenter
+                    activeFocusOnTab: on
+                    Accessible.role: Accessible.Button
+                    Accessible.name: label || glyph
+                    Keys.onSpacePressed: (event) => { if (tb.on) { tb.act(); event.accepted = true; } }
+                    Keys.onReturnPressed: (event) => { if (tb.on) { tb.act(); event.accepted = true; } }
+                    Keys.onEnterPressed: (event) => { if (tb.on) { tb.act(); event.accepted = true; } }
                     Rectangle {
                         anchors.fill: parent; anchors.margins: 3; radius: 14
                         color: tm.containsMouse && on ? (Look.dark ? "#1effffff" : "#10000000") : "transparent"
+                        border.width: tb.activeFocus && tb.on ? 2 : 0
+                        border.color: Theme.accent.bg
                     }
                     Glyph {
                         anchors.centerIn: parent; name: glyph; width: 16; height: 16
@@ -1338,7 +1348,7 @@ Window {
                 // [Compose] floating circle capsule
                 Capsule {
                     x: 12; y: 10; width: 36
-                    TBtn { anchors.centerIn: parent; glyph: "compose"; onAct: win.openCompose("", "", "", "") }
+                    TBtn { anchors.centerIn: parent; glyph: "compose"; label: "New Message"; onAct: win.openCompose("", "", "", "") }
                 }
 
                 // Center action capsules: [Reply | Reply All | Forward], [Archive | Delete | Junk], [Flag]
@@ -1352,18 +1362,18 @@ Window {
                         width: 106
                         Row {
                             anchors.centerIn: parent; spacing: 0
-                            TBtn { glyph: "reply";    on: actionCaps.hasSel; onAct: win.replySelected(false) }
-                            TBtn { glyph: "replyall"; on: actionCaps.hasSel; onAct: win.replySelected(true) }
-                            TBtn { glyph: "forward";  on: actionCaps.hasSel; onAct: win.forwardSelected() }
+                            TBtn { glyph: "reply";    label: "Reply";     on: actionCaps.hasSel; onAct: win.replySelected(false) }
+                            TBtn { glyph: "replyall"; label: "Reply All"; on: actionCaps.hasSel; onAct: win.replySelected(true) }
+                            TBtn { glyph: "forward";  label: "Forward";   on: actionCaps.hasSel; onAct: win.forwardSelected() }
                         }
                     }
                     Capsule {
                         width: 106
                         Row {
                             anchors.centerIn: parent; spacing: 0
-                            TBtn { glyph: "archive"; on: actionCaps.hasSel; onAct: win.archiveSelected() }
-                            TBtn { glyph: "trash";   on: actionCaps.hasSel; onAct: win.deleteSelected() }
-                            TBtn { glyph: "junk";    on: actionCaps.hasSel; onAct: win.junkSelected() }
+                            TBtn { glyph: "archive"; label: "Archive"; on: actionCaps.hasSel; onAct: win.archiveSelected() }
+                            TBtn { glyph: "trash";   label: "Delete";  on: actionCaps.hasSel; onAct: win.deleteSelected() }
+                            TBtn { glyph: "junk";    label: "Junk";    on: actionCaps.hasSel; onAct: win.junkSelected() }
                         }
                     }
                     Capsule {
@@ -1372,6 +1382,7 @@ Window {
                             anchors.centerIn: parent; spacing: 0
                             TBtn {
                                 glyph: "flag"
+                                label: "Flag"
                                 on: actionCaps.hasSel
                                 tint: win.currentMsg.flagged ? "#ff9500" : Look.ink
                                 onAct: MailStore.toggleFlag(win.selectedId)
@@ -1394,6 +1405,8 @@ Window {
                     TextInput {
                         id: searchInput
                         visible: win.searchOpen
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: "Search Mail"
                         anchors { left: parent.left; leftMargin: 32; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                         onTextChanged: win.searchQuery = text

@@ -744,7 +744,17 @@ Window {
                         anchors { left: parent.left; leftMargin: 34; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                         font.family: Theme.uiFont; font.pixelSize: 14
                         color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: "Search Music"
                         onTextChanged: win.searchQuery = text
+                        Keys.onEscapePressed: { text = ""; focus = false; }
+                        Keys.onPressed: (event) => {
+                            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                                text = "";
+                                focus = false;
+                                event.accepted = true;
+                            }
+                        }
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
@@ -2421,6 +2431,8 @@ Window {
                         Item {
                             anchors { left: volLo.right; right: volHi.left; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             height: 14
+                            Accessible.role: Accessible.Slider
+                            Accessible.name: "Volume"
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width; height: 4; radius: 2
@@ -2429,6 +2441,16 @@ Window {
                                     width: parent.width * (Library.muted ? 0 : Math.max(0, Math.min(1, Library.volume)))
                                     height: parent.height; radius: 2
                                     color: Qt.rgba(1, 1, 1, 0.85)
+                                }
+                            }
+                            WheelHandler {
+                                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                                onWheel: (wheel) => {
+                                    if (wheel.angleDelta.y !== 0) {
+                                        Library.muted = false;
+                                        Library.volume = Math.max(0, Math.min(1, Library.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05)));
+                                        wheel.accepted = true;
+                                    }
                                 }
                             }
                             MouseArea {
