@@ -1569,6 +1569,78 @@ Window {
                             color: win.lightPaperBody ? "#1c1c1e" : Look.ink
                             selectionColor: Theme.textHighlight
                             selectedTextColor: win.lightPaperBody ? "#1c1c1e" : Look.ink
+
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.RightButton
+                                onClicked: bodyContextMenu.open()
+                            }
+                            Platform.Menu {
+                                id: bodyContextMenu
+                                onAboutToShow: win.menusOpen += 1
+                                onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+                                Platform.MenuItem {
+                                    readonly property string sel: String(bodyEdit.selectedText || "").trim()
+                                    visible: sel !== ""
+                                    text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel) + "”"
+                                    onTriggered: Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
+                                }
+                                Platform.MenuItem {
+                                    readonly property string sel: String(bodyEdit.selectedText || "").trim()
+                                    visible: sel !== ""
+                                    text: "Search with DuckDuckGo"
+                                    onTriggered: Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
+                                }
+                                Platform.MenuSeparator { visible: String(bodyEdit.selectedText || "").trim() !== "" }
+                                Platform.MenuItem {
+                                    text: "Copy"
+                                    enabled: String(bodyEdit.selectedText || "").length > 0
+                                    onTriggered: bodyEdit.copy()
+                                }
+                                Platform.MenuItem {
+                                    text: "Select All"
+                                    onTriggered: bodyEdit.selectAll()
+                                }
+                                Platform.MenuSeparator {}
+                                Platform.MenuItem { text: "Reply"; onTriggered: win.replySelected(false) }
+                                Platform.MenuItem { text: "Reply All"; onTriggered: win.replySelected(true) }
+                                Platform.MenuItem { text: "Forward"; onTriggered: win.forwardSelected() }
+                                Platform.MenuSeparator {}
+                                Platform.Menu {
+                                    title: "Speech"
+                                    Platform.MenuItem {
+                                        text: "Start Speaking"
+                                        enabled: win.speechText() !== ""
+                                        onTriggered: {
+                                            const sel = String(bodyEdit.selectedText || "").trim();
+                                            App.speak(sel !== "" ? sel : win.speechText());
+                                        }
+                                    }
+                                    Platform.MenuItem {
+                                        text: "Stop Speaking"
+                                        enabled: App.speaking
+                                        onTriggered: App.stopSpeaking()
+                                    }
+                                }
+                                Platform.MenuSeparator {}
+                                Platform.MenuItem {
+                                    text: win.showAllHeaders ? "Default Headers" : "All Headers"
+                                    checkable: true
+                                    checked: win.showAllHeaders
+                                    onTriggered: win.showAllHeaders = !win.showAllHeaders
+                                }
+                                Platform.MenuItem {
+                                    text: "Raw Source"
+                                    checkable: true
+                                    checked: win.showRawSource
+                                    onTriggered: win.showRawSource = !win.showRawSource
+                                }
+                                Platform.MenuSeparator {}
+                                Platform.MenuItem {
+                                    text: "Print…"
+                                    onTriggered: win.printSelected()
+                                }
+                            }
                         }
                     }
                 }
