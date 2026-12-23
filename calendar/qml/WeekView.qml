@@ -27,6 +27,7 @@ Item {
     readonly property var allDays: visible ? Logic.weekLayout(days, window.events.filter(each => each.allDay), 1000).items : []
     readonly property real allDayHeight: Math.max(Look.allDay, allDays.reduce((most, item) => Math.max(most, item.slot + 1), 0) * Look.allDayPitch + 4)
     readonly property real hoursTop: Look.weekHead + 1 + allDayHeight + Look.allDayRule
+    readonly property real hourHeight: (Prefs.hoursShown === 12 || flick.height < 100) ? Look.hour : Math.max(20, flick.height / Math.max(6, Math.min(24, Prefs.hoursShown)))
     // Every day's blocks, each with its column.
     readonly property var blocks: {
         const out = [];
@@ -56,7 +57,7 @@ Item {
     function blockRect(block) {
         const x = columnX(block.column), wide = columnX(block.column + 1) - x - 3;
         const tall = Math.max(block.to, block.from + 15) - block.from;
-        return Qt.rect(x + 1 + block.lane * wide / block.lanes, block.from / 60 * Look.hour + 1, wide / block.lanes - 1, Math.max(14, tall / 60 * Look.hour - 2));
+        return Qt.rect(x + 1 + block.lane * wide / block.lanes, block.from / 60 * hourHeight + 1, wide / block.lanes - 1, Math.max(14, tall / 60 * hourHeight - 2));
     }
     function barRect(item) {
         const x = columnX(item.column);
@@ -80,11 +81,16 @@ Item {
         if (scrolled || !visible || flick.height < 100)
             return;
         scrolled = true;
-        const room = flick.height / Look.hour;
+        const room = flick.height / hourHeight;
         let top = Prefs.dayStart;
         if (todayColumn >= 0 && nowMinutes / 60 > top + room - 1.5)
             top = nowMinutes / 60 + 1.5 - room;
-        flick.contentY = Math.max(0, Math.min(24 - room, top)) * Look.hour;
+        flick.contentY = Math.max(0, Math.min(24 - room, top)) * hourHeight;
+    }
+    Connections {
+        target: Prefs
+        function onDayStartChanged() { week.scrolled = false; Qt.callLater(week.settle); }
+        function onHoursShownChanged() { week.scrolled = false; Qt.callLater(week.settle); }
     }
     onVisibleChanged: {
         scrolled = false;
@@ -367,7 +373,7 @@ Item {
         y: week.hoursTop
         width: week.columnsRight
         height: parent.height - y
-        contentHeight: 24 * Look.hour
+        contentHeight: 24 * week.hourHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: ScrollThumb {}
@@ -382,6 +388,17 @@ Item {
                 width: week.columnX(index + 1) - x
                 height: flick.contentHeight
                 color: week.days.length > 1 && modelData === week.window.picked ? Look.cellPicked : weekday === 0 || weekday === 6 ? Look.cellWeekend : Look.cell
+                // Subtle off-hours shading before Prefs.dayStart and after Prefs.dayEnd when customized.
+                Rectangle {
+                    visible: Prefs.dayStart > 0 && Prefs.dayStart < 24 && (Prefs.dayStart !== 8 || Prefs.dayEnd !== 18)
+                    x: 0; y: 0; width: parent.width; height: Prefs.dayStart * week.hourHeight
+                    color: Qt.alpha("#000000", Look.dark ? 0.14 : 0.035)
+                }
+                Rectangle {
+                    visible: Prefs.dayEnd > Prefs.dayStart && Prefs.dayEnd < 24 && (Prefs.dayStart !== 8 || Prefs.dayEnd !== 18)
+                    x: 0; y: Prefs.dayEnd * week.hourHeight; width: parent.width; height: Math.max(0, parent.height - y)
+                    color: Qt.alpha("#000000", Look.dark ? 0.14 : 0.035)
+                }
                 Rectangle { visible: parent.index > 0; width: 1; height: parent.height; color: Look.line }
             }
         }
@@ -391,7 +408,7 @@ Item {
                 id: mark
                 required property int index
                 readonly property var said: Logic.hourLabel(index + 1, App.hour24)
-                y: Math.round((index + 1) * Look.hour * 2) / 2
+                y: Math.round((index + 1) * week.hourHeight * 2) / 2
                 width: flick.width
                 Rectangle { x: Look.gutter; width: parent.width - x; height: 1; color: Look.line }
                 Row {
@@ -430,7 +447,7 @@ Item {
             property int to: 0
             property bool drawing: false
             function minutesAt(y, step) {
-                return Math.max(0, Math.min(1440, Math.round(y / Look.hour * 60 / step) * step));
+                return Math.max(0, Math.min(1440, Math.round(y / week.hourHeight * 60 / step) * step));
             }
             function time(minutes) {
                 const at = Math.min(1425, minutes);
@@ -464,17 +481,17 @@ Item {
             onCanceled: drawing = false
             onClicked: week.window.pick(week.days[column])
             onDoubleClicked: (mouse) => {
-                const at = Math.max(0, Math.min(47, Math.floor(mouse.y / Look.hour * 2))) * 30;
+                const at = Math.max(0, Math.min(47, Math.floor(mouse.y / week.hourHeight * 2))) * 30;
                 week.window.newEvent(week.days[column], time(at));
             }
         }
         Rectangle {
             visible: ground.drawing
             x: week.columnX(ground.column) + 1
-            y: Math.min(ground.from, ground.to) / 60 * Look.hour + 1
+            y: Math.min(ground.from, ground.to) / 60 * week.hourHeight + 1
             z: 2
             width: week.columnX(ground.column + 1) - week.columnX(ground.column) - 3
-            height: Math.max(8, Math.abs(ground.to - ground.from) / 60 * Look.hour - 2)
+            height: Math.max(8, Math.abs(ground.to - ground.from) / 60 * week.hourHeight - 2)
             radius: 4
             color: Qt.alpha(Theme.accent.bg, 0.45)
             border.width: 1
@@ -487,7 +504,7 @@ Item {
             Rectangle {
                 required property var modelData
                 readonly property rect at: week.blockRect(modelData)
-                readonly property real travelH: Math.max(12, modelData.shown.travelMinutes / 60 * Look.hour)
+                readonly property real travelH: Math.max(12, modelData.shown.travelMinutes / 60 * week.hourHeight)
                 x: at.x
                 y: Math.max(0, at.y - travelH)
                 width: at.width
@@ -526,10 +543,10 @@ Item {
                 readonly property bool ends: shown.last === week.days[modelData.column]
                 readonly property bool reminder: !!shown.reminder
                 x: at.x + (moving ? week.dragDays * week.columnWidth : 0)
-                y: at.y + (moving ? week.dragMinutes / 60 * Look.hour : 0)
+                y: at.y + (moving ? week.dragMinutes / 60 * week.hourHeight : 0)
                 z: moving || growing ? 2 : chosen ? 1 : 0
                 width: at.width
-                height: reminder ? 17 : Math.max(12, at.height + (growing ? week.dragMinutes / 60 * Look.hour : 0))
+                height: reminder ? 17 : Math.max(12, at.height + (growing ? week.dragMinutes / 60 * week.hourHeight : 0))
                 radius: 4
                 color: Look.eventFill(shown.color, chosen)
                 opacity: moving ? 0.8 : 1
@@ -591,7 +608,7 @@ Item {
                         }
                         if (week.dragging === "")
                             return;
-                        week.dragMinutes = Math.round(byY / Look.hour * 4) * 15;
+                        week.dragMinutes = Math.round(byY / week.hourHeight * 4) * 15;
                         week.dragDays = foot || week.single ? 0 : Math.round(byX / week.columnWidth);
                     }
                     onReleased: {
@@ -624,7 +641,7 @@ Item {
         // Now: a red line across today, its time in a red capsule pill in the gutter.
         Item {
             visible: week.todayColumn >= 0
-            y: Math.round(week.nowMinutes / 60 * Look.hour)
+            y: Math.round(week.nowMinutes / 60 * week.hourHeight)
             z: 3
             width: flick.width
             Rectangle {

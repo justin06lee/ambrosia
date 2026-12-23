@@ -889,4 +889,19 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         lists = C.readReminders([{ id: "reminders", text: deletedText, stamp: now + 3000 }]);
         expect(C.shownReminders(lists, "2026-12-01", "2026-12-31", true)).toEqual([]);
     });
+
+    test("weekDays respects 5-day work week and stepped honors scrollBy (day / week / weekToday)", () => {
+        // 2026-12-10 is Thursday; full Sunday-start week is Dec 6..12; 5-day work week is Mon Dec 7..Fri Dec 11.
+        expect(C.weekDays("2026-12-10", 0, 7)).toEqual([
+            "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12",
+        ]);
+        expect(C.weekDays("2026-12-10", 0, 5)).toEqual([
+            "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",
+        ]);
+        expect(C.stepped("week", "2026-12-10", 1, "day", "2026-12-12")).toBe("2026-12-11");
+        expect(C.stepped("week", "2026-12-10", 1, "week", "2026-12-12")).toBe("2026-12-17");
+        expect(C.stepped("week", "2026-12-10", 1, "weekToday", "2026-12-12")).toBe("2026-12-12");
+        expect(C.stepped("week", "2026-12-18", -1, "weekToday", "2026-12-12")).toBe("2026-12-12");
+        expect(C.stepped("week", "2026-12-12", 1, "weekToday", "2026-12-12")).toBe("2026-12-19");
+    });
 });

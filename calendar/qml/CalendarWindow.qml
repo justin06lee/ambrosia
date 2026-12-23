@@ -60,9 +60,9 @@ Window {
     // (The Settings window's pop-up lists them.)
     onOrderChanged: Prefs.calendarNames = order.map(each => ({ text: each.name, value: each.id }))
     readonly property var weeks: Logic.monthWeeks(day, firstWeekday)
-    readonly property var week: Logic.weekOf(day, firstWeekday)
+    readonly property var week: Logic.weekDays(day, firstWeekday, Prefs.daysPerWeek)
     // The days in view (by year, no event is shown).
-    readonly property var span: view === "month" ? [weeks[0][0], weeks[5][6]] : view === "week" ? [week[0], week[6]] : view === "day" ? [day, day] : null
+    readonly property var span: view === "month" ? [weeks[0][0], weeks[5][6]] : view === "week" ? [week[0], week[week.length - 1]] : view === "day" ? [day, day] : null
     readonly property var events: {
         revision;
         if (span === null)
@@ -371,7 +371,7 @@ Window {
         card = "";
         chosen = "";
         listed = "";
-        day = Logic.stepped(view, day, by);
+        day = Logic.stepped(view, day, by, Prefs.scrollBy, today);
     }
     function goTo(to, next) {
         card = "";

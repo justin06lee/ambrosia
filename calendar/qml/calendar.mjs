@@ -117,6 +117,15 @@ export function weekOf(day, firstWeekday) {
     return [0, 1, 2, 3, 4, 5, 6].map(by => addDays(first, by));
 }
 
+// The days shown in Week view: 7 full days, or 5 work days (Mon–Fri) when
+// Calendar Settings ▸ Days per week is 5.
+export function weekDays(day, firstWeekday, daysPerWeek = 7) {
+    const full = weekOf(day, firstWeekday);
+    if (Number(daysPerWeek) === 5)
+        return full.filter(each => { const w = weekdayOf(each); return w !== 0 && w !== 6; });
+    return full;
+}
+
 // A month as six weeks, as a Mac shows any month.
 export function monthWeeks(day, firstWeekday) {
     const [year, month] = parts(day);
@@ -124,13 +133,22 @@ export function monthWeeks(day, firstWeekday) {
     return [0, 1, 2, 3, 4, 5].map(week => [0, 1, 2, 3, 4, 5, 6].map(by => addDays(first, week * 7 + by)));
 }
 
-// The day a view shows after a step forward or back: a day, a week, a
-// month (the same date, or the month's last) or a year on.
-export function stepped(view, day, by) {
+// The day a view shows after a step forward or back: a day, a week (respecting
+// Settings ▸ Scroll in week view by: day / week / weekToday), a month (the same
+// date, or the month's last) or a year on.
+export function stepped(view, day, by, scrollBy = "week", today = "") {
     if (view === "day")
         return addDays(day, by);
-    if (view === "week")
-        return addDays(day, 7 * by);
+    if (view === "week") {
+        if (scrollBy === "day")
+            return addDays(day, by);
+        const next = addDays(day, 7 * by);
+        if (scrollBy === "weekToday" && today !== "") {
+            if ((by > 0 && day < today && next > today) || (by < 0 && day > today && next < today))
+                return today;
+        }
+        return next;
+    }
     const [year, month, date] = parts(day);
     const index = view === "year" ? (year + by) * 12 + month - 1 : year * 12 + month - 1 + by;
     const toYear = Math.floor(index / 12), toMonth = index - toYear * 12 + 1;
