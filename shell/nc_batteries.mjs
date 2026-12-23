@@ -60,3 +60,63 @@ export function parseUpowerDump(rawText) {
     out.sort((a, b) => (a.kind === "laptop" ? 0 : 1) - (b.kind === "laptop" ? 0 : 1));
     return out.slice(0, 4);
 }
+
+// Parse `ps -eo comm=,pcpu= --sort=-pcpu` into macOS Battery popover's
+// "Using Significant Energy" list (aggregates helper processes by friendly name).
+export function parseSignificantEnergy(psOutput, thresholdPct = 12, limit = 3) {
+    if (!psOutput || typeof psOutput !== "string")
+        return [];
+    const friendly = (comm) => {
+        const clean = String(comm || "").trim().replace(/^ambrosia-/, "");
+        if (!clean) return "";
+        const map = {
+            firefox: "Firefox",
+            "firefox-bin": "Firefox",
+            "Isolated Web Co": "Firefox",
+            "Web Content": "Firefox",
+            chromium: "Chromium",
+            chrome: "Chrome",
+            code: "VS Code",
+            konsole: "Terminal",
+            files: "Files",
+            settings: "System Settings",
+            photos: "Photos",
+            music: "Music",
+            mail: "Mail",
+            messages: "Messages",
+            notes: "Notes",
+            calendar: "Calendar",
+            reminders: "Reminders",
+            preview: "Preview",
+            textedit: "TextEdit",
+            blender: "Blender",
+            ffmpeg: "FFmpeg",
+        };
+        if (map[clean]) return map[clean];
+        return clean.charAt(0).toUpperCase() + clean.slice(1);
+    };
+    const ignore = new Set(["ps", "sh", "kwin_wayland", "quickshell", "systemd", "dbus-daemon", "pipewire", "wireplumber", "kworker", "ksoftirqd"]);
+    const totals = new Map();
+    for (const line of psOutput.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        const m = trimmed.match(/^(.+?)\s+(\d+(?:\.\d+)?)$/);
+        if (!m) continue;
+        const rawName = m[1].trim();
+        const cpu = parseFloat(m[2]);
+        if (!Number.isFinite(cpu) || cpu <= 0) continue;
+        const low = rawName.toLowerCase();
+        if (ignore.has(low) || low.startsWith("kworker/") || low.startsWith("ksoftirqd/"))
+            continue;
+        const label = friendly(rawName);
+        if (!label) continue;
+        totals.set(label, (totals.get(label) || 0) + cpu);
+    }
+    const ranked = [];
+    for (const [name, cpu] of totals.entries()) {
+        if (cpu >= thresholdPct)
+            ranked.push({ name, cpu: Math.round(cpu) });
+    }
+    ranked.sort((a, b) => b.cpu - a.cpu || a.name.localeCompare(b.name));
+    return ranked.slice(0, Math.max(0, limit));
+}

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { parseUpowerDump } from "../../shell/nc_batteries.mjs";
+import { parseUpowerDump, parseSignificantEnergy } from "../../shell/nc_batteries.mjs";
 
 const SAMPLE = `
 Device: /org/freedesktop/UPower/devices/line_power_AC
@@ -43,5 +43,23 @@ describe("Notification Center Batteries widget parser", () => {
             { name: "AirPods Pro", kind: "headphones", percent: 92, charging: true, low: false },
             { name: "MX Master 3S", kind: "mouse", percent: 15, charging: false, low: true },
         ]);
+    });
+
+    test("aggregates high-CPU apps into Battery popover Using Significant Energy list", () => {
+        const ps = [
+            "firefox 14.2",
+            "Isolated Web Co 18.6",
+            "kwin_wayland 22.0",
+            "blender 45.3",
+            "ambrosia-notes 3.1",
+            "ffmpeg 15.0",
+            "python3 13.4",
+        ].join("\n");
+        expect(parseSignificantEnergy(ps, 12, 3)).toEqual([
+            { name: "Blender", cpu: 45 },
+            { name: "Firefox", cpu: 33 },
+            { name: "FFmpeg", cpu: 15 },
+        ]);
+        expect(parseSignificantEnergy("ambrosia-notes 1.2\nsh 0.0\n", 12, 3)).toEqual([]);
     });
 });
