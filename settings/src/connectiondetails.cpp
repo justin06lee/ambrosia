@@ -13,6 +13,8 @@
 #include <QDBusPendingCallWatcher>
 #include <QHostAddress>
 
+#include <algorithm>
+
 using namespace NetworkManager;
 
 QVariantMap ConnectionDetails::read(const Connection::Ptr &connection, const Device::Ptr &device)
@@ -21,6 +23,8 @@ QVariantMap ConnectionDetails::read(const Connection::Ptr &connection, const Dev
         return {};
     const QString uuid = connection->uuid();
     const ConnectionSettings::Ptr settings = connection->settings();
+    if (!settings)
+        return {};
     const auto wireless = settings->setting(Setting::Wireless).staticCast<WirelessSetting>();
     const auto wired = settings->setting(Setting::Wired).staticCast<WiredSetting>();
     const auto ipv4 = settings->setting(Setting::Ipv4).staticCast<Ipv4Setting>();
@@ -109,6 +113,8 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
         return;
     const QString uuid = connection->uuid();
     const ConnectionSettings::Ptr settings = connection->settings();
+    if (!settings)
+        return;
     const auto wireless = settings->setting(Setting::Wireless).staticCast<WirelessSetting>();
     const auto wired = settings->setting(Setting::Wired).staticCast<WiredSetting>();
     const auto ipv4 = settings->setting(Setting::Ipv4).staticCast<Ipv4Setting>();
@@ -142,12 +148,16 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
             const auto value = [&](const char *key) { return has(key) ? text(key) : now.value(QLatin1String(key)).toString(); };
             // NetworkManager reads address-data over the old addresses list.
             IpAddress address;
-            address.setIp(QHostAddress(value("manualIp")));
-            address.setNetmask(QHostAddress(value("manualSubnet")));
+            address.setIp(QHostAddress(value("manualIp").trimmed()));
+            address.setNetmask(QHostAddress(value("manualSubnet").trimmed()));
             ipv4->setAddresses({});
-            ipv4->setAddressData({QVariantMap{{QStringLiteral("address"), address.ip().toString()},
-                                              {QStringLiteral("prefix"), static_cast<uint>(address.prefixLength())}}});
-            ipv4->setGateway(value("manualRouter"));
+            if (!address.ip().isNull()) {
+                ipv4->setAddressData({QVariantMap{{QStringLiteral("address"), address.ip().toString()},
+                                                  {QStringLiteral("prefix"), static_cast<uint>(std::max(0, address.prefixLength()))}}});
+            } else {
+                ipv4->setAddressData({});
+            }
+            ipv4->setGateway(value("manualRouter").trimmed());
         } else {
             ipv4->setAddresses({});
             ipv4->setAddressData({});
@@ -164,7 +174,9 @@ void ConnectionDetails::apply(const Connection::Ptr &connection, const Device::P
     if (has("dnsServers")) {
         QList<QHostAddress> v4, v6;
         for (const QString &server : changes.value(QStringLiteral("dnsServers")).toStringList()) {
-            const QHostAddress address(server);
+            const QHostAddress address(server.trimmed());
+            if (address.isNull())
+                continue;
             (address.protocol() == QAbstractSocket::IPv6Protocol ? v6 : v4) << address;
         }
         if (ipv4) {

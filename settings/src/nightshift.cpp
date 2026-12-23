@@ -127,7 +127,10 @@ void NightShift::setManual(bool on)
     if (!dryRun(on ? "enable Night Shift until tomorrow" : "disable manual Night Shift")) {
         QProcess stop;
         stop.start(QStringLiteral("systemctl"), {QStringLiteral("--user"), QStringLiteral("stop"), kTimer + QStringLiteral(".timer")});
-        stop.waitForFinished(500);
+        if (!stop.waitForFinished(500)) {
+            stop.kill();
+            stop.waitForFinished(150);
+        }
     }
     write();
     if (!on || dryRun("schedule Night Shift turn-off timer"))
@@ -148,6 +151,8 @@ void NightShift::setManual(bool on)
 
 void NightShift::setWarmth(double warmth)
 {
+    if (!std::isfinite(warmth))
+        return;
     const double clamped = std::clamp(warmth, 0.0, 1.0);
     if (std::abs(m_warmth - clamped) < 1e-4)
         return;

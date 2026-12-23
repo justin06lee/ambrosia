@@ -44,6 +44,8 @@ qreal Mouse::speed() const
 }
 void Mouse::setSpeed(qreal value)
 {
+    if (!std::isfinite(value))
+        return;
     setAll("pointerAcceleration", std::clamp(value, 0.0, 1.0) * 2 - 1);
 }
 bool Mouse::naturalScroll() const
@@ -69,6 +71,8 @@ qreal Mouse::scrollSpeed() const
 }
 void Mouse::setScrollSpeed(qreal value)
 {
+    if (!std::isfinite(value))
+        return;
     setAll("scrollFactor", std::round(std::exp2(std::clamp(value, 0.0, 1.0) * 4 - 2) * 100) / 100);
 }
 bool Mouse::acceleration() const
@@ -87,6 +91,8 @@ qreal Mouse::doubleClick() const
 }
 void Mouse::setDoubleClick(qreal value)
 {
+    if (!std::isfinite(value))
+        return;
     const int interval = qRound(1000 - std::clamp(value, 0.0, 1.0) * 850);
     if (!dryRun(qPrintable(u"set the double-click interval to %1 ms (kdeglobals)"_s.arg(interval)))) {
         KConfigGroup group = kdeGroup();
