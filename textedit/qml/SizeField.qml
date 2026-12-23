@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import TextEditor
 
@@ -25,7 +26,9 @@ Rectangle {
     radius: Look.controlRadius
     color: Look.field
     border.width: input.activeFocus ? 0 : 1
-    border.color: Look.fieldRim
+    border.color: (Theme.increaseContrast || Theme.showBorders)
+        ? (Look.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.30))
+        : Look.fieldRim
     onSizeChanged: if (!input.activeFocus) input.text = show(size)
 
     Rectangle {
@@ -58,6 +61,8 @@ Rectangle {
         renderType: Text.NativeRendering
         selectByMouse: true
         clip: true
+        Accessible.role: Accessible.EditableText
+        Accessible.name: "Font Size"
         validator: DoubleValidator { bottom: 1; top: 999; decimals: 1; notation: DoubleValidator.StandardNotation }
         onActiveFocusChanged: activeFocus ? selectAll() : text = field.show(field.size)
         onAccepted: {
@@ -67,6 +72,41 @@ Rectangle {
             field.done();
         }
         Keys.onEscapePressed: field.done()
+        Keys.onUpPressed: (event) => {
+            const step = (event.modifiers & Qt.ShiftModifier) ? 5 : 1;
+            const cur = Number(text.replace(",", ".")) || field.size || 12;
+            const next = Math.min(999, Math.round((cur + step) * 10) / 10);
+            text = field.show(next);
+            field.chosen(next);
+            event.accepted = true;
+        }
+        Keys.onDownPressed: (event) => {
+            const step = (event.modifiers & Qt.ShiftModifier) ? 5 : 1;
+            const cur = Number(text.replace(",", ".")) || field.size || 12;
+            const next = Math.max(1, Math.round((cur - step) * 10) / 10);
+            text = field.show(next);
+            field.chosen(next);
+            event.accepted = true;
+        }
+        Keys.onPressed: (event) => {
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                field.done();
+                event.accepted = true;
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            onPressed: (mouse) => { mouse.accepted = true; sizeEditMenu.open(); }
+        }
+        Platform.Menu {
+            id: sizeEditMenu
+            Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+            Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+        }
     }
     Rectangle {
         id: drop

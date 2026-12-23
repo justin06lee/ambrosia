@@ -22,6 +22,15 @@ Rectangle {
     height: Look.control
     radius: Look.controlRadius
     color: area.pressed || menu.visible ? Look.controlPressed : face
+    border.width: button.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+    border.color: button.activeFocus ? Theme.accent.bg : (Look.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
+    activeFocusOnTab: true
+    Accessible.role: Accessible.ComboBox
+    Accessible.name: button.text || button.glyph
+    Keys.onSpacePressed: (event) => { menu.visible ? menu.close() : menu.openUnder(button); event.accepted = true; }
+    Keys.onReturnPressed: (event) => { menu.visible ? menu.close() : menu.openUnder(button); event.accepted = true; }
+    Keys.onEnterPressed: (event) => { menu.visible ? menu.close() : menu.openUnder(button); event.accepted = true; }
+    Keys.onDownPressed: (event) => { if (!menu.visible) menu.openUnder(button); event.accepted = true; }
 
     Glyph {
         visible: button.glyph !== ""
