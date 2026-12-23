@@ -53,6 +53,8 @@ Window {
     // They are saved with rich text alone.
     property var info: ({})
     function setInfo(key, value) {
+        if (!key || key === "__proto__" || key === "constructor" || key === "prototype")
+            return;
         const now = Object.assign({}, info);
         const said = Array.isArray(value) ? value.length > 0 : String(value).trim() !== "";
         if (said)
@@ -92,7 +94,10 @@ Window {
     readonly property size usualPaper: Qt.locale().measurementSystem === Locale.MetricSystem ? Qt.size(595, 842) : Qt.size(612, 792)
     property size paperSize: usualPaper
     property int pageScale: 100
-    readonly property size paper: Qt.size(paperSize.width * 100 / pageScale, paperSize.height * 100 / pageScale)
+    readonly property size paper: {
+        const s = Math.max(1, pageScale);
+        return Qt.size(paperSize.width * 100 / s, paperSize.height * 100 / s);
+    }
     // An inch all round, less on a paper too small for that.
     readonly property real pageMargin: Math.min(Look.pageMargin, paper.width / 4, paper.height / 4)
     readonly property real pageStep: paper.height + Look.pageGap
@@ -172,7 +177,7 @@ Window {
         }
     }
 
-    readonly property real ratio: Screen.devicePixelRatio
+    readonly property real ratio: Math.max(0.5, Screen.devicePixelRatio || 1)
     readonly property real titleBar: Look.snap(Look.titleBar, ratio)
     readonly property real formatBar: Look.snap(Look.formatBar, ratio)
     readonly property real rulerEnd: Look.snap(Look.ruler, ratio)
@@ -252,10 +257,13 @@ Window {
     readonly property bool propertiesShown: propertiesPanel.item?.visible ?? false
     function showProperties() {
         if (propertiesShown) {
-            propertiesPanel.item.close();
+            if (propertiesPanel.item)
+                propertiesPanel.item.close();
             return;
         }
         propertiesPanel.active = true;
+        if (!propertiesPanel.item)
+            return;
         propertiesPanel.item.show();
         propertiesPanel.item.raise();
         propertiesPanel.item.requestActivate();
@@ -264,6 +272,8 @@ Window {
     // there: the lines named selected and shown, the keys back here.
     function showSelectLine() {
         linePanel.active = true;
+        if (!linePanel.item)
+            return;
         linePanel.item.show();
         linePanel.item.raise();
         linePanel.item.requestActivate();
@@ -271,6 +281,8 @@ Window {
     // Edit ▸ Spelling and Grammar ▸ Show Spelling and Grammar (⌘:).
     function showSpelling() {
         spellingWindow.active = true;
+        if (!spellingWindow.item)
+            return;
         spellingWindow.item.show();
         spellingWindow.item.raise();
         spellingWindow.item.requestActivate();
@@ -279,6 +291,8 @@ Window {
     // Edit ▸ Substitutions ▸ Show Substitutions.
     function showSubstitutions() {
         substitutionsWindow.active = true;
+        if (!substitutionsWindow.item)
+            return;
         substitutionsWindow.item.show();
         substitutionsWindow.item.raise();
         substitutionsWindow.item.requestActivate();
@@ -392,10 +406,13 @@ Window {
     property real zoom: 1
     property real zoomTo: 1
     property point zoomHeld: Qt.point(0, 0)
-    readonly property real hair: 1 / (ratio * Math.min(1, zoomTo))
+    readonly property real hair: 1 / (ratio * Math.max(0.01, Math.min(1, zoomTo)))
     function setZoom(to, atOnce) {
+        if (!Number.isFinite(to))
+            return;
         to = Math.max(0.25, Math.min(16, to));
-        zoomHeld = Qt.point(flick.contentX / zoom, flick.contentY / zoom);
+        const cur = Math.max(0.01, zoom);
+        zoomHeld = Qt.point(flick.contentX / cur, flick.contentY / cur);
         zoomTo = to;
         zooming.stop();
         if (atOnce || !visible) {

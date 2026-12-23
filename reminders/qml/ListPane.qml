@@ -132,7 +132,7 @@ Item {
         const at = flat.findIndex(entry => down < entry.y + entry.height);
         if (at >= 0) {
             const entry = flat[at];
-            const part = (down - entry.y) / entry.height;
+            const part = (down - entry.y) / Math.max(1, entry.height);
             // Over a row's middle: onto it.
             if (entry.kind === "row" && !going(entry) && part > 0.3 && part < 0.7)
                 return { kind: "onto", key: entry.key, list: entry.list, parent: entry.depth === 1 ? entry.parent : entry.uid, before: "" };
@@ -167,7 +167,7 @@ Item {
         running: pane.dragging && pane.dragX >= 0 && (pane.dragY < flick.y + 22 || pane.dragY > pane.height - 22)
         onTriggered: {
             const by = pane.dragY < flick.y + 22 ? -12 : 12;
-            flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, flick.contentY + by));
+            flick.contentY = Math.max(0, Math.min(Math.max(0, flick.contentHeight - flick.height), flick.contentY + by));
             pane.drop = pane.dropAt(pane.dragX, pane.dragY);
         }
     }
@@ -713,7 +713,7 @@ Item {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: App.openUrl(row.modelData.url)
+                            onClicked: if (row.modelData.url) App.openUrl(row.modelData.url)
                         }
                     }
                 }
@@ -1062,23 +1062,23 @@ Item {
         Platform.MenuItem {
             text: "Cut"
             enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0
-            onTriggered: { editMenu.field.cut(); editMenu.syncField(); }
+            onTriggered: if (editMenu.field) { editMenu.field.cut(); editMenu.syncField(); }
         }
         Platform.MenuItem {
             text: "Copy"
             enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0
-            onTriggered: editMenu.field.copy()
+            onTriggered: if (editMenu.field) editMenu.field.copy()
         }
         Platform.MenuItem {
             text: "Paste"
             enabled: editMenu.field !== null && editMenu.field.canPaste
-            onTriggered: { editMenu.field.paste(); editMenu.syncField(); }
+            onTriggered: if (editMenu.field) { editMenu.field.paste(); editMenu.syncField(); }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Select All"
             enabled: editMenu.field !== null && editMenu.field.text.length > 0
-            onTriggered: editMenu.field.selectAll()
+            onTriggered: if (editMenu.field) editMenu.field.selectAll()
         }
         Platform.Menu {
             title: "Transformations"
@@ -1098,16 +1098,16 @@ Item {
         property string sectionId: ""
         Platform.MenuItem {
             text: "New Reminder in Section"
-            onTriggered: pane.window.newReminder("", sectionMenu.sectionId)
+            onTriggered: if (sectionMenu.sectionId !== "") pane.window.newReminder("", sectionMenu.sectionId)
         }
         Platform.MenuItem {
             text: "Rename Section"
-            onTriggered: pane.window.editingSection = sectionMenu.sectionId
+            onTriggered: if (sectionMenu.sectionId !== "") pane.window.editingSection = sectionMenu.sectionId
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Delete Section"
-            onTriggered: pane.window.deleteSection(sectionMenu.sectionId)
+            onTriggered: if (sectionMenu.sectionId !== "") pane.window.deleteSection(sectionMenu.sectionId)
         }
     }
     // What can be done with the chosen reminders.
