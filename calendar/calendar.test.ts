@@ -904,4 +904,13 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         expect(C.stepped("week", "2026-12-18", -1, "weekToday", "2026-12-12")).toBe("2026-12-12");
         expect(C.stepped("week", "2026-12-12", 1, "weekToday", "2026-12-12")).toBe("2026-12-19");
     });
+
+    test("alternateDayLabel formats Chinese, Hebrew, Islamic, and Korean calendar dates", () => {
+        for (const kind of ["chinese", "hebrew", "islamic", "korean"]) {
+            const label = C.alternateDayLabel("2026-12-23", kind);
+            expect(label.length).toBeGreaterThan(0);
+            expect(label).not.toBe("2026-12-23");
+        }
+        expect(C.alternateDayLabel("2026-12-23", "")).toBe("");
+    });
 });
