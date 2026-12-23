@@ -333,6 +333,8 @@ void Displays::refresh()
 
 void Displays::apply()
 {
+    if (!m_config)
+        return;
     auto *set = new SetConfigOperation(m_config);
     connect(set, &ConfigOperation::finished, this, [](ConfigOperation *op) {
         if (op->hasError())
@@ -353,6 +355,8 @@ void Displays::setShowAsList(bool on)
 
 void Displays::setScale(int id, double scale)
 {
+    if (!std::isfinite(scale))
+        return;
     const double clamped = std::clamp(scale, 0.5, 4.0);
     if (const OutputPtr out = output(id); out && !qFuzzyCompare(out->scale(), clamped)) {
         out->setScale(clamped);
@@ -401,6 +405,8 @@ void Displays::setProfile(int id, const QString &profile)
 
 void Displays::setBrightness(int id, double value)
 {
+    if (!std::isfinite(value))
+        return;
     const QVariantMap display = m_brightness.value(id);
     if (display.isEmpty())
         return;
