@@ -208,6 +208,7 @@ Item {
                 id: storePwInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 text: sheet.passwordText; onTextChanged: sheet.passwordText = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                 selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13

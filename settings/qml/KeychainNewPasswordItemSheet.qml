@@ -147,6 +147,7 @@ Item {
             anchors.fill: parent
             anchors.margins: 7
             echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
+            Accessible.passwordEdit: echoMode === TextInput.Password
             text: root.password
             color: root.textColor
             font.family: Theme.uiFont

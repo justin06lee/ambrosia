@@ -37,7 +37,7 @@ Item {
 
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
-            verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
+            verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
             text: root.password; font.family: Theme.uiFont; font.pixelSize: 13
             color: root.dark ? "#fbfbfb" : "#050505"; clip: true
             onTextEdited: root.password = text
@@ -79,7 +79,7 @@ Item {
 
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
-            verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
+            verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
             text: root.verifyPassword; font.family: Theme.uiFont; font.pixelSize: 13
             color: root.dark ? "#fbfbfb" : "#050505"; clip: true
             onTextEdited: root.verifyPassword = text

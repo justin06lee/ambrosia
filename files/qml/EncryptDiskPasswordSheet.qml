@@ -123,6 +123,7 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: root.passwordText; onTextEdited: root.passwordText = text
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 font.family: Theme.uiFont; font.pixelSize: 13; color: root.textPrimary
                 verticalAlignment: TextInput.AlignVCenter; clip: true; renderType: Text.QtRendering
             }
@@ -138,6 +139,7 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: root.verifyText; onTextEdited: root.verifyText = text
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 font.family: Theme.uiFont; font.pixelSize: 13; color: root.textPrimary
                 verticalAlignment: TextInput.AlignVCenter; clip: true; renderType: Text.QtRendering
             }

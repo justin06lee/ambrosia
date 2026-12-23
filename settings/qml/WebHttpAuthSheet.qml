@@ -114,6 +114,7 @@ Rectangle {
             x: 6; y: 4; width: 220; height: 16
             text: root.passwordText
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.labelColor

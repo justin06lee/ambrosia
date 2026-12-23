@@ -146,7 +146,7 @@ Item {
             TextInput {
                 id: oldInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
-                verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password
+                verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; selectByMouse: true; clip: true
                 KeyNavigation.tab: newInput
                 Keys.onReturnPressed: sheet.submit()
@@ -168,7 +168,7 @@ Item {
             TextInput {
                 id: newInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
-                verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password
+                verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; selectByMouse: true; clip: true
                 KeyNavigation.tab: verifyInput
                 Keys.onReturnPressed: sheet.submit()
@@ -190,7 +190,7 @@ Item {
             TextInput {
                 id: verifyInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
-                verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password
+                verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; selectByMouse: true; clip: true
                 KeyNavigation.tab: hintInput
                 Keys.onReturnPressed: sheet.submit()

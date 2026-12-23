@@ -2419,4 +2419,32 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("100% of QML password fields repo-wide declare Accessible.passwordEdit so screen readers never echo secrets", () => {
+        const missing: string[] = [];
+        const roots = [
+            "shell", "session", "kit", "settings", "files",
+            "activity-monitor", "calculator", "calendar", "disk-utility", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "textedit", "packaging/sddm-theme",
+        ];
+        for (const r of roots) {
+            const dir = join(ROOT, r);
+            if (!existsSync(dir)) continue;
+            for (const file of collectQml(dir)) {
+                const rel = relative(ROOT, file);
+                const lines = readFileSync(file, "utf8").split("\n");
+                lines.forEach((line, idx) => {
+                    const trimmed = line.trim();
+                    if (trimmed.startsWith("//") || trimmed.includes("input.echoMode:")) return;
+                    if (/\bechoMode\s*:.*TextInput\.Password/.test(trimmed)) {
+                        const ctx = lines.slice(Math.max(0, idx - 12), Math.min(lines.length, idx + 15)).join("\n");
+                        if (!ctx.includes("Accessible.passwordEdit"))
+                            missing.push(`${rel}:${idx + 1}: ${trimmed.slice(0, 90)}`);
+                    }
+                });
+            }
+        }
+        expect(missing).toEqual([]);
+    });
 });

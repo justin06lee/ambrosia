@@ -606,6 +606,7 @@ Page {
                     ring: false
                     activeFocusOnTab: true
                     echoMode: TextInput.Password
+                    Accessible.passwordEdit: true
                     passwordCharacter: "•"
                     Accessible.name: qsTr("Password")
                 }
@@ -618,6 +619,7 @@ Page {
                     ring: false
                     activeFocusOnTab: true
                     echoMode: TextInput.Password
+                    Accessible.passwordEdit: true
                     passwordCharacter: "•"
                     Accessible.name: qsTr("Verify")
                 }

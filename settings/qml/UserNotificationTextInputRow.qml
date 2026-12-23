@@ -58,6 +58,7 @@ Item {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             echoMode: root.secure ? TextInput.Password : TextInput.Normal
+            Accessible.passwordEdit: echoMode === TextInput.Password
             text: root.text
             color: root.textPrimary
             font.family: Theme.uiFont

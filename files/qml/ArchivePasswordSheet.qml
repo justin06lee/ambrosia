@@ -56,6 +56,7 @@ Rectangle {
         TextInput {
             x: 8; y: 0; width: parent.width - 16; height: 26
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.password
             onTextChanged: root.password = text
             color: root.ctrlInk

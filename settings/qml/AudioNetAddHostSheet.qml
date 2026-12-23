@@ -137,6 +137,7 @@ Item {
             anchors.rightMargin: 5
             text: root.password
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.labelColor

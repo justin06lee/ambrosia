@@ -55,7 +55,7 @@ Rectangle {
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
             x: 6; y: 0; width: parent.width - 12; height: parent.height
-            text: root.passwordText; echoMode: TextInput.Password; color: root.labelInk
+            text: root.passwordText; echoMode: TextInput.Password; Accessible.passwordEdit: true; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: TextInput.AlignVCenter
             onTextChanged: root.passwordText = text
         }
@@ -72,7 +72,7 @@ Rectangle {
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
             x: 6; y: 0; width: parent.width - 12; height: parent.height
-            text: root.verifyText; echoMode: TextInput.Password; color: root.labelInk
+            text: root.verifyText; echoMode: TextInput.Password; Accessible.passwordEdit: true; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: TextInput.AlignVCenter
             onTextChanged: root.verifyText = text
         }

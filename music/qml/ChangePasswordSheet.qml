@@ -77,7 +77,7 @@ Item {
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
-                verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
+                verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 text: root.oldPassword; onTextEdited: root.oldPassword = text
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; clip: true
             }
@@ -89,7 +89,7 @@ Item {
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
-                verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
+                verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 text: root.newPassword; onTextEdited: root.newPassword = text
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; clip: true
             }
@@ -101,7 +101,7 @@ Item {
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
-                verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
+                verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 text: root.verifyPassword; onTextEdited: root.verifyPassword = text
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; clip: true
             }

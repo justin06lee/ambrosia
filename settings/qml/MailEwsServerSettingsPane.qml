@@ -86,6 +86,7 @@ Item {
         y: 49
         text: root.password
         echoMode: TextInput.Password
+        Accessible.passwordEdit: true
     }
 
     // Automatically manage connection settings checkbox (99,80 240.5x14, checked)

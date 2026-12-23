@@ -133,6 +133,7 @@ Rectangle {
                 anchors.rightMargin: 6
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 text: root.password
                 onTextEdited: root.password = text
                 font.family: Theme.uiFont

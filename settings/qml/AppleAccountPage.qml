@@ -270,6 +270,7 @@ Page {
                     width: 220
                     ring: false
                     echoMode: TextInput.Password
+                    Accessible.passwordEdit: true
                     placeholder: "xxxx-xxxx-xxxx-xxxx"
                 }
             }
@@ -328,6 +329,7 @@ Page {
                     width: 210
                     ring: false
                     echoMode: TextInput.Password
+                    Accessible.passwordEdit: true
                     placeholder: qsTr("Apple Account Password")
                 }
             }

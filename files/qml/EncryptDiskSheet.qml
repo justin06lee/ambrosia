@@ -202,6 +202,7 @@ Item {
                 anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 text: sheet.password
                 onTextEdited: { sheet.password = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
@@ -297,6 +298,7 @@ Item {
                 anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 text: sheet.verifyPassword
                 onTextEdited: { sheet.verifyPassword = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont

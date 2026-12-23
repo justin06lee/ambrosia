@@ -99,6 +99,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: root.passwordText
             echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
+            Accessible.passwordEdit: echoMode === TextInput.Password
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.primaryInk
@@ -138,6 +139,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: root.verifyText
             echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
+            Accessible.passwordEdit: echoMode === TextInput.Password
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.primaryInk

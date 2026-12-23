@@ -75,6 +75,7 @@ Item {
             x: 6; y: 5; width: parent.width - 12; height: 16
             text: root.password
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.fieldInk
             verticalAlignment: TextInput.AlignVCenter
