@@ -27,7 +27,7 @@ inline QJsonObject kitAmbrosiaSettings()
     QFile f(cfg + QStringLiteral("/ambrosia/settings.json"));
     if (!f.open(QIODevice::ReadOnly))
         return {};
-    const auto doc = QJsonDocument::fromJson(f.readAll());
+    const auto doc = QJsonDocument::fromJson(f.read(1024 * 1024));
     return doc.isObject() ? doc.object() : QJsonObject{};
 }
 

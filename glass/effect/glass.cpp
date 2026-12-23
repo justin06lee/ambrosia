@@ -192,7 +192,8 @@ GlassEffect::GlassEffect()
         slotWindowAdded(window);
     }
 
-    const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
+    const QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    const QString cfgDir = (cfgBase.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : cfgBase) + QStringLiteral("/ambrosia");
     QDir().mkpath(cfgDir);
     m_settingsPath = cfgDir + QStringLiteral("/settings.json");
     m_settingsWatcher.addPath(cfgDir);
@@ -248,7 +249,7 @@ void GlassEffect::readGlassTint()
     float next = 0.5f;
     bool nextReduceTransparency = false;
     if (file.open(QIODevice::ReadOnly)) {
-        const QJsonObject obj = QJsonDocument::fromJson(file.readAll()).object();
+        const QJsonObject obj = QJsonDocument::fromJson(file.read(1024 * 1024)).object();
         const QJsonValue v = obj.value(QStringLiteral("glassTint"));
         if (v.isDouble())
             next = std::clamp(float(v.toDouble()), 0.0f, 1.0f);

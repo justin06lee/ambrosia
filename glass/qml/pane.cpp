@@ -86,6 +86,9 @@ private:
             },
         };
         m_registry = wl_display_get_registry(wayland->display());
+        if (!m_registry) {
+            return;
+        }
         wl_registry_add_listener(m_registry, &listener, this);
 
         // That listener hears of the manager some time after the first
@@ -104,14 +107,22 @@ private:
         };
         uint32_t found[2] = {0, 0};
         wl_event_queue *queue = wl_display_create_queue(wayland->display());
-        auto display = static_cast<wl_display *>(wl_proxy_create_wrapper(wayland->display()));
-        wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(display), queue);
-        wl_registry *registry = wl_display_get_registry(display);
-        wl_proxy_wrapper_destroy(display);
-        wl_registry_add_listener(registry, &asking, found);
-        wl_display_roundtrip_queue(wayland->display(), queue);
-        wl_registry_destroy(registry);
-        wl_event_queue_destroy(queue);
+        auto display = queue ? static_cast<wl_display *>(wl_proxy_create_wrapper(wayland->display())) : nullptr;
+        if (queue && display) {
+            wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(display), queue);
+            wl_registry *registry = wl_display_get_registry(display);
+            wl_proxy_wrapper_destroy(display);
+            if (registry) {
+                wl_registry_add_listener(registry, &asking, found);
+                wl_display_roundtrip_queue(wayland->display(), queue);
+                wl_registry_destroy(registry);
+            }
+        } else if (display) {
+            wl_proxy_wrapper_destroy(display);
+        }
+        if (queue) {
+            wl_event_queue_destroy(queue);
+        }
         if (found[0] && !m_manager) {
             m_version = std::min(found[1], s_maxVersion);
             m_manager = static_cast<ambrosia_glass_manager_v1 *>(wl_registry_bind(m_registry, found[0], &ambrosia_glass_manager_v1_interface, m_version));
@@ -131,9 +142,14 @@ class GlassWindow : public QObject
     Q_OBJECT
 
 public:
+    static GlassWindow *existing(QQuickWindow *window)
+    {
+        return window ? window->findChild<GlassWindow *>(QString(), Qt::FindDirectChildrenOnly) : nullptr;
+    }
+
     static GlassWindow *of(QQuickWindow *window)
     {
-        if (auto found = window->findChild<GlassWindow *>(QString(), Qt::FindDirectChildrenOnly)) {
+        if (auto found = existing(window)) {
             return found;
         }
         return new GlassWindow(window);
@@ -141,14 +157,20 @@ public:
 
     void add(GlassPane *pane)
     {
-        m_panes.append(pane);
-        m_window->update();
+        if (!m_panes.contains(pane)) {
+            m_panes.append(pane);
+        }
+        if (m_window) {
+            m_window->update();
+        }
     }
 
     void remove(GlassPane *pane)
     {
         m_panes.removeOne(pane);
-        m_window->update();
+        if (m_window) {
+            m_window->update();
+        }
     }
 
 private:
@@ -284,8 +306,8 @@ GlassPane::GlassPane(QQuickItem *parent)
 
 GlassPane::~GlassPane()
 {
-    if (m_window) {
-        GlassWindow::of(m_window)->remove(this);
+    if (auto *gw = GlassWindow::existing(m_window)) {
+        gw->remove(this);
     }
 }
 
@@ -353,8 +375,8 @@ int GlassPane::materialNumber() const
 void GlassPane::itemChange(ItemChange change, const ItemChangeData &value)
 {
     if (change == ItemSceneChange && value.window != m_window) {
-        if (m_window) {
-            GlassWindow::of(m_window)->remove(this);
+        if (auto *gw = GlassWindow::existing(m_window)) {
+            gw->remove(this);
         }
         m_window = value.window;
         if (m_window) {

@@ -6,6 +6,7 @@
 #include <KDecoration3/DecorationSettings>
 #include <KDecoration3/ScaleHelpers>
 
+#include <QDateTime>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QFontMetricsF>
@@ -102,20 +103,57 @@ bool Decoration::init()
     return true;
 }
 
+struct A11yFlags {
+    bool diffWithoutColor = false;
+    bool increaseContrast = false;
+    bool showBorders = false;
+};
+
+// Shared stat-cached reader so directoryChanged on ~/.config only parses
+// kdeglobals once across all open KWin windows when kdeglobals actually changes.
+static A11yFlags readA11yFlags()
+{
+    static QDateTime lastMtime;
+    static qint64 lastSize = -1;
+    static A11yFlags cached;
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        return cached;
+    const QString file = cfg + QStringLiteral("/kdeglobals");
+    const QFileInfo info(file);
+    if (!info.exists())
+        return {};
+    const QDateTime mtime = info.lastModified();
+    const qint64 size = info.size();
+    if (lastSize != size || lastMtime != mtime) {
+        QSettings ini(file, QSettings::IniFormat);
+        ini.beginGroup(QStringLiteral("Ambrosia"));
+        cached.diffWithoutColor = ini.value(QStringLiteral("DifferentiateWithoutColor"), false).toBool();
+        cached.increaseContrast = ini.value(QStringLiteral("IncreaseContrast"), false).toBool();
+        cached.showBorders = ini.value(QStringLiteral("ShowBorders"), false).toBool();
+        ini.endGroup();
+        lastMtime = mtime;
+        lastSize = size;
+    }
+    return cached;
+}
+
 // Light or dark from the window's color scheme, which the shell's appearance
 // switch sets: the Ambrosia schemes' window color is the token's.
 void Decoration::updateScheme()
 {
-    m_dark = window()->palette().color(QPalette::Window).lightnessF() < 0.5;
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    if (!cfg.isEmpty()) {
-        QSettings ini(cfg + QStringLiteral("/kdeglobals"), QSettings::IniFormat);
-        ini.beginGroup(QStringLiteral("Ambrosia"));
-        m_diffWithoutColor = ini.value(QStringLiteral("DifferentiateWithoutColor"), false).toBool();
-        m_increaseContrast = ini.value(QStringLiteral("IncreaseContrast"), false).toBool();
-        m_showBorders = ini.value(QStringLiteral("ShowBorders"), false).toBool();
-        ini.endGroup();
-    }
+    const bool nextDark = window()->palette().color(QPalette::Window).lightnessF() < 0.5;
+    const A11yFlags flags = readA11yFlags();
+    if (m_schemeReady && nextDark == m_dark
+        && flags.diffWithoutColor == m_diffWithoutColor
+        && flags.increaseContrast == m_increaseContrast
+        && flags.showBorders == m_showBorders)
+        return;
+    m_schemeReady = true;
+    m_dark = nextDark;
+    m_diffWithoutColor = flags.diffWithoutColor;
+    m_increaseContrast = flags.increaseContrast;
+    m_showBorders = flags.showBorders;
     updateLayout();
 }
 
