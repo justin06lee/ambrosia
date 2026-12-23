@@ -1,7 +1,7 @@
 // Pure Math Notes line-by-line equation & variable evaluator for Ambrosia Calculator.
 // Shared between QML (MathNotesPanel.qml) and Bun tests (calculator/mathnotes.test.ts).
 
-const FUNCS = {
+const FUNCS = Object.assign(Object.create(null), {
     sqrt: (a) => Math.sqrt(a),
     cbrt: (a) => Math.cbrt(a),
     abs: (a) => Math.abs(a),
@@ -15,7 +15,21 @@ const FUNCS = {
     sinh: (a) => Math.sinh(a),
     cosh: (a) => Math.cosh(a),
     tanh: (a) => Math.tanh(a),
-    hypot: (...xs) => Math.hypot(...xs),
+    hypot: (...xs) => {
+        let m = 0;
+        for (const v of xs) {
+            const a = Math.abs(v);
+            if (!Number.isFinite(a)) return a;
+            if (a > m) m = a;
+        }
+        if (m === 0) return 0;
+        let sum = 0;
+        for (const v of xs) {
+            const r = v / m;
+            sum += r * r;
+        }
+        return m * Math.sqrt(sum);
+    },
     deg: (a) => a * 180 / Math.PI,
     rad: (a) => a * Math.PI / 180,
     ln: (a) => Math.log(a),
@@ -28,13 +42,13 @@ const FUNCS = {
     ceil: (a) => Math.ceil(a),
     trunc: (a) => Math.trunc(a),
     sign: (a) => Math.sign(a),
-    min: (...xs) => Math.min(...xs),
-    max: (...xs) => Math.max(...xs),
+    min: (...xs) => (xs.length ? xs.reduce((a, b) => (Number.isNaN(a) || Number.isNaN(b) ? NaN : (b < a ? b : a)), xs[0]) : NaN),
+    max: (...xs) => (xs.length ? xs.reduce((a, b) => (Number.isNaN(a) || Number.isNaN(b) ? NaN : (b > a ? b : a)), xs[0]) : NaN),
     sum: (...xs) => xs.reduce((acc, v) => acc + v, 0),
     avg: (...xs) => (xs.length ? xs.reduce((acc, v) => acc + v, 0) / xs.length : NaN),
     mean: (...xs) => (xs.length ? xs.reduce((acc, v) => acc + v, 0) / xs.length : NaN),
     pow: (a, b) => Math.pow(a, b),
-};
+});
 
 function factorial(n) {
     if (!Number.isInteger(n) || n < 0 || n > 170)

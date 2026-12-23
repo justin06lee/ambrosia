@@ -83,7 +83,10 @@ Item {
                 }
             }
             // One gray: nearly all of the gray is about as bright as most of it.
-            const most = bright.indexOf(Math.max(...bright));
+            let most = 0;
+            for (let b = 1; b < bright.length; b++) {
+                if (bright[b] > bright[most]) most = b;
+            }
             const oneGray = gray > 0 && ((bright[most - 1] ?? 0) + bright[most] + (bright[most + 1] ?? 0)) / gray >= 0.85;
             // A thin glyph with a dot of color is still a glyph: under half.
             // A picture fills its square; a glyph leaves most of it empty.
