@@ -54,6 +54,7 @@ public:
     QColor accent() const;
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
+    Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     QString keys() const { return m_options.keys; }
 
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);

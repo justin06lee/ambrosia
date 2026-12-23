@@ -85,6 +85,7 @@ Window {
                 target: null
                 onActiveChanged: if (active) win.startSystemMove()
             }
+            TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
             TrafficLights {
                 x: 11

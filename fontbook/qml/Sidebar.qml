@@ -38,7 +38,7 @@ Item {
             target: null
             onActiveChanged: if (active) sidebar.window.startSystemMove()
         }
-        TapHandler { onDoubleTapped: sidebar.window.toggleZoom() }
+        TapHandler { onDoubleTapped: App.titleBarDoubleClick(sidebar.window) }
     }
 
     Flickable {
