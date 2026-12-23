@@ -836,6 +836,15 @@ export const glyphs = {
   folderNew: folderLine + "M12 10.4v5.6M9.2 13.2h5.6",
   folderSync: folderLine + "M9.3 12.5a2.8 2.8 0 0 1 5-1.1M14.7 13.9a2.8 2.8 0 0 1-5 1.1M14.6 9.6v1.9h-1.9M9.4 16.8v-1.9h1.9",
   folderStash: folderLine + "M12 10.2v5.4M9.8 13.4l2.2 2.2 2.2-2.2",
+  appTerminal: box(3.2, 4.5, 17.6, 15, 2.5) + "M7.2 9.5l3 2.5-3 2.5M12.2 14.5h4.2",
+  appEditor: "M6 3.5h8.2l3.8 3.8v11.7a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5zM14 3.5V7.5H18M8 11.5h8M8 15h5.5",
+  appFiles: box(3.2, 4.5, 17.6, 15, 2.5) + "M9.2 4.5v15M5.5 8.5h1.6M5.5 11.8h1.6",
+  appMail: box(3.2, 5.2, 17.6, 13.6, 2.2) + "M4.2 6.8L12 12.6l7.8-5.8",
+  appNotes: box(4.5, 3.5, 15, 17, 2.2) + "M4.5 8h15M8 12h8M8 15.5h5.5",
+  appVideo: box(3.2, 5, 17.6, 14, 2.5) + "M10.2 9.2l5.2 2.8-5.2 2.8z",
+  appFeed: circle(6.6, 17.4, 1.4) + "M5.2 11.2a7.6 7.6 0 0 1 7.6 7.6M5.2 6a12.8 12.8 0 0 1 12.8 12.8",
+  appTransfer: "M8.5 5v14M5.2 15.6L8.5 19l3.3-3.4M15.5 19V5M12.2 8.4L15.5 5l3.3 3.4",
+  appVm: box(3.2, 4.5, 13.6, 10.5, 2) + "M16.8 9.2h2a2 2 0 0 1 2 2v6.3a2 2 0 0 1-2 2H9.2a2 2 0 0 1-2-2v-2.5",
 } as const;
 export type Glyph = keyof typeof glyphs;
 
@@ -903,6 +912,25 @@ export const folderActions: { names: string[]; glyph: Glyph }[] = [
   { names: ["folder-sync"], glyph: "folderSync" },
   { names: ["folder-stash"], glyph: "folderStash" },
   { names: ["folder-edit-sign-encrypt", "folder-edit-sign-decrypted"], glyph: "folder" },
+];
+
+/** Monochrome -symbolic app icons in Breeze whose base names are colored app
+ *  tiles here: without explicit -symbolic glyphs, KIconLoader falls back to
+ *  our colored app tile before checking Breeze's symbolic icon. */
+export const symbolicApps: { names: string[]; glyph: Glyph }[] = [
+  { names: ["utilities-terminal-symbolic"], glyph: "appTerminal" },
+  { names: ["kate-symbolic"], glyph: "appEditor" },
+  { names: ["system-file-manager-symbolic"], glyph: "appFiles" },
+  { names: ["kmail-symbolic"], glyph: "appMail" },
+  { names: ["knotes-symbolic"], glyph: "appNotes" },
+  { names: ["elisa-symbolic"], glyph: "music" },
+  { names: ["vlc-symbolic"], glyph: "appVideo" },
+  { names: ["graphics-viewer-document-symbolic"], glyph: "pictures" },
+  { names: ["accessories-dictionary-symbolic"], glyph: "library" },
+  { names: ["akregator-symbolic"], glyph: "appFeed" },
+  { names: ["kget-symbolic"], glyph: "downloads" },
+  { names: ["ktorrent-symbolic"], glyph: "appTransfer" },
+  { names: ["virt-manager-symbolic"], glyph: "appVm" },
 ];
 
 const line = (d: string, color: string, width: number) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" ${round}/>`;

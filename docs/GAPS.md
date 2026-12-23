@@ -117,9 +117,11 @@ it is a copy.
    tiles now use native Ambrosia icons [R2249]);
    a whole type's fallback can't be drawn without taking Breeze's action icons
    with it, see `tools/gen/lookup.ts`),
-   and the one-color status and action icons inside Qt apps (a
-   few of which, asked for by a name ending -symbolic, come out as one of
-   our colored app icons: kate-symbolic, utilities-terminal-symbolic).
+   and the one-color status and action icons inside Qt apps (all 13 Breeze
+   `-symbolic` app icons that previously fell back to colored tiles —
+   including `kate-symbolic`, `utilities-terminal-symbolic`, and
+   `system-file-manager-symbolic` — now emit dedicated monochrome
+   `ColorScheme-Text` glyphs in `apps/symbolic`, enforced by `icons.test.ts` [R2501]).
 3. **Other Qt apps' controls: ours, switched on.** Since round 3 there is
    a style of ours over Breeze (`style/`, `make gallery`): push
    buttons, checkboxes, radio buttons, text fields, pop-ups, steppers,
