@@ -538,16 +538,20 @@ Window {
             anchors.fill: parent
             keys: ["text/uri-list"]
             onDropped: drop => {
+                if (!drop.hasUrls)
+                    return;
                 const paths = [];
-                for (const u of drop.urls) {
+                for (const u of (drop.urls ?? [])) {
                     const s = u.toString();
                     if (s.startsWith("file://")) {
                         const stripped = s.replace(/^file:\/\/(?:localhost)?/, "");
                         try { paths.push(decodeURIComponent(stripped)); } catch (e) { paths.push(stripped); }
                     }
                 }
-                if (paths.length > 0)
+                if (paths.length > 0) {
                     Library.importFiles(paths);
+                    drop.accept();
+                }
             }
         }
 

@@ -992,9 +992,15 @@ Item {
         anchors.fill: parent
         keys: ["text/uri-list"]
         onDropped: drop => {
+            if (!drop.hasUrls)
+                return;
             const here = FileKinds.url(desk.folder) + "/";
-            const urls = Array.from(drop.urls, url => url.toString())
-                .filter(url => url.startsWith("file://") && url.slice(0, url.lastIndexOf("/") + 1) !== here);
+            const urls = Array.from(drop.urls ?? [], url => url.toString())
+                .filter(url => {
+                    if (!url.startsWith("file://")) return false;
+                    const trimmed = url.replace(/\/+$/, "");
+                    return trimmed.slice(0, trimmed.lastIndexOf("/") + 1) !== here;
+                });
             if (urls.length === 0)
                 return;
             const copy = drop.proposedAction === Qt.CopyAction;

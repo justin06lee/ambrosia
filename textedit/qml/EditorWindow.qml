@@ -1840,10 +1840,13 @@ Window {
                         onDropped: (drop) => {
                             if (!drop.hasUrls || !win.edit)
                                 return;
+                            const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => u.startsWith("file://"));
+                            if (urls.length === 0)
+                                return;
                             const at = mapToItem(win.edit, drop.x, drop.y);
                             win.edit.cursorPosition = win.edit.positionAt(at.x, at.y);
                             win.takeKeys();
-                            win.attachFiles(drop.urls.map(url => url.toString()));
+                            win.attachFiles(urls);
                             drop.accept();
                         }
                     }
