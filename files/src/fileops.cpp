@@ -25,6 +25,8 @@
 #include <QClipboard>
 #include <QColorSpace>
 #include <QDateTime>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -277,6 +279,49 @@ void FileJobs::tick()
     }
     if (!m_shown.isEmpty())
         Q_EMIT dataChanged(index(0), index(int(m_shown.size()) - 1), {DetailRole, FractionRole});
+    publishDockProgress();
+}
+
+void FileJobs::publishDockProgress()
+{
+    const bool visible = !m_shown.isEmpty();
+    double progress = 0.0;
+    if (visible) {
+        qint64 totalBytes = 0;
+        qint64 doneBytes = 0;
+        double sumPct = 0.0;
+        int pctCount = 0;
+        for (const Run &run : m_shown) {
+            if (!run.job)
+                continue;
+            const qint64 tot = qint64(run.job->totalAmount(KJob::Bytes));
+            if (tot > 0) {
+                totalBytes += tot;
+                doneBytes += std::min(tot, qint64(run.job->processedAmount(KJob::Bytes)));
+            } else {
+                sumPct += double(run.job->percent()) / 100.0;
+                ++pctCount;
+            }
+        }
+        if (totalBytes > 0)
+            progress = std::clamp(double(doneBytes) / double(totalBytes), 0.0, 1.0);
+        else if (pctCount > 0)
+            progress = std::clamp(sumPct / double(pctCount), 0.0, 1.0);
+    }
+    if (visible == m_lastDockVisible && (!visible || std::abs(progress - m_lastDockProgress) < 0.01))
+        return;
+    m_lastDockVisible = visible;
+    m_lastDockProgress = progress;
+    QDBusMessage signal = QDBusMessage::createSignal(
+        QStringLiteral("/org/ambrosia/files/jobs"),
+        QStringLiteral("com.canonical.Unity.LauncherEntry"),
+        QStringLiteral("Update"));
+    const QVariantMap props{
+        {QStringLiteral("progress"), progress},
+        {QStringLiteral("progress-visible"), visible},
+    };
+    signal << QStringLiteral("application://org.ambrosia.files.desktop") << props;
+    QDBusConnection::sessionBus().send(signal);
 }
 
 void FileJobs::remove(KJob *job)
@@ -293,6 +338,7 @@ void FileJobs::remove(KJob *job)
     }
     if (m_waiting.isEmpty() && m_shown.isEmpty())
         m_tick.stop();
+    publishDockProgress();
 }
 
 void FileJobs::stop(int row)

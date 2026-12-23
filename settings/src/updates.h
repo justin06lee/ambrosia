@@ -43,6 +43,7 @@ private Q_SLOTS:
 private:
     void run(const QString &state, const QString &method, const QVariantList &arguments);
     void disconnectTransaction();
+    void publishDockBadge() const;
 
     QString m_state = QStringLiteral("idle");
     QString m_method;
