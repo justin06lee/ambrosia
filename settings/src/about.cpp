@@ -71,16 +71,31 @@ bool placeholder(const QString &value)
 
 // The processor's name without the trademarks and clock speed:
 // "Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz" is an Intel Core i7-10700.
+// Falls back to /proc/cpuinfo Hardware: and /proc/device-tree/model for ARM/RISC-V.
 QString chipName()
 {
     const QString info = readFile(QStringLiteral("/proc/cpuinfo"));
+    QString hardware;
     for (const QString &line : info.split(QLatin1Char('\n'))) {
-        if (!line.startsWith(QLatin1String("model name")))
-            continue;
-        QString name = line.section(QLatin1Char(':'), 1).trimmed();
-        static const QRegularExpression noise(QStringLiteral("\\((R|TM|tm)\\)|\\s+CPU\\b|\\s*@.*$|\\s+\\d+-Core Processor|\\s+Processor\\b|\\s+with Radeon.*$"));
-        name.remove(noise);
-        return name.simplified();
+        if (line.startsWith(QLatin1String("model name"))) {
+            QString name = line.section(QLatin1Char(':'), 1).trimmed();
+            static const QRegularExpression noise(QStringLiteral("\\((R|TM|tm)\\)|\\s+CPU\\b|\\s*@.*$|\\s+\\d+-Core Processor|\\s+Processor\\b|\\s+with Radeon.*$"));
+            name.remove(noise);
+            if (!name.simplified().isEmpty())
+                return name.simplified();
+        } else if (hardware.isEmpty() && line.startsWith(QLatin1String("Hardware"))) {
+            hardware = line.section(QLatin1Char(':'), 1).trimmed();
+        }
+    }
+    if (!hardware.isEmpty())
+        return hardware;
+    QFile dtModel(QStringLiteral("/proc/device-tree/model"));
+    if (dtModel.open(QIODevice::ReadOnly)) {
+        QByteArray raw = dtModel.readAll();
+        raw.replace('\0', ' ');
+        const QString s = QString::fromUtf8(raw).simplified();
+        if (!s.isEmpty())
+            return s;
     }
     return {};
 }
@@ -103,12 +118,12 @@ QString memorySize()
     return QStringLiteral("%1 GB").arg(std::ceil(gib));
 }
 
-// The graphics processors: each DRM card's PCI ids, named from pci.ids
-// ("NVIDIA GeForce RTX 3070", "Intel UHD Graphics 630").
+// The graphics processors: each DRM card's PCI ids (with subsystem refinement),
+// named from pci.ids ("NVIDIA GeForce RTX 3070", "Intel UHD Graphics 630").
 QStringList graphicsNames()
 {
     struct Card {
-        QString vendor, device;
+        QString vendor, device, subVendor, subDevice;
     };
     QList<Card> cards;
     const QDir drm(QStringLiteral("/sys/class/drm"));
@@ -117,10 +132,17 @@ QStringList graphicsNames()
         if (!card.match(name).hasMatch())
             continue;
         const QString base = drm.filePath(name) + QStringLiteral("/device/");
-        const Card c{readFile(base + QStringLiteral("vendor")).mid(2).toLower(), readFile(base + QStringLiteral("device")).mid(2).toLower()};
+        const Card c{
+            readFile(base + QStringLiteral("vendor")).mid(2).toLower(),
+            readFile(base + QStringLiteral("device")).mid(2).toLower(),
+            readFile(base + QStringLiteral("subsystem_vendor")).mid(2).toLower(),
+            readFile(base + QStringLiteral("subsystem_device")).mid(2).toLower(),
+        };
         if (c.vendor.size() != 4 || c.device.size() != 4)
             continue; // not on PCI (simpledrm)
-        if (std::none_of(cards.begin(), cards.end(), [&](const Card &o) { return o.vendor == c.vendor && o.device == c.device; }))
+        if (std::none_of(cards.begin(), cards.end(), [&](const Card &o) {
+                return o.vendor == c.vendor && o.device == c.device && o.subVendor == c.subVendor && o.subDevice == c.subDevice;
+            }))
             cards << c;
     }
     if (cards.isEmpty())
@@ -130,12 +152,22 @@ QStringList graphicsNames()
                                                    {QStringLiteral("8086"), QStringLiteral("Intel")},
                                                    {QStringLiteral("1002"), QStringLiteral("AMD")},
                                                    {QStringLiteral("1022"), QStringLiteral("AMD")}};
+    const auto qualify = [](const QString &maker, QString name) {
+        static const QRegularExpression sold(QStringLiteral("\\[([^\\]]+)\\]"));
+        if (const auto m = sold.match(name); m.hasMatch())
+            name = m.captured(1);
+        name = name.trimmed();
+        if (maker.isEmpty() || name.startsWith(maker + QLatin1Char(' '), Qt::CaseInsensitive))
+            return name;
+        return maker + QLatin1Char(' ') + name;
+    };
     QHash<QString, QString> names; // "vendor:device" → name
+    QHash<QString, QString> subNames; // "vendor:device:subv:subd" → subsystem name
     QFile ids(QStringLiteral("/usr/share/hwdata/pci.ids"));
     if (ids.open(QIODevice::ReadOnly)) {
         QTextStream in(&ids);
-        QString vendor, maker;
-        bool wanted = false;
+        QString vendor, maker, currentDevice;
+        bool wantedVendor = false, wantedDevice = false;
         while (!in.atEnd()) {
             const QString line = in.readLine();
             if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
@@ -143,23 +175,36 @@ QStringList graphicsNames()
             if (!line.startsWith(QLatin1Char('\t'))) {
                 if (line.startsWith(QLatin1String("C "))) // device classes follow the vendors
                     break;
-                vendor = line.left(4);
-                wanted = std::any_of(cards.begin(), cards.end(), [&](const Card &c) { return c.vendor == vendor; });
+                vendor = line.left(4).toLower();
+                wantedVendor = std::any_of(cards.begin(), cards.end(), [&](const Card &c) { return c.vendor == vendor; });
+                wantedDevice = false;
                 maker = makers.value(vendor, shortMaker(line.mid(6)));
-            } else if (wanted && !line.startsWith(QLatin1String("\t\t"))) {
-                const QString device = line.mid(1, 4);
-                QString name = line.mid(7);
-                // "GA104 [GeForce RTX 3070]": the chip's code name, then what it's sold as.
-                static const QRegularExpression sold(QStringLiteral("\\[([^\\]]+)\\]"));
-                if (const auto m = sold.match(name); m.hasMatch())
-                    name = m.captured(1);
-                names.insert(vendor + QLatin1Char(':') + device, maker + QLatin1Char(' ') + name);
+            } else if (wantedVendor && !line.startsWith(QLatin1String("\t\t"))) {
+                currentDevice = line.mid(1, 4).toLower();
+                wantedDevice = std::any_of(cards.begin(), cards.end(), [&](const Card &c) {
+                    return c.vendor == vendor && c.device == currentDevice;
+                });
+                if (wantedDevice)
+                    names.insert(vendor + QLatin1Char(':') + currentDevice, qualify(maker, line.mid(7)));
+            } else if (wantedDevice && line.startsWith(QLatin1String("\t\t")) && line.size() > 13) {
+                const QString sv = line.mid(2, 4).toLower();
+                const QString sd = line.mid(7, 4).toLower();
+                const QString key = vendor + QLatin1Char(':') + currentDevice + QLatin1Char(':') + sv + QLatin1Char(':') + sd;
+                if (std::any_of(cards.begin(), cards.end(), [&](const Card &c) {
+                        return c.vendor == vendor && c.device == currentDevice && c.subVendor == sv && c.subDevice == sd;
+                    })) {
+                    subNames.insert(key, qualify(maker, line.mid(13)));
+                }
             }
         }
     }
     QStringList out;
     for (const Card &c : cards) {
-        if (const QString name = names.value(c.vendor + QLatin1Char(':') + c.device); !name.isEmpty())
+        const QString subKey = c.vendor + QLatin1Char(':') + c.device + QLatin1Char(':') + c.subVendor + QLatin1Char(':') + c.subDevice;
+        QString name = subNames.value(subKey);
+        if (name.isEmpty())
+            name = names.value(c.vendor + QLatin1Char(':') + c.device);
+        if (!name.isEmpty() && !out.contains(name))
             out << name;
     }
     return out;

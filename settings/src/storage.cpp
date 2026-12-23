@@ -18,9 +18,15 @@ namespace
 {
 QString bytesText(qint64 bytes)
 {
-    const double gb = bytes / 1e9;
-    return gb >= 1 ? QStringLiteral("%1 GB").arg(gb, 0, 'f', 2)
-                   : QStringLiteral("%1 MB").arg(bytes / 1e6, 0, 'f', 1);
+    if (bytes >= 1000000000000LL)
+        return QStringLiteral("%1 TB").arg(bytes / 1e12, 0, 'f', 2);
+    if (bytes >= 1000000000LL)
+        return QStringLiteral("%1 GB").arg(bytes / 1e9, 0, 'f', 2);
+    if (bytes >= 1000000LL)
+        return QStringLiteral("%1 MB").arg(bytes / 1e6, 0, 'f', 1);
+    if (bytes >= 1000LL)
+        return QStringLiteral("%1 KB").arg(qRound(bytes / 1e3));
+    return QStringLiteral("%1 bytes").arg(std::max<qint64>(0, bytes));
 }
 
 struct Category {
@@ -186,11 +192,15 @@ void Storage::trashItem(const QString &path, const QString &categoryName)
 {
     if (path.isEmpty() || dryRun("move storage item to Trash"))
         return;
-    // Only allow trashing user home files from the Documents category.
-    const QString home = QDir::homePath() + u"/"_s;
-    if (!path.startsWith(home))
+    // Only allow trashing canonical user home items (never home itself or Trash).
+    const QString home = QDir::cleanPath(QFileInfo(QDir::homePath()).canonicalFilePath());
+    const QString trash = QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/Trash"_s);
+    const QString clean = QDir::cleanPath(QFileInfo(path).canonicalFilePath());
+    if (home.isEmpty() || clean.isEmpty() || !clean.startsWith(home + u"/"_s))
         return;
-    if (QFile::moveToTrash(path)) {
+    if (clean == trash || clean.startsWith(trash + u"/"_s))
+        return;
+    if (QFile::moveToTrash(clean)) {
         loadCategory(categoryName);
         start();
     }
