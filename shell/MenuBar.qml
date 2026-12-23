@@ -429,6 +429,9 @@ PanelWindow {
         { title: "Stage Manager, Hot Corners & Desktop View Options", keywords: ["stage manager", "hot corners", "desktop", "view options", "stacks", "quick note"],
           body: "Enable Stage Manager in Control Center or System Settings ▸ Desktop & Dock to keep recent apps in a floating glass side strip. Right-click the Desktop or press ⌘J for Desktop View Options, and configure Hot Corners for Mission Control, Quick Note, Notification Center, or Sleep Display.",
           settingsPane: "dock" },
+        { title: "Customize Keyboard Shortcuts & Full Keyboard Access", keywords: ["keyboard", "shortcuts", "tab", "focus", "full keyboard access", "custom"],
+          body: "Open System Settings ▸ Keyboard ▸ Keyboard Shortcuts to record custom shortcuts or reset defaults. Use Tab, Shift-Tab, Space, and ⌘. to navigate buttons, alerts, and pop-up menus from the keyboard.",
+          settingsPane: "keyboard" },
     ]
 
     function showHelpTopic(topic) {
@@ -447,20 +450,20 @@ PanelWindow {
     function showAppHelp(appName) {
         const who = appName || "Ambrosia";
         const tips = {
-            "Files": "⌘N New Window · ⌘T New Tab · ⇧⌘\\ Show All Tabs · Space Quick Look · ⌘I Get Info · ⇧⌘G Go to Folder · ⌘⌫ Move to Trash · ⌥⌘C Copy as Pathname.",
+            "Files": "⌘N New Window · ⌘T New Tab · ⌥⌘N Smart Folder · Space Quick Look · ⌘I Get Info · ⇧⌘G Go to Folder · ⌘⌫ Move to Trash · ⌥⌘C Copy as Pathname.",
             "System Settings": "⌘F Search Settings · ⌘[ / ⌘] Back & Forward · ⌘? Contextual Help for the current pane.",
-            "Notes": "⌘N New Note · ⌘F Find · ⇧⌘L Checklist · ⌘K Add Link · ⌘P Print · ⇧⌘E Export PDF.",
-            "TextEdit": "⌘T Show Fonts · ⇧⌘C Show Colors · ⇧⌘T Plain/Rich Text · ⌘P Print · Edit ▸ Speech to read aloud.",
-            "Preview": "⇧⌘A Markup Toolbar · ⌘L/⌘R Rotate · ⌘0 Actual Size · ⌘9 Zoom to Fit · File ▸ Set Desktop Picture.",
+            "Notes": "⌘N New Note · ⌘F Find · ⌘3 Attachments · ⇧⌘L Checklist · ⌘K Add Link · ⌘P Print · ⇧⌘E Export PDF.",
+            "TextEdit": "⌘T Show Fonts · ⇧⌘C Show Colors · ⇧⌘T Plain/Rich Text · ⌘L Select Line · ⌘P Print · Edit ▸ Speech to read aloud.",
+            "Preview": "⇧⌘A Markup Toolbar · ⇧⌘F Slideshow · ` Loupe · ⌃⌘H Highlight · ⌘L/⌘R Rotate · ⌘0 Actual Size · ⌘9 Zoom to Fit.",
             "Photos": "Space Open Viewer · ⌘E Auto Enhance · ⌘R Rotate Left · ⌘I Info · File ▸ Set Desktop Picture.",
             "Calendar": "⌘N New Event · ⌘T Today · ⌘1/2/3/4 Day/Week/Month/Year · ⌘P Print.",
-            "Reminders": "⌘N New Reminder · ⇧⌘I Show Info · ⌘F Search · ⌘P Print.",
+            "Reminders": "⌘N New Reminder · ⌘I Show Info / Edit Smart List · ⌘F Search · ⌘P Print.",
             "Mail": "⌘N New Message · ⌘R Reply · ⇧⌘R Reply All · ⇧⌘F Forward · ⇧⌘S Save As · ⌘P Print.",
-            "Messages": "⌘N New Message · ⌘F Search Conversations · ⇧⌘S Export Transcript · ⌘P Print · Edit ▸ Speech to read aloud.",
-            "Music": "Space Play/Pause · ⌘←/→ Previous/Next · ⌘↑/↓ Volume · ⌘I Get Info · ⇧⌘O Import Playlist.",
-            "Calculator": "⌘1 Basic · ⌘2 Scientific · ⌘3 Programmer · ⌥⌘C Convert · ⌃⌘S Show History · ⇧⌘S Save History.",
+            "Messages": "⌘N New Message · ⌘1–4 Filter Senders · ⌘F Search Conversations · ⇧⌘S Export Transcript · ⌘P Print.",
+            "Music": "Space Play/Pause · ⌘←/→ Previous/Next · ⌘T Visualizer · ⇧⌘F Full-Screen Player · ⌥⌘N Smart Playlist · ⌘I Get Info.",
+            "Calculator": "⌘1 Basic · ⌘2 Scientific · ⌘3 Programmer · ⌘4 Math Notes · ⌥⌘C Convert · ⌃⌘S History · ⇧⌘S Save History.",
             "Activity Monitor": "⌘1–4 Monitor Windows · ⌘I Inspect Process · ⌘R Refresh · ⌥⌘Q Quit Process · ⌘S Export Process List.",
-            "Disk Utility": "⌘1 Volumes / ⌘2 All Devices · ⇧⌘F Run First Aid · ⌘I Get Info · ⌘N Blank Image · ⌘E Eject.",
+            "Disk Utility": "⌘1 Volumes / ⌘2 All Devices · ⇧⌘S Snapshots · ⇧⌘F First Aid · ⌘I Get Info · ⌘N Blank Image · ⌘E Eject.",
             "Font Book": "⌘1 Grid · ⌘2 Samples · ⌘3 List · ⌘O Add Fonts · ⇧⌘E Export Fonts · ⌘I Info Pane · ⌘P Print.",
         };
         Popups.confirm(bar.screen, {

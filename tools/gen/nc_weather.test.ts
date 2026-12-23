@@ -26,12 +26,13 @@ const SAMPLE = JSON.stringify({
             mintempC: "11",
             maxtempF: "70",
             mintempF: "52",
+            astronomy: [{ sunrise: "07:19 AM", sunset: "04:55 PM" }],
             hourly: [
-                { time: "900", tempC: "15", tempF: "59", weatherCode: "113" },
-                { time: "1200", tempC: "18", tempF: "64", weatherCode: "116" },
-                { time: "1500", tempC: "21", tempF: "70", weatherCode: "113" },
-                { time: "1800", tempC: "17", tempF: "63", weatherCode: "296" },
-                { time: "2100", tempC: "13", tempF: "55", weatherCode: "119" },
+                { time: "900", tempC: "15", tempF: "59", weatherCode: "113", chanceofrain: "10" },
+                { time: "1200", tempC: "18", tempF: "64", weatherCode: "116", chanceofrain: "20" },
+                { time: "1500", tempC: "21", tempF: "70", weatherCode: "113", chanceofrain: "5" },
+                { time: "1800", tempC: "17", tempF: "63", weatherCode: "296", chanceofrain: "65" },
+                { time: "2100", tempC: "13", tempF: "55", weatherCode: "119", chanceofrain: "30" },
             ],
         },
         {
@@ -62,6 +63,9 @@ describe("Notification Center Weather widget parser", () => {
         expect(c?.humidity).toBe("54%");
         expect(c?.uvIndex).toBe("5");
         expect(c?.wind).toBe("14 km/h");
+        expect(c?.sunrise).toBe("07:19 AM");
+        expect(c?.sunset).toBe("04:55 PM");
+        expect(c?.precipChance).toBe("65%");
         expect(c?.high).toBe("H:21°");
         expect(c?.low).toBe("L:11°");
         expect(c?.kind).toBe("partly");
