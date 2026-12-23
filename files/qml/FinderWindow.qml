@@ -794,11 +794,20 @@ Window {
     function isPackage(row) {
         return row >= 0 && /.\.rtfd$/i.test(folder.nameAt(row));
     }
-    // With Command held a folder opens in a new tab, as in Finder.
+    function openFolderBeside(target) {
+        if (isPanel)
+            return;
+        if (Prefs.openFoldersInTabs)
+            newTab(target);
+        else
+            App.openWindow(target);
+    }
+    // With Command held a folder opens in a new tab (or new window when
+    // Prefs.openFoldersInTabs is off), matching Finder Settings ▸ General.
     function open(row, modifiers) {
         const target = folder.urlAt(row);
         if (folder.isDirAt(row) && !isPanel && ((modifiers ?? 0) & (Qt.ControlModifier | Qt.MetaModifier)))
-            newTab(target);
+            openFolderBeside(target);
         else if (folder.isDirAt(row) && view === "column")
             browse(target, null, true);
         else if (folder.isDirAt(row))
@@ -1332,6 +1341,7 @@ Window {
             { text: "Open", run: () => openSelection() },
         ].concat(selectedCount === 1 && !isPanel && folder.isDirAt(shownRow) ? [
             { text: "Open in New Tab", run: () => newTab(folder.urlAt(shownRow)) },
+            { text: "Open in New Window", run: () => App.openWindow(folder.urlAt(shownRow)) },
             { text: Prefs.hasCustomFavorite(folder.urlAt(shownRow)) ? "Remove from Sidebar" : "Add to Sidebar",
               run: () => {
                   const u = folder.urlAt(shownRow);
@@ -1399,13 +1409,42 @@ Window {
             return;
         const u = placeItem.url;
         const rows = [];
-        if (!isPanel)
+        if (!isPanel) {
             rows.push({ text: "Open in New Tab", run: () => newTab(u) });
+            rows.push({ text: "Open in New Window", run: () => App.openWindow(u) });
+        }
         if (u.toString().startsWith("file://"))
             rows.push({ text: "Get Info", run: () => App.openInfo(u) });
         if (placeItem.custom === true) {
             if (rows.length > 0) rows.push({ separator: true });
             rows.push({ text: "Remove from Sidebar", run: () => Prefs.removeCustomFavorite(u) });
+        }
+        if (rows.length === 0)
+            return;
+        shortcuts.urls = [];
+        shortcuts.colorOf = "";
+        shortcuts.items = rows;
+        shortcuts.openAt(x, y);
+    }
+    function pathCrumbMenu(crumb, x, y) {
+        if (!crumb || crumb.url === undefined)
+            return;
+        const u = Qt.url(crumb.url);
+        const s = u.toString();
+        const isLocal = s.startsWith("file://");
+        const rows = [];
+        if (!crumb.item) {
+            if (!isPanel) {
+                rows.push({ text: "Open in New Tab", run: () => newTab(u) });
+                rows.push({ text: "Open in New Window", run: () => App.openWindow(u) });
+            }
+        } else {
+            rows.push({ text: "Open", run: () => openSelection() });
+        }
+        if (isLocal) {
+            if (rows.length > 0) rows.push({ separator: true });
+            rows.push({ text: "Get Info", run: () => App.openInfo(u) });
+            rows.push({ text: "Copy “" + crumb.name + "” as Pathname", run: () => FileOps.copyPathnames([u]) });
         }
         if (rows.length === 0)
             return;
