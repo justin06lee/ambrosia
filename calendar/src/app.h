@@ -121,6 +121,8 @@ public:
     // System clipboard text for RFC 5545 VEVENT copy/paste across apps.
     Q_INVOKABLE void copyText(const QString &text) const;
     Q_INVOKABLE QString pasteText() const;
+    // File ▸ Share: Mail, Messages, Notes.
+    Q_INVOKABLE void shareText(const QString &target, const QString &title, const QString &body) const;
     // Contact vCard files from local address books (~/.local/share/{ambrosia/birthdays.vcf,contacts,kpeoplevcard,evolution/addressbook/system}).
     Q_INVOKABLE QStringList contactVcards() const;
     bool speaking() const { return m_speech.speaking(); }

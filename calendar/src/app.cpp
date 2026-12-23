@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/share.h"
 #include "../../kit/titlebar.h"
 #include "../../kit/zones.h"
 #include "shadow.h"
@@ -791,4 +792,9 @@ void App::Show(const QStringList &files, const QString &token)
 void App::Go(const QString &day)
 {
     Q_EMIT dayAsked(day);
+}
+
+void App::shareText(const QString &target, const QString &title, const QString &body) const
+{
+    kitShareText(target, title, body);
 }

@@ -96,6 +96,13 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Import…"; onTriggered: importer.open() }
         Platform.MenuItem { text: "Export List…"; enabled: bar.reminders.currentList !== null; onTriggered: bar.exportCurrentList() }
+        Menu {
+            title: "Share"
+            enabled: bar.one
+            Platform.MenuItem { text: "Mail"; enabled: bar.one; onTriggered: bar.reminders.sharePicked("mail") }
+            Platform.MenuItem { text: "Messages"; enabled: bar.one; onTriggered: bar.reminders.sharePicked("messages") }
+            Platform.MenuItem { text: "Notes"; enabled: bar.one; onTriggered: bar.reminders.sharePicked("notes") }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Show Info"

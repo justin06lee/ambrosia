@@ -278,7 +278,7 @@ describe("QML runtime hygiene", () => {
             expect(readFileSync(join(ROOT, app, "src/app.cpp"), "utf8")).toContain("kit/wallpaper.h");
             expect(readFileSync(join(ROOT, app, "src/app.h"), "utf8")).toContain("setDesktopPicture(");
         }
-        for (const app of ["files", "notes", "photos", "preview-app", "textedit"]) {
+        for (const app of ["calendar", "files", "notes", "photos", "preview-app", "reminders", "textedit"]) {
             expect(readFileSync(join(ROOT, app, "src/app.cpp"), "utf8")).toContain("kit/share.h");
             expect(readFileSync(join(ROOT, app, "qml/MenuBar.qml"), "utf8")).toContain('title: "Share"');
         }

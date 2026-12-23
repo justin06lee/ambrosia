@@ -820,6 +820,17 @@ Window {
         const calendar = (sidebarShown ? calendarOf(listChosen) : null) ?? defaultCalendar();
         return calendar === null ? null : { name: calendar.name, text: Logic.exportText(calendar) };
     }
+    function shareChosen(target) {
+        const ev = chosenEvent;
+        if (!ev)
+            return;
+        const lines = [ev.title || "Event"];
+        const when = [ev.date || ev.day || "", ev.allDay ? "All-day" : (ev.startTime && ev.endTime ? (ev.startTime + " – " + ev.endTime) : (ev.startTime || ""))].filter(Boolean).join(" · ");
+        if (when) lines.push("When: " + when);
+        if (ev.location) lines.push("Location: " + ev.location);
+        if (ev.notes) lines.push("", ev.notes);
+        App.shareText(target, ev.title || "Calendar Event", lines.join("\n"));
+    }
     function exportArchiveNow() {
         const entries = Logic.buildArchiveEntries(calendars);
         if (entries.length === 0)
