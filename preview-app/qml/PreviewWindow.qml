@@ -188,6 +188,11 @@ Window {
         if (cur && showsDocument)
             App.reveal(cur);
     }
+    function setDesktopPicture() {
+        const cur = files[index] ?? "";
+        if (cur && showsDocument && !pdf)
+            App.setDesktopPicture(cur);
+    }
 
     // File ▸ Save: each changed picture written over its file (App.save
     // says so itself when one can't be). True when all were.

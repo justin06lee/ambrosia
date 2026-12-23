@@ -59,6 +59,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Rename…"; enabled: bar.preview.showsDocument && !bar.preview.edited; onTriggered: bar.preview.act("rename", bar.preview.renameDocument) }
         Platform.MenuItem { text: "Move To…"; enabled: bar.preview.showsDocument && !bar.preview.edited; onTriggered: bar.preview.act("move", bar.preview.moveDocument) }
         Platform.MenuItem { text: "Show in Files"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.revealDocument() }
+        Platform.MenuItem { text: "Set Desktop Picture"; enabled: bar.preview.showsDocument && !bar.preview.pdf; onTriggered: bar.preview.setDesktopPicture() }
         Platform.MenuItem { text: "Revert to Saved"; enabled: bar.preview.edited; onTriggered: bar.preview.revert() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Export…"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.exportAs(false) }

@@ -65,6 +65,8 @@ public:
     // Show a file in its folder, or a folder, in Files
     // (org.freedesktop.FileManager1).
     Q_INVOKABLE void reveal(const QString &path);
+    // Set Desktop Picture: updates Ambrosia's live wallpaper in settings.json.
+    Q_INVOKABLE bool setDesktopPicture(const QString &path) const;
     // While a slideshow plays, the screen neither dims nor locks
     // (org.freedesktop.ScreenSaver, as a film's player asks).
     Q_INVOKABLE void stayAwake(bool on);

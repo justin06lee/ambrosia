@@ -188,6 +188,8 @@ public:
     Q_INVOKABLE QString relocate(const QUrl &from, const QUrl &to) const;
     // Reveals a document in Files (File ▸ Show in Files).
     Q_INVOKABLE void reveal(const QUrl &file) const;
+    // Set Desktop Picture: updates Ambrosia's live wallpaper in settings.json.
+    Q_INVOKABLE bool setDesktopPicture(const QUrl &file) const;
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }

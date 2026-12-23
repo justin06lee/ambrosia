@@ -1,6 +1,7 @@
 #include "app.h"
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
+#include "../../kit/wallpaper.h"
 #include "shadow.h"
 
 #include <KWindowShadow>
@@ -140,6 +141,11 @@ void App::reveal(const QString &path)
                                                        folder ? QStringLiteral("ShowFolders") : QStringLiteral("ShowItems"));
     call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
     QDBusConnection::sessionBus().asyncCall(call);
+}
+
+bool App::setDesktopPicture(const QString &path) const
+{
+    return kitSetDesktopPicture(path);
 }
 
 void App::stayAwake(bool on)

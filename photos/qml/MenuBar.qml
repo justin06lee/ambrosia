@@ -72,6 +72,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Export Slideshow…"; enabled: bar.photos.canPlay; onTriggered: bar.photos.act("exportSlideshow", bar.photos.exportSlideshow) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show in Files"; enabled: bar.some > 0; onTriggered: bar.photos.reveal() }
+        Platform.MenuItem { text: "Set Desktop Picture"; enabled: bar.some === 1 && !bar.photos.filmOpen; onTriggered: bar.photos.setDesktopPicture() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.some > 0; onTriggered: bar.photos.act("print", bar.photos.printPicked) }
         Platform.MenuSeparator {}
