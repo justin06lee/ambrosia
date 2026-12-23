@@ -3,6 +3,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
+#include <QSet>
 
 #include <libexif/exif-data.h>
 
@@ -14,7 +15,96 @@ namespace
 bool isJpeg(const QString &path)
 {
     const QString suffix = QFileInfo(path).suffix().toLower();
-    return suffix == QLatin1String("jpg") || suffix == QLatin1String("jpeg");
+    return suffix == QLatin1String("jpg") || suffix == QLatin1String("jpeg")
+        || suffix == QLatin1String("jpe") || suffix == QLatin1String("jfif");
+}
+
+bool isTiffBased(const QString &suffix)
+{
+    static const QSet<QString> exts = {
+        QStringLiteral("tif"), QStringLiteral("tiff"), QStringLiteral("dng"),
+        QStringLiteral("cr2"), QStringLiteral("nef"),  QStringLiteral("arw"),
+        QStringLiteral("orf"), QStringLiteral("pef"),  QStringLiteral("srw"),
+        QStringLiteral("rwl"),
+    };
+    return exts.contains(suffix);
+}
+
+ExifData *exifFromPayload(const char *ptr, int len)
+{
+    if (!ptr || len < 8)
+        return nullptr;
+    if (len >= 6 && std::memcmp(ptr, "Exif\0\0", 6) == 0)
+        return exif_data_new_from_data(reinterpret_cast<const unsigned char *>(ptr), static_cast<unsigned int>(len));
+    QByteArray buf("Exif\0\0", 6);
+    buf.append(ptr, len);
+    return exif_data_new_from_data(reinterpret_cast<const unsigned char *>(buf.constData()),
+                                   static_cast<unsigned int>(buf.size()));
+}
+
+ExifData *loadExif(const QString &path)
+{
+    if (isJpeg(path))
+        return exif_data_new_from_file(QFile::encodeName(path).constData());
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    if (suffix != QLatin1String("png") && suffix != QLatin1String("webp") && !isTiffBased(suffix))
+        return nullptr;
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return nullptr;
+    const QByteArray raw = file.read(suffix == QLatin1String("png") || suffix == QLatin1String("webp") ? 16 * 1024 * 1024 : 2 * 1024 * 1024);
+    if (isTiffBased(suffix)) {
+        if (raw.size() >= 8 && ((raw[0] == 'I' && raw[1] == 'I' && raw[2] == 42 && raw[3] == 0)
+                                || (raw[0] == 'M' && raw[1] == 'M' && raw[2] == 0 && raw[3] == 42)))
+            return exifFromPayload(raw.constData(), int(raw.size()));
+        return nullptr;
+    }
+    if (suffix == QLatin1String("png") && raw.size() >= 24 && raw.startsWith("\x89PNG\r\n\x1a\n")) {
+        qint64 pos = 8;
+        while (pos + 12 <= raw.size()) {
+            const quint32 len = (quint32(quint8(raw[pos])) << 24) | (quint32(quint8(raw[pos + 1])) << 16)
+                              | (quint32(quint8(raw[pos + 2])) << 8) | quint32(quint8(raw[pos + 3]));
+            const qint64 nextPos = pos + 12 + qint64(len);
+            if (nextPos > raw.size())
+                break;
+            if (raw.mid(pos + 4, 4) == "eXIf" && len >= 8)
+                return exifFromPayload(raw.constData() + pos + 8, int(len));
+            pos = nextPos;
+        }
+        return nullptr;
+    }
+    if (suffix == QLatin1String("webp") && raw.size() >= 20 && raw.left(4) == "RIFF" && raw.mid(8, 4) == "WEBP") {
+        qint64 pos = 12;
+        while (pos + 8 <= raw.size()) {
+            const quint32 len = quint32(quint8(raw[pos + 4])) | (quint32(quint8(raw[pos + 5])) << 8)
+                              | (quint32(quint8(raw[pos + 6])) << 16) | (quint32(quint8(raw[pos + 7])) << 24);
+            const qint64 padded = qint64(len) + (len & 1u);
+            if (pos + 8 + qint64(len) > raw.size())
+                break;
+            if (raw.mid(pos, 4) == "EXIF" && len >= 8)
+                return exifFromPayload(raw.constData() + pos + 8, int(len));
+            pos += 8 + padded;
+        }
+    }
+    return nullptr;
+}
+
+bool gpsCoord(ExifData *data, ExifTag coordTag, double *degOut)
+{
+    ExifEntry *entry = exif_content_get_entry(data->ifd[EXIF_IFD_GPS], coordTag);
+    if (!entry || entry->format != EXIF_FORMAT_RATIONAL || entry->components < 3 || entry->size < 24 || !entry->data)
+        return false;
+    const ExifByteOrder order = exif_data_get_byte_order(data);
+    double parts[3] = {0, 0, 0};
+    for (int i = 0; i < 3; ++i) {
+        const ExifRational r = exif_get_rational(entry->data + i * 8, order);
+        if (r.denominator == 0)
+            return false;
+        parts[i] = double(r.numerator) / r.denominator;
+    }
+    *degOut = parts[0] + parts[1] / 60.0 + parts[2] / 3600.0;
+    return std::isfinite(*degOut);
 }
 
 QString text(ExifData *data, ExifIfd ifd, ExifTag tag)
@@ -71,9 +161,7 @@ QString number(double value, int places)
 
 qint64 Shot::taken(const QString &path)
 {
-    if (!isJpeg(path))
-        return 0;
-    ExifData *data = exif_data_new_from_file(QFile::encodeName(path).constData());
+    ExifData *data = loadExif(path);
     if (!data)
         return 0;
     QString said = text(data, EXIF_IFD_EXIF, EXIF_TAG_DATE_TIME_ORIGINAL);
@@ -91,9 +179,7 @@ qint64 Shot::taken(const QString &path)
 QVariantMap Shot::values(const QString &path)
 {
     QVariantMap values;
-    if (!isJpeg(path))
-        return values;
-    ExifData *data = exif_data_new_from_file(QFile::encodeName(path).constData());
+    ExifData *data = loadExif(path);
     if (!data)
         return values;
     const QString make = text(data, EXIF_IFD_0, EXIF_TAG_MAKE), model = text(data, EXIF_IFD_0, EXIF_TAG_MODEL);
@@ -118,9 +204,22 @@ QVariantMap Shot::values(const QString &path)
         values.insert(QStringLiteral("ev"), QStringLiteral("%1 ev").arg(number(value, 1)));
     if (rational(data, EXIF_IFD_EXIF, EXIF_TAG_FNUMBER, &value) && value > 0)
         values.insert(QStringLiteral("aperture"), QStringLiteral("ƒ%1").arg(number(value, 2)));
+    else if (rational(data, EXIF_IFD_EXIF, EXIF_TAG_APERTURE_VALUE, &value) && value >= 0)
+        values.insert(QStringLiteral("aperture"), QStringLiteral("ƒ%1").arg(number(std::pow(2.0, value / 2.0), 2)));
     if (rational(data, EXIF_IFD_EXIF, EXIF_TAG_EXPOSURE_TIME, &value) && value > 0) {
         values.insert(QStringLiteral("shutter"), value < 1 ? QStringLiteral("1/%1 s").arg(qRound(1 / value))
                                                            : QStringLiteral("%1 s").arg(number(value, 1)));
+    }
+    double lat = 0, lon = 0;
+    if (gpsCoord(data, static_cast<ExifTag>(EXIF_TAG_GPS_LATITUDE), &lat)
+        && gpsCoord(data, static_cast<ExifTag>(EXIF_TAG_GPS_LONGITUDE), &lon)) {
+        const QString latRef = text(data, EXIF_IFD_GPS, static_cast<ExifTag>(EXIF_TAG_GPS_LATITUDE_REF)).toUpper();
+        const QString lonRef = text(data, EXIF_IFD_GPS, static_cast<ExifTag>(EXIF_TAG_GPS_LONGITUDE_REF)).toUpper();
+        values.insert(QStringLiteral("gps"), QStringLiteral("%1° %2, %3° %4")
+                                                 .arg(QString::number(lat, 'f', 4),
+                                                      latRef == QLatin1String("S") ? QStringLiteral("S") : QStringLiteral("N"),
+                                                      QString::number(lon, 'f', 4),
+                                                      lonRef == QLatin1String("W") ? QStringLiteral("W") : QStringLiteral("E")));
     }
     exif_data_unref(data);
     return values;
