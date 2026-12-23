@@ -14,9 +14,24 @@ Item {
 
     width: 74
     height: 66
+    activeFocusOnTab: true
     Accessible.role: Accessible.RadioButton
     Accessible.name: text
     Accessible.checked: chosen
+    Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            tile.clicked();
+            event.accepted = true;
+        }
+    }
+    Rectangle {
+        visible: tile.activeFocus && tile.focusReason === Qt.TabFocusReason
+        x: -1; y: -2
+        width: 76; height: 54; radius: 10
+        color: "transparent"
+        border.width: 2
+        border.color: Look.focusRing
+    }
 
     Rectangle {
         visible: tile.chosen

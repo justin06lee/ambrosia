@@ -129,8 +129,20 @@ Page {
             height: Look.popupHeight
             radius: Look.pushRadius
             color: addDisplayMouse.pressed ? Look.facePressed : Look.windowFace
+            activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Add Display")
+            Keys.onPressed: (event) => {
+                if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Down) {
+                    addDisplayMenu.openUnder(addDisplayBtn);
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: addDisplayBtn.activeFocus && addDisplayBtn.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2.5
+                radius: Look.pushRadius + 2; color: "transparent"; border.width: 2; border.color: Look.focusRing
+            }
             Glyph {
                 x: 15
                 anchors.verticalCenter: parent.verticalCenter
@@ -198,6 +210,21 @@ Page {
                         y: 20
                         width: 49
                         height: 48
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: choice.modelData.width + " × " + choice.modelData.height
+                        Accessible.checked: Math.abs(page.display.scale - choice.modelData.scale) < 0.01
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                Displays.setScale(page.display.id, choice.modelData.scale);
+                                event.accepted = true;
+                            }
+                        }
+                        Rectangle {
+                            visible: choice.activeFocus && choice.focusReason === Qt.TabFocusReason
+                            anchors.fill: parent; anchors.margins: -3
+                            radius: 10; color: "transparent"; border.width: 2; border.color: Look.focusRing
+                        }
 
                         ScaleTile {
                             anchors.fill: parent

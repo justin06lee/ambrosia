@@ -21,9 +21,26 @@ Item {
 
     width: round ? 48.5 : 108.5
     height: caption ? 100 : pictureHeight
+    activeFocusOnTab: true
     Accessible.role: Accessible.RadioButton
     Accessible.name: name
     Accessible.checked: chosen
+    Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            tile.clicked();
+            event.accepted = true;
+        }
+    }
+    Rectangle {
+        visible: tile.activeFocus && tile.focusReason === Qt.TabFocusReason
+        x: -2.5; y: -2.5
+        width: parent.width + 5
+        height: tile.pictureHeight + 5
+        radius: tile.round ? width / 2 : Look.tileRadius + 3
+        color: "transparent"
+        border.width: 2
+        border.color: Look.focusRing
+    }
 
     Rectangle {
         visible: tile.chosen
