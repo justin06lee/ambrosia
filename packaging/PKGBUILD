@@ -288,7 +288,7 @@ package_ambrosia-files() {
   # opening an archive expands it (Archive Utility is Files; expand.cpp).
   # libjpeg-turbo: its jpegtran turns a JPEG without decoding it (Quick
   # Actions' Rotate Left).
-  depends=(ambrosia-theme ambrosia-glass qt6-base qt6-declarative qt6-svg kio kio-extras kservice solid kwindowsystem inter-font ffmpeg taglib karchive libarchive freetype2 libjpeg-turbo purpose)
+  depends=(ambrosia-theme ambrosia-glass qt6-base qt6-declarative qt6-svg qt6-multimedia kio kio-extras kservice solid kwindowsystem inter-font ffmpeg taglib karchive libarchive freetype2 libjpeg-turbo purpose)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-files"
 }
 
