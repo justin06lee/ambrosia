@@ -291,6 +291,49 @@ Window {
     property string lastNotifiedPath: ""
     property real crossfadeBaseVol: Library.volume
     property bool crossfadeRamping: false
+    // Controls ▸ Sleep Timer ("", "15m", "30m", "45m", "60m", "track").
+    property string sleepTimerMode: ""
+    property int sleepTimerRemaining: 0
+    property string sleepTimerTrackPath: ""
+    function setSleepTimer(mode) {
+        sleepTimerMode = mode || "";
+        if (sleepTimerMode === "15m") sleepTimerRemaining = 15 * 60;
+        else if (sleepTimerMode === "30m") sleepTimerRemaining = 30 * 60;
+        else if (sleepTimerMode === "45m") sleepTimerRemaining = 45 * 60;
+        else if (sleepTimerMode === "60m") sleepTimerRemaining = 60 * 60;
+        else sleepTimerRemaining = 0;
+        sleepTimerTrackPath = (sleepTimerMode === "track" && Library.currentTrack && Library.currentTrack.path)
+            ? String(Library.currentTrack.path) : "";
+    }
+    function sleepTimerLabel() {
+        if (sleepTimerMode === "track") return "End of Song";
+        const s = Math.max(0, sleepTimerRemaining);
+        const m = Math.floor(s / 60), r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        running: win.sleepTimerMode !== "" && win.sleepTimerMode !== "track" && win.sleepTimerRemaining > 0
+        onTriggered: {
+            if (win.sleepTimerRemaining > 1) {
+                win.sleepTimerRemaining -= 1;
+                if (win.sleepTimerRemaining <= 3 && Library.playing) {
+                    win.crossfadeRamping = true;
+                    Library.volume = Math.max(0.05, win.crossfadeBaseVol * (win.sleepTimerRemaining / 4));
+                }
+            } else {
+                win.sleepTimerMode = "";
+                win.sleepTimerRemaining = 0;
+                if (Library.playing)
+                    Library.togglePlay();
+                if (win.crossfadeRamping) {
+                    win.crossfadeRamping = false;
+                    Library.volume = win.crossfadeBaseVol;
+                }
+            }
+        }
+    }
 
     Connections {
         target: Library
@@ -301,6 +344,12 @@ Window {
         function onPlaybackChanged() {
             const t = Library.currentTrack;
             const p = t && t.path ? String(t.path) : "";
+            if (win.sleepTimerMode === "track" && win.sleepTimerTrackPath !== "" && p !== "" && p !== win.sleepTimerTrackPath) {
+                win.sleepTimerMode = "";
+                win.sleepTimerTrackPath = "";
+                if (Library.playing)
+                    Library.togglePlay();
+            }
             if (p !== "" && Library.playing && p !== win.lastNotifiedPath) {
                 win.lastNotifiedPath = p;
                 if (Prefs.notifyOnSongChange && !win.active)
@@ -2248,6 +2297,45 @@ Window {
             id: selectStringSheet
             anchors.fill: parent
             window: win
+        }
+
+        // Floating Sleep Timer badge pill (Controls ▸ Sleep Timer; 0 px when off).
+        Rectangle {
+            visible: win.sleepTimerMode !== ""
+            anchors { right: parent.right; bottom: parent.bottom; rightMargin: 16; bottomMargin: 16 }
+            z: 45
+            width: sleepRow.implicitWidth + 20
+            height: 26
+            radius: 13
+            color: Look.dark ? "#e02c2b2e" : "#ebffffff"
+            border.width: 0.5
+            border.color: Look.dark ? "#44ffffff" : "#22000000"
+            Row {
+                id: sleepRow
+                anchors.centerIn: parent
+                spacing: 6
+                Text {
+                    text: "☾  " + win.sleepTimerLabel()
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
+                    color: Look.accent
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    text: "×"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 12
+                    font.weight: Font.Bold
+                    color: Look.secondary
+                    renderType: Text.NativeRendering
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: win.setSleepTimer("")
+            }
         }
     }
 }
