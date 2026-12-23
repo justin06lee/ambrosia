@@ -74,6 +74,28 @@ QtObject {
         highlights = next;
         saved.highlights = JSON.stringify(next);
     }
+    function setHighlightStyle(file, id, style) {
+        if (!file || !id || !style) return;
+        const cur = highlightsFor(file);
+        let changed = false;
+        const updated = cur.map(h => {
+            if (h.id !== id || h.style === style) return h;
+            changed = true;
+            return Object.assign({}, h, { style: style });
+        });
+        if (!changed) return;
+        const next = Object.assign({}, highlights);
+        next[file] = updated;
+        highlights = next;
+        saved.highlights = JSON.stringify(next);
+    }
+    function clearHighlights(file) {
+        if (!file || !highlights[file]) return;
+        const next = Object.assign({}, highlights);
+        delete next[file];
+        highlights = next;
+        saved.highlights = JSON.stringify(next);
+    }
     function bookmarksFor(file) {
         if (!file) return [];
         const list = bookmarks[file];
@@ -102,6 +124,13 @@ QtObject {
     function removeBookmark(file, page) {
         if (isBookmarked(file, page))
             toggleBookmark(file, page, "");
+    }
+    function clearBookmarks(file) {
+        if (!file || !bookmarks[file]) return;
+        const next = Object.assign({}, bookmarks);
+        delete next[file];
+        bookmarks = next;
+        saved.bookmarks = JSON.stringify(next);
     }
     function pageFor(file) {
         const page = places[file];
