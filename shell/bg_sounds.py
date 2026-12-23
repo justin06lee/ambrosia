@@ -9,6 +9,9 @@ import argparse
 import array
 import math
 import random
+import shutil
+import signal
+import subprocess
 import sys
 
 
@@ -112,13 +115,36 @@ def main() -> int:
     ap.add_argument("--eq", default="Off")
     ap.add_argument("--frames", type=int, default=0, help="If >0, emit exactly N frames and exit")
     ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--play", action="store_true", help="Pipe PCM directly into pw-play/paplay with SIGTERM cleanup")
     args = ap.parse_args()
 
     gen = make_generator(args.kind, args.volume, args.seed, args.eq)
+    proc = None
     out = sys.stdout.buffer
+    if args.play:
+        if shutil.which("pw-play"):
+            cmd = ["pw-play", "--media-name", "Ambrosia Background Sounds", "--raw", "--rate", str(RATE), "--channels", "2", "--format", "s16", "-"]
+        elif shutil.which("paplay"):
+            cmd = ["paplay", "--client-name=Ambrosia Background Sounds", "--raw", f"--rate={RATE}", "--channels=2", "--format=s16le", "-"]
+        else:
+            return 0
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        out = proc.stdin
+
+    stop = False
+
+    def handle_stop(_signum, _frame):
+        nonlocal stop
+        stop = True
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+
+    signal.signal(signal.SIGTERM, handle_stop)
+    signal.signal(signal.SIGINT, handle_stop)
+
     remaining = args.frames
     try:
-        while True:
+        while not stop:
             n = min(CHUNK, remaining) if remaining > 0 else CHUNK
             out.write(gen(n))
             out.flush()
@@ -126,8 +152,22 @@ def main() -> int:
                 remaining -= n
                 if remaining <= 0:
                     break
-    except (BrokenPipeError, KeyboardInterrupt):
-        return 0
+    except (BrokenPipeError, KeyboardInterrupt, OSError):
+        pass
+    finally:
+        if proc is not None:
+            try:
+                if proc.stdin:
+                    proc.stdin.close()
+            except OSError:
+                pass
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=1.0)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
     return 0
 
 

@@ -100,18 +100,12 @@ Scope {
     Process {
         id: player
         command: [
-            "sh", "-c",
-            'script="$1"; kind="$2"; vol="$3"; eq="$4"; '
-            + 'if command -v pw-play >/dev/null 2>&1; then '
-            + '  exec python3 "$script" --kind "$kind" --volume "$vol" --eq "$eq" | exec pw-play --media-name "Ambrosia Background Sounds" --raw --rate 24000 --channels 2 --format s16 -; '
-            + 'elif command -v paplay >/dev/null 2>&1; then '
-            + '  exec python3 "$script" --kind "$kind" --volume "$vol" --eq "$eq" | exec paplay --client-name="Ambrosia Background Sounds" --raw --rate=24000 --channels=2 --format=s16le -; '
-            + 'fi',
-            "sh",
+            "python3",
             Quickshell.shellDir + "/bg_sounds.py",
-            bg.kind,
-            String(bg.volume.toFixed(3)),
-            bg.eq
+            "--play",
+            "--kind", bg.kind,
+            "--volume", String(bg.volume.toFixed(3)),
+            "--eq", bg.eq
         ]
     }
 }

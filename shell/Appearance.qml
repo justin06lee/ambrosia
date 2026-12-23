@@ -40,6 +40,11 @@ Singleton {
         onTriggered: Quickshell.execDetached(["/usr/lib/ambrosia/gtk-appearance", Settings.dark ? "dark" : "light"])
     }
 
+    function accentHex() {
+        const entry = Theme.color.accents[Settings.accent] || Theme.color.accents.blue;
+        return entry ? entry.bg : "#007aff";
+    }
+
     function applyHighlight() {
         const key = Settings.highlightColor || "auto";
         Quickshell.execDetached(["kwriteconfig6", "--file", "kdeglobals", "--group", "Ambrosia",
@@ -51,9 +56,28 @@ Singleton {
     }
     function applyContrastBorders() {
         Quickshell.execDetached(["sh", "-c",
-            `kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast ${Settings.increaseContrast ? "true" : "false"} && ` +
-            `kwriteconfig6 --file kdeglobals --group Ambrosia --key ShowBorders ${Settings.showBorders ? "true" : "false"} && ` +
-            `kwriteconfig6 --file kdeglobals --group Ambrosia --key ReduceTransparency ${Settings.reduceTransparency ? "true" : "false"} --notify`]);
+            'kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast "$1" && '
+            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key ShowBorders "$2" && '
+            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key ReduceTransparency "$3" --notify',
+            "sh",
+            Settings.increaseContrast ? "true" : "false",
+            Settings.showBorders ? "true" : "false",
+            Settings.reduceTransparency ? "true" : "false"]);
+    }
+    function syncAllKdeGlobals() {
+        const key = Settings.highlightColor || "auto";
+        Quickshell.execDetached(["sh", "-c",
+            'kwriteconfig6 --file kdeglobals --group Ambrosia --key HighlightColor "$1" && '
+            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key DifferentiateWithoutColor "$2" && '
+            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast "$3" && '
+            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key ShowBorders "$4" && '
+            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key ReduceTransparency "$5" --notify',
+            "sh",
+            key,
+            Settings.differentiateWithoutColor ? "true" : "false",
+            Settings.increaseContrast ? "true" : "false",
+            Settings.showBorders ? "true" : "false",
+            Settings.reduceTransparency ? "true" : "false"]);
     }
 
     Connections {
@@ -62,9 +86,7 @@ Singleton {
         function onLoadedChanged() {
             if (Settings.loaded) {
                 appearance.tellGtk();
-                appearance.applyHighlight();
-                appearance.applyDifferentiateWithoutColor();
-                appearance.applyContrastBorders();
+                appearance.syncAllKdeGlobals();
             }
         }
         // A scheme brings its own accent, so the chosen one goes on after it.
@@ -72,13 +94,14 @@ Singleton {
             if (!Settings.loaded)
                 return;
             appearance.tellGtk();
-            Quickshell.execDetached(["sh", "-c", `plasma-apply-colorscheme ${Settings.dark ? "AmbrosiaDark" : "AmbrosiaLight"}; ` +
-                `plasma-apply-colorscheme --accent-color '${Theme.color.accents[Settings.accent].bg}'`]);
+            Quickshell.execDetached(["sh", "-c",
+                'plasma-apply-colorscheme "$1"; plasma-apply-colorscheme --accent-color "$2"',
+                "sh", Settings.dark ? "AmbrosiaDark" : "AmbrosiaLight", appearance.accentHex()]);
         }
         function onAccentChanged() {
             if (!Settings.loaded)
                 return;
-            Quickshell.execDetached(["plasma-apply-colorscheme", "--accent-color", `${Theme.color.accents[Settings.accent].bg}`]);
+            Quickshell.execDetached(["plasma-apply-colorscheme", "--accent-color", appearance.accentHex()]);
         }
         function onHighlightColorChanged() {
             if (!Settings.loaded)
