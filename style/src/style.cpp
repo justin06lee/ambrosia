@@ -56,6 +56,39 @@ namespace Ambrosia
 
 namespace T = Tokens;
 
+// Live macOS Accessibility display preferences synced from System Settings into
+// kdeglobals [Ambrosia], cached by file mtime so paint stays allocation-free.
+struct A11yPrefs {
+    bool increaseContrast = false;
+    bool showBorders = false;
+    bool reduceTransparency = false;
+};
+
+const A11yPrefs &a11yPrefs()
+{
+    static qint64 s_mtime = -1;
+    static A11yPrefs s_prefs;
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
+    const qint64 mt = QFileInfo(cfg).lastModified().toMSecsSinceEpoch();
+    if (mt != s_mtime) {
+        s_mtime = mt;
+        QSettings s(cfg, QSettings::IniFormat);
+        s.beginGroup(QStringLiteral("Ambrosia"));
+        s_prefs.increaseContrast = s.value(QStringLiteral("IncreaseContrast"), false).toBool();
+        s_prefs.showBorders = s.value(QStringLiteral("ShowBorders"), false).toBool();
+        s_prefs.reduceTransparency = s.value(QStringLiteral("ReduceTransparency"), false).toBool();
+        s.endGroup();
+    }
+    return s_prefs;
+}
+
+QColor a11yBorderColor(bool dark, const A11yPrefs &p)
+{
+    if (p.increaseContrast)
+        return dark ? QColor(0x8e, 0x8d, 0x8b) : QColor(0x5c, 0x5b, 0x5a);
+    return dark ? QColor(255, 255, 255, 92) : QColor(0, 0, 0, 72);
+}
+
 // Keeps the progress bars with no end in sight moving: while one is on
 // screen it is drawn again sixty times a second, and asks here where its
 // lit piece has got to.
@@ -137,11 +170,16 @@ protected:
         auto *window = qobject_cast<QWidget *>(object);
         if (window && (event->type() == QEvent::Show || event->type() == QEvent::Resize) && window->testAttribute(Qt::WA_WState_Created)) {
             window->winId();
-            // The panel's own shape, a pixel in from the window's edge.
-            QPainterPath shape;
-            shape.addRoundedRect(QRectF(window->rect()).adjusted(0.5, 0.5, -0.5, -0.5), Tokens::menuRadius, Tokens::menuRadius);
-            KWindowEffects::enableBlurBehind(window->windowHandle(), true, QRegion(shape.toFillPolygon().toPolygon()));
-            window->setProperty(marked, true);
+            if (a11yPrefs().reduceTransparency) {
+                KWindowEffects::enableBlurBehind(window->windowHandle(), false);
+                window->setProperty(marked, false);
+            } else {
+                // The panel's own shape, a pixel in from the window's edge.
+                QPainterPath shape;
+                shape.addRoundedRect(QRectF(window->rect()).adjusted(0.5, 0.5, -0.5, -0.5), Tokens::menuRadius, Tokens::menuRadius);
+                KWindowEffects::enableBlurBehind(window->windowHandle(), true, QRegion(shape.toFillPolygon().toPolygon()));
+                window->setProperty(marked, true);
+            }
         }
 #else
         Q_UNUSED(event)
@@ -585,6 +623,13 @@ void face(QPainter *painter, const QRectF &rect, const QStyleOption *option, boo
                  : (dark ? QColor(0x36, 0x36, 0x36) : QColor(0xef, 0xef, 0xef));
     }
     fill(painter, rect, T::pushRadius, c);
+    const A11yPrefs &a11y = a11yPrefs();
+    if (!isDefault && (a11y.increaseContrast || a11y.showBorders)) {
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(a11yBorderColor(dark, a11y), 1.0));
+        painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), T::pushRadius - 0.5, T::pushRadius - 0.5);
+        painter->setPen(Qt::NoPen);
+    }
 }
 
 // A text field's box: its ground, a hairline, and the ring when it has focus.
@@ -595,8 +640,12 @@ void field(QPainter *painter, const QRectF &rect, const QStyleOption *option)
     if (option->state & QStyle::State_HasFocus) {
         ring(painter, rect, T::fieldRadius, option);
     } else {
+        const A11yPrefs &a11y = a11yPrefs();
+        const QColor rim = (a11y.increaseContrast || a11y.showBorders)
+            ? a11yBorderColor(dark, a11y)
+            : (dark ? QColor(0x3a, 0x3a, 0x3a) : QColor(0xe0, 0xe0, 0xe0));
         painter->setBrush(Qt::NoBrush);
-        painter->setPen(QPen(dark ? QColor(0x3a, 0x3a, 0x3a) : QColor(0xe0, 0xe0, 0xe0), 1.0));
+        painter->setPen(QPen(rim, 1.0));
         painter->drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), T::fieldRadius - 0.5, T::fieldRadius - 0.5);
         painter->setPen(Qt::NoPen);
     }
@@ -633,8 +682,9 @@ const QComboBox *comboOf(const QWidget *container)
 void menuPanel(QPainter *painter, const QRect &rect, const T::Mode &m, const QWidget *widget, qreal glass)
 {
     painter->save();
+    const A11yPrefs &a11y = a11yPrefs();
     QColor ground = color(m.menu);
-    if (widget && widget->isWindow() && widget->testAttribute(Qt::WA_TranslucentBackground)) {
+    if (!a11y.reduceTransparency && widget && widget->isWindow() && widget->testAttribute(Qt::WA_TranslucentBackground)) {
         if (comboOf(widget)) {
             // Breeze has painted a frame of its own under a combo's list.
             painter->setCompositionMode(QPainter::CompositionMode_Source);
@@ -647,10 +697,15 @@ void menuPanel(QPainter *painter, const QRect &rect, const T::Mode &m, const QWi
             ground.setAlphaF(glass);
         }
     }
+    const bool darkMenu = ground.lightness() < 128;
+    const QColor rimCol = (a11y.increaseContrast || a11y.showBorders)
+        ? a11yBorderColor(darkMenu, a11y)
+        : color(m.menuRim);
+    const qreal rimW = (a11y.increaseContrast || a11y.showBorders) ? 1.0 : 0.75;
     painter->setRenderHint(QPainter::Antialiasing);
     painter->setBrush(ground);
-    painter->setPen(QPen(color(m.menuRim), 0.75));
-    painter->drawRoundedRect(QRectF(rect).adjusted(0.375, 0.375, -0.375, -0.375), T::menuRadius, T::menuRadius);
+    painter->setPen(QPen(rimCol, rimW));
+    painter->drawRoundedRect(QRectF(rect).adjusted(rimW / 2, rimW / 2, -rimW / 2, -rimW / 2), T::menuRadius, T::menuRadius);
     painter->restore();
 }
 
@@ -1265,6 +1320,13 @@ void Style::drawPrimitive(PrimitiveElement element, const QStyleOption *option, 
             ground = ground.darker(108);
         }
         fill(painter, r, T::checkRadius, ground);
+        const A11yPrefs &a11y = a11yPrefs();
+        if (!on && (a11y.increaseContrast || a11y.showBorders)) {
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(a11yBorderColor(dark, a11y), 1.0));
+            painter->drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), T::checkRadius - 0.5, T::checkRadius - 0.5);
+            painter->setPen(Qt::NoPen);
+        }
         if (element == PE_IndicatorCheckBox && ringed(option)) {
             ring(painter, r.adjusted(-ringRoom, -ringRoom, ringRoom, ringRoom), T::checkRadius + ringRoom, option);
         }
@@ -1291,6 +1353,13 @@ void Style::drawPrimitive(PrimitiveElement element, const QStyleOption *option, 
         const bool on = option->state & State_On;
         painter->setBrush(on ? accent(option) : (dark ? QColor(0x3d, 0x3d, 0x3d) : QColor(0xeb, 0xeb, 0xeb)));
         painter->drawEllipse(r);
+        const A11yPrefs &a11y = a11yPrefs();
+        if (!on && (a11y.increaseContrast || a11y.showBorders)) {
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(a11yBorderColor(dark, a11y), 1.0));
+            painter->drawEllipse(r.adjusted(0.5, 0.5, -0.5, -0.5));
+            painter->setPen(Qt::NoPen);
+        }
         if (on) {
             painter->setBrush(accentText(option));
             painter->drawEllipse(r.center(), 3, 3);
