@@ -71,7 +71,11 @@ export function stackDateBucket(modifiedMs, nowMs = Date.now()) {
     const ms = Number(modifiedMs || 0);
     if (!Number.isFinite(ms) || ms <= 0)
         return "Earlier";
-    const now = new Date(nowMs);
+    const d = new Date(ms);
+    if (!Number.isFinite(d.getTime()))
+        return "Earlier";
+    const parsedNow = Number.isFinite(Number(nowMs)) ? new Date(Number(nowMs)) : new Date();
+    const now = Number.isFinite(parsedNow.getTime()) ? parsedNow : new Date();
     const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const dayMs = 86400000;
     if (ms >= startToday)
@@ -82,7 +86,6 @@ export function stackDateBucket(modifiedMs, nowMs = Date.now()) {
         return "Previous 7 Days";
     if (ms >= startToday - 30 * dayMs)
         return "Previous 30 Days";
-    const d = new Date(ms);
     if (d.getFullYear() === now.getFullYear())
         return STACK_MONTHS[d.getMonth()] || "Earlier";
     return d.getFullYear() < now.getFullYear() ? String(d.getFullYear()) : "Earlier";

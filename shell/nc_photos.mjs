@@ -22,9 +22,10 @@ export function formatPhotoDate(epochSec) {
 export function parseFeaturedPhotos(rawText, limit = 12) {
     if (!rawText || typeof rawText !== "string")
         return [];
+    const maxItems = Number.isFinite(Number(limit)) ? Math.max(0, Math.floor(Number(limit))) : 12;
     const lines = rawText.split(/\r?\n/);
     const out = [];
-    for (let i = 0; i < lines.length && out.length < limit; i++) {
+    for (let i = 0; i < lines.length && out.length < maxItems; i++) {
         const line = lines[i].trim();
         if (!line) continue;
         const parts = line.split("\t");
@@ -51,8 +52,10 @@ export function parseFeaturedPhotos(rawText, limit = 12) {
 }
 
 export function dailyFeaturedIndex(count, now = new Date()) {
-    if (!count || count <= 0)
+    const n = Math.floor(Number(count));
+    if (!Number.isFinite(n) || n <= 0)
         return 0;
-    const dayKey = now.getFullYear() * 366 + now.getMonth() * 31 + now.getDate();
-    return Math.abs(dayKey) % count;
+    const d = (now instanceof Date && Number.isFinite(now.getTime())) ? now : new Date();
+    const dayKey = d.getFullYear() * 366 + d.getMonth() * 31 + d.getDate();
+    return Math.abs(dayKey) % n;
 }

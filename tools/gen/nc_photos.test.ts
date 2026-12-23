@@ -30,5 +30,12 @@ describe("Notification Center Photos widget", () => {
         expect(idx1).toBeLessThan(7);
         expect(idx2).not.toBe(idx1);
         expect(cleanPhotoTitle("my_trip-01.heic")).toBe("my trip 01");
+        // Invalid Date or NaN count must return a finite index in bounds
+        expect(dailyFeaturedIndex(Number.NaN, d1)).toBe(0);
+        const badIdx = dailyFeaturedIndex(7, new Date("invalid"));
+        expect(Number.isInteger(badIdx)).toBe(true);
+        expect(badIdx).toBeGreaterThanOrEqual(0);
+        expect(badIdx).toBeLessThan(7);
+        expect(parseFeaturedPhotos("1766448000\tPic\ta.jpg\t/a.jpg", Number.NaN).length).toBe(1);
     });
 });

@@ -38,5 +38,8 @@ describe("Notification Center Notes widget parser", () => {
         ].join("\n");
         const titles = parseRecentNotes(raw, 2, 1000000).map((n: { title: string }) => n.title);
         expect(titles).toEqual(["D", "B"]);
+        // NaN limit falls back to 3; invalid nowMs falls back to current date cleanly
+        expect(parseRecentNotes(raw, Number.NaN, Number.NaN).length).toBe(3);
+        expect(formatShortWhen(Math.floor(Date.now() / 1000), Number.NaN, true)).toMatch(/^\d{2}:\d{2}$/);
     });
 });

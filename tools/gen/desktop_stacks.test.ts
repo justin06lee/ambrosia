@@ -182,5 +182,8 @@ describe("Desktop Stacks & Mounted External Drives", () => {
         let leaf: any = { name: "sdz1", mountpoint: "/run/media/u/Deep", label: "Deep" };
         for (let i = 0; i < 40; i++) leaf = { name: `d${i}`, rm: true, tran: "usb", children: [leaf] };
         expect(Stacks.parseExternalDrives(JSON.stringify({ blockdevices: [leaf] }))).toEqual([]);
+        // NaN nowMs or out-of-range timestamps must degrade safely
+        expect(Stacks.stackDateBucket(1e20, Date.now())).toBe("Earlier");
+        expect(Stacks.stackDateBucket(Date.now(), Number.NaN)).toBe("Today");
     });
 });

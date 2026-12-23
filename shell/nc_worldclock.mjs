@@ -146,10 +146,12 @@ export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined
     const safeCities = Array.isArray(cities) ? cities.filter(c => c && typeof c === "object") : DEFAULT_CITIES;
     return safeCities.map(city => {
         let p = local;
-        try {
-            p = zonedParts(d, city.tz);
-        } catch (_) {
-            p = local;
+        if (typeof city.tz === "string" && city.tz.trim() !== "") {
+            try {
+                p = zonedParts(d, city.tz);
+            } catch (_) {
+                p = local;
+            }
         }
         const diffMin = asUtcMinutes(p) - localMin;
         const localDay = Date.UTC(local.year, local.month - 1, local.day);

@@ -6,7 +6,8 @@ export function formatShortWhen(mtimeSec, nowMs, clock24 = false) {
     if (!Number.isFinite(sec) || sec <= 0) return "";
     const d = new Date(sec * 1000);
     if (!Number.isFinite(d.getTime())) return "";
-    const now = nowMs instanceof Date && Number.isFinite(nowMs.getTime()) ? nowMs : new Date(nowMs ?? Date.now());
+    const rawNow = nowMs instanceof Date ? nowMs : new Date(nowMs ?? Date.now());
+    const now = Number.isFinite(rawNow.getTime()) ? rawNow : new Date();
     const sameDay = d.getFullYear() === now.getFullYear()
         && d.getMonth() === now.getMonth()
         && d.getDate() === now.getDate();
@@ -50,5 +51,6 @@ export function parseRecentNotes(raw, limit = 3, nowMs = Date.now(), clock24 = f
         });
     }
     items.sort((a, b) => b.mtime - a.mtime || a.title.localeCompare(b.title));
-    return items.slice(0, Math.max(0, limit));
+    const maxItems = Number.isFinite(Number(limit)) ? Math.max(0, Math.floor(Number(limit))) : 3;
+    return items.slice(0, maxItems);
 }
