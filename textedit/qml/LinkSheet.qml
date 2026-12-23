@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import TextEditor
 
@@ -76,7 +77,7 @@ Rectangle {
             radius: 6
             color: sheet.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: field.activeFocus ? "transparent" : (sheet.dark ? "#383636" : "#d9d9d9")
+            border.color: field.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#8a8888" : "#8c8c8c") : (sheet.dark ? "#383636" : "#d9d9d9"))
             // The ring a Mac draws round the field that has the keys.
             Rectangle {
                 anchors.fill: parent
@@ -115,6 +116,19 @@ Rectangle {
                 Keys.onEnterPressed: sheet.answer(field.text)
                 Keys.onEscapePressed: sheet.answer(null)
                 Keys.onTabPressed: (event) => event.accepted = true
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; linkEditMenu.open(); }
+                }
+                Platform.Menu {
+                    id: linkEditMenu
+                    Platform.MenuItem { text: "Cut"; enabled: field.selectedText.length > 0; onTriggered: field.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: field.selectedText.length > 0; onTriggered: field.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: field.canPaste; onTriggered: field.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: field.text.length > 0; onTriggered: field.selectAll() }
+                }
             }
         }
         PushButton {

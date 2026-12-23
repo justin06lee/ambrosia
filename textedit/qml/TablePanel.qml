@@ -34,7 +34,7 @@ Window {
     readonly property color faint: dark ? "#5c5c5c" : "#b6b6b6"
     readonly property color digitsOff: dark ? "#515151" : "#bfbfbf"
     readonly property color field: dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: dark ? "#343231" : "#eeeeee"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#888685" : "#8c8c8c") : (dark ? "#343231" : "#eeeeee")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color face: dark ? "#3b3938" : "#efefef"
     readonly property color faceOff: dark ? "#32302e" : "#f6f6f6"
@@ -49,7 +49,7 @@ Window {
     readonly property color stepLine: on ? (dark ? "#5a5a59" : "#d2d2d2") : (dark ? "#51514f" : "#dadada")
     readonly property color pressed: dark ? "#464544" : "#dcdcdc"
     readonly property color chosen: dark ? "#585655" : "#d5d5d5"
-    readonly property color rule: dark ? "#474644" : "#e8e8e8"
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#858482" : "#969696") : (dark ? "#474644" : "#e8e8e8")
 
     // The joined buttons' marks, each in its 17 by 24 part: five lines a
     // point thick two apart, or a bar and arrows with heads 6 by 3.

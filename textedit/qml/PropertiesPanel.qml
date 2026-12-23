@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Shapes
+import Qt.labs.platform as Platform
 import Ambrosia
 import TextEditor
 
@@ -30,7 +31,7 @@ Window {
     readonly property color ink: dark ? "#dddddd" : "#272727"
     readonly property color faint: dark ? "#979797" : "#858585"
     readonly property color field: dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858484" : "#8c8c8c") : (dark ? "#313030" : "#eeeeee")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
 
@@ -60,6 +61,16 @@ Window {
         }
     }
     Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape", "Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: panel.close() }
+
+    Platform.Menu {
+        id: propEditMenu
+        property var field: null
+        Platform.MenuItem { text: "Cut"; enabled: propEditMenu.field !== null && propEditMenu.field.selectedText.length > 0; onTriggered: propEditMenu.field.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: propEditMenu.field !== null && propEditMenu.field.selectedText.length > 0; onTriggered: propEditMenu.field.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: propEditMenu.field !== null && propEditMenu.field.canPaste; onTriggered: propEditMenu.field.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: propEditMenu.field !== null && propEditMenu.field.text.length > 0; onTriggered: propEditMenu.field.selectAll() }
+    }
 
     component Name: Text {
         x: 6
@@ -131,6 +142,11 @@ Window {
             selectedTextColor: panel.ink
             selectByMouse: true
             onEditingFinished: settle()
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; propEditMenu.field = input; propEditMenu.open(); }
+            }
             Connections {
                 target: panel.doc
                 function onInfoChanged() {
@@ -231,6 +247,11 @@ Window {
                     selectByMouse: true
                     onTextEdited: if (text.includes(",")) settle()
                     onEditingFinished: settle()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; propEditMenu.field = typing; propEditMenu.open(); }
+                    }
                     Keys.onPressed: (event) => {
                         if (event.key === Qt.Key_Backspace && text === "" && keywords.words.length > 0) {
                             panel.doc.setInfo("keywords", keywords.words.slice(0, -1));
@@ -283,6 +304,11 @@ Window {
                 Keys.onTabPressed: nextItemInFocusChain(true).forceActiveFocus(Qt.TabFocusReason)
                 Keys.onBacktabPressed: nextItemInFocusChain(false).forceActiveFocus(Qt.BacktabFocusReason)
                 onActiveFocusChanged: if (!activeFocus) settle()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; propEditMenu.field = comment; propEditMenu.open(); }
+                }
                 onCursorRectangleChanged: {
                     if (cursorRectangle.y < scroller.contentY)
                         scroller.contentY = cursorRectangle.y;
