@@ -119,20 +119,13 @@ Singleton {
             { text: "Mail", action: () => Session.run(["ambrosia-mail", "mailto:?subject=" + encodeURIComponent(base) + "&body=file://" + encodeURI(target)]) },
             { text: "Messages", action: () => {
                 if (isImg)
-                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-messages >/dev/null 2>&1 &', "sh", target]);
+                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-messages --new >/dev/null 2>&1 &', "sh", target]);
                 else {
                     Session.copyText(target);
-                    Session.run(["ambrosia-messages"]);
+                    Session.run(["ambrosia-messages", "--new"]);
                 }
             } },
-            { text: "Notes", action: () => {
-                if (isImg)
-                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-notes >/dev/null 2>&1 &', "sh", target]);
-                else {
-                    Session.copyText(target);
-                    Session.run(["ambrosia-notes"]);
-                }
-            } },
+            { text: "Notes", action: () => Session.run(["ambrosia-notes", target]) },
             { separator: true },
             { text: "Copy Pathname", action: onCopy },
         ];

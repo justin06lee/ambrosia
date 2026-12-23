@@ -88,16 +88,14 @@ Scope {
         if (!path) return;
         screenshot.up = false;
         Quickshell.execDetached(["sh", "-c",
-            'p="$1"; wl-copy --type image/png < "$p" 2>/dev/null || true; ambrosia-messages >/dev/null 2>&1 &',
+            'p="$1"; wl-copy --type image/png < "$p" 2>/dev/null || true; ambrosia-messages --new >/dev/null 2>&1 &',
             "sh", path]);
     }
 
     function notesShot(path) {
         if (!path) return;
         screenshot.up = false;
-        Quickshell.execDetached(["sh", "-c",
-            'p="$1"; wl-copy --type image/png < "$p" 2>/dev/null || true; ambrosia-notes >/dev/null 2>&1 &',
-            "sh", path]);
+        Session.run(["ambrosia-notes", path]);
     }
 
     function photosShot(path) {
@@ -154,13 +152,28 @@ Scope {
         linger.restart();
     }
 
+    Process {
+        id: pickSaveFolder
+        command: ["sh", "-c", 'kdialog --getexistingdirectory "$HOME/Desktop" --title "Choose Screenshot Folder" 2>/dev/null']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const chosen = text.trim();
+                if (chosen.startsWith("/"))
+                    Settings.screenshotSaveTo = chosen;
+            }
+        }
+    }
+
     function optionsEntries() {
         const dest = (label, key) => ({ text: label, checked: saveTo === key, action: () => Settings.screenshotSaveTo = key });
         const tm = (label, sec) => ({ text: label, checked: timerSeconds === sec, action: () => Settings.screenshotTimer = sec });
-        return [
+        const customPath = saveTo.startsWith("/") ? saveTo : "";
+        const customName = customPath ? (customPath.replace(/\/+$/, "").split("/").pop() || "/") : "";
+        const rows = [
             { text: "Save to", heading: true },
             dest("Desktop", "desktop"),
             dest("Documents", "documents"),
+            dest("Downloads", "downloads"),
             dest("Pictures", "pictures"),
             dest("Clipboard", "clipboard"),
             dest("Mail", "mail"),
@@ -168,6 +181,11 @@ Scope {
             dest("Notes", "notes"),
             dest("Photos", "photos"),
             dest("Preview", "preview"),
+        ];
+        if (customPath)
+            rows.push(dest(customName, customPath));
+        rows.push(
+            { text: "Other Location…", action: () => { if (!pickSaveFolder.running) pickSaveFolder.running = true; } },
             { separator: true },
             { text: "Timer", heading: true },
             tm("None", 0),
@@ -177,8 +195,9 @@ Scope {
             { text: "Options", heading: true },
             { text: "Show Floating Thumbnail", checked: showThumbnail, action: () => Settings.screenshotThumbnail = !Settings.screenshotThumbnail },
             { text: "Remember Last Selection", checked: rememberLastSelection, action: () => Settings.screenshotRemember = !Settings.screenshotRemember },
-            { text: "Show Mouse Pointer", checked: showPointer, action: () => Settings.screenshotPointer = !Settings.screenshotPointer },
-        ];
+            { text: "Show Mouse Pointer", checked: showPointer, action: () => Settings.screenshotPointer = !Settings.screenshotPointer }
+        );
+        return rows;
     }
 
     function moveShot(path, xdgName, fallbackSub) {
@@ -262,8 +281,12 @@ Scope {
             + ' fi;'
             + ' if [ "$dest" = "documents" ]; then'
             + '   dir=$(xdg-user-dir DOCUMENTS 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Documents";'
+            + ' elif [ "$dest" = "downloads" ]; then'
+            + '   dir=$(xdg-user-dir DOWNLOAD 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Downloads";'
             + ' elif [ "$dest" = "pictures" ]; then'
             + '   dir=$(xdg-user-dir PICTURES 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Pictures"; dir="$dir/Screenshots";'
+            + ' elif [ "${dest#/}" != "$dest" ]; then'
+            + '   dir="$dest";'
             + ' else'
             + '   dir=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Desktop";'
             + ' fi;'
