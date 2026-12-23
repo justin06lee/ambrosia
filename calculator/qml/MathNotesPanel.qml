@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
+import Qt.labs.platform as Platform
 import Ambrosia
 import Calculator
 import "mathnotes.mjs" as MathNotes
@@ -203,6 +204,60 @@ Item {
                     function onMathNotesTextChanged() {
                         if (editor.text !== panel.window.mathNotesText)
                             editor.text = panel.window.mathNotesText;
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onClicked: mathMenu.open()
+                }
+                Platform.Menu {
+                    id: mathMenu
+                    onAboutToShow: panel.window.menusOpen += 1
+                    onAboutToHide: panel.window.menusOpen = Math.max(0, panel.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Cut"; enabled: editor.selectedText.length > 0; onTriggered: editor.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: editor.selectedText.length > 0; onTriggered: editor.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: editor.canPaste; onTriggered: editor.paste() }
+                    Platform.MenuItem { text: "Select All"; enabled: editor.text.length > 0; onTriggered: editor.selectAll() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: "Copy Math Notes Results"
+                        enabled: editor.text.trim().length > 0
+                        onTriggered: {
+                            panel.window.copyMathNotesResults();
+                            panel.flashCopied();
+                        }
+                    }
+                    Platform.MenuItem {
+                        text: "Save Math Notes As…"
+                        enabled: editor.text.trim().length > 0
+                        onTriggered: panel.window.saveMathNotesAs()
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: "Insert Example"
+                        onTriggered: {
+                            const ex = "rent = 1850\nutilities = 140\nrent + utilities =\n(rent + utilities) * 12 =";
+                            panel.window.mathNotesText = editor.text.trim().length === 0 ? ex : (editor.text.replace(/\n*$/, "\n\n") + ex);
+                        }
+                    }
+                    Platform.MenuItem {
+                        text: "Clear Math Notes"
+                        enabled: editor.text.length > 0
+                        onTriggered: panel.window.mathNotesText = ""
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.Menu {
+                        title: "Speech"
+                        Platform.MenuItem {
+                            text: "Start Speaking"
+                            enabled: (editor.selectedText.trim() || editor.text.trim()) !== ""
+                            onTriggered: App.speak(editor.selectedText.trim() || MathNotes.formatNotesExport(editor.text, panel.window.look))
+                        }
+                        Platform.MenuItem {
+                            text: "Stop Speaking"
+                            onTriggered: App.stopSpeaking()
+                        }
                     }
                 }
             }
