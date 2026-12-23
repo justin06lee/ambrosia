@@ -342,6 +342,8 @@ Window {
             return "Recents";
         if (s.startsWith("applications:"))
             return "Applications";
+        if (s.startsWith("remote:"))
+            return "Network";
         const volume = Places.volumeOf(to);
         if (volume.url !== undefined && volume.url.toString().replace(/\/+$/, "") === s.replace(/\/+$/, ""))
             return volume.name;
@@ -2295,7 +2297,8 @@ Window {
             if (ctrl && shift) win.act("goToFolder", () => win.openGoTo());
             break;
         case Qt.Key_K:
-            if (ctrl && !shift && !alt) win.act("connectToServer", () => win.openConnect());
+            if (ctrl && shift && !alt) win.act("network", () => win.goPlace("network"));
+            else if (ctrl && !shift && !alt) win.act("connectToServer", () => win.openConnect());
             break;
         case Qt.Key_J:
             if (ctrl && !shift && !alt && !win.isPanel) win.act("viewOptions", win.toggleViewOptions);
@@ -2383,7 +2386,8 @@ Window {
             else return;
             break;
         case Qt.Key_I:
-            if (ctrl) win.act("info", win.getInfo);
+            if (ctrl && shift && !alt) win.act("icloud", () => win.goPlace("icloud"));
+            else if (ctrl && !shift && !alt) win.act("info", win.getInfo);
             else return;
             break;
         case Qt.Key_A:

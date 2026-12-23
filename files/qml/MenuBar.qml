@@ -247,6 +247,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Downloads"; shortcut: "Ctrl+Alt+L"; onTriggered: bar.finder.act("downloads", () => bar.finder.goPlace("downloads")) }
         Platform.MenuItem { text: "Home"; shortcut: "Ctrl+Shift+H"; onTriggered: bar.finder.act("home", () => bar.finder.goPlace("home")) }
         Platform.MenuItem { text: "Computer"; shortcut: "Ctrl+Shift+C"; onTriggered: bar.finder.act("computer", () => bar.finder.goPlace("computer")) }
+        Platform.MenuItem { text: "Network"; shortcut: "Ctrl+Shift+K"; onTriggered: bar.finder.act("network", () => bar.finder.goPlace("network")) }
+        Platform.MenuItem { text: "iCloud Drive"; shortcut: "Ctrl+Shift+I"; onTriggered: bar.finder.act("icloud", () => bar.finder.goPlace("icloud")) }
         Platform.MenuItem { text: "Applications"; shortcut: "Ctrl+Shift+A"; onTriggered: bar.finder.act("applications", () => bar.finder.goPlace("applications")) }
         Platform.MenuItem { text: "Trash"; onTriggered: bar.finder.act("trash", () => bar.finder.goPlace("trash")) }
         Platform.MenuSeparator {}

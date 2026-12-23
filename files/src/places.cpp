@@ -106,6 +106,8 @@ QString Places::computer() const
 
 QUrl Places::place(const QString &name) const
 {
+    if (name == QLatin1String("icloud"))
+        QDir().mkpath(QDir::homePath() + QStringLiteral("/iCloud Drive"));
     return urlOf(name);
 }
 
@@ -133,6 +135,8 @@ QUrl Places::urlOf(const QString &name)
         return QUrl::fromLocalFile(QDir::homePath() + QStringLiteral("/iCloud Drive"));
     if (name == QLatin1String("computer"))
         return QUrl::fromLocalFile(QStringLiteral("/"));
+    if (name == QLatin1String("network"))
+        return QUrl(QStringLiteral("remote:/"));
     if (name == QLatin1String("trash"))
         return QUrl(QStringLiteral("trash:/"));
     return {};

@@ -252,7 +252,7 @@ Window {
         if (!shift && !alt)
             return event.key === Qt.Key_W || event.key === Qt.Key_S || event.key === Qt.Key_D || event.key === Qt.Key_Period || event.key === Qt.Key_Up;
         if (shift && !alt)
-            return event.key === Qt.Key_D || event.key === Qt.Key_O || event.key === Qt.Key_H || event.key === Qt.Key_G;
+            return event.key === Qt.Key_D || event.key === Qt.Key_O || event.key === Qt.Key_H || event.key === Qt.Key_G || event.key === Qt.Key_I;
         if (alt && !shift)
             return event.key === Qt.Key_L;
         return false;
@@ -285,6 +285,11 @@ Window {
                     folder = Places.downloads();
                 else if (shift && event.key === Qt.Key_G)
                     browse();
+                else if (shift && event.key === Qt.Key_I) {
+                    const icloud = Places.home() + "/iCloud Drive";
+                    if (Places.isFolder(icloud))
+                        folder = icloud;
+                }
             }
             event.accepted = true;
         } else if (event.key === Qt.Key_Escape) {
