@@ -159,6 +159,8 @@ void connections(int family, const std::function<void(quint64, const tcp_info &,
                     continue;
                 tcp_info info{};
                 memcpy(&info, RTA_DATA(attribute), qMin<size_t>(sizeof info, RTA_PAYLOAD(attribute)));
+                if (message->idiag_family != AF_INET && message->idiag_family != AF_INET6)
+                    continue;
                 char from[INET6_ADDRSTRLEN] = "", to[INET6_ADDRSTRLEN] = "";
                 inet_ntop(message->idiag_family, message->id.idiag_src, from, sizeof from);
                 inet_ntop(message->idiag_family, message->id.idiag_dst, to, sizeof to);

@@ -61,10 +61,14 @@ void Tags::load()
     m_favorites.clear();
     for (const Tag &tag : std::as_const(m_tags))
         m_favorites << tag.name;
+    static constexpr qint64 kMaxTagsBytes = 4 << 20;
     QFile file(storePath());
     if (!file.open(QIODevice::ReadOnly))
         return;
-    const QJsonObject store = QJsonDocument::fromJson(file.read(4 << 20)).object();
+    const QByteArray raw = file.read(kMaxTagsBytes + 1);
+    if (raw.size() > kMaxTagsBytes)
+        return;
+    const QJsonObject store = QJsonDocument::fromJson(raw).object();
     const QJsonArray list = store.value(QStringLiteral("tags")).toArray();
     if (list.isEmpty())
         return;
@@ -134,8 +138,13 @@ QString Tags::create()
 {
     const QString base = QStringLiteral("Untitled Tag");
     QString name = base;
-    for (int n = 2; std::any_of(m_tags.begin(), m_tags.end(), [&](const Tag &tag) { return tag.name.compare(name, Qt::CaseInsensitive) == 0; }) && n < 10000; ++n)
+    auto exists = [&](const QString &candidate) {
+        return std::any_of(m_tags.begin(), m_tags.end(), [&](const Tag &tag) { return tag.name.compare(candidate, Qt::CaseInsensitive) == 0; });
+    };
+    for (int n = 2; exists(name) && n < 10000; ++n)
         name = base + QLatin1Char(' ') + QString::number(n);
+    if (exists(name))
+        return {};
     m_tags.append({name, QString()});
     save();
     Q_EMIT listChanged();
@@ -272,6 +281,7 @@ void Tags::edit(const QList<QUrl> &urls, const QString &given, bool on)
 {
     // A comma would split the name in two where Dolphin reads it.
     QString name = given.trimmed();
+    name.remove(QChar(0));
     name.replace(QLatin1Char(','), QLatin1Char(' '));
     if (name.isEmpty())
         return;
@@ -372,6 +382,7 @@ void Tags::retag(const QString &name, const QString &to)
 bool Tags::rename(const QString &name, const QString &given)
 {
     QString to = given.trimmed();
+    to.remove(QChar(0));
     to.replace(QLatin1Char(','), QLatin1Char(' '));
     if (to.isEmpty() || to == name)
         return false;

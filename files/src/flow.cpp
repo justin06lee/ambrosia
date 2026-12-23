@@ -126,7 +126,7 @@ bool DocumentFlow::sheet() const
 
 int DocumentFlow::strips() const
 {
-    return m_flow ? int(std::ceil(m_flow->height() / stripTall())) : 0;
+    return m_flow && m_flow->height() > 0 ? int(std::ceil(m_flow->height() / stripTall())) : 0;
 }
 
 QString DocumentFlow::source() const
@@ -157,11 +157,12 @@ QImage FlowStrips::requestImage(const QString &id, QSize *size, const QSize &req
         const QMutexLocker locker(&shownLock);
         flow = shown.value(id.section(QLatin1Char('/'), 0, 0).toULongLong());
     }
-    if (!flow)
+    if (!flow || flow->width() <= 0 || flow->height() <= 0)
         return {};
     const int tall = 512; // DocumentFlow::stripTall
-    const qreal scale = requestedSize.width() > 0 ? std::clamp(requestedSize.width() / flow->width(), 0.25, 4.0) : 1;
-    const QImage image = flow->strip(id.section(QLatin1Char('/'), 1, 1).toInt() * qreal(tall), tall, scale);
+    const qreal scale = requestedSize.width() > 0 ? std::clamp(requestedSize.width() / flow->width(), 0.25, 4.0) : 1.0;
+    const int stripIdx = qMax(0, id.section(QLatin1Char('/'), 1, 1).toInt());
+    const QImage image = flow->strip(stripIdx * qreal(tall), tall, scale);
     if (size)
         *size = image.size();
     return image;
