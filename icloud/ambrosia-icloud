@@ -97,14 +97,21 @@ def photos_dir() -> Path:
     p.mkdir(parents=True, exist_ok=True)
     return p
 
+def _env_port(name: str, default: int) -> int:
+    try:
+        v = int(os.environ.get(name, str(default)))
+        return v if 1 <= v <= 65535 else default
+    except ValueError:
+        return default
+
 CALDAV_ROOT = os.environ.get("AMBROSIA_ICLOUD_CALDAV_URL", "https://caldav.icloud.com/")
 CARDDAV_ROOT = os.environ.get("AMBROSIA_ICLOUD_CARDDAV_URL", "https://contacts.icloud.com/")
 IDMSA_ROOT = os.environ.get("AMBROSIA_ICLOUD_IDMSA_URL", "https://idmsa.apple.com")
 SETUP_ROOT = os.environ.get("AMBROSIA_ICLOUD_SETUP_URL", "https://setup.icloud.com")
 IMAP_HOST = os.environ.get("AMBROSIA_ICLOUD_IMAP_HOST", "imap.mail.me.com")
-IMAP_PORT = int(os.environ.get("AMBROSIA_ICLOUD_IMAP_PORT", "993"))
+IMAP_PORT = _env_port("AMBROSIA_ICLOUD_IMAP_PORT", 993)
 SMTP_HOST = os.environ.get("AMBROSIA_ICLOUD_SMTP_HOST", "smtp.mail.me.com")
-SMTP_PORT = int(os.environ.get("AMBROSIA_ICLOUD_SMTP_PORT", "587"))
+SMTP_PORT = _env_port("AMBROSIA_ICLOUD_SMTP_PORT", 587)
 APPLE_WIDGET_KEY = "d39ba9916b7251055b22c7f910e2ea796ee65e98b2ddecea8f5dde8d9d1a815d"
 
 ALL_SERVICES = ["mail", "calendar", "contacts", "drive", "photos", "notes", "reminders", "music"]
@@ -189,6 +196,12 @@ def _is_http_url(url: Any) -> bool:
     parsed = urllib.parse.urlparse(url.strip())
     return parsed.scheme in ("http", "https") and bool(parsed.netloc)
 
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _is_http_url(newurl):
+            raise urllib.error.HTTPError(newurl, 403, "Refused non-HTTP redirect", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
 def load_state() -> dict[str, Any]:
     state = json.loads(json.dumps(DEFAULT_STATE))
     p = config_file()
@@ -254,7 +267,9 @@ def secret_set(account: str, kind: str, value: str) -> None:
     data: dict[str, str] = {}
     if sf.exists():
         try:
-            data = json.loads(sf.read_text(encoding="utf-8"))
+            loaded = json.loads(sf.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = loaded
         except Exception:
             data = {}
     data[f"{account}:{kind}"] = value
@@ -282,7 +297,8 @@ def secret_get(account: str, kind: str) -> str:
     if sf.exists():
         try:
             data = json.loads(sf.read_text(encoding="utf-8"))
-            return str(data.get(f"{account}:{kind}", ""))
+            if isinstance(data, dict):
+                return str(data.get(f"{account}:{kind}", ""))
         except Exception:
             pass
     return ""
@@ -308,6 +324,8 @@ def secret_clear(account: str) -> None:
     if sf.exists():
         try:
             data = json.loads(sf.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                data = {}
             for k in list(data.keys()):
                 if k.startswith(f"{account}:"):
                     data.pop(k, None)
@@ -342,8 +360,9 @@ def dav_request(
         req_headers.update(headers)
     data = body.encode("utf-8") if isinstance(body, str) else body
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+    opener = urllib.request.build_opener(_SafeRedirectHandler())
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with opener.open(req, timeout=timeout) as resp:
             return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read(32 << 20)
     except urllib.error.HTTPError as err:
         return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read(1 << 20)
@@ -577,7 +596,9 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     cal_state: dict[str, Any] = {}
     if cal_state_path.exists():
         try:
-            cal_state = json.loads(cal_state_path.read_text(encoding="utf-8"))
+            loaded = json.loads(cal_state_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                cal_state = loaded
         except Exception:
             cal_state = {}
 
@@ -585,6 +606,7 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     total_events = 0
     pushed = 0
     deleted = 0
+    used_slugs: set[str] = set()
 
     query_xml = (
         '<?xml version="1.0" encoding="utf-8"?>'
@@ -595,7 +617,10 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     )
 
     for cal in calendars:
-        slug = slugify(cal["name"])
+        slug = slugify(cal["name"])[:80]
+        if slug in used_slugs:
+            slug = f"{slug}-{hashlib.sha1(cal['url'].encode('utf-8')).hexdigest()[:8]}"
+        used_slugs.add(slug)
         ics_path = calendars_dir() / f"icloud-{slug}.ics"
         prev_map: dict[str, dict[str, str]] = cal_state.get(cal["url"], {})
 
@@ -778,6 +803,7 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     )
     index: list[dict[str, Any]] = []
     cdir = contacts_dir()
+    used_vcf: set[str] = set()
     for book_url in books:
         code, _, raw = dav_request(
             book_url, "REPORT", user, app_password, report_xml,
@@ -793,7 +819,11 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
                 continue
             parsed = _parse_vcard(vcard)
             index.append(parsed)
-            fname = slugify(parsed["uid"]) + ".vcf"
+            vbase = slugify(parsed["uid"])[:80]
+            fname = f"{vbase}.vcf"
+            if fname in used_vcf:
+                fname = f"{vbase}-{hashlib.sha1(parsed['uid'].encode('utf-8')).hexdigest()[:8]}.vcf"
+            used_vcf.add(fname)
             atomic_write_text(cdir / fname, vcard.strip() + "\n")
 
     index.sort(key=lambda c: c["name"].lower())
@@ -840,7 +870,7 @@ def _web_request(
 ) -> tuple[int, dict[str, str], bytes]:
     if not _is_http_url(url):
         raise RuntimeError(f"Refused non-HTTP iCloud URL: {url}")
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), _SafeRedirectHandler())
     headers = {
         "Origin": "https://www.icloud.com",
         "Referer": "https://www.icloud.com/",
@@ -1000,10 +1030,10 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
     if code != 200:
         raise RuntimeError(f"iCloud Drive list failed (HTTP {code})")
     payload = json.loads(raw.decode("utf-8"))
-    items = payload[0].get("items", []) if isinstance(payload, list) and payload else []
+    items = payload[0].get("items", []) if isinstance(payload, list) and payload and isinstance(payload[0], dict) else []
     downloaded = 0
     for item in items:
-        if item.get("type") != "FILE":
+        if not isinstance(item, dict) or item.get("type") != "FILE":
             continue
         name = item.get("name", "")
         ext = item.get("extension", "")
@@ -1076,10 +1106,12 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
     synced = 0
     used_names: set[str] = set()
     for rec in records:
-        fields = rec.get("fields", {})
+        if not isinstance(rec, dict):
+            continue
+        fields = rec.get("fields", {}) if isinstance(rec.get("fields"), dict) else {}
         title = (fields.get("Title", {}).get("value") or rec.get("recordName") or "Untitled Note").strip()
         body = (fields.get("Snippet", {}).get("value") or fields.get("Body", {}).get("value") or "").strip()
-        base = slugify(title)
+        base = slugify(title)[:80]
         fname = f"{base}.md"
         if fname in used_names:
             rec_id = slugify(str(rec.get("recordName") or synced))[:12]

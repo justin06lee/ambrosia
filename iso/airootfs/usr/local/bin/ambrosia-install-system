@@ -6,7 +6,7 @@
 # sits on a FAT partition at /boot, which both boot loaders read.
 set -euo pipefail
 
-[[ $# -eq 1 && -f "$1" ]] || { echo "usage: ambrosia-install-system ANSWERS" >&2; exit 2; }
+[[ $# -eq 1 && -f "$1" && ! -L "$1" ]] || { echo "usage: ambrosia-install-system ANSWERS" >&2; exit 2; }
 # shellcheck source=/dev/null
 source "$1" # disk fullname user hostname timezone password_hash
 step() { printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -32,10 +32,12 @@ else
   # boot partition marked active, then the root. It counts 2^32 sectors, so
   # on a disk past that (2 TiB at 512 bytes a sector) the root ends there.
   boot_start=2048
-  boot_size=$(((1 << 30) / $(blockdev --getss "$disk")))
+  sector_size=$(blockdev --getss "$disk")
+  [[ "$sector_size" =~ ^[0-9]+$ && "$sector_size" -gt 0 ]] || sector_size=512
+  boot_size=$(((1 << 30) / sector_size))
   root_start=$((boot_start + boot_size))
   root_size=""
-  if (($(blockdev --getsize64 "$disk") / $(blockdev --getss "$disk") > (1 << 32) - 1)); then
+  if (($(blockdev --getsize64 "$disk") / sector_size > (1 << 32) - 1)); then
     root_size="size=$(((1 << 32) - 1 - root_start)), "
     echo "This disk is larger than a BIOS disk's partition table reaches: Ambrosia takes the first 2 TiB."
   fi
@@ -100,7 +102,7 @@ arch-chroot /mnt hwclock --systohc
 sed -i 's/^#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /mnt/etc/locale.gen
 arch-chroot /mnt locale-gen
 echo LANG=en_US.UTF-8 >/mnt/etc/locale.conf
-hostname=$(tr '[:upper:]' '[:lower:]' <<<"${hostname:-ambrosia}" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//;s/-*$//')
+hostname=$(tr '[:upper:]' '[:lower:]' <<<"${hostname:-ambrosia}" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//' | cut -c1-63 | sed 's/-*$//')
 hostname=${hostname:-ambrosia}
 echo "$hostname" >/mnt/etc/hostname
 

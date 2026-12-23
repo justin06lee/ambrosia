@@ -61,12 +61,13 @@ wifi() {
 }
 
 join() { # ssid, the password on standard input
-  local password
+  local ssid=$1 password
+  [[ -n "$ssid" && "$ssid" != *$'\n'* && "$ssid" != *$'\r'* ]] || return 1
   IFS= read -r password || true
   if [[ -n "$password" ]]; then
-    nmcli device wifi connect "$1" password "$password" >/dev/null 2>&1
+    nmcli -- device wifi connect "$ssid" password "$password" >/dev/null 2>&1
   else
-    nmcli device wifi connect "$1" >/dev/null 2>&1
+    nmcli -- device wifi connect "$ssid" >/dev/null 2>&1
   fi
 }
 
@@ -98,19 +99,22 @@ progress() {
 # Installs from answers in the environment (disk fullname user hostname
 # timezone password); the password leaves here as a hash only.
 install_system() {
-  local answers status
+  local answers status pw_hash
   if [[ -n "${AMBROSIA_INSTALL_PRETEND:-}" ]]; then
     pretend | tee "$log" | progress
     return 0
   fi
+  pw_hash=$(openssl passwd -6 -stdin <<<"$password")
+  unset password
+  [[ -n "$pw_hash" ]] || return 1
   answers=$(mktemp)
   trap 'rm -f -- "$answers"' RETURN INT TERM
   chmod 600 "$answers"
   {
     printf 'disk=%q\nfullname=%q\nuser=%q\nhostname=%q\ntimezone=%q\n' "$disk" "$fullname" "$user" "$hostname" "$timezone"
-    printf 'password_hash=%q\n' "$(openssl passwd -6 -stdin <<<"$password")"
+    printf 'password_hash=%q\n' "$pw_hash"
   } >"$answers"
-  unset password
+  unset pw_hash
   status=0
   sudo /usr/local/bin/ambrosia-install-system "$answers" 2>&1 | tee "$log" | "${1:-cat}" || status=$?
   rm -f -- "$answers"
@@ -148,7 +152,7 @@ case ${1:-} in
       esac
     done
     [[ -b "$disk" && "$user" =~ ^[a-z_][a-z0-9_-]{0,31}$ && -n "$password" && -n "$timezone" && "$timezone" != /* && "$timezone" != *..* && -f "/usr/share/zoneinfo/$timezone" ]] || { echo failed; exit 2; }
-    hostname=$(tr '[:upper:]' '[:lower:]' <<<"${hostname:-ambrosia}" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//;s/-*$//')
+    hostname=$(tr '[:upper:]' '[:lower:]' <<<"${hostname:-ambrosia}" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//' | cut -c1-63 | sed 's/-*$//')
     hostname=${hostname:-ambrosia}
     if install_system progress; then echo done; else echo failed; exit 1; fi
     exit ;;
@@ -221,7 +225,7 @@ else
   done
   unset again
   hostname=$(ask --inputbox "Computer name" "ambrosia") || exit 0
-  hostname=$(tr '[:upper:]' '[:lower:]' <<<"$hostname" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//;s/-*$//')
+  hostname=$(tr '[:upper:]' '[:lower:]' <<<"$hostname" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//' | cut -c1-63 | sed 's/-*$//')
   hostname=${hostname:-ambrosia}
 
   mapfile -t tzlist < <(timedatectl list-timezones)
