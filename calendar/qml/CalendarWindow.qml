@@ -1836,6 +1836,7 @@ Window {
                         anchors.fill: parent
                         onPaint: {
                             const ctx = getContext("2d");
+                            if (!ctx) return;
                             ctx.clearRect(0, 0, width, height);
                             ctx.strokeStyle = Look.dark ? "#c4c4c4" : "#444444";
                             ctx.lineWidth = 1.4;

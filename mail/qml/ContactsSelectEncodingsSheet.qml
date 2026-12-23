@@ -92,6 +92,7 @@ Item {
                     anchors.fill: parent
                     onPaint: {
                         const c = getContext("2d");
+                        if (!c) return;
                         c.clearRect(0, 0, width, height);
                         c.strokeStyle = "#212121"; c.lineWidth = 1.6;
                         c.lineCap = "round"; c.lineJoin = "round";

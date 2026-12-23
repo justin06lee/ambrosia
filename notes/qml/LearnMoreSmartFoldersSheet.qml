@@ -66,6 +66,7 @@ Item {
             onIsDarkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.reset();
                 ctx.translate(width / 2, height / 2);
                 const gold = isDark ? "#f9b800" : "#e5a300";

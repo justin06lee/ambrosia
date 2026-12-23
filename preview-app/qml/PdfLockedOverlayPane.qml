@@ -28,7 +28,7 @@ Rectangle {
         property color ink: root.phInk
         onInkChanged: requestPaint()
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.lineCap = "round"; ctx.lineJoin = "round"
             ctx.beginPath(); ctx.arc(6.5, 5.2, 3.0, Math.PI, 0); ctx.lineTo(9.5, 7); ctx.moveTo(3.5, 5.2); ctx.lineTo(3.5, 7); ctx.stroke()
             ctx.beginPath(); ctx.roundedRect(2.2, 7.0, 8.6, 6.4, 1.5, 1.5); ctx.stroke()

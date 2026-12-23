@@ -37,6 +37,7 @@ Item {
         onIsDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 16, cy = 16
             var g = ctx.createLinearGradient(0, 2, 0, 30)

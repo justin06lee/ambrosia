@@ -76,6 +76,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.ctrlInk
                 ctx.strokeStyle = root.ctrlInk
@@ -105,6 +106,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.ctrlInk
                 ctx.lineWidth = 1.15
@@ -137,6 +139,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.ctrlInk
                 ctx.lineWidth = 1.2
@@ -176,6 +179,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.ctrlInk
                 ctx.lineWidth = 1.15
@@ -239,6 +243,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.ctrlInk
                 ctx.lineWidth = 1.35

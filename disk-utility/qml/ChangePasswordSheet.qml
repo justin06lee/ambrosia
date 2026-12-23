@@ -218,6 +218,7 @@ Item {
                 onDarkChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     const fg = dark ? "#e4e3e3" : "#2a2a2a";
                     ctx.fillStyle = fg;

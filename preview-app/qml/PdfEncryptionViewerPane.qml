@@ -57,7 +57,7 @@ Rectangle {
             Canvas {
                 x: modelData.ix; y: 0.5; width: 15; height: 15
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = root.checkBlue; ctx.lineWidth = 1.2; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.arc(7.5, 7.5, 6.2, 0, Math.PI * 2); ctx.stroke()
                     ctx.beginPath(); ctx.moveTo(4.6, 7.7); ctx.lineTo(6.6, 9.8); ctx.lineTo(10.5, 5.2); ctx.stroke()

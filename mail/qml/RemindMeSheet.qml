@@ -126,6 +126,7 @@ Item {
             onArrowColorChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = arrowColor;
                 ctx.lineWidth = 1.3;
@@ -274,6 +275,7 @@ Item {
                 onGlyphColorChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.fillStyle = glyphColor;
                     // Left triangle
@@ -381,6 +383,7 @@ Item {
                 onMValChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     var cx = 60, cy = 60;
 

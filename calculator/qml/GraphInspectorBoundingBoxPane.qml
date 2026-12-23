@@ -67,6 +67,7 @@ Item {
                 onTcChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = tc
                     ctx.lineWidth = 1.6
@@ -121,6 +122,7 @@ Item {
             onInkColChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = inkCol
                 ctx.lineWidth = 1.2

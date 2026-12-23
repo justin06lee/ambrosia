@@ -55,6 +55,7 @@ Item {
                 onGChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d");
+                    if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = g;
                     c.lineWidth = 1.9;
@@ -92,6 +93,7 @@ Item {
             width: 64; height: 64
             onPaint: {
                 var c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
                 c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
@@ -158,6 +160,7 @@ Item {
                 onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d");
+                    if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = s; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();

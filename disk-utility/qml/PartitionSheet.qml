@@ -237,6 +237,7 @@ Item {
             onDarkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 const cx = width / 2, cy = height / 2, r = 140.5;
                 const total = Math.max(0.001, sheet.partitions.reduce((s, p) => s + Math.max(0.001, p.sizeGB), 0));
@@ -352,6 +353,7 @@ Item {
                     onStrokeChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.lineCap = "round";
                         ctx.beginPath(); ctx.moveTo(6, 1.8); ctx.lineTo(6, 10.2); ctx.moveTo(1.8, 6); ctx.lineTo(10.2, 6); ctx.stroke();
@@ -371,6 +373,7 @@ Item {
                     onStrokeChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.lineCap = "round";
                         ctx.beginPath(); ctx.moveTo(1.8, 6); ctx.lineTo(10.2, 6); ctx.stroke();
@@ -466,6 +469,7 @@ Item {
                 onInkColorChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor; ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round";
                     ctx.beginPath(); ctx.moveTo(2, 5.2); ctx.lineTo(5, 2.2); ctx.lineTo(8, 5.2); ctx.moveTo(2, 8.8); ctx.lineTo(5, 11.8); ctx.lineTo(8, 8.8); ctx.stroke();
@@ -551,6 +555,7 @@ Item {
                 onInkColorChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor; ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round";
                     ctx.beginPath(); ctx.moveTo(2, 5.2); ctx.lineTo(5, 2.2); ctx.lineTo(8, 5.2); ctx.moveTo(2, 8.8); ctx.lineTo(5, 11.8); ctx.lineTo(8, 8.8); ctx.stroke();

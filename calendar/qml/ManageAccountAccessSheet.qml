@@ -108,6 +108,7 @@ Rectangle {
         onInkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.translate(8, 8)
             ctx.lineCap = "round"

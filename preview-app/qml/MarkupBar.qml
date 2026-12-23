@@ -603,6 +603,7 @@ Item {
                         anchors.fill: parent
                         onPaint: {
                             const ctx = getContext("2d");
+                            if (!ctx) return;
                             ctx.clearRect(0, 0, width, height);
                             ctx.strokeStyle = Theme.dark ? "#f5f5f5" : "#111111";
                             ctx.lineWidth = 2.2;

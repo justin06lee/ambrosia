@@ -144,6 +144,7 @@ Item {
                 onDarkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
+                    if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = sheet.ground;
                     c.lineWidth = 1.4;

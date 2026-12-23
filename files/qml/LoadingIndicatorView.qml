@@ -21,6 +21,7 @@ Rectangle {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.lineCap = "round"
             ctx.lineWidth = 1.6

@@ -81,6 +81,7 @@ Item {
             x: 20; y: 18; width: 64; height: 64
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 const g = c.createLinearGradient(0, 8, 0, 56);
                 g.addColorStop(0, "#ffffff");

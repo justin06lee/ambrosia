@@ -24,7 +24,7 @@ Rectangle {
             id: overflowIcon
             anchors.fill: parent
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 var ink = root.dark ? "#a6a5a5" : "#666666"
                 ctx.strokeStyle = ink; ctx.lineWidth = 1.25
                 ctx.beginPath()

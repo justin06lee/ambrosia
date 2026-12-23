@@ -54,7 +54,7 @@ Rectangle {
                 visible: pc.checked; anchors.fill: parent
                 property color ink: root.cbMark; onInkChanged: requestPaint()
                 onPaint: {
-                    var c = getContext("2d"); c.clearRect(0, 0, width, height)
+                    var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height)
                     c.strokeStyle = ink; c.lineWidth = 1.8; c.lineCap = "round"; c.lineJoin = "round"
                     c.beginPath(); c.moveTo(4.0, 8.2); c.lineTo(6.8, 11.2); c.lineTo(12.2, 4.8); c.stroke()
                 }

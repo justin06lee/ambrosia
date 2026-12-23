@@ -43,6 +43,7 @@ Rectangle {
         height: 64
         onPaint: {
             const c = getContext("2d");
+            if (!c) return;
             c.clearRect(0, 0, width, height);
             const bg = c.createLinearGradient(0, 6, 0, 58);
             bg.addColorStop(0, "#ffffff");
@@ -106,6 +107,7 @@ Rectangle {
                 onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
+                    if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = tick;
                     c.lineWidth = 1.9;

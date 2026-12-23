@@ -56,7 +56,7 @@ Item {
             x: 68; y: 224; width: 60; height: 60
             property bool dk: root.dark; onDkChanged: requestPaint()
             onPaint: {
-                var c = getContext("2d"); c.clearRect(0, 0, width, height);
+                var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                 c.fillStyle = root.greenInk; c.strokeStyle = root.greenInk;
                 // Camera
                 c.beginPath(); c.roundedRect(1, 9, 22, 16, 3, 3); c.fill();
@@ -83,7 +83,7 @@ Item {
             x: 68; y: 313; width: 60; height: 66
             property bool dk: root.dark; onDkChanged: requestPaint()
             onPaint: {
-                var c = getContext("2d"); c.clearRect(0, 0, width, height);
+                var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                 // Secondary person left
                 c.fillStyle = root.secBlueInk;
                 c.beginPath(); c.arc(17, 25, 7, 0, Math.PI * 2); c.fill();
@@ -102,7 +102,7 @@ Item {
             x: 68; y: 405; width: 60; height: 66
             property bool dk: root.dark; onDkChanged: requestPaint()
             onPaint: {
-                var c = getContext("2d"); c.clearRect(0, 0, width, height);
+                var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                 c.fillStyle = root.goldInk;
                 c.beginPath(); c.arc(30, 33, 26, 0, Math.PI * 2); c.fill();
                 c.strokeStyle = root.ground;

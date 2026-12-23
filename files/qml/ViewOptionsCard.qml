@@ -174,6 +174,7 @@ Item {
                 onStrokeChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = stroke;
                     ctx.lineWidth = 1.65;
@@ -280,6 +281,7 @@ Item {
                 onInkColorChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
                     ctx.lineWidth = 1.25;
@@ -568,6 +570,7 @@ Item {
                     onIsDarkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         const fold = 4.2;
                         ctx.beginPath();
@@ -616,6 +619,7 @@ Item {
                     onIsDarkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         const fold = 7.5;
                         ctx.beginPath();
@@ -656,6 +660,7 @@ Item {
                     onStrokeChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = stroke;
                         ctx.lineWidth = 1.1;
@@ -688,6 +693,7 @@ Item {
                     onStrokeChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = stroke;
                         ctx.lineWidth = 1.6;

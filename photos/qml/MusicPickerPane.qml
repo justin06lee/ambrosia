@@ -55,6 +55,7 @@ Rectangle {
             height: 12
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.dark ? "#d8d8d8" : "#262626";
                 ctx.lineWidth = 1.4;
@@ -113,6 +114,7 @@ Rectangle {
             height: 13
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.dark ? "#9a9a9a" : "#787878";
                 ctx.lineWidth = 1.25;

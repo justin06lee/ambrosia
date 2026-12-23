@@ -50,6 +50,7 @@ Rectangle {
             x: 0; y: 1; width: 15; height: 15
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.iconColor
                 ctx.lineWidth = 1.15

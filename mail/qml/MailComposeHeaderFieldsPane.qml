@@ -50,6 +50,7 @@ Item {
             x: parent.width - 19; y: 5; width: 14; height: 14
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.popupInk;
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -109,6 +110,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.signIconInk;
                 ctx.fillStyle = root.signIconInk;

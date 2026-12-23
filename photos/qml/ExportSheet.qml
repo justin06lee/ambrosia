@@ -133,6 +133,7 @@ Item {
             onChevInkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = chevInk;
                 ctx.lineWidth = 1.4;
@@ -163,6 +164,7 @@ Item {
                 onTickColorChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = tickColor;
                     ctx.lineWidth = 1.8;
@@ -247,6 +249,7 @@ Item {
                     onInkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = ink;
                         ctx.lineWidth = 1.4;

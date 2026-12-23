@@ -114,6 +114,7 @@ Rectangle {
             rotation: root.detailsExpanded ? 90 : 0
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.dark ? "#9a9a9a" : "#666666";
                 ctx.lineWidth = 1.4;

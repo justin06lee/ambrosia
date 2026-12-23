@@ -37,6 +37,7 @@ Item {
         height: 42
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
 
             var bgGrad = ctx.createLinearGradient(0, 4, 0, 38);

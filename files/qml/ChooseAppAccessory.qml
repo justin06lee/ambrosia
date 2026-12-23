@@ -57,6 +57,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 var c = getContext("2d")
+                if (!c) return
                 c.clearRect(0, 0, width, height)
                 c.strokeStyle = ink
                 c.lineWidth = 1.3
@@ -86,6 +87,7 @@ Rectangle {
                 onTickChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = tick
                     ctx.lineWidth = 1.8

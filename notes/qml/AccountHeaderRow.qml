@@ -48,6 +48,7 @@ Rectangle {
             x: 70; y: 1; width: 8; height: 12
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = root.blueInk;
                 ctx.lineWidth = 1.2;

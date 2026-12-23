@@ -196,6 +196,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     const dark = Theme.dark;
                     // 24 UTC vertical bands
@@ -329,6 +330,7 @@ Item {
                     onInkColorChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = inkColor;
                         ctx.lineWidth = 1.45;
@@ -358,6 +360,7 @@ Item {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 const cx = 8, cy = 8;
                 ctx.lineWidth = 1.5;

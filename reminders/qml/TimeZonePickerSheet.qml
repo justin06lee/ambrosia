@@ -113,7 +113,7 @@ Item {
         Canvas {
             x: 20; y: 15; width: 64; height: 64
             onPaint: {
-                const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                 c.fillStyle = "#3ba9ea";
                 c.beginPath(); c.roundedRect(3, 8, 58, 44, 6, 6); c.fill();
                 c.beginPath(); c.roundedRect(3, 4, 24, 14, 5, 5); c.fill();
@@ -229,7 +229,7 @@ Item {
                     property color ink: sheet.btnInk
                     onInkChanged: requestPaint()
                     onPaint: {
-                        const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                        const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                         c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                         c.beginPath(); c.moveTo(1.2, 1.2); c.lineTo(4.7, 4.7); c.lineTo(8.2, 1.2); c.stroke();
                     }

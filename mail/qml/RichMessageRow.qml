@@ -56,6 +56,7 @@ Item {
         x: 0; y: 0; width: 16; height: 64
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // 5-point star centered around (7.25, 15.75)
             if (root.showVipStar) {
@@ -100,6 +101,7 @@ Item {
         visible: root.showBlocked
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.iconMuted.toString()
             ctx.lineWidth = 1.25
@@ -123,6 +125,7 @@ Item {
         visible: root.showHighPriority
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.iconMuted.toString()
             ctx.fillRect(2.0, 2.0, 1.5, 7.2)
@@ -185,6 +188,7 @@ Item {
         x: 275; y: 26; width: 105; height: 18
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var c = root.iconMuted.toString()
             ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineCap = "round"; ctx.lineJoin = "round"

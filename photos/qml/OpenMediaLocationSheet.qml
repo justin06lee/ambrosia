@@ -64,7 +64,7 @@ Rectangle {
                     property color ink: root.pillGlyph
                     onInkChanged: requestPaint()
                     onPaint: {
-                        var ctx = getContext("2d"); ctx.reset()
+                        var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                         ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round"
                         ctx.beginPath(); ctx.moveTo(2.5, 4.2); ctx.lineTo(6, 7.8); ctx.lineTo(9.5, 4.2); ctx.stroke()
                     }

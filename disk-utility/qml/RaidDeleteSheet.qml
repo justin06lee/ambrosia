@@ -153,6 +153,7 @@ Item {
                 onOpenStateChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
+                    if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = sheet.chevronInk;
                     c.lineWidth = 1.45;

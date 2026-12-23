@@ -33,6 +33,7 @@ Rectangle {
         onBgColChanged: requestPaint()
         onPaint: {
             const c = getContext("2d");
+            if (!c) return;
             c.clearRect(0, 0, width, height);
             // Cloud outline behind folder
             c.strokeStyle = strokeCol;

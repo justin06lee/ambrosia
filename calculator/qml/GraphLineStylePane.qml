@@ -93,7 +93,7 @@ Rectangle {
             Canvas {
                 x: 165; y: 8; width: 12; height: 12
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.fillStyle = "#5b8bd9"
                     ctx.fillRect(4.5, 0, 3, 12)
                     ctx.fillRect(0, 4.5, 12, 3)
@@ -122,6 +122,7 @@ Rectangle {
             onSelChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var g = ctx.createLinearGradient(0, 0, 0, height)
                 if (sel) {

@@ -33,6 +33,7 @@ Item {
         x: -2; y: 6; width: 18; height: 18
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.glyphColor
             ctx.fillStyle = root.glyphColor

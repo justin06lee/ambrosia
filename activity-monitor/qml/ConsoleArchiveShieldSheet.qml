@@ -33,7 +33,7 @@ Rectangle {
         Canvas {
             anchors.fill: parent
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.fillStyle = "#e6e6e6"
                 ctx.beginPath()
                 ctx.moveTo(32, 4); ctx.lineTo(60, 54); ctx.quadraticCurveTo(62, 58, 57, 58)

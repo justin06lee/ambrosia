@@ -69,6 +69,7 @@ Item {
             x: 20; y: 22; width: 70; height: 70
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
                 c.beginPath(); c.roundedRect(3, 9, 24, 12, 3, 3); c.fill();

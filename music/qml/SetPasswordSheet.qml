@@ -40,6 +40,7 @@ Rectangle {
         height: 64
         onPaint: {
             const c = getContext("2d");
+            if (!c) return;
             c.clearRect(0, 0, width, height);
             c.fillStyle = "#48b6ee";
             c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
@@ -140,6 +141,7 @@ Rectangle {
             onGChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = g;
                 c.lineWidth = 1.9;

@@ -36,7 +36,7 @@ Rectangle {
     Canvas {
         x: 23.5; y: 19; width: 56; height: 56
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             var cx = 28, cy = 28, r = 27
             ctx.save()
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip()

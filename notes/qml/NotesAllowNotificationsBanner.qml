@@ -44,6 +44,7 @@ Item {
             x: 124; y: 3.5; width: 14; height: 13
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.closeInk;
                 ctx.lineWidth = 1.3; ctx.lineCap = "round";

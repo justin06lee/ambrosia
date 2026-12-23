@@ -85,6 +85,7 @@ Item {
             x: 20; y: 20; width: 64; height: 64
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.save();
                 c.beginPath();

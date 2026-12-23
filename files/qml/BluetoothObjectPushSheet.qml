@@ -89,6 +89,7 @@ Item {
             height: 45
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 // Blue isometric diamond base
                 const g = c.createLinearGradient(0, 20, 0, 44);

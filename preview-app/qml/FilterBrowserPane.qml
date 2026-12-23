@@ -48,7 +48,7 @@ Rectangle {
                 property color ink: root.phInk
                 onInkChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.lineCap = "round"
                     ctx.beginPath(); ctx.arc(6.5, 6.5, 4.5, 0, Math.PI * 2); ctx.stroke()
                     ctx.beginPath(); ctx.moveTo(9.8, 9.8); ctx.lineTo(13.2, 13.2); ctx.stroke()
@@ -107,7 +107,7 @@ Rectangle {
                 property color ink: root.cbMark
                 onInkChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.2, 8.2); ctx.lineTo(6.8, 11.0); ctx.lineTo(11.8, 4.8); ctx.stroke()
                 }

@@ -38,6 +38,7 @@ Item {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 var g = c.createLinearGradient(0, 16, 0, 102);
                 g.addColorStop(0, "#68caf8");

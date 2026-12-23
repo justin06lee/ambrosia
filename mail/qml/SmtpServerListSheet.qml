@@ -173,6 +173,7 @@ Rectangle {
                 onTickChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d")
+                    if (!c) return
                     c.clearRect(0, 0, width, height)
                     c.strokeStyle = tick; c.lineWidth = 1.65; c.lineCap = "round"; c.lineJoin = "round"
                     c.beginPath(); c.moveTo(3.5, 7.2); c.lineTo(6.0, 9.8); c.lineTo(10.6, 4.2); c.stroke()
@@ -198,6 +199,7 @@ Rectangle {
                 onTickChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d")
+                    if (!c) return
                     c.clearRect(0, 0, width, height)
                     c.strokeStyle = tick; c.lineWidth = 1.65; c.lineCap = "round"; c.lineJoin = "round"
                     c.beginPath(); c.moveTo(3.5, 7.2); c.lineTo(6.0, 9.8); c.lineTo(10.6, 4.2); c.stroke()
@@ -224,6 +226,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(2.8, 4.8); ctx.lineTo(5.5, 2.1); ctx.lineTo(8.2, 4.8); ctx.stroke()

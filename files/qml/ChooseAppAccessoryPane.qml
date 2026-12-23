@@ -34,7 +34,7 @@ Rectangle {
                 property color ink: root.chkMark
                 onInkChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = ink; ctx.lineWidth = 1.9; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
                 }
@@ -56,7 +56,7 @@ Rectangle {
         property bool isDark: root.dark
         onIsDarkChanged: requestPaint()
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.beginPath()
             ctx.moveTo(8.0, 1.5); ctx.lineTo(14.5, 13.8); ctx.lineTo(1.5, 13.8); ctx.closePath()
             ctx.fillStyle = "#f4bd08"

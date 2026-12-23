@@ -441,6 +441,7 @@ Item {
             onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink;
                 c.lineWidth = 1.15;

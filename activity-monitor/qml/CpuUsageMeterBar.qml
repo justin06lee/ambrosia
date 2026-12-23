@@ -41,6 +41,7 @@ Item {
             onLitChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 if (!lit) return
                 var g = ctx.createLinearGradient(0, 0, 0, 3)

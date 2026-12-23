@@ -149,7 +149,7 @@ Item {
             property color ink: sheet.btnInk
             onInkChanged: requestPaint()
             onPaint: {
-                const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink; c.lineWidth = 1.3; c.lineCap = "round"; c.lineJoin = "round";
                 c.beginPath();
                 c.moveTo(1.2, 3.6); c.lineTo(4.0, 1.0); c.lineTo(6.8, 3.6);
@@ -174,7 +174,7 @@ Item {
                 property color ink: sheet.chkMark
                 onInkChanged: requestPaint(); onVisibleChanged: requestPaint()
                 onPaint: {
-                    const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                    const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                     c.strokeStyle = ink; c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath(); c.moveTo(4.0, 8.3); c.lineTo(6.8, 11.2); c.lineTo(12.0, 4.8); c.stroke();
                 }

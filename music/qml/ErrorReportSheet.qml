@@ -110,7 +110,7 @@ Item {
                     anchors.fill: parent; visible: sheet.doNotWarnAgain
                     onVisibleChanged: requestPaint()
                     onPaint: {
-                        const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                        const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                         c.strokeStyle = "#ffffff"; c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                         c.beginPath(); c.moveTo(4.0, 8.3); c.lineTo(6.8, 11.2); c.lineTo(12.0, 4.8); c.stroke();
                     }
@@ -133,7 +133,7 @@ Item {
                 property color ink: sheet.dark ? "#808080" : "#bfbfbf"
                 onOpenChanged: requestPaint(); onInkChanged: requestPaint()
                 onPaint: {
-                    const c = getContext("2d"); c.clearRect(0, 0, width, height);
+                    const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                     c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
                     if (open) { c.moveTo(3.0, 4.5); c.lineTo(6.5, 8.2); c.lineTo(10.0, 4.5); }

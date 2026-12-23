@@ -238,6 +238,7 @@ Item {
         width: 17; height: 17
         onPaint: {
             const ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             const fg = "#f2f2f2";
             const rim = "#ffffff";
@@ -378,6 +379,7 @@ Item {
                     anchors.fill: parent
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = sheet.titleBg;
                         ctx.lineWidth = 1.5;
@@ -497,6 +499,7 @@ Item {
                         width: 12; height: 14
                         onPaint: {
                             const ctx = getContext("2d");
+                            if (!ctx) return;
                             ctx.clearRect(0, 0, width, height);
                             // Triangular roof
                             ctx.fillStyle = "#ffffff";
@@ -584,6 +587,7 @@ Item {
                     width: 22; height: 22
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.save();
                         ctx.translate(11, 11);

@@ -86,6 +86,7 @@ Item {
             height: 64
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 // Tab back
                 ctx.fillStyle = "#56bcf7";
