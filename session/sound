@@ -17,7 +17,17 @@ event=${1:?usage: sound NAME}
 setting() { # key
   for dir in "${XDG_CONFIG_HOME:-$HOME/.config}" $(printf %s "${XDG_CONFIG_DIRS:-/etc/xdg}" | tr : ' '); do
     [ -r "$dir/kdeglobals" ] || continue
-    value=$(awk -F= -v key="$1" '/^\[/ { on = ($0 == "[Sounds]") } on && $1 == key { print $2; exit }' "$dir/kdeglobals")
+    value=$(awk -F= -v key="$1" '
+      { sub(/\r$/, "") }
+      /^\[/ { on = ($0 == "[Sounds]"); next }
+      on {
+        k = $1; gsub(/^[ \t]+|[ \t]+$/, "", k)
+        if (k == key) {
+          v = substr($0, index($0, "=") + 1); gsub(/^[ \t]+|[ \t]+$/, "", v)
+          print v; exit
+        }
+      }
+    ' "$dir/kdeglobals")
     [ -z "$value" ] || { printf %s "$value"; return; }
   done
 }
@@ -45,7 +55,12 @@ inherited() { # theme
 }
 for name in "$theme" $(inherited "$theme") freedesktop; do
   if file=$(find_in "$name"); then
-    exec paplay --property=media.role=event "$file"
+    if command -v paplay >/dev/null 2>&1; then
+      exec paplay --property=media.role=event "$file"
+    elif command -v pw-play >/dev/null 2>&1; then
+      exec pw-play --media-role=Notification "$file"
+    fi
+    exit 0
   fi
 done
 exit 0
