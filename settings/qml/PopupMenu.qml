@@ -66,14 +66,19 @@ Controls.Popup {
             }
         }
     }
+    property string _typeBuf: ""
+    property double _typeAt: 0
     function typeAhead(ch) {
         const lower = String(ch || "").toLowerCase();
         if (!lower || lower.length !== 1) return;
-        const start = lit >= 0 ? lit + 1 : 0;
+        const now = Date.now();
+        _typeBuf = (now - _typeAt < 650) ? (_typeBuf + lower) : lower;
+        _typeAt = now;
+        const start = _typeBuf.length === 1 && lit >= 0 ? lit + 1 : 0;
         for (let k = 0; k < items.length; ++k) {
             const idx = (start + k) % items.length;
             const it = items[idx];
-            if (it && it.value !== undefined && it.enabled !== false && String(it.text || "").toLowerCase().startsWith(lower)) {
+            if (it && it.value !== undefined && it.enabled !== false && String(it.text || "").toLowerCase().startsWith(_typeBuf)) {
                 lit = idx;
                 return;
             }
@@ -108,8 +113,8 @@ Controls.Popup {
     background: Rectangle {
         radius: 12
         color: Look.menu
-        border.width: Theme.increaseContrast ? 1.5 : 1
-        border.color: Theme.increaseContrast ? (Look.dark ? "#9a9896" : "#636366") : Look.menuRim
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.5 : 1
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9896" : "#636366") : Look.menuRim
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -130,6 +135,7 @@ Controls.Popup {
         Keys.onEnterPressed: menu.choose(menu.lit)
         Keys.onSpacePressed: menu.choose(menu.lit)
         Keys.onPressed: (event) => {
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) { menu.close(); event.accepted = true; return; }
             if (event.key === Qt.Key_Home) { menu.jump(true); event.accepted = true; return; }
             if (event.key === Qt.Key_End) { menu.jump(false); event.accepted = true; return; }
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)) === 0
