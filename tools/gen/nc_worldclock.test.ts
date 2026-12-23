@@ -32,21 +32,32 @@ describe("Notification Center World Clock widget", () => {
         expect(byLabel.TYO.offset).toBe("+9HRS");
     });
 
-    test("formats positive, negative, and zero hour deltas cleanly", () => {
+    test("formats positive, negative, zero, singular, and half-hour deltas cleanly", () => {
         expect(formatHourDelta(0)).toBe("+0HRS");
+        expect(formatHourDelta(60)).toBe("+1HR");
+        expect(formatHourDelta(-60)).toBe("-1HR");
         expect(formatHourDelta(540)).toBe("+9HRS");
         expect(formatHourDelta(-960)).toBe("-16HRS");
+        expect(formatHourDelta(330)).toBe("+5:30");
+        expect(formatHourDelta(-210)).toBe("-3:30");
     });
 
-    test("resolves custom city codes with deduplication and 4-city padding", () => {
-        const custom = resolveCities(["SEL", "PAR", "SYD", "SIN"]);
-        expect(custom.map((c: any) => c.label)).toEqual(["SEL", "PAR", "SYD", "SIN"]);
+    test("resolves custom city codes with deduplication, 30 presets, and dayRel (Today/Tomorrow/Yesterday)", () => {
+        const custom = resolveCities(["SEL", "PAR", "SYD", "UTC"]);
+        expect(custom.map((c: any) => c.label)).toEqual(["SEL", "PAR", "SYD", "UTC"]);
         const partial = resolveCities(["sel", "sel", "INVALID"]);
         expect(partial.length).toBe(4);
         expect(partial[0].label).toBe("SEL");
-        expect(CITY_PRESETS.length).toBeGreaterThanOrEqual(24);
+        expect(CITY_PRESETS.length).toBeGreaterThanOrEqual(30);
         expect(formatDigitalTime(0, 5, false)).toBe("12:05 AM");
         expect(formatDigitalTime(15, 30, false)).toBe("3:30 PM");
         expect(formatDigitalTime(15, 30, true)).toBe("15:30");
+
+        const now = new Date("2026-12-22T15:30:00Z");
+        const rel = worldClocksFor(now, resolveCities(["LON", "TYO", "BOM", "HNL"]), "UTC");
+        const by = Object.fromEntries(rel.map((c: any) => [c.label, c]));
+        expect(by.LON.dayRel).toBe("Today");
+        expect(by.TYO.dayRel).toBe("Tomorrow");
+        expect(by.BOM.offset).toBe("+5:30");
     });
 });
