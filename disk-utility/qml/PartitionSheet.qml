@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Edit ▸ Partition… & Toolbar Partition button, pixel-matched to macOS 27.3
@@ -38,9 +39,13 @@ Item {
         ? partitions[selectedIndex] : { name: "", format: "APFS", sizeGB: 0, usedGB: 0 }
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color wellFill: dark ? "#232121" : "#f7f7f7"
-    readonly property color wellRim: dark ? "#211f1f" : "#e0e0e0"
+    readonly property color wellRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#848280" : "#787878")
+        : (dark ? "#211f1f" : "#e0e0e0")
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
     readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color wellBtnFace: dark ? "#353333" : "#e5e5e5"
@@ -405,7 +410,14 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont; font.pixelSize: 13
-                color: sheet.ink; clip: true
+                color: sheet.ink
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.ink
+                selectByMouse: true
+                clip: true
+                Keys.onReturnPressed: sheet.applyNow()
+                Keys.onEnterPressed: sheet.applyNow()
+                Keys.onEscapePressed: sheet.dismiss()
                 onTextEdited: {
                     const next = sheet.partitions.slice();
                     if (next[sheet.selectedIndex]) {
@@ -414,6 +426,24 @@ Item {
                         sheet.hasChanges = true;
                         pieCanvas.requestPaint();
                     }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            nameInput.forceActiveFocus();
+                            partNameCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: partNameCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); nameInput.textEdited(); } }
+                    Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: { nameInput.paste(); nameInput.textEdited(); } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                 }
             }
         }
@@ -457,7 +487,21 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: sheet.canResize ? sheet.ink : sheet.disabledInk
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.ink
+                selectByMouse: true
                 clip: true
+                Keys.onReturnPressed: sheet.applyNow()
+                Keys.onEnterPressed: sheet.applyNow()
+                Keys.onEscapePressed: sheet.dismiss()
+                Keys.onUpPressed: {
+                    const v = parseFloat(text);
+                    if (!isNaN(v)) { text = String(Math.round((v + 1) * 100) / 100); textEdited(); }
+                }
+                Keys.onDownPressed: {
+                    const v = parseFloat(text);
+                    if (!isNaN(v) && v > 1) { text = String(Math.max(1, Math.round((v - 1) * 100) / 100)); textEdited(); }
+                }
                 onTextEdited: {
                     const v = parseFloat(text);
                     if (!isNaN(v) && v > 0) {
@@ -470,6 +514,24 @@ Item {
                             pieCanvas.requestPaint();
                         }
                     }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            sizeInput.forceActiveFocus();
+                            partSizeCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: partSizeCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: sizeInput.selectedText.length > 0; onTriggered: { sizeInput.cut(); sizeInput.textEdited(); } }
+                    Platform.MenuItem { text: "Copy"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: { sizeInput.paste(); sizeInput.textEdited(); } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
                 }
             }
         }
@@ -565,26 +627,40 @@ Item {
         Rectangle {
             x: 20; y: 473.5; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: helpMa; anchors.fill: parent; onClicked: sheet.helpOpen = !sheet.helpOpen }
         }
         Rectangle {
             x: 56; y: 473.5; width: 63.5; height: 24; radius: 6
             color: !sheet.hasChanges ? sheet.btnDisabled : (revMa.pressed ? sheet.btnPressed : sheet.btnFace)
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text { anchors.centerIn: parent; text: "Revert"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.hasChanges ? sheet.bodyInk : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: revMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.revert() }
         }
         Rectangle {
             x: 614; y: 473.5; width: 70; height: 24; radius: 6
             color: canMa.pressed ? sheet.btnPressed : sheet.btnFace
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: canMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
             x: 696; y: 473.5; width: 70; height: 24; radius: 6
             color: !sheet.hasChanges ? sheet.btnDisabled : (appMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text { anchors.centerIn: parent; text: "Apply"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges ? 500 : 400; color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: appMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.applyNow() }
         }
+    }
+
+    Keys.onEscapePressed: {
+        if (sheet.openPopup !== "") sheet.openPopup = "";
+        else if (sheet.helpOpen) sheet.helpOpen = false;
+        else sheet.dismiss();
     }
 }

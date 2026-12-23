@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Notes Smart Folder composer sheet (718x330 pt, measured offscreen from
@@ -72,8 +73,12 @@ Item {
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color ink: dark ? "#e0e0e0" : "#242424"
     readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color divider: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
+    readonly property color divider: Theme.increaseContrast
+        ? (dark ? "#7a7878" : "#8c8c8c")
+        : (dark ? "#3f3d3d" : "#e5e5e5")
     readonly property color btnBg: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#444242" : "#dadada"
     readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg) : (dark ? "#434141" : "#dbdbdb")
@@ -112,16 +117,47 @@ Item {
             border.width: 1
             border.color: root.fieldRim
             TextInput {
+                id: sfNameInput
                 anchors.fill: parent
                 anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.folderName
                 onTextEdited: root.folderName = text
                 color: root.ink
+                selectionColor: Theme.textHighlight
+                selectedTextColor: root.ink
+                selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 renderType: Text.NativeRendering
                 clip: true
+                Keys.onReturnPressed: {
+                    root.accepted(root.folderName, root.makeSmart, root.matchMode);
+                    root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
+                }
+                Keys.onEnterPressed: {
+                    root.accepted(root.folderName, root.makeSmart, root.matchMode);
+                    root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
+                }
+                Keys.onEscapePressed: root.cancelled()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            sfNameInput.forceActiveFocus();
+                            sfNameCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: sfNameCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: sfNameInput.selectedText.length > 0; onTriggered: { sfNameInput.cut(); root.folderName = sfNameInput.text; } }
+                    Platform.MenuItem { text: "Copy"; enabled: sfNameInput.selectedText.length > 0; onTriggered: sfNameInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: { sfNameInput.paste(); root.folderName = sfNameInput.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: sfNameInput.text.length > 0; onTriggered: sfNameInput.selectAll() }
+                }
             }
         }
 
@@ -248,15 +284,46 @@ Item {
                         border.width: 1
                         border.color: root.fieldRim
                         TextInput {
+                            id: sfRuleInput
                             anchors.fill: parent
                             anchors.leftMargin: 7; anchors.rightMargin: 7
                             verticalAlignment: TextInput.AlignVCenter
                             text: ruleRow.modelData.value ?? ""
                             onTextEdited: root.setRuleValue(ruleRow.index, text)
                             color: root.ink
+                            selectionColor: Theme.textHighlight
+                            selectedTextColor: root.ink
+                            selectByMouse: true
                             font.family: Theme.uiFont; font.pixelSize: 12
                             renderType: Text.NativeRendering
                             clip: true
+                            Keys.onReturnPressed: {
+                                root.accepted(root.folderName, root.makeSmart, root.matchMode);
+                                root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
+                            }
+                            Keys.onEnterPressed: {
+                                root.accepted(root.folderName, root.makeSmart, root.matchMode);
+                                root.saved(root.editingId, root.folderName, root.makeSmart, root.matchMode, root.rules);
+                            }
+                            Keys.onEscapePressed: root.cancelled()
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.RightButton
+                                onPressed: (mouse) => {
+                                    if (mouse.button === Qt.RightButton) {
+                                        sfRuleInput.forceActiveFocus();
+                                        sfRuleCtxMenu.open();
+                                    }
+                                }
+                            }
+                            Platform.Menu {
+                                id: sfRuleCtxMenu
+                                Platform.MenuItem { text: "Cut"; enabled: sfRuleInput.selectedText.length > 0; onTriggered: { sfRuleInput.cut(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
+                                Platform.MenuItem { text: "Copy"; enabled: sfRuleInput.selectedText.length > 0; onTriggered: sfRuleInput.copy() }
+                                Platform.MenuItem { text: "Paste"; onTriggered: { sfRuleInput.paste(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
+                                Platform.MenuSeparator {}
+                                Platform.MenuItem { text: "Select All"; enabled: sfRuleInput.text.length > 0; onTriggered: sfRuleInput.selectAll() }
+                            }
                             Text {
                                 visible: parent.text === ""
                                 anchors.verticalCenter: parent.verticalCenter
@@ -289,6 +356,8 @@ Item {
         Rectangle {
             x: 530; y: 286; width: 80; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: root.fieldRim
             Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
@@ -296,6 +365,8 @@ Item {
         Rectangle {
             x: 618; y: 286; width: 80; height: 24; radius: 6
             color: okMa.pressed ? root.btnPressed : root.btnBg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: root.fieldRim
             Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
             MouseArea {
                 id: okMa; anchors.fill: parent
@@ -306,4 +377,6 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: root.cancelled()
 }
