@@ -191,6 +191,8 @@ bool ItemInfo::setPrivilege(int who, const QString &priv)
         return false;
     const QString path = m_url.toLocalFile();
     const QByteArray native = QFile::encodeName(path);
+    if (native.isEmpty())
+        return false;
     struct stat st;
     if (::stat(native.constData(), &st) != 0)
         return false;
@@ -567,6 +569,8 @@ void ItemInfo::setLocked(bool locked)
     if (locked == m_locked || !m_exists)
         return;
     const QByteArray native = QFile::encodeName(localPath(m_url));
+    if (native.isEmpty())
+        return;
     struct stat st;
     if (stat(native.constData(), &st) != 0)
         return;

@@ -157,16 +157,18 @@ QString folderWords(const QUrl &dir)
 // "About 5 seconds", "About a minute", "About 2 hours", as Finder rounds.
 QString about(double seconds)
 {
+    if (!std::isfinite(seconds) || seconds < 0.0 || seconds > 365.0 * 86400.0)
+        return QStringLiteral("Estimating time remaining…");
     if (seconds < 57.5) {
         const int s = std::max(5, int(std::ceil(seconds / 5.0)) * 5);
         return QStringLiteral("About %1 seconds").arg(s);
     }
-    const int minutes = int(std::lround(seconds / 60.0));
+    const qint64 minutes = std::llround(seconds / 60.0);
     if (minutes < 2)
         return QStringLiteral("About a minute");
     if (minutes < 60)
         return QStringLiteral("About %1 minutes").arg(minutes);
-    const int hours = int(std::lround(seconds / 3600.0));
+    const qint64 hours = std::llround(seconds / 3600.0);
     return hours < 2 ? QStringLiteral("About an hour") : QStringLiteral("About %1 hours").arg(hours);
 }
 
@@ -582,7 +584,7 @@ int FileOps::rename(const QUrl &url, const QString &name)
 {
     if (name.trimmed().isEmpty() || name == url.fileName())
         return -1;
-    if (name.contains(QLatin1Char('/')) || name == QLatin1String(".") || name == QLatin1String("..")) {
+    if (name.contains(QLatin1Char('/')) || name.contains(QChar(0)) || name == QLatin1String(".") || name == QLatin1String("..")) {
         alert(QStringLiteral("The name “%1” can’t be used.").arg(name),
               QStringLiteral("Try using a name with fewer characters, or with no punctuation marks."));
         return -1;
@@ -1082,7 +1084,7 @@ QImage removeImageBackground(const QImage &src)
     if (src.colorSpace().isValid())
         img.setColorSpace(src.colorSpace());
     const int w = img.width(), h = img.height();
-    if (w < 2 || h < 2)
+    if (w < 2 || h < 2 || qint64(w) * qint64(h) > 64LL * 1024 * 1024)
         return img;
 
     // Estimate dominant border background color from perimeter samples.
@@ -1201,7 +1203,10 @@ QString FileOps::copyLiveText(const QUrl &url) const
 {
     if (!url.isLocalFile())
         return {};
-    QImageReader reader(url.toLocalFile());
+    const QFileInfo fi(url.toLocalFile());
+    if (!fi.isFile())
+        return {};
+    QImageReader reader(fi.filePath());
     reader.setAutoTransform(true);
     const QImage src = reader.read();
     if (src.isNull())
@@ -1219,7 +1224,10 @@ bool FileOps::copySubject(const QUrl &url) const
 {
     if (!url.isLocalFile())
         return false;
-    QImageReader reader(url.toLocalFile());
+    const QFileInfo fi(url.toLocalFile());
+    if (!fi.isFile())
+        return false;
+    QImageReader reader(fi.filePath());
     reader.setAutoTransform(true);
     const QImage src = reader.read();
     if (src.isNull())
