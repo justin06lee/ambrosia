@@ -99,3 +99,17 @@ test("GTK 3 and GTK 4 style infobars, calendars, and semantic levelbars from tok
     expect(css).toContain("levelbar block.filled.full");
   }
 });
+
+test("GTK 3 and GTK 4 style macOS navigation sidebar pills, expanders, paned splitters, and dialogs", () => {
+  expect(four).toContain("paned > separator");
+  expect(four).toContain("list.navigation-sidebar > row:selected");
+  expect(four).toContain("expander > title");
+  expect(four).toContain("toast {");
+  for (const css of [three.light, three.dark]) {
+    expect(css).toContain("placessidebar row:selected");
+    expect(css).toContain("expander title:hover");
+  }
+  for (const css of [four, three.light, three.dark]) {
+    expect(css).toContain("messagedialog .dialog-action-area button");
+  }
+});
