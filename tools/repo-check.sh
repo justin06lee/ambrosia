@@ -48,9 +48,10 @@ done
 pacman -Qi quickshell | grep -q 'quickshell-dbusmenu-source' || fail "quickshell isn't our build"
 
 section "Install from the repo into an empty cache"
-rm -rf /tmp/fresh-cache && mkdir -p /tmp/fresh-cache
-pacman -S --noconfirm --noprogressbar --cachedir /tmp/fresh-cache ambrosia-theme ambrosia-keyring || fail "installing from the repo failed"
-ls -l /tmp/fresh-cache
+cache=$(mktemp -d /tmp/ambrosia-fresh-cache.XXXXXX)
+trap 'rm -rf "$cache"' EXIT
+pacman -S --noconfirm --noprogressbar --cachedir "$cache" ambrosia-theme ambrosia-keyring || fail "installing from the repo failed"
+ls -l "$cache"
 
 section "pacman -Syu again"
 pacman -Syu --noconfirm --noprogressbar | tail -n 3

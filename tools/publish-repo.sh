@@ -21,8 +21,8 @@ set -euo pipefail
 host=${1:-justin06lee@tenet}
 root=$(cd "$(dirname "$0")/.." && pwd)
 rsh=${AMBROSIA_RSH:-ssh}
-key=$HOME/.ssh/id_ed25519_justin
-if [ -z "${AMBROSIA_RSH:-}" ] && [ -f "$key" ]; then rsh="ssh -i $key -o IdentitiesOnly=yes"; fi
+ssh_key=$HOME/.ssh/id_ed25519_justin
+if [ -z "${AMBROSIA_RSH:-}" ] && [ -f "$ssh_key" ]; then rsh="ssh -i $ssh_key -o IdentitiesOnly=yes"; fi
 dir=${AMBROSIA_REMOTE_DIR:-work/ambrosia}
 release=(-R justin06lee/ambrosia-packages)
 tag=repo
@@ -57,7 +57,7 @@ fi
 # uncommitted, the host's packages for this commit are the ones to publish.
 ver="0.1.0.r$(git -C "$root" rev-list --count HEAD).$(git -C "$root" rev-parse --short HEAD)-1"
 names=$(sed -n 's/^pkgname=(\(.*\))$/\1/p' "$root/packaging/PKGBUILD")
-if [[ "$build" == "$cap make package" && -z "$(git -C "$root" status --porcelain -- . ':(exclude).ruri')" ]] &&
+if [[ -n "$names" && "$build" == "$cap make package" && -z "$(git -C "$root" status --porcelain -- . ':(exclude).ruri')" ]] &&
   remote "cd ~/$dir/out/pkg && for p in $names; do ls \$p-$ver-*.pkg.tar.zst >/dev/null 2>&1 || exit 1; done"; then
   step "Already built on $host: $ver"
 else
@@ -69,7 +69,10 @@ rm -rf "$stage"
 mkdir -p "$stage/pkg" "$stage/repo"
 rsync -a -e "$rsh" "$host:$dir/out/pkg/" "$stage/pkg/"
 cd "$stage/pkg"
+shopt -s nullglob
 packages=(ambrosia-*.pkg.tar.zst)
+shopt -u nullglob
+((${#packages[@]})) || die "no ambrosia packages found in $stage/pkg"
 [[ -n "${publish_qs:-}" ]] && packages+=("$qs")
 for f in "${packages[@]}"; do
   [[ -f "$f" ]] || die "the build didn't make $f"

@@ -29,9 +29,11 @@ run) ssh -o BatchMode=yes "justin06lee@$host" "$session systemd-run --user --qui
 r) ssh -o BatchMode=yes "root@$host" "$*" ;;
 ui) ssh -o BatchMode=yes "root@$host" "python3 /root/ui.py $*" ;;
 shot)
+  case ${1:-} in ''|*[!A-Za-z0-9._-]*) echo "tools/live.sh: invalid shot name" >&2; exit 2 ;; esac
   mkdir -p "$out"
-  ssh -o BatchMode=yes "justin06lee@$host" "$session rm -f /tmp/live-$1.png; spectacle --background --nonotify --fullscreen --output /tmp/live-$1.png 2>/dev/null"
-  scp -q "justin06lee@$host:/tmp/live-$1.png" "$out/$1.png" ;;
+  ssh -o BatchMode=yes "justin06lee@$host" "$session rm -f -- '/tmp/live-$1.png'; spectacle --background --nonotify --fullscreen --output '/tmp/live-$1.png' 2>/dev/null"
+  scp -q "justin06lee@$host:/tmp/live-$1.png" "$out/$1.png"
+  ssh -o BatchMode=yes "justin06lee@$host" "rm -f -- '/tmp/live-$1.png'" ;;
 crop)
   "$root/out/build/qmlshot/qmlshot" --crop "$out/$1.png" "$out/$1-c.png" "$2" "$3" "$4" "$5"
   sips -Z "${6:-1100}" "$out/$1-c.png" >/dev/null ;;
@@ -45,7 +47,7 @@ js)
     journalctl --user --since "$since" --no-pager -o cat _COMM=kwin_wayland | sed -n "s/^.*LIVEJS //p"; rm -f /tmp/live-$$.js' ;;
 unlock | lock)
   # The graphical session is the one on a seat.
-  ssh -o BatchMode=yes "root@$host" "id=\$(loginctl list-sessions --no-legend | awk '\$4 == \"seat0\" { print \$1; exit }'); loginctl $cmd-session \$id && echo \"$cmd: session \$id\""
+  ssh -o BatchMode=yes "root@$host" "id=\$(loginctl list-sessions --no-legend | awk '\$4 == \"seat0\" { print \$1; exit }'); [ -n \"\$id\" ] || { echo 'live.sh: no seat0 session' >&2; exit 1; }; loginctl $cmd-session \"\$id\" && echo \"$cmd: session \$id\""
   if [ "$cmd" = unlock ]; then
     ssh -o BatchMode=yes "justin06lee@$host" "$session (kde-inhibit --screenSaver sleep 3600 >/dev/null 2>&1 &)"
     ssh -o BatchMode=yes "root@$host" "python3 /root/ui.py move 700 500" >/dev/null

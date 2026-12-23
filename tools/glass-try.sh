@@ -15,7 +15,7 @@
 # Prints the card KWin drew with and the effects it loaded: ambrosia_glass
 # should be among them and blur should not.
 set -eu
-out=$(realpath "$1")
+out=$(realpath "${1:?usage: tools/glass-try.sh out.png [width height]}")
 w=${2:-1920} h=${3:-1200}
 root=$(cd "$(dirname "$0")/.." && pwd)
 build=${GLASS_BUILD:-/tmp/ambrosia-glass-try/build}
@@ -66,8 +66,8 @@ qdbus6 org.kde.KWin /Effects loadedEffects 2>/dev/null | tr '\n' ' ' >>"$N/info.
 spectacle --background --nonotify --fullscreen --output "$out"
 INNER
 dbus-run-session -- kwin_wayland --virtual --width "$w" --height "$h" \
-  --socket ambrosia-glass-try --no-lockscreen --no-global-shortcuts --exit-with-session "sh $N/inner.sh" >"$N/kwin.log" 2>&1 || true
-cat "$N/info.txt"
+  --socket ambrosia-glass-try --no-lockscreen --no-global-shortcuts --exit-with-session "sh '$N/inner.sh'" >"$N/kwin.log" 2>&1 || true
+[ -f "$N/info.txt" ] && cat "$N/info.txt"
 echo
-grep -i "glass\|shader" "$N/kwin.log" | head -n 8 || true
+[ -f "$N/kwin.log" ] && grep -i "glass\|shader" "$N/kwin.log" | head -n 8 || true
 [ -f "$out" ] && echo "glass-try: $out" || { echo "glass-try: no picture; see $N/kwin.log" >&2; exit 1; }
