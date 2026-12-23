@@ -8,6 +8,7 @@
 #include <QDBusPendingCall>
 
 #include <algorithm>
+#include <cmath>
 
 using namespace Qt::StringLiterals;
 
@@ -72,6 +73,8 @@ qreal Trackpad::speed() const
 }
 void Trackpad::setSpeed(qreal value)
 {
+    if (!std::isfinite(value))
+        return;
     setAll("pointerAcceleration", std::clamp(value, 0.0, 1.0) * 2 - 1);
 }
 
