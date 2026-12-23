@@ -22,6 +22,11 @@ Rectangle {
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+
+    Keys.onEscapePressed: root.cancelClicked()
+    Keys.onReturnPressed: root.moveClicked()
+    Keys.onEnterPressed: root.moveClicked()
 
     Text {
         x: 18; y: 24; width: 57; height: 16
@@ -37,6 +42,8 @@ Rectangle {
     Rectangle {
         x: 83; y: 20; width: 217; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
         Text {
             x: 12; y: 0; width: parent.width - 30; height: 24
             text: root.destinationLabel
@@ -72,6 +79,8 @@ Rectangle {
     Rectangle {
         x: 150; y: 52; width: 66; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
         Text {
             anchors.centerIn: parent
             text: "Cancel"
@@ -87,6 +96,8 @@ Rectangle {
     Rectangle {
         x: 228; y: 52; width: 72; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
         Text {
             anchors.centerIn: parent
             text: "Move"

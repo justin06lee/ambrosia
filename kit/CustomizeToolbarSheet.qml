@@ -28,7 +28,13 @@ Rectangle {
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
     readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color dividerColor: Theme.increaseContrast ? (dark ? "#7a7878" : "#8c8c8c") : (dark ? "#3f3d3d" : "#e5e5e5")
+    readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+    readonly property var displayModes: ["Icon Only", "Icon and Text", "Text Only"]
+
+    Keys.onEscapePressed: root.doneClicked()
+    Keys.onReturnPressed: root.doneClicked()
+    Keys.onEnterPressed: root.doneClicked()
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: activeControls ? (Theme.accentName === "blue" ? (dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
@@ -77,7 +83,9 @@ Rectangle {
 
     Rectangle {
         x: 69.5; y: root.height - 44; width: 128.5; height: 24; radius: 6
-        color: root.ctrlFill
+        color: modeMa.pressed ? root.ctrlPressed : root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
 
         Text {
             x: 12; y: 0; width: parent.width - 30; height: 24
@@ -106,6 +114,15 @@ Rectangle {
                 ctx.beginPath()
                 ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
                 ctx.stroke()
+            }
+        }
+        MouseArea {
+            id: modeMa
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                const idx = root.displayModes.indexOf(root.displayMode);
+                root.displayMode = root.displayModes[(idx + 1) % root.displayModes.length];
             }
         }
     }
@@ -155,6 +172,8 @@ Rectangle {
         color: root.activeControls
             ? (doneMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             : (doneMa.pressed ? root.ctrlPressed : root.ctrlFill)
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
         Text {
             anchors.centerIn: parent
             text: "Done"
