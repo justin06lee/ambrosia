@@ -398,6 +398,35 @@ Window {
         pendingImageOp = "convert";
         App.chooseImage();
     }
+    function askVerifyImage() {
+        const backing = Logic.backingPathOf(all, item);
+        if (backing !== "") {
+            runVerifyImage(backing, false);
+            return;
+        }
+        pendingImageOp = "verify";
+        App.chooseImage();
+    }
+    function askScanImageForRestore() {
+        const backing = Logic.backingPathOf(all, item);
+        if (backing !== "") {
+            runVerifyImage(backing, true);
+            return;
+        }
+        pendingImageOp = "scanRestore";
+        App.chooseImage();
+    }
+    function runVerifyImage(sourcePath, scanForRestore) {
+        const name = App.folderName(sourcePath) || sourcePath;
+        sheets.progress(
+            iconOf,
+            scanForRestore ? ("Scanning “" + name + "” for Restore") : ("Verifying “" + name + "”"),
+            scanForRestore ? "Scan complete." : "Image verified.",
+            "Click Done to continue."
+        );
+        sheets.say("Image: " + sourcePath);
+        Disks.verifyImage(sourcePath, scanForRestore);
+    }
     function runConvertSheet(sourcePath) {
         imageFromFolderSheet.open(sourcePath, (cfg) => {
             const target = Logic.imageOutputPath(sourcePath, cfg.imageFormat, true);
@@ -528,6 +557,14 @@ Window {
                 const p = String(file).replace(/^file:\/\//, "");
                 if (p !== "")
                     win.runConvertSheet(p);
+                return;
+            }
+            if (win.pendingImageOp === "verify" || win.pendingImageOp === "scanRestore") {
+                const isScan = win.pendingImageOp === "scanRestore";
+                win.pendingImageOp = "";
+                const p = String(file).replace(/^file:\/\//, "");
+                if (p !== "")
+                    win.runVerifyImage(p, isScan);
                 return;
             }
             if (win.pendingImageOp === "restoreSource") {
