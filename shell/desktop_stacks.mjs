@@ -1,6 +1,37 @@
 // Pure helper for macOS-style Desktop Stacks grouping & mounted drive filtering.
 // Shared by shell/DesktopIcons.qml and tested in tools/gen/desktop_stacks.test.ts.
 
+// Standard macOS Finder tag colors (matching Files & kit/SavePanel.qml).
+export const TAG_COLORS = {
+    red: "#ff3b30",
+    orange: "#ff9500",
+    yellow: "#ffcc00",
+    green: "#34c759",
+    blue: "#007aff",
+    purple: "#af52de",
+    gray: "#8e8e93",
+};
+
+export function tagColor(tagName) {
+    const key = String(tagName ?? "").trim().toLowerCase();
+    return TAG_COLORS[key] ?? "#8e8e93";
+}
+
+export function parseTagList(raw) {
+    const s = String(raw ?? "").trim();
+    if (!s) return [];
+    const seen = new Set();
+    const out = [];
+    for (const part of s.split(",")) {
+        const clean = part.trim();
+        if (clean && !seen.has(clean.toLowerCase())) {
+            seen.add(clean.toLowerCase());
+            out.push(clean);
+        }
+    }
+    return out;
+}
+
 export function stackCategory(item) {
     if (!item) return "Other";
     if (item.isDrive || item.kind === "inode/directory")
@@ -61,7 +92,11 @@ export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy 
             if (item) folders.push(item);
             continue;
         }
-        const cat = groupBy === "date" ? stackDateBucket(item.modified, nowMs) : stackCategory(item);
+        const cat = groupBy === "date"
+            ? stackDateBucket(item.modified, nowMs)
+            : groupBy === "tags"
+                ? ((Array.isArray(item.tags) && item.tags.length > 0) ? String(item.tags[0]) : "No Tags")
+                : stackCategory(item);
         if (!cat) {
             folders.push(item);
             continue;
@@ -87,6 +122,12 @@ export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy 
             return Number.isFinite(y) ? (5000 - y) : 9999;
         };
         entries.sort((a, b) => rank(a[0]) - rank(b[0]));
+    } else if (groupBy === "tags") {
+        entries.sort((a, b) => {
+            if (a[0] === "No Tags") return 1;
+            if (b[0] === "No Tags") return -1;
+            return a[0].localeCompare(b[0]);
+        });
     }
     for (const [cat, members] of entries) {
         if (members.length < 2) {

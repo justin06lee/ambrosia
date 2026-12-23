@@ -200,24 +200,30 @@ Item {
             }
             Row {
                 width: parent.width
-                spacing: 5
+                spacing: 4
                 OptionPill {
-                    width: (parent.width - 10) / 3
+                    width: (parent.width - 12) / 4
                     text: "None"
                     active: hud.curStack === "none"
                     onClicked: Settings.desktopStacks = false
                 }
                 OptionPill {
-                    width: (parent.width - 10) / 3
+                    width: (parent.width - 12) / 4
                     text: "Kind"
                     active: hud.curStack === "kind"
                     onClicked: { Settings.desktopStackGroup = "kind"; Settings.desktopStacks = true; }
                 }
                 OptionPill {
-                    width: (parent.width - 10) / 3
+                    width: (parent.width - 12) / 4
                     text: "Date"
                     active: hud.curStack === "date"
                     onClicked: { Settings.desktopStackGroup = "date"; Settings.desktopStacks = true; }
+                }
+                OptionPill {
+                    width: (parent.width - 12) / 4
+                    text: "Tags"
+                    active: hud.curStack === "tags"
+                    onClicked: { Settings.desktopStackGroup = "tags"; Settings.desktopStacks = true; }
                 }
             }
         }
