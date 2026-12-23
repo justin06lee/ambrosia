@@ -12,11 +12,16 @@ Rectangle {
     color: Look.sheetScrim
     z: 45
 
-    function openSheet() {
-        toIn.text = "";
-        msgIn.text = "";
+    function openSheet(initialTo, initialBody) {
+        toIn.text = initialTo ? String(initialTo) : "";
+        msgIn.text = initialBody ? String(initialBody) : "";
         visible = true;
-        Qt.callLater(() => toIn.forceActiveFocus());
+        Qt.callLater(() => {
+            if (toIn.text.trim() !== "")
+                msgIn.forceActiveFocus();
+            else
+                toIn.forceActiveFocus();
+        });
     }
 
     function dismiss() {

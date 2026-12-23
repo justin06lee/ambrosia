@@ -37,6 +37,7 @@ int main(int argc, char *argv[])
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw windows as active (for grabs)."));
     const QCommandLineOption newMsg(QStringList{QStringLiteral("n"), QStringLiteral("new")}, QStringLiteral("Start composing a new message."));
     parser.addOptions({appearance, grab, active, newMsg});
+    parser.addPositionalArgument(QStringLiteral("url"), QStringLiteral("Optional sms: or imessage: URL to compose."), QStringLiteral("[url]"));
     parser.process(app);
 
     App::Options options;
@@ -44,15 +45,26 @@ int main(int argc, char *argv[])
     options.grab = parser.value(grab);
     options.active = parser.isSet(active);
     options.newMessage = parser.isSet(newMsg);
+    const QStringList positional = parser.positionalArguments();
+    if (!positional.isEmpty())
+        options.initialUrl = positional.first();
 
     QDBusConnection bus = QDBusConnection::sessionBus();
     const bool usual = options.grab.isEmpty();
     if (usual && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.messages"))) {
-        QDBusMessage call = QDBusMessage::createMethodCall(
-            QStringLiteral("org.ambrosia.messages"), QStringLiteral("/org/ambrosia/messages"),
-            QStringLiteral("org.ambrosia.Messages"), options.newMessage ? QStringLiteral("OpenNew") : QStringLiteral("Show"));
-        call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
-        bus.call(call);
+        if (!options.initialUrl.isEmpty()) {
+            QDBusMessage call = QDBusMessage::createMethodCall(
+                QStringLiteral("org.ambrosia.messages"), QStringLiteral("/org/ambrosia/messages"),
+                QStringLiteral("org.ambrosia.Messages"), QStringLiteral("OpenUrl"));
+            call << options.initialUrl << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        } else {
+            QDBusMessage call = QDBusMessage::createMethodCall(
+                QStringLiteral("org.ambrosia.messages"), QStringLiteral("/org/ambrosia/messages"),
+                QStringLiteral("org.ambrosia.Messages"), options.newMessage ? QStringLiteral("OpenNew") : QStringLiteral("Show"));
+            call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        }
         return 0;
     }
 

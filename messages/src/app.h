@@ -37,6 +37,7 @@ public:
         QString grab;
         bool active = false;
         bool newMessage = false;
+        QString initialUrl;
     };
 
     explicit App(const Options &options, QObject *parent = nullptr);
@@ -74,16 +75,20 @@ public:
     Q_INVOKABLE void playSendSound() const;
     Q_INVOKABLE void playReceivedSound(const QString &soundName) const;
     Q_INVOKABLE bool takeNewMessage();
+    Q_INVOKABLE QString takeInitialUrl();
+    Q_INVOKABLE QVariantMap parseMessageUrl(const QString &raw) const;
 
 public Q_SLOTS:
     Q_SCRIPTABLE void Show(const QString &token);
     Q_SCRIPTABLE void OpenNew(const QString &token);
+    Q_SCRIPTABLE void OpenUrl(const QString &url, const QString &token);
 
 Q_SIGNALS:
     void darkChanged();
     void accentChanged();
     void raiseRequested();
     void newMessageRequested();
+    void openUrlRequested(const QString &url);
     void speakingChanged();
 
 private:

@@ -26,6 +26,7 @@
 #include <QStyleHints>
 #include <QTimer>
 #include <QUrl>
+#include <QUrlQuery>
 #include <QUuid>
 #include <QVariantMap>
 
@@ -318,11 +319,60 @@ void App::OpenNew(const QString &token)
     Q_EMIT newMessageRequested();
 }
 
+void App::OpenUrl(const QString &url, const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT raiseRequested();
+    if (!url.isEmpty())
+        Q_EMIT openUrlRequested(url);
+}
+
 bool App::takeNewMessage()
 {
     const bool v = m_options.newMessage;
     m_options.newMessage = false;
     return v;
+}
+
+QString App::takeInitialUrl()
+{
+    const QString u = m_options.initialUrl;
+    m_options.initialUrl.clear();
+    return u;
+}
+
+QVariantMap App::parseMessageUrl(const QString &raw) const
+{
+    QVariantMap out;
+    const QUrl parsed = QUrl::fromUserInput(raw.trimmed());
+    const QString scheme = parsed.scheme().toLower();
+    if (scheme != QLatin1String("sms") && scheme != QLatin1String("imessage"))
+        return out;
+    const QUrlQuery query(parsed);
+    QString recipient = query.queryItemValue(QStringLiteral("addresses"), QUrl::FullyDecoded).trimmed();
+    if (recipient.isEmpty())
+        recipient = query.queryItemValue(QStringLiteral("recipient"), QUrl::FullyDecoded).trimmed();
+    if (recipient.isEmpty()) {
+        // sms:+15551234567 or imessage://alice@icloud.com
+        const QString userInfo = parsed.userInfo(QUrl::FullyDecoded);
+        const QString host = parsed.host(QUrl::FullyDecoded);
+        if (!userInfo.isEmpty() && !host.isEmpty()) {
+            recipient = userInfo + QLatin1Char('@') + host;
+        } else if (!host.isEmpty() && host.compare(QLatin1String("open"), Qt::CaseInsensitive) != 0) {
+            recipient = host;
+        } else {
+            QString path = parsed.path(QUrl::FullyDecoded);
+            while (path.startsWith(QLatin1Char('/')))
+                path.remove(0, 1);
+            if (path.compare(QLatin1String("open"), Qt::CaseInsensitive) != 0)
+                recipient = path;
+        }
+    }
+    const QString body = query.queryItemValue(QStringLiteral("body"), QUrl::FullyDecoded);
+    out.insert(QStringLiteral("to"), recipient.trimmed());
+    out.insert(QStringLiteral("body"), body);
+    return out;
 }
 
 bool App::saveTextFile(const QUrl &url, const QString &text) const

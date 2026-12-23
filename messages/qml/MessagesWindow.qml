@@ -245,7 +245,11 @@ Window {
     }
 
     function openConnect() { connectSheet.openSheet(); }
-    function openNewChat() { newChatSheet.openSheet(); }
+    function openNewChat() { newChatSheet.openSheet("", ""); }
+    function openMessageUrl(url) {
+        const parsed = App.parseMessageUrl(url);
+        newChatSheet.openSheet(parsed.to ?? "", parsed.body ?? "");
+    }
     function printConversation() {
         if (MessagesClient.activeChatGuid === "") return;
         const chat = MessagesClient.activeChat();
@@ -326,7 +330,10 @@ Window {
             decorated = true;
             App.decorate(win, Look.windowRadius);
             App.shown(win);
-            if (App.takeNewMessage())
+            const initialUrl = App.takeInitialUrl();
+            if (initialUrl !== "")
+                Qt.callLater(() => win.openMessageUrl(initialUrl));
+            else if (App.takeNewMessage())
                 Qt.callLater(() => win.openNewChat());
         }
     }
@@ -369,6 +376,7 @@ Window {
         target: App
         function onRaiseRequested() { App.activate(win); }
         function onNewMessageRequested() { win.openNewChat(); }
+        function onOpenUrlRequested(url) { win.openMessageUrl(url); }
     }
 
     Rectangle {
