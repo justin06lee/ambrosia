@@ -186,6 +186,10 @@ public:
     Q_INVOKABLE void forgetExport();
     // Moves or renames a file on disk; returns "" on success or an error message.
     Q_INVOKABLE QString relocate(const QUrl &from, const QUrl &to) const;
+    // File ▸ Duplicate: copies the file beside itself as "<name> copy.<ext>" and returns its URL.
+    Q_INVOKABLE QUrl duplicateFile(const QUrl &source) const;
+    // File ▸ Move to Trash: moves the file to the system Trash.
+    Q_INVOKABLE bool moveToTrash(const QUrl &file) const;
     // Reveals a document in Files (File ▸ Show in Files).
     Q_INVOKABLE void reveal(const QUrl &file) const;
     // Set Desktop Picture: updates Ambrosia's live wallpaper in settings.json.

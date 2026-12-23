@@ -1636,6 +1636,31 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
     return QStringLiteral("The document could not be moved or renamed.");
 }
 
+QUrl App::duplicateFile(const QUrl &source) const
+{
+    const QString src = source.isLocalFile() ? source.toLocalFile() : source.toString();
+    const QFileInfo fi(src);
+    if (!fi.exists() || !fi.isFile())
+        return {};
+    const QString dir = fi.absolutePath();
+    const QString base = fi.completeBaseName();
+    const QString ext = fi.suffix().isEmpty() ? QString() : (QLatin1Char('.') + fi.suffix());
+    QString dst = dir + QLatin1Char('/') + base + QStringLiteral(" copy") + ext;
+    for (int n = 2; QFileInfo::exists(dst); ++n)
+        dst = dir + QLatin1Char('/') + base + QStringLiteral(" copy ") + QString::number(n) + ext;
+    if (!QFile::copy(src, dst))
+        return {};
+    return QUrl::fromLocalFile(dst);
+}
+
+bool App::moveToTrash(const QUrl &file) const
+{
+    const QString src = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (src.isEmpty() || !QFileInfo::exists(src))
+        return false;
+    return QFile::moveToTrash(src);
+}
+
 void App::reveal(const QUrl &file) const
 {
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();

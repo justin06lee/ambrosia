@@ -62,8 +62,10 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.preview.act("close", bar.preview.close) }
         Platform.MenuItem { text: "Save"; shortcut: "Ctrl+S"; enabled: bar.preview.edited; onTriggered: bar.preview.act("save", bar.preview.save) }
+        Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+Shift+S"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("duplicate", bar.preview.duplicateDocument) }
         Platform.MenuItem { text: "Rename…"; enabled: bar.preview.showsDocument && !bar.preview.edited; onTriggered: bar.preview.act("rename", bar.preview.renameDocument) }
         Platform.MenuItem { text: "Move To…"; enabled: bar.preview.showsDocument && !bar.preview.edited; onTriggered: bar.preview.act("move", bar.preview.moveDocument) }
+        Platform.MenuItem { text: "Move to Trash"; shortcut: "Ctrl+Backspace"; enabled: bar.preview.showsDocument && !bar.preview.edited; onTriggered: bar.preview.act("trash", bar.preview.trashDocument) }
         Platform.MenuItem { text: "Show in Files"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.revealDocument() }
         Platform.MenuItem { text: "Set Desktop Picture"; enabled: bar.preview.showsDocument && !bar.preview.pdf; onTriggered: bar.preview.setDesktopPicture() }
         Menu {
