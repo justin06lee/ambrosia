@@ -38,6 +38,7 @@ qt_add_qml_module(ambrosia-mail
         src/app.h src/app.cpp
         src/store.h src/store.cpp
         ../kit/printing.h ../kit/printing.cpp
+        ../kit/typing.h
     QML_FILES
         ../kit/AboutWindow.qml
         ../kit/About.qml

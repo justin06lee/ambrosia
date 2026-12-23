@@ -53,6 +53,9 @@ QtObject {
     property bool shareTv: true
     property bool shareNews: true
     property string scheduledMessagesJson: "[]"
+    property bool smartQuotes: true
+    property bool smartDashes: true
+    property bool textReplacement: true
 
     property Settings store: Settings {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/messages.conf"
@@ -83,5 +86,8 @@ QtObject {
         property alias shareTv: prefs.shareTv
         property alias shareNews: prefs.shareNews
         property alias scheduledMessagesJson: prefs.scheduledMessagesJson
+        property alias smartQuotes: prefs.smartQuotes
+        property alias smartDashes: prefs.smartDashes
+        property alias textReplacement: prefs.textReplacement
     }
 }

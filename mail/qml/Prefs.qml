@@ -53,6 +53,9 @@ QtObject {
     property string quoteScope: "selected" // "all" | "selected"
     property int undoSendDelay: 10 // 0 (Off) | 10 | 20 | 30 seconds (macOS Mail default: 10)
     property string scheduledEmailsJson: "[]"
+    property bool smartQuotes: true
+    property bool smartDashes: true
+    property bool textReplacement: true
 
     property Settings store: Settings {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/mail.conf"
@@ -97,5 +100,8 @@ QtObject {
         property alias quoteScope: prefs.quoteScope
         property alias undoSendDelay: prefs.undoSendDelay
         property alias scheduledEmailsJson: prefs.scheduledEmailsJson
+        property alias smartQuotes: prefs.smartQuotes
+        property alias smartDashes: prefs.smartDashes
+        property alias textReplacement: prefs.textReplacement
     }
 }
