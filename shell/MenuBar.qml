@@ -293,7 +293,14 @@ PanelWindow {
     function servicesMenu() {
         return [
             { text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) },
+            { text: "New Note from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
+                'txt=$(wl-paste --no-newline 2>/dev/null | head -c 32000); '
+                + 'if [ -n "$txt" ]; then out=$(mktemp --suffix=.txt /tmp/ambrosia-note-XXXXXX.txt); printf "%s\\n" "$txt" > "$out"; ambrosia-notes "$out" >/dev/null 2>&1 & '
+                + 'else ambrosia-notes --new >/dev/null 2>&1 & fi']) },
             { text: "New TextEdit Document", action: () => Session.run(["ambrosia-textedit", "--new"]) },
+            { text: "Open URL from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
+                'url=$(wl-paste --no-newline 2>/dev/null | head -n 1 | tr -d "\\r\\n" | sed "s/^[[:space:]]*//;s/[[:space:]]*$//"); '
+                + 'case "$url" in http://*|https://*) xdg-open "$url" >/dev/null 2>&1 & ;; esac']) },
             { text: "New Email from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
                 'body=$(wl-paste --no-newline 2>/dev/null | head -c 4000); '
                 + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1]))" "$body" 2>/dev/null || printf "%s" "$body"); '
@@ -415,6 +422,9 @@ PanelWindow {
         { title: "Accessibility, Zoom & Reduce Motion", keywords: ["accessibility", "zoom", "invert", "contrast", "motion", "transparency", "mono", "audio"],
           body: "Open System Settings ▸ Accessibility to enable Reduce Transparency, Increase Contrast, Reduce Motion, Invert Colors, Color Filters, Mono Audio, or Differentiate Without Color.",
           settingsPane: "accessibility" },
+        { title: "Stage Manager, Hot Corners & Desktop View Options", keywords: ["stage manager", "hot corners", "desktop", "view options", "stacks", "quick note"],
+          body: "Enable Stage Manager in Control Center or System Settings ▸ Desktop & Dock to keep recent apps in a floating glass side strip. Right-click the Desktop or press ⌘J for Desktop View Options, and configure Hot Corners for Mission Control, Quick Note, Notification Center, or Sleep Display.",
+          settingsPane: "dock" },
     ]
 
     function showHelpTopic(topic) {
