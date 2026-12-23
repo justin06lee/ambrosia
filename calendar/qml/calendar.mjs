@@ -213,7 +213,7 @@ export function readRule(value, start) {
         return null;
     const rule = {
         freq: freq, interval: Math.max(1, parseInt(said.INTERVAL) || 1), count: Math.max(0, parseInt(said.COUNT) || 0),
-        until: "", days: [], nth: null, monthDay: 0, weekStart: 1, odd: false,
+        until: "", days: [], nth: null, monthDay: 0, month: 0, weekStart: 1, odd: false,
     };
     if (said.UNTIL !== undefined) {
         const read = Cal.readDate(said.UNTIL);
@@ -241,15 +241,24 @@ export function readRule(value, start) {
                 rule.odd = true;
             else if (freq === "weekly" && read.every(item => item[1] === undefined))
                 rule.days = read.map(item => codes.indexOf(item[2]));
-            else if (freq === "monthly" && read.length === 1 && read[0][1] !== undefined)
+            else if ((freq === "monthly" || freq === "yearly") && read.length === 1 && read[0][1] !== undefined)
                 rule.nth = { n: parseInt(read[0][1]), day: codes.indexOf(read[0][2]) };
             else
                 rule.odd = true;
-        } else if (key === "BYMONTHDAY" && /^\d+$/.test(value) && (freq === "monthly" || freq === "yearly")) {
-            if (freq === "monthly")
-                rule.monthDay = parseInt(value);
+        } else if (key === "BYMONTHDAY" && /^-?\d+$/.test(value) && (freq === "monthly" || freq === "yearly")) {
+            const md = parseInt(value);
+            if (md === 0 || md < -31 || md > 31)
+                rule.odd = true;
+            else if (freq === "monthly")
+                rule.monthDay = md;
+            else if (md < 0)
+                rule.monthDay = md;
         } else if (key === "BYMONTH" && /^\d+$/.test(value) && freq === "yearly") {
-            // (The start's own month, as programs write it.)
+            const mo = parseInt(value);
+            if (mo >= 1 && mo <= 12)
+                rule.month = mo;
+            else
+                rule.odd = true;
         } else {
             rule.odd = true;
         }
@@ -273,8 +282,16 @@ export function writeRule(rule, allDay, utc) {
         text += ";BYDAY=" + rule.days.map(day => codes[day]).join(",");
     if (rule.freq === "monthly" && rule.nth !== null)
         text += ";BYDAY=" + rule.nth.n + codes[rule.nth.day];
-    else if (rule.freq === "monthly" && rule.monthDay > 0)
+    else if (rule.freq === "monthly" && rule.monthDay !== 0)
         text += ";BYMONTHDAY=" + rule.monthDay;
+    if (rule.freq === "yearly") {
+        if ((rule.month ?? 0) > 0)
+            text += ";BYMONTH=" + rule.month;
+        if (rule.nth !== null)
+            text += ";BYDAY=" + rule.nth.n + codes[rule.nth.day];
+        else if (rule.monthDay < 0)
+            text += ";BYMONTHDAY=" + rule.monthDay;
+    }
     return text;
 }
 
@@ -359,18 +376,28 @@ function eachStart(event, from, visit) {
             if (rule.nth !== null) {
                 day = nthWeekday(inYear, inMonth, rule.nth.n, rule.nth.day);
             } else {
-                const on = rule.monthDay > 0 ? rule.monthDay : date;
+                const dim = daysIn(inYear, inMonth);
+                const on = rule.monthDay < 0 ? (dim + 1 + rule.monthDay) : (rule.monthDay > 0 ? rule.monthDay : date);
                 // (A month without the date has none.)
-                day = on <= daysIn(inYear, inMonth) ? dayString(inYear, inMonth, on) : null;
+                day = (on >= 1 && on <= dim) ? dayString(inYear, inMonth, on) : null;
             }
             if (day !== null && day >= first && !give(day))
                 return;
         }
     } else {
         const gone = parts(from)[0] - year;
+        const targetMonth = (rule.month ?? 0) > 0 ? rule.month : month;
         for (let k = ahead ? Math.max(0, Math.floor(gone / every) - 1) : 0; tries < 40000; ++k, ++tries) {
             const inYear = year + k * every;
-            if (date <= daysIn(inYear, month) && !give(dayString(inYear, month, date)))
+            let day = null;
+            if (rule.nth !== null) {
+                day = nthWeekday(inYear, targetMonth, rule.nth.n, rule.nth.day);
+            } else {
+                const dim = daysIn(inYear, targetMonth);
+                const on = rule.monthDay < 0 ? (dim + 1 + rule.monthDay) : date;
+                day = (on >= 1 && on <= dim) ? dayString(inYear, targetMonth, on) : null;
+            }
+            if (day !== null && day >= first && !give(day))
                 return;
         }
     }
@@ -1878,7 +1905,7 @@ export function buildArchiveEntries(calendars) {
 // across Month, Week, Day, and Year views.
 export function buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, doneReminders, firstWeekday, hour24, weekNumbers) {
     const hd = title(view, day);
-    const fullTitle = hd.tail ? (hd.head + " " + hd.tail) : hd.head;
+    const fullTitle = hd.bold ? (hd.bold + " " + hd.light) : hd.light;
     const calMap = {};
     for (const c of calendars)
         calMap[c.id] = c.name;
@@ -2047,7 +2074,6 @@ export function holidayEvents(fromDay, toDay) {
         for (const [date, title] of list) {
             if (date < fromDay || date > toDay)
                 continue;
-            const nextDate = addDays(date, 1);
             out.push({
                 key: holidaysId + "/" + date + "/" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
                 calendar: holidaysId,
@@ -2058,7 +2084,7 @@ export function holidayEvents(fromDay, toDay) {
                 url: "",
                 allDay: true,
                 start: { date: date, time: "" },
-                end: { date: nextDate, time: "" },
+                end: { date: date, time: "" },
                 color: holidaysColor,
                 repeats: false,
                 reminder: false,
@@ -2165,7 +2191,6 @@ export function birthdayEvents(birthdays, fromDay, toDay) {
                 continue;
             const age = (b.birthYear > 1850 && y > b.birthYear) ? (y - b.birthYear) : 0;
             const title = age > 0 ? (b.name + "’s " + ordinal(age) + " Birthday") : (b.name + "’s Birthday");
-            const nextDate = addDays(date, 1);
             out.push({
                 key: birthdaysId + "/" + date + "/" + b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
                 calendar: birthdaysId,
@@ -2176,7 +2201,7 @@ export function birthdayEvents(birthdays, fromDay, toDay) {
                 url: "",
                 allDay: true,
                 start: { date: date, time: "" },
-                end: { date: nextDate, time: "" },
+                end: { date: date, time: "" },
                 color: birthdaysColor,
                 repeats: true,
                 reminder: false,
