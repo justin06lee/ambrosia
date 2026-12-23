@@ -129,10 +129,11 @@ QtObject {
     // The icon theme's names that are drawn on a whole tile, margin and all
     // (design/icons.ts): the Dock shows these larger than a plain icon.
     readonly property var tileIcons: ${JSON.stringify(tileIconNames())}
+    readonly property var accentNames: ${JSON.stringify(Object.keys(t.accent.options))}
 
     readonly property QtObject color: dark ? darkColors : lightColors
-    readonly property QtObject accent: color.accents[accentName] ?? color.accents[${JSON.stringify(t.accent.default)}]
-    readonly property color textHighlight: (highlightName !== "auto" && color.accents[highlightName])
+    readonly property QtObject accent: accentNames.includes(accentName) ? color.accents[accentName] : color.accents[${JSON.stringify(t.accent.default)}]
+    readonly property color textHighlight: (highlightName !== "auto" && accentNames.includes(highlightName))
         ? color.accents[highlightName].highlight : accent.highlight
     readonly property QtObject windowControls: color.windowControls
 
