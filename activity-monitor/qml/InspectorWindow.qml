@@ -119,8 +119,88 @@ Window {
             Qt.callLater(() => App.shown(win, true));
         }
     }
+    function copySummary() {
+        const out = [
+            "Process: " + win.name + " (" + win.pid + ")",
+            "Executable Path: " + (win.about.exe ?? ""),
+            "Parent Process: " + (win.about.parent ?? ""),
+            "User: " + (win.about.user ?? ""),
+            "Process Group: " + (win.about.group ?? ""),
+            "% CPU: " + (win.gone ? "" : Monitor.percent(win.cpu, 2)),
+            "Real Memory Size: " + Monitor.bytes(win.about.rss),
+            "Virtual Memory Size: " + Monitor.bytes(win.about.vsize),
+            "Shared Memory Size: " + Monitor.bytes(win.about.shared),
+            "Private Memory Size: " + Monitor.bytes(win.about.own),
+            "Threads: " + Monitor.count(win.about.threads),
+            "CPU Time: " + Monitor.cpuTime(win.about.cpuTime),
+            "Context Switches: " + Monitor.count(win.about.switches),
+            "Faults: " + Monitor.count(win.about.faults),
+            "Disk I/O: " + Monitor.bytes((win.about.readBytes ?? 0) + (win.about.writeBytes ?? 0)),
+        ].join("\n");
+        App.copy(out);
+    }
+    function copySelectionOrSummary() {
+        if (win.showingSample && sampleEdit.selectedText.length > 0) {
+            sampleEdit.copy();
+            return;
+        }
+        if (win.tabIndex === 2 && lines.selectedText.length > 0) {
+            lines.copy();
+            return;
+        }
+        if (win.showingSample && win.sampleText.length > 0) {
+            App.copy(win.sampleText);
+            return;
+        }
+        copySummary();
+    }
+
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close(); onActivatedAmbiguously: win.close() }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized(); onActivatedAmbiguously: win.showMinimized() }
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.copySelectionOrSummary(); onActivatedAmbiguously: win.copySelectionOrSummary() }
+    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; enabled: !win.showingSample; onActivated: win.tabIndex = 0 }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; enabled: !win.showingSample; onActivated: win.tabIndex = 1 }
+    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; enabled: !win.showingSample; onActivated: win.tabIndex = 2 }
+
+    Platform.Menu {
+        id: factMenu
+        property string valueText: ""
+        Platform.MenuItem {
+            text: "Copy Value"
+            enabled: factMenu.valueText !== ""
+            onTriggered: App.copy(factMenu.valueText)
+        }
+        Platform.MenuItem {
+            text: "Copy Process Summary"
+            onTriggered: win.copySummary()
+        }
+        Platform.MenuSeparator { visible: (win.about.exe ?? "") !== "" }
+        Platform.MenuItem {
+            text: "Reveal Executable in Files"
+            visible: (win.about.exe ?? "") !== ""
+            onTriggered: App.reveal(win.about.exe)
+        }
+    }
+    Platform.Menu {
+        id: textMenu
+        property var edit: null
+        Platform.MenuItem {
+            text: "Copy"
+            enabled: textMenu.edit !== null && textMenu.edit.selectedText.length > 0
+            onTriggered: textMenu.edit.copy()
+        }
+        Platform.MenuItem {
+            text: "Select All"
+            enabled: textMenu.edit !== null && textMenu.edit.text.length > 0
+            onTriggered: textMenu.edit.selectAll()
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: textMenu.edit === sampleEdit ? "Copy Full Sample" : "Copy All Open Files"
+            enabled: textMenu.edit !== null && textMenu.edit.text.length > 0
+            onTriggered: App.copy(textMenu.edit.text)
+        }
+    }
 
     component Words: Text {
         font.family: Theme.uiFont
@@ -159,6 +239,14 @@ Window {
             text: parent.value
             font.features: { "tnum": 1 }
         }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            onClicked: {
+                factMenu.valueText = String(parent.value ?? "");
+                factMenu.open();
+            }
+        }
     }
 
     Rectangle {
@@ -170,7 +258,12 @@ Window {
         Item {
             id: keys
             focus: true
-            Keys.onEscapePressed: win.close()
+            Keys.onEscapePressed: {
+                if (win.showingSample)
+                    win.showingSample = false;
+                else
+                    win.close();
+            }
         }
 
         // The title bar: the lights and the process's name and id.
@@ -397,6 +490,15 @@ Window {
                         selectionColor: Theme.textHighlight
                         selectedTextColor: Look.statText
                         renderType: Text.NativeRendering
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => {
+                                mouse.accepted = true;
+                                textMenu.edit = lines;
+                                textMenu.open();
+                            }
+                        }
                     }
                 }
             }
@@ -528,6 +630,15 @@ Window {
                             selectionColor: Theme.textHighlight
                             selectedTextColor: Look.statText
                             renderType: Text.NativeRendering
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.RightButton
+                                onPressed: (mouse) => {
+                                    mouse.accepted = true;
+                                    textMenu.edit = sampleEdit;
+                                    textMenu.open();
+                                }
+                            }
                         }
                     }
                 }
@@ -537,6 +648,12 @@ Window {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 12
                     spacing: 8
+                    PushButton {
+                        width: 56; height: 22; radius: 5; textSize: 11
+                        enabled: win.sampleText.length > 0
+                        text: "Copy"
+                        onClicked: App.copy(win.sampleText)
+                    }
                     PushButton {
                         width: 68; height: 22; radius: 5; textSize: 11
                         text: "Refresh"

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import DiskUtility
 
@@ -52,8 +53,51 @@ Window {
             Qt.callLater(App.shown, win);
     }
 
+    function formattedInfo() {
+        return win.rows.map(r => r[0] + "\t" + r[1]).join("\n");
+    }
+    function copyAllInfo() {
+        const out = formattedInfo();
+        if (out.length > 0)
+            App.copyText(out);
+    }
+    function saveInfoAs() {
+        const out = formattedInfo();
+        if (out.length > 0)
+            App.saveTextFile((win.name || "Disk") + " Info.txt", out);
+    }
+
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close() }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized() }
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.copyAllInfo() }
+    Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: win.saveInfoAs() }
+
+    Platform.Menu {
+        id: rowMenu
+        property string rowLabel: ""
+        property string rowValue: ""
+        Platform.MenuItem {
+            text: "Copy Value"
+            enabled: rowMenu.rowValue !== ""
+            onTriggered: App.copyText(rowMenu.rowValue)
+        }
+        Platform.MenuItem {
+            text: "Copy Row"
+            enabled: rowMenu.rowLabel !== ""
+            onTriggered: App.copyText(rowMenu.rowLabel + "\t" + rowMenu.rowValue)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Copy All Info"
+            enabled: win.rows.length > 0
+            onTriggered: win.copyAllInfo()
+        }
+        Platform.MenuItem {
+            text: "Save Info As…"
+            enabled: win.rows.length > 0
+            onTriggered: win.saveInfoAs()
+        }
+    }
 
     Rectangle {
         id: frame
@@ -112,6 +156,15 @@ Window {
                             Component.onCompleted: {
                                 const need = x + implicitWidth + 14;
                                 if (need > column.maxWidth) column.maxWidth = need;
+                            }
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onClicked: {
+                                rowMenu.rowLabel = modelData[0];
+                                rowMenu.rowValue = modelData[1];
+                                rowMenu.open();
                             }
                         }
                     }
