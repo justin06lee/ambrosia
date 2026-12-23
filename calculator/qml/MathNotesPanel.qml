@@ -54,11 +54,25 @@ Item {
             spacing: 6
 
             Rectangle {
+                id: saveBtn
                 visible: panel.window.mathNotesText.trim().length > 0
                 width: saveBtnTxt.implicitWidth + 16
                 height: 22
                 radius: 11
                 color: saveMa.containsMouse ? "#4d4a48" : "#3a3836"
+                activeFocusOnTab: visible
+                Accessible.role: Accessible.Button
+                Accessible.name: "Save Math Notes"
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        panel.window.saveMathNotesAs(); event.accepted = true;
+                    }
+                }
+                Rectangle {
+                    visible: saveBtn.activeFocus && saveBtn.focusReason === Qt.TabFocusReason
+                    anchors.fill: parent; anchors.margins: -2
+                    radius: 13; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                }
                 Text {
                     id: saveBtnTxt
                     anchors.centerIn: parent
@@ -79,10 +93,27 @@ Item {
             }
 
             Rectangle {
+                id: copyBtn
                 width: copyBtnTxt.implicitWidth + 16
                 height: 22
                 radius: 11
                 color: panel.copiedFlash ? "#30d158" : (copyMa.containsMouse ? "#4d4a48" : "#3a3836")
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "Copy Results"
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        panel.window.copyMathNotesResults();
+                        if (panel.window.mathNotesText.trim().length > 0)
+                            panel.flashCopied();
+                        event.accepted = true;
+                    }
+                }
+                Rectangle {
+                    visible: copyBtn.activeFocus && copyBtn.focusReason === Qt.TabFocusReason
+                    anchors.fill: parent; anchors.margins: -2
+                    radius: 13; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                }
                 Text {
                     id: copyBtnTxt
                     anchors.centerIn: parent
@@ -107,11 +138,27 @@ Item {
             }
 
             Rectangle {
+                id: clrBtn
                 visible: panel.window.mathNotesText.trim().length > 0
                 width: clrBtnTxt.implicitWidth + 16
                 height: 22
                 radius: 11
                 color: clrMa.containsMouse ? "#4d4a48" : "#3a3836"
+                activeFocusOnTab: visible
+                Accessible.role: Accessible.Button
+                Accessible.name: "Clear Math Notes"
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        panel.window.mathNotesText = "";
+                        editor.forceActiveFocus();
+                        event.accepted = true;
+                    }
+                }
+                Rectangle {
+                    visible: clrBtn.activeFocus && clrBtn.focusReason === Qt.TabFocusReason
+                    anchors.fill: parent; anchors.margins: -2
+                    radius: 13; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                }
                 Text {
                     id: clrBtnTxt
                     anchors.centerIn: parent
@@ -188,6 +235,8 @@ Item {
                 wrapMode: TextEdit.NoWrap
                 selectByMouse: true
                 renderType: Text.NativeRendering
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Math Notes"
                 cursorDelegate: Rectangle {
                     width: 2
                     radius: 1
