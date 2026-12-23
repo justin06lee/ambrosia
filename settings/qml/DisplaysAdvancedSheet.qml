@@ -22,6 +22,10 @@ Sheet {
         }
     }
 
+    leading: PushButton {
+        text: qsTr("Detect Displays")
+        onClicked: Displays.read()
+    }
     trailing: PushButton {
         text: qsTr("Done")
         primary: true
