@@ -10,6 +10,8 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
+#include <QDir>
+#include <QFile>
 #include <QGuiApplication>
 #include <QPalette>
 #include <QQmlEngine>
@@ -28,6 +30,11 @@ App::App(const Options &options)
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
     connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::appearanceChanged);
     kitWatchHighlight(this, [this] { emit appearanceChanged(); });
+}
+
+App::~App()
+{
+    clearDockIcon();
 }
 
 App *App::create(QQmlEngine *, QJSEngine *)
@@ -140,4 +147,38 @@ void App::Show(const QString &token)
     if (!token.isEmpty())
         KWindowSystem::setCurrentXdgActivationToken(token);
     Q_EMIT showRequested();
+}
+
+void App::SetDockIcon(const QString &mode)
+{
+    Q_EMIT dockIconRequested(mode);
+}
+
+static QString dockIconFilePath()
+{
+    const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    if (runtime.isEmpty())
+        return {};
+    return QDir(runtime).filePath(QStringLiteral("ambrosia-activity-dock.json"));
+}
+
+void App::updateDockIcon(const QString &json)
+{
+    if (!m_options.grab.isEmpty())
+        return;
+    const QString path = dockIconFilePath();
+    if (path.isEmpty())
+        return;
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return;
+    file.write(json.toUtf8());
+    file.commit();
+}
+
+void App::clearDockIcon()
+{
+    const QString path = dockIconFilePath();
+    if (!path.isEmpty())
+        QFile::remove(path);
 }

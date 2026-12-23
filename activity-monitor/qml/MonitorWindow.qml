@@ -56,6 +56,67 @@ Window {
     // Which of the disks' and the network's two graphs is drawn.
     property string diskGraph: "io"
     property string networkGraph: "packets"
+    // macOS View ▸ Dock Icon mode: "icon" | "cpu-usage" | "cpu-history" | "network" | "disk".
+    property string dockIconMode: "icon"
+    function setDockIconMode(mode) {
+        const valid = ["icon", "cpu-usage", "cpu-history", "network", "disk"];
+        const next = valid.includes(mode) ? mode : "icon";
+        if (dockIconMode === next)
+            return;
+        dockIconMode = next;
+        if (remembers && ready)
+            kept.dockIcon = next;
+        publishDockIcon();
+    }
+    function publishDockIcon() {
+        if (dockIconMode === "icon") {
+            App.clearDockIcon();
+            return;
+        }
+        const payload = { mode: dockIconMode };
+        if (dockIconMode === "cpu-usage") {
+            const raw = stats.coreUsage.length > 0
+                ? stats.coreUsage
+                : [{ user: stats.cpu.user, system: stats.cpu.system }];
+            const maxCols = 8;
+            const cols = [];
+            if (raw.length <= maxCols) {
+                for (let i = 0; i < raw.length; ++i)
+                    cols.push([Math.min(1, (raw[i].user || 0) / 100), Math.min(1, (raw[i].system || 0) / 100)]);
+            } else {
+                for (let b = 0; b < maxCols; ++b) {
+                    const start = Math.floor(b * raw.length / maxCols);
+                    const end = Math.max(start + 1, Math.floor((b + 1) * raw.length / maxCols));
+                    let u = 0, s = 0;
+                    for (let i = start; i < end; ++i) {
+                        u += raw[i].user || 0;
+                        s += raw[i].system || 0;
+                    }
+                    const n = end - start;
+                    cols.push([Math.min(1, u / (100 * n)), Math.min(1, s / (100 * n))]);
+                }
+            }
+            payload.cores = cols;
+        } else if (dockIconMode === "cpu-history") {
+            payload.history = stats.cpuHistory.slice(-24).map(e => [
+                Math.min(1, (e.up || 0) / 100),
+                Math.min(1, (e.down || 0) / 100),
+            ]);
+        } else if (dockIconMode === "network" || dockIconMode === "disk") {
+            const src = dockIconMode === "network"
+                ? (networkGraph === "data" ? stats.networkDataHistory : stats.packetsHistory)
+                : (diskGraph === "data" ? stats.diskDataHistory : stats.ioHistory);
+            const slice = src.slice(-24);
+            let peak = 1;
+            for (let i = 0; i < slice.length; ++i)
+                peak = Math.max(peak, slice[i].up || 0, slice[i].down || 0);
+            payload.series = slice.map(e => [
+                Math.min(1, (e.up || 0) / peak),
+                Math.min(1, (e.down || 0) / peak),
+            ]);
+        }
+        App.updateDockIcon(JSON.stringify(payload));
+    }
 
     signal inspectRequested(int pid)
     signal sampleRequested(int pid)
@@ -159,6 +220,8 @@ Window {
         stats.absorb(Sampler.system, processes);
         all = processes;
         relist();
+        if (ready)
+            publishDockIcon();
     }
     function relist() {
         const source = (tabKey === "energy" && category !== "hierarchy" && category !== "selected")
@@ -351,6 +414,7 @@ Window {
         property int interval: 5000
         property string diskGraph: "io"
         property string networkGraph: "packets"
+        property string dockIcon: "icon"
         property string hidden: ""
         property string sorts: ""
     }
@@ -363,10 +427,16 @@ Window {
     // The Sampler reads only what the tab in view shows.
     Binding { target: Sampler; property: "wakeups"; value: win.tabKey === "cpu" || win.tabKey === "energy" }
     Binding { target: Sampler; property: "ports"; value: win.tabKey === "memory" }
-    Binding { target: Sampler; property: "disk"; value: win.tabKey === "disk" }
-    Binding { target: Sampler; property: "network"; value: win.tabKey === "network" }
+    Binding { target: Sampler; property: "disk"; value: win.tabKey === "disk" || win.dockIconMode === "disk" }
+    Binding { target: Sampler; property: "network"; value: win.tabKey === "network" || win.dockIconMode === "network" }
     Binding { target: Sampler; property: "sleep"; value: win.tabKey === "energy" }
     Binding { target: Sampler; property: "gpu"; value: win.tabKey === "cpu" || win.category === "gpu" }
+    Connections {
+        target: App
+        function onDockIconRequested(mode) {
+            win.setDockIconMode(mode);
+        }
+    }
     Connections {
         target: Sampler
         function onSampled() {
@@ -393,6 +463,8 @@ Window {
             Sampler.interval = kept.interval;
             diskGraph = kept.diskGraph === "data" ? "data" : "io";
             networkGraph = kept.networkGraph === "data" ? "data" : "packets";
+            if (["icon", "cpu-usage", "cpu-history", "network", "disk"].includes(kept.dockIcon))
+                dockIconMode = kept.dockIcon;
             if (kept.sorts) {
                 try {
                     const parsed = JSON.parse(kept.sorts);
@@ -416,7 +488,11 @@ Window {
     }
     // The view is kept too, but not Selected Processes (those are gone by
     // the next launch).
-    onClosing: if (remembers && category !== "selected") kept.view = category
+    onClosing: {
+        if (remembers && category !== "selected")
+            kept.view = category;
+        App.clearDockIcon();
+    }
 
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.rows.length > 0; onActivated: win.act("exportList", win.exportProcessList); onActivatedAmbiguously: win.act("exportList", win.exportProcessList) }
