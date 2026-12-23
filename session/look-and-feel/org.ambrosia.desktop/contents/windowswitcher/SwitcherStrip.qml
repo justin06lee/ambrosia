@@ -114,7 +114,12 @@ Item {
                     preferredRendererType: Shape.CurveRenderer
 
                     ShapePath {
-                        strokeColor: "transparent"
+                        strokeColor: Theme.increaseContrast
+                            ? (Theme.dark ? "#ffffff" : "#222222")
+                            : Theme.showBorders
+                                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(0, 0, 0, 0.36))
+                                : "transparent"
+                        strokeWidth: (Theme.increaseContrast || Theme.showBorders) ? 1.5 : 0
                         fillColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.43)
                         PathSvg { path: Icons.squircle(0, 0, strip.haloSize, 0.33, 2.40) }
                     }

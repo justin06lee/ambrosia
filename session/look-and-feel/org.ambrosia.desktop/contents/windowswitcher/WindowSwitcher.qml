@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Window
 import org.kde.kwin as KWin
@@ -17,6 +18,27 @@ KWin.TabBoxSwitcher {
     id: tabBox
 
     Binding { target: Theme; property: "reduceMotion"; value: Kirigami.Units.longDuration === 0 }
+
+    function loadA11yPrefs() {
+        try {
+            const url = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/settings.json";
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", url);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== XMLHttpRequest.DONE || !xhr.responseText) return;
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (typeof data.reduceTransparency === "boolean") Theme.reduceTransparency = data.reduceTransparency;
+                    if (typeof data.increaseContrast === "boolean") Theme.increaseContrast = data.increaseContrast;
+                    if (typeof data.showBorders === "boolean") Theme.showBorders = data.showBorders;
+                    if (typeof data.glassTint === "number") Theme.glassTint = data.glassTint;
+                } catch (e) {}
+            };
+            xhr.send();
+        } catch (e) {}
+    }
+    onVisibleChanged: if (visible) loadA11yPrefs()
+    Component.onCompleted: loadA11yPrefs()
 
     // Asks our module about a desktop file: its app's "name" or "icon". A
     // KWin still running from before an upgrade may hold a module without

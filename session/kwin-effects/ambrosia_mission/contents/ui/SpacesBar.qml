@@ -78,20 +78,27 @@ Item {
 
     Loader {
         anchors.fill: parent
+        visible: !Theme.reduceTransparency
         sourceComponent: bar.backdrop
     }
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(1, 1, 1, 0.24)
+        color: Theme.reduceTransparency
+            ? (Theme.dark ? "#1e1e1e" : "#dcdcdc")
+            : (Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(1, 1, 1, 0.24))
     }
 
     // Subtle hairline the bar ends on.
     Rectangle {
         anchors.bottom: parent.bottom
         width: parent.width
-        height: 0.5
-        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+        height: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08))
     }
 
     Row {
@@ -284,8 +291,12 @@ Item {
                 : adding.pressed ? Theme.color.fill.primary
                 : overPlus.hovered ? Theme.color.fill.secondary
                 : "transparent"
-            border.width: bar.plusDropHighlight ? 2 : 0
-            border.color: bar.ringAccent
+            border.width: bar.plusDropHighlight ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: bar.plusDropHighlight
+                ? bar.ringAccent
+                : Theme.increaseContrast
+                    ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
 
             Repeater {
                 model: [0, 90]

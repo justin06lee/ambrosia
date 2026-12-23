@@ -52,6 +52,7 @@ Item {
     property int prefClock24Mode: -1
     property bool prefReduceTransparency: false
     property bool prefIncreaseContrast: false
+    property bool prefShowBorders: false
     property bool prefReduceMotion: false
     property string prefFocusLabel: ""
 
@@ -110,6 +111,7 @@ Item {
                     if (typeof data.clock24 === "boolean") lock.prefClock24Mode = data.clock24 ? 1 : 0;
                     if (typeof data.reduceTransparency === "boolean") lock.prefReduceTransparency = data.reduceTransparency;
                     if (typeof data.increaseContrast === "boolean") lock.prefIncreaseContrast = data.increaseContrast;
+                    if (typeof data.showBorders === "boolean") lock.prefShowBorders = data.showBorders;
                     if (typeof data.reduceMotion === "boolean") lock.prefReduceMotion = data.reduceMotion;
                     if (data.doNotDisturb === true) {
                         const fm = String(data.focusMode || "dnd");
@@ -308,6 +310,7 @@ Item {
         clock24Mode: lock.prefClock24Mode
         reduceTransparency: lock.prefReduceTransparency
         increaseContrast: lock.prefIncreaseContrast
+        showBorders: lock.prefShowBorders
         reduceMotion: lock.prefReduceMotion
     }
 
@@ -324,8 +327,8 @@ Item {
         color: lock.prefReduceTransparency
             ? Qt.rgba(0.16, 0.16, 0.18, 0.90)
             : Qt.rgba(0.18, 0.17, 0.24, lock.night ? 0.52 : 0.44)
-        border.width: lock.prefIncreaseContrast ? 1.25 : 0.75
-        border.color: Qt.rgba(1, 1, 1, lock.prefIncreaseContrast ? 0.85 : 0.36)
+        border.width: (lock.prefIncreaseContrast || lock.prefShowBorders) ? 1.25 : 0.75
+        border.color: Qt.rgba(1, 1, 1, lock.prefIncreaseContrast ? 0.85 : lock.prefShowBorders ? 0.68 : 0.36)
         z: 5
 
         Row {
@@ -370,8 +373,8 @@ Item {
         color: lock.prefReduceTransparency
             ? Qt.rgba(0.16, 0.16, 0.18, 0.90)
             : Qt.rgba(0.22, 0.18, 0.12, lock.night ? 0.56 : 0.46)
-        border.width: lock.prefIncreaseContrast ? 1.25 : 0.75
-        border.color: Qt.rgba(1, 1, 1, lock.prefIncreaseContrast ? 0.85 : 0.36)
+        border.width: (lock.prefIncreaseContrast || lock.prefShowBorders) ? 1.25 : 0.75
+        border.color: Qt.rgba(1, 1, 1, lock.prefIncreaseContrast ? 0.85 : lock.prefShowBorders ? 0.68 : 0.36)
         z: 5
 
         Row {
@@ -427,17 +430,23 @@ Item {
             readonly property bool activeMedia: model.playbackStatus > Mpris.PlaybackStatus.Stopped
             visible: lock.prefShowLiveActivities && index === 0 && activeMedia && model.canControl
             anchors.horizontalCenter: parent.horizontalCenter
-            y: lock.height * (lock.prefShowLargeClock ? 0.36 : 0.24)
+            y: Math.max(
+                lock.height * (lock.prefShowLargeClock ? 0.36 : 0.24),
+                timerPill.visible ? (timerPill.y + timerPill.height + 12 * u)
+                    : (focusPill.visible ? (focusPill.y + focusPill.height + 12 * u) : 0)
+            )
             width: 320 * u
             height: 66 * u
             radius: 20 * u
             color: lock.prefReduceTransparency
                 ? Qt.rgba(0.16, 0.16, 0.17, 0.92)
                 : Qt.rgba(1, 1, 1, lock.night ? 0.20 : 0.26)
-            border.width: lock.prefIncreaseContrast ? 1.25 : 0.75
+            border.width: (lock.prefIncreaseContrast || lock.prefShowBorders) ? 1.25 : 0.75
             border.color: lock.prefIncreaseContrast
                 ? Qt.rgba(1, 1, 1, 0.86)
-                : Qt.rgba(1, 1, 1, lock.night ? 0.42 : 0.58)
+                : lock.prefShowBorders
+                    ? Qt.rgba(1, 1, 1, 0.68)
+                    : Qt.rgba(1, 1, 1, lock.night ? 0.42 : 0.58)
             z: 5
 
             Rectangle {
