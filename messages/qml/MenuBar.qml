@@ -151,15 +151,29 @@ Platform.MenuBar {
             text: "All Messages"
             shortcut: "Ctrl+1"
             checkable: true
-            checked: !bar.win.unreadOnly
-            onTriggered: bar.win.unreadOnly = false
+            checked: bar.win.chatFilter === "all"
+            onTriggered: bar.win.chatFilter = "all"
+        }
+        Platform.MenuItem {
+            text: "Known Senders"
+            shortcut: "Ctrl+2"
+            checkable: true
+            checked: bar.win.chatFilter === "known"
+            onTriggered: bar.win.chatFilter = "known"
+        }
+        Platform.MenuItem {
+            text: "Unknown Senders"
+            shortcut: "Ctrl+3"
+            checkable: true
+            checked: bar.win.chatFilter === "unknown"
+            onTriggered: bar.win.chatFilter = "unknown"
         }
         Platform.MenuItem {
             text: "Unread Messages"
-            shortcut: "Ctrl+2"
+            shortcut: "Ctrl+4"
             checkable: true
-            checked: bar.win.unreadOnly
-            onTriggered: bar.win.unreadOnly = true
+            checked: bar.win.chatFilter === "unread"
+            onTriggered: bar.win.chatFilter = "unread"
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
