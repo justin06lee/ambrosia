@@ -110,6 +110,9 @@ Rectangle {
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: il.secret ? TextInput.Password : TextInput.Normal
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: il.placeholder || (il.secret ? "Password" : "Text Field")
+                    Accessible.passwordEdit: il.secret
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                     Keys.onEscapePressed: sheet.dismiss()
                     Keys.onReturnPressed: il.submitted()

@@ -174,6 +174,9 @@ Item {
                 anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Password"
+                Accessible.passwordEdit: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.ink
@@ -229,6 +232,9 @@ Item {
                 anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Verify Password"
+                Accessible.passwordEdit: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.ink

@@ -213,6 +213,7 @@ Window {
                         renderType: Text.NativeRendering
                         Accessible.role: Accessible.EditableText
                         Accessible.name: "Password"
+                        Accessible.passwordEdit: !alert.showSecret
                         Keys.onReturnPressed: alert.accept()
                         Keys.onEnterPressed: alert.accept()
                         Keys.onEscapePressed: alert.cancel()
