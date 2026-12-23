@@ -13,6 +13,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 namespace
@@ -38,7 +39,7 @@ QImage read(const QString &path, int side, const QSize &within)
             scale = std::min(double(within.width()) / shown.width(), double(within.height()) / shown.height());
         }
         // (At the size wanted: a JPEG is decoded at an eighth of the work.)
-        if (scale < 1)
+        if (std::isfinite(scale) && scale > 0.0 && scale < 1.0)
             reader.setScaledSize(QSize(std::max(1, qRound(whole.width() * scale)), std::max(1, qRound(whole.height() * scale))));
     }
     QImage picture = reader.read();
@@ -84,7 +85,10 @@ private:
             return;
         }
         if (side <= 0) {
-            m_picture = read(path, 0, m_asked);
+            const QSize bounded = m_asked.isValid() && !m_asked.isEmpty()
+                ? QSize(std::clamp(m_asked.width(), 1, 8192), std::clamp(m_asked.height(), 1, 8192))
+                : QSize();
+            m_picture = read(path, 0, bounded);
             if (m_picture.isNull())
                 m_error = QStringLiteral("The picture can't be read");
             return;
@@ -109,11 +113,12 @@ private:
             painter.end();
             m_picture = flat;
         }
-        QDir().mkpath(folder);
-        const QString making = kept + QStringLiteral(".") + QUuid::createUuid().toString(QUuid::Id128) + QStringLiteral(".tmp");
-        if (!m_picture.save(making, "JPEG", 86)
-            || std::rename(QFile::encodeName(making).constData(), QFile::encodeName(kept).constData()) != 0)
-            QFile::remove(making);
+        if (QDir().mkpath(folder)) {
+            const QString making = kept + QStringLiteral(".") + QUuid::createUuid().toString(QUuid::Id128) + QStringLiteral(".tmp");
+            if (!m_picture.save(making, "JPEG", 86)
+                || std::rename(QFile::encodeName(making).constData(), QFile::encodeName(kept).constData()) != 0)
+                QFile::remove(making);
+        }
         fit();
     }
 

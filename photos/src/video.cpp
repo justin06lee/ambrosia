@@ -35,7 +35,9 @@ QByteArray run(const QString &program, const QStringList &arguments, int patienc
     }
     if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0)
         return {};
-    return process.readAllStandardOutput();
+    static constexpr qint64 kMaxToolStdout = 64 << 20;
+    const QByteArray out = process.read(kMaxToolStdout + 1);
+    return out.size() > kMaxToolStdout ? QByteArray() : out;
 }
 
 QImage still(const QString &path, int side, const QSize &within, bool fromStart)
@@ -46,11 +48,14 @@ QImage still(const QString &path, int side, const QSize &within, bool fromStart)
     arguments << QStringLiteral("-i") << path << QStringLiteral("-frames:v") << QStringLiteral("1");
     // (After ffmpeg has turned it as it plays: iw and ih are as shown.)
     if (side > 0) {
+        const int clampedSide = std::clamp(side, 1, 4096);
         arguments << QStringLiteral("-vf")
-                  << QStringLiteral("scale=w='if(lt(iw,ih),%1,-2)':h='if(lt(iw,ih),-2,%1)'").arg(side);
+                  << QStringLiteral("scale=w='if(lt(iw,ih),%1,-2)':h='if(lt(iw,ih),-2,%1)'").arg(clampedSide);
     } else if (within.isValid() && !within.isEmpty()) {
+        const int w = std::clamp(within.width(), 1, 4096);
+        const int h = std::clamp(within.height(), 1, 4096);
         arguments << QStringLiteral("-vf")
-                  << QStringLiteral("scale=w='min(iw,%1)':h='min(ih,%2)':force_original_aspect_ratio=decrease").arg(within.width()).arg(within.height());
+                  << QStringLiteral("scale=w='min(iw,%1)':h='min(ih,%2)':force_original_aspect_ratio=decrease").arg(w).arg(h);
     }
     arguments << QStringLiteral("-f") << QStringLiteral("image2pipe") << QStringLiteral("-c:v") << QStringLiteral("bmp") << QStringLiteral("-");
     return QImage::fromData(run(QStringLiteral("ffmpeg"), arguments, 20000), "BMP");
@@ -102,13 +107,15 @@ bool Video::probe(const QString &path, Facts &facts)
         if (!rotation.isUndefined())
             turn = rotation.isString() ? rotation.toString().toDouble() : rotation.toDouble();
     }
-    if (std::lround(std::fabs(turn)) % 180 == 90)
+    if (std::isfinite(turn) && std::lround(std::fmod(std::fabs(turn), 360.0)) % 180 == 90)
         std::swap(facts.width, facts.height);
     const QJsonObject format = all.value(QLatin1String("format")).toObject();
     double seconds = format.value(QLatin1String("duration")).toString().toDouble();
-    if (seconds <= 0)
+    if (!std::isfinite(seconds) || seconds <= 0)
         seconds = stream.value(QLatin1String("duration")).toString().toDouble();
-    facts.duration = std::max<qint64>(1, std::llround(seconds * 1000));
+    facts.duration = (std::isfinite(seconds) && seconds > 0 && seconds < 1e9)
+        ? std::max<qint64>(1, std::llround(seconds * 1000.0))
+        : 1;
     const QDateTime made = QDateTime::fromString(format.value(QLatin1String("tags")).toObject().value(QLatin1String("creation_time")).toString(),
                                                  Qt::ISODateWithMs);
     // (A file that never knew the time says 1904 or 1970.)
@@ -137,12 +144,14 @@ bool Video::rotate(const QString &path, bool left)
     const QJsonArray streams = QJsonDocument::fromJson(said).object().value(QLatin1String("streams")).toArray();
     if (!streams.isEmpty()) {
         const QJsonObject stream = streams.first().toObject();
-        cur = int(std::lround(stream.value(QLatin1String("tags")).toObject().value(QLatin1String("rotate")).toString().toDouble()));
+        double rot = stream.value(QLatin1String("tags")).toObject().value(QLatin1String("rotate")).toString().toDouble();
         for (const QJsonValue side : stream.value(QLatin1String("side_data_list")).toArray()) {
             const QJsonValue r = side.toObject().value(QLatin1String("rotation"));
             if (!r.isUndefined())
-                cur = int(std::lround(r.isString() ? r.toString().toDouble() : r.toDouble()));
+                rot = r.isString() ? r.toString().toDouble() : r.toDouble();
         }
+        if (std::isfinite(rot))
+            cur = int(std::lround(std::fmod(rot, 360.0)));
     }
     const int next = ((cur + (left ? 90 : 270)) % 360 + 360) % 360;
     const QFileInfo info(path);
@@ -225,7 +234,7 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
 {
     if (!available() || paths.isEmpty() || outputPath.isEmpty())
         return false;
-    const double dur = qBound(1.0, secondsPerSlide, 30.0);
+    const double dur = std::isfinite(secondsPerSlide) ? qBound(1.0, secondsPerSlide, 30.0) : 4.0;
     const int w = qBound(320, width - (width % 2), 3840);
     const int h = qBound(240, height - (height % 2), 2160);
 
@@ -236,7 +245,7 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     QStringList frames;
     int idx = 0;
     for (const QString &p : paths) {
-        if (!QFileInfo::exists(p) || p.contains(QLatin1Char('\n')) || p.contains(QLatin1Char('\r')))
+        if (!QFileInfo::exists(p) || p.contains(QLatin1Char('\n')) || p.contains(QLatin1Char('\r')) || p.contains(QChar(0)))
             continue;
         if (is(p)) {
             const QImage still = frame(p, 0, QSize(w, h));
