@@ -29,6 +29,7 @@ TextInput {
     selectByMouse: true
     clip: true
     Accessible.role: Accessible.EditableText
+    Accessible.passwordEdit: field.echoMode === TextInput.Password
 
     onEditingFinished: {
         if (text !== value)

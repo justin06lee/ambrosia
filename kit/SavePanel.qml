@@ -867,6 +867,7 @@ Window {
                                 selectByMouse: true
                                 Accessible.role: Accessible.EditableText
                                 Accessible.name: (line.row.label ?? "").replace(/:$/, "")
+                                Accessible.passwordEdit: true
                                 Component.onCompleted: text = String(panel.values[line.row.key] ?? "")
                                 onTextEdited: panel.choose(line.row.key, text)
                                 Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)

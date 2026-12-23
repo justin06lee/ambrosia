@@ -502,6 +502,7 @@ Item {
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Password"
+                    Accessible.passwordEdit: true
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.text.body.size * root.u
                     onAccepted: root.login()

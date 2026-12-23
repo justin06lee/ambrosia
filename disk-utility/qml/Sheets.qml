@@ -306,6 +306,8 @@ Rectangle {
             width: parent.width - x * 2
             anchors.verticalCenter: parent.verticalCenter
             clip: true
+            Accessible.role: Accessible.EditableText
+            Accessible.passwordEdit: input.echoMode === TextInput.Password
             font.family: Theme.uiFont
             font.pixelSize: fbox.small ? 11 : 13
             color: Theme.color.label.primary

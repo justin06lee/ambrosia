@@ -1144,6 +1144,9 @@ Window {
                         anchors.rightMargin: 8
                         verticalAlignment: TextInput.AlignVCenter
                         echoMode: TextInput.Password
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: "PDF Password"
+                        Accessible.passwordEdit: true
                         font.family: Theme.uiFont
                         font.pixelSize: Theme.text.body.size
                         color: Theme.color.label.primary
