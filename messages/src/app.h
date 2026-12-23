@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../kit/clock.h"
 #include "../../kit/speech.h"
 
 #include <QColor>
@@ -28,6 +29,7 @@ class App : public QObject {
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
+    Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
 
 public:
     struct Options {
@@ -66,6 +68,7 @@ public:
     Q_INVOKABLE bool makePrintPdf(const QString &chatTitle, const QVariantList &messages, const QUrl &target, const QSizeF &paper) const;
     Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text) const;
     bool speaking() const { return m_speech.speaking(); }
+    bool hour24() const { return kitClock24(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
     Q_INVOKABLE void playSendSound() const;

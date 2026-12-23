@@ -413,7 +413,7 @@ Window {
         }]).sort((a, b) => a.sendAt - b.sendAt);
         saveScheduledEmails(next);
         const d = new Date(sendAtMs);
-        remindToastText = "Scheduled for " + Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, "h:mm AP");
+        remindToastText = "Scheduled for " + Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm AP");
         remindToastTimer.restart();
     }
     function sendScheduledEmailNow(id) {
@@ -463,15 +463,15 @@ Window {
         let label = "";
         if (preset === "1h") {
             d.setHours(d.getHours() + 1, d.getMinutes(), 0, 0);
-            label = "in 1 hour (" + Qt.formatTime(d, "h:mm AP") + ")";
+            label = "in 1 hour (" + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm AP") + ")";
         } else if (preset === "tonight") {
             if (d.getHours() >= 21) d.setDate(d.getDate() + 1);
             d.setHours(21, 0, 0, 0);
-            label = "Tonight at 9:00 PM";
+            label = App.hour24 ? "Tonight at 21:00" : "Tonight at 9:00 PM";
         } else if (preset === "tomorrow") {
             d.setDate(d.getDate() + 1);
             d.setHours(8, 0, 0, 0);
-            label = "Tomorrow at 8:00 AM";
+            label = App.hour24 ? "Tomorrow at 08:00" : "Tomorrow at 8:00 AM";
         } else {
             const daysUntilMon = ((8 - d.getDay()) % 7) || 7;
             d.setDate(d.getDate() + daysUntilMon);
@@ -1714,7 +1714,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property var firstItem: win.scheduledEmails.length > 0 ? win.scheduledEmails[0] : null
                     text: firstItem
-                        ? ("Send Later (" + win.scheduledEmails.length + ") · " + Qt.formatTime(new Date(firstItem.sendAt), "h:mm AP"))
+                        ? ("Send Later (" + win.scheduledEmails.length + ") · " + Qt.formatTime(new Date(firstItem.sendAt), App.hour24 ? "HH:mm" : "h:mm AP"))
                         : ""
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     color: Look.ink; renderType: Text.NativeRendering
