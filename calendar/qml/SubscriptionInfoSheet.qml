@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Subscribed Calendar Get Info sheet, pixel-matched to macOS 27.3 Calendar's
@@ -97,6 +98,21 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+    Platform.Menu {
+        id: subInfoMenu
+        property var targetField: null
+        Platform.MenuItem { text: "Cut"; enabled: subInfoMenu.targetField && subInfoMenu.targetField.selectedText.length > 0; onTriggered: subInfoMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: subInfoMenu.targetField && subInfoMenu.targetField.selectedText.length > 0; onTriggered: subInfoMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: subInfoMenu.targetField && subInfoMenu.targetField.canPaste; onTriggered: subInfoMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: subInfoMenu.targetField && subInfoMenu.targetField.text.length > 0; onTriggered: subInfoMenu.targetField.selectAll() }
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
@@ -118,7 +134,11 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -218,6 +238,15 @@ Item {
                 selectedTextColor: sheet.labelInk
                 selectByMouse: true
                 clip: true
+                KeyNavigation.tab: urlInput
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; subInfoMenu.targetField = nameInput; subInfoMenu.open(); }
+                }
             }
         }
 
@@ -311,6 +340,14 @@ Item {
                 selectedTextColor: sheet.labelInk
                 selectByMouse: true
                 clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; subInfoMenu.targetField = urlInput; subInfoMenu.open(); }
+                }
             }
         }
 

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Calendar password / keychain prompt sheet, pixel-matched to macOS 27.3
@@ -66,6 +67,12 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
@@ -87,7 +94,11 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -144,6 +155,17 @@ Item {
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; calPwMenu.open(); }
+                }
+                Platform.Menu {
+                    id: calPwMenu
+                    Platform.MenuItem { text: "Paste"; enabled: pwInput.canPaste; onTriggered: pwInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: pwInput.text.length > 0; onTriggered: pwInput.selectAll() }
+                }
             }
         }
 
