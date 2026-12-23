@@ -1234,7 +1234,7 @@ void Index::Core::write()
 bool Index::Core::load()
 {
     QFile file(snapshotPath());
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > (256 << 20))
         return false;
     const QByteArray data = file.readAll();
     Reader in{data.constData(), data.constData() + data.size()};

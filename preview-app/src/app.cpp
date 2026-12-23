@@ -47,6 +47,7 @@
 #include <QThreadPool>
 #include <QTimer>
 #include <QTransform>
+#include <QUuid>
 #include <QVector>
 
 #include <cmath>
@@ -1167,7 +1168,7 @@ void resetExifOrientation(QByteArray &payload)
 QByteArray extractJpegMetadata(const QString &srcPath, bool includeIcc)
 {
     QFile sf(srcPath);
-    if (!sf.open(QIODevice::ReadOnly))
+    if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > (128 << 20))
         return {};
     const QByteArray src = sf.readAll();
     if (src.size() < 4 || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
@@ -1873,19 +1874,49 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
     const QString dst = to.isLocalFile() ? to.toLocalFile() : to.toString();
     if (src.isEmpty() || dst.isEmpty())
         return QStringLiteral("Invalid path.");
-    if (QDir::cleanPath(src) == QDir::cleanPath(dst))
-        return {};
     const QFileInfo srcInfo(src);
+    const QFileInfo dstInfo(dst);
+    if (QDir::cleanPath(srcInfo.absoluteFilePath()) == QDir::cleanPath(dstInfo.absoluteFilePath()))
+        return {};
     if (!srcInfo.exists())
         return QStringLiteral("The original file could not be found.");
-    if (QFileInfo::exists(dst) && !QFile::remove(dst))
-        return QStringLiteral("Could not replace existing file.");
-    if (QFile::rename(src, dst))
+    if (dstInfo.exists() && !srcInfo.canonicalFilePath().isEmpty()
+        && srcInfo.canonicalFilePath() == dstInfo.canonicalFilePath())
         return {};
-    if (srcInfo.isFile() && QFile::copy(src, dst)) {
-        QFile::remove(src);
+
+    // Stage any existing destination aside before moving so cross-device copy
+    // or permission failure can never destroy the existing file.
+    QString backup;
+    const bool dstWasDir = dstInfo.exists() && dstInfo.isDir();
+    if (dstInfo.exists()) {
+        backup = dst + QStringLiteral(".ambrosia-replace-") + QUuid::createUuid().toString(QUuid::Id128);
+        if (!QFile::rename(dst, backup))
+            return QStringLiteral("Could not replace existing file.");
+    }
+
+    auto cleanupBackup = [&]() {
+        if (backup.isEmpty())
+            return;
+        if (dstWasDir)
+            QDir(backup).removeRecursively();
+        else
+            QFile::remove(backup);
+    };
+    auto restoreBackup = [&]() {
+        if (!backup.isEmpty() && !QFileInfo::exists(dst))
+            QFile::rename(backup, dst);
+    };
+
+    if (QFile::rename(src, dst)) {
+        cleanupBackup();
         return {};
     }
+    if (srcInfo.isFile() && QFile::copy(src, dst)) {
+        QFile::remove(src);
+        cleanupBackup();
+        return {};
+    }
+    restoreBackup();
     return QStringLiteral("The document could not be moved or renamed.");
 }
 

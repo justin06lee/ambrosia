@@ -594,6 +594,9 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
         return {};
     if (!srcInfo.exists())
         return QStringLiteral("The original file could not be found.");
+    if (dstInfo.exists() && !srcInfo.canonicalFilePath().isEmpty()
+        && srcInfo.canonicalFilePath() == dstInfo.canonicalFilePath())
+        return {};
 
     // Stage any existing destination aside before moving so cross-device copy
     // or permission failure can never destroy the existing file/package.
