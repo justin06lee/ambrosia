@@ -104,6 +104,7 @@ install_system() {
     return 0
   fi
   answers=$(mktemp)
+  trap 'rm -f -- "$answers"' RETURN INT TERM
   chmod 600 "$answers"
   {
     printf 'disk=%q\nfullname=%q\nuser=%q\nhostname=%q\ntimezone=%q\n' "$disk" "$fullname" "$user" "$hostname" "$timezone"
@@ -112,7 +113,8 @@ install_system() {
   unset password
   status=0
   sudo /usr/local/bin/ambrosia-install-system "$answers" 2>&1 | tee "$log" | "${1:-cat}" || status=$?
-  rm -f "$answers"
+  rm -f -- "$answers"
+  trap - RETURN INT TERM
   return $status
 }
 
@@ -145,8 +147,9 @@ case ${1:-} in
         start) break ;;
       esac
     done
-    [[ -n "$disk" && "$user" =~ ^[a-z_][a-z0-9_-]{0,31}$ && -n "$password" && -n "$timezone" ]] || { echo failed; exit 2; }
-    hostname=$(tr '[:upper:]' '[:lower:]' <<<"${hostname:-ambrosia}" | tr -c 'a-z0-9-\n' '-')
+    [[ -b "$disk" && "$user" =~ ^[a-z_][a-z0-9_-]{0,31}$ && -n "$password" && -n "$timezone" && "$timezone" != /* && "$timezone" != *..* && -f "/usr/share/zoneinfo/$timezone" ]] || { echo failed; exit 2; }
+    hostname=$(tr '[:upper:]' '[:lower:]' <<<"${hostname:-ambrosia}" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//;s/-*$//')
+    hostname=${hostname:-ambrosia}
     if install_system progress; then echo done; else echo failed; exit 1; fi
     exit ;;
   "" | --dialogs) ;;
@@ -218,9 +221,11 @@ else
   done
   unset again
   hostname=$(ask --inputbox "Computer name" "ambrosia") || exit 0
-  hostname=$(tr '[:upper:]' '[:lower:]' <<<"$hostname" | tr -c 'a-z0-9-\n' '-')
+  hostname=$(tr '[:upper:]' '[:lower:]' <<<"$hostname" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//;s/-*$//')
+  hostname=${hostname:-ambrosia}
 
-  timezone=$(ask --combobox "Time zone" $(timedatectl list-timezones) --default "$(timezone)") || exit 0
+  mapfile -t tzlist < <(timedatectl list-timezones)
+  timezone=$(ask --combobox "Time zone" "${tzlist[@]}" --default "$(timezone)") || exit 0
 
   for ((i = 0; i < ${#shown[@]}; i += 2)); do [[ "${shown[i]}" == "$disk" ]] && label=${shown[i + 1]}; done
   ask --warningcontinuecancel "Erase the disk ${label:-$disk} and install Ambrosia? Everything on it will be lost." \

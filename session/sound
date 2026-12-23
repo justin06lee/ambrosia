@@ -12,7 +12,7 @@
 # device chosen for alerts hold. Says nothing and plays nothing when there
 # is no such sound or sounds are switched off ([Sounds] Enable=false).
 event=${1:?usage: sound NAME}
-case $event in ''|*/*|.|..) exit 0 ;; esac
+case $event in ''|*/*|*\\*|-*|.|..) exit 0 ;; esac
 
 # The first config file, the user's own before the session's, that has the key.
 setting() { # key
@@ -44,7 +44,7 @@ setting() { # key
 }
 [ "$(setting Enable)" != false ] || exit 0
 theme=$(setting Theme)
-theme=${theme:-ambrosia}
+case $theme in ''|*/*|*\\*|-*|.|..) theme=ambrosia ;; esac
 
 data_dirs="${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 # The file for the sound in one theme, wherever the theme is installed.
@@ -83,14 +83,19 @@ inherited() { # theme
   set +f
   IFS=$old_ifs
 }
-for name in "$theme" $(inherited "$theme") freedesktop; do
+inherits=$(inherited "$theme")
+set -f
+for name in "$theme" $inherits freedesktop; do
+  case $name in ''|*/*|*\\*|-*|.|..) continue ;; esac
   if file=$(find_in "$name"); then
+    set +f
     if command -v paplay >/dev/null 2>&1; then
-      exec paplay --property=media.role=event "$file"
+      exec paplay --property=media.role=event -- "$file"
     elif command -v pw-play >/dev/null 2>&1; then
-      exec pw-play --media-role=Notification "$file"
+      exec pw-play --media-role=Notification -- "$file"
     fi
     exit 0
   fi
 done
+set +f
 exit 0
