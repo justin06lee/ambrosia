@@ -2773,4 +2773,87 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2311–R2319 native app reliability, RFC standards, metadata & Font Book/Music/Messages/Reminders fixes stay wired", () => {
+        const missing: string[] = [];
+
+        // R2311: Activity Monitor IPv6 [addr]:port brackets & Disk Utility DMG/QCOW2/Btrfs/XFS/exFAT/NTFS/XZ signatures
+        const sampler = readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8");
+        if (!sampler.includes("[%1]:%2"))
+            missing.push("activity-monitor/src/sampler.cpp missing IPv6 [%1]:%2 bracket formatting");
+        const disks = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
+        for (const sig of ["koly", "QFI\\xfb", "_BHRfS_M", "EXFAT"]) {
+            if (!disks.includes(sig))
+                missing.push(`disk-utility/src/disks.cpp missing ${sig} image signature`);
+        }
+
+        // R2312: Mail RFC 2047 headers, transfer encodings & kit/clock.h dates
+        const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        for (const marker of ["decodeRfc2047", "decodeBodyTransfer", "formatMailDateLabel", "kit/clock.h"]) {
+            if (!mailStore.includes(marker))
+                missing.push(`mail/src/store.cpp missing ${marker}`);
+        }
+
+        // R2313: Notes balanced-paren URLs, plain == escaping, highlighted mono & Unicode #tags
+        const notesMjs = readFileSync(join(ROOT, "notes/qml/notes.mjs"), "utf8");
+        for (const marker of ["function countChar", "run.highlight", "tagScanRe", 'out += "\\\\="']) {
+            if (!notesMjs.includes(marker))
+                missing.push(`notes/qml/notes.mjs missing ${marker}`);
+        }
+
+        // R2314: Calendar BYSETPOS/RDATE & kit/ical.mjs RFC 6868 params
+        const icalMjs = readFileSync(join(ROOT, "kit/ical.mjs"), "utf8");
+        if (!icalMjs.includes("unescapeParam"))
+            missing.push("kit/ical.mjs missing RFC 6868 unescapeParam");
+        const calMjs = readFileSync(join(ROOT, "calendar/qml/calendar.mjs"), "utf8");
+        for (const marker of ["monthWeekdayDays", "BYSETPOS", "RDATE", "event.rdates"]) {
+            if (!calMjs.includes(marker))
+                missing.push(`calendar/qml/calendar.mjs missing ${marker}`);
+        }
+
+        // R2315: Music M3U library import, OGG/Opus/WAV/AIFF art, LRC [offset:] & embedded lyrics
+        const musicLib = readFileSync(join(ROOT, "music/src/library.cpp"), "utf8");
+        for (const marker of ["copyIntoLibrary", "xiphPicture", "id3v2Lyrics", "xiphLyrics", "parseLyricsText"]) {
+            if (!musicLib.includes(marker))
+                missing.push(`music/src/library.cpp missing ${marker}`);
+        }
+
+        // R2316: Font Book <glob> duplicate rejection, FreeType variable axes & multi-face .ttc validation
+        const fbLib = readFileSync(join(ROOT, "fontbook/src/library.cpp"), "utf8");
+        for (const marker of ["variationAxes", "FT_MULTIPLE_MASTERS_H", "m_disabledPaths", "<glob>", "FT_SFNT_MAXP"]) {
+            if (!fbLib.includes(marker))
+                missing.push(`fontbook/src/library.cpp missing ${marker}`);
+        }
+        const fbMjs = readFileSync(join(ROOT, "fontbook/qml/fontbook.mjs"), "utf8");
+        if (!fbMjs.includes("Variation Axes"))
+            missing.push("fontbook/qml/fontbook.mjs missing Variation Axes row");
+
+        // R2317: Files ISO9660/AR/7z passphrase & backslash-safe expand + WebP/TIFF/FNumber/ISO/PDF Title & Author
+        const expandCpp = readFileSync(join(ROOT, "files/src/expand.cpp"), "utf8");
+        for (const marker of ["archive_read_support_format_iso9660", "archive_read_support_format_ar", "ARCHIVE_FORMAT_7ZIP"]) {
+            if (!expandCpp.includes(marker))
+                missing.push(`files/src/expand.cpp missing ${marker}`);
+        }
+        const metaCpp = readFileSync(join(ROOT, "files/src/metadata.cpp"), "utf8");
+        for (const marker of ["readWebp", "0x829D", "0x8827", "0xA434", "F number", "ISO speed"]) {
+            if (!metaCpp.includes(marker))
+                missing.push(`files/src/metadata.cpp missing ${marker}`);
+        }
+
+        // R2318: Messages kit/clock.h, tapback 3000..3005 removal/toggle, group names & attachment summaries
+        const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        for (const marker of ["kit/clock.h", "attachmentSummary", "assocType >= 3000 && assocType <= 3005", "removing ?"]) {
+            if (!msgClient.includes(marker))
+                missing.push(`messages/src/client.cpp missing ${marker}`);
+        }
+
+        // R2319: Reminders custom BYDAY/BYMONTHDAY=-1/nth RRULE stepping, TZID due & NL dates
+        const remMjs = readFileSync(join(ROOT, "reminders/qml/reminders.mjs"), "utf8");
+        for (const marker of ["parseCustomRule", "nthWeekdayOfMonth", "Cal.zoneOf", "day\\s+after\\s+tomorrow"]) {
+            if (!remMjs.includes(marker))
+                missing.push(`reminders/qml/reminders.mjs missing ${marker}`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
