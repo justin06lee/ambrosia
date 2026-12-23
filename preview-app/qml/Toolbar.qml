@@ -187,7 +187,10 @@ Item {
             const cur = toolbar.window.activeFile;
             if (!cur)
                 return;
-            const local = decodeURIComponent(String(cur).replace(/^file:\/\//, "")).replace(/\/+$/, "") || "/";
+            const stripped = String(cur).replace(/^file:\/\//, "");
+            let dec = stripped;
+            try { dec = decodeURIComponent(stripped); } catch (e) {}
+            const local = dec.replace(/\/+$/, "") || "/";
             const parts = local === "/" ? [] : local.split("/").filter(s => s.length > 0);
             const list = [];
             for (let i = parts.length; i >= 1; i--) {
