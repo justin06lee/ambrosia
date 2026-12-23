@@ -82,7 +82,10 @@ Places::Places(QObject *parent)
 {
     connect(Tags::instance(), &Tags::listChanged, this, &Places::sectionsChanged);
     connect(Prefs::instance(), &Prefs::sidebarChanged, this, &Places::sectionsChanged);
-    const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
+    QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgBase.isEmpty())
+        cfgBase = QDir::homePath() + QStringLiteral("/.config");
+    const QString cfgDir = cfgBase + QStringLiteral("/ambrosia");
     QDir().mkpath(cfgDir);
     m_icloudWatch.addPath(cfgDir);
     const QString icloudCfg = cfgDir + QStringLiteral("/icloud.json");
@@ -90,9 +93,14 @@ Places::Places(QObject *parent)
         m_icloudWatch.addPath(icloudCfg);
     connect(&m_icloudWatch, &QFileSystemWatcher::fileChanged, this, &Places::sectionsChanged);
     connect(&m_icloudWatch, &QFileSystemWatcher::directoryChanged, this, [this, icloudCfg] {
-        if (QFile::exists(icloudCfg) && !m_icloudWatch.files().contains(icloudCfg))
+        const bool existsNow = QFile::exists(icloudCfg);
+        const bool watched = m_icloudWatch.files().contains(icloudCfg);
+        if (existsNow && !watched) {
             m_icloudWatch.addPath(icloudCfg);
-        Q_EMIT sectionsChanged();
+            Q_EMIT sectionsChanged();
+        } else if (!existsNow && watched) {
+            Q_EMIT sectionsChanged();
+        }
     });
     // The disks come a moment after the window: asking Solid for them is a
     // round trip to UDisks, which a first frame shouldn't wait for.
@@ -219,9 +227,12 @@ QVariantList Places::sections() const
     const QString icloudDir = QDir::homePath() + QStringLiteral("/iCloud Drive");
     bool showIcloud = QDir(icloudDir).exists();
     {
-        QFile f(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/icloud.json"));
+        QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        if (cfgBase.isEmpty())
+            cfgBase = QDir::homePath() + QStringLiteral("/.config");
+        QFile f(cfgBase + QStringLiteral("/ambrosia/icloud.json"));
         if (f.open(QIODevice::ReadOnly)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+            const QJsonObject obj = QJsonDocument::fromJson(f.read(1024 * 1024)).object();
             if (obj.value(QStringLiteral("signedIn")).toBool(false)
                 && obj.value(QStringLiteral("services")).toObject().value(QStringLiteral("drive")).toBool(true)) {
                 QDir().mkpath(icloudDir);

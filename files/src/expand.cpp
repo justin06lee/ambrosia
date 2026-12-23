@@ -129,6 +129,15 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
     const QString root = work.path();
 
     struct archive *in = archive_read_new();
+    struct archive *out = archive_write_disk_new();
+    if (!in || !out) {
+        if (in)
+            archive_read_free(in);
+        if (out)
+            archive_write_free(out);
+        result.error = QStringLiteral("Out of memory.");
+        return result;
+    }
     archive_read_support_filter_all(in);
     // The kinds by name, not "all": that takes mtree, which reads any text
     // as a list of files to make (a gzipped note came out as empty files
@@ -148,7 +157,6 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
     archive_read_support_format_raw(in); // a lone file, compressed
     if (!password.isEmpty())
         archive_read_add_passphrase(in, password.toUtf8().constData());
-    struct archive *out = archive_write_disk_new();
     archive_write_disk_set_options(out, ARCHIVE_EXTRACT_TIME | ARCHIVE_EXTRACT_PERM | ARCHIVE_EXTRACT_SECURE_NODOTDOT | ARCHIVE_EXTRACT_SECURE_SYMLINKS);
 
     bool ok = archive_read_open_filename(in, QFile::encodeName(archive).constData(), 1 << 16) == ARCHIVE_OK;
@@ -196,6 +204,35 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
             if (target.isEmpty())
                 continue;
             archive_entry_copy_hardlink(entry, QFile::encodeName(root + QLatin1Char('/') + target).constData());
+        }
+        // A symlink must not point outside the archive root.
+        if (archive_entry_filetype(entry) == AE_IFLNK) {
+            const char *sym = archive_entry_symlink_utf8(entry);
+            if (!sym)
+                sym = archive_entry_symlink(entry);
+            if (!sym || !*sym)
+                continue;
+            QString target = QString::fromUtf8(sym);
+            target.replace(QLatin1Char('\\'), QLatin1Char('/'));
+            if (target.startsWith(QLatin1Char('/')))
+                continue;
+            const QString parentDir = QFileInfo(path).path();
+            int depth = (parentDir.isEmpty() || parentDir == QLatin1String(".")) ? 0 : parentDir.split(QLatin1Char('/'), Qt::SkipEmptyParts).size();
+            bool escapes = false;
+            for (const QString &seg : target.split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
+                if (seg == QLatin1String("."))
+                    continue;
+                if (seg == QLatin1String("..")) {
+                    if (--depth < 0) {
+                        escapes = true;
+                        break;
+                    }
+                } else {
+                    ++depth;
+                }
+            }
+            if (escapes)
+                continue;
         }
         const int header = archive_write_header(out, entry);
         if (header < ARCHIVE_WARN) {
