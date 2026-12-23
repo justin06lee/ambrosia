@@ -100,7 +100,7 @@ PanelWindow {
         spreadsheets: "xls xlsx ods csv tsv numbers",
     })
     readonly property var kindByEnding: {
-        const map = {};
+        const map = Object.create(null);
         for (const kind in kinds)
             for (const ending of kinds[kind].split(" ")) map[ending] = kind;
         return map;
@@ -168,8 +168,12 @@ PanelWindow {
     property int dictRev: 0
     readonly property string defineWord: Convert.parseDefineQuery(query)
 
+    function hasOwn(obj, key) {
+        return obj !== null && obj !== undefined && Object.prototype.hasOwnProperty.call(obj, key);
+    }
+
     onDefineWordChanged: {
-        if (defineWord === "" || (defineWord in dictCache)) {
+        if (defineWord === "" || hasOwn(dictCache, defineWord)) {
             dictPause.stop();
             return;
         }
@@ -180,7 +184,7 @@ PanelWindow {
         interval: 220
         onTriggered: {
             const w = search.defineWord;
-            if (!w || (w in search.dictCache) || dictFetcher.running)
+            if (!w || search.hasOwn(search.dictCache, w) || dictFetcher.running)
                 return;
             dictFetcher.word = w;
             dictFetcher.allowWeb = !Settings.searchOff.includes("web");
@@ -193,17 +197,19 @@ PanelWindow {
         property bool allowWeb: true
         command: [
             "sh", "-c",
-            'w="$1"; web="$2"; '
+            'w="$1"; wenc="$2"; web="$3"; '
+            + 'case "$w" in -*) exit 0 ;; esac; '
             + 'if command -v wn >/dev/null 2>&1; then '
             + '  out=$(wn "$w" -over 2>/dev/null); '
             + '  if printf "%s" "$out" | grep -q -- "--"; then printf "WN\\n%s" "$out"; exit 0; fi; '
             + 'fi; '
             + 'if [ "$web" = "1" ] && command -v curl >/dev/null 2>&1; then '
-            + '  body=$(curl -sfL --max-time 3 "https://api.dictionaryapi.dev/api/v2/entries/en/$w" 2>/dev/null); '
+            + '  body=$(curl -sfL --max-time 3 --max-filesize 262144 "https://api.dictionaryapi.dev/api/v2/entries/en/$wenc" 2>/dev/null); '
             + '  if [ -n "$body" ]; then printf "JSON\\n%s" "$body"; exit 0; fi; '
             + 'fi',
             "sh",
             word,
+            encodeURIComponent(word),
             allowWeb ? "1" : "0"
         ]
         stdout: StdioCollector {
@@ -216,21 +222,21 @@ PanelWindow {
                     parsed = Convert.parseWordNetText(w, raw.slice(3));
                 else if (raw.startsWith("JSON\n"))
                     parsed = Convert.parseDictionaryJson(w, raw.slice(5));
-                const next = Object.assign({}, search.dictCache);
+                const next = Object.assign(Object.create(null), search.dictCache);
                 next[w] = parsed; // null caches negative lookup for this session
                 search.dictCache = next;
                 search.dictRev += 1;
             }
         }
         onExited: {
-            if (search.defineWord !== "" && !(search.defineWord in search.dictCache))
+            if (search.defineWord !== "" && !search.hasOwn(search.dictCache, search.defineWord))
                 dictPause.restart();
         }
     }
 
     onWeatherCityChanged: {
         const key = weatherCity.toLowerCase();
-        if (key === "" || (key in weatherCityCache)) {
+        if (key === "" || hasOwn(weatherCityCache, key)) {
             weatherCityPause.stop();
             return;
         }
@@ -242,7 +248,7 @@ PanelWindow {
         onTriggered: {
             const c = search.weatherCity;
             const key = c.toLowerCase();
-            if (!c || (key in search.weatherCityCache) || weatherCityFetcher.running)
+            if (!c || search.hasOwn(search.weatherCityCache, key) || weatherCityFetcher.running)
                 return;
             if (Settings.searchOff.includes("web"))
                 return;
@@ -255,7 +261,7 @@ PanelWindow {
         property string city: ""
         command: [
             "sh", "-c",
-            'c="$1"; if command -v curl >/dev/null 2>&1; then curl -sfL --max-time 4 "https://wttr.in/${c}?format=j1" 2>/dev/null; fi',
+            'c="$1"; if command -v curl >/dev/null 2>&1; then curl -sfL --max-time 4 --max-filesize 524288 "https://wttr.in/${c}?format=j1" 2>/dev/null; fi',
             "sh",
             encodeURIComponent(city)
         ]
@@ -264,7 +270,7 @@ PanelWindow {
                 const key = weatherCityFetcher.city.toLowerCase();
                 if (!key) return;
                 const raw = String(text ?? "").trim();
-                const next = Object.assign({}, search.weatherCityCache);
+                const next = Object.assign(Object.create(null), search.weatherCityCache);
                 next[key] = raw;
                 search.weatherCityCache = next;
                 search.weatherCityRev += 1;
@@ -272,7 +278,7 @@ PanelWindow {
         }
         onExited: {
             const key = search.weatherCity.toLowerCase();
-            if (key !== "" && !(key in search.weatherCityCache))
+            if (key !== "" && !search.hasOwn(search.weatherCityCache, key))
                 weatherCityPause.restart();
         }
     }
@@ -305,7 +311,8 @@ PanelWindow {
         command: ["sh", "-c",
             'python3 -c \''
             + 'import os, re, glob, json\n'
-            + 'base = os.path.expanduser("~/.local/share/ambrosia")\n'
+            + 'xdg = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")\n'
+            + 'base = os.path.join(xdg, "ambrosia")\n'
             + 'ndir = os.path.join(base, "notes")\n'
             + 'if os.path.isdir(ndir):\n'
             + '  for root, dirs, files in os.walk(ndir):\n'
@@ -316,7 +323,7 @@ PanelWindow {
             + '      if not fn.endswith(".md"): continue\n'
             + '      p = os.path.join(root, fn)\n'
             + '      try:\n'
-            + '        txt = open(p, "r", encoding="utf-8", errors="ignore").read(4096)\n'
+            + '        with open(p, "r", encoding="utf-8", errors="ignore") as f: txt = f.read(4096)\n'
             + '      except Exception: continue\n'
             + '      title = ""\n'
             + '      if txt.startswith("---"): \n'
@@ -335,7 +342,8 @@ PanelWindow {
             + '  d = os.path.join(base, sub)\n'
             + '  if not os.path.isdir(d): continue\n'
             + '  for p in glob.glob(os.path.join(d, "*.ics")):\n'
-            + '    try: txt = open(p, "r", encoding="utf-8", errors="ignore").read(262144)\n'
+            + '    try:\n'
+            + '      with open(p, "r", encoding="utf-8", errors="ignore") as f: txt = f.read(262144)\n'
             + '    except Exception: continue\n'
             + '    cm = re.search(r"^X-WR-CALNAME:(.+)$", txt, re.M)\n'
             + '    cname = cm.group(1).strip() if cm else os.path.splitext(os.path.basename(p))[0]\n'
@@ -347,9 +355,10 @@ PanelWindow {
             + '      when = (dm.group(1)[:4]+"-"+dm.group(1)[4:6]+"-"+dm.group(1)[6:8]) if dm else ""\n'
             + '      det = (cname + (" · " + when if when else "")).replace("\\t"," ")\n'
             + '      print(kind + "\\t" + sm.group(1).strip().replace("\\t"," ")[:100] + "\\t" + det + "\\t" + p)\n'
-            + 'for mp in [os.path.join(base, "ambrosia-mail", "messages.json"), os.path.expanduser("~/.local/share/ambrosia-mail/messages.json"), os.path.join(base, "mail", "messages.json")]:\n'
-            + '  if not os.path.isfile(mp): continue\n'
-            + '  try: arr = json.load(open(mp, "r", encoding="utf-8", errors="ignore"))\n'
+            + 'for mp in [os.path.join(base, "ambrosia-mail", "messages.json"), os.path.join(xdg, "ambrosia-mail", "messages.json"), os.path.join(base, "mail", "messages.json")]:\n'
+            + '  if not os.path.isfile(mp) or os.path.getsize(mp) > 8*1024*1024: continue\n'
+            + '  try:\n'
+            + '    with open(mp, "r", encoding="utf-8", errors="ignore") as f: arr = json.load(f)\n'
             + '  except Exception: continue\n'
             + '  if isinstance(arr, list):\n'
             + '    for m in arr[:150]:\n'
@@ -359,8 +368,9 @@ PanelWindow {
             + '      if subj: print("mail\\t" + subj.replace("\\t"," ")[:100] + "\\t" + (who or "Mail").replace("\\t"," ") + "\\t" + str(m.get("id") or ""))\n'
             + '  break\n'
             + 'cp = os.path.join(base, "contacts", "index.json")\n'
-            + 'if os.path.isfile(cp):\n'
-            + '  try: arr = json.load(open(cp, "r", encoding="utf-8", errors="ignore"))\n'
+            + 'if os.path.isfile(cp) and os.path.getsize(cp) <= 4*1024*1024:\n'
+            + '  try:\n'
+            + '    with open(cp, "r", encoding="utf-8", errors="ignore") as f: arr = json.load(f)\n'
             + '  except Exception: arr = []\n'
             + '  if isinstance(arr, list):\n'
             + '    for c in arr[:200]:\n'
@@ -576,7 +586,7 @@ PanelWindow {
                     : fk === "images" ? "Images"
                     : fk === "pdfs" ? "PDF Documents"
                     : "Files";
-                found.push({ name, detail: where(file.path.slice(file.path.lastIndexOf("/"))), picture: file.thumb, path: file.path,
+                found.push({ name, detail: where(file.path.slice(0, file.path.lastIndexOf("/"))), picture: file.thumb, path: file.path,
                     icon: file.dir ? "ambrosia-folder" : "ambrosia-document", fallback: file.dir ? "folder" : "text-x-generic",
                     category: cat, rank: Math.max(1, score(wanted, folded, [folded])) - 0.25 - shown++ / 1000, open: () => Session.open(file.path) });
             }
@@ -648,7 +658,7 @@ PanelWindow {
         const wCity = (weatherCityRev, weatherCity);
         if (wCity !== "" && !off.includes("web")) {
             const wKey = wCity.toLowerCase();
-            if (wKey in weatherCityCache) {
+            if (search.hasOwn(weatherCityCache, wKey)) {
                 const w = NcWeather.parseWttrJson(weatherCityCache[wKey], Settings.regionTemperature === "fahrenheit", Settings.clock24);
                 if (w) {
                     const extra = [];
@@ -714,7 +724,7 @@ PanelWindow {
         // Spotlight live Dictionary Lookup (`define <word>` / `definition of <word>`).
         const defWord = (dictRev, defineWord);
         if (defWord !== "") {
-            if (defWord in dictCache) {
+            if (search.hasOwn(dictCache, defWord)) {
                 const entry = dictCache[defWord];
                 if (entry) {
                     const head = entry.word + (entry.phonetic ? ("  " + entry.phonetic) : "");
@@ -787,7 +797,7 @@ PanelWindow {
                 open: () => Session.open(directPath.path)
             });
         }
-        const customKeys = {};
+        const customKeys = Object.create(null);
         for (const entry of Settings.searchQuickKeys) {
             const sep = String(entry).indexOf("=");
             if (sep > 0) customKeys[String(entry).slice(0, sep).trim().toLowerCase()] = String(entry).slice(sep + 1).trim().toLowerCase();
@@ -1332,7 +1342,7 @@ PanelWindow {
                     width: list.width
                     height: isHeading ? (modelData.divider ? 28 : 22) : (isCalcHero ? 56 : search.rowHeight)
                     Accessible.role: isHeading ? Accessible.Grouping : Accessible.ListItem
-                    Accessible.name: isHeading ? String(modelData.label ?? "") : String(item?.name ?? "")
+                    Accessible.name: isHeading ? String(modelData.title ?? "") : String(item?.name ?? "")
 
                     // Subtle inset divider before subsequent category headings
                     Rectangle {
