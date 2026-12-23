@@ -304,10 +304,27 @@ Item {
         }
     }
 
+    // macOS Accessibility ▸ Display ▸ "Show window title icons": folder proxy icon beside the title.
+    Glyph {
+        id: windowTitleIcon
+        visible: !toolbar.isPanel && App.showWindowTitleIcons
+        x: nav.width + Finder.titleGap
+        y: Finder.toolbarTop + (Finder.control - height) / 2
+        name: "folder"
+        size: 16
+        color: Theme.accent.bg
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: windowTitleLabel.openPathPopup()
+        }
+    }
+
     Label {
         id: windowTitleLabel
         visible: !toolbar.isPanel
-        x: nav.width + Finder.titleGap
+        x: nav.width + Finder.titleGap + (windowTitleIcon.visible ? 22 : 0)
         y: Finder.toolbarTop
         height: Finder.control
         width: (toolbar.compact ? viewButton.x : viewSwitcher.x) - x - 8

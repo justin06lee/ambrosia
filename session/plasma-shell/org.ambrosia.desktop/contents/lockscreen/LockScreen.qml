@@ -71,6 +71,7 @@ Item {
                     if (typeof data.lockShowLiveActivities === "boolean") lock.prefShowLiveActivities = data.lockShowLiveActivities;
                     if (typeof data.lockShowPowerButtons === "boolean") lock.prefShowPowerButtons = data.lockShowPowerButtons;
                     if (typeof data.largeClock === "string") lock.prefShowLargeClock = data.largeClock !== "never";
+                    if (typeof data.screenSaverClock === "boolean" && !data.screenSaverClock) lock.prefShowLargeClock = false;
                     if (typeof data.lockClockWeight === "string") lock.prefClockWeight = data.lockClockWeight;
                     if (typeof data.lockClockFont === "string") lock.prefClockFont = data.lockClockFont;
                     if (typeof data.clock24 === "boolean") lock.prefClock24Mode = data.clock24 ? 1 : 0;

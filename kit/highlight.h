@@ -4,15 +4,55 @@
 #pragma once
 
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QObject>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QString>
 
+#include <algorithm>
+#include <cmath>
 #include <functional>
 #include <memory>
+
+inline QJsonObject kitAmbrosiaSettings()
+{
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        return {};
+    QFile f(cfg + QStringLiteral("/ambrosia/settings.json"));
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    const auto doc = QJsonDocument::fromJson(f.readAll());
+    return doc.isObject() ? doc.object() : QJsonObject{};
+}
+
+inline bool kitSpringLoading()
+{
+    const auto obj = kitAmbrosiaSettings();
+    const auto v = obj.value(QStringLiteral("springLoading"));
+    return v.isBool() ? v.toBool() : true;
+}
+
+inline int kitSpringLoadingDelayMs()
+{
+    const auto obj = kitAmbrosiaSettings();
+    const auto v = obj.value(QStringLiteral("springLoadingSpeed"));
+    const double speed = v.isDouble() ? std::clamp(v.toDouble(), 0.0, 1.0) : 0.5;
+    // Maps Accessibility slider 0.0 (Short, 350 ms) .. 0.5 (default, 750 ms) .. 1.0 (Long, 1550 ms).
+    return static_cast<int>(std::lround(350.0 + speed * speed * 1200.0 + (speed * 200.0)));
+}
+
+inline bool kitShowWindowTitleIcons()
+{
+    const auto obj = kitAmbrosiaSettings();
+    const auto v = obj.value(QStringLiteral("showWindowTitleIcons"));
+    return v.isBool() ? v.toBool() : false;
+}
 
 inline QString kitHighlightColor()
 {
@@ -46,21 +86,39 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     if (cfg.isEmpty())
         return;
     const QString file = cfg + QStringLiteral("/kdeglobals");
+    const QString ambDir = cfg + QStringLiteral("/ambrosia");
+    const QString ambFile = ambDir + QStringLiteral("/settings.json");
     auto *watcher = new QFileSystemWatcher(owner);
     if (QFileInfo::exists(cfg))
         watcher->addPath(cfg);
     if (QFileInfo::exists(file))
         watcher->addPath(file);
+    if (QFileInfo::exists(ambDir))
+        watcher->addPath(ambDir);
+    if (QFileInfo::exists(ambFile))
+        watcher->addPath(ambFile);
     auto last = std::make_shared<QString>(kitHighlightColor());
     auto lastDiff = std::make_shared<bool>(kitDifferentiateWithoutColor());
-    auto check = [watcher, file, last, lastDiff, cb = std::move(onChanged)]() {
+    auto lastSpring = std::make_shared<bool>(kitSpringLoading());
+    auto lastSpringMs = std::make_shared<int>(kitSpringLoadingDelayMs());
+    auto lastTitleIcons = std::make_shared<bool>(kitShowWindowTitleIcons());
+    auto check = [watcher, file, ambFile, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, cb = std::move(onChanged)]() {
         if (QFileInfo::exists(file) && !watcher->files().contains(file))
             watcher->addPath(file);
+        if (QFileInfo::exists(ambFile) && !watcher->files().contains(ambFile))
+            watcher->addPath(ambFile);
         const QString now = kitHighlightColor();
         const bool nowDiff = kitDifferentiateWithoutColor();
-        if (now != *last || nowDiff != *lastDiff) {
+        const bool nowSpring = kitSpringLoading();
+        const int nowSpringMs = kitSpringLoadingDelayMs();
+        const bool nowTitleIcons = kitShowWindowTitleIcons();
+        if (now != *last || nowDiff != *lastDiff || nowSpring != *lastSpring
+            || nowSpringMs != *lastSpringMs || nowTitleIcons != *lastTitleIcons) {
             *last = now;
             *lastDiff = nowDiff;
+            *lastSpring = nowSpring;
+            *lastSpringMs = nowSpringMs;
+            *lastTitleIcons = nowTitleIcons;
             cb();
         }
     };

@@ -29,6 +29,9 @@ class App : public QObject
     Q_PROPERTY(QColor accent READ accent NOTIFY appearanceChanged)
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY appearanceChanged)
     Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY appearanceChanged)
+    Q_PROPERTY(bool springLoading READ springLoading NOTIFY appearanceChanged)
+    Q_PROPERTY(int springLoadingDelayMs READ springLoadingDelayMs NOTIFY appearanceChanged)
+    Q_PROPERTY(bool showWindowTitleIcons READ showWindowTitleIcons NOTIFY appearanceChanged)
     Q_PROPERTY(QString view READ view CONSTANT)
     Q_PROPERTY(QStringList expand READ expand CONSTANT)
     Q_PROPERTY(QString select READ select CONSTANT)
@@ -69,6 +72,9 @@ public:
     QColor accent() const;
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
+    bool springLoading() const;
+    int springLoadingDelayMs() const;
+    bool showWindowTitleIcons() const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     QString view() const { return m_options.view; }

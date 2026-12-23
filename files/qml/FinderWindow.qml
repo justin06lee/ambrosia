@@ -1187,6 +1187,13 @@ Window {
     function springOver(target) {
         const to = target ? target.toString() : "";
         springLeave.stop();
+        if (!App.springLoading) {
+            springTarget = "";
+            springWait.stop();
+            springBlink.stop();
+            springDim = false;
+            return;
+        }
         if (to === springTarget)
             return;
         springTarget = to;
@@ -1239,7 +1246,7 @@ Window {
     onDraggingChanged: if (!dragging) Qt.callLater(springEnd)
     Timer {
         id: springWait
-        interval: Finder.springDelay
+        interval: App.springLoadingDelayMs > 0 ? App.springLoadingDelayMs : Finder.springDelay
         onTriggered: springBlink.restart()
     }
     Timer {
