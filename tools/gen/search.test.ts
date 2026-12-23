@@ -351,4 +351,27 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(rndVal).toBeGreaterThanOrEqual(10);
         expect(rndVal).toBeLessThanOrEqual(20);
     });
+
+    test("evaluates Spotlight BMI, running pace, SemVer comparison, and bidirectional Morse code", () => {
+        const bmiMetric = evaluateQuickInfo("bmi 70kg 175cm");
+        expect(bmiMetric?.answer).toBe("22.9 (Normal weight)");
+        const bmiImp = evaluateQuickInfo("bmi 160lb 5'10\"");
+        expect(bmiImp?.answer).toBe("23.0 (Normal weight)");
+
+        const pace1 = evaluateQuickInfo("pace 5km in 25m");
+        expect(pace1?.answer).toBe("5:00 /km");
+        expect(pace1?.detail).toContain("12.0 km/h");
+        const pace2 = evaluateQuickInfo("pace 10k in 48:30");
+        expect(pace2?.answer).toBe("4:51 /km");
+
+        const sem1 = evaluateQuickInfo("semver 2.1.0 vs 2.1.10");
+        expect(sem1?.answer).toBe("2.1.0 < 2.1.10");
+        const sem2 = evaluateQuickInfo("compare 2.0.0 vs 2.0.0-rc.1");
+        expect(sem2?.answer).toBe("2.0.0 > 2.0.0-rc.1");
+
+        const enc = evaluateQuickInfo("morse SOS");
+        expect(enc?.answer).toBe("... --- ...");
+        const dec = evaluateQuickInfo("morse ... --- ...");
+        expect(dec?.answer).toBe("SOS");
+    });
 });
