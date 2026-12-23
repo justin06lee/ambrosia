@@ -675,4 +675,86 @@ describe("QML runtime hygiene", () => {
         expect(missingFiles).toEqual([]);
         expect(missingImports).toEqual([]);
     });
+
+    test("every QML call into an imported .mjs module targets an actual export", () => {
+        // Build alias -> file path map per app from CMakeLists.txt
+        const aliasMap = new Map<string, Map<string, string>>();
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files",
+            "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        for (const app of apps) {
+            const appDir = join(ROOT, app);
+            const map = new Map<string, string>();
+            try {
+                const cmake = readFileSync(join(appDir, "CMakeLists.txt"), "utf8");
+                for (const m of cmake.matchAll(/set_source_files_properties\(([^\s)]+)\s+PROPERTIES[^)]*QT_RESOURCE_ALIAS\s+([^\s)]+)/g)) {
+                    map.set(m[2] ?? "", join(appDir, m[1] ?? ""));
+                }
+            } catch {
+                // ignore
+            }
+            aliasMap.set(app, map);
+        }
+
+        const exportsCache = new Map<string, Set<string>>();
+        const getExports = (mjsPath: string): Set<string> | null => {
+            if (exportsCache.has(mjsPath)) return exportsCache.get(mjsPath)!;
+            let src = "";
+            try {
+                src = readFileSync(mjsPath, "utf8");
+            } catch {
+                return null;
+            }
+            const ex = new Set<string>();
+            for (const m of src.matchAll(/\bexport\s+(?:async\s+)?(?:function|const|let|var|class)\s+(\w+)/g)) {
+                ex.add(m[1] ?? "");
+            }
+            for (const m of src.matchAll(/\bexport\s*\{([^}]+)\}/g)) {
+                for (const part of (m[1] ?? "").split(",")) {
+                    const asM = part.trim().match(/\bas\s+(\w+)$/);
+                    const name = asM ? asM[1] : part.trim();
+                    if (name) ex.add(name);
+                }
+            }
+            exportsCache.set(mjsPath, ex);
+            return ex;
+        };
+
+        const bad: string[] = [];
+        for (const file of collectQml(ROOT)) {
+            const relFile = relative(ROOT, file);
+            const topDir = relFile.split("/")[0] ?? "";
+            const appAliases = aliasMap.get(topDir);
+            const src = readFileSync(file, "utf8");
+            const imports: Array<{ alias: string; target: string }> = [];
+            for (const m of src.matchAll(/^import\s+"([^"]+\.mjs)"\s+as\s+(\w+)/gm)) {
+                const mod = m[1] ?? "";
+                const alias = m[2] ?? "";
+                const resolved = (appAliases && appAliases.get(mod)) || join(file, "..", mod);
+                imports.push({ alias, target: resolved });
+            }
+            if (imports.length === 0) continue;
+            const lines = src.split("\n");
+            for (const imp of imports) {
+                const ex = getExports(imp.target);
+                if (!ex || ex.size === 0) continue;
+                const re = new RegExp(`\\b${imp.alias}\\.(\\w+)\\b`, "g");
+                lines.forEach((line, idx) => {
+                    const clean = line
+                        .replace(/\/\/.*$/, "")
+                        .replace(/"(?:\\.|[^"\\])*"/g, '""')
+                        .replace(/'(?:\\.|[^'\\])*'/g, "''");
+                    for (const m of clean.matchAll(re)) {
+                        const sym = m[1] ?? "";
+                        if (!ex.has(sym)) {
+                            bad.push(`${relFile}:${idx + 1}: ${imp.alias}.${sym} not exported by ${relative(ROOT, imp.target)}`);
+                        }
+                    }
+                });
+            }
+        }
+        expect(bad).toEqual([]);
+    });
 });

@@ -244,10 +244,9 @@ Rectangle {
                     const nl = before.lastIndexOf("\n");
                     const curLine = before.slice(nl + 1);
                     if (!/=\s*$/.test(curLine)) return "";
-                    const solved = MathNotes.evaluateNotes(before);
-                    if (!solved || solved.length === 0) return "";
-                    const last = solved[solved.length - 1];
-                    return (last && last.kind === "eval" && last.result) ? String(last.result) : "";
+                    const solved = MathNotes.evaluateMathNotes(before, { places: 8, grouped: true });
+                    const last = solved && solved.lines && solved.lines.length > 0 ? solved.lines[solved.lines.length - 1] : null;
+                    return (last && last.kind === "eval" && last.formatted !== "") ? String(last.formatted) : "";
                 }
                 function acceptMathHint() {
                     if (mathHint === "") return false;

@@ -160,7 +160,7 @@ QtObject {
         if (window.open === null || window.isChosenLocked)
             return;
         const title = Logic.titleOf(window.open);
-        const md = Logic.write(hands.paragraphs(), {});
+        const md = Logic.serialize(Object.assign({}, window.open, { paragraphs: hands.paragraphs() }));
         Saving.show({
             name: title.replace(/\//g, "-").slice(0, 80),
             extension: ".md",
@@ -172,7 +172,7 @@ QtObject {
         if (window.open === null || window.isChosenLocked)
             return;
         const title = Logic.titleOf(window.open);
-        const body = Logic.write(hands.paragraphs(), {});
+        const body = Logic.plainOf({ paragraphs: hands.paragraphs() });
         App.shareText(target, title, body);
     }
     // The Print panel, over the window (kit/Printing.qml): the note as a
