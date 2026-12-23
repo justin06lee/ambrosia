@@ -48,7 +48,8 @@ int main(int argc, char *argv[])
     const QCommandLineOption store(QStringLiteral("store"), QStringLiteral("Keep the notes in this directory, not the usual one."), QStringLiteral("directory"));
     const QCommandLineOption show(QStringLiteral("show"), QStringLiteral("Show something over the window: format (for grabs)."), QStringLiteral("what"));
     const QCommandLineOption newNote(QStringList{QStringLiteral("n"), QStringLiteral("new")}, QStringLiteral("Create a new note immediately."));
-    parser.addOptions({appearance, grab, active, store, show, newNote});
+    const QCommandLineOption quickNote(QStringLiteral("quicknote"), QStringLiteral("Resume the last Quick Note or create a new one."));
+    parser.addOptions({appearance, grab, active, store, show, newNote, quickNote});
     parser.process(app);
 
     App::Options options;
@@ -57,6 +58,7 @@ int main(int argc, char *argv[])
     options.active = parser.isSet(active);
     options.show = parser.value(show);
     options.newNote = parser.isSet(newNote);
+    options.quickNote = parser.isSet(quickNote);
     for (const QString &f : parser.positionalArguments())
         options.files.append(QFileInfo(f).absoluteFilePath());
     const QString root = parser.isSet(store) ? QDir(parser.value(store)).absolutePath() : QString();
@@ -67,7 +69,12 @@ int main(int argc, char *argv[])
     QDBusConnection bus = QDBusConnection::sessionBus();
     const bool usual = options.grab.isEmpty() && root.isEmpty();
     if (usual && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.notes"))) {
-        if (options.newNote || !options.files.isEmpty()) {
+        if (options.quickNote) {
+            QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.notes"), QStringLiteral("/org/ambrosia/notes"),
+                                                               QStringLiteral("org.ambrosia.Notes"), QStringLiteral("QuickNote"));
+            call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        } else if (options.newNote || !options.files.isEmpty()) {
             QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.notes"), QStringLiteral("/org/ambrosia/notes"),
                                                                QStringLiteral("org.ambrosia.Notes"), QStringLiteral("OpenRequest"));
             call << options.newNote << options.files << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");

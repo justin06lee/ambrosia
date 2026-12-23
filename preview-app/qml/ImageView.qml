@@ -108,10 +108,10 @@ Item {
         fitting = "";
         setZoom(View.zoomed(zoom, -1, least, most));
     }
-    // A picture pixel for each of the screen's.
+    // A picture pixel for each of the screen's (or physical printout scale when Prefs.imagePrintout is set).
     function actualSize() {
         fitting = "";
-        setZoom(1 / Screen.devicePixelRatio);
+        setZoom(Prefs.imagePrintout ? View.printScale(Screen.pixelDensity / Screen.devicePixelRatio) : (1 / Screen.devicePixelRatio));
     }
     function zoomToFit() {
         fitting = "window";
@@ -310,6 +310,8 @@ Item {
         });
         if (kind === "text")
             mark.h = sheet.heightOf(mark);
+        if (Prefs.addAnnotationName && Prefs.annotationName !== "")
+            mark.author = Prefs.annotationName;
         changeMarks(marks.concat([mark]));
         chosen = marks.length - 1;
         clearSelection();

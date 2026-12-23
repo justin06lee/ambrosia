@@ -616,6 +616,21 @@ Window {
         show(keyOf(row.folder, row.id), note);
         focusNote();
     }
+    function quickNote() {
+        endSearch();
+        formatShown = false;
+        if (Prefs.resumeQuickNote && Prefs.lastQuickNote !== "") {
+            const existing = rowOf(Prefs.lastQuickNote);
+            if (existing && existing.folder !== Logic.deleted) {
+                folder = existing.folder;
+                choose(existing.key);
+                focusNote();
+                return;
+            }
+        }
+        newNote();
+        Prefs.lastQuickNote = chosen;
+    }
     function duplicateNote(key) {
         const k = key || chosen;
         const srcRow = rowOf(k);
