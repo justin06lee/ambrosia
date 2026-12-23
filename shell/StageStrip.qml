@@ -57,10 +57,10 @@ PanelWindow {
     Column {
         id: stripCol
         anchors.verticalCenter: parent.verticalCenter
-        x: strip.tucked ? (strip.onRight ? strip.width + 20 : -(strip.width + 20)) : Math.round((strip.width - width) / 2)
+        x: (strip.tucked && !Settings.reduceMotion) ? (strip.onRight ? strip.width + 20 : -(strip.width + 20)) : Math.round((strip.width - width) / 2)
         opacity: strip.tucked ? 0 : 1
-        Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Behavior on x { NumberAnimation { duration: Settings.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : 160 } }
         spacing: strip.cardGap
 
         Repeater {
@@ -76,8 +76,8 @@ PanelWindow {
 
                 width: strip.cardWidth
                 height: strip.cardHeight
-                scale: cardMa.pressed ? 0.96 : (hovered ? 1.05 : 1.0)
-                Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                scale: Settings.reduceMotion ? 1.0 : (cardMa.pressed ? 0.96 : (hovered ? 1.05 : 1.0))
+                Behavior on scale { NumberAnimation { duration: Settings.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
 
                 // Stacked second-window card peek behind multi-window apps.
                 Rectangle {
