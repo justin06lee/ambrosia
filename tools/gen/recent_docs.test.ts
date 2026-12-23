@@ -54,4 +54,17 @@ describe("Ambrosia menu Recent Items Documents XBEL parser", () => {
         expect(docs.map((d: { name: string }) => d.name)).toEqual(["dup.txt", "A&lt;B.txt"]);
         expect(docs[1].path).toBe("/home/justin/Docs/A&lt;B.txt");
     });
+
+    test("ignores invalid surrogate/control numeric entities and deduplicates trailing-slash paths", () => {
+        const xml = `<xbel>
+  <bookmark href="file:///home/justin/Projects/" visited="2026-12-22T03:00:00Z"/>
+  <bookmark href="file:///home/justin/Projects" visited="2026-12-22T05:00:00Z"/>
+  <bookmark href="file:///home/justin/Safe&#xD800;&#x07;Doc.txt" visited="2026-12-22T01:00:00Z"/>
+</xbel>`;
+        const docs = parseRecentXbel(xml, 10);
+        expect(docs.length).toBe(2);
+        expect(docs[0].name).toBe("Projects");
+        expect(docs[0].path).toBe("/home/justin/Projects");
+        expect(docs[1].name).toBe("Safe&#xD800;&#x07;Doc.txt");
+    });
 });

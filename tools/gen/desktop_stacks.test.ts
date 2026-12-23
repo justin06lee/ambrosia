@@ -157,6 +157,7 @@ describe("Desktop Stacks & Mounted External Drives", () => {
         const mpArr = JSON.stringify({
             blockdevices: [{ name: "sdb", rm: true, tran: "usb", children: [
                 { name: "sdb1", mountpoints: ["/run/media/u/Thumb"], label: "Thumb", size: "64G" },
+                { name: "sdb2", mountpoint: "[SWAP]", label: "USB_SWAP", size: "4G" },
             ]}],
         });
         expect(Stacks.parseExternalDrives(mpArr).map((d: any) => d.name)).toEqual(["Thumb"]);

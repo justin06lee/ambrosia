@@ -7,7 +7,9 @@ function decodeXmlEntities(str) {
     return str.replace(/&(#[xX][0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g, (all, name) => {
         if (name[0] === "#") {
             const cp = name[1] === "x" || name[1] === "X" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
-            return Number.isFinite(cp) && cp > 0 && cp <= 0x10FFFF ? String.fromCodePoint(cp) : all;
+            if (!Number.isFinite(cp) || cp < 0x20 || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF))
+                return all;
+            return String.fromCodePoint(cp);
         }
         return XML_ENTITIES[name] ?? all;
     });
@@ -55,9 +57,9 @@ export function parseRecentXbel(xml, limit = 10) {
         const slash = cleanPath.lastIndexOf("/");
         const name = slash >= 0 ? cleanPath.slice(slash + 1) : cleanPath;
         if (!name) continue;
-        const prev = byPath.get(path);
+        const prev = byPath.get(cleanPath);
         if (!prev || ts > prev.ts)
-            byPath.set(path, { name, path, uri, ts });
+            byPath.set(cleanPath, { name, path: cleanPath, uri, ts });
     }
     const entries = Array.from(byPath.values());
     entries.sort((a, b) => b.ts - a.ts);

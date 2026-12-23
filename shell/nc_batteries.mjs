@@ -31,9 +31,9 @@ function defaultLabel(kind) {
 
 function formatUpowerTime(raw) {
     if (!raw) return "";
-    const m = String(raw).trim().match(/^(\d+(?:\.\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)/i);
+    const m = String(raw).trim().match(/^(\d+(?:[.,]\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)/i);
     if (!m) return "";
-    const v = parseFloat(m[1]);
+    const v = parseFloat(m[1].replace(",", "."));
     if (!Number.isFinite(v) || v <= 0) return "";
     const u = m[2].toLowerCase();
     const totalMin = u.startsWith("h") ? Math.round(v * 60)
@@ -191,10 +191,10 @@ export function parseSignificantEnergy(psOutput, thresholdPct = 12, limit = 3) {
     for (const line of psOutput.split(/\r?\n/)) {
         const trimmed = line.trim();
         if (!trimmed) continue;
-        const m = trimmed.match(/^(.+?)\s+(\d+(?:\.\d+)?)$/);
+        const m = trimmed.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)$/);
         if (!m) continue;
         const rawName = m[1].trim();
-        const cpu = parseFloat(m[2]);
+        const cpu = parseFloat(m[2].replace(",", "."));
         if (!Number.isFinite(cpu) || cpu <= 0) continue;
         const low = rawName.toLowerCase();
         if (ignore.has(low) || low.startsWith("kworker/") || low.startsWith("ksoftirqd/"))
