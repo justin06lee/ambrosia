@@ -77,8 +77,8 @@ Window {
         anchors.fill: parent
         radius: 14
         color: win.dark ? "#242222" : "#ffffff"
-        border.width: 0.5
-        border.color: win.dark ? "#474646" : "#d8d8d8"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (win.dark ? "#9a9a9a" : "#444444") : (win.dark ? "#474646" : "#d8d8d8")
         clip: true
 
         Rectangle {
@@ -120,7 +120,7 @@ Window {
                         }
                     }
                     Text {
-                        visible: lightHover.hovered
+                        visible: lightHover.hovered || (Theme.differentiateWithoutColor && closeLight.lit)
                         anchors.centerIn: parent
                         text: "×"
                         font.pixelSize: 8
@@ -154,8 +154,8 @@ Window {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                height: 0.5
-                color: win.dark ? "#363634" : "#e8e8e8"
+                height: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+                color: (Theme.increaseContrast || Theme.showBorders) ? (win.dark ? "#7d7c7a" : "#8c8c8c") : (win.dark ? "#363634" : "#e8e8e8")
             }
         }
 

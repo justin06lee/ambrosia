@@ -26,7 +26,7 @@ Rectangle {
     radius: 16
     color: Theme.dark ? "#3f3e3e" : "#fefefe"
     border.width: 1
-    border.color: Theme.increaseContrast ? (Theme.dark ? "#a4a2a2" : "#8c8c8c") : (Theme.dark ? "#6d6b6b" : "#f0f0f0")
+    border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#a4a2a2" : "#8c8c8c") : (Theme.dark ? "#6d6b6b" : "#f0f0f0")
 
     Platform.Menu {
         id: editMenu
@@ -160,10 +160,20 @@ Rectangle {
         renderType: Text.NativeRendering
     }
     Rectangle {
+        id: tagsBox
         x: 70.5; y: root.yShift + 52; width: 230.5; height: 24; radius: 7
         color: root.tagsFill
         border.width: 1
-        border.color: root.fieldBorder
+        border.color: tagsInput.activeFocus ? root.focusInner : root.fieldBorder
+        Rectangle {
+            visible: tagsInput.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: 10
+            color: "transparent"
+            border.width: 3
+            border.color: root.focusOuter
+        }
         TextInput {
             id: tagsInput
             x: 8; y: 0; width: parent.width - 16; height: parent.height
@@ -179,6 +189,7 @@ Rectangle {
             selectByMouse: true
             clip: true
             KeyNavigation.backtab: nameInput
+            KeyNavigation.tab: whereBtn.enabled ? whereBtn : lockBtn
             onAccepted: root.committed()
             Keys.onEscapePressed: root.cancelled()
             Keys.onPressed: event => {
@@ -207,8 +218,36 @@ Rectangle {
         renderType: Text.NativeRendering
     }
     Rectangle {
+        id: whereBtn
         x: 71.5; y: root.yShift + 85; width: 196.5; height: 24; radius: 6
         color: root.ctrlFill
+        enabled: root.canMove
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.fieldBorder
+        activeFocusOnTab: root.canMove
+        KeyNavigation.backtab: tagsInput
+        KeyNavigation.tab: lockBtn
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: "Where: " + root.locationLabel
+        Keys.onSpacePressed: if (root.canMove) root.locationClicked()
+        Keys.onReturnPressed: if (root.canMove) root.locationClicked()
+        Keys.onDownPressed: if (root.canMove) root.locationClicked()
+        Keys.onEscapePressed: root.cancelled()
+        Keys.onPressed: event => {
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                root.cancelled();
+                event.accepted = true;
+            }
+        }
+        Rectangle {
+            visible: whereBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: 9
+            color: "transparent"
+            border.width: 3
+            border.color: root.focusOuter
+        }
 
         // Blue folder icon matching macOS 27.3 Where popup
         Canvas {
@@ -284,9 +323,34 @@ Rectangle {
 
     // Padlock toggle
     Canvas {
+        id: lockBtn
         x: 282; y: root.yShift + 88; width: 16; height: 16
         property bool isLocked: root.locked
         property color ink: Theme.dark ? "#838282" : "#a8a8a8"
+        activeFocusOnTab: true
+        KeyNavigation.backtab: whereBtn.enabled ? whereBtn : tagsInput
+        KeyNavigation.tab: nameInput
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: "Locked"
+        Accessible.checked: root.locked
+        Keys.onSpacePressed: { root.locked = !root.locked; root.lockToggled(root.locked); }
+        Keys.onReturnPressed: { root.locked = !root.locked; root.lockToggled(root.locked); }
+        Keys.onEscapePressed: root.cancelled()
+        Keys.onPressed: event => {
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                root.cancelled();
+                event.accepted = true;
+            }
+        }
+        Rectangle {
+            visible: lockBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: 5
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusOuter
+        }
         onIsLockedChanged: requestPaint()
         onInkChanged: requestPaint()
         onPaint: {
