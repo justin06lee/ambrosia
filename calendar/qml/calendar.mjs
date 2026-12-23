@@ -1559,7 +1559,7 @@ export function reminderDeleted(text, id, uid, now) {
 // How many events each day from one day to another has, for the days
 // that have any: { "2026-12-10": 2 }.
 export function busyDays(calendars, from, to, hidden) {
-    const out = {};
+    const out = Object.create(null);
     for (const each of shown(calendars, from, to, hidden)) {
         for (let day = each.start.date < from ? from : each.start.date; day <= each.last && day <= to; day = addDays(day, 1))
             out[day] = (out[day] ?? 0) + 1;
@@ -2023,7 +2023,7 @@ export function buildPrintModel(view, day, today, calendars, hidden, reminderLis
     if (view === "month") {
         const wks = monthWeeks(day, firstWeekday);
         const all = collect(wks[0][0], wks[5][6]);
-        const byDay = {};
+        const byDay = Object.create(null);
         for (const ev of all) {
             const first = ev.start.date < wks[0][0] ? wks[0][0] : ev.start.date;
             const last = lastDay(ev) > wks[5][6] ? wks[5][6] : lastDay(ev);
@@ -2059,7 +2059,7 @@ export function buildPrintModel(view, day, today, calendars, hidden, reminderLis
         const from = String(yr).padStart(4, "0") + "-01-01";
         const to = String(yr).padStart(4, "0") + "-12-31";
         const busySet = busyDays(calendars, from, to, hidden);
-        const busy = {};
+        const busy = Object.create(null);
         for (const d of Object.keys(busySet))
             busy[d] = true;
         return {
