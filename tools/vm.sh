@@ -41,8 +41,8 @@ boot() {
   local flash=()
   if [[ $firmware == uefi ]]; then
     [[ -f "$vm/vars.fd" ]] || cp /usr/share/edk2/x64/OVMF_VARS.4m.fd "$vm/vars.fd"
-    flash=(-drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd
-      -drive if=pflash,format=raw,file="$vm/vars.fd")
+    flash=(-drive "if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd"
+      -drive "if=pflash,format=raw,file=$vm/vars.fd")
   fi
   rm -f "$monitor"
   qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp "${VM_CPUS:-4}" -m "${VM_MEM:-6G}" \

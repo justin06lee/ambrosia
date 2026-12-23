@@ -35,10 +35,10 @@ cp -- "$build/ambrosia_glass.so" "$N/plugins/kwin/effects/plugins/"
 cp -- "$build/libambrosiaglass.so" "$root/glass/qml/qmldir" "$N/qml/org/ambrosia/glass/"
 # The checkout's Theme too, ahead of an installed one: the shell and the
 # effect must be of one design.
-cp -r -- "$root/dist/qml/Ambrosia" "$N/qml/Ambrosia"
+cp -R -- "$root/dist/qml/Ambrosia" "$N/qml/Ambrosia"
 # The shell finds its wallpapers beside itself: the test picture under
 # both names. -L: the shell borrows files by symlink.
-cp -rL -- "$root/shell" "$N/shell"
+cp -RL -- "$root/shell" "$N/shell"
 if [ -n "${GLASS_WALLPAPER:-}" ]; then
   cp -- "$GLASS_WALLPAPER" "$N/wallpapers/nectar-day.png"
 else

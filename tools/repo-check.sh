@@ -24,7 +24,7 @@ grep -v '^#' /etc/pacman.d/ambrosia-mirrorlist
 
 section "The signing key in pacman's keyring"
 pacman-key --list-keys "$key" || fail "pacman doesn't have the key"
-gpg --homedir /etc/pacman.d/gnupg --with-colons --list-keys "$key" 2>/dev/null | grep -q '^pub:f:' || fail "the key isn't trusted"
+grep -q '^pub:f:' < <(gpg --homedir /etc/pacman.d/gnupg --with-colons --list-keys "$key" 2>/dev/null) || fail "the key isn't trusted"
 
 section "Installed before"
 pacman -Q "${ours[@]}"
@@ -45,7 +45,7 @@ for p in "${ours[@]}"; do
   [[ -n "$repo" && "$installed" == "$repo" ]] || fail "$p isn't the repo's version"
 done
 [[ "$before" != "$(pacman -Q "${ours[@]}")" ]] || fail "nothing was upgraded: publish packages newer than the image's"
-pacman -Qi quickshell | grep -q 'quickshell-dbusmenu-source' || fail "quickshell isn't our build"
+grep -q 'quickshell-dbusmenu-source' < <(pacman -Qi quickshell) || fail "quickshell isn't our build"
 
 section "Install from the repo into an empty cache"
 cache=$(mktemp -d /tmp/ambrosia-fresh-cache.XXXXXX)
