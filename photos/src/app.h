@@ -69,6 +69,8 @@ public:
     Q_INVOKABLE bool setDesktopPicture(const QString &path) const;
     // File ▸ Share: Mail, Messages, Notes.
     Q_INVOKABLE void share(const QString &target, const QStringList &paths) const;
+    // Image ▸ Copy Subject: lifts subject from background as a transparent PNG to clipboard.
+    Q_INVOKABLE bool copySubject(const QString &path) const;
     // While a slideshow plays, the screen neither dims nor locks
     // (org.freedesktop.ScreenSaver, as a film's player asks).
     Q_INVOKABLE void stayAwake(bool on);
