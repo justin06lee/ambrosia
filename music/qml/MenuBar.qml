@@ -115,6 +115,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Zoom"; onTriggered: bar.win.visibility === Window.Maximized ? bar.win.showNormal() : bar.win.showMaximized() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.win.miniPlayer ? "Switch to Full Player" : "Switch to MiniPlayer"; shortcut: "Ctrl+Shift+M"; onTriggered: bar.win.toggleMiniPlayer() }
+        Platform.MenuItem { text: bar.win.fullScreenPlayerOpen ? "Exit Full-Screen Player" : "Full-Screen Player"; shortcut: "Ctrl+Shift+F"; onTriggered: bar.win.toggleFullScreenPlayer() }
         Platform.MenuItem { text: "Equalizer Presets…"; shortcut: "Ctrl+Alt+E"; onTriggered: bar.win.openEQPresets() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.win.visualizerOpen ? "Hide Visualizer" : "Visualizer"; shortcut: "Ctrl+T"; onTriggered: bar.win.toggleVisualizer() }
