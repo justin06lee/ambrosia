@@ -16,11 +16,12 @@ RATE = 24000
 CHUNK = 1200  # 50 ms per chunk
 
 
-def make_generator(kind: str, volume: float, seed: int | None = None):
+def make_generator(kind: str, volume: float, seed: int | None = None, eq: str = "Off"):
     rng = random.Random(seed)
     vol = max(0.0, min(1.0, float(volume)))
     gain = vol * vol * 0.42  # perceptual loudness curve, safe headroom
     name = (kind or "Rain").strip().lower()
+    eq_mode = (eq or "Off").strip().lower()
 
     # Shared per-channel filter states (left, right)
     b0 = [0.0, 0.0]
@@ -28,6 +29,7 @@ def make_generator(kind: str, volume: float, seed: int | None = None):
     b2 = [0.0, 0.0]
     brown = [0.0, 0.0]
     lp = [0.0, 0.0]
+    eq_lp = [0.0, 0.0]
     drop_env = [0.0, 0.0]
     drop_phase = [0.0, 0.0]
     drop_freq = [1800.0, 2100.0]
@@ -83,6 +85,19 @@ def make_generator(kind: str, volume: float, seed: int | None = None):
                         drop_env[ch] *= 0.992
                     s = p * 0.82 + drop * 0.45
 
+                if eq_mode == "warm":
+                    eq_lp[ch] = eq_lp[ch] * 0.86 + s * 0.14
+                    s = eq_lp[ch] * 1.25 + (s - eq_lp[ch]) * 0.45
+                elif eq_mode == "soft":
+                    eq_lp[ch] = eq_lp[ch] * 0.78 + s * 0.22
+                    s = eq_lp[ch] * 1.05 + (s - eq_lp[ch]) * 0.65
+                elif eq_mode == "crisp":
+                    eq_lp[ch] = eq_lp[ch] * 0.82 + s * 0.18
+                    s = eq_lp[ch] * 0.75 + (s - eq_lp[ch]) * 1.45
+                elif eq_mode == "balanced":
+                    eq_lp[ch] = eq_lp[ch] * 0.84 + s * 0.16
+                    s = eq_lp[ch] * 1.0 + (s - eq_lp[ch]) * 1.05
+
                 val = max(-0.98, min(0.98, s * gain))
                 buf[i * 2 + ch] = int(val * 32767.0)
         return buf.tobytes()
@@ -94,11 +109,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--kind", default="Rain")
     ap.add_argument("--volume", type=float, default=0.6)
+    ap.add_argument("--eq", default="Off")
     ap.add_argument("--frames", type=int, default=0, help="If >0, emit exactly N frames and exit")
     ap.add_argument("--seed", type=int, default=None)
     args = ap.parse_args()
 
-    gen = make_generator(args.kind, args.volume, args.seed)
+    gen = make_generator(args.kind, args.volume, args.seed, args.eq)
     out = sys.stdout.buffer
     remaining = args.frames
     try:

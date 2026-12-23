@@ -1335,12 +1335,12 @@ Page {
     Sheet {
         id: bgSoundSheet
         settings: page.settings
-        sheetWidth: 380
+        sheetWidth: 400
         below: 20
         onAccepted: close()
         Label {
             font.weight: 600
-            text: qsTr("Background Sound")
+            text: qsTr("Background Sounds")
         }
         Box {
             width: parent.width
@@ -1357,6 +1357,34 @@ Page {
                     ]
                     current: Preferences.all.bgSoundKind ?? "Rain"
                     onChosen: (v) => Preferences.set("bgSoundKind", v)
+                }
+            }
+            FormRow {
+                label: qsTr("Equalizer")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Off"), value: "Off" },
+                        { text: qsTr("Balanced"), value: "Balanced" },
+                        { text: qsTr("Warm"), value: "Warm" },
+                        { text: qsTr("Soft"), value: "Soft" },
+                        { text: qsTr("Crisp"), value: "Crisp" },
+                    ]
+                    current: Preferences.all.bgSoundEq ?? "Off"
+                    onChosen: (v) => Preferences.set("bgSoundEq", v)
+                }
+            }
+            FormRow {
+                label: qsTr("Timer")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Off"), value: "Off" },
+                        { text: qsTr("15 minutes"), value: "15 minutes" },
+                        { text: qsTr("30 minutes"), value: "30 minutes" },
+                        { text: qsTr("1 hour"), value: "1 hour" },
+                        { text: qsTr("2 hours"), value: "2 hours" },
+                    ]
+                    current: Preferences.all.bgSoundTimer ?? "Off"
+                    onChosen: (v) => Preferences.set("bgSoundTimer", v)
                 }
             }
         }
