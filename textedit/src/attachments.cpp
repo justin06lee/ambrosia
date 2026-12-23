@@ -21,6 +21,7 @@
 #include <QPainter>
 #include <QProcess>
 #include <QRandomGenerator>
+#include <QSaveFile>
 #include <QSet>
 #include <QTemporaryDir>
 #include <QTextBlock>
@@ -102,6 +103,8 @@ QImage pdfPage(const QByteArray &bytes)
     if (page.isNull())
         return {};
     QImage image(page.size(), QImage::Format_RGB32);
+    if (image.isNull())
+        return {};
     image.fill(Qt::white);
     QPainter(&image).drawImage(0, 0, page);
     image.setDotsPerMeterX(qRound(144 / 0.0254));
@@ -165,7 +168,10 @@ QString read(const QString &path)
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
         return {};
-    return keep(file.readAll(), info.fileName());
+    const QByteArray bytes = file.read(largestFile + 1);
+    if (bytes.size() > largestFile)
+        return {};
+    return keep(bytes, info.fileName());
 }
 
 QString keep(const QImage &image, const QString &name)
@@ -395,17 +401,27 @@ bool Editor::openAttachment(int at) const
     if (!kept)
         return false;
     static QTemporaryDir folder;
-    const QString name = names().value(id, Attachments::nameOf(format));
+    QString name = names().value(id, Attachments::nameOf(format));
+    name.replace(QLatin1Char('/'), QLatin1Char(':'));
+    name.replace(QLatin1Char('\\'), QLatin1Char(':'));
+    if (name.isEmpty() || name == QLatin1String(".") || name == QLatin1String("..") || name.startsWith(QLatin1Char('.')))
+        name = QStringLiteral("Attachment") + (name.startsWith(QLatin1Char('.')) ? name : QString());
     const QString inside = folder.path() + QLatin1Char('/') + id.left(12);
     if (!folder.isValid() || name.isEmpty() || !QDir().mkpath(inside))
         return false;
-    QFile file(inside + QLatin1Char('/') + name);
-    if (!file.exists()) {
-        if (!file.open(QIODevice::WriteOnly) || file.write(kept->bytes) != kept->bytes.size())
+    const QString outPath = inside + QLatin1Char('/') + name;
+    if (!QFile::exists(outPath)) {
+        QSaveFile sf(outPath);
+        if (!sf.open(QIODevice::WriteOnly))
             return false;
-        file.close();
+        if (sf.write(kept->bytes) != kept->bytes.size()) {
+            sf.cancelWriting();
+            return false;
+        }
+        if (!sf.commit())
+            return false;
     }
-    return QProcess::startDetached(QStringLiteral("xdg-open"), {file.fileName()});
+    return QProcess::startDetached(QStringLiteral("xdg-open"), {outPath});
 }
 
 QHash<QString, QString> Editor::names() const
@@ -422,12 +438,12 @@ QHash<QString, QString> Editor::names() const
             const QString id = Attachments::idOf(format);
             if (id.isEmpty() || named.contains(id))
                 continue;
-            QString name = Attachments::nameOf(format).replace(QLatin1Char('/'), QLatin1Char(':'));
+            QString name = Attachments::nameOf(format).replace(QLatin1Char('/'), QLatin1Char(':')).replace(QLatin1Char('\\'), QLatin1Char(':'));
             if (name.isEmpty() || name.startsWith(QLatin1Char('.')))
                 name = QStringLiteral("Attachment") + name;
             const int dot = name.lastIndexOf(QLatin1Char('.'));
             const QString stem = dot > 0 ? name.left(dot) : name, suffix = dot > 0 ? name.mid(dot) : QString();
-            for (int n = 1; taken.contains(name.toLower()); ++n)
+            for (int n = 1; taken.contains(name.toLower()) && n < 10000; ++n)
                 name = stem + QLatin1Char(' ') + QString::number(n) + suffix;
             taken.insert(name.toLower());
             named.insert(id, name);
