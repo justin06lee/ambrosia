@@ -49,7 +49,11 @@ Platform.MenuBar {
             enabled: (bar.notes.folderNames ?? []).includes(bar.notes.folder ?? "") && (bar.notes.folder ?? "") !== "Notes" && (bar.notes.folder ?? "") !== ".deleted"
             onTriggered: bar.notes.newSubfolder(bar.notes.folder)
         }
-        Platform.MenuItem { text: "New Smart Folder…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.notes.act("newSmartFolder", bar.notes.newSmartFolder) }
+        Platform.MenuItem {
+            text: (bar.notes.selectedTags ?? []).length > 0 ? "Create Smart Folder…" : "New Smart Folder…"
+            shortcut: "Ctrl+Alt+N"
+            onTriggered: bar.notes.act("newSmartFolder", () => (bar.notes.selectedTags ?? []).length > 0 ? bar.notes.newSmartFolderFromTags(bar.notes.selectedTags) : bar.notes.newSmartFolder())
+        }
         Platform.MenuItem {
             text: "Edit Smart Folder…"
             visible: String(bar.notes.folder ?? "").startsWith("smart:")

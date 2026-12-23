@@ -179,6 +179,8 @@ Item {
                             sidebar.window.focusSidebar();
                             if (mouse.button === Qt.RightButton) {
                                 folderMenu.about = row.modelData.fixed ? "" : row.modelData.key;
+                                folderMenu.aboutDeleted = row.modelData.key === ".deleted";
+                                folderMenu.aboutDeletedCount = row.modelData.count ?? 0;
                                 folderMenu.aboutSmart = !!row.modelData.smart;
                                 folderMenu.aboutSmartId = row.modelData.id ?? "";
                                 folderMenu.open();
@@ -323,6 +325,8 @@ Item {
         // The folder it is about, or none (a click on nothing, or on one
         // that can't be changed).
         property string about: ""
+        property bool aboutDeleted: false
+        property int aboutDeletedCount: 0
         property bool aboutSmart: false
         property string aboutSmartId: ""
         Platform.MenuItem { text: "New Folder"; onTriggered: sidebar.window.newFolder() }
@@ -332,6 +336,13 @@ Item {
             onTriggered: sidebar.window.newSubfolder(folderMenu.about)
         }
         Platform.MenuItem { text: "New Smart Folder…"; onTriggered: sidebar.window.newSmartFolder() }
+        Platform.MenuSeparator { visible: folderMenu.aboutDeleted }
+        Platform.MenuItem {
+            visible: folderMenu.aboutDeleted
+            text: "Delete All…"
+            enabled: folderMenu.aboutDeletedCount > 0
+            onTriggered: sidebar.window.deleteAllInTrash()
+        }
         Platform.MenuSeparator { visible: folderMenu.about !== "" }
         Platform.MenuItem {
             visible: folderMenu.aboutSmart
@@ -353,6 +364,12 @@ Item {
     Platform.Menu {
         id: tagMenu
         property string about: ""
+        Platform.MenuItem {
+            text: "Create Smart Folder…"
+            enabled: tagMenu.about !== ""
+            onTriggered: sidebar.window.newSmartFolderFromTags([tagMenu.about])
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Rename Tag…"
             onTriggered: sidebar.window.renameTag(tagMenu.about)
