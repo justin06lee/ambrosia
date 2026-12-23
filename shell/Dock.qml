@@ -200,7 +200,9 @@ PanelWindow {
     }
     function stackIconFor(name, path, isDir) {
         if (isDir) return Quickshell.iconPath("folder", "inode-directory");
-        const ext = (name || "").toLowerCase().split(".").pop();
+        const lower = String(name || "").toLowerCase();
+        const dot = lower.lastIndexOf(".");
+        const ext = dot > 0 ? lower.slice(dot + 1) : "";
         if (["png", "jpg", "jpeg", "webp", "gif", "bmp", "svg"].includes(ext))
             return FileKinds.url(path);
         const byExt = {
@@ -212,7 +214,8 @@ PanelWindow {
             mp3: "audio-mpeg", wav: "audio-x-wav", flac: "audio-flac",
             mp4: "video-mp4", mov: "video-quicktime", mkv: "video-x-matroska",
         };
-        return Quickshell.iconPath(byExt[ext] || "text-x-generic", "text-x-generic");
+        const iconName = ext && Object.prototype.hasOwnProperty.call(byExt, ext) ? byExt[ext] : "text-x-generic";
+        return Quickshell.iconPath(iconName, "text-x-generic");
     }
     function folderNameFor(path) {
         const clean = String(path || "").replace(/\/+$/, "");
@@ -226,14 +229,15 @@ PanelWindow {
         const home = Quickshell.env("HOME") || "";
         if (clean === home) return Quickshell.iconPath("user-home", "folder");
         const base = clean.slice(clean.lastIndexOf("/") + 1).toLowerCase();
-        const named = ({
-            documents: "folder-documents",
-            desktop: "user-desktop",
-            pictures: "folder-pictures",
-            music: "folder-music",
-            videos: "folder-videos",
-            downloads: "folder-download",
-        })[base];
+        let named = "";
+        switch (base) {
+        case "documents": named = "folder-documents"; break;
+        case "desktop": named = "user-desktop"; break;
+        case "pictures": named = "folder-pictures"; break;
+        case "music": named = "folder-music"; break;
+        case "videos": named = "folder-videos"; break;
+        case "downloads": named = "folder-download"; break;
+        }
         return Quickshell.iconPath(named || "folder", "folder");
     }
     function togglePinnedFolder(path) {
