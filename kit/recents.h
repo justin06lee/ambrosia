@@ -93,7 +93,11 @@ inline void kitWriteRecents(const QString &app, const QStringList &files)
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
         return;
-    file.write(QJsonDocument(QJsonObject{{QStringLiteral("files"), QJsonArray::fromStringList(files)}}).toJson(QJsonDocument::Compact));
+    const QByteArray payload = QJsonDocument(QJsonObject{{QStringLiteral("files"), QJsonArray::fromStringList(files)}}).toJson(QJsonDocument::Compact);
+    if (file.write(payload) != payload.size()) {
+        file.cancelWriting();
+        return;
+    }
     file.commit();
 }
 
