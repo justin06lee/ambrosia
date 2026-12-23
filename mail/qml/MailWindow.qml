@@ -134,6 +134,15 @@ Window {
         const f = win.activeFocusItem;
         return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
     }
+    function speechText() {
+        const f = activeTextField();
+        if (f && String(f.selectedText || "").trim() !== "")
+            return String(f.selectedText).trim();
+        if (!currentMsg || !currentMsg.id) return "";
+        const subj = String(currentMsg.subject || "").trim();
+        const body = String(currentMsg.body || "").trim();
+        return [subj, body].filter(s => s !== "").join(". ");
+    }
     function focusSearch() {
         searchOpen = true;
         Qt.callLater(() => { searchInput.forceActiveFocus(); searchInput.selectAll(); });

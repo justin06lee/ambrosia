@@ -106,6 +106,20 @@ Platform.MenuBar {
             onTriggered: { const f = bar.win.activeTextField(); if (f) f.selectAll(); }
         }
         Platform.MenuSeparator {}
+        Platform.Menu {
+            title: "Speech"
+            Platform.MenuItem {
+                text: "Start Speaking"
+                enabled: bar.win.speechText() !== ""
+                onTriggered: App.speak(bar.win.speechText())
+            }
+            Platform.MenuItem {
+                text: "Stop Speaking"
+                enabled: App.speaking
+                onTriggered: App.stopSpeaking()
+            }
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Find…"
             shortcut: "Ctrl+F"
