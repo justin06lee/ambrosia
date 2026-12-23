@@ -70,6 +70,19 @@ Rectangle {
         signal moved(real v)
         width: parent ? parent.width : 236
         height: 36
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Slider
+        Accessible.name: sr.label
+        Keys.onLeftPressed: event => {
+            const step = (sr.maxVal - sr.minVal) * 0.05;
+            sr.moved(Math.round(Math.max(sr.minVal, sr.value - step) * 100) / 100);
+            event.accepted = true;
+        }
+        Keys.onRightPressed: event => {
+            const step = (sr.maxVal - sr.minVal) * 0.05;
+            sr.moved(Math.round(Math.min(sr.maxVal, sr.value + step) * 100) / 100);
+            event.accepted = true;
+        }
 
         Label {
             x: 0; y: 0
@@ -96,13 +109,13 @@ Rectangle {
                 color: panel.dark ? "#444342" : "#d4d4d4"
             }
             Rectangle {
-                readonly property real frac: Math.max(0, Math.min(1, (sr.value - sr.minVal) / (sr.maxVal - sr.minVal)))
+                readonly property real frac: Math.max(0, Math.min(1, (sr.value - sr.minVal) / Math.max(1e-6, sr.maxVal - sr.minVal)))
                 x: frac * (parent.width - width)
                 anchors.verticalCenter: parent.verticalCenter
                 width: 12; height: 12; radius: 6
                 color: "#ffffff"
-                border.width: 0.5
-                border.color: panel.dark ? "#666666" : "#bdbdbd"
+                border.width: sr.activeFocus ? 1.5 : 0.5
+                border.color: sr.activeFocus ? Theme.accent.bg : (panel.dark ? "#666666" : "#bdbdbd")
             }
             MouseArea {
                 anchors.fill: parent
@@ -140,6 +153,9 @@ Rectangle {
                         height: parent.height
                         radius: 5
                         color: panel.tab === modelData.id ? (panel.dark ? "#545352" : "#ffffff") : "transparent"
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: modelData.label
+                        Accessible.checked: panel.tab === modelData.id
                         Label {
                             anchors.centerIn: parent
                             text: modelData.label
@@ -178,6 +194,9 @@ Rectangle {
                     width: 15; height: 15; radius: 4
                     anchors.verticalCenter: parent.verticalCenter
                     color: panel.params.bw ? Theme.accent.bg : (panel.dark ? "#403f3e" : "#dcdcdc")
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.name: "Black & White"
+                    Accessible.checked: !!panel.params.bw
                     Label { visible: !!panel.params.bw; anchors.centerIn: parent; text: "✓"; font.pixelSize: 10; font.weight: 700; color: "#ffffff" }
                     MouseArea { anchors.fill: parent; onClicked: panel.commitPatch({ bw: !panel.params.bw }) }
                 }
