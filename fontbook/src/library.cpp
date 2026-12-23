@@ -21,6 +21,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <sys/stat.h>
 
 #include <fontconfig/fontconfig.h>
 #include <fontconfig/fcfreetype.h>
@@ -260,9 +261,18 @@ QString embedding(FT_Face face)
 }
 
 // The same bytes in both files (bounded to real font file sizes).
+bool isRegularPath(const QString &path)
+{
+    const QByteArray native = QFile::encodeName(path);
+    struct stat st {};
+    return !native.isEmpty() && ::stat(native.constData(), &st) == 0 && S_ISREG(st.st_mode);
+}
+
 bool sameFile(const QString &a, const QString &b)
 {
     static constexpr qint64 kMaxFontCompareBytes = 128 << 20;
+    if (!isRegularPath(a) || !isRegularPath(b))
+        return false;
     QFile first(a), second(b);
     if (!first.open(QIODevice::ReadOnly) || !second.open(QIODevice::ReadOnly))
         return false;
@@ -990,7 +1000,7 @@ QVariantMap Library::validate(const QStringList &files) const
             if (!issues.contains(msg))
                 issues << msg;
         };
-        if (!fi.exists() || !fi.isReadable() || fi.size() == 0) {
+        if (!fi.exists() || !fi.isReadable() || fi.size() == 0 || !isRegularPath(path)) {
             addError(QStringLiteral("Font file is missing, unreadable, or empty."));
         } else if (!freetype()) {
             addError(QStringLiteral("FreeType library failed to initialize."));
