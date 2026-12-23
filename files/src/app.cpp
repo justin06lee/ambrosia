@@ -398,7 +398,11 @@ void App::keep()
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
         return;
-    file.write(QJsonDocument(QJsonObject{{QStringLiteral("windows"), windows}}).toJson());
+    const QByteArray payload = QJsonDocument(QJsonObject{{QStringLiteral("windows"), windows}}).toJson();
+    if (file.write(payload) != payload.size()) {
+        file.cancelWriting();
+        return;
+    }
     file.commit();
 }
 
@@ -780,8 +784,11 @@ bool App::toggleDockFolder(const QUrl &url) const
     QSaveFile out(settingsPath);
     if (!out.open(QIODevice::WriteOnly))
         return false;
-    if (out.write(QJsonDocument(obj).toJson()) < 0)
+    const QByteArray payload = QJsonDocument(obj).toJson();
+    if (out.write(payload) != payload.size()) {
+        out.cancelWriting();
         return false;
+    }
     return out.commit();
 }
 

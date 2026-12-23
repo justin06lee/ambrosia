@@ -1124,7 +1124,14 @@ const char Magic[8] = {'A', 'M', 'B', 'I', 'D', 'X', '0', '1'};
 
 struct Writer {
     QSaveFile &f;
-    void raw(const void *p, size_t n) { f.write(static_cast<const char *>(p), qint64(n)); }
+    bool ok = true;
+    void raw(const void *p, size_t n)
+    {
+        if (!ok || n == 0)
+            return;
+        if (f.write(static_cast<const char *>(p), qint64(n)) != qint64(n))
+            ok = false;
+    }
     void u64(quint64 v) { raw(&v, 8); }
     void str(const std::string &s) { u64(s.size()); raw(s.data(), s.size()); }
     template<typename T>
@@ -1216,6 +1223,10 @@ void Index::Core::write()
         out.raw(v, sizeof v);
     }
     out.u64(tree.gone);
+    if (!out.ok) {
+        file.cancelWriting();
+        return;
+    }
     if (file.commit())
         dirty = false;
 }

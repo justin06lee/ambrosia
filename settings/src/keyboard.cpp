@@ -214,8 +214,11 @@ void saveReplacementsObject(const QJsonObject &obj)
     QDir().mkpath(QFileInfo(path).path());
     QSaveFile out(path);
     if (out.open(QIODevice::WriteOnly)) {
-        out.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
-        out.commit();
+        const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
+        if (out.write(payload) == payload.size())
+            out.commit();
+        else
+            out.cancelWriting();
     }
 }
 }

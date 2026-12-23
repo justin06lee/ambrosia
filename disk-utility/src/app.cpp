@@ -20,6 +20,7 @@
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
+#include <QWindow>
 
 App *App::s_instance = nullptr;
 
@@ -181,6 +182,11 @@ void App::chooseImage()
         if (result == QDialog::Accepted && !dialog->selectedUrls().isEmpty())
             Q_EMIT imageChosen(dialog->selectedUrls().constFirst());
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -229,6 +235,11 @@ void App::chooseFolder(const QString &from)
         if (result == QDialog::Accepted && !dialog->selectedUrls().isEmpty() && dialog->selectedUrls().constFirst().isLocalFile())
             Q_EMIT folderChosen(dialog->selectedUrls().constFirst().toLocalFile());
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -262,9 +273,17 @@ void App::saveTextFile(const QString &suggestedName, const QString &content)
             return;
         QSaveFile out(dialog->selectedFiles().constFirst());
         if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            out.write(content.toUtf8());
-            out.commit();
+            const QByteArray payload = content.toUtf8();
+            if (out.write(payload) == payload.size())
+                out.commit();
+            else
+                out.cancelWriting();
         }
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }

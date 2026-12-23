@@ -97,10 +97,13 @@ void Tags::save() const
     QDir().mkpath(QFileInfo(storePath()).absolutePath());
     QSaveFile file(storePath());
     if (file.open(QIODevice::WriteOnly)) {
-        file.write(QJsonDocument(QJsonObject{{QStringLiteral("tags"), list},
-                                             {QStringLiteral("favorites"), QJsonArray::fromStringList(m_favorites)}})
-                       .toJson());
-        file.commit();
+        const QByteArray payload = QJsonDocument(QJsonObject{{QStringLiteral("tags"), list},
+                                                             {QStringLiteral("favorites"), QJsonArray::fromStringList(m_favorites)}})
+                                       .toJson();
+        if (file.write(payload) == payload.size())
+            file.commit();
+        else
+            file.cancelWriting();
     }
 }
 
