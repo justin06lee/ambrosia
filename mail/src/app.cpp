@@ -6,6 +6,7 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QClipboard>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -365,4 +366,10 @@ bool App::scheduleReminder(const QString &subject, const QString &sender, const 
         return false;
     QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
     return true;
+}
+
+void App::copyText(const QString &text) const
+{
+    if (auto *cb = QGuiApplication::clipboard())
+        cb->setText(text);
 }

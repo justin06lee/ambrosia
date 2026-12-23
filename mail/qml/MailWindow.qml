@@ -648,6 +648,7 @@ Window {
             rev: win.rev
             onSelectMailbox: key => { win.mailbox = key; win.selectedId = ""; }
             onAddAccountRequested: win.openAddAccount()
+            onExportMailboxRequested: win.exportCurrentMailbox()
         }
 
         // Pane 2: Message List (392 pt wide, matching macOS 26.6.2 Mail hairline at x=608 pt!)
@@ -914,13 +915,83 @@ Window {
                         id: mHover
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: win.selectMessage(mRow.modelData.id)
-                        onDoubleClicked: {
-                            if (win.mailbox === "drafts")
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onPressed: mouse => {
+                            if (mouse.button === Qt.RightButton) {
+                                win.selectMessage(mRow.modelData.id);
+                                msgContextMenu.open();
+                            }
+                        }
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.LeftButton)
+                                win.selectMessage(mRow.modelData.id);
+                        }
+                        onDoubleClicked: mouse => {
+                            if (mouse.button === Qt.LeftButton && win.mailbox === "drafts")
                                 win.openCompose(mRow.modelData.to, mRow.modelData.subject, mRow.modelData.body, mRow.modelData.id);
                         }
                     }
                 }
+            }
+
+            Platform.Menu {
+                id: msgContextMenu
+                onAboutToShow: win.menusOpen += 1
+                onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+                Platform.MenuItem { text: "Reply"; enabled: win.selectedId !== ""; onTriggered: win.replySelected(false) }
+                Platform.MenuItem { text: "Reply All"; enabled: win.selectedId !== ""; onTriggered: win.replySelected(true) }
+                Platform.MenuItem { text: "Forward"; enabled: win.selectedId !== ""; onTriggered: win.forwardSelected() }
+                Platform.MenuItem { text: "Redirect"; enabled: win.selectedId !== ""; onTriggered: win.redirectSelected() }
+                Platform.MenuItem { text: "Send Again"; enabled: win.selectedId !== ""; onTriggered: win.sendAgainSelected() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem {
+                    text: win.currentMsg.read ? "Mark as Unread" : "Mark as Read"
+                    enabled: win.selectedId !== ""
+                    onTriggered: win.toggleReadSelected()
+                }
+                Platform.MenuItem {
+                    text: win.currentMsg.flagged ? "Clear Flag" : "Flag"
+                    enabled: win.selectedId !== ""
+                    onTriggered: MailStore.toggleFlag(win.selectedId)
+                }
+                Platform.MenuItem {
+                    text: win.currentSenderIsVip ? "Remove Sender from VIPs" : "Add Sender to VIPs"
+                    enabled: win.selectedId !== ""
+                    onTriggered: win.toggleVipSelected()
+                }
+                Platform.Menu {
+                    title: "Remind Me"
+                    enabled: win.selectedId !== ""
+                    Platform.MenuItem { text: "In 1 Hour"; onTriggered: win.remindSelected("1h") }
+                    Platform.MenuItem { text: "Tonight"; onTriggered: win.remindSelected("tonight") }
+                    Platform.MenuItem { text: "Tomorrow"; onTriggered: win.remindSelected("tomorrow") }
+                    Platform.MenuItem { text: "Next Week"; onTriggered: win.remindSelected("nextWeek") }
+                }
+                Platform.MenuSeparator {}
+                Platform.Menu {
+                    title: "Move to"
+                    enabled: win.selectedId !== ""
+                    Platform.MenuItem { text: "Inbox"; enabled: win.mailbox !== "inbox"; onTriggered: { const next = win.nextAfterRemoving(win.selectedId); MailStore.moveMessage(win.selectedId, "inbox"); win.selectedId = next; } }
+                    Platform.MenuItem { text: "Archive"; enabled: win.mailbox !== "archive"; onTriggered: win.archiveSelected() }
+                    Platform.MenuItem { text: "Junk"; enabled: win.mailbox !== "junk"; onTriggered: win.junkSelected() }
+                    Platform.MenuItem { text: "Trash"; enabled: win.mailbox !== "trash"; onTriggered: win.deleteSelected() }
+                }
+                Platform.MenuItem { text: "Archive"; enabled: win.selectedId !== ""; onTriggered: win.archiveSelected() }
+                Platform.MenuItem { text: "Move to Junk"; enabled: win.selectedId !== ""; onTriggered: win.junkSelected() }
+                Platform.MenuItem { text: "Move to Trash"; enabled: win.selectedId !== ""; onTriggered: win.deleteSelected() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem {
+                    text: "Copy Subject"
+                    enabled: win.selectedId !== "" && String(win.currentMsg.subject || "") !== ""
+                    onTriggered: App.copyText(String(win.currentMsg.subject || ""))
+                }
+                Platform.MenuItem {
+                    text: "Copy Sender Address"
+                    enabled: win.selectedId !== "" && String(win.currentMsg.from || win.currentMsg.sender || "") !== ""
+                    onTriggered: App.copyText(String(win.currentMsg.from || win.currentMsg.sender || ""))
+                }
+                Platform.MenuItem { text: "Save As…"; enabled: win.selectedId !== ""; onTriggered: win.saveSelectedAs() }
+                Platform.MenuItem { text: "Print…"; enabled: win.selectedId !== ""; onTriggered: win.printSelected() }
             }
         }
 
