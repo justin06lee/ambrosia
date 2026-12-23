@@ -37,6 +37,8 @@ describe("Notification Center Calendar & Reminders widgets", () => {
         ]);
         expect(formatClock12("00:05")).toBe("12:05 AM");
         expect(formatClock12("12:00")).toBe("12:00 PM");
+        const events24 = parseTodayEvents([ics], "2026-12-22", true);
+        expect(events24[2].timeLabel).toBe("14:30");
     });
 
     test("extracts incomplete due-today and overdue reminders", () => {

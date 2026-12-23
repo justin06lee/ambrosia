@@ -74,7 +74,7 @@ function occursOnDate(startDate, rrule, targetDate) {
 }
 
 // Parse a list of raw calendar .ics strings and return events occurring on `todayIso` ("YYYY-MM-DD").
-export function parseTodayEvents(icsTexts, todayIso) {
+export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
     const out = [];
     for (const raw of icsTexts ?? []) {
         const lines = unfold(raw).split("\n");
@@ -94,7 +94,7 @@ export function parseTodayEvents(icsTexts, todayIso) {
                     out.push({
                         title: cur.title || "Untitled Event",
                         time: cur.start.time,
-                        timeLabel: formatClock12(cur.start.time),
+                        timeLabel: cur.start.time ? (clock24 ? cur.start.time : formatClock12(cur.start.time)) : "All day",
                         allDay: cur.start.time === "",
                         color: cur.color,
                     });
