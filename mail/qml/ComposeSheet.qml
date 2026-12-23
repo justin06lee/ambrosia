@@ -58,10 +58,11 @@ Rectangle {
         return false;
     }
 
-    function openWith(toAddr, subj, bodyText, dId, ccAddr) {
+    function openWith(toAddr, subj, bodyText, dId, ccAddr, bccAddr) {
         draftId = dId || "";
         toField.text = toAddr || "";
         ccField.text = ccAddr || "";
+        bccField.text = bccAddr || "";
         subjField.text = subj || "";
         bodyEdit.text = bodyText || "";
         errorText = "";
@@ -269,10 +270,12 @@ Rectangle {
                 }
             }
             FieldRow { id: ccRow; label: "Cc:"; warning: sheet.hasExternalAddress(text); property alias text: ccRow.input.text }
+            FieldRow { id: bccRow; visible: bccRow.text !== "" || (Prefs.autoCopySelf && Prefs.autoCopyKind === "bcc"); label: "Bcc:"; warning: sheet.hasExternalAddress(text); property alias text: bccRow.input.text }
             FieldRow { id: subjRow; label: "Subject:"; property alias text: subjRow.input.text }
 
             property alias toField: toRow.input
             property alias ccField: ccRow.input
+            property alias bccField: bccRow.input
             property alias subjField: subjRow.input
 
             Text {
