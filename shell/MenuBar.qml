@@ -330,15 +330,14 @@ PanelWindow {
             { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
             { text: Apps.activeFullScreen ? "Exit Full Screen" : "Enter Full Screen", shortcut: "⌃⌘F", enabled: any, action: () => Apps.fullScreenWindow(window) },
             { separator: true },
-            { text: "Bring All to Front", enabled: any, action: () => Apps.activate(window.row) },
             alt
                 ? { text: "Close All", shortcut: "⌥⌘W", enabled: any, action: () => Apps.closeAll(window.row) }
                 : { text: "Close Window", enabled: any, action: () => Apps.closeWindow(window) },
-        ].concat(bar.windowsEnd());
+        ].concat(bar.windowsEnd(true));
     }
     // The end of any Window menu: a rule, then Apps.windowEntries.
-    function windowsEnd() {
-        const rows = Apps.windowEntries();
+    function windowsEnd(includeBringAll) {
+        const rows = Apps.windowEntries(includeBringAll);
         return rows.length > 0 ? [{ separator: true }].concat(rows) : [];
     }
     // An app's own Window menu with what a Mac's has around the app's
@@ -374,9 +373,10 @@ PanelWindow {
                     { separator: true });
             }
         }
-        if (any && !hasBringAll)
+        const tail = bar.windowsEnd(!hasBringAll);
+        if (any && !hasBringAll && tail.length === 0)
             list.push({ text: "Bring All to Front", enabled: any, action: () => Apps.activate(window.row) });
-        return list.concat(bar.windowsEnd());
+        return list.concat(tail);
     }
 
     // An app's own Edit menu ends as a Mac's does, with Start Dictation and Emoji & Symbols.
