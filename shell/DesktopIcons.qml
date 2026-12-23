@@ -244,9 +244,9 @@ Item {
         }
     }
     function ejectDrive(device, mountPath) {
-        if (!device) return;
+        if (!device || !String(device).startsWith("/dev/")) return;
         Quickshell.execDetached(["sh", "-c",
-            'udisksctl unmount -b "$1" 2>/dev/null || umount "$2" 2>/dev/null; udisksctl power-off -b "$1" 2>/dev/null || true',
+            'udisksctl unmount -b "$1" 2>/dev/null || { [ -n "$2" ] && umount -- "$2" 2>/dev/null; }; udisksctl power-off -b "$1" 2>/dev/null || true',
             "sh", device, mountPath || ""]);
         drivesTimer.restart();
     }
@@ -901,7 +901,7 @@ Item {
     Process {
         id: drivesProc
         running: true
-        command: ["lsblk", "-J", "-o", "NAME,LABEL,MOUNTPOINT,RM,HOTPLUG,TRAN,SIZE,TYPE"]
+        command: ["lsblk", "-J", "-o", "NAME,LABEL,MOUNTPOINT,MOUNTPOINTS,RM,HOTPLUG,TRAN,SIZE,TYPE"]
         stdout: StdioCollector {
             onStreamFinished: desk.rawLsblk = text
         }

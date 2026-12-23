@@ -51,11 +51,12 @@ Singleton {
     // Resolves an app's .desktop file across user, system, and Flatpak dirs and reveals it in Files.
     function revealDesktop(appId) {
         const clean = String(appId || "").replace(/\.desktop$/, "");
-        if (!clean || clean.includes("/") || clean.includes("..")) return;
+        if (!clean || clean.startsWith("-") || clean.includes("/") || clean.includes("\\") || clean.includes("..")) return;
         Quickshell.execDetached(["sh", "-c",
             'for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications /var/lib/flatpak/exports/share/applications; do'
-            + ' if [ -f "$d/$1.desktop" ]; then'
-            + '   u="file://$d/$1.desktop";'
+            + ' p="$d/$1.desktop";'
+            + ' if [ -f "$p" ]; then'
+            + '   u=$(python3 -c "import pathlib,sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())" "$p" 2>/dev/null || printf "file://%s" "$p");'
             + '   for name in org.ambrosia.files org.freedesktop.FileManager1; do'
             + '     busctl --user --auto-start=yes call "$name" /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "$u" "" >/dev/null 2>&1 && exit 0;'
             + '   done; exit 0;'
@@ -97,7 +98,7 @@ Singleton {
         Quickshell.execDetached(["sh", "-c",
             'op="$1"; dest="$2"; sfx="$3"; uris=$(wl-paste --type text/uri-list 2>/dev/null || true);'
             + ' [ -n "$uris" ] || exit 0;'
-            + ' set --; set -f; IFS=$(printf "\\r\\n");'
+            + ' set --; set -f; IFS=$(printf "\\r\\n."); IFS=${IFS%.};'
             + ' for u in $uris; do case "$u" in file://*) set -- "$@" "$u" ;; esac; done;'
             + ' [ "$#" -gt 0 ] && kioclient "$op" "$@" "$dest" && { [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; }',
             "sh", op, dest, Settings.uiSoundEffects ? "1" : "0"]);

@@ -231,7 +231,11 @@ Scope {
         screenshot.up = false;
         Quickshell.execDetached(["sh", "-c",
             'src="$1"; dir=$(xdg-user-dir "$2" 2>/dev/null); [ -d "$dir" ] || dir="$HOME/$3";'
-            + ' mkdir -p "$dir"; mv -n -- "$src" "$dir/"',
+            + ' mkdir -p "$dir"; base=$(basename -- "$src");'
+            + ' dst="$dir/$base"; n=2;'
+            + ' case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac;'
+            + ' while [ -e "$dst" ] || [ -L "$dst" ]; do dst="$dir/${stem} ${n}${ext}"; n=$((n + 1)); done;'
+            + ' mv -n -- "$src" "$dst"',
             "sh", path, xdgName, fallbackSub]);
     }
 
