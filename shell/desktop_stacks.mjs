@@ -25,11 +25,31 @@ export function stackCategory(item) {
     return "Other";
 }
 
+export function stackDateBucket(modifiedMs, nowMs = Date.now()) {
+    const ms = Number(modifiedMs || 0);
+    if (!Number.isFinite(ms) || ms <= 0)
+        return "Earlier";
+    const now = new Date(nowMs);
+    const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const dayMs = 86400000;
+    if (ms >= startToday)
+        return "Today";
+    if (ms >= startToday - dayMs)
+        return "Yesterday";
+    if (ms >= startToday - 7 * dayMs)
+        return "Previous 7 Days";
+    if (ms >= startToday - 30 * dayMs)
+        return "Previous 30 Days";
+    const year = new Date(ms).getFullYear();
+    return year < now.getFullYear() ? String(year) : "Earlier";
+}
+
 // Build the displayed desktop item list from drives + files.
 // Drives always sit first at the top-right column (as on macOS).
-// When `useStacks` is true, non-folder files sharing a category with 2+ items
+// When `useStacks` is true, non-folder files sharing a group with 2+ items
 // collapse into a Stack entry (or expand inline with a collapse header when open).
-export function buildDesktopItems(drives, files, useStacks, openStacks) {
+// `groupBy`: "kind" (default) or "date".
+export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy = "kind", nowMs = Date.now()) {
     const out = (drives ?? []).slice();
     if (!useStacks)
         return out.concat(files ?? []);
@@ -37,7 +57,11 @@ export function buildDesktopItems(drives, files, useStacks, openStacks) {
     const folders = [];
     const groups = new Map();
     for (const item of (files ?? [])) {
-        const cat = stackCategory(item);
+        if (!item || item.isDrive || item.kind === "inode/directory") {
+            if (item) folders.push(item);
+            continue;
+        }
+        const cat = groupBy === "date" ? stackDateBucket(item.modified, nowMs) : stackCategory(item);
         if (!cat) {
             folders.push(item);
             continue;
@@ -51,7 +75,20 @@ export function buildDesktopItems(drives, files, useStacks, openStacks) {
         out.push(folder);
 
     const open = openStacks ?? {};
-    for (const [cat, members] of groups.entries()) {
+    const entries = Array.from(groups.entries());
+    if (groupBy === "date") {
+        const rank = (label) => {
+            if (label === "Today") return 0;
+            if (label === "Yesterday") return 1;
+            if (label === "Previous 7 Days") return 2;
+            if (label === "Previous 30 Days") return 3;
+            if (label === "Earlier") return 4;
+            const y = parseInt(label, 10);
+            return Number.isFinite(y) ? (5000 - y) : 9999;
+        };
+        entries.sort((a, b) => rank(a[0]) - rank(b[0]));
+    }
+    for (const [cat, members] of entries) {
         if (members.length < 2) {
             out.push(members[0]);
             continue;
