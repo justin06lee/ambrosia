@@ -52,7 +52,7 @@ Item {
     readonly property color ground: Theme.dark ? "#222121" : "#ffffff"
     readonly property color ink: Theme.dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color titleInk: Theme.dark ? "#a4a4a4" : "#646464"
-    readonly property color wellBorder: Theme.increaseContrast ? (Theme.dark ? "#8c8c8c" : "#8c8c8c") : (Theme.dark ? "#3a3a3a" : "#e8e8e8")
+    readonly property color wellBorder: (Theme.increaseContrast || Theme.showBorders) ? "#8c8c8c" : (Theme.dark ? "#3a3a3a" : "#e8e8e8")
     readonly property color selFill: Theme.accentName === "blue"
         ? (Theme.dark ? "#0059d1" : "#0064e1")
         : Theme.accent.bg
@@ -207,6 +207,8 @@ Item {
 
     width: 370
     height: zoomed ? Math.max(310, Math.min(540, 152 + Math.max(7, running.length) * 22 + 8)) : 310
+    Accessible.role: Accessible.Dialog
+    Accessible.name: "Force Quit Applications"
 
     // Soft macOS 26 floating utility window shadow.
     Rectangle {
@@ -229,8 +231,8 @@ Item {
         anchors.fill: parent
         radius: 16
         color: panel.ground
-        border.width: Theme.increaseContrast ? 1 : 0
-        border.color: Theme.increaseContrast ? (Theme.dark ? "#8c8a8a" : "#8c8c8c") : "transparent"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#8c8a8a" : "#8c8c8c") : "transparent"
         clip: true
 
         MouseArea { anchors.fill: parent }
@@ -262,6 +264,8 @@ Item {
                 width: 14
                 height: 14
                 radius: 7
+                Accessible.role: Accessible.Button
+                Accessible.name: "Close"
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: Theme.dark ? "#f8b8ae" : "#fbada7" }
                     GradientStop { position: 0.5; color: Theme.dark ? "#ee5a50" : "#e0554d" }
@@ -322,6 +326,8 @@ Item {
                 width: 14
                 height: 14
                 radius: 7
+                Accessible.role: Accessible.Button
+                Accessible.name: "Zoom"
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: Theme.dark ? "#aff58f" : "#5cc42d" }
                     GradientStop { position: 0.5; color: Theme.dark ? "#38c030" : "#2c7a26" }
@@ -429,6 +435,9 @@ Item {
                             height: 22
                             radius: 0
                             color: chosen ? panel.selFill : "transparent"
+                            Accessible.role: Accessible.ListItem
+                            Accessible.name: row.modelData.name
+                            Accessible.selected: row.chosen
 
                             AppTile {
                                 id: tile
@@ -502,6 +511,8 @@ Item {
             radius: 14
             opacity: panel.running.length > 0 ? 1.0 : 0.45
             color: quitHit.pressed ? Theme.accent.pressed : Theme.accent.bg
+            Accessible.role: Accessible.Button
+            Accessible.name: panel.isFiles ? "Relaunch" : "Force Quit"
 
             Text {
                 id: quitLabel

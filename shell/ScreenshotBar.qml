@@ -38,6 +38,8 @@ Item {
 
     width: 547
     height: 50
+    Accessible.role: Accessible.ToolBar
+    Accessible.name: "Screenshot"
 
     Glass {
         anchors.fill: parent
@@ -56,6 +58,8 @@ Item {
         y: 9
         width: 32
         height: 32
+        Accessible.role: Accessible.Button
+        Accessible.name: "Close Screenshot"
 
         Rectangle {
             anchors.centerIn: parent
@@ -114,6 +118,9 @@ Item {
         y: 7
         width: 44
         height: 36
+        Accessible.role: Accessible.RadioButton
+        Accessible.name: tip
+        Accessible.checked: selected
 
         Rectangle {
             anchors.fill: parent

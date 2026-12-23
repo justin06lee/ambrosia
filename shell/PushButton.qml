@@ -12,6 +12,22 @@ Item {
 
     implicitWidth: Math.max(label.implicitWidth + 2 * Theme.space.s4, 72)
     implicitHeight: 28
+    activeFocusOnTab: enabled
+    Accessible.role: Accessible.Button
+    Accessible.name: button.text
+    Keys.onSpacePressed: (event) => { if (button.enabled) { button.clicked(); event.accepted = true; } }
+    Keys.onReturnPressed: (event) => { if (button.enabled) { button.clicked(); event.accepted = true; } }
+    Keys.onEnterPressed: (event) => { if (button.enabled) { button.clicked(); event.accepted = true; } }
+
+    Rectangle {
+        visible: button.activeFocus
+        anchors.fill: parent
+        anchors.margins: -2
+        radius: height / 2
+        color: "transparent"
+        border.width: 2
+        border.color: Theme.accent.bg
+    }
 
     Rectangle {
         anchors.fill: parent
