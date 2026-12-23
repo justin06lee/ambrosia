@@ -704,6 +704,8 @@ Window {
     Shortcut { sequences: ["Ctrl+[", "Meta+[", "Alt+Left"]; enabled: win.view?.canGoBack ?? false; onActivated: win.act("back", () => win.view.back()); onActivatedAmbiguously: win.act("back", () => win.view.back()) }
     Shortcut { sequences: ["Ctrl+]", "Meta+]", "Alt+Right"]; enabled: win.view?.canGoForward ?? false; onActivated: win.act("forward", () => win.view.forward()); onActivatedAmbiguously: win.act("forward", () => win.view.forward()) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.edited; onActivated: win.act("save", win.save); onActivatedAmbiguously: win.act("save", win.save) }
+    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; enabled: win.showsDocument; onActivated: win.act("duplicate", win.duplicateDocument); onActivatedAmbiguously: win.act("duplicate", win.duplicateDocument) }
+    Shortcut { sequences: ["Ctrl+Backspace", "Meta+Backspace"]; enabled: win.showsDocument && !win.edited; onActivated: win.act("trash", win.trashDocument); onActivatedAmbiguously: win.act("trash", win.trashDocument) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("inspect", win.inspect); onActivatedAmbiguously: win.act("inspect", win.inspect) }
     Shortcut { sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]; enabled: win.editable; onActivated: win.act("adjustColor", win.adjustColor); onActivatedAmbiguously: win.act("adjustColor", win.adjustColor) }
     Shortcut { sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]; enabled: win.canMarkup || win.markupShown; onActivated: win.act("markup", win.toggleMarkup); onActivatedAmbiguously: win.act("markup", win.toggleMarkup) }

@@ -680,6 +680,16 @@ Window {
     }
     function renameDocument() { relocateDocument("rename"); }
     function moveDocument() { relocateDocument("move"); }
+    function trashDocument() {
+        if (win.file === "")
+            return;
+        if (!App.moveToTrash(win.file)) {
+            alert.ask("Could not move document to Trash.", "The file could not be moved to the Trash.",
+                      [{ text: "OK", role: "ok", primary: true }], () => {});
+            return;
+        }
+        win.finish(null);
+    }
 
     // Saves, asking where first when it has no file (the Save panel over
     // this window, kit/Saving.qml: a rich document's format, a plain one's
@@ -1273,6 +1283,8 @@ Window {
     Shortcut { sequences: ["Ctrl+Shift+W", "Meta+Shift+W"]; onActivated: win.act("wrap", () => win.paged = !win.paged); onActivatedAmbiguously: win.act("wrap", () => win.paged = !win.paged) }
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: win.act("save", () => win.save(null)); onActivatedAmbiguously: win.act("save", () => win.save(null)) }
+    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; onActivated: win.act("duplicate", () => win.app.duplicate(win)); onActivatedAmbiguously: win.act("duplicate", () => win.app.duplicate(win)) }
+    Shortcut { sequences: ["Ctrl+Backspace", "Meta+Backspace"]; enabled: win.file !== ""; onActivated: win.act("trash", win.trashDocument); onActivatedAmbiguously: win.act("trash", win.trashDocument) }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printOut); onActivatedAmbiguously: win.act("print", win.printOut) }
     Shortcut { sequences: ["Ctrl+Shift+P", "Meta+Shift+P"]; onActivated: win.act("pageSetup", win.pageSetup); onActivatedAmbiguously: win.act("pageSetup", win.pageSetup) }
     Shortcut { sequences: ["Ctrl+Alt+P", "Meta+Alt+P"]; onActivated: win.act("properties", win.showProperties); onActivatedAmbiguously: win.act("properties", win.showProperties) }
