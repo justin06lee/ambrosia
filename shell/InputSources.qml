@@ -60,6 +60,7 @@ Singleton {
     }
 
     function parseList(raw) {
+        if (!raw || raw.length > 262144) return;
         let parsed;
         try { parsed = JSON.parse(raw); } catch (e) { return; }
         const outer = parsed?.data?.[0];
@@ -83,6 +84,7 @@ Singleton {
     }
 
     function parseCurrent(raw) {
+        if (!raw || raw.length > 65536) return;
         let parsed;
         try { parsed = JSON.parse(raw); } catch (e) { return; }
         const val = parsed?.data?.[0];
@@ -96,6 +98,7 @@ Singleton {
     }
 
     function heard(line) {
+        if (!line || line.length > 65536) return;
         let call;
         try { call = JSON.parse(line); } catch (e) { return; }
         if (call?.member === "layoutChanged") {
