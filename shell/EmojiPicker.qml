@@ -115,11 +115,12 @@ Item {
         if (groups.length > 0) return;
         groups = Emoji.groups.map((group, at) => ({
             title: group[0],
-            glyph: glyphs[at],
-            items: group[1].split("\n").map(line => {
+            glyph: glyphs[at] ?? "face",
+            items: String(group[1] ?? "").split("\n").filter(Boolean).map(line => {
                 const parts = line.split("\t");
-                return { emoji: parts[0], name: parts[1], key: parts[1].toLowerCase(), words: parts[2] ?? "", isSymbol: false };
-            }),
+                const name = parts[1] ?? "";
+                return { emoji: parts[0] ?? "", name: name, key: name.toLowerCase(), words: parts[2] ?? "", isSymbol: false };
+            }).filter(item => item.emoji !== ""),
         }));
     }
 
@@ -155,11 +156,14 @@ Item {
         interval: 900
         onTriggered: panel.copiedToast = false
     }
+    function isSafeGlyph(emoji) {
+        return typeof emoji === "string" && emoji.length > 0 && emoji.length <= 64 && !/[\r\n\0]/.test(emoji);
+    }
     function isFavorite(emoji) {
         return !!emoji && kept.favorites.includes(emoji);
     }
     function toggleFavorite(emoji) {
-        if (!emoji) return;
+        if (!isSafeGlyph(emoji)) return;
         kept.favorites = kept.favorites.includes(emoji)
             ? kept.favorites.filter(e => e !== emoji)
             : [emoji].concat(kept.favorites).slice(0, 36);
@@ -181,6 +185,7 @@ Item {
         copiedTimer.restart();
     }
     function remember(emoji) {
+        if (!isSafeGlyph(emoji)) return;
         kept.recent = [emoji].concat(kept.recent.filter(e => e !== emoji)).slice(0, size.recent);
     }
     function rememberTone(base, tone) {
@@ -348,6 +353,7 @@ Item {
         if (cell) choose(cell.emoji);
     }
     function choose(emoji) {
+        if (!isSafeGlyph(emoji)) return;
         tonePopup = null;
         remember(emoji);
         Popups.close();
@@ -560,7 +566,7 @@ Item {
                             break;
                         }
                         if (event.matches(StandardKey.Paste)) {
-                            write(Quickshell.clipboardText.split("\n")[0]);
+                            write(String(Quickshell.clipboardText ?? "").split(/[\r\n]/)[0].slice(0, 128));
                             break;
                         }
                         if (command || (event.modifiers & Qt.AltModifier) || event.text === "" || event.text.charCodeAt(0) < 32 || event.text.charCodeAt(0) === 127)

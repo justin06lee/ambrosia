@@ -381,7 +381,7 @@ PanelWindow {
                             required property var modelData
                             readonly property bool chosen: Settings.accent === modelData.key
                             width: 22; height: 22; radius: 11
-                            color: (Theme.dark ? Theme.darkColors : Theme.lightColors).accents[modelData.key].bg
+                            color: (Theme.dark ? Theme.darkColors : Theme.lightColors).accents[modelData.key]?.bg ?? Theme.accent.bg
                             border.width: chosen ? 2 : 1
                             border.color: chosen ? "#ffffff" : Qt.rgba(0, 0, 0, 0.16)
                             Rectangle {
@@ -590,7 +590,7 @@ PanelWindow {
                     width: 22
                     height: 8
                     radius: 4
-                    color: mini.look.accents[Settings.accent].bg
+                    color: mini.look.accents[Settings.accent]?.bg ?? mini.look.accents.blue.bg
                 }
             }
             // The Dock (full-capsule Liquid Glass pill).
