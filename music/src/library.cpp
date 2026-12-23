@@ -10,6 +10,7 @@
 #include <QJsonObject>
 #include <QRandomGenerator>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QUuid>
@@ -622,6 +623,68 @@ void Library::removeFromPlaylist(const QString &id, const QString &trackPath)
             return;
         }
     }
+}
+
+bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) const
+{
+    if (id.isEmpty() || targetPath.isEmpty())
+        return false;
+    const QVariantList tracks = tracksForPlaylist(id);
+    QStringList lines;
+    lines << QStringLiteral("#EXTM3U");
+    for (const QVariant &v : tracks) {
+        const QVariantMap t = v.toMap();
+        const QString path = t.value(QStringLiteral("path")).toString();
+        if (path.isEmpty())
+            continue;
+        const qint64 secs = qMax<qint64>(-1, t.value(QStringLiteral("duration")).toLongLong() / 1000);
+        const QString artist = t.value(QStringLiteral("artist")).toString().trimmed();
+        const QString title = t.value(QStringLiteral("title")).toString().trimmed();
+        const QString label = (!artist.isEmpty() && !title.isEmpty())
+            ? (artist + QStringLiteral(" - ") + title)
+            : (title.isEmpty() ? QFileInfo(path).completeBaseName() : title);
+        lines << QStringLiteral("#EXTINF:%1,%2").arg(secs).arg(label);
+        lines << path;
+    }
+    QSaveFile out(targetPath);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    out.write((lines.join(QLatin1Char('\n')) + QLatin1Char('\n')).toUtf8());
+    return out.commit();
+}
+
+QString Library::importPlaylistM3u(const QString &filePath)
+{
+    QFile f(filePath);
+    if (filePath.isEmpty() || !f.open(QIODevice::ReadOnly | QIODevice::Text))
+        return {};
+    const QFileInfo fi(filePath);
+    const QDir baseDir = fi.absoluteDir();
+    QStringList paths;
+    const QString content = QString::fromUtf8(f.readAll());
+    for (const QString &raw : content.split(QRegularExpression(QStringLiteral("\\r?\\n")))) {
+        const QString line = raw.trimmed();
+        if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
+            continue;
+        QString candidate = line;
+        if (candidate.startsWith(QLatin1String("file://"), Qt::CaseInsensitive))
+            candidate = QUrl(candidate).toLocalFile();
+        else if (!QFileInfo(candidate).isAbsolute())
+            candidate = baseDir.absoluteFilePath(candidate);
+        candidate = QDir::cleanPath(candidate);
+        if (QFileInfo::exists(candidate) && !paths.contains(candidate))
+            paths << candidate;
+    }
+    if (paths.isEmpty())
+        return {};
+    importFiles(paths);
+    const QString name = fi.completeBaseName().trimmed().isEmpty()
+        ? QStringLiteral("Imported Playlist")
+        : fi.completeBaseName().trimmed();
+    const QString pid = createPlaylist(name);
+    for (const QString &p : std::as_const(paths))
+        addToPlaylist(pid, p);
+    return pid;
 }
 
 QVariantMap Library::trackByPath(const QString &path) const

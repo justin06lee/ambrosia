@@ -141,6 +141,12 @@ Window {
         const id = Library.createPlaylist("Playlist " + (Library.playlists.length + 1));
         go("playlist", id);
     }
+    function exportSelectedPlaylist() {
+        if (section !== "playlist" || selectedPlaylist === "")
+            return;
+        const pl = Library.playlists.find(p => p.id === selectedPlaylist);
+        App.chooseExportPlaylist(pl ? pl.name : "Playlist");
+    }
     function openEQPresets() { eqPresetsSheet.open(); }
     function openSmartPlaylist() { smartPlaylistSheet.open(); }
     function openOrganizeLibrary() { organizeLibrarySheet.open(); }
@@ -217,12 +223,22 @@ Window {
     Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.createNewPlaylist(); onActivatedAmbiguously: win.createNewPlaylist() }
     Shortcut { sequences: ["Ctrl+Alt+N", "Meta+Alt+N"]; onActivated: win.openSmartPlaylist(); onActivatedAmbiguously: win.openSmartPlaylist() }
     Shortcut { sequences: ["Ctrl+O", "Meta+O"]; onActivated: App.chooseFiles(); onActivatedAmbiguously: App.chooseFiles() }
+    Shortcut { sequences: ["Ctrl+Shift+O", "Meta+Shift+O"]; onActivated: App.chooseImportPlaylist(); onActivatedAmbiguously: App.chooseImportPlaylist() }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: Library.rescan(); onActivatedAmbiguously: Library.rescan() }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.openPrint(); onActivatedAmbiguously: win.openPrint() }
 
     Connections {
         target: App
         function onRaiseRequested() { App.activate(win); }
+        function onImportPlaylistChosen(path) {
+            const id = Library.importPlaylistM3u(path);
+            if (id !== "")
+                win.go("playlist", id);
+        }
+        function onExportPlaylistChosen(path) {
+            if (win.section === "playlist" && win.selectedPlaylist !== "")
+                Library.exportPlaylistM3u(win.selectedPlaylist, path);
+        }
     }
 
     // Main rounded window frame

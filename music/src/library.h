@@ -83,6 +83,8 @@ public:
     Q_INVOKABLE void deletePlaylist(const QString &id);
     Q_INVOKABLE void addToPlaylist(const QString &id, const QString &trackPath);
     Q_INVOKABLE void removeFromPlaylist(const QString &id, const QString &trackPath);
+    Q_INVOKABLE bool exportPlaylistM3u(const QString &id, const QString &targetPath) const;
+    Q_INVOKABLE QString importPlaylistM3u(const QString &filePath);
     Q_INVOKABLE bool isFavorite(const QString &trackPath) const;
     Q_INVOKABLE void toggleFavorite(const QString &trackPath);
     Q_INVOKABLE QVariantList favoriteTracks() const;

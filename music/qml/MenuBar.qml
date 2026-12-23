@@ -30,10 +30,16 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Delete Playlist"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: { Library.deletePlaylist(bar.win.selectedPlaylist); bar.win.go("playlists", ""); } }
         Platform.MenuItem { text: "Burn Playlist to Disc…"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: bar.win.openBurnSettings() }
         Platform.MenuItem { text: "Import…"; shortcut: "Ctrl+O"; onTriggered: App.chooseFiles() }
+        Menu {
+            title: "Library"
+            Platform.MenuItem { text: "Import Playlist…"; shortcut: "Ctrl+Shift+O"; onTriggered: App.chooseImportPlaylist() }
+            Platform.MenuItem { text: "Export Playlist…"; enabled: bar.win.section === "playlist" && bar.win.selectedPlaylist !== ""; onTriggered: bar.win.exportSelectedPlaylist() }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Organize Library…"; onTriggered: bar.win.openOrganizeLibrary() }
+            Platform.MenuItem { text: "Rescan Library"; shortcut: "Ctrl+R"; onTriggered: Library.rescan() }
+        }
         Platform.MenuItem { text: "Convert ID3 Tags…"; onTriggered: bar.win.openConvertID3() }
-        Platform.MenuItem { text: "Organize Library…"; onTriggered: bar.win.openOrganizeLibrary() }
         Platform.MenuItem { text: "Home Sharing Settings…"; onTriggered: bar.win.openHomeSharing() }
-        Platform.MenuItem { text: "Rescan Library"; shortcut: "Ctrl+R"; onTriggered: Library.rescan() }
         Platform.MenuItem { text: "Show in Files"; shortcut: "Ctrl+Shift+R"; enabled: !!(Library.currentTrack && Library.currentTrack.path); onTriggered: bar.win.revealCurrentTrack() }
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.win.openPrint() }
         Platform.MenuSeparator {}
