@@ -41,6 +41,7 @@ public:
     };
 
     explicit App(const Options &options);
+    ~App() override;
     static App *create(QQmlEngine *, QJSEngine *);
 
     bool dark() const;
@@ -63,14 +64,19 @@ public:
     Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text);
     // Show a file in its folder, in Files (org.freedesktop.FileManager1).
     Q_INVOKABLE void reveal(const QString &path);
+    // Live Activity Monitor Dock Icon telemetry ($XDG_RUNTIME_DIR/ambrosia-activity-dock.json).
+    Q_INVOKABLE void updateDockIcon(const QString &json);
+    Q_INVOKABLE void clearDockIcon();
 
 public Q_SLOTS:
     // A second launch: bring the window forward.
     Q_SCRIPTABLE void Show(const QString &token);
+    Q_SCRIPTABLE void SetDockIcon(const QString &mode);
 
 Q_SIGNALS:
     void appearanceChanged();
     void showRequested();
+    void dockIconRequested(const QString &mode);
 
 private:
     static App *s_instance;

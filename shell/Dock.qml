@@ -362,6 +362,7 @@ PanelWindow {
                     plain: !dock.tileIcons.includes(iconName)
                     badge: Badges.count(appId)
                     progress: Badges.progress(appId)
+                    liveGraph: (appId === "org.ambrosia.activitymonitor" && running && Badges.activityDock && Badges.activityDock.mode && Badges.activityDock.mode !== "icon") ? Badges.activityDock : null
                     running: model.IsWindow === true || (model.ChildCount ?? 0) > 0
                     dimmed: running && model.IsMinimized === true
                     attention: model.IsDemandingAttention === true
@@ -471,6 +472,20 @@ PanelWindow {
                                 items.push({ text: "New Reminder", action: () => Session.run(["ambrosia-reminders", "--new"]) });
                             } else if (id === "org.ambrosia.textedit") {
                                 items.push({ text: "New Document", action: () => Session.run(["ambrosia-textedit", "--new"]) });
+                            } else if (id === "org.ambrosia.activitymonitor" && running) {
+                                const curMode = Badges.activityDock?.mode ?? "icon";
+                                const setMode = (mode) => Session.run(["busctl", "--user", "call", "org.ambrosia.activitymonitor", "/org/ambrosia/activitymonitor", "org.ambrosia.ActivityMonitor", "SetDockIcon", "s", mode]);
+                                items.push({
+                                    text: "Dock Icon",
+                                    submenu: () => [
+                                        { text: "Show CPU Usage", checked: curMode === "cpu-usage", action: () => setMode("cpu-usage") },
+                                        { text: "Show CPU History", checked: curMode === "cpu-history", action: () => setMode("cpu-history") },
+                                        { text: "Show Network Usage", checked: curMode === "network", action: () => setMode("network") },
+                                        { text: "Show Disk Activity", checked: curMode === "disk", action: () => setMode("disk") },
+                                        { separator: true },
+                                        { text: "Show Application Icon", checked: curMode === "icon", action: () => setMode("icon") },
+                                    ]
+                                });
                             } else if (id === "org.ambrosia.settings") {
                                 items.push({
                                     text: "Open Pane",
@@ -1085,6 +1100,7 @@ PanelWindow {
         // something is on a bar across its foot (-1: none).
         property int badge: 0
         property real progress: -1
+        property var liveGraph: null
         property bool minimizedCard: false
         property string badgeIcon: ""
         // Its place along the Dock, and how big the pointer's nearness makes it.
@@ -1184,8 +1200,125 @@ PanelWindow {
                 accentColor: Theme.accent.bg
                 squircleRim: item.draggable
                 IconImage {
+                    visible: item.liveGraph === null
                     anchors.fill: parent
                     source: item.iconSource
+                }
+                // Live macOS Activity Monitor Dock Icon graph (0 px when inactive).
+                Canvas {
+                    id: liveGraphCanvas
+                    visible: item.liveGraph !== null
+                    anchors.fill: parent
+                    readonly property var payload: item.liveGraph
+                    onPayloadChanged: if (visible) requestPaint()
+                    onVisibleChanged: if (visible) requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        const w = width, h = height;
+                        ctx.clearRect(0, 0, w, h);
+                        const g = item.liveGraph;
+                        if (!g) return;
+                        // Inset matching our squircle tile art inside the icon canvas.
+                        const pad = Math.round(w * 0.08);
+                        const rx = pad, ry = pad, rw = w - 2 * pad, rh = h - 2 * pad;
+                        const cr = Math.round(rw * 0.22);
+                        const rounded = (x, y, ww, hh, r) => {
+                            ctx.beginPath();
+                            ctx.moveTo(x + r, y);
+                            ctx.lineTo(x + ww - r, y);
+                            ctx.quadraticCurveTo(x + ww, y, x + ww, y + r);
+                            ctx.lineTo(x + ww, y + hh - r);
+                            ctx.quadraticCurveTo(x + ww, y + hh, x + ww - r, y + hh);
+                            ctx.lineTo(x + r, y + hh);
+                            ctx.quadraticCurveTo(x, y + hh, x, y + hh - r);
+                            ctx.lineTo(x, y + r);
+                            ctx.quadraticCurveTo(x, y, x + r, y);
+                            ctx.closePath();
+                        };
+                        ctx.save();
+                        rounded(rx, ry, rw, rh, cr);
+                        ctx.clip();
+                        const bg = ctx.createLinearGradient(0, ry, 0, ry + rh);
+                        bg.addColorStop(0, "#1c1d21");
+                        bg.addColorStop(1, "#0d0e10");
+                        ctx.fillStyle = bg;
+                        ctx.fillRect(rx, ry, rw, rh);
+
+                        const inset = Math.max(4, Math.round(rw * 0.10));
+                        const gx = rx + inset, gy = ry + inset, gw = rw - 2 * inset, gh = rh - 2 * inset;
+
+                        if (g.mode === "cpu-usage" && Array.isArray(g.cores) && g.cores.length > 0) {
+                            const n = g.cores.length;
+                            const gap = Math.max(1.5, gw * 0.04);
+                            const bw = Math.max(2, (gw - gap * (n - 1)) / n);
+                            const segs = 10;
+                            const sGap = Math.max(1, gh * 0.025);
+                            const sh = Math.max(1.5, (gh - sGap * (segs - 1)) / segs);
+                            for (let i = 0; i < n; ++i) {
+                                const u = Math.max(0, Math.min(1, Number(g.cores[i][0]) || 0));
+                                const s = Math.max(0, Math.min(1, Number(g.cores[i][1]) || 0));
+                                const uSegs = Math.round(u * segs);
+                                const tSegs = Math.min(segs, Math.round((u + s) * segs));
+                                const bx = gx + i * (bw + gap);
+                                for (let k = 0; k < segs; ++k) {
+                                    const by = gy + gh - (k + 1) * sh - k * sGap;
+                                    if (k < uSegs) ctx.fillStyle = "#34c759";
+                                    else if (k < tSegs) ctx.fillStyle = "#ff453a";
+                                    else ctx.fillStyle = "rgba(255,255,255,0.11)";
+                                    ctx.fillRect(bx, by, bw, sh);
+                                }
+                            }
+                        } else if (g.mode === "cpu-history" && Array.isArray(g.history)) {
+                            const data = g.history;
+                            const slots = 24;
+                            const step = gw / slots;
+                            const offset = Math.max(0, slots - data.length);
+                            for (let i = 0; i < data.length; ++i) {
+                                const u = Math.max(0, Math.min(1, Number(data[i][0]) || 0));
+                                const s = Math.max(0, Math.min(1, Number(data[i][1]) || 0));
+                                const x = gx + (offset + i) * step;
+                                const uh = u * gh;
+                                const sh = Math.min(gh - uh, s * gh);
+                                if (uh > 0.3) {
+                                    ctx.fillStyle = "#34c759";
+                                    ctx.fillRect(x, gy + gh - uh, Math.max(1, step - 0.6), uh);
+                                }
+                                if (sh > 0.3) {
+                                    ctx.fillStyle = "#ff453a";
+                                    ctx.fillRect(x, gy + gh - uh - sh, Math.max(1, step - 0.6), sh);
+                                }
+                            }
+                        } else if ((g.mode === "network" || g.mode === "disk") && Array.isArray(g.series)) {
+                            const data = g.series;
+                            const slots = 24;
+                            const step = gw / slots;
+                            const mid = gy + gh / 2;
+                            const half = gh / 2 - 1;
+                            const offset = Math.max(0, slots - data.length);
+                            ctx.fillStyle = "rgba(255,255,255,0.18)";
+                            ctx.fillRect(gx, mid - 0.5, gw, 1);
+                            const upCol = g.mode === "network" ? "#32ade6" : "#0a84ff";
+                            for (let i = 0; i < data.length; ++i) {
+                                const up = Math.max(0, Math.min(1, Number(data[i][0]) || 0));
+                                const dn = Math.max(0, Math.min(1, Number(data[i][1]) || 0));
+                                const x = gx + (offset + i) * step;
+                                if (up > 0.01) {
+                                    ctx.fillStyle = upCol;
+                                    ctx.fillRect(x, mid - up * half, Math.max(1, step - 0.6), up * half);
+                                }
+                                if (dn > 0.01) {
+                                    ctx.fillStyle = "#ff453a";
+                                    ctx.fillRect(x, mid + 0.5, Math.max(1, step - 0.6), dn * half);
+                                }
+                            }
+                        }
+                        ctx.restore();
+                        // Crisp glass rim around the live monitor tile.
+                        rounded(rx + 0.5, ry + 0.5, rw - 1, rh - 1, cr);
+                        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+                        ctx.lineWidth = Math.max(1, w * 0.015);
+                        ctx.stroke();
+                    }
                 }
                 layer.enabled: item.highlighted
                 layer.effect: MultiEffect { brightness: -0.3 }

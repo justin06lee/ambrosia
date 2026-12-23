@@ -67,6 +67,15 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Often (2 sec)"; checkable: true; checked: Sampler.interval === 2000; onTriggered: Sampler.interval = 2000 }
             Platform.MenuItem { text: "Normally (5 sec)"; checkable: true; checked: Sampler.interval === 5000; onTriggered: Sampler.interval = 5000 }
         }
+        Menu {
+            title: "Dock Icon"
+            Platform.MenuItem { text: "Show CPU Usage"; checkable: true; checked: bar.monitor.dockIconMode === "cpu-usage"; onTriggered: bar.monitor.setDockIconMode("cpu-usage") }
+            Platform.MenuItem { text: "Show CPU History"; checkable: true; checked: bar.monitor.dockIconMode === "cpu-history"; onTriggered: bar.monitor.setDockIconMode("cpu-history") }
+            Platform.MenuItem { text: "Show Network Usage"; checkable: true; checked: bar.monitor.dockIconMode === "network"; onTriggered: bar.monitor.setDockIconMode("network") }
+            Platform.MenuItem { text: "Show Disk Activity"; checkable: true; checked: bar.monitor.dockIconMode === "disk"; onTriggered: bar.monitor.setDockIconMode("disk") }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Show Application Icon"; checkable: true; checked: bar.monitor.dockIconMode === "icon"; onTriggered: bar.monitor.setDockIconMode("icon") }
+        }
         Platform.MenuItem { text: "Refresh Now"; shortcut: "Ctrl+R"; onTriggered: bar.monitor.act("refresh", bar.monitor.refreshNow) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "All Processes"; checkable: true; checked: bar.monitor.category === "all"; onTriggered: bar.monitor.view("all") }

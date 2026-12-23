@@ -58,6 +58,32 @@ Singleton {
         printErrors: false
     }
 
+    // Live Activity Monitor Dock Icon telemetry (written atomically by
+    // ambrosia-activity-monitor when View ▸ Dock Icon is not "icon").
+    property var activityDock: null
+    function parseActivityDock(raw) {
+        const s = String(raw ?? "").trim();
+        if (s === "") {
+            activityDock = null;
+            return;
+        }
+        try {
+            const parsed = JSON.parse(s);
+            activityDock = (parsed && typeof parsed === "object" && parsed.mode && parsed.mode !== "icon") ? parsed : null;
+        } catch (e) {
+            activityDock = null;
+        }
+    }
+    FileView {
+        id: activityDockFile
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/ambrosia-activity-dock.json"
+        watchChanges: true
+        printErrors: false
+        onLoaded: badges.parseActivityDock(text())
+        onFileChanged: reload()
+        onLoadFailed: badges.activityDock = null
+    }
+
     // {"type":"signal","sender":":1.52","member":"Update","payload":{"type":"sa{sv}",
     //  "data":["application://org.ambrosia.reminders.desktop",{"count":{"type":"x","data":3},…}]}}
     function heard(line) {
