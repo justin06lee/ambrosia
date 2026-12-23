@@ -129,6 +129,15 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     if (am && hour === 12) hour = 0;
     const night = hour < 6 || hour >= 19;
 
+    const astro = day0?.astronomy?.[0];
+    const sunrise = String(astro?.sunrise || "").trim();
+    const sunset = String(astro?.sunset || "").trim();
+    const maxRain = hourlyRaw.reduce((best, slot) => {
+        const p = parseInt(slot?.chanceofrain, 10);
+        return Number.isFinite(p) && p > best ? p : best;
+    }, -1);
+    const precipChance = maxRain >= 0 ? `${maxRain}%` : "";
+
     return {
         city,
         temp: `${tempVal}°`,
@@ -137,6 +146,9 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
         humidity: Number.isFinite(humidityVal) ? `${humidityVal}%` : "",
         uvIndex: Number.isFinite(uvVal) ? `${uvVal}` : "",
         wind: Number.isFinite(windVal) ? `${windVal} ${useFahrenheit ? "mph" : "km/h"}` : "",
+        sunrise,
+        sunset,
+        precipChance,
         condition: cond,
         kind,
         glyph: weatherGlyph(kind, night),

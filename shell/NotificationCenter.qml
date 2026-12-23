@@ -1601,9 +1601,11 @@ Item {
                         text: {
                             const parts = [];
                             if (wWidget.info?.feelsLike) parts.push("Feels " + wWidget.info.feelsLike);
+                            if (wWidget.info?.precipChance && parseInt(wWidget.info.precipChance, 10) > 0) parts.push("Rain " + wWidget.info.precipChance);
                             if (wWidget.info?.humidity) parts.push("Humidity " + wWidget.info.humidity);
                             if (wWidget.info?.uvIndex) parts.push("UV " + wWidget.info.uvIndex);
                             if (wWidget.info?.wind) parts.push(wWidget.info.wind);
+                            if (wWidget.info?.sunset) parts.push("Sunset " + wWidget.info.sunset);
                             return parts.join(" · ");
                         }
                     }
