@@ -48,7 +48,7 @@ Item {
     // Keyboard focus index (-1 at rest so zero visual change until keyboard navigation).
     property int focusIndex: -1
     readonly property int moduleCount: 12
-    // Live active PipeWire microphone capture apps (drives top macOS Privacy capsule; 0 px when idle).
+    // Live active PipeWire microphone & camera capture apps (drives top macOS Privacy capsule; 0 px when idle).
     readonly property var micApps: {
         const out = [];
         for (const node of Pipewire.nodes.values) {
@@ -59,7 +59,32 @@ Item {
         }
         return out;
     }
-    readonly property int privacyOffset: micApps.length > 0 ? 36 : 0
+    readonly property var cameraApps: {
+        const out = [];
+        for (const node of Pipewire.nodes.values) {
+            if (!node || !node.isStream || node.isSink || node.audio) continue;
+            const mc = String(node.properties?.["media.class"] || "");
+            if (mc !== "Stream/Input/Video") continue;
+            const nm = String(node.properties?.["application.name"] || node.nickname || node.description || node.name || "").trim();
+            if (!nm || /ambrosia|spectacle|kwin/i.test(nm)) continue;
+            if (!out.includes(nm)) out.push(nm);
+        }
+        return out;
+    }
+    readonly property bool privacyActive: cameraApps.length > 0 || micApps.length > 0 || Popups.recordingActive
+    readonly property color privacyColor: cameraApps.length > 0 ? "#30d158" : micApps.length > 0 ? "#ff9500" : "#af52de"
+    readonly property string privacySummary: {
+        if (cameraApps.length > 0 && micApps.length > 0) {
+            const merged = cameraApps.slice();
+            for (const m of micApps) if (!merged.includes(m)) merged.push(m);
+            return "Camera & Mic · " + merged.join(", ");
+        }
+        if (cameraApps.length > 0) return "Camera · " + cameraApps.join(", ");
+        if (micApps.length > 0) return "Microphone · " + micApps.join(", ");
+        if (Popups.recordingActive) return "Screen Recording Active";
+        return "";
+    }
+    readonly property int privacyOffset: privacyActive ? 36 : 0
 
     width: 4 * unit + 3 * gap + 2 * pad
     height: privacyOffset + rowCount * unit + (rowCount - 1) * gap + 2 * pad
@@ -264,10 +289,10 @@ Item {
             }
         }
 
-        // macOS 27 live Microphone Privacy Indicator banner (0 px when no app is capturing audio).
+        // macOS 27 live Privacy Indicator banner (Camera green / Mic orange / Screen purple; 0 px when idle).
         Item {
             id: micBanner
-            visible: cc.micApps.length > 0
+            visible: cc.privacyActive
             x: cc.pad
             y: cc.pad
             width: cc.width - 2 * cc.pad
@@ -290,11 +315,11 @@ Item {
                     height: 8
                     radius: 4
                     anchors.verticalCenter: parent.verticalCenter
-                    color: "#ff9500"
+                    color: cc.privacyColor
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Microphone · " + cc.micApps.join(", ")
+                    text: cc.privacySummary
                     font.pixelSize: 12
                     font.weight: Font.Medium
                     color: cc.ccInk
