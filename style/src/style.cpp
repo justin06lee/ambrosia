@@ -23,6 +23,7 @@
 #include <QComboBox>
 #include <QDate>
 #include <QDateTime>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QEvent>
 #include <QFileInfo>
@@ -63,11 +64,16 @@ struct A11yPrefs {
     bool showBorders = false;
     bool reduceTransparency = false;
     bool reduceMotion = false;
+    bool scrollBarTransient = false;
+    bool scrollBarJumpToSpot = false;
 };
 
 const A11yPrefs &a11yPrefs()
 {
-    static const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
+    static const QString cfg = [] {
+        const QString base = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        return (base.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : base) + QStringLiteral("/kdeglobals");
+    }();
     static qint64 s_mtime = -2;
     static QElapsedTimer s_check;
     static A11yPrefs s_prefs;
@@ -87,6 +93,8 @@ const A11yPrefs &a11yPrefs()
                 s.endGroup();
                 s.beginGroup(QStringLiteral("KDE"));
                 s_prefs.reduceMotion = s.value(QStringLiteral("AnimationDurationFactor"), 1.0).toDouble() == 0.0;
+                s_prefs.scrollBarTransient = s.value(QStringLiteral("ScrollBarTransient"), false).toBool();
+                s_prefs.scrollBarJumpToSpot = !s.value(QStringLiteral("ScrollbarLeftClickNavigatesByPage"), true).toBool();
                 s.endGroup();
             }
         }
@@ -981,40 +989,16 @@ int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *
     // No underlined letters: a Mac's menus and buttons don't have them.
     case SH_UnderlineShortcut:
         return false;
-    case SH_ScrollBar_Transient: {
+    case SH_ScrollBar_Transient:
         // Follows System Settings › Appearance › Show scroll bars
         // (kdeglobals [KDE] ScrollBarTransient: true = when scrolling / overlay, false = always).
-        const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
-        static qint64 s_transMtime = -1;
-        static bool s_transient = false;
-        const qint64 mt = QFileInfo(cfg).lastModified().toMSecsSinceEpoch();
-        if (mt != s_transMtime) {
-            s_transMtime = mt;
-            QSettings s(cfg, QSettings::IniFormat);
-            s.beginGroup(QStringLiteral("KDE"));
-            s_transient = s.value(QStringLiteral("ScrollBarTransient"), false).toBool();
-            s.endGroup();
-        }
-        return s_transient;
-    }
+        return a11yPrefs().scrollBarTransient;
     case SH_ScrollBar_MiddleClickAbsolutePosition:
         return true;
-    case SH_ScrollBar_LeftClickAbsolutePosition: {
+    case SH_ScrollBar_LeftClickAbsolutePosition:
         // Follows System Settings › Appearance › Click in the scroll bar to
         // (kdeglobals [KDE] ScrollbarLeftClickNavigatesByPage: true = next page, false = spot clicked).
-        const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
-        static qint64 s_mtime = -1;
-        static bool s_jumpToSpot = false;
-        const qint64 mt = QFileInfo(cfg).lastModified().toMSecsSinceEpoch();
-        if (mt != s_mtime) {
-            s_mtime = mt;
-            QSettings s(cfg, QSettings::IniFormat);
-            s.beginGroup(QStringLiteral("KDE"));
-            s_jumpToSpot = !s.value(QStringLiteral("ScrollbarLeftClickNavigatesByPage"), true).toBool();
-            s.endGroup();
-        }
-        return s_jumpToSpot;
-    }
+        return a11yPrefs().scrollBarJumpToSpot;
     case SH_ItemView_ActivateItemOnSingleClick:
         // macOS always requires double-click to activate items in lists/views.
         return false;
