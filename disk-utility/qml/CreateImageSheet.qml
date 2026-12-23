@@ -16,7 +16,9 @@ Item {
     property alias accessoryItem: accessory
 
     property string imageName: "Untitled"
+    onImageNameChanged: if (nameInput.text !== imageName) nameInput.text = imageName
     property string sizeText: "100 MB"
+    onSizeTextChanged: if (sizeInput.text !== sizeText) sizeInput.text = sizeText
     property string selectedFormat: "APFS"
     property var formatOptions: ["APFS", "ext4", "exFAT", "MS-DOS (FAT32)"]
     property string selectedEncryption: "None"

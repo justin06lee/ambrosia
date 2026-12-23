@@ -20,6 +20,7 @@ Item {
     height: implicitHeight
 
     property string selectedRegion: ""
+    onSelectedRegionChanged: if (regionInput.text !== selectedRegion) regionInput.text = selectedRegion
     property var regions: [
         "United States", "United Kingdom", "Canada", "Australia",
         "Japan", "South Korea", "Germany", "France", "Spain", "Italy"

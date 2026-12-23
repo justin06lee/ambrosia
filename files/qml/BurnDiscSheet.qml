@@ -17,10 +17,12 @@ Item {
     property string folderName: "Burn Folder"
     property string headingText: "Are you sure you want to burn the contents of “" + folderName + "” to a disc?"
     property string discName: ""
+    onDiscNameChanged: if (discInput.text !== discName) discInput.text = discName
     property string burnSpeed: "Maximum Possible (8×)"
     property var speedOptions: ["Maximum Possible (8×)", "4×", "2×", "1×"]
     property bool saveBurnFolder: true
     property string burnFolderPath: ""
+    onBurnFolderPathChanged: if (burnPathInput.text !== burnFolderPath) burnPathInput.text = burnFolderPath
     property var onBurn: null
     property var onEject: null
 

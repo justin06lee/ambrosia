@@ -14,6 +14,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property string labelText: ""
+    onLabelTextChanged: if (labelInput.text !== labelText) labelInput.text = labelText
 
     signal cancelClicked()
     signal okClicked()
@@ -37,6 +38,7 @@ Rectangle {
         x: 16; y: 43; width: 247; height: 26; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
+            id: labelInput
             x: 6; y: 0; width: parent.width - 12; height: parent.height
             text: root.labelText; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: TextInput.AlignVCenter
