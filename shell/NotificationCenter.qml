@@ -1111,7 +1111,7 @@ Item {
                     width: parent.width
                     horizontalAlignment: Text.AlignRight
                     text: wWidget.info?.condition ?? ""
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     font.weight: Font.Medium
                     color: Qt.rgba(1, 1, 1, 0.92)
                     elide: Text.ElideRight

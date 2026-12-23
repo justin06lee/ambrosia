@@ -115,7 +115,7 @@ PanelWindow {
                         id: countLbl
                         anchors.centerIn: parent
                         text: String(card.modelData.windowCount)
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         font.weight: 600
                         color: Theme.color.label.primary
                     }
@@ -159,7 +159,7 @@ PanelWindow {
                     elide: Text.ElideRight
                     maximumLineCount: 1
                     text: card.modelData.appName
-                    font.pixelSize: 10.5
+                    font.pixelSize: 11
                     font.weight: 600
                     color: Theme.color.label.primary
                 }

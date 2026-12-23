@@ -387,4 +387,20 @@ describe("QML runtime hygiene", () => {
         expect(readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8")).toContain("DesktopViewOptions {");
         expect(readFileSync(join(ROOT, "shell/shell.qml"), "utf8")).toContain("StageStrip {");
     });
+
+    test("no QML file assigns a fractional literal to integer font.pixelSize", () => {
+        const bad: string[] = [];
+        for (const root of ["shell", "session", "kit", "activity-monitor", "calculator", "calendar",
+            "disk-utility", "files", "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit"]) {
+            for (const file of collectQml(join(ROOT, root))) {
+                const lines = readFileSync(file, "utf8").split("\n");
+                lines.forEach((line, idx) => {
+                    if (/\bfont\.pixelSize\s*:\s*[0-9]*\.[0-9]+\s*(?:[;}]|$)/.test(line.trim()))
+                        bad.push(`${relative(ROOT, file)}:${idx + 1}: ${line.trim()}`);
+                });
+            }
+        }
+        expect(bad).toEqual([]);
+    });
 });
