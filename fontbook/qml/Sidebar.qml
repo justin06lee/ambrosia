@@ -218,6 +218,25 @@ Item {
     Platform.Menu {
         id: menu
         property string collection
+        readonly property bool hasFonts: collection !== "" && sidebar.window.familiesInSection("collection:" + collection).length > 0
+        readonly property bool allDisabled: collection !== "" && sidebar.window.collectionAllDisabled(collection)
+
+        Platform.MenuItem {
+            enabled: menu.hasFonts
+            text: (menu.allDisabled ? "Activate “" : "Deactivate “") + menu.collection + "”"
+            onTriggered: sidebar.window.setCollectionActive(menu.collection, menu.allDisabled)
+        }
+        Platform.MenuItem {
+            enabled: menu.hasFonts
+            text: "Validate “" + menu.collection + "”…"
+            onTriggered: sidebar.window.validateSection("collection:" + menu.collection)
+        }
+        Platform.MenuItem {
+            enabled: menu.hasFonts
+            text: "Export “" + menu.collection + "”…"
+            onTriggered: sidebar.window.exportSection("collection:" + menu.collection, menu.collection)
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Rename “" + menu.collection + "”"; onTriggered: sidebar.window.renaming = menu.collection }
         Platform.MenuItem { text: "Delete “" + menu.collection + "”"; onTriggered: sidebar.window.deleteCollection(menu.collection) }
     }
@@ -225,6 +244,19 @@ Item {
         id: smartMenu
         property string smartId
         property string smartName
+        readonly property bool hasFonts: smartId !== "" && sidebar.window.familiesInSection("smart:" + smartId).length > 0
+
+        Platform.MenuItem {
+            enabled: smartMenu.hasFonts
+            text: "Validate “" + smartMenu.smartName + "”…"
+            onTriggered: sidebar.window.validateSection("smart:" + smartMenu.smartId)
+        }
+        Platform.MenuItem {
+            enabled: smartMenu.hasFonts
+            text: "Export “" + smartMenu.smartName + "”…"
+            onTriggered: sidebar.window.exportSection("smart:" + smartMenu.smartId, smartMenu.smartName)
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Edit “" + smartMenu.smartName + "”…"; onTriggered: sidebar.window.editSmartCollection(smartMenu.smartId) }
         Platform.MenuItem { text: "Delete “" + smartMenu.smartName + "”"; onTriggered: sidebar.window.deleteSmartCollection(smartMenu.smartId) }
     }
