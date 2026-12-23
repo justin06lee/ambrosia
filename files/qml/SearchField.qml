@@ -48,8 +48,8 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: Finder.searchFill
-        border.width: 0.5
-        border.color: Finder.capsuleRim
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#9a9a9a" : "#444444") : Finder.capsuleRim
     }
     Glyph {
         x: Finder.searchGlyphX - width / 2
@@ -166,6 +166,15 @@ Item {
                 else
                     field.finder.closeSearch();
                 break;
+            case Qt.Key_Period:
+                if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) {
+                    if (field.suggestionsShown)
+                        field.suggesting = false;
+                    else
+                        field.finder.closeSearch();
+                    break;
+                }
+                return;
             case Qt.Key_Backspace:
                 if (text === "" && field.finder.searchToken) {
                     field.finder.removeSearchToken();
@@ -237,7 +246,7 @@ Item {
         radius: 12
         color: Finder.suggestFill
         border.width: 1
-        border.color: Finder.menuRim
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#9a9a9a" : "#444444") : Finder.menuRim
 
         Repeater {
             model: field.suggestions
