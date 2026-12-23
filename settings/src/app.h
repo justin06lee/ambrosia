@@ -61,6 +61,7 @@ public:
     // The zoom light: fills the screen's height at the window's width, or
     // gives it back its size, as System Settings' zoom does.
     Q_INVOKABLE void zoom(QQuickWindow *window);
+    Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
 
 public Q_SLOTS:
     // org.ambrosia.Settings.Show: another launch asks for a pane (empty for
