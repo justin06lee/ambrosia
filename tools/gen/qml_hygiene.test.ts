@@ -2856,4 +2856,75 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2321–R2329 TextEdit/Preview/Photos metadata & System Settings Linux hardware/security backends stay wired", () => {
+        const missing: string[] = [];
+
+        // R2321: TextEdit RTF UTF-8 ansicpg65001 & DOCX w:caps / physical units / #rgb
+        const rtfMjs = readFileSync(join(ROOT, "textedit/qml/rtf.mjs"), "utf8");
+        if (!rtfMjs.includes("function decodeUtf8") || !rtfMjs.includes("from === 65001"))
+            missing.push("textedit/qml/rtf.mjs missing decodeUtf8 for ansicpg65001");
+        const docxMjs = readFileSync(join(ROOT, "textedit/qml/docx.mjs"), "utf8");
+        if (!docxMjs.includes('case "w:caps"') || !docxMjs.includes('case "cm":'))
+            missing.push("textedit/qml/docx.mjs missing w:caps or physical unit parser");
+
+        // R2322: Preview WebP EXIF RIFF chunk & TB formatting
+        const prevInfo = readFileSync(join(ROOT, "preview-app/src/info.cpp"), "utf8");
+        if (!prevInfo.includes('"WEBP"') || !prevInfo.includes("loadExifPayload") || !prevInfo.includes("%1 TB"))
+            missing.push("preview-app/src/info.cpp missing WebP EXIF or TB formatting");
+
+        // R2323: Photos Shot::taken/values PNG/WebP/TIFF/RAW EXIF + GPS
+        const shotCpp = readFileSync(join(ROOT, "photos/src/shot.cpp"), "utf8");
+        for (const marker of ["loadExif", "isTiffBased", "gpsCoord", "EXIF_TAG_APERTURE_VALUE"]) {
+            if (!shotCpp.includes(marker))
+                missing.push(`photos/src/shot.cpp missing ${marker}`);
+        }
+
+        // R2324: Settings About ARM64/device-tree & PCI subsystem GPU + Storage TB/KB & canonical trash guard
+        const aboutCpp = readFileSync(join(ROOT, "settings/src/about.cpp"), "utf8");
+        if (!aboutCpp.includes("/proc/device-tree/model") || !aboutCpp.includes("subsystem_vendor"))
+            missing.push("settings/src/about.cpp missing ARM device-tree or PCI subsystem GPU lookup");
+        const storageCpp = readFileSync(join(ROOT, "settings/src/storage.cpp"), "utf8");
+        if (!storageCpp.includes("%1 TB") || !storageCpp.includes("canonicalFilePath()"))
+            missing.push("settings/src/storage.cpp missing TB formatting or canonical trash guard");
+
+        // R2325: Settings Displays recursive ICC/external DDC fallback & Power sysfs cycle_count
+        const dispCpp = readFileSync(join(ROOT, "settings/src/displays.cpp"), "utf8");
+        if (!dispCpp.includes("QDirIterator::Subdirectories") || !dispCpp.includes("unmatchedExternal"))
+            missing.push("settings/src/displays.cpp missing recursive ICC scan or external DDC fallback");
+        const powCpp = readFileSync(join(ROOT, "settings/src/power.cpp"), "utf8");
+        if (!powCpp.includes("sysfsBatteryCycleCount"))
+            missing.push("settings/src/power.cpp missing sysfsBatteryCycleCount fallback");
+
+        // R2326: Settings Bluetooth BLE kind detection/connected-first & Printers unquoted CMYK markers
+        const btCpp = readFileSync(join(ROOT, "settings/src/bluetooth.cpp"), "utf8");
+        if (!btCpp.includes("airpod") || !btCpp.includes("if (ac != bc)"))
+            missing.push("settings/src/bluetooth.cpp missing BLE name refinement or connected-first sort");
+        const prnCpp = readFileSync(join(ROOT, "settings/src/printers.cpp"), "utf8");
+        if (!prnCpp.includes("00a8e8") || !prnCpp.includes("e5007d"))
+            missing.push("settings/src/printers.cpp missing CMYK marker color fallback");
+
+        // R2327: Settings Sound pa_stream_peek underflow guard, BlueZ5/Optical/DisplayPort kinds & deterministic sort
+        const sndCpp = readFileSync(join(ROOT, "settings/src/sound.cpp"), "utf8");
+        if (!sndCpp.includes("bytes < sizeof(float)") || !sndCpp.includes("bluez5") || !sndCpp.includes("DisplayPort"))
+            missing.push("settings/src/sound.cpp missing pa_stream_peek guard or BlueZ5/DisplayPort kinds");
+
+        // R2328: Settings Night Shift 7AM cutoff/clamped warmth & Updates async D-Bus error recovery
+        const nsCpp = readFileSync(join(ROOT, "settings/src/nightshift.cpp"), "utf8");
+        if (!nsCpp.includes("QTime(7, 0)") || !nsCpp.includes("std::clamp(warmth"))
+            missing.push("settings/src/nightshift.cpp missing 7AM cutoff or warmth clamp");
+        const updCpp = readFileSync(join(ROOT, "settings/src/updates.cpp"), "utf8");
+        if (!updCpp.includes("callWatcher->isError()") || !updCpp.includes("m_ids.isEmpty()"))
+            missing.push("settings/src/updates.cpp missing async call error recovery or empty-install guard");
+
+        // R2329: Settings Privacy cycle-safe LUKS partition check/sorted apps & Sharing pkexec errorOccurred
+        const privCpp = readFileSync(join(ROOT, "settings/src/privacy.cpp"), "utf8");
+        if (!privCpp.includes("sortApps") || !privCpp.includes("visited.contains(canon)"))
+            missing.push("settings/src/privacy.cpp missing sortApps or cycle-safe LUKS scan");
+        const shareCpp = readFileSync(join(ROOT, "settings/src/sharing.cpp"), "utf8");
+        if (!shareCpp.includes("QProcess::errorOccurred"))
+            missing.push("settings/src/sharing.cpp missing pkexec errorOccurred cleanup");
+
+        expect(missing).toEqual([]);
+    });
 });
