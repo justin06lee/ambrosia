@@ -57,7 +57,10 @@ export function layout(sizes, turns, zoom, gap, across = 1, only = -1, cover = f
             row.widths.push(Math.round(size.width * zoom));
             row.heights.push(Math.round(size.height * zoom));
         }
-        row.tall = Math.max(...row.heights);
+        let tall = 0;
+        for (const h of row.heights)
+            if (h > tall) tall = h;
+        row.tall = tall;
         // A row one short is as wide as if its page had a twin.
         row.wide = row.widths.reduce((sum, w) => sum + w, 0) + (cols - row.widths.length) * row.widths[0] + (cols - 1) * gap;
         row.y = laid ? y : 0;

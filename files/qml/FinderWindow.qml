@@ -1749,13 +1749,17 @@ Window {
             if (urls.length === 0)
                 return;
             const next = {};
-            for (const row of folder.rowsOf(urls))
-                if (row >= 0)
+            let firstRow = -1;
+            for (const row of folder.rowsOf(urls)) {
+                if (row >= 0) {
                     next[row] = true;
+                    if (firstRow < 0 || row < firstRow)
+                        firstRow = row;
+                }
+            }
             win.selected = next;
-            const rows = Object.keys(next).map(Number);
-            if (rows.length > 0)
-                win.current = win.anchor = Math.min(...rows);
+            if (firstRow >= 0)
+                win.current = win.anchor = firstRow;
         }
     }
 
