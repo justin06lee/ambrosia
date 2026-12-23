@@ -12,7 +12,8 @@ Window {
     id: win
 
     property string searchQuery: ""
-    property bool unreadOnly: false
+    property string chatFilter: "all" // "all" | "known" | "unknown" | "unread"
+    readonly property bool unreadOnly: chatFilter === "unread"
     property bool sidebarShown: true
     property bool detailsOpen: false
     property bool threadFindOpen: false
@@ -155,10 +156,42 @@ Window {
         restoreMode: Binding.RestoreNone
         value: App.differentiateWithoutColor
     }
+    Binding {
+        target: Theme
+        property: "reduceMotion"
+        restoreMode: Binding.RestoreNone
+        value: App.reduceMotion
+    }
+
+    function isKnownSender(c) {
+        if (!c) return true;
+        const name = String(c.name || "").trim();
+        if (name === "") return false;
+        const handle = String(c.handle || c.address || "").trim();
+        if (handle !== "" && name.toLowerCase() === handle.toLowerCase())
+            return false;
+        // Bare phone numbers or email addresses with no resolved contact name are unknown senders.
+        if (/^[\+\d\(\)\-\s\.]{5,}$/.test(name)) return false;
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name)) return false;
+        return true;
+    }
+    function isLikelySpam(c) {
+        if (!Prefs.filterSpam || isKnownSender(c)) return false;
+        const preview = String(c.lastText || c.preview || "").toLowerCase();
+        return /\b(verify your account|urgent action|click here to claim|won a prize|account suspended)\b/i.test(preview);
+    }
 
     readonly property var visibleChats: {
         const list = MessagesClient.filteredChats(win.searchQuery) || [];
-        return win.unreadOnly ? list.filter(c => c.unread === true) : list;
+        if (win.chatFilter === "unread")
+            return list.filter(c => c.unread === true);
+        if (win.chatFilter === "known")
+            return list.filter(c => win.isKnownSender(c));
+        if (win.chatFilter === "unknown")
+            return list.filter(c => !win.isKnownSender(c));
+        if (Prefs.filterSpam)
+            return list.filter(c => !win.isLikelySpam(c));
+        return list;
     }
     readonly property var sharedLinks: {
         const msgs = MessagesClient.activeMessages || [];
@@ -301,8 +334,10 @@ Window {
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized(); onActivatedAmbiguously: win.showMinimized() }
     Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.focusSearch(); onActivatedAmbiguously: win.focusSearch() }
     Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: win.openThreadFind(); onActivatedAmbiguously: win.openThreadFind() }
-    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.unreadOnly = false; onActivatedAmbiguously: win.unreadOnly = false }
-    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.unreadOnly = true; onActivatedAmbiguously: win.unreadOnly = true }
+    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.chatFilter = "all"; onActivatedAmbiguously: win.chatFilter = "all" }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.chatFilter = "known"; onActivatedAmbiguously: win.chatFilter = "known" }
+    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.chatFilter = "unknown"; onActivatedAmbiguously: win.chatFilter = "unknown" }
+    Shortcut { sequences: ["Ctrl+4", "Meta+4"]; onActivated: win.chatFilter = "unread"; onActivatedAmbiguously: win.chatFilter = "unread" }
     Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.sidebarShown = !win.sidebarShown; onActivatedAmbiguously: win.sidebarShown = !win.sidebarShown }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: win.toggleDetails(); onActivatedAmbiguously: win.toggleDetails() }
     Shortcut { sequences: ["Ctrl+Shift+P", "Meta+Shift+P"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: MessagesClient.togglePin(MessagesClient.activeChatGuid); onActivatedAmbiguously: MessagesClient.togglePin(MessagesClient.activeChatGuid) }
@@ -451,7 +486,7 @@ Window {
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: win.unreadOnly = !win.unreadOnly
+                            onClicked: win.chatFilter = (win.chatFilter === "unread" ? "all" : "unread")
                         }
                     }
                 }
