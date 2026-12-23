@@ -51,8 +51,9 @@ struct Picture {
     int exifUnit = 2; // EXIF's ResolutionUnit: 2 inches, 3 centimetres
     QString space; // "RGB", "Gray", "CMYK"
     QString profile; // the ICC profile's description
-    QString make, model, taken; // taken as EXIF writes it: "2012:01:26 19:07:41"
-    double exposure = 0, aperture = -1, focal = 0;
+    QString make, model, lens, taken; // taken as EXIF writes it: "2012:01:26 19:07:41"
+    double exposure = 0, aperture = -1, fNumber = 0, focal = 0;
+    int iso = 0;
     int exifSpace = 0; // EXIF's ColorSpace: 1 sRGB
 };
 
@@ -114,6 +115,8 @@ struct Tiff {
     }
 };
 
+QString iccName(const QByteArray &icc);
+
 void readTiff(const uchar *p, qsizetype n, Picture &pic)
 {
     if (n < 8 || !((p[0] == 'I' && p[1] == 'I') || (p[0] == 'M' && p[1] == 'M')))
@@ -122,21 +125,37 @@ void readTiff(const uchar *p, qsizetype n, Picture &pic)
     qsizetype exif = 0;
     tiff.ifd(tiff.u32(4), [&](quint16 tag, quint16, quint32 count, qsizetype value) {
         switch (tag) {
+        case 0x0106: { // PhotometricInterpretation
+            const int photo = tiff.u16(value);
+            if (pic.space.isEmpty()) {
+                if (photo == 0 || photo == 1) pic.space = QStringLiteral("Gray");
+                else if (photo == 2 || photo == 3 || photo == 6) pic.space = QStringLiteral("RGB");
+                else if (photo == 5) pic.space = QStringLiteral("CMYK");
+            }
+            break;
+        }
         case 0x010F: pic.make = tiff.ascii(value, count); break;
         case 0x0110: pic.model = tiff.ascii(value, count); break;
         case 0x011A: pic.exifX = tiff.rational(value, false); break;
         case 0x011B: pic.exifY = tiff.rational(value, false); break;
         case 0x0128: pic.exifUnit = tiff.u16(value); break;
         case 0x8769: exif = tiff.u32(value); break;
+        case 0x8773: // InterColorProfile (ICC embedded in TIFF)
+            if (pic.profile.isEmpty() && value >= 0 && value + qsizetype(count) <= n)
+                pic.profile = iccName(QByteArray(reinterpret_cast<const char *>(p + value), qsizetype(count)));
+            break;
         }
     });
     tiff.ifd(exif, [&](quint16 tag, quint16, quint32 count, qsizetype value) {
         switch (tag) {
         case 0x9003: pic.taken = tiff.ascii(value, count); break;
         case 0x829A: pic.exposure = tiff.rational(value, false); break;
+        case 0x829D: pic.fNumber = tiff.rational(value, false); break;
+        case 0x8827: pic.iso = tiff.u16(value); break;
         case 0x9202: pic.aperture = tiff.rational(value, false); break;
         case 0x920A: pic.focal = tiff.rational(value, false); break;
         case 0xA001: pic.exifSpace = tiff.u16(value); break;
+        case 0xA434: pic.lens = tiff.ascii(value, count); break;
         }
     });
 }
@@ -263,6 +282,41 @@ void readPng(QIODevice &file, Picture &pic)
     }
 }
 
+void readWebp(QIODevice &file, Picture &pic)
+{
+    file.seek(0);
+    const QByteArray riff = file.read(12);
+    if (riff.size() < 12 || riff.left(4) != "RIFF" || riff.mid(8, 4) != "WEBP")
+        return;
+    pic.space = QStringLiteral("RGB");
+    for (int chunks = 0; chunks < 64; ++chunks) {
+        const QByteArray hdr = file.read(8);
+        if (hdr.size() < 8)
+            return;
+        const QByteArray fourcc = hdr.left(4);
+        const auto *h = reinterpret_cast<const uchar *>(hdr.constData());
+        const quint32 size = quint32(h[4]) | (quint32(h[5]) << 8) | (quint32(h[6]) << 16) | (quint32(h[7]) << 24);
+        const qint64 padded = qint64(size) + (size & 1u);
+        if (size > 4 * 1024 * 1024)
+            return;
+        if (fourcc == "EXIF" || fourcc == "ICCP") {
+            const QByteArray payload = file.read(size);
+            if (size & 1u)
+                file.read(1);
+            if (fourcc == "ICCP") {
+                pic.profile = iccName(payload);
+            } else {
+                const auto *d = reinterpret_cast<const uchar *>(payload.constData());
+                qsizetype off = (payload.size() >= 6 && std::memcmp(d, "Exif\0\0", 6) == 0) ? 6 : 0;
+                readTiff(d + off, payload.size() - off, pic);
+            }
+        } else {
+            if (!file.seek(file.pos() + padded))
+                return;
+        }
+    }
+}
+
 // A PDF string after a key: a literal's escapes undone, a hex string read;
 // UTF-16 when it starts with its byte-order mark, PDFDocEncoding (about
 // Latin-1) otherwise.
@@ -313,6 +367,8 @@ QString pdfString(const QByteArray &data, qsizetype at)
     }
     if (bytes.startsWith("\xFE\xFF"))
         return utf16be(reinterpret_cast<const uchar *>(bytes.constData()) + 2, bytes.size() - 2).trimmed();
+    if (bytes.startsWith("\xEF\xBB\xBF"))
+        return QString::fromUtf8(bytes.constData() + 3, bytes.size() - 3).trimmed();
     return QString::fromLatin1(bytes).trimmed();
 }
 
@@ -328,6 +384,16 @@ QList<Row> readPdf(QIODevice &file)
         all += file.read(64 * 1024);
     }
     QList<Row> rows;
+    QString title;
+    if (const qsizetype at = all.lastIndexOf("/Title"); at >= 0)
+        title = pdfString(all, at + 6);
+    if (!title.isEmpty())
+        rows.append({QStringLiteral("Title"), title, true});
+    QString author;
+    if (const qsizetype at = all.lastIndexOf("/Author"); at >= 0)
+        author = pdfString(all, at + 7);
+    if (!author.isEmpty())
+        rows.append({QStringLiteral("Authors"), author, true});
     static const QRegularExpression version(QStringLiteral("^%PDF-(\\d\\.\\d)"));
     if (const auto m = version.match(QString::fromLatin1(head.left(16))); m.hasMatch())
         rows.append({QStringLiteral("Version"), m.captured(1), true});
@@ -373,10 +439,17 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
         return shown.isValid() ? QList<Row>{{QStringLiteral("Dimensions"), QStringLiteral("%1×%2").arg(shown.width()).arg(shown.height())}} : QList<Row>{};
 
     Picture pic;
-    if (ext == u"jpg" || ext == u"jpeg" || ext == u"jpe" || ext == u"jfif")
+    if (ext == u"jpg" || ext == u"jpeg" || ext == u"jpe" || ext == u"jfif") {
         readJpeg(file, pic);
-    else if (ext == u"png")
+    } else if (ext == u"png") {
         readPng(file, pic);
+    } else if (ext == u"webp") {
+        readWebp(file, pic);
+    } else if (ext == u"tif" || ext == u"tiff") {
+        file.seek(0);
+        const QByteArray head = file.read(512 * 1024);
+        readTiff(reinterpret_cast<const uchar *>(head.constData()), head.size(), pic);
+    }
     QList<Row> rows;
     if (!pic.taken.isEmpty()) {
         const QDateTime taken = QDateTime::fromString(pic.taken, QStringLiteral("yyyy:MM:dd HH:mm:ss"));
@@ -408,11 +481,17 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
         rows.append({QStringLiteral("Device make"), pic.make, true});
     if (!pic.model.isEmpty())
         rows.append({QStringLiteral("Device model"), pic.model, true});
+    if (!pic.lens.isEmpty())
+        rows.append({QStringLiteral("Lens model"), pic.lens, true});
+    if (pic.fNumber > 0)
+        rows.append({QStringLiteral("F number"), QStringLiteral("f/") + number(pic.fNumber, 2), true});
     if (pic.aperture >= 0)
         rows.append({QStringLiteral("Aperture value"), number(pic.aperture, 4), true});
     if (pic.exposure > 0)
         rows.append({QStringLiteral("Exposure time"),
                      pic.exposure < 1 ? QStringLiteral("1/") + QLocale(QLocale::English).toString(qRound(1 / pic.exposure)) : number(pic.exposure, 1), true});
+    if (pic.iso > 0)
+        rows.append({QStringLiteral("ISO speed"), QLocale(QLocale::English).toString(pic.iso), true});
     if (pic.focal > 0)
         rows.append({QStringLiteral("Focal length"), number(pic.focal, 2) + QStringLiteral(" mm"), true});
     return rows;

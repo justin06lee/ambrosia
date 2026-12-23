@@ -1,5 +1,6 @@
 #include "expand.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -22,12 +23,14 @@
 namespace {
 
 // An entry's path as the archive gives it, made safe to put under a folder
-// of ours: no leading slash, no "." steps; empty for one that climbs out
-// with "..", which is not expanded at all.
+// of ours: Windows backslashes normalized to '/', no leading slash, no "."
+// steps; empty for one that climbs out with "..", which is not expanded at all.
 QString safePath(const QString &path)
 {
+    QString normalized = path;
+    normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
     QStringList steps;
-    for (const QString &step : path.split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
+    for (const QString &step : normalized.split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
         if (step == QLatin1String("."))
             continue;
         if (step == QLatin1String(".."))
@@ -140,6 +143,8 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
     archive_read_support_format_lha(in);
     archive_read_support_format_cab(in);
     archive_read_support_format_xar(in);
+    archive_read_support_format_iso9660(in);
+    archive_read_support_format_ar(in);
     archive_read_support_format_raw(in); // a lone file, compressed
     if (!password.isEmpty())
         archive_read_add_passphrase(in, password.toUtf8().constData());
@@ -165,7 +170,9 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
             break;
         }
         // Closed with a password and none given: nothing is tried.
-        if (password.isEmpty() && archive_entry_is_data_encrypted(entry) == 1 && archive_format(in) == ARCHIVE_FORMAT_ZIP) {
+        const int baseFmt = archive_format(in) & ARCHIVE_FORMAT_BASE_MASK;
+        if (password.isEmpty() && archive_entry_is_data_encrypted(entry) == 1
+            && (baseFmt == ARCHIVE_FORMAT_ZIP || baseFmt == ARCHIVE_FORMAT_7ZIP)) {
             ok = false;
             result.locked = true;
             result.error = QStringLiteral("It is protected by a password.");
@@ -391,8 +398,12 @@ qint64 CompressJob::sizeOf(const QStringList &paths)
 
 bool CompressJob::compress(const QStringList &paths, const QString &to, const std::shared_ptr<State> &state)
 {
+    static std::atomic<quint64> seq{0};
     const QFileInfo target(to);
-    const QString part = target.dir().filePath(QStringLiteral(".%1.part").arg(target.fileName()));
+    const QString part = target.dir().filePath(QStringLiteral(".%1.%2.%3.part")
+                                                   .arg(target.fileName())
+                                                   .arg(QCoreApplication::applicationPid())
+                                                   .arg(seq.fetch_add(1)));
     bool ok = false;
     {
         KZip zip(part);
