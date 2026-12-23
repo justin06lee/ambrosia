@@ -21,17 +21,21 @@ KWin.TabBoxSwitcher {
 
     function loadA11yPrefs() {
         try {
-            const url = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/settings.json";
+            const base = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation);
+            if (!base) return;
+            const url = base + "/ambrosia/settings.json";
             const xhr = new XMLHttpRequest();
             xhr.open("GET", url);
             xhr.onreadystatechange = function() {
-                if (xhr.readyState !== XMLHttpRequest.DONE || !xhr.responseText) return;
+                if (xhr.readyState !== XMLHttpRequest.DONE || !xhr.responseText || xhr.responseText.length > (8 << 20)) return;
                 try {
                     const data = JSON.parse(xhr.responseText);
+                    if (!data || typeof data !== "object") return;
                     if (typeof data.reduceTransparency === "boolean") Theme.reduceTransparency = data.reduceTransparency;
                     if (typeof data.increaseContrast === "boolean") Theme.increaseContrast = data.increaseContrast;
                     if (typeof data.showBorders === "boolean") Theme.showBorders = data.showBorders;
-                    if (typeof data.glassTint === "number") Theme.glassTint = data.glassTint;
+                    if (typeof data.glassTint === "number" && Number.isFinite(data.glassTint))
+                        Theme.glassTint = Math.max(0, Math.min(1, data.glassTint));
                 } catch (e) {}
             };
             xhr.send();
@@ -63,7 +67,7 @@ KWin.TabBoxSwitcher {
         const name = tabBox.ask("name", file);
         if (name) return name;
         // No desktop file: the last word of what the window calls itself.
-        const word = (file || window?.resourceClass || "").split(".").pop();
+        const word = (file || window?.resourceClass || "").replace(/\.desktop$/, "").split(".").pop();
         return word ? word.charAt(0).toUpperCase() + word.slice(1) : caption;
     }
 
@@ -170,7 +174,8 @@ KWin.TabBoxSwitcher {
             }
             function saidBy(windowId) {
                 badgeRev;
-                return said[tabBox.windowOf(windows, windowId)?.desktopFileName ?? ""];
+                const key = tabBox.windowOf(windows, windowId)?.desktopFileName ?? "";
+                return (key && said && Object.prototype.hasOwnProperty.call(said, key)) ? said[key] : undefined;
             }
 
             visible: true
