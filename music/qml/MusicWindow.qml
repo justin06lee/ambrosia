@@ -2294,10 +2294,11 @@ Window {
                             Rectangle {
                                 readonly property string badgeText: {
                                     if (!Prefs.losslessAudio) return "";
-                                    const p = String((Library.currentTrack && Library.currentTrack.path) || "");
+                                    const t = Library.currentTrack || {};
+                                    const p = String(t.path || "");
                                     if (/\.(dsf|dff)$/i.test(p)) return "Hi-Res Lossless";
                                     if (/\.(flac|alac|wav|aiff|aif|ape|wv)$/i.test(p))
-                                        return Prefs.losslessStreaming === "hires" ? "Hi-Res Lossless" : "Lossless";
+                                        return (Number(t.sampleRate) > 48000 || Prefs.losslessStreaming === "hires") ? "Hi-Res Lossless" : "Lossless";
                                     return "";
                                 }
                                 visible: badgeText !== ""

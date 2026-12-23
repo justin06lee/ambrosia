@@ -30,9 +30,12 @@ Library *Library::s_instance = nullptr;
 static bool isAudioSuffix(const QString &ext)
 {
     static const QStringList exts = {
-        QStringLiteral("mp3"), QStringLiteral("flac"), QStringLiteral("m4a"),
-        QStringLiteral("aac"), QStringLiteral("ogg"),  QStringLiteral("opus"),
-        QStringLiteral("wav"),
+        QStringLiteral("mp3"),  QStringLiteral("flac"), QStringLiteral("m4a"),
+        QStringLiteral("m4b"),  QStringLiteral("alac"), QStringLiteral("aac"),
+        QStringLiteral("ogg"),  QStringLiteral("oga"),  QStringLiteral("opus"),
+        QStringLiteral("wav"),  QStringLiteral("aiff"), QStringLiteral("aif"),
+        QStringLiteral("wv"),   QStringLiteral("ape"),  QStringLiteral("dsf"),
+        QStringLiteral("dff"),
     };
     return exts.contains(ext.toLower());
 }
@@ -99,7 +102,7 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
             const auto *pic = f.pictureList().front();
             imgBytes = QByteArray(pic->data().data(), int(pic->data().size()));
         }
-    } else if (ext == QLatin1String("m4a") || ext == QLatin1String("aac")) {
+    } else if (ext == QLatin1String("m4a") || ext == QLatin1String("aac") || ext == QLatin1String("m4b") || ext == QLatin1String("alac")) {
         TagLib::MP4::File f(native.constData());
         if (f.isValid() && f.tag() && f.tag()->contains("covr")) {
             const auto covers = f.tag()->item("covr").toCoverArtList();
@@ -109,17 +112,18 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
     }
 
     if (!imgBytes.isEmpty()) {
-        QFile out(cached);
+        QSaveFile out(cached);
         if (out.open(QIODevice::WriteOnly)) {
             out.write(imgBytes);
-            out.close();
-            return QUrl::fromLocalFile(cached).toString();
+            if (out.commit())
+                return QUrl::fromLocalFile(cached).toString();
         }
     }
     // Check folder cover.jpg / folder.png beside the audio file.
     const QDir dir = QFileInfo(filePath).dir();
-    for (const QString &cand : {QStringLiteral("cover.jpg"), QStringLiteral("cover.png"),
-                                QStringLiteral("folder.jpg"), QStringLiteral("folder.png"),
+    for (const QString &cand : {QStringLiteral("cover.jpg"), QStringLiteral("cover.png"), QStringLiteral("cover.webp"),
+                                QStringLiteral("folder.jpg"), QStringLiteral("folder.png"), QStringLiteral("folder.webp"),
+                                QStringLiteral("front.jpg"), QStringLiteral("front.png"),
                                 QStringLiteral("artwork.jpg"), QStringLiteral("artwork.png")}) {
         if (dir.exists(cand))
             return QUrl::fromLocalFile(dir.filePath(cand)).toString();
@@ -550,9 +554,11 @@ void Library::savePlaylists() const
     QJsonArray arr;
     for (const QVariant &v : m_playlists)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
-    QFile f(m_playlistFile);
-    if (f.open(QIODevice::WriteOnly))
+    QSaveFile f(m_playlistFile);
+    if (f.open(QIODevice::WriteOnly)) {
         f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+        f.commit();
+    }
 }
 
 QString Library::createPlaylist(const QString &name)
@@ -790,9 +796,11 @@ void Library::saveFavorites() const
     QJsonArray arr;
     for (const QString &s : m_favorites)
         arr.append(s);
-    QFile f(m_favoritesFile);
-    if (f.open(QIODevice::WriteOnly))
+    QSaveFile f(m_favoritesFile);
+    if (f.open(QIODevice::WriteOnly)) {
         f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+        f.commit();
+    }
 }
 
 bool Library::isFavorite(const QString &trackPath) const
