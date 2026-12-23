@@ -523,4 +523,20 @@ describe("locked notes", () => {
         expect(Notes.resolveStoredNotePath(`${root}/Notes/../escape.md`, root)).toBeNull();
         expect(Notes.resolveStoredNotePath(`${root}/top.md`, root)).toBeNull();
     });
+
+    test("linksOf and collectAttachments categorize photos, documents, and web links across unlocked notes", () => {
+        const n1 = Notes.parse("# Trip\n![photo](../.attachments/0123456789-beach.png)\n![pdf](../.attachments/abcdef0123-ticket.pdf)\nCheck https://example.com/flight.", 2000);
+        const n2 = Notes.parse("# Deleted\nhttps://deleted.example.org", 3000);
+        n2.deleted = 3000;
+        const r1 = Notes.entry("Notes", "n1", n1);
+        const r2 = Notes.entry(".deleted", "n2", n2);
+        const all = Notes.collectAttachments([r1, r2]);
+        expect(all.photos.length).toBe(1);
+        expect(all.photos[0].displayName).toBe("beach.png");
+        expect(all.documents.length).toBe(1);
+        expect(all.documents[0].displayName).toBe("ticket.pdf");
+        expect(all.links.length).toBe(1);
+        expect(all.links[0].url).toBe("https://example.com/flight");
+        expect(all.links[0].host).toBe("example.com");
+    });
 });

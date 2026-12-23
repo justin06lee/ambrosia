@@ -227,8 +227,9 @@ Platform.MenuBar {
     }
     Menu {
         title: "View"
-        Platform.MenuItem { text: "as List"; shortcut: "Ctrl+1"; checkable: true; checked: bar.notes.viewMode !== "gallery"; onTriggered: bar.notes.act("viewList", () => bar.notes.setViewMode("list")) }
+        Platform.MenuItem { text: "as List"; shortcut: "Ctrl+1"; checkable: true; checked: bar.notes.viewMode === "list"; onTriggered: bar.notes.act("viewList", () => bar.notes.setViewMode("list")) }
         Platform.MenuItem { text: "as Gallery"; shortcut: "Ctrl+2"; checkable: true; checked: bar.notes.viewMode === "gallery"; onTriggered: bar.notes.act("viewGallery", () => bar.notes.setViewMode("gallery")) }
+        Platform.MenuItem { text: bar.notes.viewMode === "attachments" ? "Hide Attachments Browser" : "Show Attachments Browser"; shortcut: "Ctrl+3"; checkable: true; checked: bar.notes.viewMode === "attachments"; onTriggered: bar.notes.act("viewAttachments", () => bar.notes.setViewMode(bar.notes.viewMode === "attachments" ? "list" : "attachments")) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.notes.sidebarShown ? "Hide Folders" : "Show Folders"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.notes.act("folders", bar.notes.toggleFolders) }
         Platform.MenuSeparator {}

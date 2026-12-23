@@ -29,6 +29,7 @@ Item {
     Key { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; name: "folders"; run: () => keys.window.toggleFolders() }
     Key { sequences: ["Ctrl+1", "Meta+1"]; name: "viewList"; run: () => keys.window.setViewMode("list") }
     Key { sequences: ["Ctrl+2", "Meta+2"]; name: "viewGallery"; run: () => keys.window.setViewMode("gallery") }
+    Key { sequences: ["Ctrl+3", "Meta+3"]; name: "viewAttachments"; run: () => keys.window.setViewMode(keys.window.viewMode === "attachments" ? "list" : "attachments") }
     Key { sequences: ["Ctrl+F", "Meta+F"]; name: "find"; run: () => keys.window.find(false) }
     Key { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; name: "replace"; run: () => keys.window.find(true) }
     Key { sequences: ["Ctrl+G", "Meta+G"]; name: "findNext"; run: () => keys.window.findNext(1) }
