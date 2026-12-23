@@ -3026,4 +3026,120 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2341–R2349 atomic QSaveFile writes, URL allowlists, FIFO/xattr safety, Wayland dialogs/activate & session scripts stay wired", () => {
+        const missing: string[] = [];
+
+        // R2341: gtk-appearance kcminputrc cursorSize + access sync + sound pw-play + watch bell + crypto secureZero
+        const gtkApp = readFileSync(join(ROOT, "session/gtk-appearance"), "utf8");
+        if (!gtkApp.includes('read_ini_group "$kcminput" Mouse cursorSize'))
+            missing.push("session/gtk-appearance must read cursorSize from kcminputrc");
+        const accessCpp = readFileSync(join(ROOT, "settings/src/access.cpp"), "utf8");
+        if (!accessCpp.includes("/usr/lib/ambrosia/gtk-appearance"))
+            missing.push("settings/src/access.cpp missing gtk-appearance sync call");
+        const soundSh = readFileSync(join(ROOT, "session/sound"), "utf8");
+        if (!soundSh.includes("pw-play"))
+            missing.push("session/sound missing pw-play fallback");
+        for (const w of ["calendar/src/watch.cpp", "reminders/src/watch.cpp"]) {
+            if (!readFileSync(join(ROOT, w), "utf8").includes("/usr/lib/ambrosia/sound"))
+                missing.push(`${w} missing /usr/lib/ambrosia/sound bell routing`);
+        }
+        if (!readFileSync(join(ROOT, "notes/src/crypto.h"), "utf8").includes("secureZero"))
+            missing.push("notes/src/crypto.h missing secureZero key/plaintext wiping");
+
+        // R2342–R2343: DOCX zip-slip/webp + Notes/Cal/Rem/Calc QSaveFile write checks + atomic .icbu + URL allowlists
+        const docxCpp = readFileSync(join(ROOT, "textedit/src/docx.cpp"), "utf8");
+        if (!docxCpp.includes('"webp"') || !docxCpp.includes("cancelWriting()"))
+            missing.push("textedit/src/docx.cpp missing webp support or cancelWriting()");
+        const calApp = readFileSync(join(ROOT, "calendar/src/app.cpp"), "utf8");
+        if (!calApp.includes("QString staging;") || !calApp.includes("webcal"))
+            missing.push("calendar/src/app.cpp missing atomic .icbu staging or URL allowlist");
+        const remApp = readFileSync(join(ROOT, "reminders/src/app.cpp"), "utf8");
+        if (!remApp.includes("16 * 1024 * 1024") || !remApp.includes("mailto"))
+            missing.push("reminders/src/app.cpp missing 16 MB ICS cap or URL allowlist");
+
+        // R2344: TextEdit atomic relocate & checked write, Notes/Messages/AppleAccount URL allowlists & Wayland dialogs/activate
+        const teApp = readFileSync(join(ROOT, "textedit/src/app.cpp"), "utf8");
+        if (!teApp.includes(".ambrosia-replace-") || !teApp.includes("target.cancelWriting()"))
+            missing.push("textedit/src/app.cpp missing atomic relocate staging or write cancelWriting()");
+        const msgApp = readFileSync(join(ROOT, "messages/src/app.cpp"), "utf8");
+        if (!msgApp.includes("safeKey") || !msgApp.includes("KWindowSystem::activateWindow") || !msgApp.includes("out.cancelWriting()"))
+            missing.push("messages/src/app.cpp missing sound key guard, Wayland activate, or cancelWriting()");
+        const aaCpp = readFileSync(join(ROOT, "settings/src/appleaccount.cpp"), "utf8");
+        if (!aaCpp.includes('scheme == QLatin1String("https")'))
+            missing.push("settings/src/appleaccount.cpp missing http/https URL allowlist");
+
+        // R2345–R2346: Repo-wide checked QSaveFile::write + cancelWriting() across all core stores/apps
+        const saveFileChecked = [
+            "files/src/index.cpp",
+            "files/src/app.cpp",
+            "files/src/tags.cpp",
+            "activity-monitor/src/app.cpp",
+            "activity-monitor/src/sampler.cpp",
+            "disk-utility/src/app.cpp",
+            "calculator/src/app.cpp",
+            "settings/src/keyboard.cpp",
+            "settings/src/preferences.cpp",
+            "settings/src/printers.cpp",
+            "mail/src/app.cpp",
+            "mail/src/store.cpp",
+            "music/src/library.cpp",
+            "photos/src/library.cpp",
+            "fontbook/src/library.cpp",
+            "notes/src/store.cpp",
+            "calendar/src/store.cpp",
+            "reminders/src/store.cpp",
+            "kit/recents.h",
+            "kit/resume.h",
+        ];
+        for (const rel of saveFileChecked) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("cancelWriting()"))
+                missing.push(`${rel} missing QSaveFile cancelWriting() guard on short write`);
+        }
+        const musApp = readFileSync(join(ROOT, "music/src/app.cpp"), "utf8");
+        if (!musApp.includes('QStringLiteral("--")') || !musApp.includes("KWindowSystem::activateWindow"))
+            missing.push("music/src/app.cpp missing notify-send -- guard or Wayland activate");
+        const fbApp = readFileSync(join(ROOT, "fontbook/src/app.cpp"), "utf8");
+        if (!fbApp.includes("QFileInfo(target).absoluteFilePath()"))
+            missing.push("fontbook/src/app.cpp missing self-overwrite guard in copyFontsTo");
+
+        // R2347: kit/highlight.h single-read + ambDir watch, kit/share.h absolute path, startambrosia safe IFS=:
+        const hlH = readFileSync(join(ROOT, "kit/highlight.h"), "utf8");
+        if (!hlH.includes("watcher->directories().contains(ambDir)"))
+            missing.push("kit/highlight.h missing ambDir watcher re-registration");
+        const shH = readFileSync(join(ROOT, "kit/share.h"), "utf8");
+        if (!shH.includes("QFileInfo(local).absoluteFilePath()") || !shH.includes("wroteAll"))
+            missing.push("kit/share.h missing absolute path normalization or temp write check");
+        const startSh = readFileSync(join(ROOT, "session/startambrosia"), "utf8");
+        if (!startSh.includes("IFS=:") || startSh.includes("tr ':' ' '"))
+            missing.push("session/startambrosia missing safe IFS=: splitting");
+
+        // R2348–R2349: Photos thumb cleanup & safeTime, Preview PDF link allowlist & qBound, Files FIFO guard & Notes URL allowlist
+        const thumbsCpp = readFileSync(join(ROOT, "photos/src/thumbs.cpp"), "utf8");
+        if (!thumbsCpp.includes("!m_picture.save(making") || !thumbsCpp.includes("safeTime"))
+            missing.push("photos/src/thumbs.cpp missing failed-save tmp cleanup or safeTime sanitize");
+        const docCpp = readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8");
+        if (!docCpp.includes("nearest->width() > 1.0") || !docCpp.includes('scheme != QLatin1String("https")'))
+            missing.push("preview-app/src/document.cpp missing narrow-line qBound fix or PDF link allowlist");
+        const pagesCpp = readFileSync(join(ROOT, "preview-app/src/pages.cpp"), "utf8");
+        if (!pagesCpp.includes("if (slash <= 0)"))
+            missing.push("preview-app/src/pages.cpp missing slash <= 0 guard");
+        const itemCpp = readFileSync(join(ROOT, "files/src/iteminfo.cpp"), "utf8");
+        if (!itemCpp.includes("O_NONBLOCK") || !itemCpp.includes("S_ISREG(sx.stx_mode)") || !itemCpp.includes("errno == ERANGE"))
+            missing.push("files/src/iteminfo.cpp missing FIFO O_NONBLOCK/S_ISREG guard or ERANGE comment xattr");
+        const notesMjs = readFileSync(join(ROOT, "notes/qml/notes.mjs"), "utf8");
+        if (!notesMjs.includes("export function isSafeExternalUrl"))
+            missing.push("notes/qml/notes.mjs missing isSafeExternalUrl");
+        for (const qf of [
+            "notes/qml/NotesWindow.qml",
+            "notes/qml/NoteWindow.qml",
+            "notes/qml/AttachmentsBrowser.qml",
+            "notes/qml/NotePane.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, qf), "utf8").includes("Logic.isSafeExternalUrl("))
+                missing.push(`${qf} missing Logic.isSafeExternalUrl guard on Qt.openUrlExternally`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
