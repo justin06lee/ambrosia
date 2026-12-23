@@ -47,6 +47,7 @@ Rectangle {
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
     readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8c8a8a" : "#8c8c8c") : (dark ? "#383636" : "#d9d9d9")
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
     readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: activeControls
@@ -59,6 +60,7 @@ Rectangle {
     component ComboBoxField: Rectangle {
         id: cb
         property string value: ""
+        property string accessibleName: ""
         property var history: []
         property string emptyLabel: "No Recent Searches"
         property string clearLabel: "Clear Recent Searches"
@@ -69,12 +71,23 @@ Rectangle {
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
+        Rectangle {
+            visible: cbInput.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: cb.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
 
         TextInput {
             id: cbInput
             x: 8; y: 0; width: parent.width - 36; height: 26
             text: cb.value
             onTextChanged: cb.value = text
+            Accessible.role: Accessible.EditableText
+            Accessible.name: cb.accessibleName
             color: root.ctrlInk
             selectionColor: Theme.textHighlight
             selectedTextColor: root.ctrlInk
@@ -163,10 +176,26 @@ Rectangle {
         property string label: ""
         property bool checked: false
         height: 16
+        activeFocusOnTab: true
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: chk.label
+        Accessible.checked: chk.checked
+        Keys.onSpacePressed: event => { chk.checked = !chk.checked; event.accepted = true; }
+        Keys.onReturnPressed: event => { chk.checked = !chk.checked; event.accepted = true; }
+        Keys.onEnterPressed: event => { chk.checked = !chk.checked; event.accepted = true; }
 
         Rectangle {
             width: 16; height: 16; radius: 4.5
             color: chk.checked ? root.checkOnFill : root.checkOffFill
+            Rectangle {
+                visible: chk.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: 7.5
+                color: "transparent"
+                border.width: 2.5
+                border.color: root.focusRing
+            }
             Canvas {
                 visible: chk.checked
                 anchors.fill: parent
@@ -205,6 +234,21 @@ Rectangle {
         signal triggered()
         height: 24; radius: 7
         color: btnMouse.pressed ? (root.dark ? "#464444" : "#dadada") : root.ctrlFill
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: btn.label
+        Keys.onSpacePressed: event => { btn.triggered(); event.accepted = true; }
+        Keys.onReturnPressed: event => { btn.triggered(); event.accepted = true; }
+        Keys.onEnterPressed: event => { btn.triggered(); event.accepted = true; }
+        Rectangle {
+            visible: btn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: btn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: btn.label
@@ -221,6 +265,7 @@ Rectangle {
     ComboBoxField {
         id: findField
         x: 97.5; y: 9
+        accessibleName: "Find"
         value: root.findText
         history: root.recentFinds
         emptyLabel: "No Recent Searches"
@@ -238,6 +283,7 @@ Rectangle {
     ComboBoxField {
         id: replaceField
         x: 97.5; y: 41
+        accessibleName: "Replace with"
         value: root.replaceText
         history: root.recentReplaces
         emptyLabel: "No Recent Replacements"
@@ -270,6 +316,24 @@ Rectangle {
         id: matchModeBtn
         x: 358; y: 78; width: 150; height: 24; radius: 7
         color: root.ctrlFill
+        activeFocusOnTab: true
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: "Match Mode"
+        Accessible.description: root.matchMode
+        Keys.onSpacePressed: event => { matchModeMenu.open(matchModeBtn); event.accepted = true; }
+        Keys.onReturnPressed: event => { matchModeMenu.open(matchModeBtn); event.accepted = true; }
+        Keys.onEnterPressed: event => { matchModeMenu.open(matchModeBtn); event.accepted = true; }
+        Keys.onDownPressed: event => { matchModeMenu.open(matchModeBtn); event.accepted = true; }
+        Keys.onUpPressed: event => { matchModeMenu.open(matchModeBtn); event.accepted = true; }
+        Rectangle {
+            visible: matchModeBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: matchModeBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             x: 12; y: 0; width: parent.width - 30; height: 24
             text: root.matchMode

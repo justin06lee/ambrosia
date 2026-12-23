@@ -31,16 +31,34 @@ Rectangle {
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
     readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
     component SubCheck: Item {
+        id: subChk
         property bool checked: false
         property string label: ""
         signal toggled()
         height: 14
+        activeFocusOnTab: true
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: subChk.label
+        Accessible.checked: subChk.checked
+        Keys.onSpacePressed: event => { subChk.toggled(); event.accepted = true; }
+        Keys.onReturnPressed: event => { subChk.toggled(); event.accepted = true; }
+        Keys.onEnterPressed: event => { subChk.toggled(); event.accepted = true; }
 
         Rectangle {
             width: 14; height: 14; radius: 3.5
-            color: parent.checked ? root.checkOnFill : root.checkOffFill
+            color: subChk.checked ? root.checkOnFill : root.checkOffFill
+            Rectangle {
+                visible: subChk.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: 6.5
+                color: "transparent"
+                border.width: 2.5
+                border.color: root.focusRing
+            }
             Canvas {
                 visible: parent.parent.checked
                 anchors.fill: parent
@@ -75,12 +93,31 @@ Rectangle {
     component QuotePopup: Rectangle {
         id: qPop
         property string label: ""
+        property string accessibleName: "Quote Style"
         property var options: []
         signal picked(string value)
         height: 20; radius: 5
         color: qArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.dark ? "#8e8c8a" : "#707070"
+        activeFocusOnTab: true
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: qPop.accessibleName
+        Accessible.description: qPop.label
+        Keys.onSpacePressed: event => { qMenu.open(qPop); event.accepted = true; }
+        Keys.onReturnPressed: event => { qMenu.open(qPop); event.accepted = true; }
+        Keys.onEnterPressed: event => { qMenu.open(qPop); event.accepted = true; }
+        Keys.onDownPressed: event => { qMenu.open(qPop); event.accepted = true; }
+        Keys.onUpPressed: event => { qMenu.open(qPop); event.accepted = true; }
+        Rectangle {
+            visible: qPop.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: qPop.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
 
         Text {
             x: 10; y: 0; width: parent.width - 26; height: 20
@@ -136,12 +173,28 @@ Rectangle {
     }
 
     component SubBtn: Rectangle {
+        id: subBtn
         property string label: ""
         signal clicked()
         y: 90; height: 20; radius: 5
         color: subBtnArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.dark ? "#8e8c8a" : "#707070"
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: subBtn.label
+        Keys.onSpacePressed: event => { subBtn.clicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { subBtn.clicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { subBtn.clicked(); event.accepted = true; }
+        Rectangle {
+            visible: subBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: subBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: parent.label
@@ -160,12 +213,14 @@ Rectangle {
     SubCheck { x: 157.5; y: 20; width: 140; label: "Smart Quotes"; checked: root.smartQuotes; onToggled: root.smartQuotes = !root.smartQuotes }
     QuotePopup {
         x: 175.5; y: 42; width: 80
+        accessibleName: "Double Quote Style"
         label: root.doubleQuoteStyle
         options: ["\u201cabc\u201d", "\u00ababc\u00bb", "\u201eabc\u201c", "\u201eabc\u201d", "\u00bbabc\u00ab", "\"abc\""]
         onPicked: (value) => root.doubleQuoteStyle = value
     }
     QuotePopup {
         x: 263.5; y: 42; width: 75
+        accessibleName: "Single Quote Style"
         label: root.singleQuoteStyle
         options: ["\u2018abc\u2019", "\u2039abc\u203a", "\u201aabc\u2018", "\u201aabc\u2019", "'abc'"]
         onPicked: (value) => root.singleQuoteStyle = value

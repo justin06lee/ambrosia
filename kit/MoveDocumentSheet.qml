@@ -23,10 +23,17 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
     Keys.onEscapePressed: root.cancelClicked()
     Keys.onReturnPressed: root.moveClicked()
     Keys.onEnterPressed: root.moveClicked()
+    Keys.onPressed: event => {
+        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+            root.cancelClicked();
+            event.accepted = true;
+        }
+    }
 
     Text {
         x: 18; y: 24; width: 57; height: 16
@@ -40,10 +47,28 @@ Rectangle {
     }
 
     Rectangle {
+        id: destBtn
         x: 83; y: 20; width: 217; height: 24; radius: 7
         color: root.ctrlFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: "Move To"
+        Accessible.description: root.destinationLabel
+        Keys.onSpacePressed: event => { root.destinationClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.destinationClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.destinationClicked(); event.accepted = true; }
+        Keys.onDownPressed: event => { root.destinationClicked(); event.accepted = true; }
+        Rectangle {
+            visible: destBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: destBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             x: 12; y: 0; width: parent.width - 30; height: 24
             text: root.destinationLabel
@@ -77,10 +102,26 @@ Rectangle {
     }
 
     Rectangle {
+        id: cancelBtn
         x: 150; y: 52; width: 66; height: 24; radius: 7
         color: root.ctrlFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Cancel"
+        Keys.onSpacePressed: event => { root.cancelClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.cancelClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.cancelClicked(); event.accepted = true; }
+        Rectangle {
+            visible: cancelBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: cancelBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: "Cancel"
@@ -94,10 +135,26 @@ Rectangle {
     }
 
     Rectangle {
+        id: moveBtn
         x: 228; y: 52; width: 72; height: 24; radius: 7
         color: root.ctrlFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Move"
+        Keys.onSpacePressed: event => { root.moveClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.moveClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.moveClicked(); event.accepted = true; }
+        Rectangle {
+            visible: moveBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: moveBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: "Move"
