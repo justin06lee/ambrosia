@@ -371,3 +371,53 @@ void Prefs::saveViewDefaults(const QVariantMap &defaults)
     m_settings.sync();
     Q_EMIT changed();
 }
+
+QStringList Prefs::customFavorites() const
+{
+    return m_settings.value(u"sidebar/customFavorites"_s).toStringList();
+}
+
+bool Prefs::hasCustomFavorite(const QUrl &url) const
+{
+    if (!url.isLocalFile())
+        return false;
+    const QString path = QFileInfo(url.toLocalFile()).canonicalFilePath();
+    if (path.isEmpty())
+        return false;
+    return customFavorites().contains(path);
+}
+
+void Prefs::addCustomFavorite(const QUrl &url)
+{
+    if (!url.isLocalFile())
+        return;
+    const QFileInfo fi(url.toLocalFile());
+    if (!fi.exists() || !fi.isDir())
+        return;
+    const QString path = fi.canonicalFilePath();
+    if (path.isEmpty() || path == "/"_L1)
+        return;
+    QStringList list = customFavorites();
+    if (list.contains(path))
+        return;
+    list << path;
+    m_settings.setValue(u"sidebar/customFavorites"_s, list);
+    m_settings.sync();
+    Q_EMIT sidebarChanged();
+}
+
+void Prefs::removeCustomFavorite(const QUrl &url)
+{
+    const QString raw = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    const QString canonical = QFileInfo(raw).canonicalFilePath();
+    QStringList list = customFavorites();
+    const int before = list.size();
+    list.removeAll(raw);
+    if (!canonical.isEmpty())
+        list.removeAll(canonical);
+    if (list.size() == before)
+        return;
+    m_settings.setValue(u"sidebar/customFavorites"_s, list);
+    m_settings.sync();
+    Q_EMIT sidebarChanged();
+}

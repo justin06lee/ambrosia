@@ -1325,6 +1325,12 @@ Window {
             { text: "Open", run: () => openSelection() },
         ].concat(selectedCount === 1 && !isPanel && folder.isDirAt(shownRow) ? [
             { text: "Open in New Tab", run: () => newTab(folder.urlAt(shownRow)) },
+            { text: Prefs.hasCustomFavorite(folder.urlAt(shownRow)) ? "Remove from Sidebar" : "Add to Sidebar",
+              run: () => {
+                  const u = folder.urlAt(shownRow);
+                  if (Prefs.hasCustomFavorite(u)) Prefs.removeCustomFavorite(u);
+                  else Prefs.addCustomFavorite(u);
+              } },
         ] : [], [
             { text: "Open With", enabled: !inTrash, submenu: () => openWithEntries() },
         ], selectedCount === 1 && !isPanel && isPackage(shownRow) ? [
@@ -1366,6 +1372,32 @@ Window {
         shortcuts.urls = row >= 0 ? selectedUrls() : [];
         shortcuts.colorOf = "";
         shortcuts.items = items;
+        shortcuts.openAt(x, y);
+    }
+    // File ▸ Add to Sidebar (⌃⌘T): pins the selected folder (or current local folder).
+    function addToSidebar() {
+        const target = (selectedCount === 1 && folder.isDirAt(shownRow)) ? folder.urlAt(shownRow) : (local ? url : Qt.url(""));
+        if (target.toString().startsWith("file://"))
+            Prefs.addCustomFavorite(target);
+    }
+    function sidebarPlaceMenu(placeItem, x, y) {
+        if (!placeItem || placeItem.url === undefined)
+            return;
+        const u = placeItem.url;
+        const rows = [];
+        if (!isPanel)
+            rows.push({ text: "Open in New Tab", run: () => newTab(u) });
+        if (u.toString().startsWith("file://"))
+            rows.push({ text: "Get Info", run: () => App.openInfo(u) });
+        if (placeItem.custom === true) {
+            if (rows.length > 0) rows.push({ separator: true });
+            rows.push({ text: "Remove from Sidebar", run: () => Prefs.removeCustomFavorite(u) });
+        }
+        if (rows.length === 0)
+            return;
+        shortcuts.urls = [];
+        shortcuts.colorOf = "";
+        shortcuts.items = rows;
         shortcuts.openAt(x, y);
     }
     // A sidebar tag's menu: its color (Finder's tag color editor).
@@ -1968,6 +2000,7 @@ Window {
             break;
         case Qt.Key_L:
             if (ctrl && alt) win.act("downloads", () => win.goPlace("downloads"));
+            else if (ctrl && !shift && !alt && win.hasSelection && win.local && win.localItems) win.act("alias", win.makeAlias);
             break;
         case Qt.Key_H:
             if (ctrl && shift) win.act("home", () => win.goPlace("home"));
@@ -2026,7 +2059,9 @@ Window {
             else if (ctrl) win.act("close", () => win.closeTab(win.tabAt));
             break;
         case Qt.Key_T:
-            if (ctrl && shift && !win.isPanel) win.act("tabBar", () => win.tabBarAlways = !win.tabBarAlways);
+            if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.MetaModifier) && !win.isPanel)
+                win.act("addToSidebar", win.addToSidebar);
+            else if (ctrl && shift && !win.isPanel) win.act("tabBar", () => win.tabBarAlways = !win.tabBarAlways);
             else if (ctrl) win.act("newTab", () => win.newTab());
             break;
         case Qt.Key_Backslash:
