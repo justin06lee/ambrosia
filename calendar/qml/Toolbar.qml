@@ -412,6 +412,20 @@ Item {
                     text: "Search"
                     color: toolbar.front ? Look.second : Look.glyphInactive
                 }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; searchCtxMenu.open(); }
+                }
+                Platform.Menu {
+                    id: searchCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: field.selectedText.length > 0; onTriggered: { field.cut(); toolbar.window.query = field.text; } }
+                    Platform.MenuItem { text: "Copy"; enabled: field.selectedText.length > 0; onTriggered: field.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: field.canPaste; onTriggered: { field.paste(); toolbar.window.query = field.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: field.text.length > 0; onTriggered: field.selectAll() }
+                    Platform.MenuItem { text: "Clear"; enabled: field.text.length > 0; onTriggered: { field.text = ""; toolbar.window.query = ""; } }
+                }
             }
             Glyph {
                 x: parent.width - 27

@@ -1395,9 +1395,23 @@ Window {
                         id: searchInput
                         visible: win.searchOpen
                         anchors { left: parent.left; leftMargin: 32; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                        font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
+                        font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                         onTextChanged: win.searchQuery = text
                         Keys.onEscapePressed: { text = ""; win.searchOpen = false; }
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => { mouse.accepted = true; mailSearchMenu.open(); }
+                        }
+                        Platform.Menu {
+                            id: mailSearchMenu
+                            Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
+                            Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
+                            Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
+                            Platform.MenuItem { text: "Clear"; enabled: searchInput.text.length > 0; onTriggered: searchInput.text = "" }
+                        }
                     }
                     MouseArea {
                         anchors.fill: parent
