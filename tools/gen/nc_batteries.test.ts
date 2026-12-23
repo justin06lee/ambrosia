@@ -67,4 +67,43 @@ describe("Notification Center Batteries widget parser", () => {
             { name: "Disk Utility", cpu: 14 },
         ]);
     });
+
+    test("classifies tablets, watches, speakers, formats remaining time, and maps expanded Linux energy apps", () => {
+        const extra = `
+Device: /org/freedesktop/UPower/devices/battery_BAT0
+  native-path:          BAT0
+  model:                Laptop
+  battery
+    state:              discharging
+    time to empty:      4.5 hours
+    percentage:         81%
+
+Device: /org/freedesktop/UPower/devices/tablet_wacom
+  native-path:          wacom_battery_0
+  model:                Wacom Intuos Pro
+  tablet
+    rechargeable:       yes
+    state:              charging
+    time to full:       45 minutes
+    percentage:         60%
+
+Device: /org/freedesktop/UPower/devices/speaker_bt
+  native-path:          /org/bluez/hci0/dev_11_22
+  model:                Sonos Roam
+  speaker
+    rechargeable:       yes
+    state:              discharging
+    percentage:         52%
+`;
+        expect(parseUpowerDump(extra)).toEqual([
+            { name: "Laptop", kind: "laptop", percent: 81, charging: false, low: false, timeLeft: "4h 30m" },
+            { name: "Wacom Intuos Pro", kind: "tablet", percent: 60, charging: true, low: false, timeLeft: "45m" },
+            { name: "Sonos Roam", kind: "speaker", percent: 52, charging: false, low: false },
+        ]);
+        expect(parseSignificantEnergy("soffice.bin 24.5\nXwayland 19.0\nzED-editor 16.0\nzed-editor 18.2\nllama-server 41.0\n", 12, 3)).toEqual([
+            { name: "Llama Server", cpu: 41 },
+            { name: "LibreOffice", cpu: 25 },
+            { name: "Zed", cpu: 18 },
+        ]);
+    });
 });
