@@ -9,6 +9,7 @@ import "nc_calendar.mjs" as NcCal
 import "nc_batteries.mjs" as NcBat
 import "nc_worldclock.mjs" as NcClock
 import "nc_notes.mjs" as NcNotes
+import "nc_mail.mjs" as NcMail
 import "nc_photos.mjs" as NcPhotos
 import "nc_weather.mjs" as NcWeather
 import "focus_schedule.mjs" as FocusSched
@@ -54,6 +55,7 @@ Item {
     property var dueReminders: []
     property var batteries: []
     property var recentNotes: []
+    property var mailSummary: ({ unreadCount: 0, totalCount: 0, items: [] })
     property var featuredPhotos: []
     property int photoIndex: 0
     readonly property var activePlayer: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
@@ -79,10 +81,11 @@ Item {
         { id: "batteries",  name: "Batteries",   detail: "Mac & Accessories", accent: "#34c759" },
         { id: "worldclock", name: "World Clock", detail: "4 Cities",          accent: "#ff9500" },
         { id: "notes",      name: "Notes",       detail: "Recent Notes",      accent: "#f5b800" },
+        { id: "mail",       name: "Mail",        detail: "Inbox",             accent: "#007aff" },
         { id: "photos",     name: "Photos",      detail: "Featured Photos",   accent: "#ff2d55" },
         { id: "music",      name: "Music",       detail: "Now Playing",       accent: "#fa243c" },
     ]
-    readonly property var defaultWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "photos", "music"]
+    readonly property var defaultWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "mail", "photos", "music"]
     readonly property var orderedWidgets: {
         const raw = Array.from(Settings.ncWidgetOrder ?? []);
         const valid = defaultWidgetOrder;
@@ -169,6 +172,10 @@ Item {
             items.push({ text: "Quick Note", action: () => { Popups.close(); Session.run(["ambrosia-notes", "--quicknote"]); } });
             items.push({ text: "New Note", action: () => { Popups.close(); Session.run(["ambrosia-notes", "--new"]); } });
             items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
+        }
+        else if (widgetId === "mail") {
+            items.push({ text: "New Message", action: () => { Popups.close(); Session.run(["ambrosia-mail", "mailto:"]); } });
+            items.push({ text: "Open Mail", action: () => { Popups.close(); Session.launch("org.ambrosia.mail"); } });
         }
         else if (widgetId === "photos") {
             const cur = nc.featuredPhotos[nc.photoIndex];
@@ -322,6 +329,7 @@ Item {
             if (!remReader.running) remReader.running = true;
             if (!batReader.running) batReader.running = true;
             if (!notesReader.running) notesReader.running = true;
+            if (!mailReader.running && nc.widgetShown("mail")) mailReader.running = true;
             if (!photosReader.running && nc.widgetShown("photos")) photosReader.running = true;
             if (!weatherReader.running && nc.widgetShown("weather")) weatherReader.running = true;
         }
@@ -430,6 +438,15 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 nc.recentNotes = NcNotes.parseRecentNotes(text, 3, clock.date, Settings.clock24);
+            }
+        }
+    }
+    Process {
+        id: mailReader
+        command: ["sh", "-c", 'f="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/mail/messages.json"; [ -f "$f" ] && cat "$f" || true']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                nc.mailSummary = NcMail.parseInboxSummary(text, 3, clock.date, Settings.clock24);
             }
         }
     }
@@ -821,6 +838,7 @@ Item {
                             : modelData === "reminders" ? remindersComp
                             : modelData === "batteries" ? batteriesComp
                             : modelData === "worldclock" ? worldClockComp
+                            : modelData === "mail" ? mailComp
                             : modelData === "photos" ? photosComp
                             : modelData === "music" ? musicComp
                             : notesComp
@@ -887,6 +905,16 @@ Item {
                         readonly property Region blurArea: Region { item: notesWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("notes", notesWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "notes" }
+                    }
+                }
+                Component {
+                    id: mailComp
+                    MailWidget {
+                        id: mailWidget
+                        visible: nc.widgetShown("mail") && (nc.mailSummary.items.length > 0 || nc.editingWidgets)
+                        readonly property Region blurArea: Region { item: mailWidget; radius: 22 }
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("mail", mailWidget.mapToItem(null, 0, pt.position.y).y) }
+                        WidgetRemoveBadge { widgetId: "mail" }
                     }
                 }
                 Component {
@@ -2104,6 +2132,192 @@ Item {
                                 Session.run(["ambrosia-notes", nRow.modelData.path]);
                             else
                                 Session.launch("org.ambrosia.notes");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // macOS 27.3 Mail Inbox widget: blue header strip with unread badge & compose button,
+    // plus up to 3 recent inbox rows with unread dot, sender, timestamp & subject.
+    component MailWidget: Item {
+        id: mw
+        width: nc.width
+        height: 40 + (nc.mailSummary.items.length > 0 ? mwCol.implicitHeight : 34) + 10
+        onYChanged: nc.moved()
+        onHeightChanged: nc.moved()
+        layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
+        layer.effect: MultiEffect {
+            saturation: nc.widgetStyle === "clear" ? -1.0 : 0.0
+            colorization: nc.widgetStyle === "tinted" ? 0.42 : 0.0
+            colorizationColor: Theme.accent.bg
+        }
+
+        Glass {
+            anchors.fill: parent
+            material: "clear"
+            tint: nc.widgetStyleTint(0.56)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            radius: 22
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { Popups.close(); Session.launch("org.ambrosia.mail"); }
+        }
+
+        // Blue macOS Mail widget top strip.
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            height: 34
+            topLeftRadius: 22
+            topRightRadius: 22
+            color: Theme.dark ? "#0a84ff" : "#007aff"
+
+            Label {
+                x: 16
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Inbox"
+                font.pixelSize: 13
+                font.weight: Font.Bold
+                color: "#ffffff"
+            }
+            Row {
+                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                spacing: 6
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: nc.mailSummary.unreadCount > 0
+                        ? (nc.mailSummary.unreadCount + " Unread")
+                        : (nc.mailSummary.totalCount + (nc.mailSummary.totalCount === 1 ? " Message" : " Messages"))
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    color: Qt.rgba(1, 1, 1, 0.90)
+                }
+                Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 10
+                    color: composeMailMa.containsMouse ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.16)
+                    Label {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -1
+                        text: "+"
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                        color: "#ffffff"
+                    }
+                    MouseArea {
+                        id: composeMailMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Popups.close();
+                            Session.run(["ambrosia-mail", "mailto:"]);
+                        }
+                    }
+                }
+            }
+        }
+
+        Label {
+            visible: nc.mailSummary.items.length === 0
+            x: 16
+            y: 46
+            text: "No messages in Inbox"
+            font.pixelSize: 12
+            color: Theme.color.label.secondary
+        }
+
+        Column {
+            id: mwCol
+            visible: nc.mailSummary.items.length > 0
+            x: 10
+            y: 40
+            width: parent.width - 20
+            spacing: 0
+
+            Repeater {
+                model: nc.mailSummary.items
+                Item {
+                    id: mRow
+                    required property var modelData
+                    required property int index
+                    width: mwCol.width
+                    height: 38
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.topMargin: 1
+                        anchors.bottomMargin: 1
+                        radius: 8
+                        color: mailRowMa.containsMouse
+                            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
+                            : "transparent"
+                    }
+
+                    Rectangle {
+                        visible: mRow.index > 0
+                        anchors { left: parent.left; leftMargin: 6; right: parent.right; rightMargin: 6; top: parent.top }
+                        height: 0.5
+                        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
+                    }
+
+                    Rectangle {
+                        visible: mRow.modelData.unread
+                        x: 6
+                        y: 9
+                        width: 7
+                        height: 7
+                        radius: 4
+                        color: Theme.dark ? "#0a84ff" : "#007aff"
+                    }
+
+                    Label {
+                        id: mSender
+                        x: mRow.modelData.unread ? 17 : 6
+                        y: 5
+                        width: parent.width - x - mWhen.implicitWidth - 14
+                        elide: Text.ElideRight
+                        text: mRow.modelData.sender
+                        font.pixelSize: 12
+                        font.weight: mRow.modelData.unread ? Font.Bold : Font.DemiBold
+                        color: Theme.color.label.primary
+                    }
+                    Label {
+                        id: mWhen
+                        anchors { right: parent.right; rightMargin: 6; baseline: mSender.baseline }
+                        text: mRow.modelData.when
+                        font.pixelSize: 10
+                        font.features: ({ "tnum": 1 })
+                        color: Theme.color.label.secondary
+                    }
+                    Label {
+                        x: mRow.modelData.unread ? 17 : 6
+                        y: 21
+                        width: parent.width - x - 6
+                        elide: Text.ElideRight
+                        text: mRow.modelData.preview !== ""
+                            ? (mRow.modelData.subject + " — " + mRow.modelData.preview)
+                            : mRow.modelData.subject
+                        font.pixelSize: 11
+                        color: Theme.color.label.secondary
+                    }
+
+                    MouseArea {
+                        id: mailRowMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Popups.close();
+                            Session.launch("org.ambrosia.mail");
                         }
                     }
                 }
