@@ -1,10 +1,14 @@
 #include "loginitems.h"
 
+#include "dryrun.h"
+
 #include <KConfigGroup>
 #include <KSharedConfig>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
 #include <QVariantMap>
@@ -17,6 +21,21 @@ namespace
 QString autostartFolder()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/autostart"_s;
+}
+
+bool isSafeDesktopFile(const QString &file)
+{
+    if (file.isEmpty() || !file.endsWith(u".desktop"_s))
+        return false;
+    if (file.contains(u'/') || file.contains(u'\\') || file.contains(u".."))
+        return false;
+    return QFileInfo(file).fileName() == file;
+}
+
+bool isSafeServiceUnit(const QString &id)
+{
+    static const QRegularExpression validUnit(u"^[A-Za-z0-9@._:-]+\\.service$"_s);
+    return !id.contains(u"..") && validUnit.match(id).hasMatch();
 }
 
 QVariantList entriesIn(const QStringList &folders)
@@ -59,6 +78,12 @@ QVariantList LoginItems::apps() const
 
 void LoginItems::add(const QString &file)
 {
+    if (!isSafeDesktopFile(file)) {
+        qWarning("Settings: ignoring invalid login item name %s", qPrintable(file));
+        return;
+    }
+    if (dryRun(qPrintable(u"add login item "_s + file)))
+        return;
     QDir().mkpath(autostartFolder());
     const QString target = autostartFolder() + u'/' + file;
     const QString source = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, file);
@@ -69,6 +94,12 @@ void LoginItems::add(const QString &file)
 
 void LoginItems::remove(const QString &file)
 {
+    if (!isSafeDesktopFile(file)) {
+        qWarning("Settings: ignoring invalid login item name %s", qPrintable(file));
+        return;
+    }
+    if (dryRun(qPrintable(u"remove login item "_s + file)))
+        return;
     if (!QFile::remove(autostartFolder() + u'/' + file))
         qWarning("Settings: couldn't remove %s from login items", qPrintable(file));
     Q_EMIT changed();
@@ -78,31 +109,64 @@ QVariantList LoginItems::background() const
 {
     QVariantList list;
     QSet<QString> seen;
+    QStringList units;
     const QString userUnits = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/systemd/user"_s;
     const QStringList dirs = {userUnits, u"/usr/lib/systemd/user"_s};
     for (const QString &dir : dirs) {
         const QStringList filter = dir == userUnits ? QStringList{u"*.service"_s} : QStringList{u"ambrosia-*-watch.service"_s};
         const QStringList files = QDir(dir).entryList(filter, QDir::Files);
         for (const QString &unit : files) {
-            if (seen.contains(unit))
+            if (seen.contains(unit) || !isSafeServiceUnit(unit))
                 continue;
             seen.insert(unit);
-            QString label = unit;
-            label.chop(8); // .service
-            QProcess active;
-            active.start(u"systemctl"_s, {u"--user"_s, u"is-active"_s, unit});
-            const bool running = active.waitForFinished(400) && active.exitCode() == 0;
-            QProcess en;
-            en.start(u"systemctl"_s, {u"--user"_s, u"is-enabled"_s, unit});
-            const bool enabled = en.waitForFinished(400) && en.exitCode() == 0;
-            list.append(QVariantMap{
-                {u"id"_s, unit},
-                {u"name"_s, label},
-                {u"running"_s, running},
-                {u"enabled"_s, enabled || running},
-                {u"status"_s, running ? tr("Running in background") : tr("Not running in background")},
-            });
+            units.append(unit);
         }
+    }
+    if (units.isEmpty())
+        return list;
+
+    auto batchQuery = [&units](const QString &subcmd) -> QStringList {
+        QProcess p;
+        QStringList args = {u"--user"_s, subcmd, u"--"_s};
+        args.append(units);
+        p.start(u"systemctl"_s, args);
+        if (!p.waitForFinished(1200))
+            return {};
+        const QStringList lines = QString::fromUtf8(p.readAllStandardOutput()).split(u'\n', Qt::SkipEmptyParts);
+        return lines.size() == units.size() ? lines : QStringList{};
+    };
+    const QStringList activeStates = batchQuery(u"is-active"_s);
+    const QStringList enabledStates = batchQuery(u"is-enabled"_s);
+
+    for (int i = 0; i < units.size(); ++i) {
+        const QString &unit = units.at(i);
+        QString label = unit;
+        label.chop(8); // .service
+        bool running = false;
+        if (!activeStates.isEmpty()) {
+            const QString s = activeStates.at(i).trimmed();
+            running = (s == u"active"_s || s == u"activating"_s || s == u"reloading"_s);
+        } else {
+            QProcess active;
+            active.start(u"systemctl"_s, {u"--user"_s, u"is-active"_s, u"--"_s, unit});
+            running = active.waitForFinished(400) && active.exitCode() == 0;
+        }
+        bool enabled = false;
+        if (!enabledStates.isEmpty()) {
+            const QString s = enabledStates.at(i).trimmed();
+            enabled = (s == u"enabled"_s || s == u"enabled-runtime"_s || s == u"linked"_s || s == u"alias"_s);
+        } else {
+            QProcess en;
+            en.start(u"systemctl"_s, {u"--user"_s, u"is-enabled"_s, u"--"_s, unit});
+            enabled = en.waitForFinished(400) && en.exitCode() == 0;
+        }
+        list.append(QVariantMap{
+            {u"id"_s, unit},
+            {u"name"_s, label},
+            {u"running"_s, running},
+            {u"enabled"_s, enabled || running},
+            {u"status"_s, running ? tr("Running in background") : tr("Not running in background")},
+        });
     }
     std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
         return a.toMap().value(u"name"_s).toString().localeAwareCompare(b.toMap().value(u"name"_s).toString()) < 0;
@@ -112,6 +176,22 @@ QVariantList LoginItems::background() const
 
 void LoginItems::setBackground(const QString &id, bool enabled)
 {
-    QProcess::execute(u"systemctl"_s, {u"--user"_s, enabled ? u"enable"_s : u"disable"_s, u"--now"_s, id});
-    Q_EMIT changed();
+    if (!isSafeServiceUnit(id)) {
+        qWarning("Settings: ignoring invalid background unit %s", qPrintable(id));
+        return;
+    }
+    if (dryRun(qPrintable((enabled ? u"enable background unit "_s : u"disable background unit "_s) + id)))
+        return;
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) {
+            proc->deleteLater();
+            Q_EMIT changed();
+        }
+    });
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        proc->deleteLater();
+        Q_EMIT changed();
+    });
+    proc->start(u"systemctl"_s, {u"--user"_s, enabled ? u"enable"_s : u"disable"_s, u"--now"_s, u"--"_s, id});
 }
