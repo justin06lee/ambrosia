@@ -254,7 +254,7 @@ Singleton {
             property bool dockMinimizeToApp: false
             property string menuBarAutohide: "fullscreen"
             property bool menuBarBackground: false
-            property list<string> menuBarHidden: ["bluetooth"]
+            property list<string> menuBarHidden: ["bluetooth", "airdrop"]
             property list<string> menuBarAlways: []
             // Apps' status items seen so far, as "id\ttitle", for Settings
             // to list (hidden ones are "extra:<id>" in menuBarHidden).
@@ -311,7 +311,7 @@ Singleton {
             property int recentItemsLimit: 10
             property string menuBarSize: "default"
             property string stackView: "automatic"
-            property list<string> menuBarOrder: ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
+            property list<string> menuBarOrder: ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "focus", "search"]
             property bool batteryPercentage: false
             property string screenshotSaveTo: "desktop"
             property int screenshotTimer: 0

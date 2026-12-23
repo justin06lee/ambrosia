@@ -89,7 +89,7 @@ Item {
                         : cur.concat([menuBarKey]);
                 }
             });
-            if (menuBarKey === "focus" || menuBarKey === "nowplaying" || menuBarKey === "sound") {
+            if (menuBarKey === "focus" || menuBarKey === "nowplaying" || menuBarKey === "sound" || menuBarKey === "mirror" || menuBarKey === "display") {
                 const always = Array.from(Settings.menuBarAlways ?? []);
                 const isAlways = always.includes(menuBarKey);
                 items.push({
@@ -434,7 +434,7 @@ Item {
             onToggled: Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off"
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "airdrop", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("sharing"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("", "sharing", "AirDrop & Handoff Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("airdrop", "sharing", "AirDrop & Handoff Settings…", gx, gy)
         }
 
         // Stage Manager
@@ -461,7 +461,7 @@ Item {
             on: Quickshell.screens.length > 1
             onToggled: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "displays", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("displays"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("", "displays", "Display Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("mirror", "displays", "Display Settings…", gx, gy)
         }
 
         // Appearance (Dark / Light)
@@ -528,7 +528,7 @@ Item {
             onLowIconClicked: { if (Brightness.available) Brightness.set(Math.max(0.05, Brightness.value - 0.1)); }
             onHighIconClicked: { if (Brightness.available) Brightness.set(Math.min(1, Brightness.value + 0.1)); }
             onAltOpened: { Popups.close(); Session.settings("displays"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("", "displays", "Display Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("display", "displays", "Display Settings…", gx, gy)
         }
 
         // Sound, and its output at the end.

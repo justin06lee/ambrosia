@@ -34,9 +34,13 @@ PanelWindow {
     readonly property bool appHasWindowMenu: appTitles.some(entry => entry.text === "Window")
 
     // Over a full-screen window the bar is away and comes down when the
-    // pointer reaches the top of the screen, as a Mac's.
-    readonly property bool overFull: Settings.menuBarAutohide !== "never" && Apps.fullScreenOn(bar.screen)
-    readonly property bool hides: Settings.menuBarAutohide === "always" || overFull
+    // pointer reaches the top of the screen, as a Mac's. "desktop" hides on
+    // the desktop and stays shown in full screen; "always" hides everywhere.
+    readonly property bool onFull: Apps.fullScreenOn(bar.screen)
+    readonly property bool overFull: (Settings.menuBarAutohide === "always" || Settings.menuBarAutohide === "fullscreen") && onFull
+    readonly property bool hides: Settings.menuBarAutohide === "always"
+        || (Settings.menuBarAutohide === "desktop" && !onFull)
+        || overFull
     readonly property bool awake: !hides || hover.hovered || Popups.kind !== "" || Popups.searchOpen
     property bool asleep: false
     onAwakeChanged: {
@@ -67,7 +71,7 @@ PanelWindow {
     // above, room kept would push that window down by as much.)
     exclusiveZone: hides ? 0 : Settings.menuBarHeight
     color: "transparent"
-    WlrLayershell.layer: Settings.menuBarAutohide === "never" || overFull ? WlrLayer.Overlay : WlrLayer.Top
+    WlrLayershell.layer: (Settings.menuBarAutohide === "never" || onFull) ? WlrLayer.Overlay : WlrLayer.Top
     WlrLayershell.namespace: "ambrosia-menubar"
     mask: Region { item: bar.asleep ? topEdge : sliding }
     BackgroundEffect.blurRegion: Region { item: Settings.menuBarBackground ? glass : null }
@@ -80,7 +84,7 @@ PanelWindow {
         return Settings.menuBarAlways.includes(owner);
     }
     // ⌘-dragged status item reordering / dragging off the bar to hide (as on macOS).
-    readonly property var defaultStatusOrder: ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"]
+    readonly property var defaultStatusOrder: ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "focus", "search"]
     readonly property var statusOrder: {
         const base = Array.from(Settings.menuBarOrder || []);
         const out = base.filter(k => defaultStatusOrder.includes(k));
@@ -909,11 +913,16 @@ PanelWindow {
                     : modelData === "battery" ? "battery"
                     : modelData === "wifi" ? "wifi"
                     : modelData === "bluetooth" ? "bluetooth"
+                    : modelData === "airdrop" ? "airdrop"
+                    : modelData === "mirror" ? "screenMirroring"
+                    : modelData === "display" ? "display"
                     : modelData === "nowplaying" ? (bar.player?.isPlaying ? "pause" : "play")
                     : modelData === "sound" ? (Pipewire.defaultAudioSink?.audio?.muted ? "speakerOff" : "speaker")
                     : modelData === "focus" ? "moon"
                     : "search"
+                readonly property string popoverKind: modelData === "mirror" ? "displays" : modelData
                 readonly property bool popoverItem: modelData === "wifi" || modelData === "bluetooth"
+                    || modelData === "airdrop" || modelData === "mirror" || modelData === "display"
                     || modelData === "sound" || modelData === "battery" || modelData === "focus"
                     || modelData === "nowplaying"
                 menu: modelData === "input" ? bar.inputMenu : null
@@ -923,29 +932,39 @@ PanelWindow {
                     if (modelData === "battery") return UPower.displayDevice.isLaptopBattery;
                     if (modelData === "wifi") return bar.wifiDevice !== null;
                     if (modelData === "bluetooth") return !!Bluetooth.defaultAdapter;
+                    if (modelData === "airdrop") return true;
+                    if (modelData === "mirror") return bar.always("mirror") || Quickshell.screens.length > 1;
+                    if (modelData === "display") return bar.always("display") || Appearance.nightLight;
                     if (modelData === "nowplaying") return bar.always("nowplaying") || bar.player !== null;
                     if (modelData === "sound") return bar.always("sound") || Pipewire.nodes.values.some(node => node.isStream && node.audio);
                     if (modelData === "focus") return bar.always("focus") || Settings.doNotDisturb;
                     return true;
                 }
                 iconOpacity: modelData === "wifi" ? (Networking.wifiEnabled && bar.wifiDevice?.connected ? 1 : 0.4)
-                    : modelData === "bluetooth" ? (Bluetooth.defaultAdapter?.enabled ? 1 : 0.4) : 1
+                    : modelData === "bluetooth" ? (Bluetooth.defaultAdapter?.enabled ? 1 : 0.4)
+                    : modelData === "airdrop" ? (Settings.airdrop !== "off" ? 1 : 0.45) : 1
                 active: modelData === "search" ? Popups.searchOpen
-                    : ((Popups.menuOpen || Popups.kind === "statusPopover") && Popups.owner === owner && Popups.screen === QsWindow.window?.screen)
+                    : ((Popups.menuOpen || Popups.kind === "statusPopover") && Popups.owner === popoverKind && Popups.screen === QsWindow.window?.screen)
                 onPressed: {
                     if (modelData === "search") Popups.toggleSearch(bar.screen);
-                    else if (popoverItem) Popups.toggleStatusPopover(bar.screen, modelData, mapToItem(null, width / 2, 0).x);
+                    else if (popoverItem) Popups.toggleStatusPopover(bar.screen, popoverKind, mapToItem(null, width / 2, 0).x);
                 }
                 onAltPressed: {
                     if (modelData === "wifi" || modelData === "bluetooth" || modelData === "sound" || modelData === "battery" || modelData === "focus") {
                         Popups.close();
                         Session.settings(modelData);
+                    } else if (modelData === "airdrop") {
+                        Popups.close();
+                        Session.settings("sharing");
+                    } else if (modelData === "mirror" || modelData === "display") {
+                        Popups.close();
+                        Session.settings("displays");
                     } else if (modelData === "input") {
                         InputSources.next();
                     } else if (modelData === "search") {
                         Popups.toggleSearch(bar.screen);
                     } else if (popoverItem) {
-                        Popups.toggleStatusPopover(bar.screen, modelData, mapToItem(null, width / 2, 0).x);
+                        Popups.toggleStatusPopover(bar.screen, popoverKind, mapToItem(null, width / 2, 0).x);
                     }
                 }
                 onMiddlePressed: {
@@ -960,19 +979,32 @@ PanelWindow {
                         Networking.wifiEnabled = !Networking.wifiEnabled;
                     } else if (modelData === "bluetooth" && Bluetooth.defaultAdapter) {
                         Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled;
+                    } else if (modelData === "airdrop") {
+                        Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off";
+                    } else if (modelData === "display") {
+                        Appearance.setNightLight(!Appearance.nightLight);
                     } else if (modelData === "input") {
                         InputSources.next();
                     }
                 }
                 onRightPressed: {
                     const items = [];
-                    const paneMap = { wifi: "wifi", bluetooth: "bluetooth", sound: "sound", battery: "battery", focus: "focus", input: "keyboard", search: "spotlight", nowplaying: "sound" };
-                    const labelMap = { wifi: "Wi‑Fi Settings…", bluetooth: "Bluetooth Settings…", sound: "Sound Settings…", battery: "Battery Settings…", focus: "Focus Settings…", input: "Keyboard Settings…", search: "Spotlight Settings…", nowplaying: "Sound Settings…" };
+                    const paneMap = { wifi: "wifi", bluetooth: "bluetooth", airdrop: "sharing", mirror: "displays", display: "displays", sound: "sound", battery: "battery", focus: "focus", input: "keyboard", search: "spotlight", nowplaying: "sound" };
+                    const labelMap = { wifi: "Wi‑Fi Settings…", bluetooth: "Bluetooth Settings…", airdrop: "AirDrop & Handoff Settings…", mirror: "Display Settings…", display: "Display Settings…", sound: "Sound Settings…", battery: "Battery Settings…", focus: "Focus Settings…", input: "Keyboard Settings…", search: "Spotlight Settings…", nowplaying: "Sound Settings…" };
                     if (modelData === "wifi") {
                         items.push({ text: Networking.wifiEnabled ? "Turn Wi‑Fi Off" : "Turn Wi‑Fi On", action: () => { Networking.wifiEnabled = !Networking.wifiEnabled; } });
                         items.push({ separator: true });
                     } else if (modelData === "bluetooth" && Bluetooth.defaultAdapter) {
                         items.push({ text: Bluetooth.defaultAdapter.enabled ? "Turn Bluetooth Off" : "Turn Bluetooth On", action: () => { Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled; } });
+                        items.push({ separator: true });
+                    } else if (modelData === "airdrop") {
+                        items.push({ text: "Receiving Off", checked: Settings.airdrop === "off", action: () => { Settings.airdrop = "off"; } });
+                        items.push({ text: "Contacts Only", checked: Settings.airdrop === "contacts", action: () => { Settings.airdrop = "contacts"; } });
+                        items.push({ text: "Everyone", checked: Settings.airdrop === "everyone", action: () => { Settings.airdrop = "everyone"; } });
+                        items.push({ separator: true });
+                    } else if (modelData === "display") {
+                        items.push({ text: "Dark Mode", checked: Settings.dark, action: () => Appearance.setDark(!Settings.dark) });
+                        items.push({ text: "Night Shift", checked: Appearance.nightLight, action: () => Appearance.setNightLight(!Appearance.nightLight) });
                         items.push({ separator: true });
                     } else if (modelData === "nowplaying" && bar.player) {
                         if (bar.player.canTogglePlaying)
@@ -1009,6 +1041,8 @@ PanelWindow {
                         a.muted = false;
                         a.volume = Math.max(0, Math.min(1, a.volume + delta * 0.05));
                         Session.sound("audio-volume-change");
+                    } else if (modelData === "display" && Brightness.available) {
+                        Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + delta * 0.05)));
                     }
                 }
                 onReordered: delta => bar.moveStatusItem(modelData, delta)
