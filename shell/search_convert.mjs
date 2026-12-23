@@ -1133,3 +1133,101 @@ export function parseFilePath(query, homeDir = "") {
         : normalized;
     return { path: normalized, name, parent, display };
 }
+
+// Parse macOS Spotlight dictionary queries: "define <word>", "definition of <word>", "meaning of <word>".
+export function parseDefineQuery(raw) {
+    const s = String(raw ?? "").trim();
+    const m = s.match(/^(?:define|definition(?:\s+of)?|meaning(?:\s+of)?)\s+([a-zA-Z][a-zA-Z'-]{1,39})$/i);
+    return m ? m[1].toLowerCase() : "";
+}
+
+// Parse Free Dictionary API JSON payload into a concise Spotlight Definition card object.
+export function parseDictionaryJson(word, rawJson) {
+    if (!rawJson || typeof rawJson !== "string")
+        return null;
+    let parsed;
+    try {
+        parsed = JSON.parse(rawJson);
+    } catch (e) {
+        return null;
+    }
+    if (!Array.isArray(parsed) || parsed.length === 0)
+        return null;
+    const first = parsed[0];
+    if (!first || typeof first !== "object")
+        return null;
+    let phonetic = String(first.phonetic || "").trim();
+    if (!phonetic && Array.isArray(first.phonetics)) {
+        for (let i = 0; i < first.phonetics.length; i++) {
+            const t = String(first.phonetics[i]?.text || "").trim();
+            if (t) { phonetic = t; break; }
+        }
+    }
+    const entries = [];
+    const synSet = [];
+    const meanings = Array.isArray(first.meanings) ? first.meanings : [];
+    for (let i = 0; i < meanings.length; i++) {
+        const mn = meanings[i];
+        if (!mn || typeof mn !== "object") continue;
+        const pos = String(mn.partOfSpeech || "").trim();
+        if (Array.isArray(mn.synonyms)) {
+            for (let s = 0; s < mn.synonyms.length && synSet.length < 5; s++) {
+                const sw = String(mn.synonyms[s] || "").trim();
+                if (sw && !synSet.includes(sw)) synSet.push(sw);
+            }
+        }
+        const defs = Array.isArray(mn.definitions) ? mn.definitions : [];
+        for (let j = 0; j < defs.length && entries.length < 4; j++) {
+            const def = String(defs[j]?.definition || "").trim();
+            if (!def) continue;
+            entries.push({
+                partOfSpeech: pos,
+                definition: def,
+                example: String(defs[j]?.example || "").trim(),
+            });
+        }
+    }
+    if (entries.length === 0)
+        return null;
+    return {
+        word: String(first.word || word || "").trim(),
+        phonetic: phonetic,
+        partOfSpeech: entries[0].partOfSpeech,
+        definition: entries[0].definition,
+        synonyms: synSet,
+        entries: entries,
+    };
+}
+
+// Parse local WordNet CLI (`wn <word> -over`) output as an offline fallback.
+export function parseWordNetText(word, text) {
+    if (!text || typeof text !== "string")
+        return null;
+    const lines = text.split(/\r?\n/);
+    const entries = [];
+    let pos = "";
+    for (let i = 0; i < lines.length && entries.length < 4; i++) {
+        const line = lines[i].trim();
+        const head = line.match(/^Overview of (noun|verb|adj|adv)\b/i);
+        if (head) {
+            const p = head[1].toLowerCase();
+            pos = p === "adj" ? "adjective" : p === "adv" ? "adverb" : p;
+            continue;
+        }
+        const m = line.match(/^\d+\.\s+(?:\(\d+\)\s+)?[^-]+--\s*\(([^)]+)\)/);
+        if (m) {
+            const def = m[1].trim();
+            if (def) entries.push({ partOfSpeech: pos, definition: def, example: "" });
+        }
+    }
+    if (entries.length === 0)
+        return null;
+    return {
+        word: String(word || "").trim(),
+        phonetic: "",
+        partOfSpeech: entries[0].partOfSpeech,
+        definition: entries[0].definition,
+        synonyms: [],
+        entries: entries,
+    };
+}

@@ -155,6 +155,70 @@ PanelWindow {
     property string weatherRaw: ""
     // Local Ambrosia Notes, Calendar events, and Reminders scanned on open.
     property var localItems: []
+    // Spotlight live Dictionary Lookup (`define <word>`) cache + async lookup.
+    property var dictCache: ({})
+    property int dictRev: 0
+    readonly property string defineWord: Convert.parseDefineQuery(query)
+
+    onDefineWordChanged: {
+        if (defineWord === "" || (defineWord in dictCache)) {
+            dictPause.stop();
+            return;
+        }
+        dictPause.restart();
+    }
+    Timer {
+        id: dictPause
+        interval: 220
+        onTriggered: {
+            const w = search.defineWord;
+            if (!w || (w in search.dictCache) || dictFetcher.running)
+                return;
+            dictFetcher.word = w;
+            dictFetcher.allowWeb = !Settings.searchOff.includes("web");
+            dictFetcher.running = true;
+        }
+    }
+    Process {
+        id: dictFetcher
+        property string word: ""
+        property bool allowWeb: true
+        command: [
+            "sh", "-c",
+            'w="$1"; web="$2"; '
+            + 'if command -v wn >/dev/null 2>&1; then '
+            + '  out=$(wn "$w" -over 2>/dev/null); '
+            + '  if printf "%s" "$out" | grep -q -- "--"; then printf "WN\\n%s" "$out"; exit 0; fi; '
+            + 'fi; '
+            + 'if [ "$web" = "1" ] && command -v curl >/dev/null 2>&1; then '
+            + '  body=$(curl -sfL --max-time 3 "https://api.dictionaryapi.dev/api/v2/entries/en/$w" 2>/dev/null); '
+            + '  if [ -n "$body" ]; then printf "JSON\\n%s" "$body"; exit 0; fi; '
+            + 'fi',
+            "sh",
+            word,
+            allowWeb ? "1" : "0"
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const w = dictFetcher.word;
+                if (!w) return;
+                const raw = String(text ?? "");
+                let parsed = null;
+                if (raw.startsWith("WN\n"))
+                    parsed = Convert.parseWordNetText(w, raw.slice(3));
+                else if (raw.startsWith("JSON\n"))
+                    parsed = Convert.parseDictionaryJson(w, raw.slice(5));
+                const next = Object.assign({}, search.dictCache);
+                next[w] = parsed; // null caches negative lookup for this session
+                search.dictCache = next;
+                search.dictRev += 1;
+            }
+        }
+        onExited: {
+            if (search.defineWord !== "" && !(search.defineWord in search.dictCache))
+                dictPause.restart();
+        }
+    }
 
     FileView {
         id: weatherCacheFile
@@ -448,6 +512,60 @@ PanelWindow {
         const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim(), new Date(), { clock24: Settings.clock24 });
         if (quickInfo !== null)
             found.push({ name: quickInfo.answer, copyValue: quickInfo.copyValue, detail: quickInfo.detail, icon: quickInfo.icon, swatch: quickInfo.swatch || "", category: quickInfo.category, calc: true, expr: quickInfo.detail || query.trim(), rank: 9.3, open: () => { Session.copyText(quickInfo.copyValue); } });
+        // Spotlight live Dictionary Lookup (`define <word>` / `definition of <word>`).
+        const defWord = (dictRev, defineWord);
+        if (defWord !== "") {
+            if (defWord in dictCache) {
+                const entry = dictCache[defWord];
+                if (entry) {
+                    const head = entry.word + (entry.phonetic ? ("  " + entry.phonetic) : "");
+                    const posTag = entry.partOfSpeech ? ("(" + entry.partOfSpeech + ") ") : "";
+                    const summary = posTag + entry.definition;
+                    found.push({
+                        name: head,
+                        copyValue: entry.word + ": " + summary,
+                        detail: summary,
+                        icon: "accessories-dictionary",
+                        category: "Definition",
+                        calc: true,
+                        expr: entry.synonyms && entry.synonyms.length > 0 ? ("Synonyms: " + entry.synonyms.join(", ")) : "Dictionary",
+                        rank: 9.6,
+                        open: () => { Session.copyText(entry.word + ": " + summary); }
+                    });
+                    for (let ei = 1; ei < (entry.entries?.length ?? 0); ei++) {
+                        const more = entry.entries[ei];
+                        const mPos = more.partOfSpeech ? ("(" + more.partOfSpeech + ") ") : "";
+                        found.push({
+                            name: mPos + more.definition,
+                            copyValue: more.definition,
+                            detail: more.example ? ("“" + more.example + "”") : ("Definition · " + entry.word),
+                            icon: "accessories-dictionary",
+                            category: "Definition",
+                            rank: 9.2 - ei * 0.05,
+                            open: () => { Session.copyText(more.definition); }
+                        });
+                    }
+                } else {
+                    found.push({
+                        name: "No definition found for “" + defWord + "”",
+                        detail: "Search the Web",
+                        icon: "accessories-dictionary",
+                        category: "Definition",
+                        rank: 9.1,
+                        open: () => Session.open("https://en.wiktionary.org/wiki/" + encodeURIComponent(defWord))
+                    });
+                }
+            } else {
+                found.push({
+                    name: "Looking up “" + defWord + "”…",
+                    detail: "Dictionary",
+                    icon: "accessories-dictionary",
+                    category: "Definition",
+                    rank: 9.6,
+                    open: () => Session.open("https://en.wiktionary.org/wiki/" + encodeURIComponent(defWord))
+                });
+            }
+        }
         const answer = (conv !== null || quickInfo !== null || off.includes("calculator")) ? undefined : calculate(query.trim());
         if (answer !== undefined)
             found.push({ name: answer, copyValue: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Session.copyText(answer); } });
@@ -576,7 +694,7 @@ PanelWindow {
         if (sliced.length <= 1) return sliced;
         const top = sliced[0];
         const rest = sliced.slice(1);
-        const order = ["Applications", "Actions", "Clipboard", "Websites", "System Settings", "Contacts", "Mail", "Notes", "Events", "Reminders", "Music", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files", "Web Search"];
+        const order = ["Definition", "Applications", "Actions", "Clipboard", "Websites", "System Settings", "Contacts", "Mail", "Notes", "Events", "Reminders", "Music", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files", "Web Search"];
         rest.sort((a, b) => {
             const ia = order.indexOf(a.category), ib = order.indexOf(b.category);
             return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || (b.rank - a.rank) || a.name.localeCompare(b.name);

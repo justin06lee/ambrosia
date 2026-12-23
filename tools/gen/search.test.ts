@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { convertUnits, evaluateMath, evaluateQuickInfo, parseFilePath, parseLocalItems, parseWebTarget } from "../../shell/search_convert.mjs";
+import { convertUnits, evaluateMath, evaluateQuickInfo, parseDefineQuery, parseDictionaryJson, parseFilePath, parseLocalItems, parseWebTarget, parseWordNetText } from "../../shell/search_convert.mjs";
 
 describe("Spotlight unit conversions and natural math", () => {
     test("converts length, compound height, mass, temperature, volume, data, speed, area, time, and angles", () => {
@@ -166,5 +166,41 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(items[1]).toEqual({ kind: "mail", title: "Launch Plan", detail: "Alice", extra: "msg-1" });
         expect(items[2]).toEqual({ kind: "contact", title: "Alice Chen", detail: "alice@example.com", extra: "alice@example.com" });
         expect(items[3]).toEqual({ kind: "music", title: "Morning Light", detail: "Ambient", extra: "/home/u/Music/Ambient/Morning Light.flac" });
+    });
+
+    test("parses Spotlight dictionary define queries, API JSON, and offline WordNet output", () => {
+        expect(parseDefineQuery("define serendipity")).toBe("serendipity");
+        expect(parseDefineQuery("definition of Ephemeral")).toBe("ephemeral");
+        expect(parseDefineQuery("meaning of well-being")).toBe("well-being");
+        expect(parseDefineQuery("define")).toBe("");
+        expect(parseDefineQuery("define two words")).toBe("");
+
+        const apiJson = JSON.stringify([{
+            word: "ephemeral",
+            phonetics: [{ text: "/ɪˈfɛm.ə.ɹəl/" }],
+            meanings: [{
+                partOfSpeech: "adjective",
+                synonyms: ["transient", "fleeting"],
+                definitions: [
+                    { definition: "Lasting for a very short time.", example: "Fashions are ephemeral." },
+                    { definition: "Short-lived in nature." },
+                ],
+            }],
+        }]);
+        const parsed = parseDictionaryJson("ephemeral", apiJson);
+        expect(parsed?.word).toBe("ephemeral");
+        expect(parsed?.phonetic).toBe("/ɪˈfɛm.ə.ɹəl/");
+        expect(parsed?.partOfSpeech).toBe("adjective");
+        expect(parsed?.definition).toBe("Lasting for a very short time.");
+        expect(parsed?.synonyms).toEqual(["transient", "fleeting"]);
+        expect(parsed?.entries.length).toBe(2);
+
+        const wnOut = [
+            "Overview of noun serendipity",
+            "1. (2) serendipity -- (good luck in making unexpected and fortunate discoveries)",
+        ].join("\n");
+        const wn = parseWordNetText("serendipity", wnOut);
+        expect(wn?.partOfSpeech).toBe("noun");
+        expect(wn?.definition).toBe("good luck in making unexpected and fortunate discoveries");
     });
 });
