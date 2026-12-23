@@ -50,14 +50,14 @@ PanelWindow {
         tellLocker();
     }
 
-    // The lock screen has the same picture: KDE's locker draws the one its
-    // own settings name (kscreenlockerrc), so they are kept in step with
-    // ours, by the first screen's wallpaper.
+    // The lock screen has the same picture when Settings.wallpaperAsScreenSaver
+    // is true; otherwise solid black. KDE's locker draws from kscreenlockerrc.
     function tellLocker() {
         if (!first) return;
-        const color = wanted.startsWith("#");
-        const value = color
-            ? [1, 3, 5].map(at => parseInt(wanted.slice(at, at + 2), 16)).join(",")
+        const useBlack = !Settings.wallpaperAsScreenSaver;
+        const color = useBlack || wanted.startsWith("#");
+        const value = useBlack ? "0,0,0"
+            : color ? [1, 3, 5].map(at => parseInt(wanted.slice(at, at + 2), 16)).join(",")
             : wanted;
         // Qt's numbers for how a picture fills, as KDE's image wallpaper stores them.
         Quickshell.execDetached(["sh", "-c",
@@ -66,6 +66,10 @@ PanelWindow {
             + ' && kwriteconfig6 $rc $of --key "$2" "$3"'
             + ' && { [ "$1" != org.kde.image ] || kwriteconfig6 $rc $of --key FillMode "$4"; }',
             "sh", color ? "org.kde.color" : "org.kde.image", color ? "Color" : "Image", value, String(fill)]);
+    }
+    Connections {
+        target: Settings
+        function onWallpaperAsScreenSaverChanged() { window.tellLocker(); }
     }
     onFirstChanged: tellLocker()
     onFillChanged: tellLocker()
@@ -252,6 +256,7 @@ PanelWindow {
                 onMenuRequested: (x, y) => Popups.openMenu(window.screen, "desktop", () => window.desktopMenu(),
                     x, y - Settings.menuBarHeight)
                 onWallpaperClicked: window.maybeRevealDesktop()
+                onNewFolderRequested: newFolder.running = true
             }
         }
 

@@ -39,6 +39,7 @@ Singleton {
     property alias wallpaper: adapter.wallpaper
     property alias wallpaperFit: adapter.wallpaperFit
     property alias wallpaperRecent: adapter.wallpaperRecent
+    property alias wallpaperAsScreenSaver: adapter.wallpaperAsScreenSaver
     // The Dock: the icons' size in points; how much the one under the pointer
     // grows, 0 (not at all) to 1 (to twice its size); "left", "bottom" or
     // "right"; hidden until the pointer reaches its edge; launching apps
@@ -151,7 +152,7 @@ Singleton {
     readonly property var managedKeys: [
         "dock", "dockFolders", "appearance", "dark", "accent", "accentMode", "glassTint",
         "highlightColor", "iconStyle", "scrollBarVisibility", "doNotDisturb", "dndUntil", "focusMode", "focusSchedules", "focusCustomList", "airdrop",
-        "stageManager", "wallpaper", "wallpaperFit", "wallpaperRecent",
+        "stageManager", "wallpaper", "wallpaperFit", "wallpaperRecent", "wallpaperAsScreenSaver",
         "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
@@ -263,6 +264,7 @@ Singleton {
             // "fill", "fit", "stretch", "center" or "tile".
             property string wallpaperFit: "fill"
             property list<string> wallpaperRecent: []
+            property bool wallpaperAsScreenSaver: true
             property int dockSize: 52
             property real dockMagnification: 0
             property string dockPosition: "bottom"
