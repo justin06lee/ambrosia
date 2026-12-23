@@ -57,8 +57,10 @@ const QDBusArgument &operator>>(const QDBusArgument &arg, Filter &f)
 
 QSettings settings()
 {
-    return QSettings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/files.conf"),
-                     QSettings::IniFormat);
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + QStringLiteral("/.config");
+    return QSettings(cfg + QStringLiteral("/ambrosia/files.conf"), QSettings::IniFormat);
 }
 
 // A path the portal sends as bytes with a NUL at the end.
@@ -187,10 +189,14 @@ void Portal::ask(const QString &kind, const QDBusObjectPath &handle, const QStri
     }
     // Over the window that asked, as a sheet is on a Mac: KWin keeps it
     // above that window and places it on it.
-    if (parent.startsWith(QLatin1String("wayland:")))
+    if (parent.startsWith(QLatin1String("wayland:"))) {
         KWindowSystem::setMainWindow(window, parent.mid(8));
-    else if (parent.startsWith(QLatin1String("x11:")))
-        KWindowSystem::setMainWindow(window, WId(parent.mid(4).toULongLong(nullptr, 16)));
+    } else if (parent.startsWith(QLatin1String("x11:"))) {
+        bool ok = false;
+        const qulonglong wid = parent.mid(4).toULongLong(&ok, 16);
+        if (ok && wid != 0)
+            KWindowSystem::setMainWindow(window, WId(wid));
+    }
     new PanelRequest(window, call, handle.path(), options, this);
     window->show();
     window->requestActivate();
@@ -237,8 +243,14 @@ void PanelRequest::accepted(const QVariant &urls, int filter)
     if (m_options.contains(QStringLiteral("files"))) {
         const QList<QByteArray> names = qdbus_cast<QList<QByteArray>>(m_options.value(QStringLiteral("files")));
         uris.clear();
-        for (const QByteArray &name : names)
-            uris << QUrl::fromLocalFile(folder + QLatin1Char('/') + pathOf(name)).toString(QUrl::FullyEncoded);
+        for (const QByteArray &name : names) {
+            const QString base = QFileInfo(pathOf(name)).fileName();
+            if (base.isEmpty() || base == QLatin1String(".") || base == QLatin1String(".."))
+                continue;
+            uris << QUrl::fromLocalFile(folder + QLatin1Char('/') + base).toString(QUrl::FullyEncoded);
+        }
+        if (uris.isEmpty())
+            return;
     } else if (!QFileInfo(folder).isDir()) {
         folder = QFileInfo(folder).path();
     }
