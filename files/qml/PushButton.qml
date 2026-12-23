@@ -18,9 +18,15 @@ Rectangle {
     color: !enabled ? (Theme.dark ? "#2d2b2b" : "#f5f5f5")
                     : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                               : (tap.pressed ? (Theme.dark ? "#444343" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#565656" : "#e2e2e2") : (Theme.dark ? "#353333" : "#ebebeb")))
+    border.width: button.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+    border.color: button.activeFocus ? Theme.accent.bg : (primary ? (Theme.dark ? "#ffffff" : "#1c1c1e") : (Theme.dark ? "#9a9a9a" : "#444444"))
     clip: true
+    activeFocusOnTab: enabled
     Accessible.role: Accessible.Button
     Accessible.name: text
+    Keys.onSpacePressed: if (enabled) button.clicked()
+    Keys.onReturnPressed: if (enabled) button.clicked()
+    Keys.onEnterPressed: if (enabled) button.clicked()
 
     Label {
         id: label
