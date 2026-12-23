@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-expect-error pure ESM helper shared with QML
-import { parseInboxSummary } from "../../shell/nc_mail.mjs";
+import { applyMarkReadSummary, parseInboxSummary } from "../../shell/nc_mail.mjs";
 
 describe("Notification Center Mail Inbox widget", () => {
     const now = new Date(2026, 11, 23, 14, 30, 0);
@@ -35,5 +35,25 @@ describe("Notification Center Mail Inbox widget", () => {
         expect(parseInboxSummary("", 3, now, false)).toEqual({ unreadCount: 0, totalCount: 0, items: [] });
         expect(parseInboxSummary("{bad", 3, now, false)).toEqual({ unreadCount: 0, totalCount: 0, items: [] });
         expect(parseInboxSummary("{}", 3, now, false)).toEqual({ unreadCount: 0, totalCount: 0, items: [] });
+    });
+
+    test("marks a single inbox message or all inbox messages read optimistically", () => {
+        const init = {
+            unreadCount: 4,
+            totalCount: 5,
+            items: [
+                { id: "a", sender: "Alice", subject: "One", unread: true },
+                { id: "b", sender: "Bob", subject: "Two", unread: true },
+                { id: "c", sender: "Carol", subject: "Three", unread: false },
+            ],
+        };
+        const afterOne = applyMarkReadSummary(init, "a");
+        expect(afterOne.unreadCount).toBe(3);
+        expect(afterOne.items[0]?.unread).toBe(false);
+        expect(afterOne.items[1]?.unread).toBe(true);
+
+        const afterAll = applyMarkReadSummary(afterOne, "");
+        expect(afterAll.unreadCount).toBe(0);
+        expect(afterAll.items.every((m: { unread: boolean }) => !m.unread)).toBe(true);
     });
 });
