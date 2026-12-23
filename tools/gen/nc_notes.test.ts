@@ -20,6 +20,10 @@ describe("Notification Center Notes widget parser", () => {
         expect(parsed[0].folder).toBe("Notes");
         expect(parsed[1].title).toBe("Design Review");
         expect(parsed[1].when).toBe("Nov 14");
+
+        const parsed24 = parseRecentNotes(raw, 3, now, true);
+        expect(parsed24[0].when).toBe("09:05");
+        expect(formatShortWhen(Math.floor(new Date(2026, 11, 22, 15, 7, 0).getTime() / 1000), now, true)).toBe("15:07");
     });
 
     test("respects limit and handles invalid dates cleanly", () => {
