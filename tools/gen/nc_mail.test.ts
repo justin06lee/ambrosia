@@ -29,6 +29,10 @@ describe("Notification Center Mail Inbox widget", () => {
         const res24 = parseInboxSummary(sample, 3, now, true);
         expect(res24.items[0]?.when).toBe("09:05");
         expect(res24.items.length).toBe(3);
+
+        const yestTs = Math.floor(new Date(2026, 11, 22, 11, 0, 0).getTime() / 1000);
+        const yestRes = parseInboxSummary(JSON.stringify([{ id: "9", mailbox: "inbox", sender: "Dan", subject: "Hi", read: false, timestamp: yestTs }]), 3, now, false);
+        expect(yestRes.items[0]?.when).toBe("Yesterday");
     });
 
     test("handles empty or invalid JSON gracefully", () => {

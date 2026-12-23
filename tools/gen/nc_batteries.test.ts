@@ -61,5 +61,10 @@ describe("Notification Center Batteries widget parser", () => {
             { name: "FFmpeg", cpu: 15 },
         ]);
         expect(parseSignificantEnergy("ambrosia-notes 1.2\nsh 0.0\n", 12, 3)).toEqual([]);
+        expect(parseSignificantEnergy("ghostty 18.4\nobs 25.2\nambrosia-disk-utility 14.0\n", 12, 3)).toEqual([
+            { name: "OBS Studio", cpu: 25 },
+            { name: "Ghostty", cpu: 18 },
+            { name: "Disk Utility", cpu: 14 },
+        ]);
     });
 });
