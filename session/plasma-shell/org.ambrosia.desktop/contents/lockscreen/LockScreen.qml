@@ -113,7 +113,8 @@ Item {
                     if (typeof data.increaseContrast === "boolean") lock.prefIncreaseContrast = data.increaseContrast;
                     if (typeof data.showBorders === "boolean") lock.prefShowBorders = data.showBorders;
                     if (typeof data.reduceMotion === "boolean") lock.prefReduceMotion = data.reduceMotion;
-                    if (data.doNotDisturb === true) {
+                    const dndExpired = typeof data.dndUntil === "number" && data.dndUntil > 0 && Date.now() >= data.dndUntil;
+                    if (data.doNotDisturb === true && !dndExpired) {
                         const fm = String(data.focusMode || "dnd");
                         if (fm === "sleep") lock.prefFocusLabel = "Sleep";
                         else if (fm === "reduce") lock.prefFocusLabel = "Reduce Interruptions";
@@ -495,7 +496,7 @@ Item {
                     visible: artImg.status !== Image.Ready
                     text: "♪"
                     color: Qt.rgba(1, 1, 1, 0.85)
-                    font.pixelSize: 20 * mediaCard.u
+                    font.pixelSize: Math.max(1, Math.round(20 * mediaCard.u))
                 }
             }
 
@@ -510,7 +511,7 @@ Item {
                     text: (model.track && model.track.length > 0) ? model.track : (model.identity || "Now Playing")
                     color: Qt.rgba(1, 1, 1, 0.96)
                     font.family: Theme.uiFont
-                    font.pixelSize: 13 * mediaCard.u
+                    font.pixelSize: Math.max(1, Math.round(13 * mediaCard.u))
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -520,7 +521,7 @@ Item {
                     visible: text.length > 0
                     color: Qt.rgba(1, 1, 1, 0.76)
                     font.family: Theme.uiFont
-                    font.pixelSize: 11 * mediaCard.u
+                    font.pixelSize: Math.max(1, Math.round(11 * mediaCard.u))
                     elide: Text.ElideRight
                 }
             }
@@ -548,7 +549,7 @@ Item {
                     }
                     MouseArea {
                         id: prevMa; anchors.fill: parent; hoverEnabled: true; enabled: model.canGoPrevious
-                        onClicked: { model.container.Previous(); loginView.focusPassword(); }
+                        onClicked: { if (model.container) model.container.Previous(); loginView.focusPassword(); }
                     }
                 }
                 Rectangle {
@@ -566,7 +567,7 @@ Item {
                     }
                     MouseArea {
                         id: ppMa; anchors.fill: parent; hoverEnabled: true
-                        onClicked: { model.container.PlayPause(); loginView.focusPassword(); }
+                        onClicked: { if (model.container) model.container.PlayPause(); loginView.focusPassword(); }
                     }
                 }
                 Rectangle {
@@ -585,7 +586,7 @@ Item {
                     }
                     MouseArea {
                         id: nextMa; anchors.fill: parent; hoverEnabled: true; enabled: model.canGoNext
-                        onClicked: { model.container.Next(); loginView.focusPassword(); }
+                        onClicked: { if (model.container) model.container.Next(); loginView.focusPassword(); }
                     }
                 }
             }

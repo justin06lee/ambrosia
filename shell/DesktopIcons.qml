@@ -261,7 +261,7 @@ Item {
     function commitRename(oldPath, newName) {
         const clean = newName.trim().replace(/\//g, "");
         renaming = "";
-        if (!clean) return;
+        if (!clean || clean === "." || clean === "..") return;
         const slash = oldPath.lastIndexOf("/");
         const oldName = slash >= 0 ? oldPath.slice(slash + 1) : oldPath;
         if (clean === oldName) return;
@@ -282,9 +282,9 @@ Item {
         Quickshell.execDetached(["sh", "-c",
             'for src in "$@"; do'
             + ' dir=$(dirname -- "$src"); base=$(basename -- "$src");'
-            + ' case "$base" in *.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac;'
+            + ' if [ ! -d "$src" ]; then case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac; else stem="$base"; ext=""; fi;'
             + ' dst="$dir/${stem} copy${ext}"; n=2;'
-            + ' while [ -e "$dst" ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
+            + ' while [ -e "$dst" ] || [ -L "$dst" ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
             + ' cp -a -- "$src" "$dst"; done', "sh"].concat(paths));
         reread.restart();
     }
@@ -312,7 +312,7 @@ Item {
             accept: "Delete",
             action: () => {
                 Quickshell.execDetached(["rm", "-rf", "--"].concat(list));
-                Session.sound("trash-empty");
+                if (Settings.uiSoundEffects) Session.sound("trash-empty");
                 desk.chosen = [];
                 reread.restart();
             },
@@ -367,26 +367,37 @@ Item {
             + 'n = 2\n'
             + 'while os.path.exists(out):\n'
             + '    out = os.path.join(desk, f"{base} {n}.zip"); n += 1\n'
-            + 'with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:\n'
-            + '    for p in items:\n'
-            + '        root = os.path.basename(p.rstrip("/"))\n'
-            + '        if os.path.isdir(p):\n'
-            + '            for dp, _, fns in os.walk(p):\n'
-            + '                rel = os.path.relpath(dp, os.path.dirname(p))\n'
-            + '                if not fns:\n'
-            + '                    zf.writestr(rel + "/", "")\n'
-            + '                for fn in fns:\n'
-            + '                    fp = os.path.join(dp, fn)\n'
-            + '                    zf.write(fp, os.path.join(rel, fn))\n'
-            + '        elif os.path.exists(p):\n'
-            + '            zf.write(p, root)\n'
-            + 'print(out, end="")\n',
+            + 'tmp = out + ".tmp"\n'
+            + 'try:\n'
+            + '    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:\n'
+            + '        for p in items:\n'
+            + '            root = os.path.basename(p.rstrip("/"))\n'
+            + '            if os.path.isdir(p) and not os.path.islink(p):\n'
+            + '                for dp, _, fns in os.walk(p):\n'
+            + '                    rel = os.path.relpath(dp, os.path.dirname(p))\n'
+            + '                    added = False\n'
+            + '                    for fn in fns:\n'
+            + '                        fp = os.path.join(dp, fn)\n'
+            + '                        if not os.path.islink(fp) and os.path.isfile(fp):\n'
+            + '                            zf.write(fp, os.path.join(rel, fn))\n'
+            + '                            added = True\n'
+            + '                    if not added:\n'
+            + '                        zf.writestr(rel + "/", "")\n'
+            + '            elif os.path.isfile(p):\n'
+            + '                zf.write(p, root)\n'
+            + '    os.replace(tmp, out)\n'
+            + '    print(out, end="")\n'
+            + 'except Exception:\n'
+            + '    try:\n'
+            + '        if os.path.exists(tmp): os.remove(tmp)\n'
+            + '    except OSError: pass\n'
+            + '    raise\n',
             desk.folder].concat(items)
         stdout: StdioCollector {
             onStreamFinished: {
                 if (!text) return;
                 desk.awaited = text;
-                Session.sound("complete");
+                if (Settings.uiSoundEffects) Session.sound("complete");
                 reread.restart();
             }
         }
@@ -511,14 +522,14 @@ Item {
                     title: "Are you sure you want to permanently erase the items in the Trash?",
                     text: "You can't undo this action.",
                     accept: "Empty Trash",
-                    action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
+                    action: () => { if (Settings.uiSoundEffects) Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
                 });
                 event.accepted = true;
                 return;
             }
         }
         if (cmd && shift && alt && event.key === Qt.Key_Backspace) {
-            Session.sound("trash-empty");
+            if (Settings.uiSoundEffects) Session.sound("trash-empty");
             Quickshell.execDetached(["ktrash6", "--empty"]);
             event.accepted = true;
             return;
