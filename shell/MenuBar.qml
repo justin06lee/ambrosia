@@ -272,8 +272,8 @@ PanelWindow {
             alt
                 ? { text: "Zoom All", enabled: any, action: () => Apps.zoomAll(window.row) }
                 : { text: "Zoom", enabled: any, action: () => Apps.zoomWindow(window) },
-            { text: "Fill", enabled: any, action: () => Apps.fillWindow(window) },
-            { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
+            { text: "Fill", shortcut: "⌃⌥↩", enabled: any, action: () => Apps.fillWindow(window) },
+            { text: "Center", shortcut: "⌃⌥C", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
             { separator: true },
             { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
             { text: Apps.activeFullScreen ? "Exit Full Screen" : "Enter Full Screen", shortcut: "⌃⌘F", enabled: any, action: () => Apps.fullScreenWindow(window) },
@@ -315,8 +315,8 @@ PanelWindow {
             if (!placed && title === "Zoom") {
                 placed = true;
                 list.push(
-                    { text: "Fill", enabled: any, action: () => Apps.fillWindow(window) },
-                    { text: "Center", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
+                    { text: "Fill", shortcut: "⌃⌥↩", enabled: any, action: () => Apps.fillWindow(window) },
+                    { text: "Center", shortcut: "⌃⌥C", enabled: any, action: () => Apps.placeWindow(window, "Ambrosia Tile Center") },
                     { separator: true },
                     { text: "Move & Resize", enabled: any, submenu: () => Apps.placeEntries(window) },
                     { separator: true });

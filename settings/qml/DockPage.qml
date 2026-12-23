@@ -306,6 +306,13 @@ Page {
                 onToggled: Windowing.fillAtTop = !Windowing.fillAtTop
             }
         }
+        FormRow {
+            label: qsTr("Tiled windows have margins")
+            Switch {
+                checked: Windowing.tileMargins
+                onToggled: Windowing.tileMargins = !Windowing.tileMargins
+            }
+        }
     }
     Item {
         width: Look.boxWidth
