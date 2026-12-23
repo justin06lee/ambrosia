@@ -362,7 +362,7 @@ Controls.Popup {
                                 color: Finder.tagFill[dot.color_] ?? "transparent"
                                 border.width: 1
                                 border.color: Finder.tagRim[dot.color_] ?? Theme.color.label.secondary
-                                Behavior on width { NumberAnimation { duration: 80 } }
+                                Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : 80 } }
                             }
                             Glyph {
                                 visible: hover.hovered || dot.has

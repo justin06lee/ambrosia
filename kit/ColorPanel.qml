@@ -1326,7 +1326,7 @@ Window {
                         height: pencils.height - y
                         Accessible.role: Accessible.Button
                         Accessible.name: colorName
-                        Behavior on y { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
+                        Behavior on y { NumberAnimation { duration: Theme.reduceMotion ? 0 : 100; easing.type: Easing.OutCubic } }
                         Shape {
                             anchors.fill: parent
                             preferredRendererType: Shape.CurveRenderer
