@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Messages
 
@@ -18,7 +19,18 @@ Rectangle {
         Qt.callLater(() => toIn.forceActiveFocus());
     }
 
-    MouseArea { anchors.fill: parent; onClicked: {} }
+    function dismiss() {
+        sheet.visible = false;
+        sheet.closed();
+    }
+
+    function sendMessage() {
+        if (toIn.text.trim() === "" || msgIn.text.trim() === "") return;
+        MessagesClient.startNewChat(toIn.text, msgIn.text);
+        sheet.dismiss();
+    }
+
+    MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
 
     Rectangle {
         anchors.centerIn: parent
@@ -28,6 +40,8 @@ Rectangle {
         color: Look.sheetFill
         border.width: 1
         border.color: Look.sheetRim
+
+        MouseArea { anchors.fill: parent }
 
         Column {
             id: sheetCol
@@ -60,6 +74,32 @@ Rectangle {
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
+                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onReturnPressed: {
+                        if (drop.matches.length > 0 && toIn.text.trim() !== drop.matches[0].address)
+                            toIn.text = drop.matches[0].address;
+                        msgIn.forceActiveFocus();
+                    }
+                    Keys.onEnterPressed: msgIn.forceActiveFocus()
+                    Keys.onTabPressed: msgIn.forceActiveFocus()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                toIn.forceActiveFocus();
+                                toCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: toCtxMenu
+                        Platform.MenuItem { text: "Cut"; enabled: toIn.selectedText.length > 0; onTriggered: toIn.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: toIn.selectedText.length > 0; onTriggered: toIn.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: toIn.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: toIn.text.length > 0; onTriggered: toIn.selectAll() }
+                    }
                 }
                 Text {
                     visible: toIn.text === ""
@@ -125,6 +165,37 @@ Rectangle {
                     anchors { fill: parent; margins: 8 }
                     wrapMode: TextEdit.Wrap
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: Look.ink
+                    selectByMouse: true
+                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onReturnPressed: (event) => {
+                        if (event.modifiers & Qt.ShiftModifier) {
+                            event.accepted = false;
+                            return;
+                        }
+                        sheet.sendMessage();
+                        event.accepted = true;
+                    }
+                    Keys.onEnterPressed: sheet.sendMessage()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                msgIn.forceActiveFocus();
+                                msgCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: msgCtxMenu
+                        Platform.MenuItem { text: "Cut"; enabled: msgIn.selectedText.length > 0; onTriggered: msgIn.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: msgIn.selectedText.length > 0; onTriggered: msgIn.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: msgIn.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: msgIn.text.length > 0; onTriggered: msgIn.selectAll() }
+                    }
                 }
                 Text {
                     visible: msgIn.text === ""
@@ -142,24 +213,28 @@ Rectangle {
                     spacing: 10
                     Rectangle {
                         width: 76; height: 24; radius: 12; color: Look.formPush
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
-                        MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
                     Rectangle {
+                        readonly property bool canSend: toIn.text.trim() !== "" && msgIn.text.trim() !== ""
                         width: 76; height: 24; radius: 12; color: Look.imessageBlue
+                        opacity: canSend ? 1 : 0.45
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
                         Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: {
-                                if (toIn.text.trim() === "" || msgIn.text.trim() === "") return;
-                                MessagesClient.startNewChat(toIn.text, msgIn.text);
-                                sheet.visible = false;
-                                sheet.closed();
-                            }
+                            enabled: parent.canSend
+                            onClicked: sheet.sendMessage()
                         }
                     }
                 }
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }

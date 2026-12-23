@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Messages
 
@@ -33,7 +34,18 @@ Rectangle {
         }
     }
 
-    MouseArea { anchors.fill: parent; onClicked: {} }
+    function dismiss() {
+        sheet.visible = false;
+        sheet.closed();
+    }
+
+    function submitConnect() {
+        if (MessagesClient.busy || urlIn.text.trim() === "") return;
+        sheet.errorText = "";
+        MessagesClient.connectServer(urlIn.text, passIn.text);
+    }
+
+    MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
 
     Rectangle {
         anchors.centerIn: parent
@@ -43,6 +55,8 @@ Rectangle {
         color: Look.sheetFill
         border.width: 1
         border.color: Look.sheetRim
+
+        MouseArea { anchors.fill: parent }
 
         Column {
             id: sheetCol
@@ -65,10 +79,12 @@ Rectangle {
             }
 
             component InputLine: Rectangle {
+                id: il
                 property alias placeholder: ph.text
                 property alias text: inp.text
                 property alias input: inp
                 property bool secret: false
+                signal submitted()
                 width: parent.width; height: 28; radius: 6
                 color: Look.fieldFill
                 border.width: 1
@@ -86,8 +102,29 @@ Rectangle {
                     id: inp
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter
-                    echoMode: secret ? TextInput.Password : TextInput.Normal
+                    echoMode: il.secret ? TextInput.Password : TextInput.Normal
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
+                    Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onReturnPressed: il.submitted()
+                    Keys.onEnterPressed: il.submitted()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                inp.forceActiveFocus();
+                                ilCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: ilCtxMenu
+                        Platform.MenuItem { text: "Cut"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.cut() }
+                        Platform.MenuItem { text: "Copy"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: inp.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: inp.text.length > 0; onTriggered: inp.selectAll() }
+                    }
                 }
                 Text {
                     id: ph
@@ -98,8 +135,8 @@ Rectangle {
                 }
             }
 
-            InputLine { id: urlIn; placeholder: "BlueBubbles Server URL (e.g. http://charizard:1234)" }
-            InputLine { id: passIn; placeholder: "BlueBubbles Server Password"; secret: true }
+            InputLine { id: urlIn; placeholder: "BlueBubbles Server URL (e.g. http://charizard:1234)"; onSubmitted: passIn.input.forceActiveFocus() }
+            InputLine { id: passIn; placeholder: "BlueBubbles Server Password"; secret: true; onSubmitted: sheet.submitConnect() }
 
             Text {
                 visible: sheet.errorText !== ""
@@ -131,24 +168,27 @@ Rectangle {
                     spacing: 10
                     Rectangle {
                         width: 76; height: 24; radius: 12; color: Look.formPush
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
                         Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
-                        MouseArea { anchors.fill: parent; onClicked: { sheet.visible = false; sheet.closed(); } }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
                     Rectangle {
                         width: 84; height: 24; radius: 12; color: Look.imessageBlue
                         opacity: MessagesClient.busy ? 0.55 : 1
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
                         Text { anchors.centerIn: parent; text: MessagesClient.busy ? "Testing…" : "Connect"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             enabled: !MessagesClient.busy && urlIn.text.trim() !== ""
-                            onClicked: {
-                                sheet.errorText = "";
-                                MessagesClient.connectServer(urlIn.text, passIn.text);
-                            }
+                            onClicked: sheet.submitConnect()
                         }
                     }
                 }
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Files
 
@@ -28,10 +29,14 @@ Item {
     readonly property color titleSep: dark ? "#393838" : "#e8e8e8"
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color pillFill: dark ? "#2c2c2c" : "#e9e9e9"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
+    readonly property color tableRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#848280" : "#787878")
+        : (dark ? "#353535" : "#e5e5e5")
     readonly property color stripeOdd: dark ? "#272727" : "#f4f5f5"
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
@@ -250,6 +255,24 @@ Item {
                             sheet.dismiss();
                             event.accepted = true;
                         }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                addressInput.forceActiveFocus();
+                                addrCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: addrCtxMenu
+                        Platform.MenuItem { text: "Cut"; enabled: addressInput.selectedText.length > 0; onTriggered: addressInput.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: addressInput.selectedText.length > 0; onTriggered: addressInput.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: addressInput.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: addressInput.text.length > 0; onTriggered: addressInput.selectAll() }
                     }
                 }
                 Label {
@@ -473,6 +496,8 @@ Item {
                 height: 24
                 radius: 7
                 color: browseMouse.pressed ? sheet.btnPressed : sheet.btnFace
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: sheet.fieldRim
                 Label {
                     anchors.centerIn: parent
                     text: "Browse"
@@ -498,6 +523,8 @@ Item {
                 height: 24
                 radius: 7
                 color: !sheet.canConnect ? sheet.btnDisabled : (connMouse.pressed ? Theme.accent.pressed : Theme.accent.bg)
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: sheet.fieldRim
                 Label {
                     anchors.centerIn: parent
                     text: "Connect"
@@ -603,4 +630,6 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }

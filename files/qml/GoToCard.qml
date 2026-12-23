@@ -1,6 +1,7 @@
 import QtCore
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Files
 
@@ -146,7 +147,8 @@ Item {
         height: 183
         radius: 16
         color: Theme.dark ? "#242222" : "#ffffff"
-        border.width: 0
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.dark ? "#8e8c8a" : "#707070"
         clip: true
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -208,6 +210,25 @@ Item {
                         event.accepted = true;
                     }
                 }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            input.forceActiveFocus();
+                            gotoCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: gotoCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: input.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                    Platform.MenuItem { text: "Clear"; enabled: input.text.length > 0; onTriggered: input.text = "" }
+                }
             }
 
             Label {
@@ -252,7 +273,9 @@ Item {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 height: 1
-                color: Theme.dark ? "#3f3d3d" : "#e5e5e5"
+                color: Theme.increaseContrast
+                    ? (Theme.dark ? "#7a7878" : "#8c8c8c")
+                    : (Theme.dark ? "#3f3d3d" : "#e5e5e5")
             }
         }
 

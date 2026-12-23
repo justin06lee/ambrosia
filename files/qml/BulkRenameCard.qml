@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Files
 
@@ -29,10 +30,14 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color hairline: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color hairline: Theme.increaseContrast
+        ? (dark ? "#7a7878" : "#8c8c8c")
+        : (dark ? "#3f3d3d" : "#e5e5e5")
     readonly property color headInk: "#868686"
     readonly property color ink: dark ? "#fafafa" : "#060606"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
@@ -178,6 +183,24 @@ Item {
                     sheet.dismiss();
                     event.accepted = true;
                 }
+            }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        ti.forceActiveFocus();
+                        miniCtxMenu.open();
+                    }
+                }
+            }
+            Platform.Menu {
+                id: miniCtxMenu
+                Platform.MenuItem { text: "Cut"; enabled: ti.selectedText.length > 0; onTriggered: ti.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
+                Platform.MenuItem { text: "Paste"; onTriggered: ti.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
             }
         }
         Label {
@@ -409,6 +432,8 @@ Item {
                 height: 24
                 radius: 6
                 color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: sheet.fieldRim
                 Label {
                     anchors.centerIn: parent
                     text: "Cancel"
@@ -427,6 +452,8 @@ Item {
                 color: sheet.matchNib
                     ? sheet.btnFace
                     : (!sheet.canRename ? (sheet.dark ? "#2b2a2a" : "#f4f4f4") : (renMa.pressed ? Theme.accent.pressed : Theme.accent.bg))
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: sheet.fieldRim
                 Label {
                     anchors.centerIn: parent
                     text: "Rename"
@@ -440,4 +467,6 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }
