@@ -725,6 +725,64 @@ export const appIcons: Record<string, AppIcon> = {
       `<rect x="111" y="156" width="34" height="24" rx="6" fill="#64748b"/>` +
       `<rect x="158" y="156" width="34" height="24" rx="6" fill="#38bdf8"/>`,
   },
+  // Container Engine (Docker Desktop / Rancher / Lens / K9s): ocean-blue squircle with stacked shipping containers.
+  containers: {
+    names: ["docker-desktop", "rancher-desktop", "lens", "k9s"],
+    tile: ["#2aa4ff", "#0064d2"],
+    art:
+      `<rect x="60" y="144" width="136" height="32" rx="14" fill="#ffffff" fill-opacity="0.96"/>` +
+      `<rect x="74" y="106" width="30" height="28" rx="6" fill="#d9eeff"/>` +
+      `<rect x="113" y="106" width="30" height="28" rx="6" fill="#ffffff"/>` +
+      `<rect x="152" y="106" width="30" height="28" rx="6" fill="#d9eeff"/>` +
+      `<rect x="94" y="70" width="30" height="28" rx="6" fill="#ffffff"/>` +
+      `<rect x="133" y="70" width="30" height="28" rx="6" fill="#b8dcff"/>`,
+  },
+  // Local AI & LLM Studio (Ollama / LM Studio / Jan / Alpaca / Msty): deep indigo-violet squircle with luminous four-point star.
+  aiStudio: {
+    names: ["ollama", "lmstudio", "jan", "alpaca", "msty"],
+    tile: ["#6d5efc", "#3b1d8c"],
+    art:
+      `<path d="M128 52c8 44 24 60 68 68-44 8-60 24-68 68-8-44-24-60-68-68 44-8 60-24 68-68z" fill="#ffffff"/>` +
+      `<circle cx="176" cy="78" r="10" fill="#a5f3fc"/>` +
+      `<circle cx="80" cy="176" r="7" fill="#f0abfc"/>`,
+  },
+  // Streaming Audio (Spotify / Cider): vibrant emerald squircle with three balanced acoustic wave arcs.
+  musicStream: {
+    names: ["spotify", "spotify-client", "spotify-launcher", "cider"],
+    tile: ["#2ce06f", "#149c49"],
+    art:
+      `<path d="M68 100c36-14 84-10 120 8" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>` +
+      `<path d="M78 134c30-10 70-8 100 6" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>` +
+      `<path d="M90 166c24-8 54-6 78 5" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>`,
+  },
+  // Music Production & Notation (MuseScore / Bitwig / REAPER): warm studio amber-coral tile with clean keyboard keys.
+  musicStudio: {
+    names: ["musescore", "mscore", "org.musescore.MuseScore", "bitwig-studio", "reaper"],
+    tile: ["#ffb340", "#e65c2e"],
+    art:
+      `<rect x="60" y="68" width="136" height="120" rx="18" fill="#ffffff" fill-opacity="0.96"/>` +
+      `<rect x="88" y="68" width="18" height="70" rx="5" fill="#2b2d34"/>` +
+      `<rect x="119" y="68" width="18" height="70" rx="5" fill="#2b2d34"/>` +
+      `<rect x="150" y="68" width="18" height="70" rx="5" fill="#2b2d34"/>` +
+      `<line x1="97" y1="138" x2="97" y2="188" stroke="#d4d6de" stroke-width="3"/>` +
+      `<line x1="128" y1="138" x2="128" y2="188" stroke="#d4d6de" stroke-width="3"/>` +
+      `<line x1="159" y1="138" x2="159" y2="188" stroke="#d4d6de" stroke-width="3"/>`,
+  },
+  // LaTeX & Academic Typesetting (TeXstudio / LyX / Kile): crisp slate-teal squircle with geometric Sigma glyph.
+  latexEditor: {
+    names: ["texstudio", "lyx", "kile", "org.kde.kile"],
+    tile: ["#2e5f70", "#17323d"],
+    art:
+      `<path d="M174 72H82l54 56-54 56h92" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  // Download Manager (KGet / Motrix / uGet): bright sky-azure squircle with bold downward arrow & tray.
+  downloadManager: {
+    names: ["kget", "org.kde.kget", "motrix", "uget-gtk"],
+    tile: ["#3cc4ff", "#007aff"],
+    art:
+      `<path d="M128 62v84M92 114l36 36 36-36" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M68 168v12a12 12 0 0 0 12 12h96a12 12 0 0 0 12-12v-12" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>`,
+  },
 };
 
 /** Icons drawn before this file (assets/icons/), and the other names they
@@ -1709,6 +1767,6 @@ export const deviceIcons: Record<string, DeviceIcon> = {
     small:
       `<rect x="2.2" y="3" width="11.6" height="10" rx="1.6" fill="#d4d4dc" stroke="#707078" stroke-width="0.8"/>` +
       line("M8.6 4.8L6.8 8h2.4L7.4 11.2", "#0a84ff", 1.1),
-    names: ["drive-harddisk-ieee1394"],
+    names: ["drive-harddisk-ieee1394", "drive-thunderbolt", "drive-harddisk-thunderbolt"],
   },
 };
