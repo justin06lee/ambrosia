@@ -1999,10 +1999,19 @@ Window {
                     .concat(word === "" ? [] : (guesses.length > 0 ? guesses.map(guess => ({ text: guess, value: "guess:" + guess }))
                                                                : [{ text: "No Guesses Found", value: "none", enabled: false }])
                         .concat([{}, { text: "Ignore Spelling", value: "ignore" }, { text: "Learn Spelling", value: "learn" }, {}]))
+                    .concat(((win.edit?.selectedText ?? "").trim() === "") ? [] : [
+                        { text: "Look Up “" + ((win.edit.selectedText.trim().length > 22) ? (win.edit.selectedText.trim().slice(0, 22) + "…") : win.edit.selectedText.trim()) + "”", value: "lookup" },
+                        { text: "Search with DuckDuckGo", value: "searchWeb" },
+                        {},
+                    ])
                     .concat([
                     { text: "Cut", value: "cut", enabled: !win.readOnly && (win.edit?.selectedText ?? "") !== "" },
                     { text: "Copy", value: "copy", enabled: (win.edit?.selectedText ?? "") !== "" },
                     { text: "Paste", value: "paste", enabled: win.canPaste },
+                    { text: "Paste and Match Style", value: "pastePlain", enabled: !win.readOnly && (win.edit?.canPaste ?? false) },
+                    {},
+                    { text: "Add Link…", value: "addLink", enabled: win.styled },
+                    { text: App.speaking ? "Stop Speaking" : "Start Speaking", value: "speak", enabled: App.speaking || (win.edit?.length ?? 0) > 0 },
                 ])
                 onChosen: (what) => {
                     if (what.startsWith("guess:"))
@@ -2034,10 +2043,28 @@ Window {
                             linkSheet.ask(found.link, (typed) => hands.setLink(found.start, found.end, win.addressOf(typed)));
                         return;
                     }
+                    else if (what === "lookup") {
+                        const sel = (win.edit?.selectedText ?? "").trim();
+                        if (sel !== "") Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]));
+                    }
+                    else if (what === "searchWeb") {
+                        const sel = (win.edit?.selectedText ?? "").trim();
+                        if (sel !== "") Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel));
+                    }
+                    else if (what === "addLink") {
+                        win.link();
+                        return;
+                    }
+                    else if (what === "speak") {
+                        if (App.speaking) win.stopSpeaking();
+                        else win.startSpeaking();
+                    }
                     else if (what === "cut")
                         win.cut();
                     else if (what === "copy")
                         win.copy();
+                    else if (what === "pastePlain")
+                        win.pastePlain();
                     else
                         win.paste();
                     win.takeKeys();
