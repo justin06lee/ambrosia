@@ -28,6 +28,8 @@ Platform.MenuBar {
         onAboutToShow: bar.calculator.menusOpen += 1
         onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
         title: "File"
+        Platform.MenuItem { text: "Save History As…"; shortcut: "Ctrl+Shift+S"; enabled: !bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0; onTriggered: bar.calculator.act("saveHistory", bar.calculator.saveHistoryAs) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.calculator.act("close", bar.calculator.close) }
     }
     Platform.Menu {
@@ -36,6 +38,7 @@ Platform.MenuBar {
         title: "Edit"
         Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; onTriggered: bar.calculator.act("copy", bar.calculator.copy) }
         Platform.MenuItem { text: "Copy Expression"; shortcut: "Ctrl+Shift+C"; onTriggered: bar.calculator.act("copyExpr", bar.calculator.copyExpression) }
+        Platform.MenuItem { text: "Copy All History"; enabled: !bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0; onTriggered: bar.calculator.copyAllHistory() }
         Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; onTriggered: bar.calculator.act("paste", bar.calculator.paste) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Clear"; onTriggered: bar.calculator.press("ac") }

@@ -38,6 +38,9 @@ class App : public QObject
     Q_PROPERTY(double ratesAt READ ratesAt NOTIFY ratesChanged)
     // The money of where the machine says it is ("USD").
     Q_PROPERTY(QString currency READ currency CONSTANT)
+    // Region preferences from ~/.config/ambrosia/settings.json (with QLocale fallback).
+    Q_PROPERTY(QString regionTemperature READ regionTemperature CONSTANT)
+    Q_PROPERTY(QString regionMeasurement READ regionMeasurement CONSTANT)
 
 public:
     struct Options {
@@ -62,12 +65,15 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void copy(const QString &text);
     Q_INVOKABLE QString clipboard() const;
+    Q_INVOKABLE void saveText(const QString &suggestedName, const QString &content);
     Q_INVOKABLE void speak(const QString &text);
     Q_INVOKABLE void stopSpeaking();
 
     QVariantMap rates() const { return m_rates; }
     double ratesAt() const { return m_ratesAt; }
     QString currency() const;
+    QString regionTemperature() const;
+    QString regionMeasurement() const;
     // A currency is being converted: fetch the rates unless the ones
     // kept are fresh.
     Q_INVOKABLE void wantRates();

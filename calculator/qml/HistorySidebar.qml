@@ -273,6 +273,9 @@ Rectangle {
         Platform.MenuItem { text: "Delete"; onTriggered: sidebar.window.askDelete() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Search History…"; onTriggered: sidebar.window.openHistorySearch() }
+        Platform.MenuItem { text: "Copy All History"; enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.copyAllHistory() }
+        Platform.MenuItem { text: "Save History As…"; enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.saveHistoryAs() }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Clear All History…"; enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.askClearHistory() }
     }
 

@@ -102,3 +102,21 @@ test("filtering history rows by expression, result, operator alias, or unit", ()
 
   expect(History.rows(list, now, "99999")).toEqual([]);
 });
+
+test("formatEntry and formatTape export grouped plain-text history tape", () => {
+  const list = [
+    sum("1,000+250", "1,250", 1250, now),
+    Object.assign(sum("10", "10", 10, at(2026, 12, 3, 9)), { unit: "kg", other: 22.04622622, otherUnit: "lb" }),
+    sum("100÷4", "25", 25, at(2026, 12, 2)),
+  ];
+  const opts = { places: 4, grouped: true, format: Calc.format, money: Calc.money, ungrouped: Calc.ungrouped };
+  expect(History.formatEntry(list[0], opts)).toBe("1,000+250 = 1,250");
+  expect(History.formatEntry(list[0], Object.assign({}, opts, { grouped: false }))).toBe("1000+250 = 1250");
+  expect(History.formatEntry(list[1], opts)).toBe("10 kg = 22.0462 lb");
+
+  const tape = History.formatTape(list, now, opts);
+  expect(tape).toBe(
+    "Calculator History\n\nToday\n  1,000+250 = 1,250\n  10 kg = 22.0462 lb\n\nYesterday\n  100÷4 = 25\n"
+  );
+  expect(History.formatTape([], now, opts)).toBe("");
+});
