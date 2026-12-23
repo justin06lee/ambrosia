@@ -201,7 +201,7 @@ Rectangle {
             ctx.fillStyle = fillCol
             // Body
             ctx.beginPath()
-            ctx.ellipse(3, 7, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill()
+            ctx.ellipse(3, 7, 13, 6.5); ctx.fill()
             // Head
             ctx.beginPath()
             ctx.arc(16.5, 7.5, 3.0, 0, Math.PI * 2); ctx.fill()

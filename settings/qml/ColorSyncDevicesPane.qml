@@ -98,7 +98,7 @@ Rectangle {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
-                ctx.strokeStyle = Theme.accent.toString(); ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.strokeStyle = Theme.accent.bg.toString(); ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(1.5, 1.5); ctx.lineTo(4.5, 4.5); ctx.lineTo(7.5, 1.5); ctx.stroke()
             }
         }

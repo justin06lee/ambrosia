@@ -58,7 +58,7 @@ Rectangle {
             }
             var gloss = ctx.createLinearGradient(0, 1, 0, 26)
             gloss.addColorStop(0, "rgba(255,255,255,0.52)"); gloss.addColorStop(1, "rgba(255,255,255,0.0)")
-            ctx.fillStyle = gloss; ctx.beginPath(); ctx.ellipse(cx - 20, 3, 40, 20, 0, 0, Math.PI * 2); ctx.fill()
+            ctx.fillStyle = gloss; ctx.beginPath(); ctx.ellipse(cx - 20, 3, 40, 20); ctx.fill()
             ctx.restore()
         }
     }
