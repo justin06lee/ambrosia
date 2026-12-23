@@ -313,7 +313,8 @@ Item {
                 Rectangle {
                     width: 8
                     height: 8
-                    radius: 4
+                    radius: Theme.differentiateWithoutColor && cc.cameraApps.length === 0 ? 1.5 : 4
+                    rotation: Theme.differentiateWithoutColor && cc.cameraApps.length === 0 && cc.micApps.length === 0 ? 45 : 0
                     anchors.verticalCenter: parent.verticalCenter
                     color: cc.privacyColor
                 }
