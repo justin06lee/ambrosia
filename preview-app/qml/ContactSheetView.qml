@@ -135,15 +135,26 @@ Item {
                 id: tileMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: {
-                    sheet.currentIndex = tile.index;
-                    if (sheet.view)
-                        sheet.view.goToPage(tile.index);
-                    sheet.window.takeKeys();
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onPressed: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        sheet.currentIndex = tile.index;
+                        sheet.window.openThumbMenu(tile.index);
+                    }
                 }
-                onDoubleClicked: {
-                    sheet.currentIndex = tile.index;
-                    sheet.openSelected();
+                onClicked: (mouse) => {
+                    if (mouse.button === Qt.LeftButton) {
+                        sheet.currentIndex = tile.index;
+                        if (sheet.view)
+                            sheet.view.goToPage(tile.index);
+                        sheet.window.takeKeys();
+                    }
+                }
+                onDoubleClicked: (mouse) => {
+                    if (mouse.button === Qt.LeftButton) {
+                        sheet.currentIndex = tile.index;
+                        sheet.openSelected();
+                    }
                 }
             }
         }

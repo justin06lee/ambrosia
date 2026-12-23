@@ -128,9 +128,16 @@ Item {
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: {
-                    sidebar.view.goToPage(cell.index);
-                    sidebar.window.takeKeys();
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onPressed: (mouse) => {
+                    if (mouse.button === Qt.RightButton)
+                        sidebar.window.openThumbMenu(cell.index);
+                }
+                onClicked: (mouse) => {
+                    if (mouse.button === Qt.LeftButton) {
+                        sidebar.view.goToPage(cell.index);
+                        sidebar.window.takeKeys();
+                    }
                 }
             }
         }
