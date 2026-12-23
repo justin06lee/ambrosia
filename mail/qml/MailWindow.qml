@@ -124,6 +124,50 @@ Window {
         return names[category] || "All";
     }
     readonly property bool composing: composeSheet.visible
+    property var pendingSend: null
+    property int pendingSendRemaining: 0
+    Timer {
+        id: undoSendTimer
+        interval: 1000
+        repeat: true
+        onTriggered: {
+            if (win.pendingSend === null) {
+                stop();
+                return;
+            }
+            win.pendingSendRemaining -= 1;
+            if (win.pendingSendRemaining <= 0)
+                win.flushPendingSend();
+        }
+    }
+    function queueSend(draftId, to, cc, subject, body) {
+        if (pendingSend !== null)
+            flushPendingSend();
+        pendingSend = { draftId: draftId, to: to, cc: cc, subject: subject, body: body };
+        pendingSendRemaining = Math.max(1, Prefs.undoSendDelay);
+        undoSendTimer.restart();
+    }
+    function undoPendingSend() {
+        undoSendTimer.stop();
+        const p = pendingSend;
+        pendingSend = null;
+        pendingSendRemaining = 0;
+        if (p)
+            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc);
+    }
+    function flushPendingSend() {
+        undoSendTimer.stop();
+        const p = pendingSend;
+        pendingSend = null;
+        pendingSendRemaining = 0;
+        if (!p) return;
+        const err = MailStore.sendMessage(p.draftId, p.to, p.cc, p.subject, p.body);
+        if (err !== "") {
+            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc);
+            composeSheet.errorText = err;
+        }
+    }
+    onClosing: if (pendingSend !== null) flushPendingSend()
     function selfAccountEmail() {
         return MailStore.accounts.length > 0 ? String(MailStore.accounts[0].email || "").trim() : "";
     }
@@ -1051,7 +1095,65 @@ Window {
             }
         }
 
-        ComposeSheet { id: composeSheet; visible: false }
+        ComposeSheet {
+            id: composeSheet
+            visible: false
+            onSendRequested: (draftId, to, cc, subject, body) => win.queueSend(draftId, to, cc, subject, body)
+        }
+        // macOS 27 Mail Undo Send live countdown banner (0 px when idle).
+        Rectangle {
+            id: undoSendBanner
+            visible: win.pendingSend !== null
+            anchors { left: parent.left; bottom: parent.bottom; leftMargin: 16; bottomMargin: 16 }
+            width: undoSendRow.implicitWidth + 24
+            height: 36
+            radius: 18
+            color: Look.dark ? "#ee2c2a29" : "#f6ffffff"
+            border.width: 0.75
+            border.color: Look.dark ? "#4c4a48" : "#d4d4d4"
+            z: 38
+
+            Row {
+                id: undoSendRow
+                anchors.centerIn: parent
+                spacing: 10
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Sending message… " + win.pendingSendRemaining + "s"
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                    font.features: ({ "tnum": 1 })
+                    color: Look.ink
+                    renderType: Text.NativeRendering
+                }
+                Rectangle {
+                    width: undoLbl.implicitWidth + 16; height: 22; radius: 11
+                    color: Look.accent
+                    Text {
+                        id: undoLbl
+                        anchors.centerIn: parent
+                        text: "Undo Send"
+                        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+                        color: "#ffffff"
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                        onClicked: win.undoPendingSend()
+                    }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Send Now"
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                    color: Look.secondary
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                        onClicked: win.flushPendingSend()
+                    }
+                }
+            }
+        }
         AccountSheet { id: accountSheet; visible: false }
         NewMailboxSheet { id: newMailboxSheet; visible: false }
         SmartMailboxSheet { id: smartMailboxSheet; visible: false }

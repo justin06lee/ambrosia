@@ -10,6 +10,7 @@ Rectangle {
     property string initialSubject: ""
     property string initialBody: ""
     property string errorText: ""
+    signal sendRequested(string draftId, string to, string cc, string subject, string body)
     signal closed()
 
     anchors.fill: parent
@@ -131,6 +132,16 @@ Rectangle {
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
+                                if (toField.text.trim() === "") {
+                                    sheet.errorText = "Enter at least one recipient.";
+                                    return;
+                                }
+                                if (Prefs.undoSendDelay > 0) {
+                                    sheet.sendRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
+                                    sheet.visible = false;
+                                    sheet.closed();
+                                    return;
+                                }
                                 const err = MailStore.sendMessage(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
                                 if (err !== "") { sheet.errorText = err; return; }
                                 sheet.visible = false;

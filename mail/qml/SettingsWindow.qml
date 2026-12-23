@@ -508,7 +508,7 @@ PreferencesWindow {
     Component {
         id: composing
         Item {
-            implicitHeight: 540
+            implicitHeight: 574
 
             Label13 { x: 38; y: 16; text: "Composing:" }
             Label13 { x: 72; y: 46; text: "Message format:" }
@@ -624,6 +624,18 @@ PreferencesWindow {
                 text: "Include selected text, if any; otherwise include all text"
                 chosen: Prefs.quoteScope === "selected"
                 onPicked: Prefs.quoteScope = "selected"
+            }
+            Label13 { x: 72; y: 538; text: "Undo send delay:" }
+            Popup {
+                x: 187; y: 534; width: 132
+                items: [
+                    { text: "Off", value: "0" },
+                    { text: "10 Seconds", value: "10" },
+                    { text: "20 Seconds", value: "20" },
+                    { text: "30 Seconds", value: "30" },
+                ]
+                current: String(Prefs.undoSendDelay)
+                onChosen: (v) => Prefs.undoSendDelay = Number(v) || 0
             }
         }
     }
