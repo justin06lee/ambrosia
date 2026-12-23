@@ -30,6 +30,7 @@ Singleton {
     // the Dock then hide over it and come back at the screen's edge.
     // `activeFullScreenOn` is that screen's place, "x,y".
     property bool activeFullScreen: false
+    property bool activeMaximized: false
     property string activeFullScreenOn: ""
     // Minimized windows across all open apps, for the Dock's right-hand section
     // when System Settings ▸ Desktop & Dock ▸ Minimize windows into application icon is off.
@@ -174,9 +175,11 @@ Singleton {
             activeName = activeId = menuService = menuPath = "";
             activeRow = activeChild = -1;
             activeFullScreen = false;
+            activeMaximized = false;
             return;
         }
         activeFullScreen = get(index, TaskManager.AbstractTasksModel.IsFullScreen) === true;
+        activeMaximized = get(index, TaskManager.AbstractTasksModel.IsMaximized) === true;
         const on = get(index, TaskManager.AbstractTasksModel.ScreenGeometry);
         activeFullScreenOn = activeFullScreen && on ? on.x + "," + on.y : "";
         const top = index.parent.valid ? index.parent : index;
@@ -238,6 +241,15 @@ Singleton {
         property int row: -1
         interval: 100
         onTriggered: apps.raise(apps.windowsOf(row))
+    }
+    // Activates a specific window QModelIndex returned by windowsOf(row).
+    function activateWindow(windowIndex) {
+        if (windowIndex)
+            tasksModel.requestActivate(windowIndex);
+    }
+    function windowTitle(windowIndex, fallback) {
+        const t = String(get(windowIndex, Qt.DisplayRole) ?? "").trim();
+        return t !== "" ? t : (fallback || "");
     }
     // The app of a desktop entry brought forward, or started if no window of
     // it is open (a notification's app, clicked in the center).

@@ -13,6 +13,7 @@ PanelWindow {
 
     readonly property bool onRight: Settings.dockPosition === "left"
     readonly property bool shown: Settings.stageManager && Apps.stageApps.length > 0 && !Apps.activeFullScreen
+    readonly property bool tucked: Apps.activeMaximized && !stripHover.hovered && Popups.kind === ""
     readonly property int cardWidth: 118
     readonly property int cardHeight: 78
     readonly property int cardGap: 12
@@ -36,13 +37,30 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "ambrosia-stage-strip"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    mask: Region { item: stripCol }
-    BackgroundEffect.blurRegion: Region { item: stripCol; radius: 14 }
+    mask: Region { item: strip.tucked ? edgeSensor : stripCol }
+    BackgroundEffect.blurRegion: Region { item: strip.tucked ? null : stripCol; radius: 14 }
+
+    HoverHandler { id: stripHover }
+
+    // Thin edge hotzone that summons Stage Manager when a maximized window covers the edge.
+    Item {
+        id: edgeSensor
+        anchors {
+            top: parent.top
+            bottom: parent.bottom
+            left: strip.onRight ? undefined : parent.left
+            right: strip.onRight ? parent.right : undefined
+        }
+        width: 4
+    }
 
     Column {
         id: stripCol
         anchors.verticalCenter: parent.verticalCenter
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: strip.tucked ? (strip.onRight ? strip.width + 20 : -(strip.width + 20)) : Math.round((strip.width - width) / 2)
+        opacity: strip.tucked ? 0 : 1
+        Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: 160 } }
         spacing: strip.cardGap
 
         Repeater {
@@ -176,15 +194,28 @@ PanelWindow {
                             const pt = card.mapToItem(null, mouse.x, mouse.y);
                             const row = card.modelData.row;
                             const name = card.modelData.appName;
-                            Popups.openMenu(strip.screen, "stage-" + card.modelData.appId, [
+                            const items = [
                                 { text: "Switch to " + name, action: () => Apps.switchStage(row, false) },
                                 { text: "Add to Current Stage", action: () => Apps.switchStage(row, true) },
                                 { text: "Show All Windows", action: () => Apps.showWindows(row) },
+                            ];
+                            const wins = Apps.windowsOf(row);
+                            if (wins.length > 1) {
+                                items.push({ separator: true });
+                                for (let wi = 0; wi < Math.min(wins.length, 6); wi++) {
+                                    const w = wins[wi];
+                                    const title = Apps.windowTitle(w, name);
+                                    items.push({ text: title, action: () => Apps.activateWindow(w) });
+                                }
+                            }
+                            items.push(
                                 { separator: true },
+                                { text: "Hide " + name, action: () => Apps.hideRow(row) },
                                 { text: "Quit " + name, action: () => Apps.quit(row) },
                                 { separator: true },
-                                { text: "Turn Off Stage Manager", action: () => Settings.stageManager = false },
-                            ], pt.x, pt.y + Settings.menuBarHeight);
+                                { text: "Turn Off Stage Manager", action: () => Settings.stageManager = false }
+                            );
+                            Popups.openMenu(strip.screen, "stage-" + card.modelData.appId, items, pt.x, pt.y + Settings.menuBarHeight);
                             return;
                         }
                         const add = (mouse.modifiers & Qt.ShiftModifier) !== 0;
