@@ -1,0 +1,122 @@
+#pragma once
+
+#include <QClipboard>
+#include <QDesktopServices>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QImage>
+#include <QMimeData>
+#include <QMimeDatabase>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QString>
+#include <QStringList>
+#include <QUrl>
+#include <QUrlQuery>
+
+// Shared native Ambrosia Share helpers for Preview, Photos, TextEdit, and
+// Notes (File ▸ Share ▸ Mail / Messages / Notes / Add to Photos).
+inline QString kitShareNormalizePath(const QString &raw)
+{
+    const QUrl u(raw);
+    if (u.isLocalFile())
+        return u.toLocalFile();
+    return raw;
+}
+
+inline void kitShareFiles(const QString &target, const QStringList &rawPaths, const QString &subject = QString())
+{
+    QStringList paths;
+    QList<QUrl> urls;
+    for (const QString &raw : rawPaths) {
+        const QString local = kitShareNormalizePath(raw.trimmed());
+        if (local.isEmpty())
+            continue;
+        paths << local;
+        urls << QUrl::fromLocalFile(local);
+    }
+    if (paths.isEmpty())
+        return;
+
+    const QString kind = target.trimmed().toLower();
+    if (kind == QLatin1String("photos")) {
+        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-photos")).isEmpty())
+            QProcess::startDetached(QStringLiteral("ambrosia-photos"), paths);
+        return;
+    }
+
+    if (kind == QLatin1String("mail")) {
+        QStringList names;
+        for (const QString &p : std::as_const(paths))
+            names << QFileInfo(p).fileName();
+        QUrl mailto(QStringLiteral("mailto:"));
+        QUrlQuery q;
+        q.addQueryItem(QStringLiteral("subject"),
+            !subject.trimmed().isEmpty() ? subject.trimmed()
+                : (names.size() == 1 ? names.constFirst() : QStringLiteral("%1 items").arg(names.size())));
+        q.addQueryItem(QStringLiteral("body"), paths.join(QLatin1Char('\n')));
+        mailto.setQuery(q);
+        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-mail")).isEmpty())
+            QProcess::startDetached(QStringLiteral("ambrosia-mail"), {mailto.toString()});
+        else
+            QDesktopServices::openUrl(mailto);
+        return;
+    }
+
+    if (kind == QLatin1String("messages") || kind == QLatin1String("notes")) {
+        auto *mime = new QMimeData();
+        mime->setUrls(urls);
+        mime->setText(paths.join(QLatin1Char('\n')));
+        if (paths.size() == 1 && QMimeDatabase().mimeTypeForFile(paths.constFirst()).name().startsWith(QLatin1String("image/"))) {
+            const QImage img(paths.constFirst());
+            if (!img.isNull())
+                mime->setImageData(img);
+        }
+        if (auto *cb = QGuiApplication::clipboard())
+            cb->setMimeData(mime);
+        else
+            delete mime;
+        const QString exe = kind == QLatin1String("messages")
+            ? QStringLiteral("ambrosia-messages")
+            : QStringLiteral("ambrosia-notes");
+        if (!QStandardPaths::findExecutable(exe).isEmpty())
+            QProcess::startDetached(exe, {});
+    }
+}
+
+inline void kitShareText(const QString &target, const QString &subject, const QString &body)
+{
+    const QString title = subject.trimmed();
+    const QString text = body.trimmed();
+    if (title.isEmpty() && text.isEmpty())
+        return;
+
+    const QString kind = target.trimmed().toLower();
+    if (kind == QLatin1String("mail")) {
+        QUrl mailto(QStringLiteral("mailto:"));
+        QUrlQuery q;
+        if (!title.isEmpty())
+            q.addQueryItem(QStringLiteral("subject"), title);
+        if (!text.isEmpty())
+            q.addQueryItem(QStringLiteral("body"), text);
+        mailto.setQuery(q);
+        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-mail")).isEmpty())
+            QProcess::startDetached(QStringLiteral("ambrosia-mail"), {mailto.toString()});
+        else
+            QDesktopServices::openUrl(mailto);
+        return;
+    }
+
+    if (kind == QLatin1String("messages") || kind == QLatin1String("notes")) {
+        const QString combined = (!title.isEmpty() && !text.isEmpty() && !text.startsWith(title))
+            ? (title + QStringLiteral("\n\n") + text)
+            : (text.isEmpty() ? title : text);
+        if (auto *cb = QGuiApplication::clipboard())
+            cb->setText(combined);
+        const QString exe = kind == QLatin1String("messages")
+            ? QStringLiteral("ambrosia-messages")
+            : QStringLiteral("ambrosia-notes");
+        if (!QStandardPaths::findExecutable(exe).isEmpty())
+            QProcess::startDetached(exe, {});
+    }
+}

@@ -35,6 +35,12 @@ Platform.MenuBar {
         title: "File"
         Platform.MenuItem { text: "New from Clipboard"; shortcut: "Ctrl+N"; enabled: App.clipboardHasImage; onTriggered: bar.preview.act("newFromClipboard", App.newFromClipboard) }
         Platform.MenuItem { text: "Open…"; shortcut: "Ctrl+O"; onTriggered: bar.preview.act("open", () => App.chooseFiles()) }
+        Menu {
+            title: "Take Screenshot"
+            Platform.MenuItem { text: "From Selection…"; onTriggered: App.takeScreenshot("region") }
+            Platform.MenuItem { text: "From Window…"; onTriggered: App.takeScreenshot("window") }
+            Platform.MenuItem { text: "From Entire Screen"; onTriggered: App.takeScreenshot("screen") }
+        }
         // The documents last opened, newest first (the shell's menus draw
         // no icons, where a Mac's has each document's).
         Menu {
@@ -60,6 +66,14 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Move To…"; enabled: bar.preview.showsDocument && !bar.preview.edited; onTriggered: bar.preview.act("move", bar.preview.moveDocument) }
         Platform.MenuItem { text: "Show in Files"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.revealDocument() }
         Platform.MenuItem { text: "Set Desktop Picture"; enabled: bar.preview.showsDocument && !bar.preview.pdf; onTriggered: bar.preview.setDesktopPicture() }
+        Menu {
+            title: "Share"
+            enabled: bar.preview.showsDocument
+            Platform.MenuItem { text: "Mail"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.shareDocument("mail") }
+            Platform.MenuItem { text: "Messages"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.shareDocument("messages") }
+            Platform.MenuItem { text: "Notes"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.shareDocument("notes") }
+            Platform.MenuItem { text: "Add to Photos"; enabled: bar.preview.showsDocument && !bar.preview.pdf; onTriggered: bar.preview.shareDocument("photos") }
+        }
         Platform.MenuItem { text: "Revert to Saved"; enabled: bar.preview.edited; onTriggered: bar.preview.revert() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Export…"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.exportAs(false) }

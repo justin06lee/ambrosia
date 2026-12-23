@@ -815,6 +815,12 @@ Window {
             save: (path) => hands.exportPdf(Places.url(path), win.name, win.paperSize, win.pageScale),
         }, win);
     }
+    function shareDocument(target) {
+        if (file !== "" && !edited)
+            App.shareFile(target, file);
+        else
+            App.shareText(target, win.name, edit.getText(0, edit.length));
+    }
     // The Print panel, over this window (kit/Printing.qml): the document
     // as a PDF made for the paper chosen there, which starts as the
     // document's own (Page Setup's), at Page Setup's scale.

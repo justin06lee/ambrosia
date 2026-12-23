@@ -1020,6 +1020,7 @@ Window {
     function insertDateTime() { deeds.insertDateTime(); }
     function exportPdf() { deeds.exportPdf(); }
     function exportMarkdown() { deeds.exportMarkdown(); }
+    function shareNote(target) { deeds.shareNote(target); }
     function importNotes() { App.chooseImportFiles(); }
     function importExternalFiles(paths) {
         if (!paths || paths.length === 0)

@@ -5,6 +5,7 @@
 #include "../../kit/placing.h"
 #include "../../kit/recents.h"
 #include "../../kit/resume.h"
+#include "../../kit/share.h"
 
 #include <optional>
 #include "shadow.h"
@@ -549,6 +550,18 @@ void App::reveal(const QUrl &file) const
         QStringLiteral("ShowItems"));
     call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
     QDBusConnection::sessionBus().asyncCall(call);
+}
+
+void App::shareFile(const QString &target, const QUrl &file) const
+{
+    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (!path.isEmpty())
+        kitShareFiles(target, {path});
+}
+
+void App::shareText(const QString &target, const QString &title, const QString &body) const
+{
+    kitShareText(target, title, body);
 }
 
 QStringList App::urls(const QStringList &arguments)

@@ -212,6 +212,7 @@ Window {
     function insertDateTime() { deeds.insertDateTime(); }
     function exportPdf() { deeds.exportPdf(); }
     function exportMarkdown() { deeds.exportMarkdown(); }
+    function shareNote(target) { deeds.shareNote(target); }
     function importNotes() { main.importNotes(); }
     function printOut() { deeds.printOut(); }
     function addLink() { deeds.addLink(); }

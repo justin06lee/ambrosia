@@ -168,6 +168,13 @@ QtObject {
             save: (path) => Store.writeExternalFile(Places.url(path), md),
         }, window);
     }
+    function shareNote(target) {
+        if (window.open === null || window.isChosenLocked)
+            return;
+        const title = Logic.titleOf(window.open);
+        const body = Logic.write(hands.paragraphs(), {});
+        App.shareText(target, title, body);
+    }
     // The Print panel, over the window (kit/Printing.qml): the note as a
     // PDF made for the paper chosen there.
     function printOut() {

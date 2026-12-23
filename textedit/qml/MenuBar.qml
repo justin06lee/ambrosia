@@ -145,6 +145,12 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Export as PDF…"; onTriggered: bar.doc.exportPdf() }
+        Menu {
+            title: "Share"
+            Platform.MenuItem { text: "Mail"; onTriggered: bar.doc.shareDocument("mail") }
+            Platform.MenuItem { text: "Messages"; onTriggered: bar.doc.shareDocument("messages") }
+            Platform.MenuItem { text: "Notes"; onTriggered: bar.doc.shareDocument("notes") }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.doc.propertiesShown ? "Hide Properties" : "Show Properties"; shortcut: "Ctrl+Alt+P"; onTriggered: bar.doc.act("properties", bar.doc.showProperties) }
         Platform.MenuSeparator {}

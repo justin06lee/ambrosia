@@ -5,6 +5,7 @@
 #include "../../kit/recents.h"
 #include "../../kit/resume.h"
 #include "../../kit/alert.h"
+#include "../../kit/share.h"
 #include "../../kit/wallpaper.h"
 #include "edits.h"
 #include "info.h"
@@ -1652,6 +1653,20 @@ void App::reveal(const QUrl &file) const
 bool App::setDesktopPicture(const QUrl &file) const
 {
     return kitSetDesktopPicture(file);
+}
+
+void App::share(const QString &target, const QUrl &file) const
+{
+    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (!path.isEmpty())
+        kitShareFiles(target, {path});
+}
+
+void App::takeScreenshot(const QString &mode) const
+{
+    if (mode != QLatin1String("region") && mode != QLatin1String("window") && mode != QLatin1String("screen"))
+        return;
+    QProcess::startDetached(QStringLiteral("ambrosia"), {QStringLiteral("screenshot"), mode});
 }
 
 QStringList App::urls(const QStringList &arguments)
