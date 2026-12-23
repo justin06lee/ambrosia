@@ -589,4 +589,16 @@ describe("Spotlight unit conversions and natural math", () => {
         const jwtRes = evaluateQuickInfo(`jwt eyJhbGciOiJIUzI1NiJ9.${hugeExpPayload}.sig`);
         expect(jwtRes?.answer).toBe("sub=alice");
     });
+
+    test("supports compact Spotlight timers (1h30m), rejects invalid colon times, accents in weather queries, and rounded disk status", () => {
+        expect(parseTimerQuery("timer 1h30m focus")).toEqual({ seconds: 5400, label: "focus", display: "1 hr 30 min" });
+        expect(parseTimerQuery("timer 2m30s tea")).toEqual({ seconds: 150, label: "tea", display: "2 min 30 sec" });
+        expect(parseTimerQuery("timer 1:75")).toBeNull();
+        expect(parseTimerQuery("timer 1:05:60")).toBeNull();
+        expect(parseWeatherQuery("weather São Paulo")).toBe("São Paulo");
+        expect(parseWeatherQuery("Zürich weather")).toBe("Zürich");
+        expect(parseWeatherQuery("forecast Montréal")).toBe("Montréal");
+        const st = parseSystemStatus("diskAvailGb=123.4\ndiskTotalGb=500.3\n");
+        expect(st.diskDetail).toBe("376.9 GB used (75%) · Open Storage Settings");
+    });
 });
