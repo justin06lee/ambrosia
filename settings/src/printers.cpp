@@ -204,8 +204,13 @@ void editOptions(const std::function<void(QList<QByteArrayList> &)> &edit)
     QSaveFile out(path);
     if (!out.open(QIODevice::WriteOnly))
         return;
-    for (const QByteArrayList &line : std::as_const(lines))
-        out.write(line.join(' ') + '\n');
+    for (const QByteArrayList &line : std::as_const(lines)) {
+        const QByteArray row = line.join(' ') + '\n';
+        if (out.write(row) != row.size()) {
+            out.cancelWriting();
+            return;
+        }
+    }
     out.commit();
 }
 }

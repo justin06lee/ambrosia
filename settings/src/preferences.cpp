@@ -80,9 +80,15 @@ void Preferences::read()
 void Preferences::write()
 {
     QSaveFile file(m_path);
-    if (!file.open(QIODevice::WriteOnly)
-        || file.write(QJsonDocument(m_settings).toJson()) < 0 || !file.commit())
+    const QByteArray payload = QJsonDocument(m_settings).toJson();
+    if (!file.open(QIODevice::WriteOnly)) {
         qWarning("Settings: couldn't write %s", qPrintable(m_path));
+    } else if (file.write(payload) != payload.size()) {
+        file.cancelWriting();
+        qWarning("Settings: couldn't write %s", qPrintable(m_path));
+    } else if (!file.commit()) {
+        qWarning("Settings: couldn't write %s", qPrintable(m_path));
+    }
     Q_EMIT changed();
 }
 

@@ -140,12 +140,16 @@ void App::activate(QQuickWindow *window)
         return;
     if (window->visibility() == QWindow::Minimized)
         window->showNormal();
+    window->show();
+    window->raise();
+    window->requestActivate();
     KWindowSystem::activateWindow(window);
 }
 
 void App::copy(const QString &text)
 {
-    QGuiApplication::clipboard()->setText(text);
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(text);
 }
 
 bool App::saveTextFile(const QUrl &url, const QString &text)
@@ -156,7 +160,11 @@ bool App::saveTextFile(const QUrl &url, const QString &text)
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    file.write(text.toUtf8());
+    const QByteArray payload = text.toUtf8();
+    if (file.write(payload) != payload.size()) {
+        file.cancelWriting();
+        return false;
+    }
     return file.commit();
 }
 
@@ -200,7 +208,11 @@ void App::updateDockIcon(const QString &json)
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return;
-    file.write(json.toUtf8());
+    const QByteArray payload = json.toUtf8();
+    if (file.write(payload) != payload.size()) {
+        file.cancelWriting();
+        return;
+    }
     file.commit();
 }
 

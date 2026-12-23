@@ -1301,8 +1301,11 @@ QVariantMap Sampler::runSystemDiagnostics()
     bool saved = false;
     QSaveFile sf(fullPath);
     if (sf.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        sf.write(report.toUtf8());
-        saved = sf.commit();
+        const QByteArray payload = report.toUtf8();
+        if (sf.write(payload) == payload.size())
+            saved = sf.commit();
+        else
+            sf.cancelWriting();
     }
     return {
         { QStringLiteral("ok"), saved },

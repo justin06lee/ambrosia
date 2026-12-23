@@ -246,8 +246,11 @@ bool App::saveRates(const QVariantMap &rates)
     QDir().mkpath(QFileInfo(ratesFile()).path());
     QSaveFile file(ratesFile());
     if (file.open(QIODevice::WriteOnly)) {
-        file.write(QJsonDocument(QJsonObject{{QStringLiteral("at"), m_ratesAt}, {QStringLiteral("rates"), QJsonObject::fromVariantMap(m_rates)}}).toJson(QJsonDocument::Compact));
-        file.commit();
+        const QByteArray payload = QJsonDocument(QJsonObject{{QStringLiteral("at"), m_ratesAt}, {QStringLiteral("rates"), QJsonObject::fromVariantMap(m_rates)}}).toJson(QJsonDocument::Compact);
+        if (file.write(payload) == payload.size())
+            file.commit();
+        else
+            file.cancelWriting();
     }
     emit ratesChanged();
     return true;
