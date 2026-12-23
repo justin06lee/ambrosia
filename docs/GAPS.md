@@ -364,8 +364,9 @@ it is a copy.
    verified against live macOS 27.2.1 on tenet's NVIDIA GPU (0 px box error,
    6.75/255 glass MAE).
    Short of a Mac's: `H` toggles hiding/unhiding the chosen app and dims hidden
-   apps in the strip, and since round 1682 badges refresh live while `⌘Tab` is up
-   (plus `Home`/`End`/`Return` navigation); ⌘Tab let go on the app already in front brings
+   apps in the strip, since round 1682 badges refresh live while `⌘Tab` is up
+   (plus `Home`/`End`/`Return`/`1`–`9`/`W`/`M` navigation), and since round
+   1880 `↑`/`↓` opens App Exposé for the highlighted app; ⌘Tab let go on the app already in front brings
    nothing forward; windows on other desktops stay where they are (a
    Mac's don't come either, but its Space may change); Q closes windows,
    so an app that lives on without one (Notes) stays running.

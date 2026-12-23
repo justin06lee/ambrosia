@@ -18,7 +18,7 @@ endif()
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui)
 find_package(KDecoration3 REQUIRED)
-find_package(Qt6 6.8 REQUIRED COMPONENTS Qml Quick)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Qml Quick DBus)
 find_package(KF6CoreAddons REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(KF6Service REQUIRED)
@@ -45,7 +45,7 @@ add_library(ambrosiakwin MODULE
     qml/blurbehind.h qml/blurbehind.cpp
     qml/apps.h qml/apps.cpp
 )
-target_link_libraries(ambrosiakwin PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick KF6::WindowSystem KF6::Service)
+target_link_libraries(ambrosiakwin PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::DBus KF6::WindowSystem KF6::Service)
 
 install(TARGETS ambrosiakwin DESTINATION lib/qt6/qml/org/ambrosia/kwin)
 install(FILES qml/qmldir DESTINATION lib/qt6/qml/org/ambrosia/kwin)

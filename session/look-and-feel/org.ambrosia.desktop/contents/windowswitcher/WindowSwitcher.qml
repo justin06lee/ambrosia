@@ -106,6 +106,17 @@ KWin.TabBoxSwitcher {
         return list.length > 0 && list.every(other => other.minimized);
     }
 
+    // Survives Instantiator teardown when TabBox closes after ↑/↓ activates an app.
+    Timer {
+        id: exposeTimer
+        interval: 45
+        onTriggered: {
+            const apps = AmbrosiaKWin.Apps;
+            if (apps && typeof apps.invokeKWin === "function")
+                apps.invokeKWin("Ambrosia App Windows");
+        }
+    }
+
     Instantiator {
         active: tabBox.visible
 
@@ -214,6 +225,12 @@ KWin.TabBoxSwitcher {
                     windows = KWin.Workspace.windows;
                     if (tabBox.toggleMinimizeOne(windows, currentEntry?.windowId)) strip.hiddenRev++;
                 }
+                function exposeCurrent() {
+                    const apps = AmbrosiaKWin.Apps;
+                    if (apps && typeof apps.invokeKWin === "function")
+                        exposeTimer.restart();
+                    tabBox.model.activate(tabBox.currentIndex);
+                }
                 onPointed: index => tabBox.currentIndex = index
                 onChosen: index => tabBox.model.activate(index)
                 onStepped: by => strip.step(by)
@@ -237,6 +254,7 @@ KWin.TabBoxSwitcher {
                     }
                     else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) tabBox.model.activate(tabBox.currentIndex);
                     else if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) tabBox.visible = false;
+                    else if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) strip.exposeCurrent();
                     else if (event.key === Qt.Key_Q) strip.quitCurrent();
                     else if (event.key === Qt.Key_W) strip.closeCurrentWindow();
                     else if (event.key === Qt.Key_H) strip.hideCurrent();
