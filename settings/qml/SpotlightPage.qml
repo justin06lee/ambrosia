@@ -16,7 +16,7 @@ Page {
     function showPrivacyHelp() {
         page.settings.showHelp(
             qsTr("About Search & Privacy"),
-            qsTr("Spotlight searches your apps, files, folders, Calendar events, Reminders, Notes, System Settings, calculations, and unit conversions locally on this computer. Optional web searches and live currency lookups only run when you explicitly invoke them.")
+            qsTr("Spotlight searches your apps, files, folders, Contacts, Mail, Music, Calendar events, Reminders, Notes, System Settings, calculations, and unit conversions locally on this computer. Optional web searches and live currency lookups only run when you explicitly invoke them.")
         );
     }
 
@@ -224,6 +224,9 @@ Page {
             model: [
                 { kind: "calculator", name: qsTr("Calculator"), icon: "accessories-calculator" },
                 { kind: "calendar", name: qsTr("Calendar"), icon: "org.ambrosia.calendar" },
+                { kind: "contacts", name: qsTr("Contacts"), icon: "org.ambrosia.mail" },
+                { kind: "mail", name: qsTr("Mail"), icon: "org.ambrosia.mail" },
+                { kind: "music", name: qsTr("Music"), icon: "org.ambrosia.music" },
                 { kind: "notes", name: qsTr("Notes"), icon: "org.ambrosia.notes" },
                 { kind: "reminders", name: qsTr("Reminders"), icon: "org.ambrosia.reminders" },
                 { kind: "settings", name: qsTr("System Settings"), icon: "org.ambrosia.settings" },
