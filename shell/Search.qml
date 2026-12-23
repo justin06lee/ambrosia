@@ -153,6 +153,10 @@ PanelWindow {
     property var currencyRates: ({})
     // Cached weather JSON shared with Notification Center (~/.cache/ambrosia/weather.json).
     property string weatherRaw: ""
+    // Spotlight live City Weather (`weather <city>` / `<city> weather`) cache + async lookup.
+    property var weatherCityCache: ({})
+    property int weatherCityRev: 0
+    readonly property string weatherCity: Convert.parseWeatherQuery(query)
     // Local Ambrosia Notes, Calendar events, and Reminders scanned on open.
     property var localItems: []
     // Spotlight live Dictionary Lookup (`define <word>`) cache + async lookup.
@@ -217,6 +221,55 @@ PanelWindow {
         onExited: {
             if (search.defineWord !== "" && !(search.defineWord in search.dictCache))
                 dictPause.restart();
+        }
+    }
+
+    onWeatherCityChanged: {
+        const key = weatherCity.toLowerCase();
+        if (key === "" || (key in weatherCityCache)) {
+            weatherCityPause.stop();
+            return;
+        }
+        weatherCityPause.restart();
+    }
+    Timer {
+        id: weatherCityPause
+        interval: 280
+        onTriggered: {
+            const c = search.weatherCity;
+            const key = c.toLowerCase();
+            if (!c || (key in search.weatherCityCache) || weatherCityFetcher.running)
+                return;
+            if (Settings.searchOff.includes("web"))
+                return;
+            weatherCityFetcher.city = c;
+            weatherCityFetcher.running = true;
+        }
+    }
+    Process {
+        id: weatherCityFetcher
+        property string city: ""
+        command: [
+            "sh", "-c",
+            'c="$1"; if command -v curl >/dev/null 2>&1; then curl -sfL --max-time 4 "https://wttr.in/${c}?format=j1" 2>/dev/null; fi',
+            "sh",
+            encodeURIComponent(city)
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const key = weatherCityFetcher.city.toLowerCase();
+                if (!key) return;
+                const raw = String(text ?? "").trim();
+                const next = Object.assign({}, search.weatherCityCache);
+                next[key] = raw;
+                search.weatherCityCache = next;
+                search.weatherCityRev += 1;
+            }
+        }
+        onExited: {
+            const key = search.weatherCity.toLowerCase();
+            if (key !== "" && !(key in search.weatherCityCache))
+                weatherCityPause.restart();
         }
     }
 
@@ -540,15 +593,70 @@ PanelWindow {
             const w = NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24);
             if (w) {
                 found.push({
-                    name: `${w.temp} · ${w.condition}`,
+                    name: `${w.glyph} ${w.temp} · ${w.condition}`,
                     copyValue: `${w.city}: ${w.temp} ${w.condition} (${w.high} ${w.low})`,
-                    detail: `${w.city} · ${w.high} ${w.low}`,
+                    detail: `${w.city} · ${w.high} ${w.low}` + (w.feelsLike ? ` · Feels ${w.feelsLike}` : ""),
                     icon: "weather-clear",
                     category: "Weather",
                     calc: true,
                     expr: `${w.city} Weather`,
                     rank: 9.4,
                     open: () => { Popups.toggleNotificationCenter(search.home); }
+                });
+            }
+        }
+        // Spotlight live City Weather (`weather Tokyo`, `San Francisco weather`, `forecast Paris`).
+        const wCity = (weatherCityRev, weatherCity);
+        if (wCity !== "" && !off.includes("web")) {
+            const wKey = wCity.toLowerCase();
+            if (wKey in weatherCityCache) {
+                const w = NcWeather.parseWttrJson(weatherCityCache[wKey], Settings.regionTemperature === "fahrenheit", Settings.clock24);
+                if (w) {
+                    const extra = [];
+                    if (w.feelsLike) extra.push(`Feels ${w.feelsLike}`);
+                    if (w.humidity) extra.push(`Humidity ${w.humidity}`);
+                    const summary = `${w.city}: ${w.temp} ${w.condition} (${w.high} ${w.low})`;
+                    found.push({
+                        name: `${w.glyph} ${w.temp} · ${w.condition}`,
+                        copyValue: summary,
+                        detail: `${w.city} · ${w.high} ${w.low}` + (extra.length ? ` · ${extra.join(" · ")}` : ""),
+                        icon: "weather-clear",
+                        category: "Weather",
+                        calc: true,
+                        expr: `${w.city} Weather`,
+                        rank: 9.55,
+                        open: () => { Session.copyText(summary); }
+                    });
+                    if (w.daily && w.daily.length > 0) {
+                        const outlook = w.daily.map(d => `${d.label} ${d.glyph} ${d.high}/${d.low}`).join("   ·   ");
+                        found.push({
+                            name: outlook,
+                            copyValue: `${w.city} Forecast: ${outlook}`,
+                            detail: `3-Day Forecast · ${w.city}`,
+                            icon: "weather-clear",
+                            category: "Weather",
+                            rank: 9.25,
+                            open: () => { Session.copyText(`${w.city} Forecast: ${outlook}`); }
+                        });
+                    }
+                } else {
+                    found.push({
+                        name: `Weather unavailable for “${wCity}”`,
+                        detail: "Search the Web",
+                        icon: "weather-clear",
+                        category: "Weather",
+                        rank: 9.1,
+                        open: () => Session.open("https://wttr.in/" + encodeURIComponent(wCity))
+                    });
+                }
+            } else {
+                found.push({
+                    name: `Checking weather in ${wCity}…`,
+                    detail: "Weather",
+                    icon: "weather-clear",
+                    category: "Weather",
+                    rank: 9.55,
+                    open: () => Session.open("https://wttr.in/" + encodeURIComponent(wCity))
                 });
             }
         }

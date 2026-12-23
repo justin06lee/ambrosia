@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { convertUnits, evaluateMath, evaluateQuickInfo, formatCountdown, parseDefineQuery, parseDictionaryJson, parseFilePath, parseLocalItems, parseTimerQuery, parseWebTarget, parseWordNetText } from "../../shell/search_convert.mjs";
+import { convertUnits, evaluateMath, evaluateQuickInfo, formatCountdown, parseDefineQuery, parseDictionaryJson, parseFilePath, parseLocalItems, parseTimerQuery, parseWeatherQuery, parseWebTarget, parseWordNetText } from "../../shell/search_convert.mjs";
 
 describe("Spotlight unit conversions and natural math", () => {
     test("converts length, compound height, mass, temperature, volume, data, speed, area, time, and angles", () => {
@@ -226,5 +226,15 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("camel hello world example")?.answer).toBe("helloWorldExample");
         expect(evaluateQuickInfo("snake helloWorldExample")?.answer).toBe("hello_world_example");
         expect(evaluateQuickInfo("reverse ambrosia")?.answer).toBe("aisorbma");
+    });
+
+    test("parses Spotlight city weather queries cleanly", () => {
+        expect(parseWeatherQuery("weather Tokyo")).toBe("Tokyo");
+        expect(parseWeatherQuery("weather in San Francisco")).toBe("San Francisco");
+        expect(parseWeatherQuery("forecast Paris")).toBe("Paris");
+        expect(parseWeatherQuery("Seoul weather")).toBe("Seoul");
+        expect(parseWeatherQuery("weather")).toBe("");
+        expect(parseWeatherQuery("weather today")).toBe("");
+        expect(parseWeatherQuery("forecast")).toBe("");
     });
 });

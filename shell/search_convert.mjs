@@ -1341,3 +1341,23 @@ export function formatCountdown(seconds) {
     const pad = (n) => (n < 10 ? "0" : "") + n;
     return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
 }
+
+// Parse macOS Spotlight city weather queries:
+// "weather Tokyo", "weather in San Francisco", "forecast Paris", "Seoul weather".
+export function parseWeatherQuery(raw) {
+    const s = String(raw ?? "").trim();
+    if (s.length < 4 || s.length > 64)
+        return "";
+    let city = "";
+    const prefix = s.match(/^(?:weather|forecast)(?:\s+(?:in|for|at))?\s+([a-zA-Z][a-zA-Z\s,.'-]{1,46})$/i);
+    if (prefix) {
+        city = prefix[1].trim();
+    } else {
+        const suffix = s.match(/^([a-zA-Z][a-zA-Z\s,.'-]{1,46})\s+(?:weather|forecast)$/i);
+        if (suffix)
+            city = suffix[1].trim();
+    }
+    if (!city || /^(?:local|today|tomorrow|now|here|current)$/i.test(city))
+        return "";
+    return city.replace(/\s+/g, " ");
+}
