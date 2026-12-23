@@ -23,6 +23,18 @@ Rectangle {
     topLeftRadius: window.corner
     bottomLeftRadius: window.corner
 
+    // Calendar id under sidebar-local (sx, sy) for dragging events onto a calendar.
+    function calendarAt(sx, sy) {
+        if (sx < 0 || sx > width)
+            return "";
+        const top = Look.toolbar + Look.listRow;
+        const idx = Math.floor((sy - top) / Look.listRow);
+        const list = window.order;
+        if (idx >= 0 && idx < list.length)
+            return list[idx].id;
+        return "";
+    }
+
     Connections {
         target: sidebar.window
         function onDayChanged() { sidebar.month = sidebar.window.day; }
@@ -76,13 +88,17 @@ Rectangle {
                 Accessible.name: modelData.name
 
                 Rectangle {
-                    visible: row.chosen
+                    visible: row.chosen || sidebar.window.dragHoverCalId === row.modelData.id
                     x: Look.sidebarInset
                     y: 1
                     width: parent.width - 2 * Look.sidebarInset
                     height: parent.height - 2
                     radius: 10
-                    color: Look.sidebarChosen
+                    color: sidebar.window.dragHoverCalId === row.modelData.id
+                        ? Qt.alpha(Theme.accent.bg, 0.16)
+                        : Look.sidebarChosen
+                    border.width: sidebar.window.dragHoverCalId === row.modelData.id ? 1.5 : 0
+                    border.color: Theme.accent.bg
                 }
                 MouseArea {
                     anchors.fill: parent
