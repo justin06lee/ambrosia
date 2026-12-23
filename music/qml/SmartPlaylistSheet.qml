@@ -27,7 +27,10 @@ Item {
     property string openMenu: ""
     property bool helpOpen: false
     property var rules: [{ field: "Artist", op: "contains", value: "" }]
+    property string editingId: ""
+    property string editingName: ""
     signal created(string name, var spec)
+    signal updated(string id, string name, var spec)
 
     readonly property int rulesHeight: showRules ? (rules.length * 28 + 8) : 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
@@ -47,6 +50,8 @@ Item {
     readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
 
     function open() {
+        editingId = "";
+        editingName = "";
         matchEnabled = true;
         mediaKind = "music";
         matchMode = "all";
@@ -62,9 +67,32 @@ Item {
         visible = true;
     }
 
+    function openEdit(spl) {
+        if (!spl) return;
+        const spec = spl.spec || {};
+        editingId = String(spl.id || "");
+        editingName = String(spl.name || "Smart Playlist");
+        matchEnabled = spec.matchEnabled !== false;
+        mediaKind = String(spec.mediaKind || "music");
+        matchMode = spec.matchMode === "any" ? "any" : "all";
+        limitEnabled = Boolean(spec.limitEnabled);
+        limitInput.text = String(spec.limitCount || 25);
+        limitUnit = String(spec.limitUnit || "items");
+        sortBy = String(spec.sortBy || "random");
+        checkedOnly = Boolean(spec.checkedOnly);
+        liveUpdating = spec.liveUpdating !== false;
+        openMenu = "";
+        helpOpen = false;
+        const src = Array.isArray(spec.rules) && spec.rules.length > 0 ? spec.rules : [{ field: "Artist", op: "contains", value: "" }];
+        rules = src.map(r => ({ field: String(r.field || "Artist"), op: String(r.op || "contains"), value: String(r.value || "") }));
+        visible = true;
+    }
+
     function dismiss() {
         openMenu = "";
         helpOpen = false;
+        editingId = "";
+        editingName = "";
         visible = false;
     }
 
@@ -72,20 +100,29 @@ Item {
         openMenu = "";
         helpOpen = false;
         visible = false;
-        const firstVal = rules.length > 0 ? rules[0].value.trim() : "";
-        const plName = firstVal !== "" ? firstVal : "Smart Playlist";
-        created(plName, {
+        const id = editingId;
+        const prevName = editingName;
+        editingId = "";
+        editingName = "";
+        const copyRules = rules.map(r => ({ field: String(r.field || "Artist"), op: String(r.op || "contains"), value: String(r.value || "") }));
+        const firstVal = copyRules.length > 0 ? copyRules[0].value.trim() : "";
+        const plName = id !== "" ? (prevName || firstVal || "Smart Playlist") : (firstVal !== "" ? firstVal : "Smart Playlist");
+        const spec = {
             matchEnabled: matchEnabled,
             mediaKind: mediaKind,
             matchMode: matchMode,
-            rules: rules,
+            rules: copyRules,
             limitEnabled: limitEnabled,
             limitCount: parseInt(limitInput.text, 10) || 25,
             limitUnit: limitUnit,
             sortBy: sortBy,
             checkedOnly: checkedOnly,
             liveUpdating: liveUpdating
-        });
+        };
+        if (id !== "")
+            updated(id, plName, spec);
+        else
+            created(plName, spec);
     }
 
     function addRule(afterIdx) {
