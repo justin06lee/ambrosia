@@ -538,6 +538,14 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
     return QStringLiteral("The document could not be moved or renamed.");
 }
 
+bool App::moveToTrash(const QUrl &file) const
+{
+    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (path.isEmpty() || !QFileInfo::exists(path))
+        return false;
+    return QFile::moveToTrash(path);
+}
+
 void App::reveal(const QUrl &file) const
 {
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
