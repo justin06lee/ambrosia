@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { convertUnits, evaluateMath, evaluateQuickInfo, parseLocalItems, parseWebTarget } from "../../shell/search_convert.mjs";
+import { convertUnits, evaluateMath, evaluateQuickInfo, parseFilePath, parseLocalItems, parseWebTarget } from "../../shell/search_convert.mjs";
 
 describe("Spotlight unit conversions and natural math", () => {
     test("converts length, compound height, mass, temperature, volume, data, speed, area, time, and angles", () => {
@@ -123,5 +123,34 @@ describe("Spotlight unit conversions and natural math", () => {
 
         const uuid = evaluateQuickInfo("uuid");
         expect(uuid?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    });
+
+    test("recognizes direct filesystem paths for Spotlight opening and reveal", () => {
+        expect(parseFilePath("~/Documents/", "/home/justin")).toEqual({
+            path: "/home/justin/Documents",
+            name: "Documents",
+            parent: "/home/justin",
+            display: "~/Documents",
+        });
+        expect(parseFilePath("~", "/home/justin")).toEqual({
+            path: "/home/justin",
+            name: "justin",
+            parent: "/home",
+            display: "~",
+        });
+        expect(parseFilePath("/etc/hosts", "/home/justin")).toEqual({
+            path: "/etc/hosts",
+            name: "hosts",
+            parent: "/etc",
+            display: "/etc/hosts",
+        });
+        expect(parseFilePath("/", "/home/justin")).toEqual({
+            path: "/",
+            name: "/",
+            parent: "/",
+            display: "/",
+        });
+        expect(parseFilePath("//example.com", "/home/justin")).toBeNull();
+        expect(parseFilePath("documents", "/home/justin")).toBeNull();
     });
 });

@@ -231,7 +231,7 @@ Window {
     // is claimed here before shortcuts are looked at (as PrintPanel.qml),
     // and does nothing, as on a Mac with a sheet up. Standard macOS Save
     // panel folder shortcuts: ⌘D / ⇧⌘D Desktop, ⇧⌘O Documents, ⇧⌘H Home,
-    // ⌥⌘L Downloads, ⇧⌘G Browse; ⌘. cancels.
+    // ⌥⌘L Downloads, ⇧⌘G Browse, ⌘↑ Enclosing Folder; ⌘. cancels.
     function claims(event) {
         const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
         const shift = event.modifiers & Qt.ShiftModifier;
@@ -239,12 +239,19 @@ Window {
         if (!cmd)
             return false;
         if (!shift && !alt)
-            return event.key === Qt.Key_W || event.key === Qt.Key_S || event.key === Qt.Key_D || event.key === Qt.Key_Period;
+            return event.key === Qt.Key_W || event.key === Qt.Key_S || event.key === Qt.Key_D || event.key === Qt.Key_Period || event.key === Qt.Key_Up;
         if (shift && !alt)
             return event.key === Qt.Key_D || event.key === Qt.Key_O || event.key === Qt.Key_H || event.key === Qt.Key_G;
         if (alt && !shift)
             return event.key === Qt.Key_L;
         return false;
+    }
+    function parentFolder(path) {
+        const clean = String(path ?? "").replace(/\/+$/, "");
+        const slash = clean.lastIndexOf("/");
+        if (slash <= 0)
+            return "/";
+        return clean.slice(0, slash);
     }
     function typed(event) {
         if (claims(event)) {
@@ -253,7 +260,11 @@ Window {
             if (event.key === Qt.Key_Period)
                 cancel();
             else if (taken === "") {
-                if (event.key === Qt.Key_D && Places.desktop() !== "")
+                if (event.key === Qt.Key_Up && !shift && !alt && folder !== "" && folder !== "/") {
+                    const up = parentFolder(folder);
+                    if (Places.isFolder(up))
+                        folder = up;
+                } else if (event.key === Qt.Key_D && Places.desktop() !== "")
                     folder = Places.desktop();
                 else if (shift && event.key === Qt.Key_O && Places.documents() !== "")
                     folder = Places.documents();
@@ -435,13 +446,36 @@ Window {
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Tags"
+                    onTextEdited: tagSuggestions.highlight = 0
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
-                    Keys.onPressed: (event) => panel.typed(event)
+                    Keys.onPressed: (event) => {
+                        if (tagSuggestions.visible && !(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))) {
+                            if (event.key === Qt.Key_Down) {
+                                tagSuggestions.highlight = (tagSuggestions.highlight + 1) % tagSuggestions.matches.length;
+                                event.accepted = true;
+                                return;
+                            }
+                            if (event.key === Qt.Key_Up) {
+                                tagSuggestions.highlight = (tagSuggestions.highlight - 1 + tagSuggestions.matches.length) % tagSuggestions.matches.length;
+                                event.accepted = true;
+                                return;
+                            }
+                            if (event.key === Qt.Key_Tab && tagSuggestions.matches.length > 0) {
+                                const idx = Math.max(0, Math.min(tagSuggestions.highlight, tagSuggestions.matches.length - 1));
+                                panel.appendTagSuggestion(tagSuggestions.matches[idx].name);
+                                tagSuggestions.highlight = 0;
+                                event.accepted = true;
+                                return;
+                            }
+                        }
+                        panel.typed(event);
+                    }
                 }
 
                 // Inline macOS tag suggestion popover while typing in Tags field.
                 Rectangle {
                     id: tagSuggestions
+                    property int highlight: 0
                     readonly property string tail: {
                         const parts = tagsInput.text.split(",");
                         return parts[parts.length - 1].trim().toLowerCase();
@@ -474,12 +508,14 @@ Window {
                             Item {
                                 id: sugRow
                                 required property var modelData
+                                required property int index
+                                readonly property bool selected: sugMouse.containsMouse || tagSuggestions.highlight === index
                                 width: parent.width
                                 height: 24
                                 Rectangle {
                                     anchors.fill: parent
                                     radius: 5
-                                    color: sugMouse.containsMouse ? Theme.accent.bg : "transparent"
+                                    color: sugRow.selected ? Theme.accent.bg : "transparent"
                                 }
                                 Rectangle {
                                     x: 8
@@ -495,12 +531,13 @@ Window {
                                     x: 24
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: sugRow.modelData.name
-                                    color: sugMouse.containsMouse ? Theme.accent.fg : panel.ink
+                                    color: sugRow.selected ? Theme.accent.fg : panel.ink
                                 }
                                 MouseArea {
                                     id: sugMouse
                                     anchors.fill: parent
                                     hoverEnabled: true
+                                    onEntered: tagSuggestions.highlight = sugRow.index
                                     onPressed: (mouse) => {
                                         mouse.accepted = true;
                                         panel.appendTagSuggestion(sugRow.modelData.name);
