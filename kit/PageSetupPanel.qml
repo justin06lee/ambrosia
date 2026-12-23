@@ -31,12 +31,12 @@ Window {
     // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPageLayout over neutral backdrop (Dark & Light).
     readonly property color ground: dark ? "#292626" : "#ffffff"
     readonly property color well: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellDivider: dark ? "#474646" : "#e8e8e8"
+    readonly property color wellDivider: Theme.increaseContrast ? (dark ? "#7a7876" : "#8c8c8c") : (dark ? "#474646" : "#e8e8e8")
     readonly property color box: dark ? "#302d2d" : "#f9f9f9"
-    readonly property color boxRim: dark ? "#373434" : "#f3f3f3"
-    readonly property color rule: dark ? "#4e4b4b" : "#e3e3e3"
+    readonly property color boxRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#82807e" : "#7a7a7a") : (dark ? "#373434" : "#f3f3f3")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#7e7c7a" : "#8c8c8c") : (dark ? "#4e4b4b" : "#e3e3e3")
     readonly property color field: dark ? "#1a1919" : "#fefefe"
-    readonly property color fieldRim: dark ? "#383736" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8e8c8a" : "#707070") : (dark ? "#383736" : "#d9d9d9")
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
     readonly property color knob: dark ? "#424040" : "#e8e8e8"
     readonly property color push: dark ? "#3b3939" : "#efefef"
@@ -148,6 +148,10 @@ Window {
         Accessible.name: name
         Accessible.description: text
         Keys.onSpacePressed: menu.open(under)
+        Keys.onReturnPressed: menu.open(under)
+        Keys.onEnterPressed: menu.open(under)
+        Keys.onDownPressed: menu.open(under)
+        Keys.onUpPressed: menu.open(under)
 
         Shape {
             visible: chooser.printerIcon
@@ -247,12 +251,23 @@ Window {
         radius: 6
         readonly property bool lit: primary && panel.looksActive
         color: lit ? Theme.accent.bg : panel.push
-        border.width: 0
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: panel.fieldRim
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
         Accessible.name: text
         Keys.onSpacePressed: pressed()
+        Keys.onReturnPressed: pressed()
+        Keys.onEnterPressed: pressed()
+        Rectangle {
+            visible: button.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: button.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: panel.focusRing
+        }
         Rectangle {
             anchors.fill: parent
             radius: 6
@@ -527,6 +542,24 @@ Window {
                         Keys.onPressed: (event) => panel.typed(event)
                         Keys.onUpPressed: number.step(1)
                         Keys.onDownPressed: number.step(-1)
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => {
+                                if (mouse.button === Qt.RightButton) {
+                                    input.forceActiveFocus();
+                                    scaleCtxMenu.open();
+                                }
+                            }
+                        }
+                        Platform.Menu {
+                            id: scaleCtxMenu
+                            Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                            Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                            Platform.MenuItem { text: "Paste"; onTriggered: input.paste() }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                        }
                     }
                 }
                 Rectangle {

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // An alert, as a Mac raises one, for an app of ours to ask or tell with
@@ -37,7 +38,9 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ground: dark ? "#464646" : "#f2f2f2"
     readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#313030" : "#eeeeee"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#313030" : "#eeeeee")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color push: dark ? "#565656" : "#e2e2e2"
     readonly property color ink: dark ? "#e4e4e4" : "#272727"
@@ -120,8 +123,10 @@ Window {
         height: column.y + column.height + 16
         radius: 26
         color: alert.ground
-        border.width: 1
-        border.color: alert.dark ? "#797979" : "#ffffff"
+        border.width: Theme.increaseContrast ? 1.5 : 1
+        border.color: Theme.increaseContrast
+            ? (alert.dark ? "#b0aeac" : "#6e6e73")
+            : (alert.dark ? "#797979" : "#ffffff")
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -211,6 +216,23 @@ Window {
                         Keys.onReturnPressed: alert.accept()
                         Keys.onEnterPressed: alert.accept()
                         Keys.onEscapePressed: alert.cancel()
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => {
+                                if (mouse.button === Qt.RightButton) {
+                                    input.forceActiveFocus();
+                                    alertPwCtxMenu.open();
+                                }
+                            }
+                        }
+                        Platform.Menu {
+                            id: alertPwCtxMenu
+                            Platform.MenuItem { text: "Copy"; visible: alert.showSecret; enabled: alert.showSecret && input.selectedText.length > 0; onTriggered: input.copy() }
+                            Platform.MenuItem { text: "Paste"; onTriggered: input.paste() }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                        }
                     }
                     Canvas {
                         visible: alert.secret && input.text.length > 0
@@ -266,10 +288,13 @@ Window {
                             height: 28
                             radius: 14
                             color: lit ? Theme.accent.bg : alert.push
-                            border.width: 0
+                            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                             border.color: alert.fieldRim
+                            activeFocusOnTab: true
                             Accessible.role: Accessible.Button
                             Accessible.name: told.text
+                            Keys.onSpacePressed: alert.answer(button.told.role)
+                            Keys.onReturnPressed: alert.answer(button.told.role)
                             Rectangle {
                                 anchors.fill: parent
                                 radius: parent.radius
@@ -308,10 +333,13 @@ Window {
                             height: 28
                             radius: 14
                             color: lit ? Theme.accent.bg : alert.push
-                            border.width: 0
+                            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                             border.color: alert.fieldRim
+                            activeFocusOnTab: true
                             Accessible.role: Accessible.Button
                             Accessible.name: told.text
+                            Keys.onSpacePressed: alert.answer(stackButton.told.role)
+                            Keys.onReturnPressed: alert.answer(stackButton.told.role)
                             Rectangle {
                                 anchors.fill: parent
                                 radius: parent.radius
