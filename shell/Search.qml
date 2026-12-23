@@ -2,6 +2,8 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Io
+import Quickshell.Services.Mpris
+import Quickshell.Services.Pipewire
 import QtQuick
 import Ambrosia
 import "search_convert.mjs" as Convert
@@ -413,6 +415,9 @@ PanelWindow {
         return Convert.evaluateMath(text);
     }
 
+    PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
+    readonly property var activePlayer: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+
     // macOS 27 Spotlight Quick System Actions & Quick Keys.
     readonly property var actions: [
         { title: Theme.dark ? "Switch to Light Mode" : "Switch to Dark Mode", detail: "Appearance Action", icon: "org.ambrosia.settings", quickKey: "dm", keywords: ["dark", "light", "mode", "theme", "appearance", "toggle"], run: () => Appearance.setDark(!Theme.dark) },
@@ -433,10 +438,10 @@ PanelWindow {
         { title: Settings.desktopStacks ? "Turn Off Desktop Stacks" : "Turn On Desktop Stacks", detail: "Desktop Action", icon: "org.ambrosia.files", quickKey: "st", keywords: ["stacks", "desktop", "group", "organize"], run: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
         { title: "Desktop View Options", detail: "Desktop Action", icon: "org.ambrosia.files", quickKey: "dvo", keywords: ["desktop view options", "icon size", "grid spacing", "show item info", "desktop"], run: () => Popups.openDesktopViewOptions(search.home) },
         { title: "Screen Mirroring", detail: "Display Action", icon: "org.ambrosia.settings", quickKey: "smr", keywords: ["screen mirroring", "displays", "mirror", "extend", "monitor"], run: () => Popups.toggleStatusPopover(search.home, "displays", (search.home?.width ?? 1440) - 160) },
-        { title: Settings.reduceTransparency ? "Turn Off Reduce Transparency" : "Turn On Reduce Transparency", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["transparency", "accessibility", "glass", "opaque", "contrast"], run: () => { Settings.reduceTransparency = !Settings.reduceTransparency; } },
-        { title: Settings.increaseContrast ? "Turn Off Increase Contrast" : "Turn On Increase Contrast", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["contrast", "accessibility", "borders", "high contrast"], run: () => { Settings.increaseContrast = !Settings.increaseContrast; } },
-        { title: Settings.showBorders ? "Turn Off Show Borders" : "Turn On Show Borders", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["borders", "accessibility", "outline", "show borders"], run: () => { Settings.showBorders = !Settings.showBorders; } },
-        { title: Settings.differentiateWithoutColor ? "Turn Off Differentiate Without Color" : "Turn On Differentiate Without Color", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["color", "accessibility", "differentiate", "colorblind", "labels"], run: () => { Settings.differentiateWithoutColor = !Settings.differentiateWithoutColor; } },
+        { title: Settings.reduceTransparency ? "Turn Off Reduce Transparency" : "Turn On Reduce Transparency", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "rt", keywords: ["transparency", "accessibility", "glass", "opaque", "contrast"], run: () => { Settings.reduceTransparency = !Settings.reduceTransparency; } },
+        { title: Settings.increaseContrast ? "Turn Off Increase Contrast" : "Turn On Increase Contrast", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "hc", keywords: ["contrast", "accessibility", "borders", "high contrast"], run: () => { Settings.increaseContrast = !Settings.increaseContrast; } },
+        { title: Settings.showBorders ? "Turn Off Show Borders" : "Turn On Show Borders", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "sb", keywords: ["borders", "accessibility", "outline", "show borders"], run: () => { Settings.showBorders = !Settings.showBorders; } },
+        { title: Settings.differentiateWithoutColor ? "Turn Off Differentiate Without Color" : "Turn On Differentiate Without Color", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "dwc", keywords: ["color", "accessibility", "differentiate", "colorblind", "labels"], run: () => { Settings.differentiateWithoutColor = !Settings.differentiateWithoutColor; } },
         { title: "Toggle Invert Colors", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "ic", keywords: ["invert", "colors", "accessibility", "negative", "display"], run: () => Quickshell.execDetached(["sh", "-c", "if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded invert 2>/dev/null | grep -qx true; then qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect invert; kwriteconfig6 --file kwinrc --group Plugins --key invertEnabled false --notify; else kwriteconfig6 --file kwinrc --group Plugins --key invertEnabled true --notify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect invert; qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut Invert; fi"]) },
         { title: "Toggle Color Filters", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "cf", keywords: ["color filters", "colorblind", "accessibility", "display"], run: () => Quickshell.execDetached(["sh", "-c", "if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded colorblindnesscorrection 2>/dev/null | grep -qx true; then qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect colorblindnesscorrection; kwriteconfig6 --file kwinrc --group Plugins --key colorblindnesscorrectionEnabled false --notify; else kwriteconfig6 --file kwinrc --group Plugins --key colorblindnesscorrectionEnabled true --notify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect colorblindnesscorrection; fi"]) },
         { title: "Toggle Reduce Motion", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "rm", keywords: ["reduce motion", "animations", "accessibility", "motion"], run: () => {
@@ -456,6 +461,13 @@ PanelWindow {
         { title: "Compose New Mail", detail: "Mail Action", icon: "org.ambrosia.mail", quickKey: "nm", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "mailto:"]) },
         { title: "Send Message", detail: "Messages Action", icon: "org.ambrosia.messages", quickKey: "sm", keywords: ["send message", "new message", "messages", "chat"], run: () => Session.run(["ambrosia-messages", "--new"]) },
         { title: "New Note", detail: "Notes Action", icon: "org.ambrosia.notes", quickKey: "nn", keywords: ["new note", "notes", "jot", "memo"], run: () => Session.run(["ambrosia-notes", "--new"]) },
+        { title: "New Quick Note", detail: "Notes Action", icon: "org.ambrosia.notes", quickKey: "qn", keywords: ["quick note", "notes", "jot", "scratchpad"], run: () => Session.run(["ambrosia-notes", "--quicknote"]) },
+        { title: "New Terminal Window", detail: "Terminal Action", icon: "utilities-terminal", quickKey: "term", keywords: ["terminal", "shell", "console", "command line", "ghostty", "bash", "zsh"], run: () => Session.openTerminal(Quickshell.env("HOME") || "") },
+        { title: Pipewire.defaultAudioSink?.audio?.muted ? "Unmute Audio" : "Mute Audio", detail: "Sound Action", icon: "audio-volume-muted", quickKey: "mt", keywords: ["mute", "unmute", "volume", "sound", "audio", "silence"], run: () => { if (Pipewire.defaultAudioSink?.audio) Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; } },
+        { title: search.activePlayer?.isPlaying ? "Pause Media" : "Play Media", detail: search.activePlayer?.trackTitle ? ("Now Playing · " + search.activePlayer.trackTitle) : "Media Action", icon: "org.ambrosia.music", quickKey: "pp", keywords: ["play", "pause", "music", "media", "playback", "toggle"], run: () => { if (search.activePlayer) search.activePlayer.togglePlaying(); else Session.run(["ambrosia-music"]); } },
+        { title: "Next Track", detail: "Media Action", icon: "org.ambrosia.music", quickKey: "nxt", keywords: ["next", "skip", "track", "song", "music", "forward"], run: () => { if (search.activePlayer?.canGoNext) search.activePlayer.next(); } },
+        { title: "Previous Track", detail: "Media Action", icon: "org.ambrosia.music", quickKey: "prv", keywords: ["previous", "back", "track", "song", "music", "rewind"], run: () => { if (search.activePlayer?.canGoPrevious) search.activePlayer.previous(); } },
+        { title: "Start Screen Saver", detail: "Display Action", icon: "preferences-desktop-screensaver", quickKey: "sv", keywords: ["screen saver", "screensaver", "lock", "idle"], run: () => Session.lock() },
         { title: "New TextEdit Document", detail: "TextEdit Action", icon: "org.ambrosia.textedit", quickKey: "nt", keywords: ["new document", "textedit", "write", "rtf"], run: () => Session.run(["ambrosia-textedit", "--new"]) },
         { title: "New Reminder", detail: "Reminders Action", icon: "org.ambrosia.reminders", quickKey: "nr", keywords: ["new reminder", "reminders", "todo", "task"], run: () => Session.run(["ambrosia-reminders", "--new"]) },
         { title: "New Calendar Event", detail: "Calendar Action", icon: "org.ambrosia.calendar", quickKey: "ne", keywords: ["new event", "calendar", "schedule", "appointment"], run: () => Session.run(["ambrosia-calendar", "--new"]) },
