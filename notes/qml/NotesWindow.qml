@@ -715,6 +715,22 @@ Window {
         focusNote();
     }
     // Into Recently Deleted; from there, for good (asked first).
+    function deleteAllInTrash() {
+        const trashed = notes.filter(n => n.folder === Logic.deleted);
+        if (trashed.length === 0)
+            return;
+        const msg = trashed.length === 1
+            ? "Are you sure you want to permanently delete 1 note in Recently Deleted?"
+            : ("Are you sure you want to permanently delete all " + trashed.length + " notes in Recently Deleted?");
+        alert.ask(msg, "You can’t undo this action.",
+            [{ text: "Delete All", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+            (role) => {
+                if (role !== "delete")
+                    return;
+                for (const item of trashed)
+                    drop(item.key, true);
+            });
+    }
     function deleteNote(key) {
         const row = rowOf(key);
         if (!row)
@@ -935,6 +951,20 @@ Window {
         smartComposer.makeSmart = true;
         smartComposer.matchMode = "all";
         smartComposer.rules = [{ kind: "tags", value: "" }];
+        smartSheetOpen = true;
+    }
+    function newSmartFolderFromTags(tagList) {
+        endSearch();
+        const clean = (Array.isArray(tagList) ? tagList : [tagList])
+            .map(t => String(t || "").replace(/^#+/, "").trim())
+            .filter(Boolean);
+        smartComposer.editingId = "";
+        smartComposer.folderName = clean.length > 0
+            ? clean.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(" & ")
+            : "New Smart Folder";
+        smartComposer.makeSmart = true;
+        smartComposer.matchMode = "all";
+        smartComposer.rules = [{ kind: "tags", value: clean.join(", ") }];
         smartSheetOpen = true;
     }
     function editSmartFolder(id) {
