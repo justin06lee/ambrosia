@@ -62,8 +62,17 @@ Item {
         onLoaded: {
             try {
                 const parsed = JSON.parse(text());
-                if (parsed && typeof parsed === "object")
-                    desk.customPositions = parsed;
+                if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                    const clean = Object.create(null);
+                    for (const k in parsed) {
+                        if (!Object.prototype.hasOwnProperty.call(parsed, k)) continue;
+                        if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+                        const pt = parsed[k];
+                        if (pt && typeof pt === "object" && typeof pt.x === "number" && typeof pt.y === "number" && Number.isFinite(pt.x) && Number.isFinite(pt.y))
+                            clean[k] = { x: pt.x, y: pt.y };
+                    }
+                    desk.customPositions = clean;
+                }
             } catch (e) {}
         }
     }
@@ -219,9 +228,10 @@ Item {
     }
     function place(index) {
         const item = shown[index];
-        if (Settings.desktopSort === "none" && item && customPositions[item.name]) {
+        if (Settings.desktopSort === "none" && item && Object.prototype.hasOwnProperty.call(customPositions, item.name)) {
             const p = customPositions[item.name];
-            return Qt.point(p.x, p.y);
+            if (p && typeof p.x === "number" && typeof p.y === "number")
+                return Qt.point(p.x, p.y);
         }
         return gridPlace(index);
     }
@@ -266,9 +276,10 @@ Item {
         const oldName = slash >= 0 ? oldPath.slice(slash + 1) : oldPath;
         if (clean === oldName) return;
         const newPath = (slash >= 0 ? oldPath.slice(0, slash + 1) : "") + clean;
-        if (customPositions[oldName]) {
-            const next = Object.assign({}, customPositions);
-            next[clean] = next[oldName];
+        if (Object.prototype.hasOwnProperty.call(customPositions, oldName)) {
+            const next = Object.assign(Object.create(null), customPositions);
+            if (clean !== "__proto__" && clean !== "constructor" && clean !== "prototype")
+                next[clean] = next[oldName];
             delete next[oldName];
             customPositions = next;
             savePositions();
@@ -284,7 +295,7 @@ Item {
             + ' dir=$(dirname -- "$src"); base=$(basename -- "$src");'
             + ' if [ ! -d "$src" ]; then case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac; else stem="$base"; ext=""; fi;'
             + ' dst="$dir/${stem} copy${ext}"; n=2;'
-            + ' while [ -e "$dst" ] || [ -L "$dst" ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
+            + ' while { [ -e "$dst" ] || [ -L "$dst" ]; } && [ "$n" -lt 10000 ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
             + ' cp -a -- "$src" "$dst"; done', "sh"].concat(paths));
         reread.restart();
     }
@@ -365,9 +376,9 @@ Item {
             + '    base = "Archive"\n'
             + 'out = os.path.join(desk, base + ".zip")\n'
             + 'n = 2\n'
-            + 'while os.path.exists(out):\n'
+            + 'while os.path.lexists(out) and n < 10000:\n'
             + '    out = os.path.join(desk, f"{base} {n}.zip"); n += 1\n'
-            + 'tmp = out + ".tmp"\n'
+            + 'tmp = f"{out}.{os.getpid()}.tmp"\n'
             + 'try:\n'
             + '    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:\n'
             + '        for p in items:\n'
@@ -389,7 +400,7 @@ Item {
             + '    print(out, end="")\n'
             + 'except Exception:\n'
             + '    try:\n'
-            + '        if os.path.exists(tmp): os.remove(tmp)\n'
+            + '        if os.path.lexists(tmp): os.remove(tmp)\n'
             + '    except OSError: pass\n'
             + '    raise\n',
             desk.folder].concat(items)
@@ -410,7 +421,7 @@ Item {
             + ' for src in "$@"; do'
             + '   base=$(basename -- "$src");'
             + '   dst="$desk/${base} alias"; n=2;'
-            + '   while [ -e "$dst" ] || [ -L "$dst" ]; do dst="$desk/${base} alias $n"; n=$((n + 1)); done;'
+            + '   while { [ -e "$dst" ] || [ -L "$dst" ]; } && [ "$n" -lt 10000 ]; do dst="$desk/${base} alias $n"; n=$((n + 1)); done;'
             + '   ln -s -- "$src" "$dst" && last="$dst";'
             + ' done; printf %s "$last"',
             "sh", desk.folder].concat(items)
@@ -425,8 +436,8 @@ Item {
     Process {
         id: newFolderProc
         command: ["sh", "-c",
-            'dir="$1"; name="untitled folder"; n=2;'
-            + ' while [ -e "$dir/$name" ]; do name="untitled folder $n"; n=$((n + 1)); done;'
+            'dir="$1"; mkdir -p -- "$dir" || exit 1; name="untitled folder"; n=2;'
+            + ' while { [ -e "$dir/$name" ] || [ -L "$dir/$name" ]; } && [ "$n" -lt 10000 ]; do name="untitled folder $n"; n=$((n + 1)); done;'
             + ' mkdir -p -- "$dir/$name" && printf %s "$dir/$name"',
             "sh", desk.folder]
         stdout: StdioCollector {
@@ -442,8 +453,8 @@ Item {
         id: folderWithProc
         property var items: []
         command: ["sh", "-c",
-            'desk="$1"; shift; name="New Folder With Items"; n=2;'
-            + ' while [ -e "$desk/$name" ]; do name="New Folder With Items $n"; n=$((n + 1)); done;'
+            'desk="$1"; shift; mkdir -p -- "$desk" || exit 1; name="New Folder With Items"; n=2;'
+            + ' while { [ -e "$desk/$name" ] || [ -L "$desk/$name" ]; } && [ "$n" -lt 10000 ]; do name="New Folder With Items $n"; n=$((n + 1)); done;'
             + ' dst="$desk/$name"; mkdir -p -- "$dst" || exit 1;'
             + ' for p in "$@"; do mv -- "$p" "$dst/"; done;'
             + ' printf %s "$dst"',
@@ -845,7 +856,8 @@ Item {
         if (sizeBytes < 1000) return sizeBytes + " B";
         if (sizeBytes < 1000000) return Math.round(sizeBytes / 1000) + " KB";
         if (sizeBytes < 1000000000) return (sizeBytes / 1000000).toFixed(1).replace(/\.0$/, "") + " MB";
-        return (sizeBytes / 1000000000).toFixed(1).replace(/\.0$/, "") + " GB";
+        if (sizeBytes < 1000000000000) return (sizeBytes / 1000000000).toFixed(1).replace(/\.0$/, "") + " GB";
+        return (sizeBytes / 1000000000000).toFixed(1).replace(/\.0$/, "") + " TB";
     }
     // A line a thing: when it changed, its size/item-count, its kind, its name.
     Process {

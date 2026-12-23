@@ -367,12 +367,12 @@ Singleton {
         });
     }
 
-    // Open at Login items synced with ~/.config/autostart/<id>.desktop.
+    // Open at Login items synced with ${XDG_CONFIG_HOME:-$HOME/.config}/autostart/<id>.desktop.
     property var loginItems: []
     Process {
         id: readLoginItems
         running: true
-        command: ["sh", "-c", 'for f in "$HOME/.config/autostart"/*.desktop; do [ -e "$f" ] || continue; basename "$f" .desktop; done']
+        command: ["sh", "-c", 'cfg="${XDG_CONFIG_HOME:-$HOME/.config}"; for f in "$cfg/autostart"/*.desktop; do [ -e "$f" ] || continue; basename -- "$f" .desktop; done']
         stdout: StdioCollector {
             onStreamFinished: apps.loginItems = text.split("\n").map(s => s.trim()).filter(Boolean)
         }
@@ -383,23 +383,24 @@ Singleton {
     }
     function toggleLoginItem(id) {
         const clean = String(id || "").replace(/\.desktop$/, "");
-        if (!clean || clean.includes("/") || clean === "." || clean === "..") return;
+        if (!clean || clean.includes("/") || clean.includes("\\") || clean.startsWith("-") || clean === "." || clean === "..") return;
         const on = isLoginItem(clean);
+        const cfg = Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config");
         if (on) {
             loginItems = loginItems.filter(x => x !== clean);
-            Quickshell.execDetached(["rm", "-f", Quickshell.env("HOME") + "/.config/autostart/" + clean + ".desktop"]);
+            Quickshell.execDetached(["rm", "-f", "--", cfg + "/autostart/" + clean + ".desktop"]);
         } else {
             loginItems = loginItems.concat([clean]);
             Quickshell.execDetached(["sh", "-c",
-                'mkdir -p "$HOME/.config/autostart"; '
-                + 'for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do '
-                + 'if [ -f "$d/$1.desktop" ]; then ln -sf "$d/$1.desktop" "$HOME/.config/autostart/$1.desktop"; exit 0; fi; done',
+                'cfg="${XDG_CONFIG_HOME:-$HOME/.config}"; mkdir -p -- "$cfg/autostart" || exit 1; '
+                + 'for d in "${XDG_DATA_HOME:-$HOME/.local/share}/applications" /usr/local/share/applications /usr/share/applications; do '
+                + 'if [ -f "$d/$1.desktop" ]; then ln -sf -- "$d/$1.desktop" "$cfg/autostart/$1.desktop"; exit 0; fi; done',
                 "sh", clean]);
         }
     }
     function desktopFilePath(id) {
         const clean = String(id || "").replace(/\.desktop$/, "");
-        if (!clean) return "";
+        if (!clean || clean.includes("/") || clean.includes("\\") || clean === "." || clean === "..") return "";
         return "/usr/share/applications/" + clean + ".desktop";
     }
 
