@@ -69,7 +69,7 @@ Item {
         Canvas {
             x: 11; y: 14; width: 32; height: 32
             onPaint: {
-                var c = getContext("2d"); c.reset()
+                var c = getContext("2d"); if (!c) return; c.reset()
                 var cx = 16, cy = 16, n = 12
                 var g = c.createLinearGradient(0, 2, 0, 30)
                 g.addColorStop(0, "#d4d4d4"); g.addColorStop(1, "#8d8d8d")

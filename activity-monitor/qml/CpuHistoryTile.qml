@@ -23,6 +23,7 @@ Rectangle {
         visible: root.samples.length > 0
         onPaint: {
             const ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             const n = root.samples.length;
             if (n <= 0) return;

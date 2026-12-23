@@ -60,6 +60,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = "#ffffff";
                     ctx.lineWidth = 2.6;
@@ -146,6 +147,7 @@ Item {
                 onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d");
+                    if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = s;
                     c.lineWidth = 1.5;

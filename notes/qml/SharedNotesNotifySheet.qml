@@ -95,6 +95,7 @@ Item {
                 onIsDarkChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     const w = width;
                     const h = height;
@@ -154,6 +155,7 @@ Item {
                     onIsDarkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         const w = width, h = height, r = 10;
                         ctx.save();

@@ -36,6 +36,7 @@ Item {
             width: 76; height: 76
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 // Folder back tab
                 ctx.fillStyle = "#48b6ee";

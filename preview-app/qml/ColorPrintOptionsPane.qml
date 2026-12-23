@@ -46,7 +46,7 @@ Rectangle {
             visible: root.autoRotate; anchors.fill: parent
             property color ink: root.dotInk; onInkChanged: requestPaint()
             onPaint: {
-                var c = getContext("2d"); c.clearRect(0, 0, width, height)
+                var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height)
                 c.strokeStyle = ink; c.lineWidth = 1.8; c.lineCap = "round"; c.lineJoin = "round"
                 c.beginPath(); c.moveTo(4.0, 8.2); c.lineTo(6.8, 11.2); c.lineTo(12.2, 4.8); c.stroke()
             }
@@ -114,7 +114,7 @@ Rectangle {
             property color ink: root.labelInk
             onInkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(3, 7.5); ctx.lineTo(6, 10.5); ctx.lineTo(9, 7.5); ctx.stroke()
@@ -133,7 +133,7 @@ Rectangle {
             property color ink: root.intentEnabled ? root.labelInk : root.disabledInk
             onInkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = ink
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
@@ -150,7 +150,7 @@ Rectangle {
             visible: root.intentEnabled && root.blackPointComp; anchors.fill: parent
             property color ink: root.dotInk; onInkChanged: requestPaint()
             onPaint: {
-                var c = getContext("2d"); c.clearRect(0, 0, width, height)
+                var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height)
                 c.strokeStyle = ink; c.lineWidth = 1.8; c.lineCap = "round"; c.lineJoin = "round"
                 c.beginPath(); c.moveTo(4.0, 8.2); c.lineTo(6.8, 11.2); c.lineTo(12.2, 4.8); c.stroke()
             }

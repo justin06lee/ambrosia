@@ -61,6 +61,7 @@ Rectangle {
             height: 14
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = root.btnText;
                 ctx.lineWidth = 1.4;

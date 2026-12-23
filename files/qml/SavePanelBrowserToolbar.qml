@@ -49,6 +49,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.ctrlInk;
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -76,6 +77,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.fillStyle = root.ctrlInk;
                 ctx.strokeStyle = root.ctrlInk;
@@ -110,6 +112,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.ctrlInk;
                 ctx.lineWidth = 1.2; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -160,6 +163,7 @@ Item {
             x: parent.width - 20; y: 5; width: 14; height: 14
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.ctrlInk;
                 ctx.lineWidth = 1.45; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -182,6 +186,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.ctrlInk;
                 ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -215,6 +220,7 @@ Item {
             x: 6; y: 5.5; width: 16; height: 15
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.placeholderInk;
                 ctx.lineWidth = 1.35; ctx.lineCap = "round";

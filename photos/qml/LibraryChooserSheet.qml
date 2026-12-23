@@ -103,6 +103,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     const petals = ["#ff9500", "#ffcc00", "#34c759", "#30b0c7", "#007aff", "#5856d6", "#af52de", "#ff3b30"];
                     ctx.save();

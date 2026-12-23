@@ -55,7 +55,7 @@ Rectangle {
             property bool dark: root.dark
             onDarkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 var fg = dark ? "#e0e0e0" : "#222222"
                 if (kind === "exposure") {
                     ctx.strokeStyle = fg; ctx.lineWidth = 1.1
@@ -143,7 +143,7 @@ Rectangle {
             property bool dark: root.dark
             onDarkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 var fg = dark ? "#e0e0e0" : "#222222"
                 if (kind === "exposure") {
                     ctx.fillStyle = fg

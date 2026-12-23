@@ -157,6 +157,7 @@ Item {
             height: 64
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.fillStyle = "#56bcf7";
                 ctx.beginPath();
@@ -278,6 +279,7 @@ Item {
                 onInkChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.4;
@@ -397,6 +399,7 @@ Item {
                 onInkChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.4;
@@ -450,6 +453,7 @@ Item {
                     onInkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round";
                         ctx.beginPath(); ctx.moveTo(3.8, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8); ctx.stroke();
@@ -479,6 +483,7 @@ Item {
                     onInkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round";
                         ctx.beginPath(); ctx.moveTo(3.8, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8); ctx.stroke();
@@ -565,6 +570,7 @@ Item {
                 onInkChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.4;
@@ -604,6 +610,7 @@ Item {
                     onInkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round";
                         ctx.beginPath(); ctx.moveTo(3.8, 8.2); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8); ctx.stroke();

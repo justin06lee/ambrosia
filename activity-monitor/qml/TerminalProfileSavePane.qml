@@ -203,6 +203,7 @@ Rectangle {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.reset();
                     ctx.strokeStyle = root.runCommand ? root.checkGlyph : root.disCheckGlyph;
                     ctx.lineWidth = 1.9;

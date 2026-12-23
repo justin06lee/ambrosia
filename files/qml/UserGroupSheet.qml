@@ -103,6 +103,7 @@ Item {
             x: 31; y: 33; width: 16; height: 16
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.beginPath();
                 c.moveTo(8, 1.5);

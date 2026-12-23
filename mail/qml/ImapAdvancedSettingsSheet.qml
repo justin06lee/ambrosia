@@ -93,6 +93,7 @@ Rectangle {
             height: 12
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.dark ? "#d8d8d8" : "#262626";
                 ctx.lineWidth = 1.4;
@@ -135,6 +136,7 @@ Rectangle {
                 onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
+                    if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = tick;
                     c.lineWidth = 1.9;

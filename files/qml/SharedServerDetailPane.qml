@@ -49,6 +49,7 @@ Item {
         onIsDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 16, cy = 16, r = 13.5
             var g = ctx.createRadialGradient(cx - 4, cy - 5, 2, cx, cy, r)

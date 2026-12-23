@@ -77,6 +77,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 var c = getContext("2d")
+                if (!c) return
                 c.reset()
                 c.strokeStyle = ink
                 c.lineWidth = 1.25

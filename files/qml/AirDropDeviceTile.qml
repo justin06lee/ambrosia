@@ -36,6 +36,7 @@ Item {
         height: 64
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
 
             var backGrad = ctx.createLinearGradient(0, 8, 0, 28);

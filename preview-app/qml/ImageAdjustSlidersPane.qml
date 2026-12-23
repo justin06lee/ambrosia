@@ -44,7 +44,7 @@ Rectangle {
                 property bool d: root.dark
                 onDChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     var k = modelData.kind
                     if (k === 1) {
                         ctx.fillStyle = "#080808"; ctx.beginPath(); ctx.arc(8.5, 8.5, 5.5, 0, Math.PI * 2); ctx.fill()
@@ -80,7 +80,7 @@ Rectangle {
                 property bool d: root.dark
                 onDChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     var k = modelData.kind
                     if (k === 1) {
                         ctx.fillStyle = "#080808"; ctx.beginPath(); ctx.arc(8.5, 8.5, 5.5, 0, Math.PI * 2); ctx.fill()
@@ -120,7 +120,7 @@ Rectangle {
             Canvas {
                 x: 98; y: modelData.sy - 1.5; width: 17; height: 17
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     if (modelData.kind === 5) {
                         ctx.fillStyle = "#a8a8a8"; ctx.fillRect(3, 5, 11, 7)
                     } else {
@@ -142,7 +142,7 @@ Rectangle {
             Canvas {
                 x: 285; y: modelData.sy - 1.5; width: 17; height: 17
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     if (modelData.kind === 5) {
                         ctx.fillStyle = "#9a6830"; ctx.fillRect(3, 5, 11, 7)
                     } else {

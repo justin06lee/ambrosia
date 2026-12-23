@@ -70,6 +70,7 @@ Item {
             x: 185; y: 4; width: 16; height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.btnInk.toString()
                 ctx.lineWidth = 1.4

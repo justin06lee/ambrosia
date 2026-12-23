@@ -65,6 +65,7 @@ Item {
         x: 19; y: 57; width: 17; height: 14
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             ctx.strokeStyle = root.iconInk;
             ctx.lineWidth = 1.15; ctx.lineJoin = "round";

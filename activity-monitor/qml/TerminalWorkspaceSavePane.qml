@@ -39,7 +39,7 @@ Rectangle {
                 property color ink: root.dark ? "#e3e2e2" : "#212121"
                 onInkChanged: requestPaint()
                 onPaint: {
-                    var c = getContext("2d"); c.reset();
+                    var c = getContext("2d"); if (!c) return; c.reset();
                     c.strokeStyle = ink; c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath(); c.moveTo(4.0, 8.3); c.lineTo(6.8, 11.2); c.lineTo(12.0, 4.8); c.stroke();
                 }
@@ -93,7 +93,7 @@ Rectangle {
                 property color ink: root.dark ? "#e3e2e2" : "#212121"
                 onInkChanged: requestPaint()
                 onPaint: {
-                    var c = getContext("2d"); c.reset();
+                    var c = getContext("2d"); if (!c) return; c.reset();
                     c.strokeStyle = ink; c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath(); c.moveTo(4.0, 8.3); c.lineTo(6.8, 11.2); c.lineTo(12.0, 4.8); c.stroke();
                 }

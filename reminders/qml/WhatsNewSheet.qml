@@ -56,6 +56,7 @@ Rectangle {
                 height: 17
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.fillStyle = root.dark ? "#0091ff" : "#0088ff";
                     ctx.beginPath();

@@ -132,7 +132,7 @@ Rectangle {
             property color ink: root.chkGlyph
             onInkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = ink; ctx.lineWidth = 1.7; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3.4, 7.3); ctx.lineTo(5.9, 10.1); ctx.lineTo(10.6, 4.0); ctx.stroke()
             }
@@ -172,7 +172,7 @@ Rectangle {
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2)

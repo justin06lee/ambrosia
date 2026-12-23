@@ -42,6 +42,7 @@ Item {
         onIsDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var g = ctx.createLinearGradient(0, 4, 0, 38)
             g.addColorStop(0.0, "#3ac4ff")

@@ -30,6 +30,7 @@ Rectangle {
         x: 14; y: 12; width: 32; height: 32
         onPaint: {
             const c = getContext("2d");
+            if (!c) return;
             c.clearRect(0, 0, width, height);
             const g = c.createLinearGradient(0, 10, 0, 26);
             g.addColorStop(0, "#ededed");
@@ -89,6 +90,7 @@ Rectangle {
         onDarkChanged: requestPaint()
         onPaint: {
             const c = getContext("2d");
+            if (!c) return;
             c.clearRect(0, 0, width, height);
             c.fillStyle = dark ? "#d8d8d8" : "#444444";
             c.beginPath(); c.arc(8, 8, 5.5, 0, Math.PI * 2); c.fill();

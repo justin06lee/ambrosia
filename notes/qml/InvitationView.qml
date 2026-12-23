@@ -38,6 +38,7 @@ Rectangle {
         onInkChanged: requestPaint()
         onPaint: {
             const c = getContext("2d");
+            if (!c) return;
             c.clearRect(0, 0, width, height);
             c.strokeStyle = view.iconInk;
             c.lineWidth = 1.25;

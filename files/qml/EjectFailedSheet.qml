@@ -33,6 +33,7 @@ Item {
         x: 24; y: 16; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var tabGrad = ctx.createLinearGradient(0, 8, 0, 22)
             tabGrad.addColorStop(0, "#50b8f0")

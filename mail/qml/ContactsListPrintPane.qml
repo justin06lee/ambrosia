@@ -61,6 +61,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink; c.lineWidth = 1.35; c.lineCap = "round"; c.lineJoin = "round";
                 c.beginPath();
@@ -110,6 +111,7 @@ Rectangle {
                 onSelChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
+                    if (!c) return;
                     const g = c.createLinearGradient(0, 0, 0, height);
                     if (sel) {
                         g.addColorStop(0, "#c6c6c6");
@@ -182,6 +184,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink; c.lineWidth = 1.35; c.lineCap = "round"; c.lineJoin = "round";
                 c.beginPath();

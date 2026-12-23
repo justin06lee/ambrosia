@@ -59,6 +59,7 @@ Rectangle {
                 onTickChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.reset();
                     ctx.strokeStyle = tick;
                     ctx.lineWidth = 2.0;

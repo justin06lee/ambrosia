@@ -81,6 +81,7 @@ Item {
             height: 64
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
                 c.beginPath();

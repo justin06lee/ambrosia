@@ -107,6 +107,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var cx = width / 2, cy = height / 2
                 var k = rowItem.kind
@@ -230,6 +231,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var cx = width / 2, cy = height / 2
                 var k = rowItem.kind
@@ -325,6 +327,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.save()
                 ctx.translate(11, 11)

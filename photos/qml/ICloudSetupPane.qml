@@ -35,6 +35,7 @@ Rectangle {
         x: Math.round((root.width - 64) / 2); y: 133; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.reset();
             // Back folder tab
             ctx.fillStyle = "#56bce9";

@@ -54,6 +54,7 @@ Rectangle {
                 onTickChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d");
+                    if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = tick;
                     c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
@@ -91,6 +92,7 @@ Rectangle {
             x: parent.width - 15; y: 4; width: 10; height: 12
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = sp.enabledCtrl
                     ? (root.dark ? "#d8d8d8" : "#262626")

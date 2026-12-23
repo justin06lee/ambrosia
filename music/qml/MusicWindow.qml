@@ -1850,6 +1850,7 @@ Window {
                 anchors.fill: parent
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     const w = width, h = height;
                     if (w <= 0 || h <= 0) return;
                     const t = visualizerOverlay.phase;

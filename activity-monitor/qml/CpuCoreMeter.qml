@@ -34,6 +34,7 @@ Rectangle {
             onIsDarkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 const userRows = ["#bbe7ff", "#7dcefb", "#67c1f7", "#5fbaf5", "#5cb6f4", "#5cb6f4"];
                 const sysRows  = ["#ffb8b0", "#ff7466", "#ff5847", "#f24838", "#e63b2e", "#e63b2e"];

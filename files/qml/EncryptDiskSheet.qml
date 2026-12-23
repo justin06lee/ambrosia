@@ -234,7 +234,7 @@ Item {
                 id: keyGlyph
                 anchors.fill: parent
                 onPaint: {
-                    var c = getContext("2d"); c.reset()
+                    var c = getContext("2d"); if (!c) return; c.reset()
                     c.strokeStyle = sheet.dark ? "#b8b8b8" : "#5e5e5e"
                     c.lineWidth = 1.3; c.lineCap = "round"; c.lineJoin = "round"
                     c.beginPath(); c.arc(9, 5.2, 3.6, 0, Math.PI * 2); c.stroke()

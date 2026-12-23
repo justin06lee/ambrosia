@@ -45,6 +45,7 @@ Item {
         visible: root.showBlocked
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.iconMuted.toString()
             ctx.lineWidth = 1.25
@@ -85,6 +86,7 @@ Item {
         x: 411; y: 78; width: 144; height: 18
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var c = root.iconMuted.toString()
             ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineCap = "round"; ctx.lineJoin = "round"

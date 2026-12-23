@@ -622,6 +622,7 @@ Rectangle {
                     anchors.fill: parent
                     onPaint: {
                         var ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.fillStyle = Theme.dark ? "#272525" : "#fafafa";
                         ctx.beginPath();

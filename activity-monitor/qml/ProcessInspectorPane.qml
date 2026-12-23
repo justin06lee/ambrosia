@@ -63,6 +63,7 @@ Item {
             onArrowInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = arrowInk
                 ctx.lineWidth = 1.4

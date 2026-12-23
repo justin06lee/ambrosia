@@ -30,6 +30,7 @@ Canvas {
 
     onPaint: {
         const ctx = getContext("2d");
+        if (!ctx) return;
         ctx.reset();
         const n = Math.min(history.length, across);
         const from = history.length - n;

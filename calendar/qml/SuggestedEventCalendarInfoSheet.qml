@@ -37,7 +37,7 @@ Item {
         Canvas {
             x: 20; y: 20; width: 64; height: 64
             onPaint: {
-                var c = getContext("2d"); c.clearRect(0, 0, width, height);
+                var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
                 c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
                 c.beginPath(); c.roundedRect(3, 12, 58, 42, 4, 4); c.fill();
@@ -68,7 +68,7 @@ Item {
                     visible: root.ignoreAlerts; anchors.fill: parent
                     property color g: root.chkGlyph; onGChanged: requestPaint()
                     onPaint: {
-                        var c = getContext("2d"); c.clearRect(0, 0, width, height);
+                        var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                         c.strokeStyle = g; c.lineWidth = 1.9; c.lineCap = "round"; c.lineJoin = "round";
                         c.beginPath(); c.moveTo(4.0, 8.5); c.lineTo(6.8, 11.4); c.lineTo(12.2, 4.8); c.stroke();
                     }

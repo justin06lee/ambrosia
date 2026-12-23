@@ -107,6 +107,7 @@ Item {
             x: 20; y: 20; width: 64; height: 64
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 // Back tab + folder body
                 ctx.fillStyle = "#48b6f3";
@@ -207,6 +208,7 @@ Item {
                 onInkColorChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
                     ctx.lineWidth = 1.35;
