@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../kit/clock.h"
 #include "../../kit/speech.h"
 
 #include <QVariantList>
@@ -53,6 +54,7 @@ class App : public QObject
     Q_PROPERTY(QVariantList recents READ recents NOTIFY recentsChanged)
     // Edit ▸ Speech: whether TextEdit is currently speaking text aloud.
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
+    Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
 
 public:
     struct Options {
@@ -88,6 +90,7 @@ public:
     QStringList families() const;
     QVariantList recents() const;
     bool speaking() const { return m_speech.speaking(); }
+    bool hour24() const { return kitClock24(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
     Q_INVOKABLE void noteRecent(const QUrl &file);
