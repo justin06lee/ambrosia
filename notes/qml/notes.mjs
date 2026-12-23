@@ -1350,6 +1350,36 @@ export function filterByTags(rows, selectedTags) {
     });
 }
 
+// Rename or delete a #tag across a note's paragraphs (case-insensitive match,
+// respecting tag word boundaries so #work never touches #workplace).
+// Pass newTag === "" to delete the tag cleanly. Returns true if the note changed.
+export function replaceTagInNote(note, oldTag, newTag) {
+    if (!note || note.locked || !oldTag)
+        return false;
+    const cleanOld = String(oldTag).replace(/^#+/, "").trim();
+    const cleanNew = String(newTag ?? "").replace(/^#+/, "").trim();
+    if (!cleanOld)
+        return false;
+    if (cleanNew !== "" && !/^[A-Za-z][A-Za-z0-9_-]*$/.test(cleanNew))
+        return false;
+    const escaped = cleanOld.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(^|[\\s(])#${escaped}(?![A-Za-z0-9_-])`, "gi");
+    let changed = false;
+    for (const para of note.paragraphs || []) {
+        for (const run of para.runs || []) {
+            if (typeof run.text !== "string" || !run.text.includes("#"))
+                continue;
+            const next = run.text.replace(re, (_, lead) => {
+                changed = true;
+                return cleanNew === "" ? (lead === "(" ? "(" : "") : `${lead}#${cleanNew}`;
+            });
+            if (next !== run.text)
+                run.text = cleanNew === "" ? next.replace(/ {2,}/g, " ").replace(/^ +(?=\S)/, "") : next;
+        }
+    }
+    return changed;
+}
+
 // Resolve a filesystem path inside Store.root into { folder, id } so launching
 // `ambrosia-notes <stored-note.md>` opens the existing note instead of importing a duplicate.
 export function resolveStoredNotePath(filePath, storeRoot) {

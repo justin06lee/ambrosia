@@ -584,6 +584,59 @@ Window {
         selectedTags = has ? selectedTags.filter(t => t.toLowerCase() !== low) : selectedTags.concat([name]);
         settle();
     }
+    function applyTagEdit(oldTag, newTag) {
+        const low = String(oldTag || "").toLowerCase();
+        if (!low)
+            return;
+        flush();
+        for (const each of windows)
+            each.flush();
+        const targets = rows.filter(r => r.folder !== Logic.deleted && !r.locked && (r.tags || []).some(t => t.toLowerCase() === low));
+        for (const row of targets) {
+            const mine = row.key === chosen;
+            const note = mine ? open : read(row);
+            if (!note)
+                continue;
+            if (!Logic.replaceTagInNote(note, oldTag, newTag))
+                continue;
+            note.modified = Date.now();
+            keep(row, note, false);
+            if (mine)
+                putBack(note);
+            echo(row.key);
+        }
+        if (newTag === "") {
+            selectedTags = selectedTags.filter(t => t.toLowerCase() !== low);
+        } else {
+            selectedTags = selectedTags.map(t => t.toLowerCase() === low ? newTag : t);
+        }
+        settle();
+    }
+    function renameTag(oldTag) {
+        if (!oldTag)
+            return;
+        renameSheet.ask(oldTag, (wanted) => {
+            const clean = String(wanted || "").replace(/^#+/, "").trim();
+            if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(clean)) {
+                alert.ask("Invalid Tag Name", "Tags must start with a letter and use only letters, numbers, hyphens, or underscores.",
+                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                return;
+            }
+            if (clean === oldTag)
+                return;
+            applyTagEdit(oldTag, clean);
+        }, "Rename Tag");
+    }
+    function deleteTag(tag) {
+        if (!tag)
+            return;
+        alert.ask("Delete “#" + tag + "”?", "This tag will be removed from all notes that contain it.",
+            [{ text: "Delete Tag", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+            (role) => {
+                if (role === "delete")
+                    applyTagEdit(tag, "");
+            });
+    }
     function setViewMode(mode) {
         viewMode = (mode === "gallery" || mode === "attachments") ? mode : "list";
         if (ready && viewMode !== "attachments")

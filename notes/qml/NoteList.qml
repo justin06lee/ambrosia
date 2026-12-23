@@ -380,13 +380,15 @@ Item {
         property string about: ""
         readonly property var row: list.window.rowOf(about)
         readonly property bool gone: row?.folder === Logic.deleted
+        readonly property bool locked: !!row?.locked
         Platform.MenuItem { text: "Open Note in New Window"; onTriggered: list.window.openWindow(noteMenu.about) }
         Platform.MenuSeparator {}
         Platform.MenuItem { visible: !noteMenu.gone; text: noteMenu.row?.pinned ? "Unpin Note" : "Pin Note"; onTriggered: list.window.togglePin(noteMenu.about) }
+        Platform.MenuItem { visible: !noteMenu.gone && !noteMenu.locked; text: "Duplicate Note"; onTriggered: list.window.duplicateNote(noteMenu.about) }
         Platform.MenuItem {
             visible: !noteMenu.gone
-            text: noteMenu.row?.locked ? "Remove Lock…" : "Lock Note…"
-            onTriggered: noteMenu.row?.locked ? list.window.removeLock(noteMenu.about) : list.window.lockNote(noteMenu.about)
+            text: noteMenu.locked ? "Remove Lock…" : "Lock Note…"
+            onTriggered: noteMenu.locked ? list.window.removeLock(noteMenu.about) : list.window.lockNote(noteMenu.about)
         }
         Platform.MenuItem { visible: noteMenu.gone; text: "Recover"; onTriggered: list.window.recover(noteMenu.about) }
         Platform.Menu {
@@ -405,6 +407,16 @@ Item {
                 onObjectRemoved: (index, object) => moveMenu.removeItem(object)
             }
         }
+        Platform.MenuSeparator { visible: !noteMenu.gone }
+        Platform.MenuItem { visible: !noteMenu.gone && !noteMenu.locked; text: "Export as Markdown…"; onTriggered: list.window.exportMarkdown() }
+        Platform.MenuItem { visible: !noteMenu.gone; text: "Export as PDF…"; onTriggered: list.window.exportPdf() }
+        Platform.Menu {
+            title: "Share"
+            visible: !noteMenu.gone && !noteMenu.locked
+            Platform.MenuItem { text: "Mail"; onTriggered: list.window.shareNote("mail") }
+            Platform.MenuItem { text: "Messages"; onTriggered: list.window.shareNote("messages") }
+        }
+        Platform.MenuItem { visible: !noteMenu.gone; text: "Print…"; onTriggered: list.window.printOut() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: noteMenu.gone ? "Delete Permanently…" : "Delete"; onTriggered: list.window.deleteNote(noteMenu.about) }
     }
