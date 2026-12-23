@@ -37,6 +37,7 @@ qt_add_qml_module(ambrosia-messages
         src/app.h src/app.cpp
         src/client.h src/client.cpp
         ../kit/printing.h ../kit/printing.cpp
+        ../kit/typing.h
     QML_FILES
         ../kit/AboutWindow.qml
         ../kit/About.qml

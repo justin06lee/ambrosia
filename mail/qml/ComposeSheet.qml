@@ -315,13 +315,19 @@ Rectangle {
                         color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink
                         selectByMouse: true
                         wrapMode: TextEdit.Wrap
+                        Typing { id: composeTyping }
                         Keys.onPressed: (event) => {
                             if ((event.key === Qt.Key_Space || event.key === Qt.Key_Tab) && bodyArea.mathHint !== "") {
                                 if (bodyArea.acceptMathHint()) {
                                     if (event.key === Qt.Key_Space)
                                         bodyEdit.insert(bodyEdit.cursorPosition, " ");
                                     event.accepted = true;
+                                    return;
                                 }
+                            }
+                            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)) === 0
+                                && composeTyping.typed(bodyEdit, event.text, Prefs.smartQuotes, Prefs.smartDashes, Prefs.textReplacement)) {
+                                event.accepted = true;
                             }
                         }
                     }

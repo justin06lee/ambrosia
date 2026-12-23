@@ -1574,10 +1574,17 @@ Window {
                     font.family: Theme.uiFont; font.pixelSize: 14; color: Look.ink; clip: true
                     selectByMouse: true
                     selectionColor: Theme.textHighlight
+                    Typing { id: msgTyping }
                     Keys.onPressed: event => {
                         if (event.key === Qt.Key_Tab && composeMathPill.answer !== "") {
-                            if (composeMathPill.accept())
+                            if (composeMathPill.accept()) {
                                 event.accepted = true;
+                                return;
+                            }
+                        }
+                        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)) === 0
+                            && msgTyping.typed(composeInput, event.text, Prefs.smartQuotes, Prefs.smartDashes, Prefs.textReplacement)) {
+                            event.accepted = true;
                         }
                     }
                     Keys.onReturnPressed: win.dispatchComposer()
