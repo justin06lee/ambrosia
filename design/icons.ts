@@ -555,6 +555,91 @@ export const appIcons: Record<string, AppIcon> = {
       `<rect x="182" y="128" width="28" height="58" rx="14" fill="#ffffff"/>` +
       `<path d="M86 154l12-26 12 44 14-54 14 60 12-40 12 22 8-6" fill="none" stroke="#ffe082" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
   },
+  // BitTorrent client: crisp oceanic teal-blue tile with paired upload/download chevrons.
+  torrent: {
+    names: ["com.transmissionbt.Transmission", "transmission-gtk", "transmission-qt", "org.qbittorrent.qBittorrent", "qbittorrent", "org.kde.ktorrent", "ktorrent", "deluge"],
+    tile: ["#24c2d8", "#0a6fd4"],
+    art:
+      `<circle cx="128" cy="128" r="70" fill="#ffffff" fill-opacity="0.16"/>` +
+      `<path d="M98 164V88" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>` +
+      `<path d="M72 114l26-26 26 26" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M158 92v76" stroke="#d4f6ff" stroke-width="16" stroke-linecap="round"/>` +
+      `<path d="M132 142l26 26 26-26" fill="none" stroke="#d4f6ff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  // Team & community chat (Discord / Slack / Element): luminous indigo tile with paired glass speech bubbles.
+  chat: {
+    names: ["discord", "com.discordapp.Discord", "slack", "element-desktop", "im.riot.Riot", "hexchat"],
+    tile: ["#6e7dff", "#4246d4"],
+    art:
+      `<path d="M62 84h98a20 20 0 0 1 20 20v44a20 20 0 0 1-20 20h-54l-26 22v-22H62a20 20 0 0 1-20-20v-44a20 20 0 0 1 20-20z" fill="#ffffff"/>` +
+      `<path d="M106 114h88a16 16 0 0 1 16 16v32a16 16 0 0 1-16 16h-10v16l-18-16h-60a16 16 0 0 1-16-16v-32a16 16 0 0 1 16-16z" fill="#c7d0ff" fill-opacity="0.72"/>` +
+      `<circle cx="88" cy="126" r="8" fill="#4b52df"/>` +
+      `<circle cx="114" cy="126" r="8" fill="#4b52df"/>` +
+      `<circle cx="140" cy="126" r="8" fill="#4b52df"/>`,
+  },
+  // System Backup (macOS Time Machine style): rich emerald-teal tile with rewind dial and clock hands.
+  backup: {
+    names: ["timeshift", "deja-dup", "org.gnome.DejaDup", "vorta", "pika-backup", "org.kde.kup"],
+    tile: ["#2fd18c", "#0f7f67"],
+    art:
+      `<path d="M128 58a70 70 0 1 1-64 42" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round"/>` +
+      `<path d="M52 72l8 34 34-8" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<circle cx="128" cy="128" r="10" fill="#ffffff"/>` +
+      `<path d="M128 88v40l28 18" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  // Document & Flatbed Scanner (macOS Image Capture style): pearl-silver tile with sheet and glowing cyan scan beam.
+  scanner: {
+    names: ["org.kde.skanpage", "skanpage", "org.kde.skanlite", "simple-scan", "org.gnome.SimpleScan"],
+    tile: ["#eef2f7", "#c6d0dc"],
+    art:
+      `<rect x="66" y="48" width="124" height="160" rx="14" fill="#ffffff" stroke="#b0bccb" stroke-width="4"/>` +
+      `<rect x="86" y="72" width="66" height="10" rx="5" fill="#95a4b8"/>` +
+      `<rect x="86" y="94" width="84" height="8" rx="4" fill="#c3cdd9"/>` +
+      `<rect x="86" y="152" width="76" height="8" rx="4" fill="#c3cdd9"/>` +
+      `<rect x="86" y="172" width="54" height="8" rx="4" fill="#c3cdd9"/>` +
+      `<rect x="44" y="114" width="168" height="28" rx="14" fill="#00b4ff" fill-opacity="0.22"/>` +
+      `<rect x="48" y="123" width="160" height="10" rx="5" fill="#0a84ff"/>`,
+  },
+  // Broadcast / Live Studio (OBS): obsidian-graphite tile with crimson live lens & studio aperture rings.
+  broadcast: {
+    names: ["com.obsproject.Studio", "obs"],
+    tile: ["#3a3d45", "#1c1e24"],
+    art:
+      `<circle cx="128" cy="128" r="70" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="12"/>` +
+      `<circle cx="128" cy="128" r="46" fill="none" stroke="#ff453a" stroke-width="12"/>` +
+      `<circle cx="128" cy="128" r="22" fill="#ff453a"/>` +
+      `<circle cx="119" cy="119" r="6" fill="#ffffff" fill-opacity="0.72"/>`,
+  },
+  // Database Client (DBeaver / pgAdmin / SQLite Browser): deep cobalt-slate tile with sculpted white data cylinders.
+  dbclient: {
+    names: ["dbeaver", "org.dbeaver.DBeaver", "pgadmin4", "sqlitebrowser"],
+    tile: ["#4e6794", "#283959"],
+    art:
+      `<ellipse cx="128" cy="78" rx="58" ry="20" fill="#ffffff"/>` +
+      `<path d="M70 78v34c0 11 26 20 58 20s58-9 58-20V78" fill="none" stroke="#ffffff" stroke-width="12"/>` +
+      `<path d="M70 112v34c0 11 26 20 58 20s58-9 58-20v-34" fill="none" stroke="#d5e2f7" stroke-width="12"/>` +
+      `<path d="M70 146v32c0 11 26 20 58 20s58-9 58-20v-32" fill="none" stroke="#a6c1eb" stroke-width="12"/>`,
+  },
+  // Diff & Git Merge (Meld / KDiff3 / GitKraken): electric sapphire tile with clean merge branches and nodes.
+  diffmerge: {
+    names: ["org.gnome.Meld", "meld", "kdiff3", "gitkraken", "sublime_merge"],
+    tile: ["#2e88ff", "#124bb8"],
+    art:
+      `<path d="M90 74v108" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>` +
+      `<path d="M166 96c0 34-76 22-76 58" fill="none" stroke="#b9dcff" stroke-width="14" stroke-linecap="round"/>` +
+      `<circle cx="90" cy="74" r="18" fill="#ffffff"/>` +
+      `<circle cx="166" cy="96" r="18" fill="#b9dcff"/>` +
+      `<circle cx="90" cy="182" r="18" fill="#ffffff"/>`,
+  },
+  // News & RSS Feed Reader: Apple News-inspired coral-crimson tile with crisp broadcast arcs.
+  newsfeed: {
+    names: ["org.kde.akregator", "akregator", "newsflash", "io.gitlab.news_flash.NewsFlash"],
+    tile: ["#ff6b4a", "#e62e4d"],
+    art:
+      `<circle cx="80" cy="176" r="18" fill="#ffffff"/>` +
+      `<path d="M68 122a66 66 0 0 1 66 66" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>` +
+      `<path d="M68 74a114 114 0 0 1 114 114" fill="none" stroke="#ffffff" stroke-opacity="0.88" stroke-width="18" stroke-linecap="round"/>`,
+  },
 };
 
 /** Icons drawn before this file (assets/icons/), and the other names they

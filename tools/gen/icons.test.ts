@@ -143,6 +143,7 @@ test("all hardware device icons are emitted in devices/scalable and devices/smal
     "videoplayer", "screensharing", "videoeditor",
     "browser", "ide", "spreadsheet", "wordprocessor", "presentation", "drawing",
     "packagemanager", "virtualization", "gaming", "audioeditor",
+    "torrent", "chat", "backup", "scanner", "broadcast", "dbclient", "diffmerge", "newsfeed",
   ]) {
     expect(d.appIcons[app]).toBeDefined();
   }
