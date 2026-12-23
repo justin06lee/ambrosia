@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Calendar
 import "calendar.mjs" as Logic
@@ -235,6 +236,7 @@ Item {
             color: Look.second
         }
         component Words: TextInput {
+            id: wordsField
             property string hint
             width: parent.width
             height: 20
@@ -259,6 +261,11 @@ Item {
             Keys.onReturnPressed: done()
             Keys.onEnterPressed: done()
             onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; cardEditMenu.field = wordsField; cardEditMenu.open(); }
+            }
             Label {
                 visible: parent.text === ""
                 anchors.verticalCenter: parent.verticalCenter
@@ -776,6 +783,11 @@ Item {
                         }
                     }
                     Keys.onEnterPressed: Keys.onReturnPressed(event)
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; cardEditMenu.field = inviteeField; cardEditMenu.open(); }
+                    }
                     Label {
                         visible: inviteeField.text === ""
                         anchors.verticalCenter: parent.verticalCenter
@@ -885,6 +897,11 @@ Item {
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Notes"
                 onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; cardEditMenu.field = notesField; cardEditMenu.open(); }
+                }
                 Label {
                     visible: notesField.text === ""
                     text: "Add Notes"
@@ -892,6 +909,22 @@ Item {
                     color: Look.faint
                 }
             }
+        }
+    }
+
+    Platform.Menu {
+        id: cardEditMenu
+        property var field: null
+        Platform.MenuItem { text: "Cut"; enabled: cardEditMenu.field !== null && cardEditMenu.field.selectedText.length > 0; onTriggered: cardEditMenu.field.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: cardEditMenu.field !== null && cardEditMenu.field.selectedText.length > 0; onTriggered: cardEditMenu.field.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: cardEditMenu.field !== null && cardEditMenu.field.canPaste; onTriggered: cardEditMenu.field.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: cardEditMenu.field !== null && cardEditMenu.field.text.length > 0; onTriggered: cardEditMenu.field.selectAll() }
+        Platform.MenuSeparator { visible: cardEditMenu.field === urlField && urlField.text.trim() !== "" }
+        Platform.MenuItem {
+            text: "Open URL"
+            visible: cardEditMenu.field === urlField && urlField.text.trim() !== ""
+            onTriggered: { card.commit(); App.openUrl(urlField.text); }
         }
     }
 }
