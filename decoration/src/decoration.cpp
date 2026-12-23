@@ -82,6 +82,8 @@ void Decoration::updateScheme()
         QSettings ini(cfg + QStringLiteral("/kdeglobals"), QSettings::IniFormat);
         ini.beginGroup(QStringLiteral("Ambrosia"));
         m_diffWithoutColor = ini.value(QStringLiteral("DifferentiateWithoutColor"), false).toBool();
+        m_increaseContrast = ini.value(QStringLiteral("IncreaseContrast"), false).toBool();
+        m_showBorders = ini.value(QStringLiteral("ShowBorders"), false).toBool();
         ini.endGroup();
     }
     updateLayout();
@@ -98,9 +100,15 @@ void Decoration::updateLayout()
     setTitleBar(QRectF(0, 0, w->width(), Tokens::titlebar));
     setOpaque(maximized);
     setBorderRadius(radius);
-    // The hairline outer edge: crisp dark outline in Dark mode, soft gray in Light (macOS 26 measured).
-    const QColor borderCol = m_dark ? QColor(0, 0, 0, 190) : QColor(0, 0, 0, 42);
-    setBorderOutline(maximized ? BorderOutline() : BorderOutline(pixelSize(w->nextScale()), borderCol, radius));
+    // The hairline outer edge: crisp dark outline in Dark mode, soft gray in Light (macOS 26 measured),
+    // elevated to high-contrast outline when Accessibility ▸ Increase Contrast or Show Borders is enabled.
+    const QColor borderCol = m_increaseContrast
+        ? (m_dark ? QColor(142, 141, 139, 255) : QColor(92, 91, 90, 255))
+        : m_showBorders
+            ? (m_dark ? QColor(255, 255, 255, 92) : QColor(0, 0, 0, 72))
+            : (m_dark ? QColor(0, 0, 0, 190) : QColor(0, 0, 0, 42));
+    const qreal borderWidth = m_increaseContrast ? 1.5 : (m_showBorders ? 1.0 : pixelSize(w->nextScale()));
+    setBorderOutline(maximized ? BorderOutline() : BorderOutline(borderWidth, borderCol, radius));
     m_lights->setPos(QPointF(inset, inset));
     updateShadow();
     update();
@@ -128,9 +136,14 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     const QColor topRim = m_dark
         ? (active ? QColor(71, 70, 70) : QColor(64, 63, 63))
         : QColor(255, 255, 255);
-    const QColor bottomLine = m_dark
-        ? (active ? QColor(56, 55, 55) : QColor(54, 52, 52))
-        : QColor(232, 232, 232);
+    const QColor bottomLine = m_increaseContrast
+        ? (m_dark ? QColor(142, 141, 139) : QColor(92, 91, 90))
+        : m_showBorders
+            ? (m_dark ? QColor(255, 255, 255, 92) : QColor(0, 0, 0, 72))
+            : (m_dark
+                ? (active ? QColor(56, 55, 55) : QColor(54, 52, 52))
+                : QColor(232, 232, 232));
+    const qreal bottomLineH = (m_increaseContrast || m_showBorders) ? 1.0 : 0.5;
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing);
@@ -139,7 +152,7 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     body.addRoundedRect(QRectF(0, 0, bar.width(), bar.height() + r + 1), r, r);
     painter->fillPath(body, barFill);
     painter->fillPath(body.subtracted(body.translated(0, 1)), topRim);
-    painter->fillRect(QRectF(0, bar.bottom() - 0.5, bar.width(), 0.5), bottomLine);
+    painter->fillRect(QRectF(0, bar.bottom() - bottomLineH, bar.width(), bottomLineH), bottomLine);
     painter->restore();
 
     // The title: macOS 26 left-aligns standard window titles at x = 85.5pt

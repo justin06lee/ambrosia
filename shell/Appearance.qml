@@ -49,6 +49,11 @@ Singleton {
         Quickshell.execDetached(["kwriteconfig6", "--file", "kdeglobals", "--group", "Ambrosia",
             "--key", "DifferentiateWithoutColor", Settings.differentiateWithoutColor ? "true" : "false", "--notify"]);
     }
+    function applyContrastBorders() {
+        Quickshell.execDetached(["sh", "-c",
+            `kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast ${Settings.increaseContrast ? "true" : "false"} && ` +
+            `kwriteconfig6 --file kdeglobals --group Ambrosia --key ShowBorders ${Settings.showBorders ? "true" : "false"} --notify`]);
+    }
 
     Connections {
         target: Settings
@@ -58,6 +63,7 @@ Singleton {
                 appearance.tellGtk();
                 appearance.applyHighlight();
                 appearance.applyDifferentiateWithoutColor();
+                appearance.applyContrastBorders();
             }
         }
         // A scheme brings its own accent, so the chosen one goes on after it.
@@ -82,6 +88,16 @@ Singleton {
             if (!Settings.loaded)
                 return;
             appearance.applyDifferentiateWithoutColor();
+        }
+        function onIncreaseContrastChanged() {
+            if (!Settings.loaded)
+                return;
+            appearance.applyContrastBorders();
+        }
+        function onShowBordersChanged() {
+            if (!Settings.loaded)
+                return;
+            appearance.applyContrastBorders();
         }
         function onUiSoundEffectsChanged() {
             if (!Settings.loaded)

@@ -27,6 +27,8 @@ public:
     const Tokens::Mode &tokens() const { return m_dark ? Tokens::dark : Tokens::light; }
     bool isDark() const { return m_dark; }
     bool differentiateWithoutColor() const { return m_diffWithoutColor; }
+    bool increaseContrast() const { return m_increaseContrast; }
+    bool showBorders() const { return m_showBorders; }
     // Over any of the three lights (or the gaps between them): macOS shows
     // all three glyphs at once.
     bool lightsHovered() const { return m_lightsHovered; }
@@ -47,6 +49,8 @@ private:
     KDecoration3::DecorationButtonGroup *m_lights = nullptr;
     bool m_dark = false;
     bool m_diffWithoutColor = false;
+    bool m_increaseContrast = false;
+    bool m_showBorders = false;
     bool m_lightsHovered = false;
     QPointF m_pointer;
 };
