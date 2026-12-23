@@ -170,7 +170,12 @@ EditProvider::EditProvider()
 
 QImage EditProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
 {
-    const QString path = QString::fromUtf8(QByteArray::fromBase64(id.section(QLatin1Char('/'), 1).toLatin1(), QByteArray::Base64UrlEncoding));
+    const QString encoded = id.section(QLatin1Char('/'), 1);
+    if (encoded.isEmpty())
+        return {};
+    const QString path = QString::fromUtf8(QByteArray::fromBase64(encoded.toLatin1(), QByteArray::Base64UrlEncoding));
+    if (path.isEmpty())
+        return {};
     QImage picture = Edits::read(path);
     if (size)
         *size = picture.size();
@@ -185,7 +190,7 @@ QImage EditProvider::requestImage(const QString &id, QSize *size, const QSize &r
         wanted.scale(requestedSize.width(), 1 << 24, Qt::KeepAspectRatio);
     else if (requestedSize.height() > 0)
         wanted.scale(1 << 24, requestedSize.height(), Qt::KeepAspectRatio);
-    if (wanted.width() < picture.width())
+    if (wanted.isValid() && (wanted.width() < picture.width() || wanted.height() < picture.height()))
         picture = picture.scaled(wanted, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     return picture;
 }

@@ -218,6 +218,10 @@ void Access::setPointerSize(qreal value)
         KConfigGroup group = file(u"kcminputrc"_s)->group(u"Mouse"_s);
         group.writeEntry("cursorSize", size, KConfig::Notify);
         group.sync();
+        // Notify running KDE/Qt apps of cursor change (KGlobalSettings::CursorChanged = 5).
+        QDBusMessage signal = QDBusMessage::createSignal(u"/KGlobalSettings"_s, u"org.kde.KGlobalSettings"_s, u"notifyChange"_s);
+        signal.setArguments({5, 0});
+        QDBusConnection::sessionBus().send(signal);
         QProcess::startDetached(u"/usr/lib/ambrosia/gtk-appearance"_s, {u"sync"_s});
     }
     Q_EMIT changed();
@@ -358,7 +362,7 @@ void Access::setDoubleClickSpeed(qreal value)
         KConfigGroup group = file(u"kdeglobals"_s)->group(u"KDE"_s);
         group.writeEntry("DoubleClickInterval", ms, KConfig::Notify);
         group.sync();
-        notifyApps(4);
+        notifyApps(0); // SETTINGS_MOUSE
         QProcess::startDetached(u"/usr/lib/ambrosia/gtk-appearance"_s, {u"sync"_s});
     }
     Q_EMIT changed();
