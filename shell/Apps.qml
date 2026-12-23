@@ -324,6 +324,10 @@ Singleton {
     function focusedWindow() {
         return { row: activeRow, child: activeChild };
     }
+    function focusedGeometry() {
+        const index = indexOf(focusedWindow());
+        return index ? get(index, TaskManager.AbstractTasksModel.Geometry) : null;
+    }
     function indexOf(window) {
         return window.row < 0 ? null : tasksModel.makeModelIndex(window.row, window.child);
     }

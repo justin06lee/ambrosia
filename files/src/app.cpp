@@ -140,6 +140,11 @@ void App::titleBarDoubleClick(QQuickWindow *window) const
     kitTitleBarDoubleClick(window);
 }
 
+void App::offerWindowMenu(int localX, int localY) const
+{
+    kitOfferWindowMenu(localX, localY);
+}
+
 void App::openWindow(const QUrl &url, const QString &select)
 {
     makeWindow(url, select, {});

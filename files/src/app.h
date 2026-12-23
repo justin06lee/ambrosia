@@ -70,6 +70,7 @@ public:
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
+    Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     QString view() const { return m_options.view; }
     QStringList expand() const { return m_options.expand; }
     QString select() const { return m_options.select; }

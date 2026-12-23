@@ -29,6 +29,7 @@ case $1 in
     function=install ;;
   quit) function=quit ;;
   window-menu) function=windowMenu ;;
+  window-menu-local) function=windowMenuLocal ;;
   screenshot) function=screenshot; [ $# -gt 1 ] || set -- screenshot screen ;;
   *) echo "usage: ambrosia search | control-center | notification-center | force-quit | log-out | emoji | welcome | install | quit | screenshot [screen|region] | window-menu X Y" >&2; exit 2 ;;
 esac

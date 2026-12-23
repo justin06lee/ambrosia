@@ -4,10 +4,17 @@
 // on frameless native Qt Quick windows.
 #pragma once
 
+#include <QProcess>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QString>
 #include <QWindow>
+
+inline void kitOfferWindowMenu(int localX, int localY)
+{
+    QProcess::startDetached(QStringLiteral("/usr/bin/ambrosia"),
+                            {QStringLiteral("window-menu-local"), QString::number(localX), QString::number(localY)});
+}
 
 inline void kitTitleBarDoubleClick(QWindow *window, bool zoomable = true)
 {

@@ -90,6 +90,11 @@ void App::titleBarDoubleClick(QQuickWindow *window) const
     kitTitleBarDoubleClick(window);
 }
 
+void App::offerWindowMenu(int localX, int localY) const
+{
+    kitOfferWindowMenu(localX, localY);
+}
+
 QString App::version() const
 {
     return QStringLiteral(MUSIC_VERSION);
