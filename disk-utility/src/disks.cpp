@@ -747,11 +747,13 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
             if (!chunk.isEmpty())
                 Q_EMIT imageOpLine(chunk);
         });
-        connect(proc, &QProcess::errorOccurred, this, [this, proc, onFinish](QProcess::ProcessError) {
-            const QString err = proc->errorString();
+        connect(proc, &QProcess::errorOccurred, this, [this, proc, onFinish](QProcess::ProcessError err) {
+            if (err != QProcess::FailedToStart)
+                return;
+            const QString msg = proc->errorString();
             if (onFinish) onFinish(false);
             proc->deleteLater();
-            Q_EMIT imageOpDone(false, err);
+            Q_EMIT imageOpDone(false, msg);
         });
         connect(proc, &QProcess::finished, this, [this, proc, onFinish](int code, QProcess::ExitStatus status) {
             const bool ok = (status == QProcess::NormalExit && code == 0);
@@ -857,6 +859,13 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
     if (aligned > oldSize && !resize2fs.isEmpty()) {
         auto *proc = new QProcess(this);
         proc->setProcessChannelMode(QProcess::MergedChannels);
+        connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+            if (err != QProcess::FailedToStart)
+                return;
+            proc->deleteLater();
+            m_later.start();
+            Q_EMIT imageOpDone(true, {});
+        });
         connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
             const QString out = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
             if (!out.isEmpty())
@@ -891,10 +900,12 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
         Q_EMIT imageOpLine(msg);
         auto *proc = new QProcess(this);
         proc->setProcessChannelMode(QProcess::MergedChannels);
-        connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError) {
-            const QString err = proc->errorString();
+        connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+            if (err != QProcess::FailedToStart)
+                return;
+            const QString msg = proc->errorString();
             proc->deleteLater();
-            Q_EMIT imageOpDone(false, err);
+            Q_EMIT imageOpDone(false, msg);
         });
         connect(proc, &QProcess::finished, this, [this, proc, targetPath, fmt](int code, QProcess::ExitStatus status) {
             const bool ok = (status == QProcess::NormalExit && code == 0);
@@ -931,6 +942,13 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
             Q_EMIT imageOpLine(QStringLiteral("Decompressing %1 → %2…").arg(sourcePath, targetPath));
             auto *proc = new QProcess(this);
             proc->setStandardOutputFile(targetPath);
+            connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+                if (err != QProcess::FailedToStart)
+                    return;
+                const QString msg = proc->errorString();
+                proc->deleteLater();
+                Q_EMIT imageOpDone(false, msg);
+            });
             connect(proc, &QProcess::finished, this, [this, proc, targetPath, fmt](int code, QProcess::ExitStatus status) {
                 const bool ok = (status == QProcess::NormalExit && code == 0);
                 if (ok && fmt == QLatin1String("read-only"))
@@ -1231,10 +1249,16 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
         file.seek(0);
         if (tail.size() >= 4 && tail.startsWith("koly"))
             detected = QStringLiteral("Apple Disk Image (UDIF DMG)");
+        else if (head.size() >= 6 && head.startsWith("LUKS\xba\xbe"))
+            detected = QStringLiteral("LUKS Encrypted Disk Image");
         else if (head.size() >= 32774 && head.mid(32769, 5) == "CD001")
             detected = QStringLiteral("ISO 9660 Optical Image");
         else if (head.size() >= 4 && head.startsWith("QFI\xfb"))
             detected = QStringLiteral("QEMU Copy-On-Write (QCOW2) Image");
+        else if (head.size() >= 4 && head.startsWith("KDMV"))
+            detected = QStringLiteral("VMware Virtual Disk (VMDK)");
+        else if (head.size() >= 24 && head.startsWith("<<< Oracle VM VirtualBox"))
+            detected = QStringLiteral("VirtualBox Disk Image (VDI)");
         else if (head.size() >= 520 && head.mid(512, 8) == "EFI PART")
             detected = QStringLiteral("GUID Partition Table (GPT)");
         else if (head.size() >= 4 && head.mid(0, 4) == "hsqs")
@@ -1255,6 +1279,10 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
             detected = QStringLiteral("NTFS Filesystem Image");
         else if (head.size() >= 1082 && static_cast<unsigned char>(head[1080]) == 0x53 && static_cast<unsigned char>(head[1081]) == 0xEF)
             detected = QStringLiteral("Linux ext2/ext3/ext4 Filesystem Image");
+        else if (head.size() >= 90 && head.mid(82, 5) == "FAT32")
+            detected = QStringLiteral("FAT32 Filesystem Image");
+        else if (head.size() >= 62 && head.mid(54, 3) == "FAT")
+            detected = QStringLiteral("FAT Filesystem Image");
         else if (head.size() >= 512 && static_cast<unsigned char>(head[510]) == 0x55 && static_cast<unsigned char>(head[511]) == 0xAA)
             detected = QStringLiteral("Master Boot Record (MBR)");
 
@@ -1358,21 +1386,31 @@ QVariantList Disks::listSnapshots(const QString &mountPoint) const
     }
     const QString zfs = QStandardPaths::findExecutable(QStringLiteral("zfs"));
     if (!zfs.isEmpty()) {
-        QProcess proc;
-        proc.start(zfs, {QStringLiteral("list"), QStringLiteral("-t"), QStringLiteral("snapshot"), QStringLiteral("-H"), QStringLiteral("-o"), QStringLiteral("name,creation,used")});
-        if (proc.waitForStarted(1000) && proc.waitForFinished(2000) && proc.exitCode() == 0) {
-            const QStringList lines = QString::fromUtf8(proc.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-            for (const QString &ln : lines) {
-                const QStringList cols = ln.split(QLatin1Char('\t'));
-                if (cols.size() < 3)
-                    continue;
-                out.append(QVariantMap{
-                    {QStringLiteral("name"), cols.at(0)},
-                    {QStringLiteral("date"), cols.at(1)},
-                    {QStringLiteral("tidemark"), QStringLiteral("—")},
-                    {QStringLiteral("size"), cols.at(2)},
-                    {QStringLiteral("kind"), QStringLiteral("ZFS Snapshot")},
-                });
+        const QStorageInfo storage(mountPoint);
+        const bool isZfs = storage.isValid() && storage.fileSystemType().compare("zfs", Qt::CaseInsensitive) == 0;
+        if (isZfs) {
+            const QString dataset = QString::fromLocal8Bit(storage.device());
+            QStringList args = {QStringLiteral("list"), QStringLiteral("-t"), QStringLiteral("snapshot"),
+                                QStringLiteral("-H"), QStringLiteral("-d"), QStringLiteral("1"),
+                                QStringLiteral("-o"), QStringLiteral("name,creation,used")};
+            if (!dataset.isEmpty())
+                args << dataset;
+            QProcess proc;
+            proc.start(zfs, args);
+            if (proc.waitForStarted(1000) && proc.waitForFinished(2000) && proc.exitCode() == 0) {
+                const QStringList lines = QString::fromUtf8(proc.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+                for (const QString &ln : lines) {
+                    const QStringList cols = ln.split(QLatin1Char('\t'));
+                    if (cols.size() < 3)
+                        continue;
+                    out.append(QVariantMap{
+                        {QStringLiteral("name"), cols.at(0)},
+                        {QStringLiteral("date"), cols.at(1)},
+                        {QStringLiteral("tidemark"), QStringLiteral("—")},
+                        {QStringLiteral("size"), cols.at(2)},
+                        {QStringLiteral("kind"), QStringLiteral("ZFS Snapshot")},
+                    });
+                }
             }
         }
     }

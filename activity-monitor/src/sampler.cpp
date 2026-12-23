@@ -17,6 +17,7 @@
 #include <functional>
 
 #include <arpa/inet.h>
+#include <cerrno>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
@@ -129,6 +130,8 @@ void connections(int family, const std::function<void(quint64, const tcp_info &,
     bool done = false;
     while (!done) {
         const ssize_t got = ::recv(fd, buffer.data(), buffer.size(), 0);
+        if (got < 0 && errno == EINTR)
+            continue;
         if (got <= 0)
             break;
         int left = int(got);
@@ -396,7 +399,7 @@ void Sampler::sample()
         snprintf(path, sizeof path, "/proc/%d/stat", pid);
         const QByteArray stat = slurp(path);
         const int open = stat.indexOf('('), close = stat.lastIndexOf(')');
-        if (open < 0 || close < open)
+        if (open < 0 || close < open || close + 2 >= stat.size())
             continue;
         const QByteArray comm = stat.mid(open + 1, close - open - 1);
         // From the state on: field n of proc(5) is fields[n - 3].
@@ -954,10 +957,10 @@ QVariantMap Sampler::inspect(int pid)
     about.insert(QStringLiteral("ports"), fdCount);
     snprintf(path, sizeof path, "/proc/%d/io", pid);
     const QByteArray ioData = slurp(path);
-    const qint64 syscr = qMax<qint64>(0, after(ioData, "syscr:"));
-    const qint64 syscw = qMax<qint64>(0, after(ioData, "syscw:"));
-    const qint64 rbytes = qMax<qint64>(0, after(ioData, "read_bytes:"));
-    const qint64 wbytes = qMax<qint64>(0, after(ioData, "write_bytes:"));
+    const qint64 syscr = qMax<qint64>(0, after(ioData, "\nsyscr:"));
+    const qint64 syscw = qMax<qint64>(0, after(ioData, "\nsyscw:"));
+    const qint64 rbytes = qMax<qint64>(0, after(ioData, "\nread_bytes:"));
+    const qint64 wbytes = qMax<qint64>(0, after(ioData, "\nwrite_bytes:"));
     about.insert(QStringLiteral("syscalls"), double(syscr + syscw));
     about.insert(QStringLiteral("readBytes"), double(rbytes));
     about.insert(QStringLiteral("writeBytes"), double(wbytes));
@@ -1186,12 +1189,22 @@ QVariantMap Sampler::runSystemDiagnostics()
     const QByteArray cpuinfo = slurp("/proc/cpuinfo");
     if (!cpuinfo.isEmpty()) {
         QString model;
+        QString hardware;
         int cores = 0;
         for (const QByteArray &line : cpuinfo.split('\n')) {
             if (line.startsWith("processor"))
                 ++cores;
             else if (model.isEmpty() && line.startsWith("model name"))
                 model = QString::fromLatin1(line.mid(line.indexOf(':') + 1)).trimmed();
+            else if (hardware.isEmpty() && line.startsWith("Hardware"))
+                hardware = QString::fromLatin1(line.mid(line.indexOf(':') + 1)).trimmed();
+        }
+        if (model.isEmpty())
+            model = hardware;
+        if (model.isEmpty()) {
+            QByteArray dtModel = slurp("/proc/device-tree/model");
+            dtModel.replace('\0', ' ');
+            model = QString::fromUtf8(dtModel).trimmed();
         }
         out << QStringLiteral("CPU:              %1 (%2 logical cores)").arg(model.isEmpty() ? QStringLiteral("Unknown") : model).arg(cores);
     }
@@ -1361,8 +1374,16 @@ void Sampler::quitAsAdministrator(int pid, bool force)
     if (pid <= 1)
         return;
     // polkit asks for an administrator's password (the shell's own prompt).
-    QProcess::startDetached(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-s"), force ? QStringLiteral("KILL") : QStringLiteral("TERM"), QString::number(pid)});
-    QTimer::singleShot(4000, this, &Sampler::sample);
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart)
+            proc->deleteLater();
+    });
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        proc->deleteLater();
+        QTimer::singleShot(300, this, &Sampler::sample);
+    });
+    proc->start(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-s"), force ? QStringLiteral("KILL") : QStringLiteral("TERM"), QString::number(pid)});
 }
 
 int Sampler::sendSignal(int pid, int sig)
@@ -1380,6 +1401,14 @@ void Sampler::sendSignalAsAdministrator(int pid, int sig)
 {
     if (pid <= 1 || sig <= 0 || sig >= 64)
         return;
-    QProcess::startDetached(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-%1").arg(sig), QString::number(pid)});
-    QTimer::singleShot(4000, this, &Sampler::sample);
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart)
+            proc->deleteLater();
+    });
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        proc->deleteLater();
+        QTimer::singleShot(300, this, &Sampler::sample);
+    });
+    proc->start(QStringLiteral("pkexec"), {QStringLiteral("kill"), QStringLiteral("-%1").arg(sig), QString::number(pid)});
 }
