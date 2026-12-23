@@ -30,8 +30,8 @@ Window {
         anchors.fill: parent
         radius: Finder.infoRadius
         color: App.dark ? "#242222" : "#ffffff"
-        border.width: 0.5
-        border.color: App.dark ? "#474643" : "#d8d8d8"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (App.dark ? "#9a9a9a" : "#444444") : (App.dark ? "#474643" : "#d8d8d8")
         clip: true
 
         // Title bar

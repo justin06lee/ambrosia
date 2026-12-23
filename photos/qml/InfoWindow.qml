@@ -79,7 +79,7 @@ Window {
 
     // (⌘W and ⌘I come by the window's menus, which close what is in front.)
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: panel.window.act("info", panel.close) }
-    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: panel.window.act("close", panel.close) }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+."]; onActivated: panel.window.act("close", panel.close) }
 
     function copyPhotoInfo() {
         if (!panel.one)
@@ -161,7 +161,7 @@ Window {
         radius: 16
         color: Look.cardFill
         border.width: 1
-        border.color: Look.infoRim
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : Look.infoRim
 
         // The bar: the panel moves by it. Close alone is lit; a panel
         // neither minimizes nor zooms.

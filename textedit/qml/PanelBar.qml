@@ -109,7 +109,7 @@ Rectangle {
                 }
                 Shape {
                     anchors.fill: parent
-                    visible: hover.hovered && light.modelData.on
+                    visible: (hover.hovered || (Theme.differentiateWithoutColor && light.lit)) && light.modelData.on
                     scale: light.width / Theme.size.windowControls.diameter
                     transformOrigin: Item.TopLeft
                     preferredRendererType: Shape.CurveRenderer
@@ -143,7 +143,7 @@ Rectangle {
     Rectangle {
         y: bar.height
         width: bar.width
-        height: 0.5
-        color: bar.line
+        height: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        color: (Theme.increaseContrast || Theme.showBorders) ? (bar.dark ? "#9a9a9a" : "#444444") : bar.line
     }
 }

@@ -67,7 +67,7 @@ Window {
     }
     Component.onCompleted: takeKeys()
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+."]; onActivated: win.close() }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized() }
 
     Repertoire {
@@ -80,6 +80,8 @@ Window {
         anchors.fill: parent
         radius: win.corner
         color: Look.previewGround
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Look.dark ? "#9a9a9a" : "#444444"
 
         Item {
             id: keys

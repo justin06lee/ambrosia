@@ -67,7 +67,7 @@ Window {
             App.saveTextFile((win.name || "Disk") + " Info.txt", out);
     }
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+."]; onActivated: win.close() }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized() }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.copyAllInfo() }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: win.saveInfoAs() }
@@ -104,6 +104,8 @@ Window {
         anchors.fill: parent
         radius: win.visibility === Window.Maximized ? 0 : win.corner
         color: Look.infoGround
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Look.dark ? "#9a9a9a" : "#444444"
         clip: true
 
         Item {
