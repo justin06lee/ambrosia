@@ -69,7 +69,10 @@ MessagesClient::MessagesClient(QObject *parent)
     : QObject(parent)
 {
     s_instance = this;
-    const QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia");
+    QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgBase.isEmpty())
+        cfgBase = QDir::homePath() + QStringLiteral("/.config");
+    const QString cfgDir = cfgBase + QStringLiteral("/ambrosia");
     QDir().mkpath(cfgDir);
     m_cfgFile = cfgDir + QStringLiteral("/messages.json");
 
@@ -122,7 +125,7 @@ void MessagesClient::loadConfig()
     QFile f(m_cfgFile);
     if (!f.open(QIODevice::ReadOnly))
         return;
-    const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+    const QJsonObject obj = QJsonDocument::fromJson(f.read(4 << 20)).object();
     m_serverUrl = obj.value(QStringLiteral("serverUrl")).toString().trimmed();
     m_password = obj.value(QStringLiteral("password")).toString();
     m_pinnedGuids.clear();
@@ -165,12 +168,14 @@ void MessagesClient::saveConfig() const
 
 void MessagesClient::loadContacts()
 {
-    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-        + QStringLiteral("/ambrosia/contacts/index.json");
+    QString dataBase = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (dataBase.isEmpty())
+        dataBase = QDir::homePath() + QStringLiteral("/.local/share");
+    const QString path = dataBase + QStringLiteral("/ambrosia/contacts/index.json");
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(16 << 20));
     if (!doc.isArray())
         return;
     m_contacts.clear();
@@ -290,8 +295,13 @@ QUrl MessagesClient::apiUrl(const QString &path, const QList<QPair<QString, QStr
     QString base = m_serverUrl.trimmed();
     while (base.endsWith(QLatin1Char('/')))
         base.chop(1);
-    if (!base.startsWith(QLatin1String("http://")) && !base.startsWith(QLatin1String("https://")))
+    if (base.contains(QStringLiteral("://"))) {
+        if (!base.startsWith(QLatin1String("http://"), Qt::CaseInsensitive)
+            && !base.startsWith(QLatin1String("https://"), Qt::CaseInsensitive))
+            return {};
+    } else if (!base.isEmpty()) {
         base.prepend(QStringLiteral("http://"));
+    }
     QUrl url(base + path);
     QUrlQuery q;
     q.addQueryItem(QStringLiteral("password"), m_password);
@@ -323,7 +333,11 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
 
         if (reply->error() != QNetworkReply::NoError) {
             m_connected = false;
-            m_statusText = QStringLiteral("Connection failed: ") + reply->errorString();
+            QString err = reply->errorString();
+            err.replace(QRegularExpression(QStringLiteral("password=[^&\\s\"']+")), QStringLiteral("password=***"));
+            if (!m_password.isEmpty())
+                err.replace(m_password, QStringLiteral("***"));
+            m_statusText = QStringLiteral("Connection failed: ") + err;
             Q_EMIT connectionChanged();
             Q_EMIT connectFinished(false, m_statusText);
             return;
@@ -580,6 +594,7 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
 
     QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/message/text")));
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    req.setTransferTimeout(10000);
     QJsonObject body;
     body[QStringLiteral("chatGuid")] = chatGuid;
     body[QStringLiteral("tempGuid")] = tempGuid;
@@ -636,6 +651,7 @@ void MessagesClient::sendTapback(const QString &messageGuid, const QString &reac
 
     QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/message/react")));
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    req.setTransferTimeout(10000);
     QJsonObject body;
     body[QStringLiteral("chatGuid")] = m_activeChatGuid;
     body[QStringLiteral("selectedMessageGuid")] = messageGuid;
@@ -682,6 +698,7 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
 
     QNetworkRequest req(apiUrl(QStringLiteral("/api/v1/chat/new")));
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    req.setTransferTimeout(10000);
     QJsonObject body;
     body[QStringLiteral("addresses")] = QJsonArray{addr};
     body[QStringLiteral("message")] = msg;
