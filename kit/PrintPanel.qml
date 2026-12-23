@@ -133,11 +133,11 @@ Window {
         const applyObj = (cfg) => {
             if (!cfg)
                 return;
-            if (typeof cfg.copies === "number") copies = Math.max(1, Math.min(999, Math.round(cfg.copies)));
+            if (typeof cfg.copies === "number" && Number.isFinite(cfg.copies)) copies = Math.max(1, Math.min(999, Math.round(cfg.copies)));
             if (typeof cfg.colored === "boolean" && can.color) colored = cfg.colored;
             if (typeof cfg.sides === "string" && can.duplex) { sides = cfg.sides; kept.sides = cfg.sides; }
-            if (typeof cfg.pagesPerSheet === "number") pagesPerSheet = cfg.pagesPerSheet;
-            if (typeof cfg.scalePercent === "number") scalePercent = Math.max(25, Math.min(400, Math.round(cfg.scalePercent)));
+            if (typeof cfg.pagesPerSheet === "number" && [1, 2, 4, 6, 9, 16].includes(cfg.pagesPerSheet)) pagesPerSheet = cfg.pagesPerSheet;
+            if (typeof cfg.scalePercent === "number" && Number.isFinite(cfg.scalePercent)) scalePercent = Math.max(25, Math.min(400, Math.round(cfg.scalePercent)));
             if (typeof cfg.printHeaderFooter === "boolean") printHeaderFooter = cfg.printHeaderFooter;
             if (typeof cfg.landscape === "boolean") turn(cfg.landscape);
         };
@@ -251,7 +251,7 @@ Window {
     }
     Component.onCompleted: Qt.callLater(() => copiesField.focusAndSelect())
     function send() {
-        if (!able)
+        if (!able || !job)
             return;
         trouble = "";
         sending = true;
@@ -326,12 +326,12 @@ Window {
                 Cups.ask(panel.printer);
         }
         function onTold(printer, papers, usual, can) {
-            if (printer !== panel.printer)
+            if (printer !== panel.printer || !can)
                 return;
             panel.can = { duplex: can.duplex === true, color: can.color === true };
             panel.colored = can.colorOn !== false;
             panel.sides = can.duplex === true ? kept.sides : "one-sided";
-            panel.papers = Array.from(papers);
+            panel.papers = Array.isArray(papers) ? Array.from(papers) : [];
             if (!panel.papers.some(each => each.key === panel.paper)) {
                 panel.paper = panel.papers.some(each => each.key === kept.paper) ? kept.paper : usual;
                 panel.make();
@@ -542,7 +542,7 @@ Window {
             input.selectAll();
         }
         function take() {
-            const typed = parseInt(input.text);
+            const typed = parseInt(input.text, 10);
             const to = isNaN(typed) ? value : Math.max(least, Math.min(most, typed));
             input.text = String(to);
             if (to !== value)
@@ -702,10 +702,10 @@ Window {
                                 // The paper, the way up it is; the page on
                                 // it, which is the paper when the PDF was
                                 // made for it.
-                                readonly property real paperWidth: panel.landscape ? panel.sheet.height : panel.sheet.width
-                                readonly property real paperHeight: panel.landscape ? panel.sheet.width : panel.sheet.height
+                                readonly property real paperWidth: Math.max(1, panel.landscape ? (panel.sheet?.height ?? 792) : (panel.sheet?.width ?? 612))
+                                readonly property real paperHeight: Math.max(1, panel.landscape ? (panel.sheet?.width ?? 612) : (panel.sheet?.height ?? 792))
                                 readonly property var page: panel.shown.pages[index] ?? { width: 1, height: 1 }
-                                readonly property real fit: Math.min(width / page.width, height / page.height)
+                                readonly property real fit: Math.min(width / Math.max(1, page.width), height / Math.max(1, page.height))
                                 readonly property bool prints: panel.pageMode === "all"
                                     || (panel.pageMode === "range" && index + 1 >= panel.fromPage && index + 1 <= panel.toPage)
                                     || (panel.pageMode === "selection" && panel.selectedPages.indexOf(index + 1) >= 0)

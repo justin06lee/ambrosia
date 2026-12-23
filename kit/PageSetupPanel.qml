@@ -63,11 +63,12 @@ Window {
     function present() {
         const size = ask?.paper ?? Qt.size(612, 792);
         landscape = size.width > size.height;
-        const wide = Math.min(size.width, size.height), tall = Math.max(size.width, size.height);
+        const wide = Math.max(1, Math.min(size.width, size.height)), tall = Math.max(1, Math.max(size.width, size.height));
         const same = papers.find(each => Math.abs(each.width - wide) < 1.5 && Math.abs(each.height - tall) < 1.5);
         paper = same ? same.key : "";
         other = Qt.size(Math.round(wide), Math.round(tall));
-        scaling = Math.max(least, Math.min(most, Math.round(ask?.scale ?? 100)));
+        const rawScale = Number(ask?.scale ?? 100);
+        scaling = Math.max(least, Math.min(most, Math.round(Number.isFinite(rawScale) ? rawScale : 100)));
         input.forceActiveFocus();
         input.selectAll();
     }
@@ -340,7 +341,7 @@ Window {
                 Rectangle {
                     id: leaf
                     // As large as 184 by 221 holds, in the paper's shape.
-                    readonly property real fit: Math.min(184 / panel.turned.width, 221 / panel.turned.height)
+                    readonly property real fit: Math.min(184 / Math.max(1, panel.turned.width), 221 / Math.max(1, panel.turned.height))
                     // What a printer leaves bare: 18 points, 41 at the
                     // edge that leaves it last (a Mac's Any Printer).
                     readonly property real edge: 18 * fit
@@ -493,7 +494,7 @@ Window {
                     Accessible.name: "Scaling"
 
                     function take() {
-                        const typed = parseInt(input.text);
+                        const typed = parseInt(input.text, 10);
                         panel.scaling = isNaN(typed) ? panel.scaling : Math.max(panel.least, Math.min(panel.most, typed));
                         input.text = String(panel.scaling);
                     }
@@ -534,7 +535,7 @@ Window {
                         }
                         // (Typed figures show on the paper as they come.)
                         onTextEdited: {
-                            const typed = parseInt(text);
+                            const typed = parseInt(text, 10);
                             if (!isNaN(typed) && typed >= panel.least && typed <= panel.most)
                                 panel.scaling = typed;
                         }
