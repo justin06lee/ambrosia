@@ -478,6 +478,20 @@ Window {
                                 selectByMouse: true
                                 selectionColor: Theme.textHighlight
                                 onTextChanged: win.searchQuery = text
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.RightButton
+                                    onPressed: (mouse) => { mouse.accepted = true; msgSearchMenu.open(); }
+                                }
+                                Platform.Menu {
+                                    id: msgSearchMenu
+                                    Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
+                                    Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
+                                    Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
+                                    Platform.MenuSeparator {}
+                                    Platform.MenuItem { text: "Select All"; enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
+                                    Platform.MenuItem { text: "Clear"; enabled: searchInput.text.length > 0; onTriggered: searchInput.text = "" }
+                                }
                                 Text {
                                     visible: searchInput.text === ""
                                     text: "Search"

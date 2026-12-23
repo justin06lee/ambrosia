@@ -113,6 +113,20 @@ Rectangle {
                     event.accepted = true;
                 }
             }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; histSearchMenu.open(); }
+            }
+            Platform.Menu {
+                id: histSearchMenu
+                Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: { searchInput.cut(); sidebar.window.historyQuery = searchInput.text; } }
+                Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: { searchInput.paste(); sidebar.window.historyQuery = searchInput.text; } }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
+                Platform.MenuItem { text: "Clear"; enabled: searchInput.text.length > 0; onTriggered: { searchInput.text = ""; sidebar.window.historyQuery = ""; } }
+            }
             Keys.onReturnPressed: (event) => {
                 const first = sidebar.listed.find(r => r.heading === undefined);
                 if (first)
