@@ -468,13 +468,17 @@ Item {
     Keys.onPressed: event => {
         if (renaming !== "") return;
         const cmd = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+        const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
+        const alt = (event.modifiers & Qt.AltModifier) !== 0;
+        const homeDir = Quickshell.env("HOME") || "";
         if (cmd && event.key === Qt.Key_A) {
+            if (shift) { Session.open("applications:/"); event.accepted = true; return; }
             chosen = shown.map(t => t.path);
             event.accepted = true;
             return;
         }
         if (cmd && event.key === Qt.Key_V) {
-            Session.pasteFiles(desk.folder, (event.modifiers & Qt.AltModifier) !== 0);
+            Session.pasteFiles(desk.folder, alt);
             reread.restart();
             event.accepted = true;
             return;
@@ -484,8 +488,25 @@ Item {
             event.accepted = true;
             return;
         }
-        if (cmd && (event.modifiers & Qt.ShiftModifier) && event.key === Qt.Key_N) {
+        if (cmd && shift && event.key === Qt.Key_N) {
             desk.newFolderRequested();
+            event.accepted = true;
+            return;
+        }
+        if (cmd && !shift && !alt && !((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.MetaModifier)) && event.key === Qt.Key_N) {
+            Session.launch("org.ambrosia.files");
+            event.accepted = true;
+            return;
+        }
+        if (cmd && shift && !alt && homeDir !== "") {
+            if (event.key === Qt.Key_H) { Session.open("file://" + homeDir); event.accepted = true; return; }
+            if (event.key === Qt.Key_O) { Session.open("file://" + homeDir + "/Documents"); event.accepted = true; return; }
+            if (event.key === Qt.Key_D) { Session.open("file://" + desk.folder); event.accepted = true; return; }
+            if (event.key === Qt.Key_C) { Session.open("file:///"); event.accepted = true; return; }
+            if (event.key === Qt.Key_K) { Session.open("remote:/"); event.accepted = true; return; }
+        }
+        if (cmd && alt && !shift && event.key === Qt.Key_L && homeDir !== "") {
+            Session.open("file://" + homeDir + "/Downloads");
             event.accepted = true;
             return;
         }
@@ -493,6 +514,31 @@ Item {
             chosen = [];
             event.accepted = true;
             return;
+        }
+        // Arrow navigation, Home/End & incremental type-ahead work even from an empty selection (macOS Finder parity).
+        if (!cmd && !alt) {
+            if (event.key === Qt.Key_Home && shown.length > 0) {
+                choose(shown[0].path, false);
+                event.accepted = true;
+                return;
+            }
+            if (event.key === Qt.Key_End && shown.length > 0) {
+                choose(shown[shown.length - 1].path, false);
+                event.accepted = true;
+                return;
+            }
+            if (chosen.length === 0) {
+                if (event.key === Qt.Key_Up || event.key === Qt.Key_Down || event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+                    if (shown.length > 0) choose(shown[0].path, false);
+                    event.accepted = true;
+                    return;
+                }
+                if (event.text.length === 1 && event.text.charCodeAt(0) >= 32) {
+                    typeAhead(event.text);
+                    event.accepted = true;
+                    return;
+                }
+            }
         }
         if (chosen.length === 0) return;
         const one = chosen.length === 1 ? chosen[0] : "";
@@ -1138,6 +1184,8 @@ Item {
                     selectByMouse: true
                     clip: true
                     focus: thing.editing
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Rename " + thing.modelData.name
 
                     onVisibleChanged: {
                         if (!visible) return;
@@ -1151,6 +1199,12 @@ Item {
                     }
                     onAccepted: desk.commitRename(thing.modelData.path, text)
                     Keys.onEscapePressed: desk.renaming = ""
+                    Keys.onPressed: (event) => {
+                        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                            desk.renaming = "";
+                            event.accepted = true;
+                        }
+                    }
                     onActiveFocusChanged: {
                         if (!activeFocus && thing.editing)
                             desk.commitRename(thing.modelData.path, text);
