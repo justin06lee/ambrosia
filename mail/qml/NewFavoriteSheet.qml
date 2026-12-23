@@ -34,10 +34,10 @@ Item {
 
     function open() {
         const list = ["All Inboxes", "All Sent", "All Drafts", "Flagged", "Unread", "VIP", "Today", "Trash", "Archive", "Junk"];
-        if (typeof MailStore !== "undefined" && MailStore.mailboxes) {
-            const mbs = MailStore.mailboxes || [];
-            for (let i = 0; i < mbs.length; i++) {
-                const nm = typeof mbs[i] === "string" ? mbs[i] : (mbs[i].name || "");
+        if (typeof MailStore !== "undefined" && MailStore.accounts) {
+            const accs = MailStore.accounts || [];
+            for (let i = 0; i < accs.length; i++) {
+                const nm = typeof accs[i] === "string" ? accs[i] : (accs[i].name || "");
                 if (nm && list.indexOf(nm) < 0) list.push(nm);
             }
         }
