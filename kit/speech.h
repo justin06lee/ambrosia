@@ -1,0 +1,110 @@
+// Shared macOS Edit ▸ Speech (Start Speaking / Stop Speaking) helper for
+// Ambrosia native Qt Quick apps. Uses speech-dispatcher (spd-say) or
+// espeak-ng / espeak when available.
+#pragma once
+
+#include <QObject>
+#include <QPointer>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QString>
+#include <QStringList>
+
+#include <functional>
+
+class KitSpeech
+{
+public:
+    explicit KitSpeech(QObject *owner, std::function<void(bool)> onChanged)
+        : m_owner(owner)
+        , m_onChanged(std::move(onChanged))
+    {
+    }
+
+    ~KitSpeech()
+    {
+        stop();
+    }
+
+    bool speaking() const { return m_speaking; }
+
+    bool speak(const QString &text)
+    {
+        stop();
+        const QString trimmed = text.trimmed();
+        if (trimmed.isEmpty())
+            return false;
+
+        QString program;
+        QStringList args;
+        bool useStdin = false;
+        if (const QString p = QStandardPaths::findExecutable(QStringLiteral("spd-say")); !p.isEmpty()) {
+            program = p;
+            args << QStringLiteral("--wait") << QStringLiteral("--") << trimmed.left(16384);
+        } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("espeak-ng")); !p.isEmpty()) {
+            program = p;
+            args << QStringLiteral("--stdin");
+            useStdin = true;
+        } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("espeak")); !p.isEmpty()) {
+            program = p;
+            args << QStringLiteral("--stdin");
+            useStdin = true;
+        } else {
+            return false;
+        }
+
+        auto *proc = new QProcess(m_owner);
+        m_proc = proc;
+        setSpeaking(true);
+        QObject::connect(proc, &QProcess::finished, m_owner, [this, proc](int, QProcess::ExitStatus) {
+            if (m_proc == proc) {
+                m_proc = nullptr;
+                setSpeaking(false);
+            }
+            proc->deleteLater();
+        });
+        QObject::connect(proc, &QProcess::errorOccurred, m_owner, [this, proc](QProcess::ProcessError) {
+            if (m_proc == proc) {
+                m_proc = nullptr;
+                setSpeaking(false);
+            }
+            proc->deleteLater();
+        });
+        proc->start(program, args);
+        if (useStdin) {
+            proc->write(trimmed.toUtf8());
+            proc->closeWriteChannel();
+        }
+        return true;
+    }
+
+    void stop()
+    {
+        if (QProcess *proc = m_proc) {
+            m_proc = nullptr;
+            proc->disconnect(m_owner);
+            if (proc->state() != QProcess::NotRunning) {
+                proc->terminate();
+                if (!proc->waitForFinished(250))
+                    proc->kill();
+            }
+            proc->deleteLater();
+        }
+        setSpeaking(false);
+    }
+
+private:
+    void setSpeaking(bool on)
+    {
+        if (on == m_speaking)
+            return;
+        m_speaking = on;
+        if (m_onChanged)
+            m_onChanged(on);
+    }
+
+    QObject *m_owner = nullptr;
+    std::function<void(bool)> m_onChanged;
+    QPointer<QProcess> m_proc;
+    bool m_speaking = false;
+};

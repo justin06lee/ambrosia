@@ -113,6 +113,17 @@ Window {
         const f = win.activeFocusItem;
         return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
     }
+    function speechText() {
+        const f = activeTextField();
+        if (f && String(f.selectedText || "").trim() !== "")
+            return String(f.selectedText).trim();
+        const msgs = MessagesClient.activeMessages || [];
+        for (let i = msgs.length - 1; i >= 0; --i) {
+            const t = String(msgs[i].text || "").trim();
+            if (t !== "") return t;
+        }
+        return "";
+    }
     function focusSearch() { searchInput.forceActiveFocus(); searchInput.selectAll(); }
     function openThreadFind() {
         threadFindOpen = true;

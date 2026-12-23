@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../kit/speech.h"
+
 #include <QColor>
 #include <QObject>
 #include <QQmlEngine>
@@ -23,6 +25,7 @@ class App : public QObject {
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
     Q_PROPERTY(QString initialMailto READ initialMailto CONSTANT)
+    Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
 
 public:
     struct Options {
@@ -53,6 +56,9 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE bool makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF &paper) const;
+    bool speaking() const { return m_speech.speaking(); }
+    Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
+    Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
 
 public Q_SLOTS:
     Q_SCRIPTABLE void Show(const QString &mailto, const QString &token);
@@ -62,10 +68,12 @@ Q_SIGNALS:
     void accentChanged();
     void raiseRequested();
     void composeMailto(const QString &mailto);
+    void speakingChanged();
 
 private:
     void updateDark();
     static App *s_instance;
     Options m_options;
     bool m_dark = false;
+    KitSpeech m_speech{this, [this](bool) { Q_EMIT speakingChanged(); }};
 };
