@@ -64,5 +64,16 @@ describe("Spotlight Clipboard History", () => {
         expect(colors.items.map((i: any) => i.text)).toEqual(["#007aff"]);
         const urls = ClipHist.searchClips(list, "cb url", now);
         expect(urls.items.map((i: any) => i.text)).toEqual(["https://ambrosia.os"]);
+
+        list = ClipHist.pushClip(list, "oklch(0.65 0.22 255)", now - 5_000);
+        list = ClipHist.pushClip(list, "550e8400-e29b-41d4-a716-446655440000", now - 4_000);
+        list = ClipHist.pushClip(list, "192.168.1.42:8080", now - 3_000);
+        list = ClipHist.pushClip(list, "+1 (415) 555-0199", now - 2_000);
+        expect(list[0].kind).toBe("Phone");
+        expect(list[1].kind).toBe("IP");
+        expect(list[2].kind).toBe("UUID");
+        expect(list[3].kind).toBe("Color");
+        expect(ClipHist.searchClips(list, "clip colors", now).items.length).toBe(2);
+        expect(ClipHist.searchClips(list, "clip phones", now).items.map((i: any) => i.text)).toEqual(["+1 (415) 555-0199"]);
     });
 });

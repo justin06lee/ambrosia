@@ -43,4 +43,15 @@ describe("Ambrosia menu Recent Items Documents XBEL parser", () => {
             "Justin's Plan.txt",
         ]);
     });
+
+    test("handles single-quoted XBEL attrs, file://localhost/ URIs, newest duplicate ts, and non-double-decoded &amp;lt;", () => {
+        const xml = `<xbel>
+  <bookmark href='file://localhost/home/justin/Docs/A&amp;lt;B.txt' visited='2026-12-22T01:00:00Z'/>
+  <bookmark href="file:///tmp/dup.txt" visited="2026-12-22T02:00:00Z"/>
+  <bookmark href="file:///tmp/dup.txt" visited="2026-12-22T09:00:00Z"/>
+</xbel>`;
+        const docs = parseRecentXbel(xml, 10);
+        expect(docs.map((d: { name: string }) => d.name)).toEqual(["dup.txt", "A&lt;B.txt"]);
+        expect(docs[1].path).toBe("/home/justin/Docs/A&lt;B.txt");
+    });
 });

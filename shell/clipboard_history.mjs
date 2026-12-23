@@ -15,10 +15,17 @@ export function clipKind(text) {
         return "";
     if (/^https?:\/\/\S+$/i.test(trimmed))
         return "URL";
-    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(trimmed))
+    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(trimmed)
+        || /^(?:rgba?|hsla?|oklch)\([^)]+\)$/i.test(trimmed))
         return "Color";
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed))
         return "Email";
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed))
+        return "UUID";
+    if (/^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?::\d{1,5})?$/.test(trimmed))
+        return "IP";
+    if (/^\+?\d[\d\s().-]{6,18}\d$/.test(trimmed) && (trimmed.match(/\d/g) || []).length >= 7)
+        return "Phone";
     if (/^(?:~\/|\/[a-zA-Z0-9._-]+)\S*$/.test(trimmed))
         return "Path";
     return "";
@@ -86,10 +93,13 @@ export function searchClips(entries, query, nowMs = Date.now(), maxAgeMs = DEFAU
     if (live.length === 0)
         return { explicit, items: [] };
     if (explicit) {
+        const singular = filter.endsWith("s") && filter.length > 2 ? filter.slice(0, -1) : filter;
         const matched = filter === ""
             ? live
-            : live.filter(e => e.text.toLowerCase().includes(filter)
-                || (e.kind || clipKind(e.text)).toLowerCase() === filter);
+            : live.filter(e => {
+                const k = (e.kind || clipKind(e.text)).toLowerCase();
+                return e.text.toLowerCase().includes(filter) || (k !== "" && (k === filter || k === singular));
+            });
         return {
             explicit: true,
             items: matched.slice(0, 8).map((e, i) => ({
