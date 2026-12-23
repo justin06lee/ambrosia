@@ -211,11 +211,16 @@ Flickable {
                                 }
                             }
                         }
-                        // A tag's menu sets its color.
+                        // A tag's menu sets its color; a place's menu opens in new tab / removes custom favorites.
                         TapHandler {
                             enabled: row.modelData.color !== undefined
                             acceptedButtons: Qt.RightButton
                             onTapped: (point) => list.finder.tagMenu(row.modelData.name, point.scenePosition.x, point.scenePosition.y)
+                        }
+                        TapHandler {
+                            enabled: row.modelData.color === undefined && row.place !== ""
+                            acceptedButtons: Qt.RightButton
+                            onTapped: (point) => list.finder.sidebarPlaceMenu(row.modelData, point.scenePosition.x, point.scenePosition.y)
                         }
                         DropArea {
                             id: drop

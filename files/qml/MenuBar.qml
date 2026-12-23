@@ -59,7 +59,8 @@ Platform.MenuBar {
             onTriggered: bar.finder.act("rename", bar.finder.renameSelection)
         }
         Platform.MenuItem { text: "Duplicate"; shortcut: "Ctrl+D"; enabled: bar.finder.hasSelection && bar.finder.local; onTriggered: bar.finder.act("duplicate", bar.finder.duplicate) }
-        Platform.MenuItem { text: "Make Alias"; enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems; onTriggered: bar.finder.act("alias", bar.finder.makeAlias) }
+        Platform.MenuItem { text: "Make Alias"; shortcut: "Ctrl+L"; enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems; onTriggered: bar.finder.act("alias", bar.finder.makeAlias) }
+        Platform.MenuItem { text: "Add to Sidebar"; shortcut: "Meta+Ctrl+T"; enabled: (bar.finder.selectedIsFolder || bar.finder.local) && !bar.finder.inTrash; onTriggered: bar.finder.act("addToSidebar", bar.finder.addToSidebar) }
         Platform.MenuItem { text: "Show Original"; shortcut: "Ctrl+R"; enabled: bar.finder.selectedOriginal.toString() !== ""; onTriggered: bar.finder.act("showOriginal", bar.finder.showOriginal) }
         Platform.MenuItem {
             text: bar.finder.selectedCount === 1 ? "Compress “" + bar.finder.model.nameAt(bar.finder.shownRow) + "”" : bar.finder.selectedCount > 1 ? "Compress " + bar.finder.selectedCount + " Items" : "Compress"

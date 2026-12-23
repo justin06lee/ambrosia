@@ -11,6 +11,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
@@ -155,6 +156,15 @@ QVariantList Places::sections() const
     place(favorites, QStringLiteral("movies"), QStringLiteral("Movies"), QStringLiteral("movies"));
     place(favorites, QStringLiteral("music"), QStringLiteral("Music"), QStringLiteral("music"));
     place(favorites, QStringLiteral("pictures"), QStringLiteral("Pictures"), QStringLiteral("pictures"));
+    for (const QString &customPath : Prefs::instance()->customFavorites()) {
+        const QFileInfo fi(customPath);
+        if (!fi.exists() || !fi.isDir())
+            continue;
+        QVariantMap fav = item(fi.fileName().isEmpty() ? customPath : fi.fileName(),
+                               QUrl::fromLocalFile(customPath), QStringLiteral("folder"));
+        fav.insert(QStringLiteral("custom"), true);
+        favorites << fav;
+    }
     QVariantList locations;
     place(locations, QStringLiteral("home"), QDir(QDir::homePath()).dirName(), QStringLiteral("home"));
     place(locations, QStringLiteral("computer"), computer(), QStringLiteral("drive"));
