@@ -802,10 +802,15 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
     const double batWatts = powerNowUw > 0.0 ? powerNowUw / 1e6 : 0.0;
     int minsRem = -1;
     if (batPresent && powerNowUw > 1000.0 && energyFullUwh > 0.0) {
-        if (batStatus == QLatin1String("Discharging"))
-            minsRem = qMax(0, qRound((energyNowUwh / powerNowUw) * 60.0));
-        else if (batStatus == QLatin1String("Charging") && energyFullUwh >= energyNowUwh)
-            minsRem = qMax(0, qRound(((energyFullUwh - energyNowUwh) / powerNowUw) * 60.0));
+        if (batStatus == QLatin1String("Discharging")) {
+            const double mins = (energyNowUwh / powerNowUw) * 60.0;
+            if (std::isfinite(mins))
+                minsRem = qRound(qBound(0.0, mins, 600000.0));
+        } else if (batStatus == QLatin1String("Charging") && energyFullUwh >= energyNowUwh) {
+            const double mins = ((energyFullUwh - energyNowUwh) / powerNowUw) * 60.0;
+            if (std::isfinite(mins))
+                minsRem = qRound(qBound(0.0, mins, 600000.0));
+        }
     }
     QVariantMap battery;
     battery.insert(QStringLiteral("present"), batPresent);
@@ -903,6 +908,10 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
 QVariantMap Sampler::inspect(int pid)
 {
     QVariantMap about;
+    if (pid <= 0) {
+        about.insert(QStringLiteral("gone"), true);
+        return about;
+    }
     char path[96];
     snprintf(path, sizeof path, "/proc/%d/stat", pid);
     const QByteArray stat = slurp(path);
@@ -984,6 +993,8 @@ QVariantMap Sampler::inspect(int pid)
 
 QString Sampler::sampleProcess(int pid)
 {
+    if (pid <= 0)
+        return QStringLiteral("Invalid process ID.");
     char path[128];
     snprintf(path, sizeof path, "/proc/%d/status", pid);
     const QByteArray status = slurp(path);
@@ -1308,13 +1319,14 @@ QVariantMap Sampler::runSystemDiagnostics()
     if (dir.isEmpty() || !QDir(dir).exists())
         dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     if (dir.isEmpty() || !QDir(dir).exists())
-        dir = QDir::tempPath();
+        dir = QDir::homePath();
 
     const QString fileName = QStringLiteral("sysdiagnose_%1.txt").arg(now.toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss")));
     const QString fullPath = QDir(dir).filePath(fileName);
     bool saved = false;
     QSaveFile sf(fullPath);
     if (sf.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        sf.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
         const QByteArray payload = report.toUtf8();
         if (sf.write(payload) == payload.size())
             saved = sf.commit();
