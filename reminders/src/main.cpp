@@ -14,6 +14,7 @@
 #include <QFileInfo>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <QUrl>
 
 // Reminders with no window: the watch (watch.h). One to a session.
 static int watch(int argc, char *argv[])
@@ -78,8 +79,11 @@ int main(int argc, char *argv[])
     options.grab = parser.value(grab);
     options.active = parser.isSet(active);
     options.newReminder = parser.isSet(newRem);
-    for (const QString &f : parser.positionalArguments())
-        options.files.append(QFileInfo(f).absoluteFilePath());
+    for (const QString &f : parser.positionalArguments()) {
+        const QUrl u = QUrl::fromUserInput(f, QDir::currentPath(), QUrl::AssumeLocalFile);
+        if (u.isLocalFile())
+            options.files.append(QFileInfo(u.toLocalFile()).absoluteFilePath());
+    }
     const QString root = parser.isSet(store) ? QDir(parser.value(store)).absolutePath() : QString();
 
     // One Reminders over the usual lists: a second launch brings the first

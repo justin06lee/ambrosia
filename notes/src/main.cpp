@@ -13,6 +13,7 @@
 #include <QFileInfo>
 #include <QIcon>
 #include <QQmlApplicationEngine>
+#include <QUrl>
 
 int main(int argc, char *argv[])
 {
@@ -59,8 +60,11 @@ int main(int argc, char *argv[])
     options.show = parser.value(show);
     options.newNote = parser.isSet(newNote);
     options.quickNote = parser.isSet(quickNote);
-    for (const QString &f : parser.positionalArguments())
-        options.files.append(QFileInfo(f).absoluteFilePath());
+    for (const QString &f : parser.positionalArguments()) {
+        const QUrl u = QUrl::fromUserInput(f, QDir::currentPath(), QUrl::AssumeLocalFile);
+        if (u.isLocalFile())
+            options.files.append(QFileInfo(u.toLocalFile()).absoluteFilePath());
+    }
     const QString root = parser.isSet(store) ? QDir(parser.value(store)).absolutePath() : QString();
 
     // One Notes over the usual notes: a second launch brings the first

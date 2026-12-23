@@ -14,6 +14,7 @@
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QStandardPaths>
+#include <QUrl>
 #ifdef AMBROSIA_HAS_WEBENGINE
 #include <QtWebEngineQuick/qtwebenginequickglobal.h>
 #endif
@@ -59,8 +60,11 @@ int main(int argc, char *argv[])
     options.appearance = parser.value(appearance);
     options.grab = parser.value(grab);
     options.active = parser.isSet(active);
-    for (const QString &f : parser.positionalArguments())
-        options.files.append(QFileInfo(f).absoluteFilePath());
+    for (const QString &f : parser.positionalArguments()) {
+        const QUrl u = QUrl::fromUserInput(f, QDir::currentPath(), QUrl::AssumeLocalFile);
+        if (u.isLocalFile())
+            options.files.append(QFileInfo(u.toLocalFile()).absoluteFilePath());
+    }
 
     QDBusConnection bus = QDBusConnection::sessionBus();
     const bool usual = options.grab.isEmpty() && !parser.isSet(libraryOpt);
