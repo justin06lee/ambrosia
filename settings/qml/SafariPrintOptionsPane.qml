@@ -30,7 +30,7 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: root.printBackgrounds ? Theme.accent : root.checkFill
+            color: root.printBackgrounds ? Theme.accent.bg : root.checkFill
         }
 
         Text {
@@ -60,7 +60,7 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: root.printHeadersAndFooters ? Theme.accent : root.checkFill
+            color: root.printHeadersAndFooters ? Theme.accent.bg : root.checkFill
         }
 
         Text {

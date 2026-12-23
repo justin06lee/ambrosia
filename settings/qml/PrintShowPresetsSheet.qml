@@ -61,7 +61,7 @@ Rectangle {
                     required property int index
                     required property var modelData
                     width: ListView.view.width; height: 21
-                    color: root.selectedIndex === index ? Theme.accent : "transparent"
+                    color: root.selectedIndex === index ? Theme.accent.bg : "transparent"
                     Text {
                         x: 8; anchors.verticalCenter: parent.verticalCenter
                         text: String(modelData)
@@ -85,7 +85,7 @@ Rectangle {
         x: 20; y: 313; width: 355; height: 16
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
-            color: root.resetAfterPrinting ? Theme.accent : root.checkOffFill
+            color: root.resetAfterPrinting ? Theme.accent.bg : root.checkOffFill
         }
         Text {
             x: 22; anchors.verticalCenter: parent.verticalCenter

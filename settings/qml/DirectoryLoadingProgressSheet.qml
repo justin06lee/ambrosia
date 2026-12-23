@@ -44,7 +44,7 @@ Item {
             width: Math.max(4, Math.min(206, Math.round(206 * root.progress)))
             height: 8
             radius: 4
-            color: root.progress > 0.0 ? Theme.accent : "#aaaaaa"
+            color: root.progress > 0.0 ? Theme.accent.bg : "#aaaaaa"
         }
     }
 }

@@ -93,7 +93,7 @@ Item {
                     required property var modelData
                     height: parent.height
                     width: Math.max(2, (parent.width - Math.max(0, root.segments.length - 1)) * (modelData.fraction || 0))
-                    color: modelData.color || Theme.accent
+                    color: modelData.color || Theme.accent.bg
                 }
             }
         }

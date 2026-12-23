@@ -2361,4 +2361,28 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("zero QML files assign Theme.accent QtObject directly without a color member (.bg/.fg/.pressed/.text/.highlight)", () => {
+        const bad: string[] = [];
+        const roots = [
+            "shell", "session", "kit", "settings", "files",
+            "activity-monitor", "calculator", "calendar", "disk-utility", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "textedit", "packaging/sddm-theme",
+        ];
+        for (const r of roots) {
+            const dir = join(ROOT, r);
+            if (!existsSync(dir)) continue;
+            for (const file of collectQml(dir)) {
+                const rel = relative(ROOT, file);
+                const lines = readFileSync(file, "utf8").split("\n");
+                lines.forEach((line, idx) => {
+                    if (line.trim().startsWith("//")) return;
+                    if (/\bTheme\.accent\b(?!\s*\.)/.test(line))
+                        bad.push(`${rel}:${idx + 1}: ${line.trim().slice(0, 100)}`);
+                });
+            }
+        }
+        expect(bad).toEqual([]);
+    });
 });

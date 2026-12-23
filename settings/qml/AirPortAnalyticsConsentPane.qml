@@ -94,7 +94,7 @@ Rectangle {
         text: root.matchNib ? "<LINK GOES HERE>" : "About Diagnostics & Privacy\u2026"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.matchNib ? root.labelColor : Theme.accent
+        color: root.matchNib ? root.labelColor : Theme.accent.bg
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor

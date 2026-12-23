@@ -107,7 +107,7 @@ Rectangle {
                     required property var modelData
                     width: ListView.view.width
                     height: 20
-                    color: root.selectedIndex === index ? Theme.accent : "transparent"
+                    color: root.selectedIndex === index ? Theme.accent.bg : "transparent"
                     Text {
                         x: 8
                         anchors.verticalCenter: parent.verticalCenter

@@ -29,7 +29,7 @@ Item {
         height: 16
         radius: 4.5
         color: root.checked
-               ? Theme.accent
+               ? Theme.accent.bg
                : (root.checkboxEnabled
                   ? (root.dark ? "#393838" : "#e6e6e6")
                   : (root.dark ? "#2f2d2d" : "#f2f2f2"))

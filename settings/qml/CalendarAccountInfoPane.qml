@@ -393,7 +393,7 @@ Rectangle {
         height: 14
         radius: 7
         color: root.availabilityMode === 0
-            ? Theme.accent
+            ? Theme.accent.bg
             : (root.dk ? "#393838" : "#e6e6e6")
 
         Rectangle {
@@ -440,7 +440,7 @@ Rectangle {
         height: 14
         radius: 7
         color: root.availabilityMode === 1
-            ? Theme.accent
+            ? Theme.accent.bg
             : (root.dk ? "#393838" : "#e6e6e6")
 
         Rectangle {

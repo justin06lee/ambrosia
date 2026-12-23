@@ -123,7 +123,7 @@ Item {
                     width: tableBody.width
                     height: index === 0 ? 19.5 : 20
                     color: (root.selectedIndex === index && index < root.services.length)
-                        ? Theme.accent
+                        ? Theme.accent.bg
                         : ((index % 2 === 0)
                             ? (root.dk ? "#1e1e1e" : "#ffffff")
                             : (root.dk ? "#2c2c2c" : "#f4f5f5"))

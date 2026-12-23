@@ -56,7 +56,7 @@ Rectangle {
             // Leading indicator pill (4pt wide at progress=0, scales with progress)
             var clamped = Math.max(0, Math.min(1, root.progress))
             var fillW = clamped > 0 ? Math.max(8, clamped * width) : 4
-            ctx.fillStyle = clamped > 0 ? Theme.accent : "#aaaaaa"
+            ctx.fillStyle = clamped > 0 ? Theme.accent.bg : "#aaaaaa"
             ctx.beginPath()
             ctx.roundedRect(0, 0, fillW, height, fillW < height ? fillW / 2 : 4, 4)
             ctx.fill()

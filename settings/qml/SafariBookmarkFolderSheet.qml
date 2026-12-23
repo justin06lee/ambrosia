@@ -62,7 +62,7 @@ Rectangle {
                 required property var modelData
                 width: ListView.view.width
                 height: 22
-                color: root.selectedCollection === index ? Theme.accent : "transparent"
+                color: root.selectedCollection === index ? Theme.accent.bg : "transparent"
                 Text {
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
@@ -93,7 +93,7 @@ Rectangle {
                 required property var modelData
                 width: ListView.view.width
                 height: 22
-                color: root.selectedFolder === index ? Theme.accent : "transparent"
+                color: root.selectedFolder === index ? Theme.accent.bg : "transparent"
                 Text {
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter

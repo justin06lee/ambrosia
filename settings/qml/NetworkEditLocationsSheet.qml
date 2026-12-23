@@ -62,7 +62,7 @@ Rectangle {
             model: root.locationsModel
             delegate: Rectangle {
                 width: ListView.view.width; height: 24
-                color: index === root.selectedIndex ? Theme.accent : "transparent"
+                color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
                 Text {
                     anchors.left: parent.left; anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter

@@ -57,7 +57,7 @@ Rectangle {
             width: Math.max(0, Math.min(parent.width - 2, (parent.width - 2) * root.usedFraction))
             height: parent.height - 2
             radius: 3
-            color: Theme.accent
+            color: Theme.accent.bg
         }
 
         Text {

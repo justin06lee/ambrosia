@@ -68,7 +68,7 @@ Item {
                     y: index * 26
                     width: 517
                     height: 26
-                    color: (index === root.selectedIndex) ? Theme.accent : (index % 2 === 0 ? root.rowEven : root.rowOdd)
+                    color: (index === root.selectedIndex) ? Theme.accent.bg : (index % 2 === 0 ? root.rowEven : root.rowOdd)
 
                     Text {
                         visible: index < root.items.length

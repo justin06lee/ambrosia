@@ -51,7 +51,7 @@ Rectangle {
                 required property var modelData
                 width: ListView.view.width
                 height: 24
-                color: index === root.selectedIndex ? Theme.accent : "transparent"
+                color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -83,7 +83,7 @@ Rectangle {
         radius: 6
         readonly property bool canChoose: root.selectedIndex >= 0 && root.selectedIndex < root.items.length
         color: canChoose
-               ? (chooseArea.pressed ? "#0062cc" : Theme.accent)
+               ? (chooseArea.pressed ? "#0062cc" : Theme.accent.bg)
                : (root.dark ? "#2d2b2b" : "#f5f5f5")
 
         Text {

@@ -144,7 +144,7 @@ Item {
                     width: tableBody.width
                     height: index === 0 ? 23.5 : 24
                     color: (root.selectedIndex === index && index < root.rules.length)
-                        ? Theme.accent
+                        ? Theme.accent.bg
                         : (evenRow
                             ? (root.dk ? "#1e1e1e" : "#ffffff")
                             : (root.dk ? "#292929" : "#f4f5f5"))
@@ -177,7 +177,7 @@ Item {
                                 height: 14
                                 radius: 4
                                 color: (index < root.rules.length && root.rules[index].enabled)
-                                    ? Theme.accent
+                                    ? Theme.accent.bg
                                     : (root.dk ? "#343434" : "#dedede")
                                 MouseArea {
                                     anchors.fill: parent

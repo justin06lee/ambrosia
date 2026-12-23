@@ -97,7 +97,7 @@ Item {
                     width: tableBody.width
                     height: 18
                     color: (root.selectedIndex === index && index < root.items.length)
-                        ? Theme.accent
+                        ? Theme.accent.bg
                         : ((index % 2 === 0)
                             ? (root.dk ? "#1e1e1e" : "#ffffff")
                             : (root.dk ? "#292929" : "#f4f5f5"))

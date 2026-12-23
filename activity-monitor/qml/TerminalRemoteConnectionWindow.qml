@@ -81,7 +81,7 @@ Rectangle {
             delegate: Rectangle {
                 width: 190
                 height: 20
-                color: index === root.selectedService ? Theme.accent : "transparent"
+                color: index === root.selectedService ? Theme.accent.bg : "transparent"
                 Text {
                     x: 6
                     anchors.verticalCenter: parent.verticalCenter
@@ -103,7 +103,7 @@ Rectangle {
             delegate: Rectangle {
                 width: 191
                 height: 20
-                color: index === root.selectedServer ? Theme.accent : "transparent"
+                color: index === root.selectedServer ? Theme.accent.bg : "transparent"
                 Text {
                     x: 6
                     anchors.verticalCenter: parent.verticalCenter

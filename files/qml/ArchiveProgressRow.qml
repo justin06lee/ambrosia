@@ -52,7 +52,7 @@ Rectangle {
                 ? Math.max(6, Math.min(parent.width, parent.width * root.progress))
                 : 6
             height: 6; radius: 3
-            color: root.progress > 0 ? Theme.accent : "#aaaaaa"
+            color: root.progress > 0 ? Theme.accent.bg : "#aaaaaa"
         }
     }
 

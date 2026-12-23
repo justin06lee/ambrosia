@@ -30,7 +30,7 @@ Rectangle {
         x: 3; y: 0; width: 150; height: 179; radius: 10
         color: root.cardFill
         border.width: root.selected ? 2 : 0
-        border.color: Theme.accent
+        border.color: Theme.accent.bg
 
         Canvas {
             id: emblem

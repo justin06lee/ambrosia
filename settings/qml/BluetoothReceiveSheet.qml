@@ -64,7 +64,7 @@ Rectangle {
         Rectangle {
             x: 0; y: 0; height: 6; radius: 3
             width: root.progress > 0 ? Math.max(6, Math.min(235, 235 * root.progress)) : 3
-            color: root.progress > 0 ? Theme.accent : "#aaaaaa"
+            color: root.progress > 0 ? Theme.accent.bg : "#aaaaaa"
         }
     }
 

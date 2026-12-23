@@ -23,7 +23,7 @@ Rectangle {
     readonly property color segFill: dark ? "#353333" : "#ebebeb"
     readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
     readonly property color glyphColor: dark ? "#e0e0e0" : "#242424"
-    readonly property color selBg: Theme.accent
+    readonly property color selBg: Theme.accent.bg
 
     ListView {
         x: 0; y: 10; width: 320; height: 257

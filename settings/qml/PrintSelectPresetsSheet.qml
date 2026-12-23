@@ -48,7 +48,7 @@ Rectangle {
                     required property var modelData
                     width: 380; height: 21
                     color: root.selectedIndex === index
-                           ? Theme.accent
+                           ? Theme.accent.bg
                            : "transparent"
                     Text {
                         x: 8; anchors.verticalCenter: parent.verticalCenter

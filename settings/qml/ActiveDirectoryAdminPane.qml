@@ -43,7 +43,7 @@ Item {
             height: 16
             radius: 5
             color: root.preferDomainServer
-                ? Theme.accent
+                ? Theme.accent.bg
                 : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
@@ -147,7 +147,7 @@ Item {
             height: 16
             radius: 5
             color: root.allowAdminBy
-                ? Theme.accent
+                ? Theme.accent.bg
                 : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
@@ -301,7 +301,7 @@ Item {
             height: 16
             radius: 5
             color: root.allowAnyForestDomain
-                ? Theme.accent
+                ? Theme.accent.bg
                 : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {

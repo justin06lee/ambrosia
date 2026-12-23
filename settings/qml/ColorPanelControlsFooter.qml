@@ -280,7 +280,7 @@ Item {
             width: 17; height: 17; radius: 4
             color: "transparent"
             border.width: 1
-            border.color: root.selectedSwatch === index ? Theme.accent : (root.isDark ? "#5a5959" : "#bdbdbd")
+            border.color: root.selectedSwatch === index ? Theme.accent.bg : (root.isDark ? "#5a5959" : "#bdbdbd")
 
             MouseArea {
                 anchors.fill: parent
