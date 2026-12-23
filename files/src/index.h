@@ -34,6 +34,7 @@ public:
         QStringList words; // every one must be in the name (folded)
         QString scope;     // a folder's path: only items under it; empty for the home
         QString tag;       // items with this tag, instead of words
+        bool all = false;  // return all entries under scope (for Kind-only Smart Folders)
         int limit = 10000; // the most paths returned (the best matches)
     };
     struct Result {

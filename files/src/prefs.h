@@ -36,6 +36,8 @@ class Prefs : public QObject
     Q_PROPERTY(QStringList sidebarItems READ sidebarItems NOTIFY sidebarChanged)
     // User-pinned custom sidebar folders (File ▸ Add to Sidebar, ⌃⌘T).
     Q_PROPERTY(QStringList customFavorites READ customFavorites NOTIFY sidebarChanged)
+    // User-saved Smart Folders (File ▸ New Smart Folder / ScopeBar Save).
+    Q_PROPERTY(QVariantList smartFolders READ smartFolders NOTIFY sidebarChanged)
     Q_PROPERTY(bool showAllExtensions READ showAllExtensions WRITE setShowAllExtensions NOTIFY changed)
     Q_PROPERTY(bool warnExtension READ warnExtension WRITE setWarnExtension NOTIFY changed)
     Q_PROPERTY(bool warnRemoveICloud READ warnRemoveICloud WRITE setWarnRemoveICloud NOTIFY changed)
@@ -80,6 +82,9 @@ public:
     Q_INVOKABLE bool hasCustomFavorite(const QUrl &url) const;
     Q_INVOKABLE void addCustomFavorite(const QUrl &url);
     Q_INVOKABLE void removeCustomFavorite(const QUrl &url);
+    QVariantList smartFolders() const;
+    Q_INVOKABLE void addSmartFolder(const QString &name, const QUrl &url);
+    Q_INVOKABLE void removeSmartFolder(const QUrl &url);
 
     bool desktopHardDisks() const;
     void setDesktopHardDisks(bool on);

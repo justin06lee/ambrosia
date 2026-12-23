@@ -411,16 +411,63 @@ Window {
     }
     function searchTarget() {
         const words = ((searchToken ? searchToken.text + " " : "") + searchText).trim();
-        if (words === "")
+        if (words === "" && searchKind === "any")
             return "";
-        let target = "search:?q=" + encodeURIComponent(words);
+        const params = [];
+        if (words !== "")
+            params.push("q=" + encodeURIComponent(words));
         if (searchScope === "folder" && searchFolder.toString().startsWith("file:"))
-            target += "&in=" + encodeURIComponent(searchFolder.toString());
-        if (searchToken)
-            target += "&mode=" + searchToken.mode;
+            params.push("in=" + encodeURIComponent(searchFolder.toString()));
+        if (searchToken && words !== "")
+            params.push("mode=" + searchToken.mode);
         if (searchKind !== "any")
-            target += "&kind=" + searchKind;
-        return target;
+            params.push("kind=" + searchKind);
+        return "search:?" + params.join("&");
+    }
+    function newSmartFolder() {
+        if (isPanel)
+            return;
+        searchFolder = local ? url : Places.place("home");
+        searchScope = "computer";
+        searchToken = null;
+        searchText = "";
+        searchKind = "document";
+        searchOpen = true;
+        keepSearch = true;
+        go(Qt.url("search:?kind=document&title=" + encodeURIComponent("New Smart Folder")));
+        keepSearch = false;
+        toolbar.focusSearch();
+    }
+    property bool saveSearchOpen: false
+    function openSaveSearch() {
+        if (isPanel || !searching)
+            return;
+        const words = ((searchToken ? searchToken.text + " " : "") + searchText).trim();
+        const kindLabel = searchKind !== "any" ? (searchKind.charAt(0).toUpperCase() + searchKind.slice(1) + "s") : "";
+        saveSearchName.text = words !== "" ? words : (kindLabel !== "" ? ("All " + kindLabel) : "New Smart Folder");
+        saveSearchAcc.addToSidebar = true;
+        saveSearchOpen = true;
+        saveSearchName.forceActiveFocus();
+        saveSearchName.selectAll();
+    }
+    function commitSaveSearch() {
+        const clean = saveSearchName.text.trim();
+        if (clean === "")
+            return;
+        let base = searchTarget();
+        if (base === "")
+            base = url.toString();
+        // Replace or append title= so the Smart Folder displays its saved name.
+        const cleaned = base.replace(/([?&])title=[^&]*/g, "$1").replace(/[?&]+$/, "");
+        const sep = cleaned.includes("?") ? "&" : "?";
+        const savedUrl = Qt.url(cleaned + sep + "title=" + encodeURIComponent(clean));
+        if (saveSearchAcc.addToSidebar)
+            Prefs.addSmartFolder(clean, savedUrl);
+        saveSearchOpen = false;
+        keepSearch = true;
+        replaceWith(savedUrl);
+        keepSearch = false;
+        focusResults();
     }
     function backToFolder() {
         keepSearch = true;
@@ -1419,9 +1466,12 @@ Window {
         }
         if (u.toString().startsWith("file://"))
             rows.push({ text: "Get Info", run: () => App.openInfo(u) });
-        if (placeItem.custom === true) {
+        if (placeItem.custom === true || placeItem.smart === true) {
             if (rows.length > 0) rows.push({ separator: true });
-            rows.push({ text: "Remove from Sidebar", run: () => Prefs.removeCustomFavorite(u) });
+            rows.push({
+                text: "Remove from Sidebar",
+                run: () => placeItem.smart === true ? Prefs.removeSmartFolder(u) : Prefs.removeCustomFavorite(u)
+            });
         }
         if (rows.length === 0)
             return;
@@ -1935,6 +1985,96 @@ Window {
             finder: win
             onReplaced: win.panelAccepted([Qt.url(win.url.toString().replace(/\/+$/, "") + "/" + encodeURIComponent(name))], win.panelFilter)
         }
+        // macOS Finder Save Smart Folder sheet (0 px when closed).
+        Item {
+            id: saveSearchSheet
+            visible: win.saveSearchOpen
+            anchors.fill: parent
+            z: 4
+            Rectangle {
+                anchors.fill: parent
+                color: Qt.rgba(0, 0, 0, 0.25)
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: win.saveSearchOpen = false
+                }
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 380
+                height: 176
+                radius: 14
+                color: Finder.dark ? "#242222" : "#ffffff"
+                border.width: 1
+                border.color: Finder.dark ? "#464341" : "#d4d4d4"
+                MouseArea { anchors.fill: parent }
+                Column {
+                    anchors.fill: parent
+                    anchors.margins: 18
+                    spacing: 12
+                    Label {
+                        text: "Save Smart Folder"
+                        font.pixelSize: 13
+                        font.weight: 700
+                        color: Theme.color.label.primary
+                    }
+                    Row {
+                        width: parent.width
+                        spacing: 10
+                        Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Save As:"
+                            font.pixelSize: 12
+                            color: Theme.color.label.secondary
+                        }
+                        Rectangle {
+                            width: parent.width - 62
+                            height: 26
+                            radius: 6
+                            color: Finder.dark ? "#1b1a19" : "#f5f5f5"
+                            border.width: 1
+                            border.color: saveSearchName.activeFocus ? Theme.accent.bg : (Finder.dark ? "#454342" : "#cccccc")
+                            TextInput {
+                                id: saveSearchName
+                                anchors.fill: parent
+                                anchors.leftMargin: 8
+                                anchors.rightMargin: 8
+                                verticalAlignment: TextInput.AlignVCenter
+                                clip: true
+                                font.family: Theme.uiFont
+                                font.pixelSize: 12
+                                color: Theme.color.label.primary
+                                selectionColor: Theme.textHighlight
+                                selectedTextColor: Theme.color.label.primary
+                                selectByMouse: true
+                                renderType: Text.NativeRendering
+                                Keys.onReturnPressed: win.commitSaveSearch()
+                                Keys.onEnterPressed: win.commitSaveSearch()
+                                Keys.onEscapePressed: win.saveSearchOpen = false
+                            }
+                        }
+                    }
+                    SaveSearchAccessory {
+                        id: saveSearchAcc
+                        dark: Finder.dark
+                    }
+                    Row {
+                        anchors.right: parent.right
+                        spacing: 8
+                        PushButton {
+                            text: "Cancel"
+                            onClicked: win.saveSearchOpen = false
+                        }
+                        PushButton {
+                            text: "Save"
+                            primary: true
+                            enabled: saveSearchName.text.trim() !== ""
+                            onClicked: win.commitSaveSearch()
+                        }
+                    }
+                }
+            }
+        }
 
         // Resizing by the edges and corners.
         Repeater {
@@ -2087,6 +2227,7 @@ Window {
         case Qt.Key_N:
             if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.MetaModifier))
                 win.act("newFolderWithSelection", win.newFolderWithSelection);
+            else if (ctrl && alt && !win.isPanel) win.act("newSmartFolder", win.newSmartFolder);
             else if (ctrl && shift) win.act("newFolder", win.newFolder);
             else if (ctrl && !win.isPanel) win.act("new", () => App.openWindow(Prefs.newWindowUrl));
             break;

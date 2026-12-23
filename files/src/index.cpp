@@ -593,6 +593,12 @@ Index::Result search(const Tree &t, const Index::Query &q, quint32 scope)
                 best.push_back(e);
                 ++result.total;
             }
+    } else if (q.all && q.words.isEmpty()) {
+        for (quint32 e = 1; e < t.size() && best.size() < limit; ++e)
+            if (!(t.flags[e] & IsGone) && inScope(e)) {
+                best.push_back(e);
+                ++result.total;
+            }
     } else {
         std::vector<std::string> words;
         for (const QString &w : q.words)
