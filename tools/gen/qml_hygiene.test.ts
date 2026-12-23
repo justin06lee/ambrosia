@@ -2022,4 +2022,88 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("Ambrosia 353-file icon theme expansion, Finder Go Network/iCloud, Settings chrome/tiles, 100% TrafficLights, Spotlight lookups & Shell MenuBar/Popover/NC FKA/AT-SPI stay wired (R2221–R2229)", () => {
+        const missing: string[] = [];
+
+        // R2221, R2223, R2229: 18 new app icons, 4 MIME icons, 4 hardware device icons (20 total)
+        const iconsSrc = readFileSync(join(ROOT, "design/icons.ts"), "utf8");
+        for (const sym of [
+            "org.kde.kwalletmanager", "org.kde.krecorder", "org.gnome.Maps", "foliate", "org.gnome.Podcasts",
+            "vlc", "org.kde.krdc", "org.kde.kdenlive", "web-browser", "visual-studio-code",
+            "libreoffice-calc", "libreoffice-writer", "libreoffice-impress", "org.kde.krita",
+            "pamac-manager", "virt-manager", "steam", "audacity",
+            "model-gltf-binary", "application-x-desktop", "application-wasm", "application-geo+json",
+            "input-gaming", "camera-web", "audio-card", "drive-multidisk",
+        ]) {
+            if (!iconsSrc.includes(sym))
+                missing.push(`design/icons.ts missing ${sym}`);
+        }
+
+        // R2222: Finder Go > Network (⇧⌘K, remote:/) & iCloud Drive (⇧⌘I) + SavePanel ⇧⌘I
+        const placesCpp = readFileSync(join(ROOT, "files/src/places.cpp"), "utf8");
+        if (!placesCpp.includes('remote:/'))
+            missing.push("files/src/places.cpp missing remote:/ network place");
+        const filesMenu = readFileSync(join(ROOT, "files/qml/MenuBar.qml"), "utf8");
+        if (!filesMenu.includes('text: "Network"') || !filesMenu.includes('text: "iCloud Drive"'))
+            missing.push("files/qml/MenuBar.qml missing Go > Network or iCloud Drive");
+        const finderWin = readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8");
+        if (!finderWin.includes('s.startsWith("remote:")') || !finderWin.includes('win.goPlace("icloud")'))
+            missing.push("files/qml/FinderWindow.qml missing Network title or ⇧⌘I/⇧⌘K shortcuts");
+        const savePanel = readFileSync(join(ROOT, "kit/SavePanel.qml"), "utf8");
+        if (!savePanel.includes("Qt.Key_I"))
+            missing.push("kit/SavePanel.qml missing ⇧⌘I iCloud Drive shortcut");
+
+        // R2224 & R2227: System Settings core chrome & radio/tile selectors FKA + AT-SPI
+        for (const rel of [
+            "settings/qml/NavRow.qml", "settings/qml/ServiceRow.qml", "settings/qml/Sidebar.qml",
+            "settings/qml/RadioRow.qml", "settings/qml/AppearanceTile.qml", "settings/qml/WallpaperTile.qml",
+            "settings/qml/AppearancePage.qml", "settings/qml/DisplaysPage.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab") || !src.includes("Accessible.role"))
+                missing.push(`${rel} missing FKA activeFocusOnTab or Accessible.role`);
+        }
+        for (const rel of ["settings/qml/SearchField.qml", "settings/qml/PopupMenu.qml", "settings/qml/TrafficLights.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Accessible.role"))
+                missing.push(`${rel} missing Accessible.role`);
+        }
+
+        // R2225: 100% OS-wide TrafficLights, PanelBar & Kit utility windows AT-SPI Close/Minimize/Zoom
+        for (const rel of [
+            "activity-monitor/qml/TrafficLights.qml", "calendar/qml/TrafficLights.qml",
+            "disk-utility/qml/TrafficLights.qml", "files/qml/TrafficLights.qml",
+            "fontbook/qml/TrafficLights.qml", "mail/qml/TrafficLights.qml",
+            "messages/qml/TrafficLights.qml", "music/qml/TrafficLights.qml",
+            "notes/qml/TrafficLights.qml", "photos/qml/TrafficLights.qml",
+            "preview-app/qml/TrafficLights.qml", "reminders/qml/TrafficLights.qml",
+            "textedit/qml/TrafficLights.qml", "textedit/qml/PanelBar.qml",
+            "kit/AboutWindow.qml", "kit/SpellingWindow.qml", "kit/SubstitutionsWindow.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Accessible.Button"))
+                missing.push(`${rel} missing AT-SPI Accessible.Button`);
+        }
+
+        // R2226: Spotlight umask, pitch/MIDI/Hz, fuel economy, periodic elements & IATA airports
+        const spotConv = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        for (const marker of ["umaskM", "noteToMidiM", "midiM", "hzNoteM", "mpgToLM", "elemM", "iataM"]) {
+            if (!spotConv.includes(marker))
+                missing.push(`shell/search_convert.mjs missing ${marker}`);
+        }
+
+        // R2228: Shell MenuBar landmarks, StatusPopover PillSwitch FKA/CheckBox & NC controls
+        const mb = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        if (!mb.includes("Accessible.MenuBar") || !mb.includes("Accessible.ToolBar"))
+            missing.push("shell/MenuBar.qml missing AT-SPI MenuBar/ToolBar landmarks");
+        const sp = readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8");
+        if (!sp.includes("Accessible.CheckBox") || !sp.includes("activeFocusOnTab"))
+            missing.push("shell/StatusPopover.qml PillSwitch missing FKA or Accessible.CheckBox");
+        const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        if (!nc.includes("Resume timer") || !nc.includes("Done editing widgets"))
+            missing.push("shell/NotificationCenter.qml missing timer/Edit Widgets AT-SPI or FKA");
+
+        expect(missing).toEqual([]);
+    });
 });
