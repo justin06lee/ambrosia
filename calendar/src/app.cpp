@@ -879,7 +879,15 @@ QVariantList App::read(const QStringList &paths) const
 {
     QVariantList files;
     for (const QString &path : paths) {
-        const QVariantMap file = readFile(QUrl::fromLocalFile(QFileInfo(path).absoluteFilePath()));
+        if (path.startsWith(QLatin1String("webcal://"), Qt::CaseInsensitive)
+            || path.startsWith(QLatin1String("webcals://"), Qt::CaseInsensitive)) {
+            files.append(QVariantMap{{QStringLiteral("subscribeUrl"), path}});
+            continue;
+        }
+        const QUrl u = QUrl::fromUserInput(path, QDir::currentPath(), QUrl::AssumeLocalFile);
+        if (!u.isLocalFile())
+            continue;
+        const QVariantMap file = readFile(QUrl::fromLocalFile(QFileInfo(u.toLocalFile()).absoluteFilePath()));
         if (!file.isEmpty())
             files.append(file);
     }

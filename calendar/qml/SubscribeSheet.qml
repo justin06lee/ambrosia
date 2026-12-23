@@ -38,13 +38,15 @@ Item {
         }
     }
 
-    function open() {
+    function open(initialUrl) {
         abortPending();
-        urlInput.text = "";
+        urlInput.text = initialUrl ? String(initialUrl) : "";
         checking = false;
         errorText = "";
         visible = true;
         urlInput.forceActiveFocus();
+        if (urlInput.text !== "")
+            urlInput.selectAll();
     }
 
     function dismiss() {

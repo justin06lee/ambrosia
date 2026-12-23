@@ -16,6 +16,7 @@
 #include <QQmlApplicationEngine>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QUrl>
 
 int main(int argc, char *argv[])
 {
@@ -57,8 +58,11 @@ int main(int argc, char *argv[])
     options.grab = parser.value(grab);
     options.active = parser.isSet(active);
     options.view = parser.value(view);
-    for (const QString &file : parser.positionalArguments())
-        options.files.append(QFileInfo(file).absoluteFilePath());
+    for (const QString &file : parser.positionalArguments()) {
+        const QUrl u = QUrl::fromUserInput(file, QDir::currentPath(), QUrl::AssumeLocalFile);
+        if (u.isLocalFile())
+            options.files.append(QFileInfo(u.toLocalFile()).absoluteFilePath());
+    }
 
     // One Photos over the usual library: a second launch brings the first
     // forward (with its activation token and its files) and leaves. One

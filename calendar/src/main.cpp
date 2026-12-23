@@ -16,6 +16,7 @@
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QTimer>
+#include <QUrl>
 
 // The icon that says today's date, as the Dock's tile does (the theme has
 // a tile for each day of a month; one without them gives the plain one).
@@ -104,8 +105,16 @@ int main(int argc, char *argv[])
     options.view = parser.value(view);
     options.day = parser.value(day);
     options.newEvent = parser.isSet(newEv);
-    for (const QString &file : parser.positionalArguments())
-        options.files.append(QFileInfo(file).absoluteFilePath());
+    for (const QString &file : parser.positionalArguments()) {
+        if (file.startsWith(QLatin1String("webcal://"), Qt::CaseInsensitive)
+            || file.startsWith(QLatin1String("webcals://"), Qt::CaseInsensitive)) {
+            options.files.append(file.trimmed());
+            continue;
+        }
+        const QUrl u = QUrl::fromUserInput(file, QDir::currentPath(), QUrl::AssumeLocalFile);
+        if (u.isLocalFile())
+            options.files.append(QFileInfo(u.toLocalFile()).absoluteFilePath());
+    }
     const QString root = parser.isSet(store) ? QDir(parser.value(store)).absolutePath() : QString();
     // (One on a store of its own reads no reminders unless told where.)
     options.reminders = parser.isSet(reminders) ? QDir(parser.value(reminders)).absolutePath() : QString();

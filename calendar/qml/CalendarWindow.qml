@@ -874,6 +874,10 @@ Window {
     function takeIn(files) {
         let last = null;
         for (const file of Array.from(files)) {
+            if (file.subscribeUrl) {
+                subscribeSheet.open(file.subscribeUrl);
+                continue;
+            }
             const read = Logic.parseCalendar(file.text, file.name, Date.now());
             if (file.subscriptionUrl)
                 read.subscriptionUrl = file.subscriptionUrl;
