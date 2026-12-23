@@ -57,6 +57,7 @@ public:
     Q_INVOKABLE QVariantList pinnedChats() const;
     Q_INVOKABLE void toggleUnread(const QString &guid);
     Q_INVOKABLE void deleteChat(const QString &guid);
+    Q_INVOKABLE void deleteMessage(const QString &messageGuid);
     Q_INVOKABLE QVariantList filteredChats(const QString &query) const;
     Q_INVOKABLE QVariantMap activeChat() const;
     Q_INVOKABLE QVariantList searchContacts(const QString &query) const;
