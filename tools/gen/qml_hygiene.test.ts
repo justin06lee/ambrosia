@@ -3262,8 +3262,9 @@ describe("QML runtime hygiene", () => {
             missing.push("shell/Apps.qml missing activeFullScreenOn clear on !index.valid");
         if (!readFileSync(join(ROOT, "shell/Wallpaper.qml"), "utf8").includes("Settings.reduceMotion ? 0 : 400"))
             missing.push("shell/Wallpaper.qml missing reduceMotion crossfade gate");
-        if (!readFileSync(join(ROOT, "shell/Hud.qml"), "utf8").includes("if (!Settings.uiSoundEffects)"))
-            missing.push("shell/Hud.qml missing Settings.uiSoundEffects volume pop gate");
+        if (!readFileSync(join(ROOT, "shell/Hud.qml"), "utf8").includes('Session.sound("audio-volume-change")')
+            || !readFileSync(join(ROOT, "shell/Session.qml"), "utf8").includes("!session.volumeFeedback"))
+            missing.push("shell/Hud.qml or Session.qml missing volumeFeedback audio-volume-change gate");
 
         // R2362: DesktopIcons/Stack atomic zip & reload race, SDDM/LockScreen integer pixelSize & Focus expiry
         const deskQml = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");

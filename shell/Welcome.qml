@@ -46,7 +46,7 @@ PanelWindow {
     ]
     readonly property QtObject size: Theme.size.welcome
     // Installed beside the shell; AMBROSIA_WALLPAPERS points a dev checkout elsewhere.
-    readonly property string pictures: "file://" + (Quickshell.env("AMBROSIA_WALLPAPERS") || Quickshell.shellDir + "/../wallpapers")
+    readonly property string pictures: FileKinds.url(Quickshell.env("AMBROSIA_WALLPAPERS") || (Quickshell.shellDir + "/../wallpapers"))
 
     function choose(look) {
         if (look === "auto")
@@ -56,7 +56,8 @@ PanelWindow {
     }
     function step(by) {
         const at = looks.findIndex(look => look.key === Settings.appearance);
-        choose(looks[Math.max(0, Math.min(looks.length - 1, at + by))].key);
+        const idx = at < 0 ? 0 : at;
+        choose(looks[Math.max(0, Math.min(looks.length - 1, idx + by))].key);
     }
     function next() {
         if (page < 2) {

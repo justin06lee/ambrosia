@@ -175,14 +175,20 @@ ShellRoot {
     IpcHandler {
         target: "shell"
 
+        function primaryScreen() {
+            return (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null;
+        }
         function search(): void {
-            Popups.toggleSearch(Quickshell.screens[0]);
+            const s = primaryScreen();
+            if (s) Popups.toggleSearch(s);
         }
         function controlCenter(): void {
-            Popups.toggleControlCenter(Quickshell.screens[0]);
+            const s = primaryScreen();
+            if (s) Popups.toggleControlCenter(s);
         }
         function notificationCenter(): void {
-            Popups.toggleNotificationCenter(Quickshell.screens[0]);
+            const s = primaryScreen();
+            if (s) Popups.toggleNotificationCenter(s);
         }
         function quickNote(): void {
             Session.run(["ambrosia-notes", "--quicknote"]);
@@ -191,21 +197,26 @@ ShellRoot {
             Quickshell.execDetached(["kscreen-doctor", "--dpms", "off"]);
         }
         function forceQuit(): void {
-            Popups.toggleForceQuit(Quickshell.screens[0]);
+            const s = primaryScreen();
+            if (s) Popups.toggleForceQuit(s);
         }
         // ⇧⌘Q: the Ambrosia menu's Log Out…, asked the same way.
         function logOut(): void {
-            Session.askLogOut(Quickshell.screens[0]);
+            const s = primaryScreen();
+            if (s) Session.askLogOut(s);
         }
         // ⌃⌘Space: the emoji picker, on the screen the app in front is on.
         function emoji(): void {
-            Popups.toggleEmoji(Quickshell.screens[0]);
+            const s = primaryScreen();
+            if (s) Popups.toggleEmoji(s);
         }
         // Globe / Fn key (System Settings ▸ Keyboard ▸ "Press 🌐 key to").
         function globe(): void {
             const act = Settings.globeKeyAction;
-            if (act === "emoji") Popups.toggleEmoji(Quickshell.screens[0]);
-            else if (act === "input") InputSources.next();
+            if (act === "emoji") {
+                const s = primaryScreen();
+                if (s) Popups.toggleEmoji(s);
+            } else if (act === "input") InputSources.next();
             else if (act === "dictation") Session.settings("keyboard");
         }
         // The welcome a new account gets, again.
@@ -228,7 +239,8 @@ ShellRoot {
         // it: opens the visual macOS 26 Liquid Glass Move & Resize tile popover.
         function windowMenu(x: int, y: int): void {
             const window = Apps.focusedWindow();
-            const screen = Quickshell.screens.find(s => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height) ?? Quickshell.screens[0];
+            const screen = Quickshell.screens.find(s => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height) ?? primaryScreen();
+            if (!screen) return;
             Popups.openTilePopover(screen, window, x - screen.x, y - screen.y - Settings.menuBarHeight);
         }
         // Frameless Wayland native apps don't know their global window origin,
