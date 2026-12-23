@@ -82,7 +82,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Filter Processes"; shortcut: "Ctrl+Alt+F"; onTriggered: bar.monitor.act("filter", bar.monitor.filter) }
         Platform.MenuItem { text: "Inspect Process"; shortcut: "Ctrl+I"; enabled: bar.monitor.selected >= 0; onTriggered: bar.monitor.act("inspect", bar.monitor.inspectSelected) }
-        Platform.MenuItem { text: "Sample Process"; enabled: bar.monitor.selected > 0; onTriggered: bar.monitor.act("sample", bar.monitor.sampleSelected) }
+        Platform.MenuItem { text: "Sample Process"; enabled: bar.monitor.selected >= 0; onTriggered: bar.monitor.act("sample", bar.monitor.sampleSelected) }
         Platform.MenuItem { text: "Run Spindump"; shortcut: "Ctrl+Alt+Shift+S"; onTriggered: bar.monitor.act("spindump", bar.monitor.runSpindump) }
         Platform.MenuItem { text: "Run System Diagnostics…"; onTriggered: bar.monitor.act("diagnostics", bar.monitor.runDiagnostics) }
         Menu {

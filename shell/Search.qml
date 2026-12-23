@@ -22,6 +22,18 @@ PanelWindow {
     readonly property bool open: Popups.searchOpen && Popups.searchScreen === home
     property string query: ""
     property int current: 0
+    // macOS 27 Spotlight Scope Modes: "" (All) | "apps" (⌘1) | "files" (⌘2) | "actions" (⌘3) | "clipboard" (⌘4)
+    property string scopeMode: ""
+    readonly property string scopeLabel:
+        scopeMode === "apps" ? "Apps"
+        : scopeMode === "files" ? "Files"
+        : scopeMode === "actions" ? "Actions"
+        : scopeMode === "clipboard" ? "Clipboard"
+        : ""
+    function toggleScope(mode) {
+        scopeMode = scopeMode === mode ? "" : mode;
+        current = 0;
+    }
     // Persisted history of submitted queries (press Up on empty input to recall;
     // cleared via System Settings ▸ Spotlight ▸ Delete Search History…).
     readonly property var recentQueries: Array.from(Settings.searchHistory ?? [])
@@ -327,9 +339,90 @@ PanelWindow {
     // picture where a file has a thumbnail.
     readonly property var results: {
         const q = query.trim().toLowerCase();
-        if (q === "") return [];
+        const scope = search.scopeMode;
+        if (q === "" && scope === "") return [];
         const off = Settings.searchOff;
         const found = [];
+        // Dedicated macOS 27 Spotlight Scope Modes (⌘1 Apps, ⌘2 Files, ⌘3 Actions, ⌘4 Clipboard).
+        if (scope === "clipboard") {
+            if (!off.includes("clipboard")) {
+                const clipHits = ClipHist.searchClips(ClipboardHistory.entries, q === "" ? "clip" : ("clip " + query.trim()), Date.now());
+                for (const c of clipHits.items) {
+                    found.push({
+                        name: c.preview,
+                        copyValue: c.text,
+                        detail: c.detail,
+                        icon: "edit-paste",
+                        category: "Clipboard",
+                        rank: c.rank,
+                        open: () => {
+                            Session.copyText(c.text);
+                            ClipboardHistory.record(c.text);
+                        }
+                    });
+                }
+            }
+            return found.slice(0, maxRows);
+        }
+        if (scope === "actions") {
+            for (const act of actions) {
+                const name = act.title.toLowerCase();
+                const rank = q === "" ? 2 : score(q, name, [name].concat(act.keywords));
+                if (q === "" || rank > 0)
+                    found.push({ name: act.title, detail: act.detail, quickKey: act.quickKey || "", icon: act.icon, category: "Actions", rank: rank + (act.quickKey ? 0.1 : 0), open: act.run });
+            }
+            found.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
+            return found.slice(0, maxRows);
+        }
+        if (scope === "apps") {
+            for (const entry of off.includes("apps") ? [] : DesktopEntries.applications.values) {
+                if (entry.noDisplay) continue;
+                const name = entry.name.toLowerCase();
+                const rank = q === "" ? 1 : score(q, name, [name, entry.genericName.toLowerCase()].concat(entry.keywords.map(k => k.toLowerCase())));
+                if (q === "" || rank > 0)
+                    found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, category: "Applications", app: true, rank, open: () => Session.launch(entry.id) });
+            }
+            found.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
+            return found.slice(0, maxRows);
+        }
+        if (scope === "files") {
+            if (q === "") return [];
+            const directPath = (off.includes("files") && off.includes("folders")) ? null : Convert.parseFilePath(query.trim(), homeDir);
+            if (directPath !== null) {
+                const looksFile = directPath.name.includes(".") && !directPath.name.startsWith(".");
+                found.push({
+                    name: directPath.name,
+                    detail: directPath.display,
+                    path: directPath.path,
+                    copyValue: directPath.path,
+                    dir: !looksFile,
+                    icon: looksFile ? "ambrosia-document" : "ambrosia-folder",
+                    fallback: looksFile ? "text-x-generic" : "folder",
+                    category: looksFile ? "Files" : "Folders",
+                    rank: 8.8,
+                    open: () => Session.open(directPath.path)
+                });
+            }
+            const words = wanted.split(/\s+/);
+            let shown = 0;
+            for (const file of files) {
+                const name = file.path.slice(file.path.lastIndexOf("/") + 1), folded = fold(name);
+                if (shown === maxRows || off.includes(file.dir ? "folders" : "files") || !words.every(word => folded.includes(word))) continue;
+                const fk = file.dir ? "Folders" : kindOf(name);
+                if (!file.dir && off.includes("files:" + fk)) continue;
+                const cat = file.dir ? "Folders"
+                    : fk === "developer" ? "Developer"
+                    : fk === "documents" ? "Documents"
+                    : fk === "images" ? "Images"
+                    : fk === "pdfs" ? "PDF Documents"
+                    : "Files";
+                found.push({ name, detail: where(file.path.slice(file.path.lastIndexOf("/"))), picture: file.thumb, path: file.path,
+                    icon: file.dir ? "ambrosia-folder" : "ambrosia-document", fallback: file.dir ? "folder" : "text-x-generic",
+                    category: cat, rank: Math.max(1, score(wanted, folded, [folded])) - 0.25 - shown++ / 1000, open: () => Session.open(file.path) });
+            }
+            found.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
+            return found.slice(0, maxRows);
+        }
         const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim(), currencyRates, { temperature: Settings.regionTemperature, measurement: Settings.regionMeasurement });
         if (conv !== null)
             found.push({ name: conv.answer, copyValue: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Session.copyText(conv.answer); } });
@@ -543,6 +636,7 @@ PanelWindow {
     onOpenChanged: {
         query = "";
         field.text = "";
+        scopeMode = "";
         files = [];
         current = 0;
         historyCursor = -1;
@@ -601,12 +695,48 @@ PanelWindow {
                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.56)
             }
 
+            Rectangle {
+                id: scopeChip
+                visible: search.scopeMode !== ""
+                anchors {
+                    left: magnifier.right
+                    leftMargin: 10
+                    verticalCenter: parent.verticalCenter
+                }
+                width: visible ? scopeChipRow.implicitWidth + 16 : 0
+                height: 26
+                radius: 13
+                color: Theme.accent.bg
+                Row {
+                    id: scopeChipRow
+                    anchors.centerIn: parent
+                    spacing: 5
+                    Label {
+                        text: search.scopeLabel
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        color: "#ffffff"
+                    }
+                    Label {
+                        text: "×"
+                        font.pixelSize: 13
+                        font.weight: Font.Medium
+                        color: Qt.rgba(1, 1, 1, 0.85)
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: search.scopeMode = ""
+                }
+            }
+
             TextInput {
                 id: field
                 anchors {
-                    left: magnifier.right
+                    left: scopeChip.visible ? scopeChip.right : magnifier.right
                     right: topHitTile.visible ? topHitTile.left : parent.right
-                    leftMargin: 12
+                    leftMargin: scopeChip.visible ? 8 : 12
                     rightMargin: topHitTile.visible ? 12 : 20
                     verticalCenter: parent.verticalCenter
                 }
@@ -687,6 +817,19 @@ PanelWindow {
                             return;
                         }
                     }
+                    // macOS 27 Spotlight Scope Modes: ⌘1 Apps, ⌘2 Files, ⌘3 Actions, ⌘4 Clipboard
+                    // (when query is empty or with ⌥⌘1–4 at any time).
+                    if (cmd && (alt || field.text === "") && event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
+                        const modes = ["apps", "files", "actions", "clipboard"];
+                        search.toggleScope(modes[event.key - Qt.Key_1]);
+                        event.accepted = true;
+                        return;
+                    }
+                    if (!cmd && !alt && event.key === Qt.Key_Backspace && field.text === "" && search.scopeMode !== "") {
+                        search.scopeMode = "";
+                        event.accepted = true;
+                        return;
+                    }
                     if (cmd && !alt && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
                         const idx = event.key - Qt.Key_1;
                         if (idx < search.results.length) {
@@ -697,7 +840,10 @@ PanelWindow {
                     }
                     switch (event.key) {
                     case Qt.Key_Escape:
-                        Popups.searchOpen = false;
+                        if (search.scopeMode !== "" && field.text === "")
+                            search.scopeMode = "";
+                        else
+                            Popups.searchOpen = false;
                         break;
                     case Qt.Key_Tab:
                         if (search.ghostCompletion !== "" && (search.results[search.current] ?? search.results[0])) {
