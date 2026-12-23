@@ -565,13 +565,13 @@ Item {
         id: panel
         width: parent.width
         height: parent.height
-        x: nc.open ? 0 : nc.width + Theme.space.s6
+        x: (nc.open || Settings.reduceMotion) ? 0 : nc.width + Theme.space.s6
         opacity: nc.open ? 1 : 0
         onXChanged: nc.moved()
         Behavior on x {
             NumberAnimation {
                 id: slide
-                duration: nc.open ? Theme.spring.smooth.duration : Theme.exit.smooth.duration
+                duration: Settings.reduceMotion ? 0 : (nc.open ? Theme.spring.smooth.duration : Theme.exit.smooth.duration)
                 easing.type: Easing.OutQuart
             }
         }

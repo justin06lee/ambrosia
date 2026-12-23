@@ -78,25 +78,25 @@ Scope {
                 model: NotificationStore.banners
                 opacity: banners.away ? 0 : 1
                 transform: Translate {
-                    x: banners.away ? banners.offscreen : 0
-                    Behavior on x { NumberAnimation { duration: banners.away ? Theme.exit.smooth.duration : Theme.spring.smooth.duration; easing.type: Easing.OutQuart } }
+                    x: (banners.away && !Settings.reduceMotion) ? banners.offscreen : 0
+                    Behavior on x { NumberAnimation { duration: Settings.reduceMotion ? 0 : (banners.away ? Theme.exit.smooth.duration : Theme.spring.smooth.duration); easing.type: Easing.OutQuart } }
                 }
                 Behavior on opacity { NumberAnimation { duration: banners.away ? Theme.fade.fast : Theme.fade.base } }
 
-                // In on the smooth spring, out on its quicker exit.
+                // In on the smooth spring, out on its quicker exit (or pure cross-fade with Reduce Motion).
                 add: Transition {
-                    NumberAnimation { property: "x"; from: banners.offscreen; duration: Theme.spring.smooth.duration; easing.type: Easing.OutQuart }
+                    NumberAnimation { property: "x"; from: Settings.reduceMotion ? 0 : banners.offscreen; duration: Settings.reduceMotion ? 0 : Theme.spring.smooth.duration; easing.type: Easing.OutQuart }
                     NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fade.base }
                 }
                 remove: Transition {
-                    NumberAnimation { property: "x"; to: banners.offscreen; duration: Theme.exit.smooth.duration; easing.type: Easing.OutQuart }
+                    NumberAnimation { property: "x"; to: Settings.reduceMotion ? 0 : banners.offscreen; duration: Settings.reduceMotion ? 0 : Theme.exit.smooth.duration; easing.type: Easing.OutQuart }
                     NumberAnimation { property: "opacity"; to: 0; duration: Theme.fade.fast }
                 }
                 // One pushed down while still arriving has its arrival cut
                 // short: this finishes it, or it would stay faint and aside.
                 displaced: Transition {
-                    NumberAnimation { property: "y"; duration: Theme.spring.smooth.duration; easing.type: Easing.OutQuart }
-                    NumberAnimation { property: "x"; to: 0; duration: Theme.spring.smooth.duration; easing.type: Easing.OutQuart }
+                    NumberAnimation { property: "y"; duration: Settings.reduceMotion ? 0 : Theme.spring.smooth.duration; easing.type: Easing.OutQuart }
+                    NumberAnimation { property: "x"; to: 0; duration: Settings.reduceMotion ? 0 : Theme.spring.smooth.duration; easing.type: Easing.OutQuart }
                     NumberAnimation { property: "opacity"; to: 1; duration: Theme.fade.base }
                 }
 

@@ -533,7 +533,11 @@ Page {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Access.reduceMotion
-                onToggled: Access.reduceMotion = !checked
+                onToggled: {
+                    const next = !checked;
+                    Access.reduceMotion = next;
+                    Preferences.set("reduceMotion", next);
+                }
             }
         }
         Item {
