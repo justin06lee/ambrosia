@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Shared macOS Password Assistant panel, pixel-matched to macOS 27.3
@@ -30,7 +31,8 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8e8c8a" : "#707070") : (dark ? "#383636" : "#d9d9d9")
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
     readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
     readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
     readonly property color trackActive: activeControls
@@ -81,10 +83,14 @@ Rectangle {
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
+        Rectangle { visible: sugInput.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: 9; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
         TextInput {
+            id: sugInput
             x: 7; y: 0; width: parent.width - 30; height: 22
             text: root.suggestion
             onTextChanged: root.suggestion = text
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Password Suggestion"
             color: root.ctrlInk
             selectionColor: Theme.textHighlight
             selectedTextColor: root.ctrlInk
@@ -93,6 +99,19 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: TextInput.AlignVCenter
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; sugInput.forceActiveFocus(); sugCtxMenu.open(); }
+            }
+            Platform.Menu {
+                id: sugCtxMenu
+                Platform.MenuItem { text: "Cut"; enabled: sugInput.selectedText.length > 0; onTriggered: sugInput.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: sugInput.selectedText.length > 0; onTriggered: sugInput.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: sugInput.canPaste; onTriggered: sugInput.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: sugInput.text.length > 0; onTriggered: sugInput.selectAll() }
+            }
         }
         Rectangle {
             x: parent.width - 23; y: 4; width: 19; height: 14; radius: 3.5
@@ -123,6 +142,22 @@ Rectangle {
         id: slider
         x: 80.5; y: 72; width: 233.5; height: 18
         readonly property real frac: (root.passwordLength - root.minLength) / Math.max(1, root.maxLength - root.minLength)
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Slider
+        Accessible.name: "Password Length"
+        Accessible.description: String(root.passwordLength) + " characters"
+        Keys.onLeftPressed: event => { root.passwordLength = Math.max(root.minLength, root.passwordLength - 1); event.accepted = true; }
+        Keys.onRightPressed: event => { root.passwordLength = Math.min(root.maxLength, root.passwordLength + 1); event.accepted = true; }
+        Keys.onHomePressed: event => { root.passwordLength = root.minLength; event.accepted = true; }
+        Keys.onEndPressed: event => { root.passwordLength = root.maxLength; event.accepted = true; }
+
+        Rectangle {
+            visible: slider.activeFocus
+            x: slider.frac * (slider.width - 10) - 3; y: -3; width: 16; height: 24; radius: 8
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
 
         Rectangle {
             x: 0; y: 7; width: parent.width; height: 4; radius: 2
@@ -159,6 +194,11 @@ Rectangle {
             }
             onPressed: function(m) { updateFromX(m.x) }
             onPositionChanged: function(m) { if (pressed) updateFromX(m.x) }
+            onWheel: function(w) {
+                const delta = (w.angleDelta.y !== 0 ? w.angleDelta.y : w.angleDelta.x) > 0 ? 1 : -1;
+                root.passwordLength = Math.max(root.minLength, Math.min(root.maxLength, root.passwordLength + delta));
+                w.accepted = true;
+            }
         }
     }
 
@@ -181,6 +221,9 @@ Rectangle {
         border.width: 1
         border.color: "#1a1919"
         clip: true
+        Accessible.role: Accessible.ProgressBar
+        Accessible.name: "Password Quality"
+        Accessible.description: Math.round(Math.max(0, Math.min(1, root.quality)) * 100) + "%"
 
         Canvas {
             anchors.fill: parent
