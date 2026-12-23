@@ -47,7 +47,8 @@ PopupWindow {
     BackgroundEffect.blurRegion: Region {
         regions: {
             const list = [];
-            for (let i = 0; i < Popups.levels.length; i++) {
+            const lvls = Popups.levels ?? [];
+            for (let i = 0; i < lvls.length; i++) {
                 const menu = menus.itemAt(i);
                 if (menu?.visible) list.push(menu.blurArea);
             }
@@ -85,7 +86,7 @@ PopupWindow {
             anchors.fill: parent
             // The emoji picker's field takes the keys itself; a menu's
             // field (Help's) hands them here first.
-            readonly property bool fielded: Popups.menuOpen && Popups.levels[0]?.search === true
+            readonly property bool fielded: Popups.menuOpen && (Popups.levels?.length ?? 0) > 0 && Popups.levels[0]?.search === true
             focus: overlay.active && Popups.kind !== "emoji" && !fielded
 
             Keys.onReleased: event => {

@@ -46,8 +46,14 @@ Singleton {
         return entry ? entry.bg : "#007aff";
     }
 
+    function safeHighlightKey() {
+        const raw = String(Settings.highlightColor || "auto").trim();
+        if (raw === "auto" || /^#[0-9a-fA-F]{6}$/.test(raw) || /^[a-z]{2,16}$/.test(raw))
+            return raw;
+        return "auto";
+    }
     function applyHighlight() {
-        const key = Settings.highlightColor || "auto";
+        const key = safeHighlightKey();
         Quickshell.execDetached(["kwriteconfig6", "--file", "kdeglobals", "--group", "Ambrosia",
             "--key", "HighlightColor", key, "--notify"]);
     }
@@ -66,7 +72,7 @@ Singleton {
             Settings.reduceTransparency ? "true" : "false"]);
     }
     function syncAllKdeGlobals() {
-        const key = Settings.highlightColor || "auto";
+        const key = safeHighlightKey();
         Quickshell.execDetached(["sh", "-c",
             'kwriteconfig6 --file kdeglobals --group Ambrosia --key HighlightColor "$1" && '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key DifferentiateWithoutColor "$2" && '
@@ -165,7 +171,7 @@ Singleton {
             onStreamFinished: {
                 let days;
                 try {
-                    days = JSON.parse(text).data[0].Schedule.data[1].data;
+                    days = JSON.parse(text)?.data?.[0]?.Schedule?.data?.[1]?.data;
                 } catch (error) {
                     return;
                 }
