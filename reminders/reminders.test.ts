@@ -583,7 +583,8 @@ describe("hourly and custom interval repeats", () => {
         expect(R.dueAgain(due, "custom", new Date(2026, 11, 10, 9, 5).getTime(), "FREQ=HOURLY;INTERVAL=2")).toEqual({ date: "2026-12-10", time: "11:00" });
         expect(R.repeatName("custom", "FREQ=DAILY;INTERVAL=3")).toBe("Every 3 Days");
         expect(R.repeatName("custom", "FREQ=HOURLY;INTERVAL=2")).toBe("Every 2 Hours");
-        expect(R.repeatName("custom", "FREQ=WEEKLY;BYDAY=MO,WE")).toBe("Custom");
+        expect(R.repeatName("custom", "FREQ=WEEKLY;BYDAY=MO,WE")).toBe("Every Mon, Wed");
+        expect(R.repeatName("custom", "FREQ=YEARLY;BYWEEKNO=10")).toBe("Custom");
     });
 });
 
@@ -671,6 +672,42 @@ describe("natural-language dates and URL links", () => {
             title: "Renew passport",
             due: { date: "2026-12-24", time: "" },
         });
+        // Relative "in an hour", "in a month", "day after tomorrow", "end of month", and invalid date/clock guards
+        expect(R.takeDate("Call back in an hour", base1030)).toEqual({
+            title: "Call back",
+            due: { date: "2026-12-10", time: "11:30" },
+        });
+        expect(R.takeDate("Dentist in a month", now)).toEqual({
+            title: "Dentist",
+            due: { date: "2027-01-10", time: "" },
+        });
+        expect(R.takeDate("Ship package day after tomorrow", now)).toEqual({
+            title: "Ship package",
+            due: { date: "2026-12-12", time: "" },
+        });
+        expect(R.takeDate("Close books end of month", now)).toEqual({
+            title: "Close books",
+            due: { date: "2026-12-31", time: "" },
+        });
+        expect(R.takeDate("Invalid 2026-02-31", now)).toEqual({ title: "Invalid 2026-02-31", due: null });
+        expect(R.takeDate("Bad clock 15pm", now)).toEqual({ title: "Bad clock 15pm", due: null });
+    });
+    test("custom BYDAY / BYMONTHDAY=-1 / nth-weekday RRULEs step cleanly and label clearly", () => {
+        expect(R.repeatName("custom", "FREQ=WEEKLY;BYDAY=MO,WE,FR")).toBe("Every Mon, Wed, Fri");
+        expect(R.repeatName("custom", "FREQ=MONTHLY;BYMONTHDAY=-1")).toBe("Monthly (Last Day)");
+        // Thu Dec 10 -> Fri Dec 11; Fri Dec 11 -> Mon Dec 14
+        expect(R.stepDue({ date: "2026-12-10", time: "09:00" }, "custom", "FREQ=WEEKLY;BYDAY=MO,WE,FR"))
+            .toEqual({ date: "2026-12-11", time: "09:00" });
+        expect(R.stepDue({ date: "2026-12-11", time: "09:00" }, "custom", "FREQ=WEEKLY;BYDAY=MO,WE,FR"))
+            .toEqual({ date: "2026-12-14", time: "09:00" });
+        // Last day of month: Jan 31 -> Feb 28 -> Mar 31
+        expect(R.stepDue({ date: "2027-01-31", time: "" }, "custom", "FREQ=MONTHLY;BYMONTHDAY=-1"))
+            .toEqual({ date: "2027-02-28", time: "" });
+        expect(R.stepDue({ date: "2027-02-28", time: "" }, "custom", "FREQ=MONTHLY;BYMONTHDAY=-1"))
+            .toEqual({ date: "2027-03-31", time: "" });
+        // 2nd Tuesday of month: Dec 8 2026 -> Jan 12 2027
+        expect(R.stepDue({ date: "2026-12-08", time: "10:00" }, "custom", "FREQ=MONTHLY;BYDAY=2TU"))
+            .toEqual({ date: "2027-01-12", time: "10:00" });
     });
     test("exposes reminder URL and compact host label on rows and search", () => {
         const home = list("home", "Home", [reminder("Read Qt docs", { url: "https://www.doc.qt.io/qt-6/" })]);
