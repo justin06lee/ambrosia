@@ -28,6 +28,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QUuid>
 
 #include <algorithm>
 #include <cstdio>
@@ -143,9 +144,9 @@ public:
         if (want.width() <= 0 && want.height() <= 0)
             want = points.toSize();
         else if (want.height() <= 0)
-            want.setHeight(qRound(want.width() * points.height() / points.width()));
+            want.setHeight(qMax(1, qRound(want.width() * points.height() / points.width())));
         else if (want.width() <= 0)
-            want.setWidth(qRound(want.height() * points.width() / points.height()));
+            want.setWidth(qMax(1, qRound(want.height() * points.width() / points.height())));
         const QImage drawn = document->render(page, want.boundedTo(QSize(2400, 2400)));
         if (drawn.isNull())
             return {};
@@ -241,7 +242,8 @@ Cups::~Cups()
 
 Cups *Cups::create(QQmlEngine *engine, QJSEngine *)
 {
-    engine->addImageProvider(u"printing"_s, new Printed);
+    if (engine)
+        engine->addImageProvider(u"printing"_s, new Printed);
     return new Cups;
 }
 
@@ -396,12 +398,15 @@ QString Cups::folder()
 {
     if (!m_folder)
         m_folder = std::make_unique<QTemporaryDir>(QDir::tempPath() + u"/ambrosia-print-XXXXXX"_s);
-    return m_folder->path();
+    return m_folder->isValid() ? m_folder->path() : QString();
 }
 
 QUrl Cups::scratch()
 {
-    return QUrl::fromLocalFile(folder() + u'/' + QString::number(++m_files) + u".pdf"_s);
+    const QString dir = folder();
+    if (dir.isEmpty())
+        return {};
+    return QUrl::fromLocalFile(dir + u'/' + QString::number(++m_files) + u".pdf"_s);
 }
 
 void Cups::discard(const QUrl &file)
@@ -567,9 +572,17 @@ void Cups::preview(const QUrl &file, const QString &title, const QVariantMap &op
 {
     // Under the document's name, in a folder of its own: Preview's title
     // is the file's.
-    const QString name = safePdfTitle(title);
-    const QString within = folder() + u"/preview-"_s + QString::number(++m_files);
-    QDir().mkpath(within);
+    const QString dir = folder();
+    if (dir.isEmpty() || !file.isLocalFile())
+        return;
+    QString name = safePdfTitle(title);
+    if (name.endsWith(u".pdf"_s, Qt::CaseInsensitive))
+        name.chop(4);
+    if (name.isEmpty())
+        name = u"Untitled"_s;
+    const QString within = dir + u"/preview-"_s + QString::number(++m_files);
+    if (!QDir().mkpath(within))
+        return;
     const QString copy = within + u'/' + name + u".pdf"_s;
     const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
     const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
@@ -609,9 +622,10 @@ bool Cups::savePdf(const QUrl &file, const QUrl &target, const QString &title, c
         return false;
     const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
     const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
-    const bool sameFile = destInfo.exists() && destInfo.canonicalFilePath() == QFileInfo(src).canonicalFilePath();
+    const QString srcCanon = QFileInfo(src).canonicalFilePath();
+    const bool sameFile = destInfo.exists() && !srcCanon.isEmpty() && destInfo.canonicalFilePath() == srcCanon;
     bool ok = false;
-    const QString tmp = dest + u".ambrosia-tmp-"_s + QString::number(QCoreApplication::applicationPid()) + u'-' + QString::number(++m_files);
+    const QString tmp = dest + u".ambrosia-tmp-"_s + QUuid::createUuid().toString(QUuid::Id128);
     if (scalePercent != 100 || headerFooter) {
         QFile::remove(tmp);
         ok = composePrintPdf(src, tmp, title, scalePercent, headerFooter) && QFileInfo(tmp).size() > 0;
@@ -673,9 +687,17 @@ bool Cups::saveWebReceipt(const QUrl &file, const QString &title, const QVariant
 
 void Cups::mailPdf(const QUrl &file, const QString &title, const QVariantMap &options)
 {
-    const QString name = safePdfTitle(title);
-    const QString within = folder() + u"/mail-"_s + QString::number(++m_files);
-    QDir().mkpath(within);
+    const QString dir = folder();
+    if (dir.isEmpty() || !file.isLocalFile())
+        return;
+    QString name = safePdfTitle(title);
+    if (name.endsWith(u".pdf"_s, Qt::CaseInsensitive))
+        name.chop(4);
+    if (name.isEmpty())
+        name = u"Untitled"_s;
+    const QString within = dir + u"/mail-"_s + QString::number(++m_files);
+    if (!QDir().mkpath(within))
+        return;
     const QString copy = within + u'/' + name + u".pdf"_s;
     const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
     const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
