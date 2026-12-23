@@ -46,6 +46,8 @@ inline void kitRedrawTables(QTextDocument *document)
     if (!first)
         return;
     QAbstractTextDocumentLayout *layout = document->documentLayout();
+    if (!layout)
+        return;
     const int end = last->lastPosition() + 1;
     for (QTextBlock block = document->findBlock(first->firstPosition()); block.isValid(); block = block.next()) {
         Q_EMIT layout->updateBlock(block);
@@ -63,6 +65,8 @@ inline QObject *kitTextEditOf(QObject *quickDocument)
 
 inline void kitRedrawSelection(QObject *textEdit, QTextDocument *document, bool *selectedBefore)
 {
+    if (!selectedBefore)
+        return;
     const bool selected = textEdit && textEdit->property("selectionStart") != textEdit->property("selectionEnd");
     if (selected || *selectedBefore)
         kitRedrawTables(document);

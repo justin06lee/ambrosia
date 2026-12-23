@@ -3,6 +3,7 @@
 // espeak-ng / espeak when available.
 #pragma once
 
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -21,8 +22,10 @@
 // Live speaking rate [0.0..1.0] (default 0.5) from System Settings › Accessibility › Read & Speak.
 inline double kitSpeechRate()
 {
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/settings.json");
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    const QString cfg = cfgDir + QStringLiteral("/ambrosia/settings.json");
     static qint64 s_mtime = -2;
     static double s_rate = 0.5;
     const QFileInfo fi(cfg);
@@ -31,7 +34,7 @@ inline double kitSpeechRate()
         s_mtime = mt;
         s_rate = 0.5;
         QFile f(cfg);
-        if (f.open(QIODevice::ReadOnly)) {
+        if (f.size() <= 1024 * 1024 && f.open(QIODevice::ReadOnly)) {
             const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
             if (obj.contains(QLatin1String("speechRate")))
                 s_rate = std::clamp(obj.value(QLatin1String("speechRate")).toDouble(0.5), 0.0, 1.0);
@@ -112,7 +115,7 @@ public:
         });
         proc->start(program, args);
         if (useStdin) {
-            proc->write(trimmed.toUtf8());
+            proc->write(trimmed.left(65536).toUtf8());
             proc->closeWriteChannel();
         }
         return true;

@@ -18,8 +18,10 @@
 // cached by settings.json mtime so hover checks stay allocation-free.
 inline bool kitLiveTextEnabled()
 {
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/settings.json");
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    const QString cfg = cfgDir + QStringLiteral("/ambrosia/settings.json");
     static qint64 s_mtime = -2;
     static bool s_enabled = true;
     const QFileInfo fi(cfg);
@@ -28,7 +30,7 @@ inline bool kitLiveTextEnabled()
         s_mtime = mt;
         s_enabled = true;
         QFile f(cfg);
-        if (f.open(QIODevice::ReadOnly)) {
+        if (f.size() <= 1024 * 1024 && f.open(QIODevice::ReadOnly)) {
             const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
             s_enabled = obj.value(QStringLiteral("liveText")).toBool(true);
         }
