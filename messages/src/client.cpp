@@ -458,7 +458,14 @@ void MessagesClient::refreshChats()
         }
         m_chats = list;
         Q_EMIT chatsChanged();
-        if (m_activeChatGuid.isEmpty() && !m_chats.isEmpty()) {
+        bool activeExists = false;
+        for (const QVariant &cv : std::as_const(m_chats)) {
+            if (cv.toMap().value(QStringLiteral("guid")).toString() == m_activeChatGuid) {
+                activeExists = true;
+                break;
+            }
+        }
+        if ((m_activeChatGuid.isEmpty() || !activeExists) && !m_chats.isEmpty()) {
             selectChat(m_chats.first().toMap().value(QStringLiteral("guid")).toString());
         }
     });
@@ -624,8 +631,11 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
     QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
+        if (!m_connected)
+            return;
         refreshChats();
-        fetchMessages(m_activeChatGuid);
+        if (!m_activeChatGuid.isEmpty())
+            fetchMessages(m_activeChatGuid);
     });
 }
 
@@ -691,6 +701,13 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
         return;
     if (!m_connected) {
         const QString guid = QStringLiteral("iMessage;-;") + addr;
+        for (const QVariant &v : std::as_const(m_chats)) {
+            if (v.toMap().value(QStringLiteral("guid")).toString() == guid) {
+                selectChat(guid);
+                sendTextTo(guid, msg);
+                return;
+            }
+        }
         const QString name = resolveName(addr, {});
         m_chats.prepend(QVariantMap{
             {QStringLiteral("guid"), guid},
@@ -725,13 +742,31 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
     QNetworkRequest req(endpoint);
     req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     req.setTransferTimeout(10000);
+    QJsonArray addrs;
+    for (const QString &part : addr.split(QRegularExpression(QStringLiteral("[,;]+")), Qt::SkipEmptyParts)) {
+        const QString p = part.trimmed();
+        if (!p.isEmpty())
+            addrs.append(p);
+    }
+    if (addrs.isEmpty())
+        addrs.append(addr);
     QJsonObject body;
-    body[QStringLiteral("addresses")] = QJsonArray{addr};
+    body[QStringLiteral("addresses")] = addrs;
     body[QStringLiteral("message")] = msg;
     QNetworkReply *reply = m_net.post(req, QJsonDocument(body).toJson(QJsonDocument::Compact));
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
+        if (!m_connected)
+            return;
+        if (reply->error() == QNetworkReply::NoError) {
+            const QJsonObject root = QJsonDocument::fromJson(reply->read(1 << 20)).object();
+            const QString newGuid = root.value(QStringLiteral("data")).toObject().value(QStringLiteral("guid")).toString();
+            if (!newGuid.isEmpty())
+                m_activeChatGuid = newGuid;
+        }
         refreshChats();
+        if (!m_activeChatGuid.isEmpty())
+            fetchMessages(m_activeChatGuid);
     });
 }
 
