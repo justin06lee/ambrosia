@@ -148,13 +148,46 @@ DEFAULT_STATE: dict[str, Any] = {
 # State Persistence & Atomic Writes
 # ---------------------------------------------------------------------------
 
-def atomic_write_text(path: Path, text: str, mode: int | None = None) -> None:
+def atomic_write_bytes(path: Path, data: bytes, mode: int | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    if mode is not None:
-        os.chmod(tmp, mode)
-    tmp.replace(path)
+    tmp = path.parent / f".{path.name}.{os.getpid()}.{time.time_ns()}.tmp"
+    file_mode = mode if mode is not None else 0o644
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, file_mode)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        if mode is not None:
+            os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
+
+def atomic_write_text(path: Path, text: str, mode: int | None = None) -> None:
+    atomic_write_bytes(path, text.encode("utf-8"), mode=mode)
+
+def safe_child_path(root: Path, raw_name: str, fallback: str = "file") -> Path:
+    name = raw_name.replace("\x00", "").replace("/", "_").replace("\\", "_").strip()
+    while name.startswith("."):
+        name = name[1:]
+    if not name or name in (".", ".."):
+        name = fallback
+    root_real = root.resolve()
+    dest = (root_real / name).resolve()
+    if dest.parent != root_real:
+        dest = root_real / fallback
+    return dest
+
+def _clean_ics_line(text: str) -> str:
+    return text.replace("\r", "").replace("\n", " ").strip()
+
+def _is_http_url(url: Any) -> bool:
+    if not isinstance(url, str):
+        return False
+    parsed = urllib.parse.urlparse(url.strip())
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
 
 def load_state() -> dict[str, Any]:
     state = json.loads(json.dumps(DEFAULT_STATE))
@@ -309,9 +342,9 @@ def dav_request(
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read()
+            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read(32 << 20)
     except urllib.error.HTTPError as err:
-        return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read()
+        return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read(1 << 20)
 
 def slugify(text: str) -> str:
     s = re.sub(r"[^a-zA-Z0-9]+", "-", text.strip().lower()).strip("-")
@@ -434,10 +467,10 @@ def _wrap_calendar_ics(name: str, color: str, vevents: dict[str, str]) -> str:
         "VERSION:2.0",
         "PRODID:-//Ambrosia//iCloud CalDAV Sync//EN",
         "CALSCALE:GREGORIAN",
-        f"X-WR-CALNAME:{name}",
+        f"X-WR-CALNAME:{_clean_ics_line(name)}",
     ]
     if color:
-        header.append(f"X-APPLE-CALENDAR-COLOR:{color}")
+        header.append(f"X-APPLE-CALENDAR-COLOR:{_clean_ics_line(color)}")
     body = list(vevents.values())
     return "\r\n".join(header + body + ["END:VCALENDAR", ""])
 
@@ -775,8 +808,17 @@ def _cookie_jar() -> http.cookiejar.MozillaCookieJar:
 
 def _save_cookie_jar(jar: http.cookiejar.MozillaCookieJar) -> None:
     cj_path = icloud_state_dir() / "cookies.txt"
-    jar.save(str(cj_path), ignore_discard=True, ignore_expires=True)
-    os.chmod(cj_path, 0o600)
+    tmp = cj_path.parent / f".{cj_path.name}.{os.getpid()}.{time.time_ns()}.tmp"
+    old_umask = os.umask(0o077)
+    try:
+        jar.save(str(tmp), ignore_discard=True, ignore_expires=True)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, cj_path)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
+    finally:
+        os.umask(old_umask)
 
 def _web_request(
     jar: http.cookiejar.MozillaCookieJar,
@@ -804,9 +846,9 @@ def _web_request(
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with opener.open(req, timeout=timeout) as resp:
-            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read()
+            return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read(128 << 20)
     except urllib.error.HTTPError as err:
-        return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read()
+        return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read(1 << 20)
 
 def _complete_web_account_login(state: dict[str, Any], jar: http.cookiejar.MozillaCookieJar, trust_token: str = "") -> dict[str, Any]:
     url = f"{SETUP_ROOT.rstrip('/')}/setup/ws/1/accountLogin"
@@ -956,20 +998,19 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
         fname = f"{name}.{ext}" if ext and not name.endswith(f".{ext}") else name
         if not fname:
             continue
-        dest = root / fname
+        dest = safe_child_path(root, fname, fallback="drive-file")
         dl_url = item.get("downloadUrl")
         if not dl_url and docws and item.get("docwsid"):
-            z = item.get("zone", "com.apple.CloudDocs")
+            z = urllib.parse.quote(str(item.get("zone", "com.apple.CloudDocs")), safe="")
             dcode, _, draw = _web_request(
-                jar, f"{docws.rstrip('/')}/ws/{z}/download/by_id?document_id={urllib.parse.quote(item['docwsid'])}",
+                jar, f"{docws.rstrip('/')}/ws/{z}/download/by_id?document_id={urllib.parse.quote(str(item['docwsid']), safe='')}",
             )
             if dcode == 200:
                 dl_url = json.loads(draw.decode("utf-8")).get("data_token", {}).get("url")
-        if dl_url:
+        if _is_http_url(dl_url):
             fcode, _, fbytes = _web_request(jar, dl_url)
             if fcode == 200:
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(fbytes)
+                atomic_write_bytes(dest, fbytes)
                 downloaded += 1
     count = sum(1 for p in root.rglob("*") if p.is_file() and not p.name.startswith("."))
     state["counts"]["driveFiles"] = count
@@ -999,10 +1040,10 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
         fname = (fields.get("filenameEnc", {}).get("value") or rec.get("recordName") or "photo")
         if not fname.lower().endswith((".jpg", ".jpeg", ".png", ".heic")):
             fname += ".jpg"
-        if dl_url:
+        if _is_http_url(dl_url):
             fcode, _, fbytes = _web_request(jar, dl_url)
             if fcode == 200:
-                (root / fname).write_bytes(fbytes)
+                atomic_write_bytes(safe_child_path(root, fname, fallback="photo.jpg"), fbytes)
                 downloaded += 1
     count = sum(1 for p in root.iterdir() if p.is_file() and not p.name.startswith("."))
     state["counts"]["photos"] = count
@@ -1054,8 +1095,8 @@ def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
         done = bool(item.get("completedDate") or fields.get("Completed", {}).get("value"))
         lines = [
             "BEGIN:VTODO",
-            f"UID:{uid}",
-            f"SUMMARY:{title}",
+            f"UID:{_clean_ics_line(str(uid))}",
+            f"SUMMARY:{_clean_ics_line(str(title))}",
             f"STATUS:{'COMPLETED' if done else 'NEEDS-ACTION'}",
             "END:VTODO",
         ]
