@@ -258,7 +258,7 @@ function grouped(whole) {
 // others with their base written small after them.
 export function format(a, base) {
     const text = digits(a, base);
-    return base === 10 ? grouped(text) : text + (base === 16 ? "₁₆" : "₈");
+    return base === 10 ? grouped(text) : text + (base === 16 ? "₁₆" : base === 8 ? "₈" : "₂");
 }
 
 function shown(token, base) {
@@ -356,14 +356,34 @@ export function copied(state) {
     return digits(current(state), state.base ?? 16);
 }
 
+function parsePastedForBase(text, base) {
+    let cleaned = String(text ?? "").trim().replace(/[,\s\u00a0\u202f_]/g, "").replace(/[−–]/g, "-");
+    let neg = false;
+    if (base === 10) {
+        if (cleaned.startsWith("-")) {
+            neg = true;
+            cleaned = cleaned.slice(1);
+        } else if (cleaned.startsWith("+")) {
+            cleaned = cleaned.slice(1);
+        }
+    } else if (base === 16) {
+        cleaned = cleaned.replace(/^0x/i, "").replace(/₁₆$/, "");
+    } else if (base === 8) {
+        cleaned = cleaned.replace(/^0o/i, "").replace(/₈$/, "");
+    } else if (base === 2) {
+        cleaned = cleaned.replace(/^0b/i, "").replace(/₂$/, "");
+    }
+    const v = parsed(cleaned, base);
+    if (v === null)
+        return null;
+    return neg ? negated(v) : v;
+}
+
 // The text of a paste as a state to go on from, or null when it is no
-// number in the base (0x before it is allowed in base 16).
+// number in the base (0x / ₁₆ in base 16, 0o / ₈ in base 8, signed in base 10).
 export function pasted(state, text) {
     const base = state.base ?? 16;
-    let cleaned = text.trim().replace(/[,\s_]/g, "");
-    if (base === 16)
-        cleaned = cleaned.replace(/^0x/i, "");
-    const v = parsed(cleaned, base);
+    const v = parsePastedForBase(text, base);
     if (v === null)
         return null;
     const tokens = state.result !== null ? [] : state.tokens.slice();
@@ -579,10 +599,7 @@ export function rpnCopied(state) {
 
 export function rpnPasted(state, text) {
     const base = state?.base ?? 16;
-    let cleaned = String(text ?? "").trim().replace(/[,\s_]/g, "");
-    if (base === 16)
-        cleaned = cleaned.replace(/^0x/i, "");
-    const v = parsed(cleaned, base);
+    const v = parsePastedForBase(text, base);
     if (v === null)
         return null;
     const list = (state.rows ?? []).map(r => ({ n: r.n, typed: false }));

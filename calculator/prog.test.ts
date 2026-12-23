@@ -238,5 +238,12 @@ describe("characters, the clipboard", () => {
         expect(Prog.pasted(Prog.start(), "1FFFFFFFFFFFFFFFF")).toBe(null);
         expect(Prog.display(Prog.pasted(keys("1 +"), "2")!).main).toBe("1₁₆+2₁₆");
         expect(main("3", Prog.pasted(keys("1 +"), "2")!)).toBe("1₁₆+3₁₆");
+        expect(Prog.display(Prog.pasted(Prog.start(16), "DEADBEEF₁₆")!).main).toBe("DEADBEEF₁₆");
+        expect(Prog.display(Prog.pasted(Prog.start(8), "0o755")!).main).toBe("755₈");
+        expect(Prog.display(Prog.pasted(Prog.start(8), "755₈")!).main).toBe("755₈");
+        expect(Prog.display(Prog.pasted(Prog.start(10), "-1")!).main).toBe("18,446,744,073,709,551,615");
+        expect(Prog.display(Prog.pasted(Prog.start(10), "−1")!).main).toBe("18,446,744,073,709,551,615");
+        expect(Prog.display(Prog.pasted(Prog.start(10), "+42")!).main).toBe("42");
+        expect(Prog.pasted(Prog.start(10), "0o755")).toBe(null);
     });
 });
