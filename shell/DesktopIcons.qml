@@ -97,17 +97,20 @@ Item {
             const tKey = (x) => (Array.isArray(x.tags) && x.tags.length > 0) ? String(x.tags[0]) : "\uffff";
             ordered.sort((a, b) => tKey(a).localeCompare(tKey(b)) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
         }
-        const next = {};
+        const next = Object.create(null);
         for (let i = 0; i < ordered.length; i++) {
+            const k = ordered[i].name;
+            if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
             const pt = gridPlace(i);
-            next[ordered[i].name] = { x: Math.round(pt.x), y: Math.round(pt.y) };
+            next[k] = { x: Math.round(pt.x), y: Math.round(pt.y) };
         }
         Settings.desktopSort = "none";
         customPositions = next;
         savePositions();
     }
     function setCustomPosition(name, px, py) {
-        const next = Object.assign({}, customPositions);
+        if (!name || name === "__proto__" || name === "constructor" || name === "prototype") return;
+        const next = Object.assign(Object.create(null), customPositions);
         const minX = insetLeft + margin;
         const maxX = Math.max(minX, width - insetRight - margin - cellWidth);
         const minY = insetTop + margin;
@@ -121,7 +124,7 @@ Item {
     }
 
     function toggleStack(category) {
-        const next = Object.assign({}, openStacks);
+        const next = Object.assign(Object.create(null), openStacks);
         if (next[category])
             delete next[category];
         else
@@ -269,7 +272,7 @@ Item {
         renaming = path;
     }
     function commitRename(oldPath, newName) {
-        const clean = newName.trim().replace(/\//g, "");
+        const clean = newName.trim().replace(/[/\\\x00]/g, "");
         renaming = "";
         if (!clean || clean === "." || clean === "..") return;
         const slash = oldPath.lastIndexOf("/");
@@ -394,7 +397,7 @@ Item {
             + '                            added = True\n'
             + '                    if not added:\n'
             + '                        zf.writestr(rel + "/", "")\n'
-            + '            elif os.path.isfile(p):\n'
+            + '            elif not os.path.islink(p) and os.path.isfile(p):\n'
             + '                zf.write(p, root)\n'
             + '    os.replace(tmp, out)\n'
             + '    print(out, end="")\n'
