@@ -66,6 +66,13 @@ Capsule {
             text = "";
             field.dismissed();
         }
+        Keys.onPressed: (event) => {
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                text = "";
+                field.dismissed();
+                event.accepted = true;
+            }
+        }
         Keys.onReturnPressed: (event) => field.next(event.modifiers & Qt.ShiftModifier ? -1 : 1)
         Keys.onEnterPressed: (event) => field.next(event.modifiers & Qt.ShiftModifier ? -1 : 1)
         MouseArea {

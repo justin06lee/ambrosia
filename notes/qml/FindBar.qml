@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Notes
 
@@ -62,7 +63,12 @@ Rectangle {
         color: bar.dark ? "#2a2828" : "#f8f8f8"
     }
     Rectangle { y: parent.height - 1; width: parent.width; height: 0.5; color: bar.dark ? "#312f2f" : "#f0f0f0" }
-    Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: bar.dark ? "#413f3f" : "#dddddd" }
+    Rectangle {
+        y: (Theme.increaseContrast || Theme.showBorders) ? parent.height - 1 : parent.height - 0.5
+        width: parent.width
+        height: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        color: (Theme.increaseContrast || Theme.showBorders) ? (bar.dark ? "#9a9a9a" : "#444444") : (bar.dark ? "#413f3f" : "#dddddd")
+    }
 
     component Field: Rectangle {
         id: field
@@ -78,7 +84,7 @@ Rectangle {
         radius: pill ? height / 2 : 6
         color: bar.fieldFill
         border.width: entry.activeFocus ? 0 : 1
-        border.color: bar.fieldRim
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (bar.dark ? "#9a9a9a" : "#444444") : bar.fieldRim
         // macOS 26 outer focus ring around the field.
         Rectangle {
             visible: entry.activeFocus
@@ -131,8 +137,28 @@ Rectangle {
             selectByMouse: true
             clip: true
             Keys.onEscapePressed: bar.done()
+            Keys.onPressed: (event) => {
+                if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                    bar.done();
+                    event.accepted = true;
+                }
+            }
             Keys.onReturnPressed: (event) => field.accepted(event.modifiers & Qt.ShiftModifier ? -1 : 1)
             Keys.onEnterPressed: (event) => field.accepted(event.modifiers & Qt.ShiftModifier ? -1 : 1)
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; entryMenu.open(); }
+            }
+            Platform.Menu {
+                id: entryMenu
+                Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
+                Platform.MenuItem { text: "Clear"; enabled: entry.text.length > 0; onTriggered: entry.text = "" }
+            }
         }
         Label {
             x: entry.x
@@ -215,6 +241,8 @@ Rectangle {
         height: 20
         radius: 5
         color: bar.btnFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: bar.dark ? "#9a9a9a" : "#444444"
         Rectangle {
             anchors.left: parent.left
             width: parent.width / 2
@@ -275,6 +303,8 @@ Rectangle {
         height: 20
         radius: 5
         color: doneArea.pressed ? bar.btnPress : bar.btnFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: bar.dark ? "#9a9a9a" : "#444444"
         Accessible.role: Accessible.Button
         Accessible.name: "Done"
         Label {
@@ -349,6 +379,8 @@ Rectangle {
         height: 20
         radius: 5
         color: bar.btnFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: bar.dark ? "#9a9a9a" : "#444444"
         readonly property bool canReplace: bar.matchNib || bar.matches > 0
         Rectangle {
             anchors.left: parent.left

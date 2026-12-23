@@ -21,8 +21,8 @@ Rectangle {
     height: Look.searchHeight
     radius: height / 2
     color: Look.search
-    border.width: 0.5
-    border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#958f8b" : "#dedddc")
+    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+    border.color: input.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#b0aba7" : "#444444") : (Theme.dark ? "#958f8b" : "#dedddc"))
 
     // The focus ring.
     Rectangle {
