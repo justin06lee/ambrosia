@@ -14,6 +14,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property string queryText: ""
+    onQueryTextChanged: if (queryInput.text !== queryText) queryInput.text = queryText
     property string placeholderText: "Open Mailbox Quickly"
 
     signal accepted(string query)
@@ -51,6 +52,7 @@ Rectangle {
         }
 
         TextInput {
+            id: queryInput
             x: 30; y: 0; width: parent.width - 44; height: parent.height
             text: root.queryText
             color: root.ink

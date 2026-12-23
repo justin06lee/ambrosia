@@ -22,6 +22,7 @@ Rectangle {
     property bool showAllGroupMembers: false
     property bool markAddresses: false
     property string markDomains: ""
+    onMarkDomainsChanged: if (markDomainsInput.text !== markDomains) markDomainsInput.text = markDomains
     property string sendFromAccount: "Automatically select best account"
     property string undoSendDelay: "Off"
     property bool personalizeSmartReplies: false
@@ -214,6 +215,7 @@ Rectangle {
         border.color: root.fieldBorder
 
         TextInput {
+            id: markDomainsInput
             x: 8; y: 0; width: parent.width - 16; height: parent.height
             text: root.markDomains
             color: root.labelInk

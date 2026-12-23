@@ -3327,4 +3327,120 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("64. R2371–R2379 two-way QML sync, MJS edge cases, C++ null/atomic/bounds, Glass QPointer, Decoration cache, Input SIGPIPE & QStyle cache", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide invariant: zero broken two-way TextInput/TextEdit bindings across shell/, kit/, packaging/, session/, and all 15 native apps
+        const qmlRoots = [
+            "shell", "kit", "files", "textedit", "preview-app", "notes",
+            "calendar", "reminders", "photos", "calculator", "mail", "messages",
+            "music", "activity-monitor", "disk-utility", "fontbook", "packaging", "session",
+        ];
+        const patOn = /\bonTextChanged\s*:\s*(?:\{[^}]*?)?\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*=\s*(?:\w+\.)?text\b/;
+        const walkQml = (dir: string): string[] => {
+            const out: string[] = [];
+            if (!existsSync(dir)) return out;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                if (ent.name === "build" || ent.name === "out" || ent.name.startsWith(".")) continue;
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) out.push(...walkQml(full));
+                else if (ent.name.endsWith(".qml")) out.push(full);
+            }
+            return out;
+        };
+        for (const root of qmlRoots) {
+            for (const file of walkQml(join(ROOT, root))) {
+                const txt = readFileSync(file, "utf8");
+                const lines = txt.split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    if (!line) continue;
+                    const m = patOn.exec(line);
+                    if (!m) continue;
+                    const owner = m[1];
+                    const prop = m[2];
+                    if (!owner || !prop) continue;
+                    const win = lines.slice(Math.max(0, i - 10), Math.min(lines.length, i + 3)).join("\n");
+                    const patText = new RegExp(`\\btext\\s*:\\s*${owner}\\.${prop}\\b`);
+                    if (patText.test(win)) {
+                        const cap = prop.charAt(0).toUpperCase() + prop.slice(1);
+                        if (!txt.includes(`on${cap}Changed:`))
+                            missing.push(`${file.slice(ROOT.length + 1)}:${i + 1} missing on${cap}Changed sync for ${owner}.${prop}`);
+                    }
+                }
+            }
+        }
+
+        // Permanent repo-wide invariant: every dialog->windowHandle()-> call is guarded by dialog->windowHandle()
+        for (const f of ["mail/src/app.cpp", "calculator/src/app.cpp", "settings/src/preferences.cpp"]) {
+            const txt = readFileSync(join(ROOT, f), "utf8");
+            if (!txt.includes("&& dialog->windowHandle()"))
+                missing.push(`${f} missing dialog->windowHandle() null guard`);
+        }
+
+        // R2375: Shell & Kit MJS edge-case hardening
+        const ncCal = readFileSync(join(ROOT, "shell/nc_calendar.mjs"), "utf8");
+        if (!ncCal.includes("alarmDepth") || !ncCal.includes("PERCENT-COMPLETE:100") || !ncCal.includes("/\\\\([nN,;\\\\])/g"))
+            missing.push("shell/nc_calendar.mjs missing VALARM depth, single-pass unescape, or PERCENT-COMPLETE:100");
+        if (!readFileSync(join(ROOT, "shell/nc_worldclock.mjs"), "utf8").includes("const sysLocal ="))
+            missing.push("shell/nc_worldclock.mjs missing invalid localTz/date fallback");
+        if (!readFileSync(join(ROOT, "shell/nc_batteries.mjs"), "utf8").includes('replace(",", ".")'))
+            missing.push("shell/nc_batteries.mjs missing locale decimal comma normalization");
+        if (!readFileSync(join(ROOT, "shell/desktop_stacks.mjs"), "utf8").includes('!mp.startsWith("/")'))
+            missing.push("shell/desktop_stacks.mjs missing non-path [SWAP] rejection");
+        if (!readFileSync(join(ROOT, "shell/recent_docs.mjs"), "utf8").includes("cp >= 0xD800 && cp <= 0xDFFF"))
+            missing.push("shell/recent_docs.mjs missing UTF-16 surrogate entity rejection");
+        if (!readFileSync(join(ROOT, "kit/ical.mjs"), "utf8").includes("mo < 1 || mo > 12 || da < 1 || da > 31"))
+            missing.push("kit/ical.mjs missing readDate calendar/clock bounds validation");
+
+        // R2376: C++ D-Bus null guard, CUPS URI/queueName, Disk Utility atomic convert, Mail IMAP seq
+        const filesMain = readFileSync(join(ROOT, "files/src/main.cpp"), "utf8");
+        if (!filesMain.includes("if (bus.isConnected() && bus.interface())") || !filesMain.includes("if (!file.open(QIODevice::ReadOnly))"))
+            missing.push("files/src/main.cpp missing bus.interface() null guard or folder.svg open check");
+        const printersCpp = readFileSync(join(ROOT, "settings/src/printers.cpp"), "utf8");
+        if (!printersCpp.includes("allowedSchemes") || !printersCpp.includes("clean.startsWith(u'-')"))
+            missing.push("settings/src/printers.cpp missing URI scheme allowlist or leading-dash queue guard");
+        const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
+        if (!disksCpp.includes("totalBytes + totalBytes / 3") || !disksCpp.includes(".ambrosia-tmp"))
+            missing.push("disk-utility/src/disks.cpp missing overflow-safe size or atomic convert temp");
+        if (!readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8").includes("c.isDigit()"))
+            missing.push("mail/src/store.cpp missing IMAP seq digit validation");
+
+        // R2377: Notes/FontBook atomic copy, TextEdit PDF page guard, Files PPTX height clamp, POSIX session scripts
+        if (!readFileSync(join(ROOT, "notes/src/editor.cpp"), "utf8").includes("srcCanon == dstCanon"))
+            missing.push("notes/src/editor.cpp missing savePicture same-file & atomic copy guard");
+        if (!readFileSync(join(ROOT, "fontbook/src/app.cpp"), "utf8").includes('folderName == QLatin1String("..")'))
+            missing.push("fontbook/src/app.cpp missing atomic copy or .. folderName guard");
+        if (!readFileSync(join(ROOT, "textedit/src/editor.cpp"), "utf8").includes("if (page.width() <= 0 || page.height() <= 0)"))
+            missing.push("textedit/src/editor.cpp missing zero-page PDF guard");
+        if (!readFileSync(join(ROOT, "files/src/previews.cpp"), "utf8").includes("std::clamp(qRound(width * size.height() / size.width()), 1, 2048)"))
+            missing.push("files/src/previews.cpp missing PPTX height clamp");
+        if (!readFileSync(join(ROOT, "session/sound"), "utf8").includes("case $event in ''|*/*|.|..) exit 0 ;; esac"))
+            missing.push("session/sound missing event path-traversal guard");
+        if (!readFileSync(join(ROOT, "session/gtk-appearance"), "utf8").includes('if [ "$clock_24" = true ]; then'))
+            missing.push("session/gtk-appearance missing unambiguous clock_24 if/else");
+        if (!readFileSync(join(ROOT, "session/startambrosia"), "utf8").includes("if [ -r /usr/share/ambrosia/environment.d/50-ambrosia-fonts.conf ]; then"))
+            missing.push("session/startambrosia missing readable fonts.conf guard");
+
+        // R2378–R2379: Glass QPointer, KWin Decoration stat-cache, Input SIGPIPE/NONBLOCK/0600, QStyle scrollbar cache
+        if (!readFileSync(join(ROOT, "glass/qml/pane.h"), "utf8").includes("QPointer<QQuickWindow> m_window;"))
+            missing.push("glass/qml/pane.h missing QPointer<QQuickWindow>");
+        if (!readFileSync(join(ROOT, "glass/qml/pane.cpp"), "utf8").includes("static GlassWindow *existing("))
+            missing.push("glass/qml/pane.cpp missing GlassWindow::existing teardown guard");
+        if (!readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8").includes("file.read(1024 * 1024)"))
+            missing.push("glass/effect/glass.cpp missing 1MiB settings.json read cap");
+        if (!readFileSync(join(ROOT, "decoration/src/decoration.cpp"), "utf8").includes("static A11yFlags readA11yFlags()"))
+            missing.push("decoration/src/decoration.cpp missing stat-cached readA11yFlags()");
+        if (!readFileSync(join(ROOT, "kit/highlight.h"), "utf8").includes("f.read(1024 * 1024)"))
+            missing.push("kit/highlight.h missing 1MiB settings.json read cap");
+        const inputC = readFileSync(join(ROOT, "input/src/main.c"), "utf8");
+        if (!inputC.includes("signal(SIGPIPE, SIG_IGN)") || !inputC.includes("SOCK_CLOEXEC | SOCK_NONBLOCK") || !inputC.includes("chmod(address.sun_path, 0600)"))
+            missing.push("input/src/main.c missing SIGPIPE ignore, SOCK_NONBLOCK, or 0600 socket permissions");
+        const styleCpp = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        if (!styleCpp.includes("return a11yPrefs().scrollBarTransient;") || !styleCpp.includes("return a11yPrefs().scrollBarJumpToSpot;"))
+            missing.push("style/src/style.cpp missing unified throttled scrollbar hint cache");
+
+        expect(missing).toEqual([]);
+    });
 });

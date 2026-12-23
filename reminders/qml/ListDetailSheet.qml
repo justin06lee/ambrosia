@@ -16,6 +16,7 @@ Rectangle {
 
     property string sheetTitle: "New List"
     property string listName: ""
+    onListNameChanged: if (listNameInput.text !== listName) listNameInput.text = listName
     property string listType: "Standard"
     property string descriptionText: "Organize using tags and other filters."
     property color badgeColor: "#0433ff"
@@ -52,6 +53,7 @@ Rectangle {
         border.color: root.fieldBorder
 
         TextInput {
+            id: listNameInput
             x: 8; y: 0; width: parent.width - 16; height: parent.height
             text: root.listName
             color: root.labelInk
