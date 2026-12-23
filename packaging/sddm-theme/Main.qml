@@ -136,6 +136,12 @@ Item {
         width: 64 * root.u
         height: disc.height + 6 * root.u + caption.height
         opacity: enabled ? 1 : 0.4
+        activeFocusOnTab: enabled
+        Accessible.role: Accessible.Button
+        Accessible.name: name
+        Keys.onSpacePressed: (event) => { if (button.enabled) { button.pressed(); event.accepted = true; } }
+        Keys.onReturnPressed: (event) => { if (button.enabled) { button.pressed(); event.accepted = true; } }
+        Keys.onEnterPressed: (event) => { if (button.enabled) { button.pressed(); event.accepted = true; } }
 
         Rectangle {
             id: disc
@@ -144,8 +150,8 @@ Item {
             height: width
             radius: width / 2
             color: root.glass
-            border.width: root.rimWidth
-            border.color: root.rim
+            border.width: button.activeFocus ? 2 : root.rimWidth
+            border.color: button.activeFocus ? Theme.accent.bg : root.rim
             // Liquid Glass top/bottom specular meniscus sheen.
             Rectangle {
                 visible: !root.reduceTransparency
@@ -494,6 +500,8 @@ Item {
                     selectionColor: Theme.textHighlight
                     selectedTextColor: root.ink
                     selectByMouse: true
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Password"
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.text.body.size * root.u
                     onAccepted: root.login()
