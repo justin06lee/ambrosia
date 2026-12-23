@@ -64,7 +64,8 @@ Item {
     property string liveTimerLabel: ""
 
     function formatTimer(secs) {
-        const s = Math.max(0, Math.floor(secs));
+        const raw = Number(secs);
+        const s = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
         const h = Math.floor(s / 3600);
         const m = Math.floor((s % 3600) / 60);
         const r = s % 60;
@@ -96,7 +97,7 @@ Item {
                 xhr.open("GET", url);
                 xhr.onreadystatechange = function() {
                     if (xhr.readyState !== XMLHttpRequest.DONE) return;
-                    if (!xhr.responseText) return;
+                    if (!xhr.responseText || xhr.responseText.length > (8 << 20)) return;
                     try {
                         const data = JSON.parse(xhr.responseText);
                         if (!data || typeof data !== "object") return;
@@ -147,7 +148,7 @@ Item {
                 const txhr = new XMLHttpRequest();
                 txhr.open("GET", tUrl);
                 txhr.onreadystatechange = function() {
-                    if (txhr.readyState !== XMLHttpRequest.DONE || !txhr.responseText) return;
+                    if (txhr.readyState !== XMLHttpRequest.DONE || !txhr.responseText || txhr.responseText.length > (1 << 20)) return;
                     try {
                         const td = JSON.parse(txhr.responseText);
                         if (td && td.active) {
@@ -494,7 +495,10 @@ Item {
                 Image {
                     id: artImg
                     anchors.fill: parent
-                    source: model.artUrl || ""
+                    source: {
+                        const u = String(model.artUrl || "");
+                        return /^(?:https?|file):\/\//i.test(u) ? u : "";
+                    }
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     visible: status === Image.Ready

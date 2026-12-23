@@ -394,7 +394,9 @@ Item {
                                 id: photo
                                 anchors.fill: parent
                                 anchors.margins: 1
-                                source: person.faceless ? "" : person.icon
+                                source: person.faceless ? ""
+                                    : person.icon.startsWith("/") ? ("file://" + person.icon.split("/").map(encodeURIComponent).join("/"))
+                                    : person.icon
                                 sourceSize: Qt.size(128 * root.u, 128 * root.u)
                                 fillMode: Image.PreserveAspectCrop
                                 visible: false

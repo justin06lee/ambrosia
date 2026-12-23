@@ -3,6 +3,8 @@
 #   ambrosia search           open or close Search
 #   ambrosia control-center   open or close the control center
 #   ambrosia notification-center   open or close Notification Center
+#   ambrosia quick-note       open a Quick Note
+#   ambrosia sleep-display    put displays to sleep (DPMS off)
 #   ambrosia force-quit       open or close Force Quit Applications
 #   ambrosia log-out          ask to quit all apps and log out
 #   ambrosia emoji            open or close the emoji picker
@@ -15,6 +17,7 @@
 #   ambrosia window-menu X Y  where the window in front can go, as a menu at
 #                             that place on the screen (the window frame's
 #                             green light runs this)
+set -eu
 shell=${AMBROSIA_SHELL:-/usr/share/ambrosia/shell}
 case ${1:-} in
   search) function=search ;;
