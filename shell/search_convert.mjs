@@ -791,6 +791,14 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return { answer: fmt, copyValue: iso, detail: iso, category: "Date", icon: "preferences-system-time" };
         }
     }
+    const epochDateM = low.match(/^(?:epoch|unix|timestamp)\s+(\d{4}-\d{2}-\d{2})$/);
+    if (epochDateM) {
+        const ms = Date.parse(epochDateM[1] + "T00:00:00Z");
+        if (Number.isFinite(ms)) {
+            const secs = Math.floor(ms / 1000);
+            return { answer: String(secs), copyValue: String(secs), detail: new Date(ms).toISOString(), category: "Date", icon: "preferences-system-time" };
+        }
+    }
 
     // Roman numerals: "roman 2026" or "from roman MMXXVI" / "MMXXVI to dec"
     const toRomanM = low.match(/^roman\s+(\d{1,4})$/);
@@ -836,16 +844,77 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             };
         }
     }
-    const splitM = low.match(/^split\s+\$?(\d+(?:\.\d+)?)\s+(?:by|between|among|\/)\s+(\d+)$/);
+    const splitM = low.match(/^split\s+\$?(\d+(?:\.\d+)?)\s+(?:by|between|among|\/)\s+(\d+)(?:\s+(?:with|\+)\s+(\d+(?:\.\d+)?)%\s*tip)?$/);
     if (splitM) {
-        const total = parseFloat(splitM[1]);
+        const base = parseFloat(splitM[1]);
         const people = parseInt(splitM[2], 10);
-        if (Number.isFinite(total) && people > 0) {
+        const tipPct = splitM[3] !== undefined ? parseFloat(splitM[3]) : 0;
+        if (Number.isFinite(base) && people > 0 && Number.isFinite(tipPct)) {
+            const tip = base * (tipPct / 100);
+            const total = base + tip;
             const each = total / people;
             return {
                 answer: `$${each.toFixed(2)} each`,
                 copyValue: each.toFixed(2),
-                detail: `$${total.toFixed(2)} split ${people} ways`,
+                detail: tipPct > 0
+                    ? `$${total.toFixed(2)} total (incl. $${tip.toFixed(2)} ${tipPct}% tip) · ${people} ways`
+                    : `$${total.toFixed(2)} split ${people} ways`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+
+    // Percentage discounts, increases, and ratios:
+    // "25% off 80", "25% off $80", "increase 80 by 15%", "40 is what % of 250", "what percent of 250 is 40"
+    const cleanNum = (v) => String(Number(v.toFixed(4)));
+    const discM = low.match(/^(\d+(?:\.\d+)?)%\s+off\s+(\$?)(\d+(?:\.\d+)?)$/);
+    if (discM) {
+        const pct = parseFloat(discM[1]);
+        const hasDollar = discM[2] === "$";
+        const orig = parseFloat(discM[3]);
+        if (Number.isFinite(pct) && Number.isFinite(orig) && orig >= 0) {
+            const saved = orig * (pct / 100);
+            const finalVal = orig - saved;
+            const fmtMoney = (v) => hasDollar ? `$${v.toFixed(2)}` : cleanNum(v);
+            return {
+                answer: fmtMoney(finalVal),
+                copyValue: hasDollar ? finalVal.toFixed(2) : cleanNum(finalVal),
+                detail: `Save ${fmtMoney(saved)} (${pct}% off ${fmtMoney(orig)})`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+    const incM = low.match(/^(?:increase\s+(\$?)(\d+(?:\.\d+)?)\s+by\s+(\d+(?:\.\d+)?)%|add\s+(\d+(?:\.\d+)?)%\s+to\s+(\$?)(\d+(?:\.\d+)?))$/);
+    if (incM) {
+        const hasDollar = (incM[1] || incM[5]) === "$";
+        const orig = parseFloat(incM[2] ?? incM[6]);
+        const pct = parseFloat(incM[3] ?? incM[4]);
+        if (Number.isFinite(pct) && Number.isFinite(orig)) {
+            const delta = orig * (pct / 100);
+            const finalVal = orig + delta;
+            const fmtVal = (v) => hasDollar ? `$${v.toFixed(2)}` : cleanNum(v);
+            return {
+                answer: fmtVal(finalVal),
+                copyValue: hasDollar ? finalVal.toFixed(2) : cleanNum(finalVal),
+                detail: `+${fmtVal(delta)} (+${pct}% on ${fmtVal(orig)})`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+    const whatPctM = low.match(/^(?:what\s+(?:%|percent)\s+of\s+(\d+(?:\.\d+)?)\s+is\s+(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s+is\s+what\s+(?:%|percent)\s+of\s+(\d+(?:\.\d+)?))[\s?]*$/);
+    if (whatPctM) {
+        const whole = parseFloat(whatPctM[1] ?? whatPctM[4]);
+        const part = parseFloat(whatPctM[2] ?? whatPctM[3]);
+        if (Number.isFinite(whole) && whole !== 0 && Number.isFinite(part)) {
+            const pct = (part / whole) * 100;
+            const ans = `${cleanNum(pct)}%`;
+            return {
+                answer: ans,
+                copyValue: ans,
+                detail: `${cleanNum(part)} / ${cleanNum(whole)} = ${ans}`,
                 category: "Calculator",
                 icon: "accessories-calculator",
             };

@@ -271,4 +271,15 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(matchSystemStatusQuery("unknown", status)).toBeNull();
         expect(matchSystemStatusQuery("ip", parseSystemStatus(""))).toBeNull();
     });
+
+    test("evaluates Spotlight discounts, percentages, tip-splits, and date epochs", () => {
+        expect(evaluateQuickInfo("25% off $80")?.answer).toBe("$60.00");
+        expect(evaluateQuickInfo("25% off 80")?.answer).toBe("60");
+        expect(evaluateQuickInfo("increase 80 by 15%")?.answer).toBe("92");
+        expect(evaluateQuickInfo("add 10% to $50")?.answer).toBe("$55.00");
+        expect(evaluateQuickInfo("what percent of 250 is 40")?.answer).toBe("16%");
+        expect(evaluateQuickInfo("40 is what % of 250?")?.answer).toBe("16%");
+        expect(evaluateQuickInfo("split $120 by 4 with 20% tip")?.answer).toBe("$36.00 each");
+        expect(evaluateQuickInfo("epoch 2027-01-01")?.answer).toBe("1798761600");
+    });
 });
