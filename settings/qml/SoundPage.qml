@@ -58,11 +58,25 @@ Page {
                     onChosen: (value) => Sound.setTheme(value)
                 }
                 Item {
+                    id: playAlertBtn
                     width: 17
                     height: 17
                     anchors.verticalCenter: parent.verticalCenter
+                    activeFocusOnTab: Sound.themes.length > 0
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Play sound")
+                    Keys.onSpacePressed: (event) => { Sound.playAlert(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { Sound.playAlert(); event.accepted = true; }
+                    Keys.onEnterPressed: (event) => { Sound.playAlert(); event.accepted = true; }
+                    Rectangle {
+                        visible: playAlertBtn.activeFocus
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: 4
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Look.focusRing
+                    }
                     Glyph {
                         anchors.centerIn: parent
                         name: "play"

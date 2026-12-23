@@ -164,8 +164,25 @@ Page {
             }
         }
         Item {
+            id: summarizeRow
             width: parent.width
             height: 36
+            activeFocusOnTab: true
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: qsTr("Summarize notifications")
+            Accessible.checked: page.summarizeOn
+            Keys.onSpacePressed: (event) => { Preferences.set("notificationsSummarize", !page.summarizeOn); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { Preferences.set("notificationsSummarize", !page.summarizeOn); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { Preferences.set("notificationsSummarize", !page.summarizeOn); event.accepted = true; }
+            Rectangle {
+                visible: summarizeRow.activeFocus
+                anchors.fill: parent
+                anchors.margins: 2
+                radius: 6
+                color: "transparent"
+                border.width: 2
+                border.color: Look.focusRing
+            }
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -214,6 +231,21 @@ Page {
                 readonly property bool quiet: page.quietApps.includes(modelData.name)
                 width: parent.width
                 height: 52
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: row.modelData.name
+                Keys.onSpacePressed: (event) => { appNotifSheet.openFor(row.modelData.name); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { appNotifSheet.openFor(row.modelData.name); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { appNotifSheet.openFor(row.modelData.name); event.accepted = true; }
+                Rectangle {
+                    visible: row.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    radius: 6
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Look.focusRing
+                }
                 MouseArea {
                     anchors.fill: parent
                     onClicked: appNotifSheet.openFor(row.modelData.name)
