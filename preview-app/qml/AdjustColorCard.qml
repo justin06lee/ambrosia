@@ -158,6 +158,12 @@ Item {
 
     visible: false
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && sheet.cardShadow
+        onActivated: sheet.dismiss()
+    }
+
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
@@ -333,6 +339,8 @@ Item {
         height: 24 + 516
         radius: 16
         color: sheet.ground
+        border.width: sheet.cardShadow && (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.increaseContrast ? "#d8d7d5" : Qt.rgba(1, 1, 1, 0.48)
         clip: true
         layer.enabled: sheet.cardShadow
         layer.effect: MultiEffect {

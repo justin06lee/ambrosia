@@ -62,6 +62,20 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: {
+            if (sheet.menuOpen) sheet.menuOpen = false;
+            else sheet.dismiss();
+        }
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: sheet.visible && !sheet.menuOpen
+        onActivated: sheet.submit()
+    }
+
     Rectangle {
         anchors.fill: parent
         color: Theme.dark ? "#40000000" : "#26000000"
@@ -80,6 +94,10 @@ Item {
         height: 137
         radius: 26
         color: sheet.ground
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true

@@ -177,6 +177,11 @@ Item {
 
         Keys.onEscapePressed: card.close()
         Keys.onPressed: (event) => {
+            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                card.close();
+                event.accepted = true;
+                return;
+            }
             // (Only with no field in use: a field's own Delete is its own.)
             if ((event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace) && card.window.activeFocusItem === box) {
                 card.window.deleteChosen();
@@ -193,8 +198,12 @@ Item {
             height: 12
             rotation: 45
             color: Look.cardFill
-            border.width: 0.5
-            border.color: Look.rim
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+            border.color: Theme.increaseContrast
+                ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                : Theme.showBorders
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                    : Look.rim
         }
         Rectangle {
             id: face
@@ -202,7 +211,11 @@ Item {
             radius: 16
             color: Look.cardFill
             border.width: 1
-            border.color: Look.formRim
+            border.color: Theme.increaseContrast
+                ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                : Theme.showBorders
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                    : Look.formRim
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: true
