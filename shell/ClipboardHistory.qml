@@ -11,10 +11,10 @@ QtObject {
 
     property var entries: []
     readonly property int count: enabled ? entries.length : 0
-    readonly property bool enabled: !Settings.searchOff.includes("clipboard")
+    readonly property bool enabled: !(Settings.searchOff ?? []).includes("clipboard")
 
     function record(text) {
-        if (!enabled)
+        if (!enabled || !text || String(text).length > 65536)
             return;
         entries = ClipHist.pushClip(entries, text, Date.now());
     }
