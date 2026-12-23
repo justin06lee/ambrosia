@@ -167,10 +167,19 @@ bool ItemInfo::setDefaultApp(const QString &desktopId)
 {
     if (desktopId.isEmpty() || m_mimeType.isEmpty()
         || desktopId.startsWith(QLatin1Char('-')) || desktopId.contains(QLatin1Char('/'))
-        || desktopId.contains(QLatin1Char('\\')) || desktopId.contains(QChar(0)))
+        || desktopId.contains(QLatin1Char('\\')) || desktopId.contains(QChar(0))
+        || m_mimeType.startsWith(QLatin1Char('-')) || m_mimeType.contains(QChar(0)))
         return false;
-    const int rc = QProcess::execute(QStringLiteral("xdg-mime"), {QStringLiteral("default"), desktopId, m_mimeType});
-    if (rc != 0)
+    QProcess proc;
+    proc.start(QStringLiteral("xdg-mime"), {QStringLiteral("default"), desktopId, m_mimeType});
+    if (!proc.waitForStarted(3000))
+        return false;
+    if (!proc.waitForFinished(10000)) {
+        proc.kill();
+        proc.waitForFinished(1000);
+        return false;
+    }
+    if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0)
         return false;
     read(false);
     return true;

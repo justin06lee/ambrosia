@@ -36,6 +36,7 @@
 #include <QTextTable>
 #include <QUuid>
 
+#include <cmath>
 #include <cstdio>
 #include <memory>
 
@@ -2691,11 +2692,14 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &siz
     QPdfWriter writer(tmpDest);
     writer.setTitle(title);
     writer.setCreator(QStringLiteral("Notes"));
-    if (size.isEmpty())
+    const bool validSize = !size.isEmpty()
+        && std::isfinite(size.width()) && std::isfinite(size.height())
+        && size.width() <= 14400 && size.height() <= 14400;
+    if (!validSize)
         writer.setPageSize(QPageSize(QLocale().measurementSystem() == QLocale::MetricSystem ? QPageSize::A4 : QPageSize::Letter));
     else
         writer.setPageSize(QPageSize(size.width() > size.height() ? size.transposed() : size, QPageSize::Point, QString(), QPageSize::ExactMatch));
-    writer.setPageOrientation(size.width() > size.height() ? QPageLayout::Landscape : QPageLayout::Portrait);
+    writer.setPageOrientation(validSize && size.width() > size.height() ? QPageLayout::Landscape : QPageLayout::Portrait);
     // An inch all round.
     writer.setPageMargins(QMarginsF(72, 72, 72, 72), QPageLayout::Point);
     // On paper the marks are text: a copy with each written before its

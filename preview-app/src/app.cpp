@@ -1339,7 +1339,9 @@ bool App::isPdf(const QUrl &file) const
 bool App::picturesPdf(const QVariantList &files, const QUrl &target, const QSizeF &paper) const
 {
     const QString dest = target.toLocalFile();
-    if (files.isEmpty() || paper.isEmpty() || dest.isEmpty())
+    if (files.isEmpty() || paper.isEmpty() || dest.isEmpty()
+        || !std::isfinite(paper.width()) || !std::isfinite(paper.height())
+        || paper.width() > 14400 || paper.height() > 14400)
         return false;
     const bool sideways = paper.width() > paper.height();
     const QString tmpDest = dest + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
