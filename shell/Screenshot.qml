@@ -79,8 +79,16 @@ Scope {
         if (!path) return;
         screenshot.up = false;
         Quickshell.execDetached(["sh", "-c",
-            'p="$1"; if command -v xdg-email >/dev/null 2>&1; then xdg-email --attach "$p" >/dev/null 2>&1 & '
-            + 'else ambrosia-mail "mailto:?subject=Screenshot&body=file://$p" >/dev/null 2>&1 & fi',
+            'p="$1"; if command -v ambrosia-mail >/dev/null 2>&1; then ambrosia-mail "mailto:?subject=Screenshot&body=file://$p" >/dev/null 2>&1 & '
+            + 'elif command -v xdg-email >/dev/null 2>&1; then xdg-email --attach "$p" >/dev/null 2>&1 & fi',
+            "sh", path]);
+    }
+
+    function messagesShot(path) {
+        if (!path) return;
+        screenshot.up = false;
+        Quickshell.execDetached(["sh", "-c",
+            'p="$1"; wl-copy --type image/png < "$p" 2>/dev/null || true; ambrosia-messages >/dev/null 2>&1 &',
             "sh", path]);
     }
 
@@ -93,6 +101,10 @@ Scope {
         }
         if (saveTo === "mail" && path) {
             mailShot(path);
+            return;
+        }
+        if (saveTo === "messages" && path) {
+            messagesShot(path);
             return;
         }
         if (!showThumbnail || !path) return;
@@ -111,6 +123,7 @@ Scope {
             dest("Pictures", "pictures"),
             dest("Clipboard", "clipboard"),
             dest("Mail", "mail"),
+            dest("Messages", "messages"),
             dest("Preview", "preview"),
             { separator: true },
             { text: "Timer", heading: true },
@@ -140,13 +153,15 @@ Scope {
             { text: "Open in Preview Markup", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--markup", p]); } },
             { text: "Open in Preview", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", p]); } },
             { text: "Send in Mail", action: () => screenshot.mailShot(p) },
+            { text: "Send in Messages", action: () => screenshot.messagesShot(p) },
             { text: "Show in Files", action: () => { screenshot.up = false; Session.reveal(p); } },
             { separator: true },
             { text: "Save to Desktop", action: () => screenshot.moveShot(p, "DESKTOP", "Desktop") },
             { text: "Save to Documents", action: () => screenshot.moveShot(p, "DOCUMENTS", "Documents") },
+            { text: "Save to Downloads", action: () => screenshot.moveShot(p, "DOWNLOAD", "Downloads") },
             { text: "Save to Pictures", action: () => screenshot.moveShot(p, "PICTURES", "Pictures") },
             { separator: true },
-            { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'wl-copy < "$1"', "sh", p]); } },
+            { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", p]); } },
             { text: "Copy Pathname", action: () => { screenshot.up = false; Session.copyText(p); } },
             { separator: true },
             { text: "Move to Trash", action: () => { screenshot.up = false; Session.trash([FileKinds.url(p)]); } },
