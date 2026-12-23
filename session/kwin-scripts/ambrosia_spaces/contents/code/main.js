@@ -45,6 +45,7 @@ function enter(window) {
     if (spaces.has(id) || !window.normalWindow) return;
     const everywhere = window.onAllDesktops;
     const from = !everywhere && window.desktops.length > 0 ? window.desktops[0] : workspace.currentDesktop;
+    if (!from) return;
     // Full screen on a Space already: nothing to make.
     if (spaceOf(from)) return;
     // On one of ours that this run of the script didn't make (the script
@@ -63,13 +64,16 @@ function enter(window) {
 }
 
 function leave(window) {
+    if (!window) return;
     const id = String(window.internalId);
     const space = spaces.get(id);
     if (!space) return;
     spaces.delete(id);
     const all = workspace.desktops;
-    const back = all.indexOf(space.from) >= 0 ? space.from : all[0];
     if (all.indexOf(space.space) < 0) return; // taken away in Mission Control
+    const fallback = all.find(d => d !== space.space);
+    if (!fallback) return;
+    const back = (space.from && space.from !== space.space && all.indexOf(space.from) >= 0) ? space.from : fallback;
     // Whatever else is on it (the app's dialogs) goes back too.
     for (const other of workspace.windowList()) {
         if (other.deleted || other.onAllDesktops) continue;
@@ -88,8 +92,11 @@ function later(what) {
     const timer = new QTimer();
     timer.singleShot = true;
     timer.timeout.connect(() => {
-        what();
-        timer.destroy();
+        try {
+            what();
+        } finally {
+            timer.destroy();
+        }
     });
     timer.start(0);
 }

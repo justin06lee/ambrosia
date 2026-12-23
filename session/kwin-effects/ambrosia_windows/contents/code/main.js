@@ -59,6 +59,9 @@ function stop(window) {
 }
 
 effects.windowAdded.connect(window => {
+    if (!window) {
+        return;
+    }
     if (openTime <= 0 || effects.hasActiveFullScreenEffect || !opens(window) || !window.visible) {
         return;
     }
@@ -79,12 +82,15 @@ effects.windowAdded.connect(window => {
 
 // Another effect has taken the window's arrival for itself.
 effects.windowDataChanged.connect((window, role) => {
-    if (role == Effect.WindowAddedGrabRole && effect.isGrabbed(window, role)) {
+    if (window && role == Effect.WindowAddedGrabRole && effect.isGrabbed(window, role)) {
         stop(window);
     }
 });
 
 effect.animationEnded.connect(window => {
+    if (!window) {
+        return;
+    }
     if (window.ambrosiaLeaving) {
         left(window);
         return;
@@ -169,10 +175,13 @@ function quietly(change) {
     // Ended here, not by the clock: a window put away is no longer drawn,
     // and an animation on one never ends.
     const mine = quietStart(1000);
-    change();
-    if (mine) {
-        cancel(quiet);
-        quietEnded();
+    try {
+        change();
+    } finally {
+        if (mine) {
+            cancel(quiet);
+            quietEnded();
+        }
     }
 }
 
@@ -183,36 +192,42 @@ function forget() {
 // `into` is the list that remembers them: Hide's, or Show Desktop's.
 function putAway(windows, into) {
     busy = true;
-    quietly(() => {
-        for (const window of windows) {
-            if (window.minimized) {
-                continue;
+    try {
+        quietly(() => {
+            for (const window of windows) {
+                if (window.minimized) {
+                    continue;
+                }
+                window.minimized = true;
+                if (window.minimized) {
+                    (into || hidden).push(window);
+                }
             }
-            window.minimized = true;
-            if (window.minimized) {
-                (into || hidden).push(window);
-            }
-        }
-    });
-    busy = false;
+        });
+    } finally {
+        busy = false;
+    }
 }
 
 // Brings them back, in front of everything, `front` (if any) on top.
 function bringBack(windows, front) {
     busy = true;
-    quietly(() => {
+    try {
+        quietly(() => {
+            for (const window of windows) {
+                window.minimized = false;
+            }
+        });
+        hidden = hidden.filter(window => !windows.includes(window));
         for (const window of windows) {
-            window.minimized = false;
+            effects.activeWindow = window;
         }
-    });
-    hidden = hidden.filter(window => !windows.includes(window));
-    for (const window of windows) {
-        effects.activeWindow = window;
+        if (front) {
+            effects.activeWindow = front;
+        }
+    } finally {
+        busy = false;
     }
-    if (front) {
-        effects.activeWindow = front;
-    }
-    busy = false;
 }
 
 registerShortcut("Ambrosia Hide App", "Hide the App in Front", "Meta+Ctrl+Alt+H", () => {
@@ -262,11 +277,14 @@ function forward(front) {
         return;
     }
     busy = true;
-    for (const other of rest) {
-        effects.activeWindow = other;
+    try {
+        for (const other of rest) {
+            effects.activeWindow = other;
+        }
+        effects.activeWindow = front;
+    } finally {
+        busy = false;
     }
-    effects.activeWindow = front;
-    busy = false;
 }
 
 // When the switcher last closed, and whether it was walking one app's
@@ -310,6 +328,9 @@ effects.windowActivated.connect(window => {
 });
 
 effects.windowDeleted.connect(window => {
+    if (!window) {
+        return;
+    }
     // An animation goes with its window, without a word.
     if (window == quietOn) {
         quietEnded();
@@ -357,16 +378,19 @@ function showDesktop() {
     }
     if (slideTime <= 0) {
         busy = true;
-        quietly(() => {
-            for (const window of windows) {
-                stop(window);
-                window.minimized = true;
-                if (window.minimized) {
-                    aside.push(window);
+        try {
+            quietly(() => {
+                for (const window of windows) {
+                    stop(window);
+                    window.minimized = true;
+                    if (window.minimized) {
+                        aside.push(window);
+                    }
                 }
-            }
-        });
-        busy = false;
+            });
+        } finally {
+            busy = false;
+        }
         return;
     }
     // The screen is this effect's until a little after the slide, so that
@@ -411,13 +435,16 @@ function left(window) {
     const gone = leaving.filter(other => !other.deleted);
     leaving = [];
     busy = true;
-    for (const other of gone) {
-        other.minimized = true;
-        if (other.minimized) {
-            aside.push(other);
+    try {
+        for (const other of gone) {
+            other.minimized = true;
+            if (other.minimized) {
+                aside.push(other);
+            }
         }
+    } finally {
+        busy = false;
     }
-    busy = false;
 }
 
 // Back the way they went, `front` (if any) on top.
@@ -431,34 +458,37 @@ function showWindows(front) {
         return;
     }
     busy = true;
-    for (const window of back) {
-        if (window.ambrosiaHeld) {
-            cancel(window.ambrosiaHeld);
-            delete window.ambrosiaHeld;
-        }
-    }
-    quietly(() => {
+    try {
         for (const window of back) {
-            window.minimized = false;
+            if (window.ambrosiaHeld) {
+                cancel(window.ambrosiaHeld);
+                delete window.ambrosiaHeld;
+            }
         }
-    });
-    for (const window of back) {
-        const way = window.ambrosiaWay;
-        delete window.ambrosiaWay;
-        if (slideTime > 0 && way) {
-            animate({
-                window: window,
-                curve: QEasingCurve.InOutCubic,
-                duration: slideTime,
-                animations: [{ type: Effect.Translation, from: { value1: way.x, value2: way.y }, to: { value1: 0, value2: 0 } }],
-            });
+        quietly(() => {
+            for (const window of back) {
+                window.minimized = false;
+            }
+        });
+        for (const window of back) {
+            const way = window.ambrosiaWay;
+            delete window.ambrosiaWay;
+            if (slideTime > 0 && way) {
+                animate({
+                    window: window,
+                    curve: QEasingCurve.InOutCubic,
+                    duration: slideTime,
+                    animations: [{ type: Effect.Translation, from: { value1: way.x, value2: way.y }, to: { value1: 0, value2: 0 } }],
+                });
+            }
+            effects.activeWindow = window;
         }
-        effects.activeWindow = window;
+        if (front) {
+            effects.activeWindow = front;
+        }
+    } finally {
+        busy = false;
     }
-    if (front) {
-        effects.activeWindow = front;
-    }
-    busy = false;
 }
 
 // The toggle has a key; the other two are what the trackpad's spread and
