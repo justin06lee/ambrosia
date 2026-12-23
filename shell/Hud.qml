@@ -38,8 +38,6 @@ Scope {
     }
 
     function popVolume() {
-        if (!Settings.uiSoundEffects)
-            return;
         const now = Date.now();
         if (now - lastPopMs >= 90) {
             lastPopMs = now;
@@ -60,7 +58,9 @@ Scope {
     }
 
     function applyLevel(v, silent) {
-        const clamped = Math.max(0, Math.min(1, v));
+        const num = Number(v);
+        if (!Number.isFinite(num)) return;
+        const clamped = Math.max(0, Math.min(1, num));
         hud.level = clamped;
         if (hud.kind === "volume") {
             hud.glyph = clamped > 0.001 ? "speaker" : "speakerOff";
@@ -90,7 +90,7 @@ Scope {
     function toggleMute() {
         if (hud.kind === "mic" && hud.source?.audio) {
             hud.source.audio.muted = !hud.source.audio.muted;
-            hud.level = hud.source.audio.muted ? 0 : Math.min(1, hud.source.audio.volume);
+            hud.level = hud.source.audio.muted ? 0 : Math.max(0, Math.min(1, hud.source.audio.volume));
             linger.restart();
             return;
         }
@@ -98,7 +98,7 @@ Scope {
             return;
         hud.sink.audio.muted = !hud.sink.audio.muted;
         hud.glyph = hud.sink.audio.muted ? "speakerOff" : "speaker";
-        hud.level = hud.sink.audio.muted ? 0 : Math.min(1, hud.sink.audio.volume);
+        hud.level = hud.sink.audio.muted ? 0 : Math.max(0, Math.min(1, hud.sink.audio.volume));
         linger.restart();
     }
 

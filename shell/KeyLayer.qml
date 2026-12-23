@@ -18,20 +18,30 @@ Scope {
     // ~/.config/ambrosia/keys.json get the layer named there instead:
     // { "org.wezfurlong.wezterm": "terminal", "org.kde.kate": "default" }.
     readonly property var builtin: ({ "org.ambrosia.files": "files", "org.ambrosia.calendar": "calendar", "org.ambrosia.reminders": "reminders" })
-    property var named: ({})
+    property var named: Object.create(null)
     FileView {
-        path: Quickshell.env("HOME") + "/.config/ambrosia/keys.json"
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/keys.json"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
         onLoaded: {
-            try {
-                layer.named = JSON.parse(text()) ?? {};
-            } catch (error) {
-                layer.named = {};
+            const raw = text();
+            const map = Object.create(null);
+            if (raw && raw.length <= (1 << 20)) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                        for (const k of Object.keys(parsed)) {
+                            if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+                            if (typeof parsed[k] === "string") map[k] = parsed[k];
+                        }
+                    }
+                } catch (error) {
+                }
             }
+            layer.named = map;
         }
-        onLoadFailed: layer.named = ({})
+        onLoadFailed: layer.named = Object.create(null)
     }
 
     // The app with the keyboard, read from the task model itself: Apps holds
@@ -54,7 +64,9 @@ Scope {
 
     readonly property string profile: {
         if (!appId) return "default";
-        const name = named[appId] ?? builtin[appId];
+        const name = Object.prototype.hasOwnProperty.call(named, appId)
+            ? named[appId]
+            : (Object.prototype.hasOwnProperty.call(builtin, appId) ? builtin[appId] : undefined);
         if (typeof name === "string" && /^[a-z0-9_-]{1,32}$/.test(name)) return name;
         const categories = Array.from(Apps.entryFor(appId, "")?.categories ?? []);
         return categories.includes("TerminalEmulator") ? "terminal" : "default";
