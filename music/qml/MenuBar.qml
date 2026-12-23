@@ -116,5 +116,13 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.win.miniPlayer ? "Switch to Full Player" : "Switch to MiniPlayer"; shortcut: "Ctrl+Shift+M"; onTriggered: bar.win.toggleMiniPlayer() }
         Platform.MenuItem { text: "Equalizer Presets…"; shortcut: "Ctrl+Alt+E"; onTriggered: bar.win.openEQPresets() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: bar.win.visualizerOpen ? "Hide Visualizer" : "Visualizer"; shortcut: "Ctrl+T"; onTriggered: bar.win.toggleVisualizer() }
+        Menu {
+            title: "Visualizer Settings"
+            Platform.MenuItem { text: "Nebula"; checkable: true; checked: bar.win.visualizerStyle === "nebula"; onTriggered: { bar.win.visualizerStyle = "nebula"; bar.win.visualizerOpen = true; } }
+            Platform.MenuItem { text: "Spectrum"; checkable: true; checked: bar.win.visualizerStyle === "spectrum"; onTriggered: { bar.win.visualizerStyle = "spectrum"; bar.win.visualizerOpen = true; } }
+            Platform.MenuItem { text: "Waveform"; checkable: true; checked: bar.win.visualizerStyle === "waveform"; onTriggered: { bar.win.visualizerStyle = "waveform"; bar.win.visualizerOpen = true; } }
+        }
     }
 }
