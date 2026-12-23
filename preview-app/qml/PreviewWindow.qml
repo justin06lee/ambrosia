@@ -229,6 +229,9 @@ Window {
         }
         return ones;
     }
+    function safeDecode(s) {
+        try { return decodeURIComponent(s); } catch (e) { return s; }
+    }
     // File ▸ Rename… and File ▸ Move To… (Round 144): relocates the active
     // document on disk and updates the window's file list & recent items.
     function relocateDocument(mode) {
@@ -237,7 +240,7 @@ Window {
         if (!cur || !showsDocument)
             return;
         const local = String(cur).replace(/^file:\/\//, "");
-        const decoded = decodeURIComponent(local);
+        const decoded = safeDecode(local);
         const slash = decoded.lastIndexOf("/");
         const dir = slash > 0 ? decoded.slice(0, slash) : "/";
         const base = slash >= 0 ? decoded.slice(slash + 1) : decoded;
@@ -274,7 +277,7 @@ Window {
         const cur = files[at] ?? "";
         if (!cur || !showsDocument || edited)
             return;
-        const local = decodeURIComponent(String(cur).replace(/^file:\/\//, ""));
+        const local = safeDecode(String(cur).replace(/^file:\/\//, ""));
         const slash = local.lastIndexOf("/");
         const dir = slash > 0 ? local.slice(0, slash) : "/";
         const base = slash >= 0 ? local.slice(slash + 1) : local;
@@ -294,7 +297,7 @@ Window {
         const cur = files[at] ?? "";
         if (!cur || !showsDocument || edited)
             return;
-        const local = decodeURIComponent(String(cur).replace(/^file:\/\//, ""));
+        const local = safeDecode(String(cur).replace(/^file:\/\//, ""));
         const slash = local.lastIndexOf("/");
         const dir = slash > 0 ? local.slice(0, slash) : "/";
         const base = slash >= 0 ? local.slice(slash + 1) : local;

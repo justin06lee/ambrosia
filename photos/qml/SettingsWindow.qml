@@ -29,7 +29,9 @@ PreferencesWindow {
         title: "Choose Library"
         acceptLabel: "Choose"
         onAccepted: {
-            const path = decodeURIComponent(String(folder).replace(/^file:\/\//, ""));
+            const stripped = String(folder).replace(/^file:\/\/(?:localhost)?/, "");
+            let path = stripped;
+            try { path = decodeURIComponent(stripped); } catch (e) {}
             Prefs.library = path;
             Library.setRoot(path);
         }

@@ -646,13 +646,16 @@ Window {
         takeKeys();
     }
 
+    function safeDecode(s) {
+        try { return decodeURIComponent(s); } catch (e) { return s; }
+    }
     // File ▸ Rename… and File ▸ Move To… (Round 144): relocates a saved document
     // on disk and updates the window's URL, title, and recent-documents list.
     function relocateDocument(mode) {
         if (file === "")
             return;
         const local = String(file).replace(/^file:\/\//, "");
-        const decoded = decodeURIComponent(local);
+        const decoded = safeDecode(local);
         const slash = decoded.lastIndexOf("/");
         const dir = slash > 0 ? decoded.slice(0, slash) : "/";
         const base = slash >= 0 ? decoded.slice(slash + 1) : decoded;
@@ -688,7 +691,7 @@ Window {
             win.save(null);
             return;
         }
-        const local = decodeURIComponent(String(win.file).replace(/^file:\/\//, ""));
+        const local = safeDecode(String(win.file).replace(/^file:\/\//, ""));
         const slash = local.lastIndexOf("/");
         const dir = slash > 0 ? local.slice(0, slash) : "/";
         const base = slash >= 0 ? local.slice(slash + 1) : local;
@@ -706,7 +709,7 @@ Window {
         win.titlePopoverOpen = false;
         if (win.file === "")
             return;
-        const local = decodeURIComponent(String(win.file).replace(/^file:\/\//, ""));
+        const local = safeDecode(String(win.file).replace(/^file:\/\//, ""));
         const slash = local.lastIndexOf("/");
         const dir = slash > 0 ? local.slice(0, slash) : "/";
         const base = slash >= 0 ? local.slice(slash + 1) : local;
@@ -2256,7 +2259,7 @@ Window {
             function openPathPopup() {
                 if (win.file === "")
                     return;
-                const local = decodeURIComponent(String(win.file).replace(/^file:\/\//, "")).replace(/\/+$/, "") || "/";
+                const local = win.safeDecode(String(win.file).replace(/^file:\/\//, "")).replace(/\/+$/, "") || "/";
                 const parts = local === "/" ? [] : local.split("/").filter(s => s.length > 0);
                 const list = [];
                 for (let i = parts.length; i >= 1; i--) {
