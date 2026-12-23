@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // File ▸ Change Password…, pixel-matched to macOS 27.3 Disk Utility's
@@ -83,6 +84,21 @@ Item {
     anchors.fill: parent
     visible: false
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && sheet.cardRadius > 0
+        onActivated: sheet.dismiss()
+    }
+    Platform.Menu {
+        id: chgPwMenu
+        property var targetField: null
+        Platform.MenuItem { text: "Cut"; enabled: chgPwMenu.targetField && chgPwMenu.targetField.selectedText.length > 0 && chgPwMenu.targetField.echoMode !== TextInput.Password; onTriggered: chgPwMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: chgPwMenu.targetField && chgPwMenu.targetField.selectedText.length > 0 && chgPwMenu.targetField.echoMode !== TextInput.Password; onTriggered: chgPwMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: chgPwMenu.targetField && chgPwMenu.targetField.canPaste; onTriggered: chgPwMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: chgPwMenu.targetField && chgPwMenu.targetField.text.length > 0; onTriggered: chgPwMenu.targetField.selectAll() }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: Theme.dark ? "#40000000" : "#26000000"
@@ -102,7 +118,11 @@ Item {
         radius: sheet.cardRadius
         color: sheet.ground
         border.width: sheet.cardRadius > 0 ? 1 : 0
-        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? "#3e3e3e" : "#e0e0e0")
         layer.enabled: sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -127,9 +147,16 @@ Item {
                 id: oldInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password
-                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; clip: true
+                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; selectByMouse: true; clip: true
+                KeyNavigation.tab: newInput
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; chgPwMenu.targetField = oldInput; chgPwMenu.open(); }
+                }
             }
         }
 
@@ -142,9 +169,16 @@ Item {
                 id: newInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password
-                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; clip: true
+                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; selectByMouse: true; clip: true
+                KeyNavigation.tab: verifyInput
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; chgPwMenu.targetField = newInput; chgPwMenu.open(); }
+                }
             }
         }
 
@@ -157,9 +191,16 @@ Item {
                 id: verifyInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password
-                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; clip: true
+                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; selectByMouse: true; clip: true
+                KeyNavigation.tab: hintInput
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; chgPwMenu.targetField = verifyInput; chgPwMenu.open(); }
+                }
             }
         }
 
@@ -216,8 +257,13 @@ Item {
                 id: hintInput
                 anchors.fill: parent; anchors.margins: 4
                 wrapMode: TextEdit.Wrap
-                font.family: Theme.uiFont; font.pixelSize: 12; color: sheet.ink; clip: true
+                font.family: Theme.uiFont; font.pixelSize: 12; color: sheet.ink; selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink; selectByMouse: true; clip: true
                 Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; chgPwMenu.targetField = hintInput; chgPwMenu.open(); }
+                }
             }
         }
 
