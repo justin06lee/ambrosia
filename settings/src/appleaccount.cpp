@@ -9,6 +9,21 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QUrl>
+#include <cstring>
+
+namespace
+{
+bool isSafeServiceKey(const QString &service)
+{
+    if (service.isEmpty() || service.size() > 32)
+        return false;
+    for (const QChar c : service) {
+        if (!(c.isLetterOrNumber() || c == u'_' || c == u'-'))
+            return false;
+    }
+    return !service.startsWith(u'-');
+}
+}
 
 AppleAccount::AppleAccount(QObject *parent)
     : QObject(parent)
@@ -64,8 +79,9 @@ QString AppleAccount::initials() const
 
 void AppleAccount::loadFromDisk()
 {
-    QFile f(configPath());
-    if (!f.open(QIODevice::ReadOnly)) {
+    const QString path = configPath();
+    QFile f(path);
+    if (!QFileInfo(path).isFile() || !f.open(QIODevice::ReadOnly)) {
         if (m_signedIn || !m_appleId.isEmpty()) {
             m_signedIn = false;
             m_appleId.clear();
@@ -128,8 +144,10 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
             Q_EMIT authFinished(false, msg.isEmpty() ? QStringLiteral("iCloud helper could not be started") : msg);
     });
     connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc, tag](int code, QProcess::ExitStatus exitStatus) {
-        const QByteArray out = proc->readAllStandardOutput().trimmed();
-        const QByteArray err = proc->readAllStandardError().trimmed();
+        proc->setReadChannel(QProcess::StandardOutput);
+        const QByteArray out = proc->read(1 << 20).trimmed();
+        proc->setReadChannel(QProcess::StandardError);
+        const QByteArray err = proc->read(64 * 1024).trimmed();
         proc->deleteLater();
 
         m_busy = false;
@@ -163,13 +181,19 @@ void AppleAccount::loginApp(const QString &appleId, const QString &name, const Q
     QStringList args = {QStringLiteral("login-app"), QStringLiteral("--apple-id"), appleId.trimmed()};
     if (!name.trimmed().isEmpty())
         args << QStringLiteral("--name") << name.trimmed();
-    runHelper(args, appPassword.trimmed().toUtf8(), QStringLiteral("login-app"));
+    QByteArray secret = appPassword.trimmed().toUtf8();
+    runHelper(args, secret, QStringLiteral("login-app"));
+    if (!secret.isEmpty())
+        ::explicit_bzero(secret.data(), size_t(secret.size()));
 }
 
 void AppleAccount::loginWeb(const QString &appleId, const QString &password)
 {
     QStringList args = {QStringLiteral("login-web"), QStringLiteral("--apple-id"), appleId.trimmed()};
-    runHelper(args, password.toUtf8(), QStringLiteral("login-web"));
+    QByteArray secret = password.toUtf8();
+    runHelper(args, secret, QStringLiteral("login-web"));
+    if (!secret.isEmpty())
+        ::explicit_bzero(secret.data(), size_t(secret.size()));
 }
 
 void AppleAccount::verifyTwoFactor(const QString &code)
@@ -179,14 +203,19 @@ void AppleAccount::verifyTwoFactor(const QString &code)
 
 void AppleAccount::setService(const QString &service, bool enabled)
 {
+    if (!isSafeServiceKey(service))
+        return;
     runHelper({QStringLiteral("set-service"), service, enabled ? QStringLiteral("on") : QStringLiteral("off")}, {}, QStringLiteral("service"));
 }
 
 void AppleAccount::syncNow(const QString &service)
 {
     QStringList args = {QStringLiteral("sync")};
-    if (!service.isEmpty())
+    if (!service.isEmpty()) {
+        if (!isSafeServiceKey(service))
+            return;
         args << service;
+    }
     runHelper(args, {}, QStringLiteral("sync"));
 }
 

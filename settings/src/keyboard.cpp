@@ -41,8 +41,9 @@ const auto backlightInterface = u"org.freedesktop.UPower.KbdBacklight"_s;
 QString layoutName(const QString &layout, const QString &variant)
 {
     static const QStringList lines = [] {
-        QFile list(u"/usr/share/X11/xkb/rules/evdev.lst"_s);
-        if (!list.open(QIODevice::ReadOnly))
+        const QString evdev = u"/usr/share/X11/xkb/rules/evdev.lst"_s;
+        QFile list(evdev);
+        if (!QFileInfo(evdev).isFile() || !list.open(QIODevice::ReadOnly))
             return QStringList();
         return QString::fromUtf8(list.read(2 << 20)).split(u'\n');
     }();
@@ -101,7 +102,9 @@ int Keyboard::repeatStep() const
     const KConfigGroup group = keyboardGroup();
     if (group.readEntry("KeyRepeat", u"repeat"_s) != u"repeat")
         return 0;
-    const double rate = std::max(0.1, group.readEntry("RepeatRate", 25.0));
+    double rate = group.readEntry("RepeatRate", 25.0);
+    if (!std::isfinite(rate) || rate < 0.1)
+        rate = 25.0;
     int best = 1;
     for (int i = 0; i < 7; ++i)
         if (std::abs(std::log(1000.0 / (15 * repeatTicks[i])) - std::log(rate)) < std::abs(std::log(1000.0 / (15 * repeatTicks[best - 1])) - std::log(rate)))
@@ -154,7 +157,7 @@ qreal Keyboard::brightness() const
 
 void Keyboard::setBrightness(qreal value)
 {
-    if (m_maxBrightness <= 0)
+    if (m_maxBrightness <= 0 || !std::isfinite(value))
         return;
     const int level = qRound(std::clamp(value, 0.0, 1.0) * m_maxBrightness);
     if (level == m_brightness)
@@ -203,9 +206,10 @@ QString replacementsFilePath()
 
 QJsonObject loadReplacementsObject()
 {
-    QFile f(replacementsFilePath());
+    const QString path = replacementsFilePath();
+    QFile f(path);
     if (f.exists()) {
-        if (f.open(QIODevice::ReadOnly) && f.size() <= (1 << 20)) {
+        if (QFileInfo(path).isFile() && f.open(QIODevice::ReadOnly) && f.size() <= (1 << 20)) {
             const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20));
             if (doc.isObject())
                 return doc.object();

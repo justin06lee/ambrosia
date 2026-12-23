@@ -359,6 +359,8 @@ qreal Access::doubleClickSpeed() const
 }
 void Access::setDoubleClickSpeed(qreal value)
 {
+    if (!std::isfinite(value))
+        return;
     const int ms = std::clamp(int(std::lround(800.0 - std::clamp(value, 0.0, 1.0) * 600.0)), 200, 800);
     if (!dryRun(qPrintable(u"set double-click interval to %1 ms (kdeglobals)"_s.arg(ms)))) {
         KConfigGroup group = file(u"kdeglobals"_s)->group(u"KDE"_s);

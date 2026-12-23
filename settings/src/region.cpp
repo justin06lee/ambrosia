@@ -110,7 +110,7 @@ QVariantList Region::regions() const
         locales.kill();
         locales.waitForFinished(200);
     }
-    const QStringList names = QString::fromLocal8Bit(locales.readAllStandardOutput()).split(u'\n', Qt::SkipEmptyParts);
+    const QStringList names = QString::fromLocal8Bit(locales.read(1 << 20)).split(u'\n', Qt::SkipEmptyParts);
     QSet<QString> seen;
     for (const QString &name : names) {
         if (!name.contains(u'_') || (!name.contains("utf8"_L1, Qt::CaseInsensitive) && !name.contains("utf-8"_L1, Qt::CaseInsensitive)))
@@ -183,7 +183,7 @@ QString Region::numberFormat() const
 void Region::addLanguage(const QString &code)
 {
     const QString clean = code.trimmed();
-    if (clean.isEmpty() || clean.contains(u':') || clean.contains(u'\n') || clean.contains(u'\r'))
+    if (clean.isEmpty() || clean.size() > 64 || clean.contains(u':') || clean.contains(u'\n') || clean.contains(u'\r') || clean.contains(QChar(0)))
         return;
     QStringList chosen = chosenLanguages();
     if (!chosen.contains(clean))
@@ -205,8 +205,12 @@ void Region::removeLanguage(const QString &code)
 void Region::setRegion(const QString &value)
 {
     const QString clean = value.trimmed();
-    if (clean.isEmpty() || clean.contains(u'\n') || clean.contains(u'\r'))
+    if (clean.isEmpty() || clean.size() > 64)
         return;
+    for (const QChar c : clean) {
+        if (!(c.isLetterOrNumber() || c == u'_' || c == u'.' || c == u'-' || c == u'@'))
+            return;
+    }
     KConfigGroup group = config()->group(u"Formats"_s);
     group.writeEntry("LANG", clean, KConfig::Notify);
     // A single region here, not one per format.
