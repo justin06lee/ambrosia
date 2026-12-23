@@ -22,7 +22,10 @@ TabBarPosition=Top
 TabBarVisibility=ShowTabBarWhenNeeded
 
 # Settings… on ⌘, : a terminal is handed Ctrl+Shift for ⌘ (docs/keyboard.md),
-# so Konsole keeps KDE's own shortcut, which the session's kdeglobals moves
-# to Ctrl+, for every other KDE app.
+# so Konsole keeps Ctrl+Shift shortcuts and never steals terminal ^G / ^R
+# from kdeglobals' macOS FindNext/Replace defaults.
 [Shortcuts]
 Preferences=Ctrl+Shift+,
+FindNext=Ctrl+Shift+G; F3
+FindPrev=Shift+F3
+Replace=

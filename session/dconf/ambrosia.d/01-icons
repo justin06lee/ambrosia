@@ -1,7 +1,12 @@
-# GTK apps find their icons and draw their own pointer from the themes
+# GTK apps find their icons, pointer, and typography from the settings
 # GSettings names, not the ones KDE's settings name; without this they'd show
-# Adwaita's beside Ambrosia's. In the Ambrosia session only, and under themes
-# the user picked for themselves.
+# Adwaita's icons/Cantarell beside Ambrosia's. In the Ambrosia session only,
+# and under preferences the user picked for themselves.
 [org/gnome/desktop/interface]
 icon-theme='Ambrosia'
 cursor-theme='Ambrosia'
+font-name='Ambrosia UI 10'
+document-font-name='Ambrosia UI 10'
+monospace-font-name='monospace 10'
+font-antialiasing='grayscale'
+font-hinting='slight'
