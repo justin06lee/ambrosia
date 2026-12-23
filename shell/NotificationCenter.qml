@@ -605,8 +605,12 @@ Item {
         readonly property date today: clock.date
         readonly property date first: new Date(today.getFullYear(), today.getMonth(), 1)
         readonly property int days: new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
-        // The grid starts on the locale's first day of the week.
-        readonly property int weekStart: Qt.locale().firstDayOfWeek % 7
+        // The grid starts on the System Settings › Language & Region first day of week, or locale default.
+        readonly property int weekStart: {
+            const pref = (Settings.regionFirstDay || "").toLowerCase();
+            const map = { sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
+            return pref in map ? map[pref] : (Qt.locale().firstDayOfWeek % 7);
+        }
         readonly property int lead: (first.getDay() - weekStart + 7) % 7
         width: nc.width
         height: 164
@@ -1366,7 +1370,20 @@ Item {
                 iconSource: modelData.icon
                 iconPlain: modelData.plain ?? NotificationStore.plainSource(modelData.icon)
                 summary: notification ? NotificationStore.summaryOf(notification) : modelData.summary
-                body: notification ? NotificationStore.bodyOf(notification) : modelData.body
+                body: {
+                    if (group.stacked && Settings.notificationsSummarize && group.records.length > 1) {
+                        const snippets = [];
+                        for (let i = 0; i < Math.min(group.records.length, 3); i++) {
+                            const r = group.records[i];
+                            const liveN = NotificationStore.live(r.nid);
+                            const piece = (liveN ? (NotificationStore.summaryOf(liveN) || NotificationStore.bodyOf(liveN)) : (r.summary || r.body) || "").trim();
+                            if (piece !== "") snippets.push(piece);
+                        }
+                        if (snippets.length > 0)
+                            return `${group.records.length} notifications: ${snippets.join(" · ")}`;
+                    }
+                    return notification ? NotificationStore.bodyOf(notification) : modelData.body;
+                }
                 time: modelData.time
                 now: clock.date
                 buttons: notification ? notification.actions.filter(a => a.identifier !== "default") : []

@@ -43,6 +43,7 @@ Item {
     }
     opacity: card.swiping ? Math.max(0.18, 1 - card.swipeX / 160) : 1.0
 
+    readonly property bool showPreviews: Settings.notificationPreviews && Settings.notificationPreviewsMode !== "never"
     readonly property int bodyHeight: Math.max(row.implicitHeight + 2 * 12, 58)
     implicitWidth: 344
     implicitHeight: bodyHeight + (buttons.length && !blank ? actions.height + Theme.space.s3 : 0)
@@ -175,7 +176,7 @@ Item {
                 Label {
                     id: titleLabel
                     width: parent.width - (timeLabel.visible ? timeLabel.implicitWidth + Theme.space.s2 : 0)
-                    text: Settings.notificationPreviews ? (card.summary || card.appName) : (card.appName || "Notification")
+                    text: card.showPreviews ? (card.summary || card.appName) : (card.appName || "Notification")
                     style: Theme.text.headline
                     color: Theme.dark ? Qt.rgba(1, 1, 1, 0.96) : Qt.rgba(0, 0, 0, 0.90)
                     elide: Text.ElideRight
@@ -193,7 +194,7 @@ Item {
             Label {
                 width: Math.max(0, parent.width - 22)
                 visible: text !== ""
-                text: Settings.notificationPreviews ? card.body : "Notification"
+                text: card.showPreviews ? card.body : "Notification"
                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.84)
                 wrapMode: Text.Wrap
                 maximumLineCount: 4

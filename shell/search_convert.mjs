@@ -165,7 +165,30 @@ function convertTemp(value, fromKey, toKey) {
     return { out: c + 273.15, label: "K" };
 }
 
-export function convertUnits(raw, rates = null) {
+const IMPLICIT_TARGET = {
+    km: "mi", kilometers: "mi", kilometer: "mi",
+    mi: "km", miles: "km", mile: "km",
+    m: "ft", meters: "ft", meter: "ft",
+    ft: "m", feet: "m", foot: "m",
+    cm: "in", centimeters: "in", centimeter: "in",
+    mm: "in", millimeters: "in", millimeter: "in",
+    in: "cm", inches: "cm", inch: "cm",
+    yd: "m", yards: "m", yard: "m",
+    kg: "lb", kilograms: "lb", kilogram: "lb",
+    lb: "kg", lbs: "kg", pounds: "kg", pound: "kg",
+    g: "oz", grams: "oz", gram: "oz",
+    oz: "g", ounces: "g", ounce: "g",
+    l: "gal", liter: "gal", liters: "gal", litre: "gal", litres: "gal",
+    ml: "fl oz", milliliters: "fl oz", milliliter: "fl oz",
+    gal: "l", gallon: "l", gallons: "l",
+    qt: "l", quart: "l", quarts: "l",
+    pt: "ml", pint: "ml", pints: "ml",
+    "fl oz": "ml",
+    "km/h": "mph", kph: "mph", kmh: "mph",
+    mph: "km/h",
+};
+
+export function convertUnits(raw, rates = null, prefs = null) {
     const s = String(raw ?? "").trim();
     if (!s) return null;
 
@@ -183,12 +206,12 @@ export function convertUnits(raw, rates = null) {
         }
     }
 
-    // Compound feet & inches: "5 ft 10 in to cm" or "5'10\" to cm"
-    const comp = s.match(/^(\d+(?:\.\d+)?)\s*(?:ft|feet|foot|')\s*(\d+(?:\.\d+)?)\s*(?:in|inch|inches|")?\s+(?:to|in|as|->)\s+([a-zA-Z°/²2\s]+)$/i);
+    // Compound feet & inches: "5 ft 10 in to cm" or "5'10\" to cm" or implicit "5 ft 10 in"
+    const comp = s.match(/^(\d+(?:\.\d+)?)\s*(?:ft|feet|foot|')\s*(\d+(?:\.\d+)?)\s*(?:in|inch|inches|")?(?:\s+(?:to|in|as|->)\s+([a-zA-Z°/²2\s]+))?$/i);
     if (comp) {
         const feet = parseFloat(comp[1]);
         const inches = parseFloat(comp[2]);
-        const toKey = comp[3].trim().toLowerCase();
+        const toKey = (comp[3] ? comp[3].trim().toLowerCase() : "cm");
         const target = LENGTH[toKey];
         if (target) {
             const meters = (feet * 12 + inches) * 0.0254;
@@ -198,7 +221,33 @@ export function convertUnits(raw, rates = null) {
     }
 
     const m = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*([$€£¥₩]|[a-zA-Z°/²2]+(?:\s+oz)?)\s+(?:to|in|as|->)\s+([$€£¥₩]|[a-zA-Z°/²2]+(?:\s+oz)?)$/i);
-    if (!m) return null;
+    if (!m) {
+        // Implicit single-unit Spotlight conversion (e.g. "72 f", "22 c", "300 k", "10 km", "150 lb", "60 mph").
+        const single = s.match(/^([-+]?\d[\d,]*(?:\.\d+)?)\s*(°?[cfk]|celsius|fahrenheit|kelvin|[a-zA-Z/]+(?:\s+oz)?)$/i);
+        if (!single) return null;
+        const value = parseFloat(single[1].replace(/,/g, ""));
+        if (!Number.isFinite(value)) return null;
+        const fromKey = single[2].trim().toLowerCase().replace(/\s+/g, " ");
+        if (TEMP[fromKey]) {
+            const fromT = TEMP[fromKey];
+            const prefTemp = prefs?.temperature === "fahrenheit" ? "f" : "c";
+            const toT = fromT === "c" ? "f" : fromT === "f" ? "c" : prefTemp;
+            const res = convertTemp(value, fromT, toT);
+            const num = formatNum(res.out);
+            const fromSym = fromT === "c" ? "°C" : fromT === "f" ? "°F" : "K";
+            return { answer: `${num} ${res.label}`, copyValue: num, detail: `${formatNum(value)} ${fromSym} =` };
+        }
+        const toKey = IMPLICIT_TARGET[fromKey];
+        if (!toKey) return null;
+        for (const group of GROUPS) {
+            const a = group[fromKey], b = group[toKey];
+            if (a && b) {
+                const num = formatNum((value * a.factor) / b.factor);
+                return { answer: `${num} ${b.label}`, copyValue: num, detail: `${formatNum(value)} ${a.label} =` };
+            }
+        }
+        return null;
+    }
     const value = parseFloat(m[1].replace(/,/g, ""));
     if (!Number.isFinite(value)) return null;
     const fromKey = m[2].trim().toLowerCase().replace(/\s+/g, " ");

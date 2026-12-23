@@ -62,15 +62,22 @@ Singleton {
     // Notifications: banners show what they say, or only that there's one;
     // the apps heard from so far, each "name<tab>icon"; those turned off.
     property alias notificationPreviews: adapter.notificationPreviews
+    property alias notificationPreviewsMode: adapter.notificationPreviewsMode
+    property alias notificationsSummarize: adapter.notificationsSummarize
     property alias notificationApps: adapter.notificationApps
     property alias notificationsOff: adapter.notificationsOff
     property alias ncHiddenWidgets: adapter.ncHiddenWidgets
+    // Language & Region preferences shared with System Settings.
+    property alias regionTemperature: adapter.regionTemperature
+    property alias regionMeasurement: adapter.regionMeasurement
+    property alias regionFirstDay: adapter.regionFirstDay
     // Search: the kinds of result turned off, of "apps", "settings",
     // "calculator", "files" and "folders", and kinds of file as
     // "files:images" (Search.qml's kinds).
     property alias searchOff: adapter.searchOff
     property alias searchHistory: adapter.searchHistory
     property alias searchRelatedContent: adapter.searchRelatedContent
+    property alias searchQuickKeys: adapter.searchQuickKeys
     // How the desktop's icons are ordered: "name", "kind" or "date", whether
     // files are grouped into macOS Desktop Stacks by kind, whether icons are
     // shown on the Desktop / in Stage Manager, and wallpaper click-to-reveal.
@@ -119,8 +126,9 @@ Singleton {
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
-        "notificationPreviews", "notificationApps", "notificationsOff", "ncHiddenWidgets",
-        "searchOff", "searchHistory", "searchRelatedContent", "desktopSort", "desktopStacks", "desktopShowItems",
+        "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "ncHiddenWidgets",
+        "regionTemperature", "regionMeasurement", "regionFirstDay",
+        "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
         "startupSound", "welcome", "migrated", "dockRecents", "stackSort",
@@ -240,12 +248,18 @@ Singleton {
             property bool clockAmPm: true
             property bool clockSeconds: false
             property bool notificationPreviews: true
+            property string notificationPreviewsMode: "unlocked"
+            property bool notificationsSummarize: false
             property list<string> notificationApps: []
             property list<string> notificationsOff: []
             property list<string> ncHiddenWidgets: []
+            property string regionTemperature: "celsius"
+            property string regionMeasurement: "metric"
+            property string regionFirstDay: ""
             property list<string> searchOff: []
             property list<string> searchHistory: []
             property bool searchRelatedContent: true
+            property list<string> searchQuickKeys: []
             property string desktopSort: "name"
             property bool desktopStacks: false
             property bool desktopShowItems: true
