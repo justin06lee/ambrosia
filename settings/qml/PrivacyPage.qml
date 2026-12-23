@@ -10,7 +10,12 @@ import Settings
 Page {
     id: page
 
-    Component.onCompleted: Privacy.read()
+    readonly property bool firewallOn: Network.firewallBackend !== "" ? Network.firewallActive : (Preferences.all.firewallEnabled ?? false)
+
+    Component.onCompleted: {
+        Privacy.read();
+        Network.readFirewall();
+    }
 
     readonly property var kinds: [
         { id: "calendars", name: qsTr("Calendars"), glyph: "calendarIcon", tint: "white", glyphColor: "#ff3b30", portal: false },
@@ -162,6 +167,29 @@ Page {
             label: qsTr("Disk encryption")
             description: qsTr("Whether the disk this system starts from is encrypted.")
             value: Privacy.diskEncryption === "on" ? qsTr("On") : Privacy.diskEncryption === "off" ? qsTr("Off") : qsTr("Unknown")
+        }
+        FormRow {
+            label: qsTr("Firewall")
+            description: Network.firewallBackend !== ""
+                ? (page.firewallOn ? qsTr("Active (%1)").arg(Network.firewallBackend) : qsTr("Inactive (%1)").arg(Network.firewallBackend))
+                : (page.firewallOn ? qsTr("Active") : qsTr("Inactive"))
+            Row {
+                spacing: 10
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: page.firewallOn
+                    onToggled: {
+                        const next = !checked;
+                        Preferences.set("firewallEnabled", next);
+                        Network.setFirewallActive(next);
+                    }
+                }
+                PushButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Options…")
+                    onClicked: page.settings.choose("network")
+                }
+            }
         }
     }
 
