@@ -67,6 +67,8 @@ export function deleteWords(chosen, total) {
 
 function midnight(at) {
     const date = new Date(at);
+    if (!Number.isFinite(date.getTime()))
+        return NaN;
     return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
@@ -81,8 +83,10 @@ export function heading(at, now) {
         return "Previous 7 Days";
     if (days <= 30)
         return "Previous 30 Days";
-    const date = new Date(at);
-    return date.getFullYear() === new Date(now).getFullYear() ? months[date.getMonth()] : String(date.getFullYear());
+    const date = new Date(at), nowDate = new Date(now);
+    if (!Number.isFinite(date.getTime()) || !Number.isFinite(nowDate.getTime()))
+        return "Today";
+    return date.getFullYear() === nowDate.getFullYear() ? (months[date.getMonth()] ?? String(date.getFullYear())) : String(date.getFullYear());
 }
 
 function normalizeQuery(text) {
@@ -111,10 +115,12 @@ export function matchesQuery(entry, query) {
 // the sums made under it ({ entry, index }: where it is in the list).
 // When `query` is non-empty, only matching sums (and their headings) are emitted.
 export function rows(list, now, query = "") {
+    if (!Array.isArray(list))
+        return [];
     const out = [];
     let last = "";
     list.forEach((entry, index) => {
-        if (!matchesQuery(entry, query))
+        if (!entry || !matchesQuery(entry, query))
             return;
         const title = heading(entry.at, now);
         if (title !== last) {
