@@ -130,6 +130,10 @@ void Power::read()
         m_state = states.value(busProperty(upower, m_battery, device, u"State"_s).toInt(), u"unknown"_s);
         const double capacity = busProperty(upower, m_battery, device, u"Capacity"_s).toDouble();
         m_capacity = capacity > 0 ? qRound(capacity) : -1;
+        const QVariant cyclesVar = busProperty(upower, m_battery, device, u"ChargeCycles"_s);
+        const int cycles = cyclesVar.isValid() ? cyclesVar.toInt() : -1;
+        m_chargeCycles = cycles >= 0 ? cycles : -1;
+        m_energyRate = busProperty(upower, m_battery, device, u"EnergyRate"_s).toDouble();
         m_chargeLimitSupported = busProperty(upower, m_battery, device, u"ChargeThresholdSupported"_s).toBool();
         m_chargeLimit = busProperty(upower, m_battery, device, u"ChargeThresholdEnabled"_s).toBool();
         m_chargeLimitPercent = busProperty(upower, m_battery, device, u"ChargeEndThreshold"_s).toInt();
@@ -157,6 +161,7 @@ void Power::read()
 QVariantList Power::snapshot() const
 {
     return {hasBattery(), m_onBattery, m_lowPowerAvailable, m_profile, m_canSleep, m_percentage, m_state, m_capacity,
+            m_chargeCycles, qRound(m_energyRate * 10.0), dimOnBattery(),
             m_chargeLimitSupported, m_chargeLimit, m_chargeLimitPercent, lowPowerMode(), preventSleep(),
             displayOffAdapter(), displayOffBattery(), requirePasswordAfter()};
 }
@@ -270,6 +275,26 @@ int Power::displayOffAdapter() const
 int Power::displayOffBattery() const
 {
     return displayOff(u"Battery"_s);
+}
+
+bool Power::dimOnBattery() const
+{
+    return profileGroup(u"Battery"_s, u"Display"_s).readEntry("DimDisplayWhenIdle", true);
+}
+
+void Power::setDimOnBattery(bool on)
+{
+    if (on == dimOnBattery())
+        return;
+    if (!dryRun(on ? "enable display dimming on battery (powerdevilrc)" : "disable display dimming on battery (powerdevilrc)")) {
+        for (const QString &each : {u"Battery"_s, u"LowBattery"_s}) {
+            KConfigGroup group = profileGroup(each, u"Display"_s);
+            group.writeEntry("DimDisplayWhenIdle", on);
+        }
+        powerdevilrc()->sync();
+        tellPowerDevil();
+    }
+    Q_EMIT changed();
 }
 
 // The display turns off after `seconds`, dimming at half that as PowerDevil's

@@ -31,6 +31,9 @@ class Power : public QObject
     Q_PROPERTY(int percentage READ percentage NOTIFY changed)
     Q_PROPERTY(QString state READ state NOTIFY changed)
     Q_PROPERTY(int capacity READ capacity NOTIFY changed)
+    Q_PROPERTY(int chargeCycles READ chargeCycles NOTIFY changed)
+    Q_PROPERTY(double energyRate READ energyRate NOTIFY changed)
+    Q_PROPERTY(bool dimOnBattery READ dimOnBattery WRITE setDimOnBattery NOTIFY changed)
     Q_PROPERTY(bool chargeLimitSupported READ chargeLimitSupported NOTIFY changed)
     Q_PROPERTY(bool chargeLimit READ chargeLimit WRITE setChargeLimit NOTIFY changed)
     Q_PROPERTY(int chargeLimitPercent READ chargeLimitPercent NOTIFY changed)
@@ -56,6 +59,10 @@ public:
     int percentage() const { return m_percentage; }
     QString state() const { return m_state; }
     int capacity() const { return m_capacity; }
+    int chargeCycles() const { return m_chargeCycles; }
+    double energyRate() const { return m_energyRate; }
+    bool dimOnBattery() const;
+    void setDimOnBattery(bool on);
     bool chargeLimitSupported() const { return m_chargeLimitSupported; }
     bool chargeLimit() const { return m_chargeLimit; }
     void setChargeLimit(bool on);
@@ -101,6 +108,8 @@ private:
     int m_percentage = 0;
     QString m_state;
     int m_capacity = -1;
+    int m_chargeCycles = -1;
+    double m_energyRate = 0.0;
     bool m_chargeLimitSupported = false;
     bool m_chargeLimit = false;
     int m_chargeLimitPercent = 0;

@@ -185,6 +185,16 @@ Page {
                 label: qsTr("Maximum Capacity")
                 value: Power.capacity >= 0 ? qsTr("%1%").arg(Power.capacity) : ""
             }
+            FormRow {
+                visible: Power.chargeCycles >= 0
+                label: qsTr("Cycle Count")
+                value: String(Power.chargeCycles)
+            }
+            FormRow {
+                visible: Power.energyRate > 0.1
+                label: Power.state === "charging" ? qsTr("Charging Rate") : qsTr("Power Usage")
+                value: qsTr("%1 W").arg(Power.energyRate.toFixed(1))
+            }
         }
         Label {
             width: parent.width
@@ -239,11 +249,30 @@ Page {
         Box {
             width: parent.width
             FormRow {
+                label: qsTr("Slightly dim the display on battery")
+                Switch {
+                    checked: Power.dimOnBattery
+                    onToggled: Power.dimOnBattery = !checked
+                }
+            }
+            FormRow {
                 visible: Power.canSleep
                 label: qsTr("Prevent automatic sleeping on power adapter when the display is off")
                 Switch {
                     checked: Power.preventSleep
                     onToggled: Power.preventSleep = !checked
+                }
+            }
+            FormRow {
+                label: qsTr("Wake for network access")
+                PopUpButton {
+                    items: [
+                        { text: qsTr("Never"), value: "never" },
+                        { text: qsTr("Only on Power Adapter"), value: "adapter" },
+                        { text: qsTr("Always"), value: "always" },
+                    ]
+                    current: Preferences.all.batteryWakeNetwork ?? "adapter"
+                    onChosen: (v) => Preferences.set("batteryWakeNetwork", v)
                 }
             }
         }
