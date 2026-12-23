@@ -310,7 +310,7 @@ PanelWindow {
                 + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1]))" "$body" 2>/dev/null || printf "%s" "$body"); '
                 + 'ambrosia-mail "mailto:?body=$enc" >/dev/null 2>&1 &']) },
             { text: "Open Image from Clipboard in Preview", action: () => Quickshell.execDetached(["sh", "-c",
-                'out=$(mktemp --suffix=.png /tmp/ambrosia-clip-XXXXXX.png); '
+                'out=$(mktemp /tmp/ambrosia-clip-XXXXXX.png); '
                 + 'if wl-paste --type image/png > "$out" 2>/dev/null && [ -s "$out" ]; then ambrosia-preview "$out" >/dev/null 2>&1 & '
                 + 'else rm -f "$out"; ambrosia-preview >/dev/null 2>&1 & fi']) },
             { text: "Speak Clipboard Text", action: () => Quickshell.execDetached(["sh", "-c",
@@ -323,15 +323,17 @@ PanelWindow {
             { separator: true },
             { text: "Capture Screen…", shortcut: "⇧⌘5", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
             { text: "Extract Text from Screen", action: () => Quickshell.execDetached(["sh", "-c",
-                'tmp=$(mktemp /tmp/ambrosia-ocr-XXXXXX.png); trap "rm -f \\"$tmp\\"" EXIT; '
+                'sfx="$1"; tmp=$(mktemp /tmp/ambrosia-ocr-XXXXXX.png); trap "rm -f -- \\"$tmp\\"" EXIT; '
                 + 'spectacle --background --nonotify --region --output "$tmp" >/dev/null 2>&1; [ -s "$tmp" ] || exit 0; '
                 + 'txt=$(tesseract "$tmp" stdout --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//"); '
-                + 'if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; /usr/lib/ambrosia/sound complete; notify-send -a "Live Text" "Copied Text from Screen" "$(printf "%s" "$txt" | head -c 120)"; '
-                + 'else notify-send -a "Live Text" "No Text Found" "Could not recognize text in the selected region."; fi']) },
+                + 'if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; notify-send -a "Live Text" -- "Copied Text from Screen" "$(printf "%s" "$txt" | head -c 120)"; '
+                + 'else notify-send -a "Live Text" -- "No Text Found" "Could not recognize text in the selected region."; fi',
+                "sh", Settings.uiSoundEffects ? "1" : "0"]) },
             { text: "Pick Screen Color", action: () => Quickshell.execDetached(["sh", "-c",
-                'raw=$(qdbus6 org.kde.KWin /ColorPicker org.kde.kwin.ColorPicker.pick 2>/dev/null); [ -n "$raw" ] || exit 0; '
+                'sfx="$1"; raw=$(qdbus6 org.kde.KWin /ColorPicker org.kde.kwin.ColorPicker.pick 2>/dev/null); [ -n "$raw" ] || exit 0; '
                 + 'hex=$(python3 -c "import sys; v=int(sys.argv[1]); print(f\\"#{(v>>16)&255:02x}{(v>>8)&255:02x}{v&255:02x}\\")" "$raw" 2>/dev/null); [ -n "$hex" ] || exit 0; '
-                + 'printf "%s" "$hex" | wl-copy; /usr/lib/ambrosia/sound complete; notify-send -a "Color Meter" "Copied Color" "$hex"']) },
+                + 'printf "%s" "$hex" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; notify-send -a "Color Meter" -- "Copied Color" "$hex"',
+                "sh", Settings.uiSoundEffects ? "1" : "0"]) },
             { text: "Search with Spotlight", shortcut: "⌘Space", action: () => Popups.toggleSearch(bar.screen) },
             { separator: true },
             { text: "Services Settings…", action: () => Session.settings("keyboard") },

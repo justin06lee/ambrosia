@@ -86,6 +86,7 @@ Singleton {
                     "-a", "Clock",
                     "-i", "preferences-system-time",
                     "-u", "critical",
+                    "--",
                     doneLabel !== "" ? ("Timer Done — " + doneLabel) : "Timer Done",
                     "Your countdown timer has finished."
                 ]);
