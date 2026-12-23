@@ -1010,10 +1010,28 @@ int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *
     case SH_ItemView_ActivateItemOnSingleClick:
         // macOS always requires double-click to activate items in lists/views.
         return false;
+    case SH_Widget_Animate:
+        return !a11yPrefs().reduceMotion;
     case SH_Widget_Animation_Duration:
         if (a11yPrefs().reduceMotion)
             return 0;
         break;
+    // macOS QMacStyle native behaviors: crisp bullet passwords, un-etched
+    // disabled labels, click-anywhere sliders, right-aligned alert buttons.
+    case SH_LineEdit_PasswordCharacter:
+        return 0x2022;
+    case SH_LineEdit_PasswordMaskDelay:
+        return 0;
+    case SH_DitherDisabledText:
+    case SH_EtchDisabledText:
+    case SH_MessageBox_CenterButtons:
+        return false;
+    case SH_Slider_AbsoluteSetButtons:
+        return int(Qt::LeftButton | Qt::MiddleButton);
+    case SH_FocusFrame_AboveWidget:
+    case SH_Menu_MouseTracking:
+    case SH_Menu_SupportsSections:
+        return true;
     case SH_Menu_Scrollable:
         return true;
     case SH_Menu_SloppySubMenus:
