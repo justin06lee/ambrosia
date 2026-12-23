@@ -73,6 +73,11 @@ void App::titleBarDoubleClick(QQuickWindow *window) const
     kitTitleBarDoubleClick(window);
 }
 
+void App::offerWindowMenu(int localX, int localY) const
+{
+    kitOfferWindowMenu(localX, localY);
+}
+
 bool App::offscreen() const
 {
     return QGuiApplication::platformName() == QLatin1String("offscreen");

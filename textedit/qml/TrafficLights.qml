@@ -23,7 +23,7 @@ Row {
               act: () => lights.window.close() },
             { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => lights.window.showMinimized() },
             { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph,
-              // Full screen, as a Mac's green light; with Option, the zoom.
+              isZoom: true, // Full screen, as a Mac's green light; with Option, the zoom.
               act: (keys) => (keys & Qt.AltModifier) ? lights.window.toggleZoom()
                   : lights.window.visibility === Window.FullScreen ? lights.window.showNormal() : lights.window.showFullScreen() },
         ]
@@ -66,7 +66,29 @@ Row {
                     PathSvg { path: light.modelData.glyph }
                 }
             }
-            TapHandler { id: tap; enabled: !light.modelData.off; onTapped: light.modelData.act(tap.point.modifiers) }
+            HoverHandler {
+                id: lightHover
+                enabled: !light.modelData.off && light.modelData.isZoom === true
+                onHoveredChanged: {
+                    if (hovered && lights.active) tileLinger.restart();
+                    else tileLinger.stop();
+                }
+            }
+            Timer {
+                id: tileLinger
+                interval: 600
+                onTriggered: {
+                    if (!lightHover.hovered || tap.pressed || !lights.active) return;
+                    const pt = light.mapToItem(null, 0, light.height + 6);
+                    App.offerWindowMenu(Math.round(pt.x), Math.round(pt.y));
+                }
+            }
+            TapHandler {
+                id: tap
+                enabled: !light.modelData.off
+                onPressedChanged: if (pressed) tileLinger.stop()
+                onTapped: { tileLinger.stop(); light.modelData.act(tap.point.modifiers); }
+            }
         }
     }
 }
