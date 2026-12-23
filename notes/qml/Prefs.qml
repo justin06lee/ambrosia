@@ -25,6 +25,7 @@ QtObject {
     // Additional macOS 26 Notes Settings preferences.
     property alias defaultAccount: saved.defaultAccount
     property alias resumeQuickNote: saved.resumeQuickNote
+    property alias lastQuickNote: saved.lastQuickNote
     property alias sortCheckedItems: saved.sortCheckedItems
     property alias mentionNotifications: saved.mentionNotifications
     property alias onMyMacAccount: saved.onMyMacAccount
@@ -49,6 +50,7 @@ QtObject {
         property bool textReplacement: true
         property string defaultAccount: "icloud"
         property bool resumeQuickNote: true
+        property string lastQuickNote: ""
         property bool sortCheckedItems: false
         property bool mentionNotifications: true
         property bool onMyMacAccount: false

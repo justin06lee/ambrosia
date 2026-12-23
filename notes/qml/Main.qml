@@ -24,6 +24,9 @@ QtObject {
         function onNewNoteRequested() {
             main.window.newNote();
         }
+        function onQuickNoteRequested() {
+            main.window.quickNote();
+        }
     }
 
     Component.onCompleted: {
@@ -31,7 +34,9 @@ QtObject {
         const files = App.takeFiles();
         if (files.length > 0)
             main.window.importExternalFiles(files);
-        if (App.takeNewNote())
+        if (App.takeQuickNote())
+            main.window.quickNote();
+        else if (App.takeNewNote())
             main.window.newNote();
     }
 }

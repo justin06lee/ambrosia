@@ -44,6 +44,7 @@ public:
         QString show;
         bool active = false;
         bool newNote = false;
+        bool quickNote = false;
         QStringList files;
     };
 
@@ -94,18 +95,21 @@ public:
     Q_INVOKABLE void keep(const QString &key) const;
     Q_INVOKABLE QStringList takeKept() const;
     Q_INVOKABLE bool takeNewNote();
+    Q_INVOKABLE bool takeQuickNote();
     Q_INVOKABLE QStringList takeFiles();
 
 public Q_SLOTS:
     // A second launch: bring the window forward.
     Q_SCRIPTABLE void Show(const QString &token);
     Q_SCRIPTABLE void OpenRequest(bool newNote, const QStringList &files, const QString &token);
+    Q_SCRIPTABLE void QuickNote(const QString &token);
 
 Q_SIGNALS:
     void appearanceChanged();
     void speakingChanged();
     void showRequested();
     void newNoteRequested();
+    void quickNoteRequested();
     void picturesChosen(const QStringList &files, QQuickWindow *asker);
     void importFilesChosen(const QStringList &files);
 

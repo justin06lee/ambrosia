@@ -184,7 +184,7 @@ ShellRoot {
             Popups.toggleNotificationCenter(Quickshell.screens[0]);
         }
         function quickNote(): void {
-            Session.run(["ambrosia-notes", "--new"]);
+            Session.run(["ambrosia-notes", "--quicknote"]);
         }
         function sleepDisplay(): void {
             Quickshell.execDetached(["kscreen-doctor", "--dpms", "off"]);

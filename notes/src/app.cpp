@@ -229,10 +229,25 @@ void App::OpenRequest(bool newNote, const QStringList &files, const QString &tok
         Q_EMIT newNoteRequested();
 }
 
+void App::QuickNote(const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT showRequested();
+    Q_EMIT quickNoteRequested();
+}
+
 bool App::takeNewNote()
 {
     const bool v = m_options.newNote;
     m_options.newNote = false;
+    return v;
+}
+
+bool App::takeQuickNote()
+{
+    const bool v = m_options.quickNote;
+    m_options.quickNote = false;
     return v;
 }
 
