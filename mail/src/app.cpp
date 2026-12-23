@@ -29,6 +29,8 @@
 #include <QTimer>
 #include <QUuid>
 
+#include <cstdio>
+
 App *App::s_instance = nullptr;
 
 App::App(const Options &options, QObject *parent)
@@ -161,8 +163,10 @@ bool App::makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF 
 
     const qreal pw = paper.width() > 72 ? paper.width() : 612.0;
     const qreal ph = paper.height() > 72 ? paper.height() : 792.0;
+    const QString tmpPath = path + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
 
-    QPdfWriter pdf(path);
+    {
+    QPdfWriter pdf(tmpPath);
     pdf.setResolution(72);
     pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
     pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
@@ -170,8 +174,10 @@ bool App::makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF 
     pdf.setTitle(subject.isEmpty() ? QStringLiteral("Mail Message") : subject);
 
     QPainter painter(&pdf);
-    if (!painter.isActive())
+    if (!painter.isActive()) {
+        QFile::remove(tmpPath);
         return false;
+    }
 
     const qreal margin = 48.0;
     const QRectF area(margin, margin, pw - 2.0 * margin, ph - 2.0 * margin);
@@ -252,6 +258,12 @@ bool App::makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF 
         painter.drawText(drawRect, Qt::AlignLeft | Qt::TextWordWrap, para);
         y += br.height() + 3.0;
     }
+    painter.end();
+    }
+    if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(path).constData()) != 0) {
+        QFile::remove(tmpPath);
+        return false;
+    }
     return true;
 }
 
@@ -292,7 +304,8 @@ void App::chooseImportMail(QQuickWindow *parent)
     dialog->setWindowTitle(QStringLiteral("Import Mailboxes"));
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setNameFilter(QStringLiteral("Mail Files (*.eml *.mbox);;All Files (*)"));
-    dialog->setDirectory(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
     dialog->winId();
     if (parent && dialog->windowHandle())
         dialog->windowHandle()->setTransientParent(parent);
@@ -311,8 +324,10 @@ void App::chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName
     dialog->setAcceptMode(QFileDialog::AcceptSave);
     dialog->setDefaultSuffix(QStringLiteral("mbox"));
     dialog->setNameFilter(QStringLiteral("Mailbox Archive (*.mbox);;All Files (*)"));
-    const QString base = suggestedName.isEmpty() ? QStringLiteral("Mailbox") : suggestedName;
-    const QString dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    QString base = suggestedName.trimmed().isEmpty() ? QStringLiteral("Mailbox") : suggestedName.trimmed();
+    base.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-'));
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString dir = docs.isEmpty() ? QDir::homePath() : docs;
     dialog->selectFile(dir + QLatin1Char('/') + base + QStringLiteral(".mbox"));
     dialog->winId();
     if (parent && dialog->windowHandle())
