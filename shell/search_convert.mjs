@@ -813,7 +813,7 @@ export function evaluateQuickInfo(raw, now = new Date()) {
         try {
             const out = isDecode ? decodeURIComponent(payload) : encodeURIComponent(payload);
             return { answer: out, copyValue: out, detail: isDecode ? "URL decoded" : "URL encoded", category: "Conversion", icon: "accessories-calculator" };
-        } catch {
+        } catch (e) {
             return null;
         }
     }

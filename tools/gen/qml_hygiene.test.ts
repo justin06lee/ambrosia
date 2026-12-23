@@ -286,4 +286,29 @@ describe("QML runtime hygiene", () => {
         }
         expect(emptyClicks).toEqual([]);
     });
+
+    test("no QML/MJS/JS file in shell, session, kit, or native apps uses optional catch binding (unsupported by Qt V4)", () => {
+        const bad: string[] = [];
+        const walk = (dir: string) => {
+            for (const entry of readdirSync(dir)) {
+                if (entry === "build" || entry === "node_modules" || entry === ".git" || entry.startsWith(".")) continue;
+                const full = join(dir, entry);
+                const st = statSync(full);
+                if (st.isDirectory()) walk(full);
+                else if (/\.(qml|mjs|js)$/.test(entry)) {
+                    const lines = readFileSync(full, "utf8").split("\n");
+                    lines.forEach((line, idx) => {
+                        if (/\bcatch\s*\{/.test(line))
+                            bad.push(`${relative(ROOT, full)}:${idx + 1}: ${line.trim()}`);
+                    });
+                }
+            }
+        };
+        for (const root of ["shell", "session", "kit", "activity-monitor", "calculator", "calendar",
+            "disk-utility", "files", "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit"]) {
+            walk(join(ROOT, root));
+        }
+        expect(bad).toEqual([]);
+    });
 });
