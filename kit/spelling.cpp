@@ -8,6 +8,8 @@
 #include <QTextCursor>
 #include <QTextLayout>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 namespace
@@ -141,6 +143,9 @@ QVariantList Spelling::availableLanguages() const
             label[0] = label[0].toUpper();
         out.append(QVariantMap{{u"code"_s, code}, {u"name"_s, label}});
     }
+    std::sort(out.begin() + 1, out.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(u"name"_s).toString().localeAwareCompare(b.toMap().value(u"name"_s).toString()) < 0;
+    });
     return out;
 }
 
@@ -256,6 +261,8 @@ bool Spelling::wrong(const QString &word)
     asked.replace(u'’', u'\'');
     // hunspell's English has OK and okay alone; a Mac passes "ok" too.
     const bool is = asked.compare(u"ok"_s, Qt::CaseInsensitive) != 0 && m_speller->isMisspelled(asked);
+    if (m_known.size() >= 16384)
+        m_known.clear();
     m_known.insert(word, is);
     return is;
 }
@@ -444,7 +451,10 @@ QVariantMap Spelling::autoCorrect(int position)
 
 void Spelling::replace(int start, int length, const QString &with)
 {
-    if (!m_document || length <= 0)
+    if (!m_document || start < 0 || length <= 0)
+        return;
+    const int maxPos = qMax(0, m_document->characterCount() - 1);
+    if (start + length > maxPos)
         return;
     QTextCursor cursor(m_document);
     cursor.setPosition(start);
