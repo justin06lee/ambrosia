@@ -6,6 +6,12 @@ const SAMPLE = JSON.stringify({
     current_condition: [{
         temp_C: "18",
         temp_F: "64",
+        FeelsLikeC: "17",
+        FeelsLikeF: "63",
+        humidity: "54",
+        uvIndex: "5",
+        windspeedKmph: "14",
+        windspeedMiles: "9",
         weatherCode: "116",
         weatherDesc: [{ value: "Partly Cloudy" }],
         localObsDateTime: "2026-12-23 02:30 PM",
@@ -13,26 +19,49 @@ const SAMPLE = JSON.stringify({
     nearest_area: [{
         areaName: [{ value: "Cupertino" }],
     }],
-    weather: [{
-        maxtempC: "21",
-        mintempC: "11",
-        maxtempF: "70",
-        mintempF: "52",
-        hourly: [
-            { time: "900", tempC: "15", tempF: "59", weatherCode: "113" },
-            { time: "1200", tempC: "18", tempF: "64", weatherCode: "116" },
-            { time: "1500", tempC: "21", tempF: "70", weatherCode: "113" },
-            { time: "1800", tempC: "17", tempF: "63", weatherCode: "296" },
-            { time: "2100", tempC: "13", tempF: "55", weatherCode: "119" },
-        ],
-    }],
+    weather: [
+        {
+            date: "2026-12-23",
+            maxtempC: "21",
+            mintempC: "11",
+            maxtempF: "70",
+            mintempF: "52",
+            hourly: [
+                { time: "900", tempC: "15", tempF: "59", weatherCode: "113" },
+                { time: "1200", tempC: "18", tempF: "64", weatherCode: "116" },
+                { time: "1500", tempC: "21", tempF: "70", weatherCode: "113" },
+                { time: "1800", tempC: "17", tempF: "63", weatherCode: "296" },
+                { time: "2100", tempC: "13", tempF: "55", weatherCode: "119" },
+            ],
+        },
+        {
+            date: "2026-12-24",
+            maxtempC: "23",
+            mintempC: "10",
+            maxtempF: "73",
+            mintempF: "50",
+            hourly: [{ time: "1200", tempC: "20", tempF: "68", weatherCode: "113" }],
+        },
+        {
+            date: "2026-12-25",
+            maxtempC: "16",
+            mintempC: "8",
+            maxtempF: "61",
+            mintempF: "46",
+            hourly: [{ time: "1200", tempC: "14", tempF: "57", weatherCode: "296" }],
+        },
+    ],
 });
 
 describe("Notification Center Weather widget parser", () => {
-    test("parses wttr.in JSON in Celsius and Fahrenheit with hourly forecast", () => {
+    test("parses wttr.in JSON in Celsius and Fahrenheit with hourly & 3-day forecast", () => {
         const c = parseWttrJson(SAMPLE, false, false);
         expect(c?.city).toBe("Cupertino");
         expect(c?.temp).toBe("18°");
+        expect(c?.feelsLike).toBe("17°");
+        expect(c?.humidity).toBe("54%");
+        expect(c?.uvIndex).toBe("5");
+        expect(c?.wind).toBe("14 km/h");
         expect(c?.high).toBe("H:21°");
         expect(c?.low).toBe("L:11°");
         expect(c?.kind).toBe("partly");
@@ -40,13 +69,23 @@ describe("Notification Center Weather widget parser", () => {
         expect(c?.hourly.length).toBe(5);
         expect(c?.hourly[0]).toEqual({ label: "9AM", temp: "15°", kind: "sun", glyph: "☀" });
         expect(c?.hourly[3]?.kind).toBe("rain");
+        expect(c?.daily.length).toBe(3);
+        expect(c?.daily[0]?.label).toBe("Today");
+        expect(c?.daily[1]?.label).toBe("Thu");
+        expect(c?.daily[2]?.label).toBe("Fri");
+        expect(c?.daily[2]?.kind).toBe("rain");
+        expect(c?.daily[2]?.barStart).toBe(0);
+        expect(c?.daily[1]?.barEnd).toBe(1);
 
         const f = parseWttrJson(SAMPLE, true, true);
         expect(f?.temp).toBe("64°");
+        expect(f?.feelsLike).toBe("63°");
+        expect(f?.wind).toBe("9 mph");
         expect(f?.high).toBe("H:70°");
         expect(f?.low).toBe("L:52°");
         expect(f?.hourly[0]?.label).toBe("09");
         expect(f?.hourly[2]?.temp).toBe("70°");
+        expect(f?.daily[1]?.high).toBe("73°");
     });
 
     test("handles condition codes and malformed input safely", () => {
