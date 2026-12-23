@@ -70,11 +70,12 @@ Window {
         mode = ["wheel", "sliders", "palettes", "spectrum", "pencils"].includes(kept.mode) ? kept.mode : "wheel";
         sliders = ["gray", "rgb", "cmyk", "hsb"].includes(kept.sliders) ? kept.sliders : "rgb";
         list = ["basic", "apple", "crayons", "web"].includes(kept.list) ? kept.list : "basic";
-        paletteImage = kept.paletteImage ?? "";
+        const savedPalette = kept.paletteImage ?? "";
+        paletteImage = /^file:\/\//i.test(savedPalette) ? savedPalette : "";
         const saved = kept.swatches.split(",");
         const cells = [];
         for (let at = 0; at < 30; ++at)
-            cells.push(/^#[0-9a-f]{6}$/.test(saved[at] ?? "") ? saved[at] : "");
+            cells.push(/^#[0-9a-f]{6}$/i.test(saved[at] ?? "") ? saved[at] : "");
         swatches = cells;
     }
     onModeChanged: kept.mode = mode
@@ -82,8 +83,13 @@ Window {
     onListChanged: kept.list = list
     onPaletteImageChanged: kept.paletteImage = paletteImage
     function keep(index, value) {
+        if (index < 0 || index >= 30)
+            return;
+        const hex = String(value ?? "");
+        if (hex !== "" && !/^#[0-9a-f]{6}$/i.test(hex))
+            return;
         const cells = swatches.slice();
-        cells[index] = value;
+        cells[index] = hex;
         swatches = cells;
         kept.swatches = cells.join(",");
     }
@@ -105,12 +111,16 @@ Window {
             picked(panel.value);
     }
     function set(h, s, v) {
+        if (!Number.isFinite(h) || !Number.isFinite(s) || !Number.isFinite(v))
+            return;
         hue = Math.max(0, Math.min(1, h));
         saturation = Math.max(0, Math.min(1, s));
         brightness = Math.max(0, Math.min(1, v));
         picked(panel.value);
     }
     function setAlpha(a) {
+        if (!Number.isFinite(a))
+            return;
         colorAlpha = Math.max(0, Math.min(1, a));
         picked(panel.value);
     }
@@ -265,8 +275,10 @@ Window {
             onStopsChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
+                if (!ctx || width <= 0 || height <= 0 || !stops || stops.length === 0)
+                    return;
                 ctx.reset();
-                const r = bar.verticalThumb ? 4 : height / 2;
+                const r = Math.min(bar.verticalThumb ? 4 : height / 2, width / 2);
                 ctx.beginPath();
                 ctx.moveTo(r, 0);
                 ctx.lineTo(width - r, 0);
@@ -1191,6 +1203,8 @@ Window {
                         onImageLoaded: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
+                            if (!ctx || width <= 0 || height <= 0)
+                                return;
                             ctx.reset();
                             if (spectrum.sourceMode === "image" && panel.paletteImage !== "" && isImageLoaded(panel.paletteImage)) {
                                 ctx.fillStyle = panel.dark ? "#191918" : "#f2f2f2";
@@ -1248,7 +1262,9 @@ Window {
                         onDropped: (drop) => {
                             if (drop.hasUrls && drop.urls.length > 0) {
                                 const url = String(drop.urls[0]);
-                                if (/\.(png|jpe?g|webp|gif|bmp|tiff?|svg)$/i.test(url)) {
+                                if (/^file:\/\//i.test(url) && /\.(png|jpe?g|webp|gif|bmp|tiff?|svg)$/i.test(url)) {
+                                    if (panel.paletteImage !== "" && panel.paletteImage !== url)
+                                        specCanvas.unloadImage(panel.paletteImage);
                                     panel.paletteImage = url;
                                     spectrum.sourceMode = "image";
                                     spectrum.pickPt = Qt.point(-1, -1);
@@ -1263,15 +1279,24 @@ Window {
                         anchors.fill: parent
                         cursorShape: Qt.CrossCursor
                         function pick(mouse) {
+                            if (width <= 0 || height <= 0)
+                                return;
                             const px = Math.max(0, Math.min(width - 1, Math.floor(mouse.x)));
                             const py = Math.max(0, Math.min(height - 1, Math.floor(mouse.y)));
                             spectrum.pickPt = Qt.point(px, py);
                             if (spectrum.sourceMode === "image" && panel.paletteImage !== "" && specCanvas.isImageLoaded(panel.paletteImage)) {
                                 const ctx = specCanvas.getContext("2d");
-                                const data = ctx.getImageData(px, py, 1, 1).data;
-                                if (data && data.length >= 3) {
-                                    panel.take(Qt.rgba(data[0] / 255, data[1] / 255, data[2] / 255, 1), true);
-                                    return;
+                                if (ctx) {
+                                    try {
+                                        const dpr = (Screen.devicePixelRatio && Number.isFinite(Screen.devicePixelRatio) && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1;
+                                        const sx = Math.max(0, Math.floor(px * dpr));
+                                        const sy = Math.max(0, Math.floor(py * dpr));
+                                        const data = ctx.getImageData(sx, sy, 1, 1).data;
+                                        if (data && data.length >= 3) {
+                                            panel.take(Qt.rgba(data[0] / 255, data[1] / 255, data[2] / 255, 1), true);
+                                            return;
+                                        }
+                                    } catch (e) {}
                                 }
                             }
                             const fx = Math.max(0, Math.min(1, mouse.x / width));
@@ -1417,8 +1442,10 @@ Window {
                     onDarkChanged: requestPaint()
                     onPaint: {
                         const ctx = getContext("2d");
+                        if (!ctx || width <= 0 || height <= 0)
+                            return;
                         ctx.reset();
-                        const r = height / 2;
+                        const r = Math.min(height / 2, width / 2);
                         ctx.beginPath();
                         ctx.moveTo(r, 0);
                         ctx.lineTo(width - r, 0);

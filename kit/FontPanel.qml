@@ -203,10 +203,10 @@ Window {
         picked(family, weight, italic, size, "face");
     }
     function chooseSize(value) {
-        const to = Math.max(1, Math.min(1000, Math.round(value * 10) / 10));
-        if (isNaN(to))
+        const n = Number(value);
+        if (!Number.isFinite(n))
             return;
-        size = to;
+        size = Math.max(1, Math.min(1000, Math.round(n * 10) / 10));
         picked(family, weight, italic, size, "size");
     }
 

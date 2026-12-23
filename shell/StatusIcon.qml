@@ -16,12 +16,16 @@ Item {
     property color color: Theme.color.label.primary
     // Whether the icon was taken for a glyph (decided once it has loaded).
     property bool glyph: false
+    property string loadedSource: ""
 
     implicitWidth: size
     implicitHeight: size
 
     onSourceChanged: {
         glyph = false;
+        if (loadedSource !== "" && loadedSource !== source)
+            canvas.unloadImage(loadedSource);
+        loadedSource = source;
         if (source !== "") canvas.loadImage(source);
         canvas.requestPaint();
     }
@@ -51,13 +55,18 @@ Item {
         onPaint: {
             const ctx = getContext("2d");
             const side = icon.size;
+            if (!ctx || side <= 0 || width <= 0 || height <= 0) return;
             ctx.globalCompositeOperation = "source-over";
             ctx.clearRect(0, 0, side, side);
             if (icon.source === "" || !isImageLoaded(icon.source)) return;
             ctx.drawImage(icon.source, 0, 0, side, side);
             // Pixels are read as the screen has them, not in our units.
-            const reach = Math.ceil(side * Screen.devicePixelRatio);
-            const data = ctx.getImageData(0, 0, reach, reach).data;
+            const dpr = (Screen.devicePixelRatio && Number.isFinite(Screen.devicePixelRatio) && Screen.devicePixelRatio > 0) ? Screen.devicePixelRatio : 1;
+            const reach = Math.max(1, Math.ceil(side * dpr));
+            let img;
+            try { img = ctx.getImageData(0, 0, reach, reach); } catch (e) { return; }
+            const data = img && img.data;
+            if (!data || data.length === 0) return;
             let seen = 0, inColor = 0, gray = 0;
             // How many gray pixels are how bright, sixteen steps to a bin.
             const bright = new Array(16).fill(0);
