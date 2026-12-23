@@ -23,6 +23,8 @@
 #include <cerrno>
 #include <crypt.h>
 #include <csignal>
+#include <cstring>
+#include <fcntl.h>
 #include <grp.h>
 #include <memory>
 #include <pty.h>
@@ -45,10 +47,13 @@ QString hashed(const QString &password)
     if (!crypt_gensalt_rn(nullptr, 0, nullptr, 0, salt, sizeof salt))
         return {};
     auto data = std::make_unique<crypt_data>();
-    const char *hash = crypt_r(password.toUtf8().constData(), salt, data.get());
-    if (!hash || hash[0] == '*')
-        return {};
-    return QString::fromLatin1(hash);
+    QByteArray utf8 = password.toUtf8();
+    const char *hash = crypt_r(utf8.constData(), salt, data.get());
+    const QString result = (hash && hash[0] != '*') ? QString::fromLatin1(hash) : QString();
+    ::explicit_bzero(utf8.data(), size_t(utf8.size()));
+    ::explicit_bzero(data.get(), sizeof(crypt_data));
+    ::explicit_bzero(salt, sizeof salt);
+    return result;
 }
 }
 
@@ -185,8 +190,10 @@ void Accounts::setAdmin(const QString &path, bool admin)
 
 void Accounts::setFullName(const QString &path, const QString &name)
 {
-    if (!name.trimmed().isEmpty())
-        call(path, u"SetRealName"_s, {name.trimmed()}, "set a user's full name");
+    QString clean = name.trimmed();
+    clean.remove(u':').remove(u'\r').remove(u'\n');
+    if (!clean.isEmpty())
+        call(path, u"SetRealName"_s, {clean}, "set a user's full name");
 }
 
 void Accounts::setPicture(const QString &path, const QString &file)
@@ -269,6 +276,7 @@ void Accounts::changePassword(const QString &oldPassword, const QString &newPass
         ::execlp("passwd", "passwd", static_cast<char *>(nullptr));
         ::_exit(127);
     }
+    ::fcntl(pty, F_SETFD, FD_CLOEXEC);
     m_child = child;
     m_pty = pty;
     m_output.clear();
@@ -298,12 +306,14 @@ void Accounts::ptyReady()
         finishPassword(false);
         return;
     }
-    m_output.append(buffer, got);
+    if (m_output.size() < 64 * 1024)
+        m_output.append(buffer, int(std::min<ssize_t>(got, 64 * 1024 - m_output.size())));
     const QByteArray fresh = m_output.mid(m_asked).trimmed().toLower();
     auto answer = [this](const QByteArray &text) {
-        const QByteArray line = text + '\n';
+        QByteArray line = text + '\n';
         if (::write(m_pty, line.constData(), line.size()) < 0)
             qWarning("Settings: passwd: couldn't answer");
+        ::explicit_bzero(line.data(), size_t(line.size()));
         m_asked = m_output.size();
     };
     if (fresh.endsWith("retype new password:")) {

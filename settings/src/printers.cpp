@@ -121,7 +121,7 @@ Snapshot snapshot()
     const int count = cupsGetDests2(CUPS_HTTP_DEFAULT, &dests);
     QString media;
     QString firstMedia;
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; dests && i < count; i++) {
         const cups_dest_t &dest = dests[i];
         if (dest.instance) // a saved set of options for a printer, not a printer
             continue;
@@ -168,7 +168,8 @@ Snapshot snapshot()
         if (firstMedia.isEmpty())
             firstMedia = own;
     }
-    cupsFreeDests(count, dests);
+    if (count > 0 && dests)
+        cupsFreeDests(count, dests);
     std::sort(result.printers.begin(), result.printers.end(), [](const QVariant &a, const QVariant &b) {
         return a.toMap().value(u"title"_s).toString().localeAwareCompare(b.toMap().value(u"title"_s).toString()) < 0;
     });
@@ -192,7 +193,7 @@ void editOptions(const std::function<void(QList<QByteArrayList> &)> &edit)
     QList<QByteArrayList> lines;
     QFile file(path);
     if (file.open(QIODevice::ReadOnly)) {
-        const QByteArrayList text = file.readAll().split('\n');
+        const QByteArrayList text = file.read(1 << 20).split('\n');
         for (const QByteArray &each : text) {
             QByteArrayList words = each.simplified().split(' ');
             if (words.size() >= 2 && (words.at(0) == "Default" || words.at(0) == "Dest"))
@@ -231,23 +232,25 @@ void Printers::read()
     QPointer<Printers> self(this);
     QThread *thread = QThread::create([self] {
         Snapshot result = snapshot();
-        QMetaObject::invokeMethod(qApp, [self, result] {
-            if (!self)
-                return;
-            self->m_reading = false;
-            if (self->m_running != result.running || self->m_printers != result.printers || self->m_default != result.defaultPrinter
-                || self->m_paper != result.paper) {
-                self->m_running = result.running;
-                self->m_printers = result.printers;
-                self->m_default = result.defaultPrinter;
-                self->m_paper = result.paper;
-                Q_EMIT self->changed();
-            }
-            if (self->m_again) {
-                self->m_again = false;
-                self->read();
-            }
-        }, Qt::QueuedConnection);
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(app, [self, result] {
+                if (!self)
+                    return;
+                self->m_reading = false;
+                if (self->m_running != result.running || self->m_printers != result.printers || self->m_default != result.defaultPrinter
+                    || self->m_paper != result.paper) {
+                    self->m_running = result.running;
+                    self->m_printers = result.printers;
+                    self->m_default = result.defaultPrinter;
+                    self->m_paper = result.paper;
+                    Q_EMIT self->changed();
+                }
+                if (self->m_again) {
+                    self->m_again = false;
+                    self->read();
+                }
+            }, Qt::QueuedConnection);
+        }
     });
     connect(thread, &QThread::finished, thread, &QObject::deleteLater);
     thread->start();
@@ -403,35 +406,53 @@ void Printers::remove(const QString &name)
     run(u"lpadmin"_s, {u"-x"_s, clean}, "remove a printer (lpadmin)");
 }
 
+static bool validPrinterName(const QString &name)
+{
+    if (name.isEmpty() || name.startsWith(u'-') || name.size() > 128)
+        return false;
+    for (const QChar c : name) {
+        if (c.isSpace() || c == u'/' || c == u'\\')
+            return false;
+    }
+    return true;
+}
+
 void Printers::printTestPage(const QString &name)
 {
-    run(u"lp"_s, {u"-d"_s, name, u"-t"_s, tr("Test Page"), u"/usr/share/cups/data/testprint"_s}, "print a test page (lp)");
+    const QString clean = name.trimmed();
+    if (!validPrinterName(clean))
+        return;
+    run(u"lp"_s, {u"-d"_s, clean, u"-t"_s, tr("Test Page"), u"/usr/share/cups/data/testprint"_s}, "print a test page (lp)");
 }
 
 void Printers::setPaused(const QString &name, bool paused)
 {
-    if (name.isEmpty())
+    const QString clean = name.trimmed();
+    if (!validPrinterName(clean))
         return;
-    run(paused ? u"cupsdisable"_s : u"cupsenable"_s, {name}, paused ? "pause printer (cupsdisable)" : "resume printer (cupsenable)");
+    run(paused ? u"cupsdisable"_s : u"cupsenable"_s, {clean}, paused ? "pause printer (cupsdisable)" : "resume printer (cupsenable)");
 }
 
 void Printers::setShared(const QString &name, bool shared)
 {
-    if (name.isEmpty())
+    const QString clean = name.trimmed();
+    if (!validPrinterName(clean))
         return;
-    run(u"lpadmin"_s, {u"-p"_s, name, u"-o"_s, shared ? u"printer-is-shared=true"_s : u"printer-is-shared=false"_s}, "toggle printer sharing (lpadmin)");
+    run(u"lpadmin"_s, {u"-p"_s, clean, u"-o"_s, shared ? u"printer-is-shared=true"_s : u"printer-is-shared=false"_s}, "toggle printer sharing (lpadmin)");
 }
 
 void Printers::cancelJob(const QString &name, int jobId)
 {
-    if (name.isEmpty() || jobId <= 0)
+    const QString clean = name.trimmed();
+    if (!validPrinterName(clean) || jobId <= 0)
         return;
-    run(u"cancel"_s, {u"%1-%2"_s.arg(name).arg(jobId)}, "cancel print job (cancel)");
+    run(u"cancel"_s, {u"%1-%2"_s.arg(clean).arg(jobId)}, "cancel print job (cancel)");
 }
 
 void Printers::cancelAllJobs(const QString &name)
 {
-    if (name.isEmpty())
+    const QString clean = name.trimmed();
+    if (!validPrinterName(clean))
         return;
-    run(u"cancel"_s, {u"-a"_s, name}, "cancel all print jobs (cancel -a)");
+    run(u"cancel"_s, {u"-a"_s, clean}, "cancel all print jobs (cancel -a)");
 }
