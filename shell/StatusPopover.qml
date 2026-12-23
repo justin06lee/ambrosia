@@ -152,17 +152,38 @@ Item {
         }
     }
 
+    property string wifiIp: ""
+    property string wifiIface: ""
+
+    Process {
+        id: readWifiDiag
+        command: ["sh", "-c", "ip -4 -o route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++){if($i==\"dev\") d=$(i+1); if($i==\"src\") s=$(i+1)}} END{if(d||s) print d \"\\t\" s}'"]
+        stdout: SplitParser {
+            onRead: line => {
+                const parts = line.trim().split("\t");
+                if (parts.length >= 2) {
+                    pop.wifiIface = parts[0] || "";
+                    pop.wifiIp = parts[1] || "";
+                }
+            }
+        }
+    }
+
     onVisibleChanged: {
         selectedIndex = -1;
         playerIndex = -1;
         if (visible && kind === "battery")
             readPowerProfile.running = true;
+        if (visible && kind === "wifi" && !readWifiDiag.running)
+            readWifiDiag.running = true;
     }
     onKindChanged: {
         selectedIndex = -1;
         playerIndex = -1;
         if (visible && kind === "battery")
             readPowerProfile.running = true;
+        if (visible && kind === "wifi" && !readWifiDiag.running)
+            readWifiDiag.running = true;
     }
 
     readonly property bool isNowPlaying: kind === "nowplaying"
@@ -1187,6 +1208,83 @@ Item {
                     onExited: if (pop.selectedIndex === nearRowItem.flatIndex) pop.selectedIndex = -1
                     onClicked: {
                         if (nearRowItem.modelData.action) nearRowItem.modelData.action();
+                    }
+                }
+            }
+        }
+
+        // macOS Option-held live technical diagnostics (Wi-Fi IP/Signal, Battery Condition/Watts, Bluetooth Address)
+        Item {
+            id: diagWrap
+            readonly property var lines: {
+                if (!Popups.optionHeld) return [];
+                const out = [];
+                if (pop.kind === "wifi") {
+                    if (pop.wifiIface !== "") out.push({ label: "Interface", value: pop.wifiIface, copy: pop.wifiIface });
+                    if (pop.wifiIp !== "") out.push({ label: "IP Address", value: pop.wifiIp, copy: pop.wifiIp });
+                    const activeNet = pop.wifiDevice ? pop.wifiDevice.networks.values.find(n => n.connected) : null;
+                    if (activeNet && typeof activeNet.signalStrength === "number")
+                        out.push({ label: "Signal", value: Math.round(activeNet.signalStrength * 100) + "%", copy: "" });
+                } else if (pop.kind === "battery" && pop.battery) {
+                    const hp = typeof pop.battery.healthPercentage === "number" ? pop.battery.healthPercentage : 0;
+                    if (hp > 0) {
+                        out.push({ label: "Condition", value: hp >= 80 ? "Normal" : "Service Recommended", copy: "" });
+                        out.push({ label: "Maximum Capacity", value: Math.round(hp) + "%", copy: "" });
+                    }
+                    const rate = typeof pop.battery.changeRate === "number" ? pop.battery.changeRate : 0;
+                    if (rate > 0.05)
+                        out.push({ label: "Power Draw", value: rate.toFixed(1) + " W", copy: "" });
+                } else if (pop.kind === "bluetooth" && pop.btAdapter) {
+                    if (pop.btAdapter.address)
+                        out.push({ label: "Address", value: pop.btAdapter.address, copy: pop.btAdapter.address });
+                    out.push({ label: "Discoverable", value: pop.btAdapter.discoverable ? "On" : "Off", copy: "" });
+                }
+                return out;
+            }
+            visible: lines.length > 0
+            width: parent.width
+            height: visible ? diagCol.implicitHeight + 12 : 0
+
+            Rectangle {
+                x: 14
+                y: 4
+                width: parent.width - 28
+                height: 0.5
+                color: pop.ruleColor
+            }
+            Column {
+                id: diagCol
+                x: 14
+                y: 10
+                width: parent.width - 28
+                spacing: 2
+                Repeater {
+                    model: diagWrap.lines
+                    Item {
+                        required property var modelData
+                        width: diagCol.width
+                        height: 17
+                        Label {
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.label
+                            font.pixelSize: 11
+                            color: pop.subInk
+                        }
+                        Label {
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.value
+                            font.pixelSize: 11
+                            font.weight: Font.Medium
+                            color: pop.ink
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: modelData.copy !== ""
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: Session.copyText(modelData.copy)
+                        }
                     }
                 }
             }
