@@ -705,6 +705,13 @@ void App::openReminders() const
         qWarning("Calendar: couldn’t open Reminders");
 }
 
+void App::openSettings(const QString &pane) const
+{
+    const QStringList args = pane.isEmpty() ? QStringList{} : QStringList{pane};
+    if (!QProcess::startDetached(QStringLiteral("ambrosia-settings"), args))
+        qWarning("Calendar: couldn’t open System Settings");
+}
+
 void App::openUrl(const QString &raw) const
 {
     const QString trimmed = raw.trimmed();

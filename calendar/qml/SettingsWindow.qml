@@ -47,10 +47,15 @@ PreferencesWindow {
         renderType: Text.NativeRendering
     }
     component HelpCircle: Rectangle {
+        id: helpBtn
+        property string helpTitle: "Calendar Help"
+        property string helpBody: ""
         width: 20
         height: 20
         radius: 10
-        color: settings.groundPopup
+        color: helpArea.containsMouse ? Qt.lighter(settings.groundPopup, settings.dark ? 1.2 : 0.94) : settings.groundPopup
+        Accessible.role: Accessible.Button
+        Accessible.name: helpTitle
         Text {
             anchors.centerIn: parent
             text: "?"
@@ -58,6 +63,13 @@ PreferencesWindow {
             font.pixelSize: 13
             color: settings.colors.label.primary
             renderType: Text.NativeRendering
+        }
+        MouseArea {
+            id: helpArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: settings.showHelp(helpBtn.helpTitle, helpBtn.helpBody)
         }
     }
 
@@ -119,13 +131,20 @@ PreferencesWindow {
                 width: 240
                 wrapMode: Text.WordWrap
                 textFormat: Text.StyledText
-                text: "Calendar will use the setting from<br><font color=\"" + settings.linkBlue + "\">Language &amp; Region</font>."
+                linkColor: settings.linkBlue
+                text: "Calendar will use the setting from<br><a href=\"language\" style=\"text-decoration:none;color:" + settings.linkBlue + "\">Language &amp; Region</a>."
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
                 renderType: Text.NativeRendering
+                onLinkActivated: App.openSettings("language")
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
+                    cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor
+                }
             }
 
             Name { text: "Scroll in week view by:"; mid: 160.5 }
@@ -253,7 +272,11 @@ PreferencesWindow {
                 current: Prefs.alternateCalendarKind
                 onChosen: (value) => Prefs.alternateCalendarKind = value
             }
-            HelpCircle { x: 589; y: 517.5 }
+            HelpCircle {
+                x: 589; y: 517.5
+                helpTitle: "General Calendar Settings"
+                helpBody: "Choose how many days appear in Week view, which day starts your week, your working hours, your default calendar for new events, and whether Birthdays, Holidays, or alternate lunar calendars appear."
+            }
         }
     }
 
@@ -321,7 +344,11 @@ PreferencesWindow {
                     renderType: Text.NativeRendering
                 }
             }
-            HelpCircle { x: 497; y: 248 }
+            HelpCircle {
+                x: 497; y: 248
+                helpTitle: "Calendar Accounts"
+                helpBody: "Local calendars are stored as standard iCalendar (.ics) files in your home folder. You can import or export .ics files and Calendar Archives (.icbu) from the File menu."
+            }
         }
     }
 
@@ -423,7 +450,11 @@ PreferencesWindow {
                 checked: Prefs.showInvitationMessages
                 onToggled: Prefs.showInvitationMessages = !Prefs.showInvitationMessages
             }
-            HelpCircle { x: 497; y: 350.5 }
+            HelpCircle {
+                x: 497; y: 350.5
+                helpTitle: "Calendar Alerts"
+                helpBody: "Set default reminder times for timed events, all-day events, and birthdays, and control whether invitation or shared calendar updates appear in Notification Center."
+            }
         }
     }
 
@@ -443,11 +474,18 @@ PreferencesWindow {
             Text {
                 x: 36; y: 39.5
                 textFormat: Text.StyledText
-                text: "Turn on Siri to recognize event details you describe.  <font color=\"" + settings.linkBlue + "\">Siri Settings</font>"
+                linkColor: settings.linkBlue
+                text: "Configure search and suggestions in  <a href=\"spotlight\" style=\"text-decoration:none;color:" + settings.linkBlue + "\">Spotlight Settings</a>"
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 renderType: Text.NativeRendering
+                onLinkActivated: App.openSettings("spotlight")
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
+                    cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor
+                }
             }
 
             Rectangle { x: 36; y: 59; width: parent.width - 56; height: 1; color: settings.ruleColor }
@@ -534,7 +572,11 @@ PreferencesWindow {
                     renderType: Text.NativeRendering
                 }
             }
-            HelpCircle { x: 497; y: 297.5 }
+            HelpCircle {
+                x: 497; y: 297.5
+                helpTitle: "Advanced Calendar Settings"
+                helpBody: "Enable time zone support to view and schedule events in any city’s time zone, show ISO week numbers in Month and Year views, or show events directly in Year view."
+            }
         }
     }
 }

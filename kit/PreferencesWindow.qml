@@ -19,6 +19,17 @@ Window {
     // Component whose root says how tall it is (implicitHeight).
     property var tabs: []
     property int current: 0
+    property string helpTitle: ""
+    property string helpBody: ""
+    function showHelp(title, body) {
+        helpTitle = title || "Help";
+        helpBody = body || "";
+    }
+    function dismissHelp() {
+        helpTitle = "";
+        helpBody = "";
+    }
+    onCurrentChanged: dismissHelp()
 
     readonly property real titleBar: 32
     readonly property real bar: titleBar
@@ -296,6 +307,82 @@ Window {
             width: parent.width
             sourceComponent: prefs.tabs[prefs.current]?.page ?? null
         }
+
+        // In-window Help sheet triggered by tab HelpCircle (?) buttons.
+        Rectangle {
+            visible: prefs.helpTitle !== ""
+            anchors.fill: parent
+            z: 50
+            color: prefs.dark ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.22)
+            MouseArea {
+                anchors.fill: parent
+                onClicked: prefs.dismissHelp()
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: Math.min(parent.width - 48, 360)
+                height: helpCol.implicitHeight + 36
+                radius: 12
+                color: prefs.dark ? "#2c2a29" : "#ffffff"
+                border.width: 1
+                border.color: prefs.dark ? "#464442" : "#dcdcdc"
+                MouseArea { anchors.fill: parent }
+                Column {
+                    id: helpCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 18
+                    spacing: 10
+                    Text {
+                        width: parent.width
+                        text: prefs.helpTitle
+                        color: prefs.colors.label.primary
+                        font.family: Theme.uiFont
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                        wrapMode: Text.WordWrap
+                        renderType: Text.NativeRendering
+                    }
+                    Text {
+                        width: parent.width
+                        text: prefs.helpBody
+                        color: prefs.colors.label.secondary
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        lineHeight: 1.35
+                        wrapMode: Text.WordWrap
+                        renderType: Text.NativeRendering
+                    }
+                    Item {
+                        width: parent.width
+                        height: 28
+                        Rectangle {
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            width: 68
+                            height: 24
+                            radius: 6
+                            color: prefs.accent
+                            Text {
+                                anchors.centerIn: parent
+                                text: "Done"
+                                color: "#ffffff"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 12
+                                font.weight: Font.Medium
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: prefs.dismissHelp()
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     function stepTab(delta) {
@@ -306,7 +393,8 @@ Window {
         if (idx >= 0 && idx < tabs.length) current = idx;
     }
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: prefs.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+."]; onActivated: prefs.close() }
+    Shortcut { sequence: "Escape"; onActivated: prefs.helpTitle !== "" ? prefs.dismissHelp() : prefs.close() }
     Shortcut { sequences: ["Ctrl+Shift+]", "Meta+Shift+]", "Ctrl+Tab"]; onActivated: prefs.stepTab(1) }
     Shortcut { sequences: ["Ctrl+Shift+[", "Meta+Shift+[", "Ctrl+Shift+Tab", "Ctrl+Backtab"]; onActivated: prefs.stepTab(-1) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: prefs.selectTab(0) }
