@@ -5,6 +5,7 @@ import Quickshell.Io
 import QtQuick
 import Ambrosia
 import "search_convert.mjs" as Convert
+import "nc_weather.mjs" as NcWeather
 
 // Search (Super+Space, or the magnifier in the menu bar): type to find an
 // app, one of System Settings' panes, a file or a folder, or a sum to work
@@ -137,8 +138,19 @@ PanelWindow {
 
     // Cached live currency rates written by Calculator (~/.cache/ambrosia/calculator-rates.json).
     property var currencyRates: ({})
+    // Cached weather JSON shared with Notification Center (~/.cache/ambrosia/weather.json).
+    property string weatherRaw: ""
     // Local Ambrosia Notes, Calendar events, and Reminders scanned on open.
     property var localItems: []
+
+    FileView {
+        id: weatherCacheFile
+        path: (Quickshell.env("XDG_CACHE_HOME") || (search.homeDir + "/.cache")) + "/ambrosia/weather.json"
+        watchChanges: true
+        printErrors: false
+        onLoaded: search.weatherRaw = text()
+        onFileChanged: reload()
+    }
 
     FileView {
         id: ratesFile
@@ -265,6 +277,22 @@ PanelWindow {
         const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim(), currencyRates, { temperature: Settings.regionTemperature, measurement: Settings.regionMeasurement });
         if (conv !== null)
             found.push({ name: conv.answer, copyValue: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Session.copyText(conv.answer); } });
+        if ((q === "weather" || q === "forecast" || q === "temp" || q === "temperature") && !off.includes("calculator")) {
+            const w = NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24);
+            if (w) {
+                found.push({
+                    name: `${w.temp} · ${w.condition}`,
+                    copyValue: `${w.city}: ${w.temp} ${w.condition} (${w.high} ${w.low})`,
+                    detail: `${w.city} · ${w.high} ${w.low}`,
+                    icon: "weather-clear",
+                    category: "Weather",
+                    calc: true,
+                    expr: `${w.city} Weather`,
+                    rank: 9.4,
+                    open: () => { Popups.toggleNotificationCenter(search.home); }
+                });
+            }
+        }
         const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim());
         if (quickInfo !== null)
             found.push({ name: quickInfo.answer, copyValue: quickInfo.copyValue, detail: quickInfo.detail, icon: quickInfo.icon, swatch: quickInfo.swatch || "", category: quickInfo.category, calc: true, expr: quickInfo.detail || query.trim(), rank: 9.3, open: () => { Session.copyText(quickInfo.copyValue); } });
