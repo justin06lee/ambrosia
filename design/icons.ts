@@ -363,6 +363,96 @@ export const appIcons: Record<string, AppIcon> = {
       `<circle cx="123" cy="106" r="24" fill="#8e8a84"/>` +
       `<path d="M83 176c4-24 20-36 40-36s36 12 40 36z" fill="#8e8a84"/>`,
   },
+  // Passwords / Keyring: frosted white tile with three vertical color-coded keys.
+  passwords: {
+    names: ["org.kde.kwalletmanager", "kwalletmanager", "org.gnome.seahorse.Application", "seahorse", "keepassxc"],
+    tile: ["#fafafa", "#e4e6ec"],
+    art:
+      // Left blue key
+      `<circle cx="78" cy="86" r="19" fill="none" stroke="#007aff" stroke-width="11"/>` +
+      `<rect x="73" y="105" width="10" height="86" rx="5" fill="#007aff"/>` +
+      `<rect x="83" y="152" width="14" height="9" rx="3" fill="#007aff"/>` +
+      `<rect x="83" y="170" width="11" height="9" rx="3" fill="#007aff"/>` +
+      // Center emerald key
+      `<circle cx="128" cy="76" r="20" fill="none" stroke="#30c46c" stroke-width="11"/>` +
+      `<rect x="123" y="96" width="10" height="96" rx="5" fill="#30c46c"/>` +
+      `<rect x="133" y="146" width="14" height="9" rx="3" fill="#30c46c"/>` +
+      `<rect x="133" y="166" width="11" height="9" rx="3" fill="#30c46c"/>` +
+      // Right amber key
+      `<circle cx="178" cy="92" r="18" fill="none" stroke="#ff9f0a" stroke-width="11"/>` +
+      `<rect x="173" y="110" width="10" height="80" rx="5" fill="#ff9f0a"/>` +
+      `<rect x="183" y="156" width="13" height="9" rx="3" fill="#ff9f0a"/>` +
+      `<rect x="183" y="172" width="10" height="9" rx="3" fill="#ff9f0a"/>`,
+  },
+  // Voice Memos / Sound Recorder: obsidian slate tile with luminous coral waveform.
+  voicememos: {
+    names: ["org.kde.krecorder", "krecorder", "org.gnome.SoundRecorder", "audio-recorder"],
+    tile: ["#26262a", "#141417"],
+    art:
+      `<rect x="38" y="126" width="180" height="4" rx="2" fill="#ff3b30" fill-opacity="0.45"/>` +
+      [
+        [48, 28], [62, 46], [76, 86], [90, 62], [104, 118],
+        [118, 92], [132, 134], [146, 78], [160, 108], [174, 54],
+        [188, 72], [202, 34],
+      ].map(([x, h]) => `<rect x="${x}" y="${128 - h! / 2}" width="7" height="${h}" rx="3.5" fill="#ff453a"/>`).join(""),
+  },
+  // Maps: crisp pastel cartography tile with park, boulevard, highway & route arrow.
+  maps: {
+    names: ["org.kde.marble", "marble", "org.gnome.Maps", "gnome-maps"],
+    tile: ["#f6f1e4", "#e9e2d0"],
+    art:
+      `<rect x="36" y="36" width="90" height="92" rx="18" fill="#8ad886"/>` +
+      `<rect x="134" y="36" width="86" height="62" rx="14" fill="#d9ecff"/>` +
+      `<rect x="36" y="138" width="184" height="22" rx="8" fill="#ffcf5c"/>` +
+      `<rect x="116" y="36" width="24" height="184" rx="8" fill="#ffffff"/>` +
+      `<circle cx="164" cy="158" r="40" fill="#0a84ff" stroke="#ffffff" stroke-width="6"/>` +
+      `<path d="M164 134l20 42-20-9-20 9z" fill="#ffffff"/>`,
+  },
+  // Books / E-Reader: warm tangerine gradient tile with crisp white open book.
+  books: {
+    names: ["org.kde.arianna", "calibre-gui", "com.github.johnfactotum.Foliate", "foliate"],
+    tile: ["#ffad26", "#f2640c"],
+    art:
+      `<path d="M124 82c-16-14-40-18-62-14a8 8 0 0 0-6 8v98a8 8 0 0 0 9 8c20-3 42 2 59 14z" fill="#ffffff"/>` +
+      `<path d="M132 82c16-14 40-18 62-14a8 8 0 0 1 6 8v98a8 8 0 0 1-9 8c-20-3-42 2-59 14z" fill="#ffffff" fill-opacity="0.92"/>`,
+  },
+  // Podcasts: rich royal-violet tile with concentric broadcast rings & studio pin.
+  podcasts: {
+    names: ["org.kde.kasts", "kasts", "org.gnome.Podcasts", "gpodder"],
+    tile: ["#b648f8", "#6e1dc8"],
+    art:
+      `<path d="M84 156a56 56 0 1 1 88 0" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round"/>` +
+      `<path d="M100 144a36 36 0 1 1 56 0" fill="none" stroke="#ffffff" stroke-opacity="0.82" stroke-width="10" stroke-linecap="round"/>` +
+      `<circle cx="128" cy="118" r="15" fill="#ffffff"/>` +
+      `<path d="M115 152c0-10 6-16 13-16s13 6 13 16l-5 44a8 8 0 0 1-16 0z" fill="#ffffff"/>`,
+  },
+  // Video Player / QuickTime: midnight slate tile with silver-rimmed lens & play prism.
+  videoplayer: {
+    names: ["vlc", "mpv", "org.kde.haruna", "haruna", "org.kde.dragonplayer", "dragonplayer", "org.gnome.Totem", "totem", "io.github.celluloid_player.Celluloid"],
+    tile: ["#334766", "#172030"],
+    art:
+      `<circle cx="128" cy="128" r="68" fill="#0d1522" stroke="#dce5f2" stroke-width="10"/>` +
+      `<circle cx="128" cy="128" r="48" fill="#1e88ff" fill-opacity="0.24"/>` +
+      `<path d="M110 96l56 32-56 32z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>`,
+  },
+  // Screen Sharing / Remote Desktop: bright sky-blue tile with twin overlapping displays.
+  screensharing: {
+    names: ["org.kde.krdc", "krdc", "org.gnome.Connections", "remmina"],
+    tile: ["#4eb6ff", "#0b6ce6"],
+    art:
+      `<rect x="52" y="64" width="110" height="78" rx="14" fill="#ffffff" fill-opacity="0.55"/>` +
+      `<rect x="94" y="102" width="110" height="78" rx="14" fill="#ffffff"/>` +
+      `<rect x="106" y="114" width="86" height="54" rx="7" fill="#1b7df5"/>`,
+  },
+  // Video Editor / iMovie: royal indigo-violet tile with luminous 5-point star & cinema lens.
+  videoeditor: {
+    names: ["org.kde.kdenlive", "pitivi", "openshot-qt"],
+    tile: ["#8646e8", "#4a1c9c"],
+    art:
+      `<path d="M128 52l20 44 48 6-35 33 9 48-42-23-42 23 9-48-35-33 48-6z" fill="#ffffff" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>` +
+      `<rect x="102" y="112" width="36" height="28" rx="6" fill="#5e24be"/>` +
+      `<path d="M138 122l18-10v28l-18-10z" fill="#5e24be"/>`,
+  },
 };
 
 /** Icons drawn before this file (assets/icons/), and the other names they

@@ -137,7 +137,11 @@ test("all hardware device icons are emitted in devices/scalable and devices/smal
   for (const kind of ["ebook", "vector", "installerPkg", "torrent", "pgpKey", "subtitle"]) {
     expect(d.fileKinds[kind]).toBeDefined();
   }
-  for (const app of ["dictionary", "character-map", "clock", "weather", "contacts"]) {
+  for (const app of [
+    "dictionary", "character-map", "clock", "weather", "contacts",
+    "passwords", "voicememos", "maps", "books", "podcasts",
+    "videoplayer", "screensharing", "videoeditor",
+  ]) {
     expect(d.appIcons[app]).toBeDefined();
   }
   for (const dev of Object.values(d.deviceIcons)) {
