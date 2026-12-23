@@ -138,8 +138,11 @@ QVariantList LoginItems::background() const
         QStringList args = {u"--user"_s, subcmd, u"--"_s};
         args.append(units);
         p.start(u"systemctl"_s, args);
-        if (!p.waitForFinished(1200))
+        if (!p.waitForFinished(1200)) {
+            p.kill();
+            p.waitForFinished(200);
             return {};
+        }
         const QStringList lines = QString::fromUtf8(p.readAllStandardOutput()).split(u'\n', Qt::SkipEmptyParts);
         return lines.size() == units.size() ? lines : QStringList{};
     };
@@ -157,7 +160,12 @@ QVariantList LoginItems::background() const
         } else {
             QProcess active;
             active.start(u"systemctl"_s, {u"--user"_s, u"is-active"_s, u"--"_s, unit});
-            running = active.waitForFinished(400) && active.exitCode() == 0;
+            if (active.waitForFinished(400)) {
+                running = active.exitCode() == 0;
+            } else {
+                active.kill();
+                active.waitForFinished(150);
+            }
         }
         bool enabled = false;
         if (!enabledStates.isEmpty()) {
@@ -166,7 +174,12 @@ QVariantList LoginItems::background() const
         } else {
             QProcess en;
             en.start(u"systemctl"_s, {u"--user"_s, u"is-enabled"_s, u"--"_s, unit});
-            enabled = en.waitForFinished(400) && en.exitCode() == 0;
+            if (en.waitForFinished(400)) {
+                enabled = en.exitCode() == 0;
+            } else {
+                en.kill();
+                en.waitForFinished(150);
+            }
         }
         list.append(QVariantMap{
             {u"id"_s, unit},

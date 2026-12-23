@@ -205,7 +205,7 @@ QString Windowing::browser() const
 void Windowing::setBrowser(const QString &desktopFile)
 {
     const QString clean = desktopFile.trimmed();
-    if (clean.isEmpty() || !clean.endsWith(u".desktop"_s) || clean.contains(u'/') || clean.contains(u"..")
+    if (clean.isEmpty() || !clean.endsWith(u".desktop"_s) || clean.contains(u'/') || clean.contains(u'\\') || clean.contains(u"..")
         || QFileInfo(clean).fileName() != clean)
         return;
     // As KDE's own default-applications module does; xdg-settings fails here,
@@ -247,6 +247,9 @@ QString Windowing::hotCorner(const QString &corner) const
 
 void Windowing::setHotCorner(const QString &corner, const QString &action)
 {
+    static const QStringList validCorners = {u"TopLeft"_s, u"TopRight"_s, u"BottomLeft"_s, u"BottomRight"_s};
+    if (!validCorners.contains(corner))
+        return;
     const int border = borderNumber(corner);
     // Clear any legacy stock overview/windowview bindings; Ambrosia's own
     // ambrosia_mission effect owns Mission Control, App Exposé, Spotlight,
