@@ -3142,4 +3142,92 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2351–R2359 KWin live a11y/scripts, metadata parsers, 100% repo QSaveFile checks, Kit/Shell fixes & Qt 6.12 Music AOT guard", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide invariant: every C++ file using QSaveFile must call cancelWriting()
+        const cppDirs = [
+            "activity-monitor/src", "calculator/src", "calendar/src", "disk-utility/src",
+            "files/src", "fontbook/src", "kit", "mail/src", "messages/src", "music/src",
+            "notes/src", "photos/src", "preview-app/src", "reminders/src", "settings/src", "textedit/src",
+        ];
+        for (const dir of cppDirs) {
+            for (const entry of readdirSync(join(ROOT, dir))) {
+                if (!entry.endsWith(".cpp") && !entry.endsWith(".h")) continue;
+                const rel = `${dir}/${entry}`;
+                const txt = readFileSync(join(ROOT, rel), "utf8");
+                if (txt.includes("QSaveFile ") && !txt.includes("cancelWriting()"))
+                    missing.push(`${rel} uses QSaveFile without cancelWriting() guard`);
+            }
+        }
+
+        // R2351: KWin decoration live a11yWatcher, GlassEffect Reduce Transparency, throttled QStyle a11yPrefs
+        if (!readFileSync(join(ROOT, "decoration/src/decoration.cpp"), "utf8").includes("a11yWatcher()"))
+            missing.push("decoration/src/decoration.cpp missing shared a11yWatcher()");
+        if (!readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8").includes("m_reduceTransparency"))
+            missing.push("glass/effect/glass.cpp missing m_reduceTransparency gate");
+        if (!readFileSync(join(ROOT, "style/src/style.cpp"), "utf8").includes("s_check.elapsed() >= 200"))
+            missing.push("style/src/style.cpp missing throttled a11yPrefs() stat check");
+
+        // R2352: KWin scripts & effects safety guards
+        if (!readFileSync(join(ROOT, "session/kwin-effects/ambrosia_windows/contents/code/main.js"), "utf8").includes("Math.max(1, screen.width)"))
+            missing.push("ambrosia_windows missing screen dimension guard");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_spaces/contents/code/main.js"), "utf8").includes("one.pid > 0"))
+            missing.push("ambrosia_spaces missing pid > 0 guard");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_forward/contents/code/main.js"), "utf8").includes("front.pid <= 0"))
+            missing.push("ambrosia_forward missing pid <= 0 guard");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_tiles/contents/code/main.js"), "utf8").includes("window.fullScreen = false"))
+            missing.push("ambrosia_tiles missing fullScreen exit on tile");
+
+        // R2353–R2354: Files metadata parser bounds, lgetxattr, Preview 0-DPI fallback, TextEdit openLink & DOCX depth guard
+        const metaCpp = readFileSync(join(ROOT, "files/src/metadata.cpp"), "utf8");
+        if (!metaCpp.includes("size >= 28") || !metaCpp.includes("segLen < 2") || !metaCpp.includes("qRound64"))
+            missing.push("files/src/metadata.cpp missing mluc bounds, JPEG segLen, or qRound64 exposure guard");
+        if (!readFileSync(join(ROOT, "files/src/format.cpp"), "utf8").includes("lgetxattr"))
+            missing.push("files/src/format.cpp missing lgetxattr");
+        if (!readFileSync(join(ROOT, "preview-app/src/info.cpp"), "utf8").includes("dotsPerMeter <= 0"))
+            missing.push("preview-app/src/info.cpp missing 0-DPI 72 fallback");
+        if (!readFileSync(join(ROOT, "textedit/src/app.cpp"), "utf8").includes("blocked unsupported link scheme"))
+            missing.push("textedit/src/app.cpp missing openLink scheme allowlist");
+        if (!readFileSync(join(ROOT, "textedit/src/docx.cpp"), "utf8").includes("depth > 32"))
+            missing.push("textedit/src/docx.cpp missing zip walk depth > 32 limit");
+
+        // R2355: Kit saving/printing/spelling fixes
+        if (!readFileSync(join(ROOT, "kit/saving.cpp"), "utf8").includes('doc.object().value(QStringLiteral("tags"))'))
+            missing.push("kit/saving.cpp missing tags.json object parsing");
+        if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes("safePdfTitle"))
+            missing.push("kit/printing.cpp missing safePdfTitle");
+        if (!readFileSync(join(ROOT, "kit/spelling.cpp"), "utf8").includes("m_known.size() >= 16384"))
+            missing.push("kit/spelling.cpp missing m_known cache cap");
+
+        // R2356–R2358: Shell Session/Screenshot/MenuBar/FileKinds/Search/Timers/Appearance/BackgroundSounds fixes
+        const sessQml = readFileSync(join(ROOT, "shell/Session.qml"), "utf8");
+        if (sessQml.includes("complete-copy") || !sessQml.includes("set -f;"))
+            missing.push("shell/Session.qml regression in pasteFiles sound or set -f");
+        if (!readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8").includes("encodeURIComponent(fileUri)"))
+            missing.push("shell/Screenshot.qml missing percent-encoded mailto URI");
+        const mbQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        if (mbQml.includes("mktemp --suffix=.png"))
+            missing.push("shell/MenuBar.qml regressed broken GNU mktemp --suffix=.png");
+        if (!readFileSync(join(ROOT, "shell/FileKinds.qml"), "utf8").includes("encodeURIComponent(fileUri)"))
+            missing.push("shell/FileKinds.qml missing percent-encoded mailto URI");
+        if (!readFileSync(join(ROOT, "shell/Timers.qml"), "utf8").includes('"--",'))
+            missing.push("shell/Timers.qml missing notify-send -- guard");
+        const appQml = readFileSync(join(ROOT, "shell/Appearance.qml"), "utf8");
+        if (!appQml.includes("function accentHex()") || !appQml.includes("function syncAllKdeGlobals()"))
+            missing.push("shell/Appearance.qml missing accentHex() or syncAllKdeGlobals()");
+        if (!readFileSync(join(ROOT, "shell/BackgroundSounds.qml"), "utf8").includes('"--play"'))
+            missing.push("shell/BackgroundSounds.qml missing managed --play invocation");
+        if (!readFileSync(join(ROOT, "shell/bg_sounds.py"), "utf8").includes("signal.SIGTERM"))
+            missing.push("shell/bg_sounds.py missing SIGTERM cleanup handler");
+
+        // R2359: Permanent Qt 6.12 qmlcachegen AOT crash guard (never assign Library.currentTrack || {} to a local)
+        for (const mf of ["music/qml/MusicWindow.qml", "music/qml/PlayerBar.qml"]) {
+            if (readFileSync(join(ROOT, mf), "utf8").includes("Library.currentTrack || {}"))
+                missing.push(`${mf} must not use Library.currentTrack || {} (crashes Qt 6.12 qmlcachegen AOT)`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
