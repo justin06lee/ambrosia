@@ -143,14 +143,14 @@ Scope {
             accept: "Delete",
             action: () => {
                 Quickshell.execDetached(["rm", "-f", "--", path]);
-                Session.sound("trash-empty");
+                if (Settings.uiSoundEffects) Session.sound("trash-empty");
             },
         });
     }
 
     function show(path) {
         // The shutter, once there is a picture.
-        Session.sound("screen-capture");
+        if (Settings.uiSoundEffects) Session.sound("screen-capture");
         const dest = shoot.dest;
         if (dest === "preview" && path) {
             Session.run(["ambrosia-preview", path]);
@@ -339,10 +339,10 @@ Scope {
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text === "CLIPBOARD") {
-                    Session.sound("screen-capture");
+                    if (Settings.uiSoundEffects) Session.sound("screen-capture");
                 } else if (text.startsWith("RECORDING\t")) {
                     const recPath = text.slice(10).trim();
-                    Session.sound("complete");
+                    if (Settings.uiSoundEffects) Session.sound("complete");
                     if (recPath !== "")
                         Session.reveal(recPath);
                 } else if (text) {

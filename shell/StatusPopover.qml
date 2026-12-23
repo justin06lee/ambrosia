@@ -73,7 +73,7 @@ Item {
             const next = Math.max(0, Math.min(1, (sink.audio.muted ? 0 : sink.audio.volume) + (delta > 0 ? 0.05 : -0.05)));
             sink.audio.muted = next <= 0.005;
             sink.audio.volume = next;
-            Session.sound("audio-volume-change");
+            if (Settings.uiSoundEffects) Session.sound("audio-volume-change");
         } else if (kind === "display" && Brightness.available) {
             Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + (delta > 0 ? 0.05 : -0.05))));
         } else if (kind === "hearing") {
@@ -1104,7 +1104,7 @@ Item {
                     onPressed: mouse => sliderWrap.setVol(mouse.x / width)
                     onPositionChanged: mouse => { if (pressed) sliderWrap.setVol(mouse.x / width); }
                     onReleased: {
-                        if (pop.sink?.audio && !pop.sink.audio.muted && pop.sink.audio.volume > 0.001)
+                        if (Settings.uiSoundEffects && pop.sink?.audio && !pop.sink.audio.muted && pop.sink.audio.volume > 0.001)
                             Session.sound("audio-volume-change");
                     }
                     onWheel: wheel => {
@@ -1126,7 +1126,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         sliderWrap.setVol(sliderWrap.value + 0.1);
-                        Session.sound("audio-volume-change");
+                        if (Settings.uiSoundEffects) Session.sound("audio-volume-change");
                     }
                 }
             }
