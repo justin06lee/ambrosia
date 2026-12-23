@@ -33,6 +33,7 @@ Item {
     property bool reduceTransparency: false
     property bool increaseContrast: false
     property int failedAttempts: 0
+    property bool hintRevealed: false
 
     // Night from six to six, unless theme.conf says which.
     property date now: new Date()
@@ -78,6 +79,7 @@ Item {
         if (busy || index < 0 || index >= users.count) return;
         userIndex = index;
         failedAttempts = 0;
+        hintRevealed = false;
         password.text = "";
         password.forceActiveFocus();
     }
@@ -96,6 +98,7 @@ Item {
         }
         function onLoginSucceeded() {
             root.failedAttempts = 0;
+            root.hintRevealed = false;
             leave.start();
         }
     }
@@ -475,7 +478,7 @@ Item {
                     id: password
                     anchors.fill: parent
                     anchors.leftMargin: 14 * root.u
-                    anchors.rightMargin: ((go.visible ? 28 : 14) + (caps.visible ? 22 : 0)) * root.u
+                    anchors.rightMargin: ((go.visible || hintBtn.visible ? 28 : 14) + (caps.visible ? 22 : 0)) * root.u
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     focus: true
@@ -524,16 +527,42 @@ Item {
                         font: password.font
                     }
                 }
-                // Caps Lock stays visible beside the submit button while typing.
+                // Caps Lock stays visible beside the submit or hint button while typing.
                 Glyph {
                     id: caps
-                    anchors.right: go.visible ? go.left : parent.right
-                    anchors.rightMargin: (go.visible ? 6 : 10) * root.u
+                    anchors.right: go.visible ? go.left : (hintBtn.visible ? hintBtn.left : parent.right)
+                    anchors.rightMargin: (go.visible || hintBtn.visible ? 6 : 10) * root.u
                     anchors.verticalCenter: parent.verticalCenter
                     visible: keyboard.capsLock
                     size: 16 * root.u
                     color: root.faint
                     path: "M12 4.5 5 12h4v3.5h6V12h4zM9 18.5h6"
+                }
+                // macOS '?' password hint button inside the password pill after a failed attempt.
+                Rectangle {
+                    id: hintBtn
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4 * root.u
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: password.text === "" && root.showHints && root.passwordHint.trim() !== "" && root.failedAttempts >= 1
+                    width: parent.height - 8 * root.u
+                    height: width
+                    radius: width / 2
+                    color: Qt.alpha(root.ink, hintArea.pressed ? 0.30 : (root.hintRevealed ? 0.24 : 0.16))
+                    Text {
+                        anchors.centerIn: parent
+                        text: "?"
+                        color: root.ink
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12 * root.u
+                        font.weight: Font.Bold
+                    }
+                    MouseArea {
+                        id: hintArea
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.hintRevealed = !root.hintRevealed
+                    }
                 }
                 Rectangle {
                     id: go
@@ -558,10 +587,10 @@ Item {
                 }
             }
 
-            // Quiet macOS 26 Lock Screen hint under the password pill (or password hint after 3 failed attempts).
+            // Quiet macOS 26 Lock Screen hint under the password pill (or password hint after 3 failed attempts or clicking '?').
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                readonly property bool revealHint: root.showHints && root.failedAttempts >= 3 && root.passwordHint.trim() !== ""
+                readonly property bool revealHint: root.showHints && root.passwordHint.trim() !== "" && (root.hintRevealed || root.failedAttempts >= 3)
                 visible: (root.lockScreen && !root.busy) || revealHint
                 text: revealHint ? ("Hint: " + root.passwordHint.trim()) : "Your password is required to unlock"
                 color: revealHint ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(1, 1, 1, 0.72)
@@ -659,20 +688,66 @@ Item {
             }
         }
 
-        // What to log into, when there is more than Ambrosia: click for the next.
-        Text {
+        // Top-right status row: keyboard input source switcher (when 2+ layouts) and session switcher.
+        Row {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: Theme.space.s4 * root.u
-            visible: sessions.count > 1
-            text: root.sessionName
-            color: root.faint
-            font.family: Theme.uiFont
-            font.pixelSize: Theme.text.body.size * root.u
-            MouseArea {
-                anchors.fill: parent
-                anchors.margins: -Theme.space.s2 * root.u
-                onClicked: root.sessionIndex = (root.sessionIndex + 1) % sessions.count
+            spacing: 10 * root.u
+
+            readonly property var layouts: (typeof keyboard !== "undefined" && keyboard && keyboard.layouts) ? keyboard.layouts : []
+            readonly property int layoutCount: layouts ? layouts.length : 0
+            readonly property string layoutShort: {
+                if (layoutCount <= 1) return "";
+                const cur = layouts[keyboard.currentLayout];
+                const raw = cur ? String(cur.shortName || cur.longName || "") : "";
+                return raw.slice(0, 3).toUpperCase();
+            }
+
+            Rectangle {
+                visible: parent.layoutCount > 1 && parent.layoutShort !== ""
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.max(26 * root.u, layoutText.implicitWidth + 12 * root.u)
+                height: 20 * root.u
+                radius: 5 * root.u
+                color: layoutArea.pressed ? Qt.rgba(1, 1, 1, 0.28) : (layoutArea.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.12))
+                border.width: 0.75
+                border.color: Qt.rgba(1, 1, 1, 0.36)
+                Text {
+                    id: layoutText
+                    anchors.centerIn: parent
+                    text: parent.parent.layoutShort
+                    color: root.ink
+                    font.family: Theme.uiFont
+                    font.pixelSize: 10.5 * root.u
+                    font.weight: Font.DemiBold
+                }
+                MouseArea {
+                    id: layoutArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (parent.parent.layoutCount > 1)
+                            keyboard.currentLayout = (keyboard.currentLayout + 1) % parent.parent.layoutCount;
+                    }
+                }
+            }
+
+            // What to log into, when there is more than Ambrosia: click for the next.
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: sessions.count > 1
+                text: root.sessionName
+                color: root.faint
+                font.family: Theme.uiFont
+                font.pixelSize: Theme.text.body.size * root.u
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -Theme.space.s2 * root.u
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.sessionIndex = (root.sessionIndex + 1) % sessions.count
+                }
             }
         }
         Repeater {
