@@ -541,6 +541,25 @@ Window {
                       Library.deleteAlbum(id);
                   });
     }
+    function duplicateAlbum(id) {
+        const base = Library.albumName(id) || "Album";
+        const items = Library.albumPhotos(id);
+        const copyId = Library.newAlbum(base + " copy", items);
+        if (copyId !== "")
+            go("album:" + copyId);
+    }
+    function mergeAllDuplicatesConfirmed() {
+        const n = Library.countOf("duplicates");
+        if (n <= 0)
+            return;
+        alert.ask("Merge all duplicate items?",
+                  "The highest quality version of each duplicate set will be kept and the extra copies moved to Trash.",
+                  [{ text: "Merge All", role: "merge", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                  (role) => {
+                      if (role === "merge")
+                          Library.mergeAllDuplicates();
+                  });
+    }
     function copyPicked() {
         Library.copy(targets());
     }
