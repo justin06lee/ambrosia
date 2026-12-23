@@ -1142,6 +1142,62 @@ Item {
         }
     }
 
+    // macOS 27 Preview bottom-right hover Copy Subject & Live Text pills (0 px at rest).
+    HoverHandler { id: imgHover }
+    Row {
+        visible: view.editable && !view.selected && !view.window.markupUp && imgHover.hovered
+        anchors { right: parent.right; bottom: parent.bottom; rightMargin: 16; bottomMargin: 16 }
+        spacing: 8
+        z: 18
+
+        Rectangle {
+            width: pvSubjLbl.implicitWidth + 20
+            height: 28
+            radius: 14
+            color: pvSubjMa.pressed ? "#e63a3a3c" : pvSubjMa.containsMouse ? "#d92c2c2e" : "#b81c1c1e"
+            border.width: 0.5
+            border.color: "#3dffffff"
+            Label {
+                id: pvSubjLbl
+                anchors.centerIn: parent
+                text: "Copy Subject"
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                color: "#ffffff"
+            }
+            MouseArea {
+                id: pvSubjMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: view.copySubject()
+            }
+        }
+        Rectangle {
+            width: pvOcrLbl.implicitWidth + 20
+            height: 28
+            radius: 14
+            color: pvOcrMa.pressed ? "#e63a3a3c" : pvOcrMa.containsMouse ? "#d92c2c2e" : "#b81c1c1e"
+            border.width: 0.5
+            border.color: "#3dffffff"
+            Label {
+                id: pvOcrLbl
+                anchors.centerIn: parent
+                text: "Live Text"
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                color: "#ffffff"
+            }
+            MouseArea {
+                id: pvOcrMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: view.copyLiveText()
+            }
+        }
+    }
+
     PinchHandler {
         target: null
         onScaleChanged: (delta) => {
