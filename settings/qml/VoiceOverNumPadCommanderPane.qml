@@ -171,7 +171,7 @@ Item {
                         width: parent.width
                         height: 20
                         color: root.selectedIndex === index
-                            ? Theme.accent
+                            ? Theme.accent.bg
                             : (index % 2 === 1
                                 ? (root.dark ? "#2c2c2c" : "#f4f5f5")
                                 : (root.dark ? "#1e1e1e" : "#ffffff"))

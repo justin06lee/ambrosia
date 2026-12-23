@@ -133,7 +133,7 @@ Item {
                 width: parent ? parent.width : 0
                 height: 24
                 color: index === root.selectedIndex
-                    ? Theme.accent
+                    ? Theme.accent.bg
                     : "transparent"
                 Text {
                     x: 10

@@ -119,7 +119,7 @@ Item {
         width: 16
         height: 16
         radius: 4
-        color: root.customRate ? Theme.accent : root.chkFill
+        color: root.customRate ? Theme.accent.bg : root.chkFill
 
         Canvas {
             id: chk1Canvas
@@ -218,7 +218,7 @@ Item {
         width: 16
         height: 16
         radius: 4
-        color: root.customVolume ? Theme.accent : root.chkFill
+        color: root.customVolume ? Theme.accent.bg : root.chkFill
 
         Canvas {
             id: chk2Canvas

@@ -69,7 +69,7 @@ Rectangle {
             visible: root.devices.length > 0
             delegate: Rectangle {
                 width: ListView.view.width; height: 24; radius: 4
-                color: index === root.selectedIndex ? Theme.accent : "transparent"
+                color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
                 Text {
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     text: typeof modelData === "string" ? modelData : (modelData.name || "")

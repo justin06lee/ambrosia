@@ -78,7 +78,7 @@ Item {
                     required property int index
                     width: ListView.view.width
                     height: 38
-                    color: index === root.selectedIndex ? Theme.accent : "transparent"
+                    color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
 
                     Text {
                         x: 12

@@ -82,7 +82,7 @@ Item {
                     width: 440
                     height: index === 0 ? 17.5 : 18
                     color: (root.selectedIndex === index && index < root.domains.length)
-                           ? Theme.accent
+                           ? Theme.accent.bg
                            : (index % 2 === 0
                               ? (root.isDark ? "#1e1e1e" : "#ffffff")
                               : (root.isDark ? "#292929" : "#f4f5f5"))

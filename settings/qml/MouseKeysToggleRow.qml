@@ -37,7 +37,7 @@ Item {
             height: 16
             radius: 5
             color: root.mouseKeysEnabled
-                ? Theme.accent
+                ? Theme.accent.bg
                 : (root.dark ? "#393838" : "#e6e6e6")
 
             Canvas {

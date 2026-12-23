@@ -22,7 +22,7 @@ Rectangle {
     readonly property color colDiv: dark ? "#424242" : "#e5e5e5"
     readonly property color hdrText: dark ? "#ffffff" : "#272727"
     readonly property color rowText: dark ? "#fafafa" : "#060606"
-    readonly property color selBg: Theme.accent
+    readonly property color selBg: Theme.accent.bg
 
     Rectangle {
         x: 20; y: 20; width: 200; height: 150

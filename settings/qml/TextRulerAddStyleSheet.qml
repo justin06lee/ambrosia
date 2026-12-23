@@ -75,7 +75,7 @@ Item {
         width: 14
         height: 14
         radius: 3.5
-        color: root.includeFont ? Theme.accent : root.chkFill
+        color: root.includeFont ? Theme.accent.bg : root.chkFill
 
         Canvas {
             id: chkCanvas

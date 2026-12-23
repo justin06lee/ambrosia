@@ -103,7 +103,7 @@ Item {
                     visible: !!strip.states[index]
                     anchors.fill: parent
                     radius: (index === 0 || index === 15) ? 4 : 0
-                    color: Theme.accent
+                    color: Theme.accent.bg
                 }
 
                 Text {

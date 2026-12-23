@@ -120,7 +120,7 @@ Item {
                     visible: root.viewMode === index
                     anchors.fill: parent
                     radius: (index === 0 || index === 3) ? 5 : 0
-                    color: Theme.accent
+                    color: Theme.accent.bg
                 }
 
                 Text {

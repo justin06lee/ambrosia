@@ -25,7 +25,7 @@ Item {
     readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color switchOffTrack: dark ? "#393838" : "#e6e6e6"
-    readonly property color switchOnTrack: Theme.accent
+    readonly property color switchOnTrack: Theme.accent.bg
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
     readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 

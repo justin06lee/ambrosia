@@ -51,7 +51,7 @@ Rectangle {
                 required property var modelData
                 width: ListView.view.width
                 height: 22
-                color: index === root.selectedIndex ? Theme.accent : "transparent"
+                color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
 
                 Text {
                     anchors.left: parent.left

@@ -73,7 +73,7 @@ Item {
                     required property var modelData
                     width: ListView.view.width
                     height: 19
-                    color: root.selectedIndex === index ? Theme.accent : "transparent"
+                    color: root.selectedIndex === index ? Theme.accent.bg : "transparent"
 
                     Text {
                         x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter

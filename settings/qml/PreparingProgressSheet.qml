@@ -41,7 +41,7 @@ Rectangle {
             width: Math.max(4, Math.round((track.width - 1) * root.progress))
             height: track.height - 1
             radius: 3.5
-            color: root.progress > 0 ? Theme.accent : "#aaaaaa"
+            color: root.progress > 0 ? Theme.accent.bg : "#aaaaaa"
         }
     }
 }

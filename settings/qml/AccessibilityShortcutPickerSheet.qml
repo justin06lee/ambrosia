@@ -50,7 +50,7 @@ Item {
             width: ListView.view.width
             height: 28
             radius: 5
-            color: index === root.selectedIndex ? Theme.accent : "transparent"
+            color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
             Text {
                 x: 8
                 anchors.verticalCenter: parent.verticalCenter

@@ -354,7 +354,7 @@ Item {
                 required property string modelData
                 width: ListView.view.width
                 height: 22
-                color: root.selectedLanguage === index ? Theme.accent : "transparent"
+                color: root.selectedLanguage === index ? Theme.accent.bg : "transparent"
                 Text {
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     text: parent.modelData

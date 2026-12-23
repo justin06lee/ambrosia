@@ -48,7 +48,7 @@ Rectangle {
             x: 0; y: 0
             width: Math.max(3, Math.min(parent.width, parent.width * root.progress))
             height: 6; radius: 3
-            color: root.progress > 0 ? Theme.accent : "#aaaaaa"
+            color: root.progress > 0 ? Theme.accent.bg : "#aaaaaa"
         }
     }
 

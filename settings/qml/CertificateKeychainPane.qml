@@ -110,7 +110,7 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: root.trustEnabled ? (root.trustChecked ? Theme.accent : root.chkOffFill) : root.disCheckFill
+            color: root.trustEnabled ? (root.trustChecked ? Theme.accent.bg : root.chkOffFill) : root.disCheckFill
         }
 
         Text {

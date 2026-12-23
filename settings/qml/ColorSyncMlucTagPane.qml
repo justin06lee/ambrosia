@@ -57,7 +57,7 @@ Rectangle {
                     required property int index
                     required property var modelData
                     width: 353; height: 20
-                    color: root.selectedIndex === index ? Theme.accent : "transparent"
+                    color: root.selectedIndex === index ? Theme.accent.bg : "transparent"
                     Text { x: 15; anchors.verticalCenter: parent.verticalCenter; text: modelData.language || ""; font.family: Theme.uiFont; font.pixelSize: 12; color: root.selectedIndex === index ? "#ffffff" : root.labelText }
                     Text { x: 95; anchors.verticalCenter: parent.verticalCenter; text: modelData.region || ""; font.family: Theme.uiFont; font.pixelSize: 12; color: root.selectedIndex === index ? "#ffffff" : root.labelText }
                     Text { x: 156; anchors.verticalCenter: parent.verticalCenter; text: modelData.value || ""; font.family: Theme.uiFont; font.pixelSize: 12; color: root.selectedIndex === index ? "#ffffff" : root.labelText }

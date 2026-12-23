@@ -193,7 +193,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.useSsl ? Theme.accent : (root.dk ? "#393838" : "#e6e6e6")
+        color: root.useSsl ? Theme.accent.bg : (root.dk ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: ssl1Tick
@@ -248,7 +248,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.useKerberos ? Theme.accent : (root.dk ? "#393838" : "#e6e6e6")
+        color: root.useKerberos ? Theme.accent.bg : (root.dk ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: kerbTick
@@ -473,7 +473,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.externalUseSsl ? Theme.accent : (root.dk ? "#393838" : "#e6e6e6")
+        color: root.externalUseSsl ? Theme.accent.bg : (root.dk ? "#393838" : "#e6e6e6")
 
         Canvas {
             id: ssl2Tick

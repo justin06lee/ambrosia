@@ -63,7 +63,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        color: Theme.accent
+        color: Theme.accent.bg
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor

@@ -91,7 +91,7 @@ Rectangle {
                 delegate: Rectangle {
                     width: 440
                     height: 18
-                    color: index === root.selectedIndex ? Theme.accent : "transparent"
+                    color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
 
                     Text {
                         x: 10

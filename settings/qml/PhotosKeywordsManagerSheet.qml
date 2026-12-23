@@ -84,7 +84,7 @@ Item {
                 width: 471; height: 19
                 Rectangle {
                     anchors.fill: parent
-                    color: root.selectedIndex === index ? Theme.accent : "transparent"
+                    color: root.selectedIndex === index ? Theme.accent.bg : "transparent"
                 }
                 Text {
                     x: 10; anchors.verticalCenter: parent.verticalCenter

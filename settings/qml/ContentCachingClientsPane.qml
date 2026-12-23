@@ -116,7 +116,7 @@ Item {
                 width: ListView.view.width
                 height: 20
                 color: root.selectedIndex === index
-                    ? Theme.accent
+                    ? Theme.accent.bg
                     : (index % 2 === 1 ? (root.dk ? "#282828" : "#f5f5f5") : "transparent")
                 Text {
                     x: 10.5

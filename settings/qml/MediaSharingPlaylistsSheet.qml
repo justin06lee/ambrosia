@@ -136,7 +136,7 @@ Rectangle {
             model: root.playlistsModel
             delegate: Rectangle {
                 width: ListView.view.width; height: 24
-                color: index === root.selectedIndex ? Theme.accent : "transparent"
+                color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
                 Text {
                     anchors.left: parent.left; anchors.leftMargin: 8
                     anchors.verticalCenter: parent.verticalCenter

@@ -105,7 +105,7 @@ Rectangle {
                 width: portsList.width
                 height: 20
                 color: index === root.selectedIndex
-                    ? Theme.accent
+                    ? Theme.accent.bg
                     : "transparent"
 
                 Text {

@@ -55,7 +55,7 @@ Item {
             delegate: Rectangle {
                 width: ListView.view.width
                 height: 36
-                color: index === root.selectedIndex ? Theme.accent : "transparent"
+                color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
                 Text {
                     x: 12
                     anchors.verticalCenter: parent.verticalCenter

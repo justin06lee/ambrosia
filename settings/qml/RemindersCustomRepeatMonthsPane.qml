@@ -27,7 +27,7 @@ Rectangle {
             height: 16
             radius: 8
             color: root.selectedMode === 0
-                ? Theme.accent
+                ? Theme.accent.bg
                 : (root.dark ? "#393838" : "#e6e6e6")
 
             Rectangle {
@@ -70,7 +70,7 @@ Rectangle {
             height: 16
             radius: 8
             color: root.selectedMode === 1
-                ? Theme.accent
+                ? Theme.accent.bg
                 : (root.dark ? "#393838" : "#e6e6e6")
 
             Rectangle {

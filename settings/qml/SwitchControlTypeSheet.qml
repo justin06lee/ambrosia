@@ -41,7 +41,7 @@ Item {
             width: 16
             height: 16
             radius: 8
-            color: root.selectedType === radioItem.idx ? Theme.accent : root.radioFill
+            color: root.selectedType === radioItem.idx ? Theme.accent.bg : root.radioFill
 
             Rectangle {
                 visible: root.selectedType === radioItem.idx
