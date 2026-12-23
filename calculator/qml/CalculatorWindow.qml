@@ -713,6 +713,35 @@ Window {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Convert"; checkable: true; checked: win.convert; enabled: !win.programmer && !win.mathNotes; onTriggered: win.setConverting(!win.converting) }
     }
+    Platform.Menu {
+        id: displayMenu
+        Platform.MenuItem { text: "Copy"; onTriggered: win.copy() }
+        Platform.MenuItem {
+            text: "Copy Expression"
+            visible: !win.programmer && !win.rpn
+            onTriggered: win.copyExpression()
+        }
+        Platform.MenuItem { text: "Paste"; onTriggered: win.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Speak Current Value"; onTriggered: win.speakCurrentValue() }
+        Platform.MenuItem {
+            text: win.clearLabel === "C" ? "Clear" : "All Clear"
+            onTriggered: win.press("ac")
+        }
+        Platform.MenuSeparator { visible: !win.programmer }
+        Platform.MenuItem {
+            text: win.historyShown ? "Hide History" : "Show History"
+            visible: !win.programmer && !win.rpn
+            onTriggered: win.historyShown = !win.historyShown
+        }
+        Platform.MenuItem {
+            text: "Convert"
+            checkable: true
+            checked: win.convert
+            visible: !win.programmer
+            onTriggered: win.setConverting(!win.converting)
+        }
+    }
     // The units, in a window of their own: made when first asked for.
     Loader {
         id: unitPicker
@@ -874,6 +903,16 @@ Window {
             x: win.side
             width: win.wide
             height: parent.height
+
+            // Right-click context menu over the numeric display (0 px at rest).
+            MouseArea {
+                x: 0
+                y: 48
+                width: parent.width
+                height: win.convert ? 132 : (win.rpn ? 142 : 84)
+                acceptedButtons: Qt.RightButton
+                onClicked: displayMenu.open()
+            }
 
             // The sum that gave the result, above it, smaller and gray.
             Text {
