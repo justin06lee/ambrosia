@@ -20,7 +20,7 @@ import "icons.js" as Icons
 PanelWindow {
     id: dock
 
-    readonly property int icon: Settings.dockSize
+    readonly property int icon: Math.max(16, Math.min(128, Settings.dockSize || 52))
     // Padding, gaps and corners keep their proportion to the icons.
     readonly property real proportion: icon / Theme.size.dock.icon
     readonly property int pad: Math.round(Theme.size.dock.padding * proportion)
@@ -141,6 +141,7 @@ PanelWindow {
         dragOut = false;
         const ids = [];
         for (let row = 0; row < appCount; row++) ids.push(appRepeater.itemAt(row)?.appId ?? "");
+        if (from < 0 || from >= ids.length) return;
         const id = ids[from];
         if (!id) return;
         if (out) {
@@ -148,11 +149,12 @@ PanelWindow {
             else Apps.forget(id);
             return;
         }
-        if (to === from || to < 0) return;
+        if (to === from || to < 0 || to >= ids.length) return;
         ids.splice(to, 0, ids.splice(from, 1)[0]);
         const order = ids.filter(each => each === id || Apps.isPinned(each));
         // Pins not on show (their app isn't installed) keep their place at the end.
-        Settings.dock = order.concat(Settings.dock.filter(each => !order.includes(each)));
+        const saved = Array.from(Settings.dock ?? []);
+        Settings.dock = order.concat(saved.filter(each => !order.includes(each)));
     }
 
     // Icons drawn on a whole Dock tile, as macOS draws its own (the Trash,
@@ -256,7 +258,7 @@ PanelWindow {
                 if (lines.length === 0) return;
                 const cur = Array.from(Settings.dockFolders ?? []);
                 let changed = false;
-                for (let i = 0; i < lines.length; i++) {
+                for (let i = 0; i < lines.length && cur.length < 32; i++) {
                     if (!cur.includes(lines[i])) {
                         cur.push(lines[i]);
                         changed = true;
@@ -267,8 +269,9 @@ PanelWindow {
         }
     }
     function pinDroppedUrls(urls) {
+        if (!urls || urls.length === 0) return;
         const paths = [];
-        for (let i = 0; i < urls.length; i++) {
+        for (let i = 0; i < urls.length && paths.length < 32; i++) {
             const raw = String(urls[i] || "");
             if (raw.startsWith("file://")) {
                 const stripped = raw.replace(/^file:\/\/(?:localhost)?/, "").replace(/[?#].*$/, "");
@@ -278,7 +281,7 @@ PanelWindow {
                 } catch (e) {
                     decoded = stripped;
                 }
-                if (decoded.startsWith("/") && !decoded.includes("\0"))
+                if (decoded.startsWith("/") && !decoded.includes("\0") && !/[\r\n]/.test(decoded))
                     paths.push(decoded);
             }
         }

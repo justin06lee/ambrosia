@@ -77,11 +77,11 @@ PanelWindow {
     BackgroundEffect.blurRegion: Region { item: Settings.menuBarBackground ? glass : null }
 
     function shows(owner) {
-        return !Settings.menuBarHidden.includes(owner);
+        return !(Settings.menuBarHidden ?? []).includes(owner);
     }
     // Focus, Sound and Now Playing show while they've something to say, or always.
     function always(owner) {
-        return Settings.menuBarAlways.includes(owner);
+        return (Settings.menuBarAlways ?? []).includes(owner);
     }
     // ⌘-dragged status item reordering / dragging off the bar to hide (as on macOS).
     readonly property var defaultStatusOrder: ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "hearing", "focus", "search"]
@@ -110,8 +110,9 @@ PanelWindow {
         Settings.menuBarOrder = list;
     }
     function hideStatusItem(key) {
-        if (!Settings.menuBarHidden.includes(key))
-            Settings.menuBarHidden = Settings.menuBarHidden.concat([key]);
+        const cur = Array.from(Settings.menuBarHidden ?? []);
+        if (!cur.includes(key))
+            Settings.menuBarHidden = cur.concat([key]);
     }
 
     Loader {
@@ -167,7 +168,7 @@ PanelWindow {
                 submenu: () => {
                     const subAlt = Popups.optionHeld;
                     const out = [{ text: "Applications", heading: true, enabled: false }];
-                    const limit = Math.max(0, Settings.recentItemsLimit);
+                    const limit = Math.max(0, Number(Settings.recentItemsLimit) || 0);
                     const list = Apps.recents ?? [];
                     const appCount = Math.min(limit, list.length);
                     if (appCount === 0) {
