@@ -1252,22 +1252,31 @@ describe("QML runtime hygiene", () => {
         expect(bad).toEqual([]);
     });
 
-    test("shell, settings, and all 15 native apps bind Theme.reduceMotion for system-wide Reduce Motion parity", () => {
+    test("shell, settings, and all 15 native apps bind all 5 macOS Accessibility Display & Motion flags on Theme", () => {
+        const flags = [
+            "reduceMotion",
+            "increaseContrast",
+            "showBorders",
+            "reduceTransparency",
+            "differentiateWithoutColor",
+        ];
         const missing: string[] = [];
-        const shellSrc = readFileSync(join(ROOT, "shell/shell.qml"), "utf8");
-        if (!shellSrc.includes('property: "reduceMotion"'))
-            missing.push("shell/shell.qml missing Theme.reduceMotion binding");
+        const checkAll = (rel: string) => {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            for (const f of flags) {
+                if (!src.includes(`property: "${f}"`))
+                    missing.push(`${rel} missing Theme.${f} binding`);
+            }
+        };
+
+        checkAll("shell/shell.qml");
 
         const appsWithAppearance = [
             "activity-monitor", "calendar", "disk-utility", "files", "fontbook",
             "notes", "photos", "preview-app", "reminders", "settings", "textedit",
         ];
-        for (const app of appsWithAppearance) {
-            const p = join(ROOT, app, "qml/Appearance.qml");
-            const src = readFileSync(p, "utf8");
-            if (!src.includes('property: "reduceMotion"'))
-                missing.push(`${app}/qml/Appearance.qml missing Theme.reduceMotion binding`);
-        }
+        for (const app of appsWithAppearance)
+            checkAll(`${app}/qml/Appearance.qml`);
 
         const appsWithWindowBinding: Array<[string, string]> = [
             ["calculator", "CalculatorWindow.qml"],
@@ -1275,12 +1284,9 @@ describe("QML runtime hygiene", () => {
             ["messages", "MessagesWindow.qml"],
             ["music", "MusicWindow.qml"],
         ];
-        for (const [app, win] of appsWithWindowBinding) {
-            const p = join(ROOT, app, "qml", win);
-            const src = readFileSync(p, "utf8");
-            if (!src.includes('property: "reduceMotion"'))
-                missing.push(`${app}/qml/${win} missing Theme.reduceMotion binding`);
-        }
+        for (const [app, win] of appsWithWindowBinding)
+            checkAll(`${app}/qml/${win}`);
+
         expect(missing).toEqual([]);
     });
 });
