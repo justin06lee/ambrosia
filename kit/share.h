@@ -63,7 +63,13 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
         return;
     }
 
-    if (kind == QLatin1String("messages") || kind == QLatin1String("notes")) {
+    if (kind == QLatin1String("notes")) {
+        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-notes")).isEmpty())
+            QProcess::startDetached(QStringLiteral("ambrosia-notes"), paths);
+        return;
+    }
+
+    if (kind == QLatin1String("messages")) {
         auto *mime = new QMimeData();
         mime->setUrls(urls);
         mime->setText(paths.join(QLatin1Char('\n')));
@@ -76,11 +82,8 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
             cb->setMimeData(mime);
         else
             delete mime;
-        const QString exe = kind == QLatin1String("messages")
-            ? QStringLiteral("ambrosia-messages")
-            : QStringLiteral("ambrosia-notes");
-        if (!QStandardPaths::findExecutable(exe).isEmpty())
-            QProcess::startDetached(exe, {});
+        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-messages")).isEmpty())
+            QProcess::startDetached(QStringLiteral("ambrosia-messages"), {QStringLiteral("--new")});
     }
 }
 
