@@ -1031,13 +1031,20 @@ int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *
     case SH_FocusFrame_AboveWidget:
     case SH_Menu_MouseTracking:
     case SH_Menu_SupportsSections:
-        return true;
     case SH_Menu_Scrollable:
-        return true;
     case SH_Menu_SloppySubMenus:
-        return true;
+    case SH_Menu_SpaceActivatesItem:
     case SH_ComboBox_ListMouseTracking:
+    case SH_ItemView_ArrowKeysNavigateIntoChildren:
+    case SH_TitleBar_AutoRaise:
+    case SH_ToolBox_SelectedPageTitleBold:
+    case SH_SpinBox_AnimateButton:
         return true;
+    case SH_Menu_SelectionWrap:
+    case SH_Menu_AllowActiveAndDisabled:
+    case SH_MenuBar_AltKeyNavigation:
+    case SH_ComboBox_AllowWheelScrolling:
+        return false;
     // A pop-up button's choices open as a menu over it, the current one
     // ticked; a combo that can be typed in drops a list.
     case SH_ComboBox_Popup: {

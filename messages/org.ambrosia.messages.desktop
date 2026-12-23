@@ -7,5 +7,6 @@ Exec=ambrosia-messages
 Icon=org.ambrosia.messages
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
+MimeType=x-scheme-handler/sms;x-scheme-handler/imessage;
 StartupWMClass=org.ambrosia.messages
 Keywords=imessage;sms;chat;text;bluebubbles;apple;
