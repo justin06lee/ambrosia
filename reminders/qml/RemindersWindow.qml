@@ -544,8 +544,11 @@ Window {
                         at.reminder.tags = Logic.cleanTags(at.reminder.tags.concat(typed.tags));
                         if (dated.due !== null) {
                             at.reminder.due = dated.due;
-                            if (dated.repeat && at.reminder.repeat === "none")
+                            if (dated.repeat && at.reminder.repeat === "none") {
                                 Logic.setRepeat(at.reminder, dated.repeat);
+                                if (dated.rule)
+                                    at.reminder.rule = dated.rule;
+                            }
                         }
                         if (at.list.listType === "groceries" && at.reminder.parent === "") {
                             const aisle = Logic.groceryCategory(title);
@@ -1185,8 +1188,14 @@ Window {
                 fresh.title = spec.title;
                 fresh.notes = spec.notes;
                 fresh.url = spec.url;
-                if (spec.due !== null)
+                if (spec.due !== null) {
                     fresh.due = spec.due;
+                    if (spec.repeat && spec.repeat !== "none") {
+                        Logic.setRepeat(fresh, spec.repeat);
+                        if (spec.rule)
+                            fresh.rule = spec.rule;
+                    }
+                }
                 fresh.flagged = fresh.flagged || spec.flagged;
                 fresh.priority = spec.priority;
                 fresh.completed = spec.completed ? stamp : 0;

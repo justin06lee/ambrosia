@@ -658,6 +658,24 @@ describe("quick event parser", () => {
             allDay: true,
             location: "",
         });
+        // Past month-day without year rolls forward to next year (macOS Calendar behavior)
+        const p4 = C.parseQuickEvent("Dentist Jan 5 at noon", now, 60);
+        expect(p4).toEqual({
+            title: "Dentist",
+            day: "2027-01-05",
+            time: "12:00",
+            duration: 60,
+            allDay: false,
+            location: "",
+        });
+        // Relative "in N days" + "tonight"
+        const p5 = C.parseQuickEvent("Release prep in 2 weeks", now, 60);
+        expect(p5.day).toBe("2026-12-24");
+        expect(p5.title).toBe("Release prep");
+        const p6 = C.parseQuickEvent("Dinner tonight at Mario's", now, 60);
+        expect(p6.day).toBe("2026-12-10");
+        expect(p6.time).toBe("19:00");
+        expect(p6.location).toBe("Mario's");
     });
 });
 

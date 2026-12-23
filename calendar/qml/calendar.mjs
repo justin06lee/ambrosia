@@ -1807,7 +1807,7 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
         }
     }
 
-    // 3. Single time ("at 7pm", "at 12:30 pm", "14:00", "7pm")
+    // 3. Single time ("at 7pm", "at 12:30 pm", "14:00", "7pm", "at noon", "at midnight")
     if (time === "") {
         const singleRe = /\b(?:at\s+)?(?:(\d{1,2})(?::(\d{2}))\s*(am|pm)?|(\d{1,2})\s*(am|pm))\b/i;
         const singleM = text.match(singleRe);
@@ -1817,29 +1817,47 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
                 time = t;
                 text = text.replace(singleRe, " ");
             }
+        } else {
+            const noonRe = /\b(?:at\s+)?(noon|midnight)\b/i;
+            const noonM = text.match(noonRe);
+            if (noonM) {
+                time = noonM[1].toLowerCase() === "noon" ? "12:00" : "00:00";
+                text = text.replace(noonRe, " ");
+            }
         }
     }
 
-    // 4. Relative & weekday dates ("today", "tomorrow", "next Friday", "on Monday")
-    const relRe = /\b(today|tomorrow)\b/i;
+    // 4. Relative & weekday dates ("today", "tomorrow", "tonight", "in N days/weeks", "next Friday", "on Monday")
+    const relRe = /\b(today|tomorrow|tonight)\b/i;
     const relM = text.match(relRe);
     if (relM) {
-        day = relM[1].toLowerCase() === "tomorrow" ? addDays(todayStr, 1) : todayStr;
+        const w = relM[1].toLowerCase();
+        day = w === "tomorrow" ? addDays(todayStr, 1) : todayStr;
+        if (w === "tonight" && time === "")
+            time = "19:00";
         text = text.replace(relRe, " ");
     } else {
-        const wdNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-        const wdShort = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-        const wdRe = /\b(?:(on|next|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|wed|thu|fri|sat)\b/i;
-        const wdM = text.match(wdRe);
-        if (wdM) {
-            const wLow = wdM[2].toLowerCase();
-            const targetWd = wdNames.indexOf(wLow) >= 0 ? wdNames.indexOf(wLow) : wdShort.indexOf(wLow);
-            const curWd = weekdayOf(todayStr);
-            let delta = (targetWd - curWd + 7) % 7;
-            if (delta === 0 || (wdM[1] && wdM[1].toLowerCase() === "next"))
-                delta = delta === 0 ? 7 : delta;
-            day = addDays(todayStr, delta);
-            text = text.replace(wdRe, " ");
+        const inDaysRe = /\bin\s+(\d+)\s+(days?|weeks?)\b/i;
+        const inM = text.match(inDaysRe);
+        if (inM) {
+            const mult = inM[2].toLowerCase().startsWith("w") ? 7 : 1;
+            day = addDays(todayStr, Number(inM[1]) * mult);
+            text = text.replace(inDaysRe, " ");
+        } else {
+            const wdNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+            const wdShort = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+            const wdRe = /\b(?:(on|next|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tue|wed|thu|fri|sat)\b/i;
+            const wdM = text.match(wdRe);
+            if (wdM) {
+                const wLow = wdM[2].toLowerCase();
+                const targetWd = wdNames.indexOf(wLow) >= 0 ? wdNames.indexOf(wLow) : wdShort.indexOf(wLow);
+                const curWd = weekdayOf(todayStr);
+                let delta = (targetWd - curWd + 7) % 7;
+                if (delta === 0 || (wdM[1] && wdM[1].toLowerCase() === "next"))
+                    delta = delta === 0 ? 7 : delta;
+                day = addDays(todayStr, delta);
+                text = text.replace(wdRe, " ");
+            }
         }
     }
 
@@ -1860,18 +1878,31 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
         if (mdM) {
             const mo = monthMap[mdM[1].toLowerCase()];
             const d = Number(mdM[2]);
-            const y = mdM[3] ? Number(mdM[3]) : curYear;
-            if (mo && d >= 1 && d <= 31) {
-                day = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+            let y = mdM[3] ? Number(mdM[3]) : curYear;
+            if (mo && d >= 1 && d <= daysIn(y, mo)) {
+                let cand = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                if (!mdM[3] && cand < todayStr) {
+                    y = curYear + 1;
+                    if (d <= daysIn(y, mo))
+                        cand = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                }
+                day = cand;
                 text = text.replace(mdRe, " ");
             }
         } else {
             const slashRe = /\b(?:on\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\b/;
             const slashM = text.match(slashRe);
             if (slashM) {
-                const mo = Number(slashM[1]), d = Number(slashM[2]), y = slashM[3] ? Number(slashM[3]) : curYear;
-                if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
-                    day = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                const mo = Number(slashM[1]), d = Number(slashM[2]);
+                let y = slashM[3] ? Number(slashM[3]) : curYear;
+                if (mo >= 1 && mo <= 12 && d >= 1 && d <= daysIn(y, mo)) {
+                    let cand = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                    if (!slashM[3] && cand < todayStr) {
+                        y = curYear + 1;
+                        if (d <= daysIn(y, mo))
+                            cand = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                    }
+                    day = cand;
                     text = text.replace(slashRe, " ");
                 }
             }

@@ -574,6 +574,7 @@ export function takeDate(raw, now) {
     let date = "";
     let time = "";
     let repeat = "";
+    let rule = "";
 
     const parseClock = (hStr, mStr, apStr) => {
         let h = Number(hStr);
@@ -598,19 +599,53 @@ export function takeDate(raw, now) {
         text = text.replace(everyWdRe, " ");
     } else {
         const repTable = [
-            [/\b(?:every\s+day|daily)\b/i, "daily"],
-            [/\b(?:every\s+weekday|weekdays)\b/i, "weekdays"],
-            [/\b(?:every\s+weekend|weekends)\b/i, "weekends"],
-            [/\b(?:every\s+2\s+weeks|biweekly)\b/i, "biweekly"],
-            [/\b(?:every\s+week|weekly)\b/i, "weekly"],
-            [/\b(?:every\s+month|monthly)\b/i, "monthly"],
-            [/\b(?:every\s+year|yearly|annually)\b/i, "yearly"],
+            [/\bevery\s+hour\b/i, "hourly", ""],
+            [/\bevery\s+other\s+day\b/i, "custom", "FREQ=DAILY;INTERVAL=2"],
+            [/\bevery\s+day\b/i, "daily", ""],
+            [/\bevery\s+weekday\b/i, "weekdays", ""],
+            [/\bevery\s+weekend\b/i, "weekends", ""],
+            [/\bevery\s+(?:2\s+weeks|other\s+week)\b/i, "biweekly", ""],
+            [/\bevery\s+week\b/i, "weekly", ""],
+            [/\bevery\s+3\s+months\b/i, "quarterly", ""],
+            [/\bevery\s+6\s+months\b/i, "halfyearly", ""],
+            [/\bevery\s+other\s+month\b/i, "custom", "FREQ=MONTHLY;INTERVAL=2"],
+            [/\bevery\s+month\b/i, "monthly", ""],
+            [/\bevery\s+year\b/i, "yearly", ""],
+            [/\bhourly\b/i, "hourly", ""],
+            [/\bdaily\b/i, "daily", ""],
+            [/\bweekdays\b/i, "weekdays", ""],
+            [/\bweekends\b/i, "weekends", ""],
+            [/\bbiweekly\b/i, "biweekly", ""],
+            [/\bweekly\b/i, "weekly", ""],
+            [/\bquarterly\b/i, "quarterly", ""],
+            [/\b(?:half-?yearly|semi-?annually)\b/i, "halfyearly", ""],
+            [/\bmonthly\b/i, "monthly", ""],
+            [/\b(?:yearly|annually)\b/i, "yearly", ""],
         ];
-        for (const [re, kind] of repTable) {
+        for (const [re, kind, customRule] of repTable) {
             if (re.test(text)) {
                 repeat = kind;
+                rule = customRule;
                 text = text.replace(re, " ");
                 break;
+            }
+        }
+        if (repeat === "") {
+            const everyNRe = /\bevery\s+(\d+)\s+(hours?|hrs?|days?|weeks?|wks?|months?|mos?|years?|yrs?)\b/i;
+            const nm = text.match(everyNRe);
+            if (nm) {
+                const n = Number(nm[1]);
+                const u = nm[2].toLowerCase();
+                if (n >= 2 && n <= 999) {
+                    const freq = u.startsWith("h") ? "HOURLY"
+                        : u.startsWith("d") ? "DAILY"
+                        : u.startsWith("w") ? "WEEKLY"
+                        : u.startsWith("m") ? "MONTHLY"
+                        : "YEARLY";
+                    repeat = "custom";
+                    rule = "FREQ=" + freq + ";INTERVAL=" + n;
+                    text = text.replace(everyNRe, " ");
+                }
             }
         }
     }
@@ -709,9 +744,15 @@ export function takeDate(raw, now) {
             if (mdM) {
                 const mo = monthMap[mdM[1].toLowerCase()];
                 const d = Number(mdM[2]);
-                const y = mdM[3] ? Number(mdM[3]) : curYear;
-                if (mo && d >= 1 && d <= 31) {
-                    date = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                let y = mdM[3] ? Number(mdM[3]) : curYear;
+                if (mo && d >= 1 && d <= new Date(y, mo, 0).getDate()) {
+                    let cand = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                    if (!mdM[3] && cand < todayStr) {
+                        y = curYear + 1;
+                        if (d <= new Date(y, mo, 0).getDate())
+                            cand = String(y).padStart(4, "0") + "-" + two(mo) + "-" + two(d);
+                    }
+                    date = cand;
                     text = text.replace(mdRe, " ");
                 }
             }
@@ -740,7 +781,13 @@ export function takeDate(raw, now) {
     const cleaned = text.replace(/\s+/g, " ").replace(/^\s*(?:on|at)\s+/i, "").replace(/\s+(?:on|at)\s*$/i, "").trim();
     if (cleaned === "")
         return { title: orig, due: null };
-    return repeat !== "" ? { title: cleaned, due: { date, time }, repeat } : { title: cleaned, due: { date, time } };
+    if (repeat !== "") {
+        const res = { title: cleaned, due: { date, time }, repeat };
+        if (rule !== "")
+            res.rule = rule;
+        return res;
+    }
+    return { title: cleaned, due: { date, time } };
 }
 
 export function urlHost(raw) {
@@ -1797,6 +1844,8 @@ function parseReminderLine(raw, now) {
         notes: "",
         url: "",
         due: due ?? dated.due,
+        repeat: due === null && dated.repeat ? dated.repeat : "none",
+        rule: due === null && dated.rule ? dated.rule : "",
         flagged,
         priority,
         tags: cleanTags(typed.tags),
