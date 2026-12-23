@@ -5030,4 +5030,107 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("83. R2561–R2569 100% repo-wide Canvas getContext guards, explicit radix parseInt, safe DPR & pointer division, Files toolbar wiring & viewer/editor hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide QML invariants across all source roots
+        const qmlRoots = [
+            "shell", "kit", "files", "settings", "photos", "preview-app", "textedit", "notes",
+            "calendar", "reminders", "mail", "messages", "music", "activity-monitor",
+            "disk-utility", "fontbook", "calculator", "session", "packaging",
+        ];
+        const ctxAssignRe = /(?:const|var|let)\s+(\w+)\s*=\s*(?:\w+\.)?getContext\s*\(\s*["']2d["']\s*\)\s*;?/;
+        const bareParseIntRe = /\bparseInt\s*\(\s*([^,()]+|\([^()]*\)|[^,()]+\([^()]*\)[^,()]*)\s*\)/;
+        const rawDprDivRe = /\/\s*Screen\.devicePixelRatio\b/;
+        const rawMouseDivRe = /\b(?:mouse|point)\.[xy]\s*\/\s*(?:parent\.)?(?:width|height)\b/;
+
+        const walk = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, entry.name);
+                if (entry.isDirectory()) {
+                    walk(full);
+                    continue;
+                }
+                const isQml = entry.name.endsWith(".qml");
+                const isJs = entry.name.endsWith(".mjs") || entry.name.endsWith(".js");
+                if (!isQml && !isJs) continue;
+                const rel = full.slice(ROOT.length + 1);
+                const lines = readFileSync(full, "utf8").split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const s = (lines[i] ?? "").trim();
+                    if (s.startsWith("//")) continue;
+                    // 1. 100% repo-wide explicit radix on parseInt(...)
+                    if (bareParseIntRe.test(s) && !s.includes("function parseInt")) {
+                        missing.push(`${rel}:${i + 1}: bare parseInt() missing explicit radix`);
+                    }
+                    if (!isQml) continue;
+                    // 2. 100% repo-wide null-checked Canvas getContext("2d")
+                    const m = ctxAssignRe.exec(s);
+                    if (m) {
+                        const v = m[1];
+                        const windowText = lines.slice(i, i + 4).join("\n");
+                        if (!new RegExp(`if\\s*\\(\\s*!\\s*${v}\\b|if\\s*\\(\\s*${v}\\s*===\\s*null\\b|if\\s*\\(\\s*${v}\\b`).test(windowText)) {
+                            missing.push(`${rel}:${i + 1}: unguarded Canvas getContext("2d") (${v})`);
+                        }
+                    }
+                    // 3. 100% repo-wide safe Screen.devicePixelRatio division
+                    if (rawDprDivRe.test(s) && !s.includes("Math.max") && !s.includes("|| 1")) {
+                        missing.push(`${rel}:${i + 1}: unguarded / Screen.devicePixelRatio`);
+                    }
+                    // 4. 100% repo-wide safe mouse/point division by width/height
+                    if (rawMouseDivRe.test(s)) {
+                        missing.push(`${rel}:${i + 1}: unguarded mouse/point division by width/height`);
+                    }
+                }
+            }
+        };
+        for (const root of qmlRoots) walk(join(ROOT, root));
+
+        // R2561–R2562: Kit panels & password/icon safety
+        if (!readFileSync(join(ROOT, "kit/SavePanel.qml"), "utf8").includes("values = Object.create(null);"))
+            missing.push("kit/SavePanel.qml missing null-proto values clear");
+        if (!readFileSync(join(ROOT, "kit/AlertWindow.qml"), "utf8").includes('input.text = "";'))
+            missing.push("kit/AlertWindow.qml missing input.text clear on close");
+        if (!readFileSync(join(ROOT, "kit/AboutWindow.qml"), "utf8").includes("encodeURIComponent(about.icon)"))
+            missing.push("kit/AboutWindow.qml missing icon URL sanitization");
+        if (!readFileSync(join(ROOT, "kit/PreferencesWindow.qml"), "utf8").includes("Array.isArray(prefs.tabs) && prefs.current >= 0 && prefs.current < prefs.tabs.length"))
+            missing.push("kit/PreferencesWindow.qml missing tabs[current] bounds check");
+
+        // R2566: Files Toolbar Group/Tag/More wiring & chrome hardening
+        const filesTb = readFileSync(join(ROOT, "files/qml/Toolbar.qml"), "utf8");
+        if (!filesTb.includes("id: groupMenu") || !filesTb.includes("finder.openTagEditor(") || !filesTb.includes("finder.contextMenu("))
+            missing.push("files/qml/Toolbar.qml missing Group/Tag/More toolbar wiring");
+        if (!readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8").includes("function openTagEditor(x, y)"))
+            missing.push("files/qml/FinderWindow.qml missing openTagEditor()");
+        if (!readFileSync(join(ROOT, "files/qml/TabBar.qml"), "utf8").includes("Math.max(1, (width - 4) / Math.max(1, bar.count))"))
+            missing.push("files/qml/TabBar.qml missing positive share calculation");
+
+        // R2567–R2569: Photos/Preview/Notes/Calendar/Reminders/TextEdit/QuickLook/ColorPanel hardening
+        if (!readFileSync(join(ROOT, "photos/qml/Viewer.qml"), "utf8").includes("Math.max(0.5, Screen.devicePixelRatio || 1)"))
+            missing.push("photos/qml/Viewer.qml missing safe ratio guard");
+        if (!readFileSync(join(ROOT, "photos/qml/Sidebar.qml"), "utf8").includes("if (menu.album && menu.about)"))
+            missing.push("photos/qml/Sidebar.qml missing menu.about null guard");
+        if (!readFileSync(join(ROOT, "preview-app/qml/ImageView.qml"), "utf8").includes("Math.max(1, Math.round(1 / Math.max(0.01, zoom)))"))
+            missing.push("preview-app/qml/ImageView.qml missing safe unit zoom guard");
+        if (!readFileSync(join(ROOT, "preview-app/qml/PdfView.qml"), "utf8").includes("if (!link)\n            return;"))
+            missing.push("preview-app/qml/PdfView.qml missing follow(link) null guard");
+        if (!readFileSync(join(ROOT, "notes/qml/NotePane.qml"), "utf8").includes("if (edit.selectionStart !== edit.selectionEnd || edit.length === 0)"))
+            missing.push("notes/qml/NotePane.qml missing empty-doc redraw guard");
+        if (!readFileSync(join(ROOT, "calendar/qml/MonthView.qml"), "utf8").includes("Math.max(1, (height - gridTop) / 6)"))
+            missing.push("calendar/qml/MonthView.qml missing safe rowHeight guard");
+        if (!readFileSync(join(ROOT, "calendar/qml/WeekView.qml"), "utf8").includes("Math.max(1, (columnsRight - Look.gutter) / Math.max(1, days.length))"))
+            missing.push("calendar/qml/WeekView.qml missing safe columnWidth guard");
+        if (!readFileSync(join(ROOT, "reminders/qml/ListPane.qml"), "utf8").includes("Math.max(1, entry.height)"))
+            missing.push("reminders/qml/ListPane.qml missing safe entry.height division guard");
+        if (!readFileSync(join(ROOT, "textedit/qml/EditorWindow.qml"), "utf8").includes("const s = Math.max(1, pageScale);"))
+            missing.push("textedit/qml/EditorWindow.qml missing safe pageScale division guard");
+        if (!readFileSync(join(ROOT, "files/qml/QuickLook.qml"), "utf8").includes("const sh = Math.max(1, sheet.implicitHeight);"))
+            missing.push("files/qml/QuickLook.qml missing safe implicitHeight division guard");
+        if (!readFileSync(join(ROOT, "kit/ColorPanel.qml"), "utf8").includes("mouse.x / Math.max(1, width)"))
+            missing.push("kit/ColorPanel.qml missing safe spectrum width division guard");
+
+        expect(missing).toEqual([]);
+    });
 });
