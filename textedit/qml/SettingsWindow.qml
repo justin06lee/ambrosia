@@ -162,7 +162,7 @@ Window {
             activeFocusOnTab: true
             onActiveFocusChanged: if (activeFocus) selectAll()
             onEditingFinished: {
-                const typed = parseInt(text);
+                const typed = parseInt(text, 10);
                 const next = isNaN(typed) ? field.value : Math.max(field.least, Math.min(field.most, typed));
                 text = Qt.binding(() => field.value);
                 if (next !== field.value)

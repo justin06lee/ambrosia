@@ -146,7 +146,7 @@ Window {
             selectByMouse: true
             validator: IntValidator { bottom: 0; top: 1000 }
             onEditingFinished: {
-                const typed = parseInt(text);
+                const typed = parseInt(text, 10);
                 if (!isNaN(typed) && typed !== number.value)
                     number.entered(typed);
                 else

@@ -13,7 +13,7 @@ Rectangle {
     required property var window
     property int pages: 1
     property var then: null
-    readonly property int page: parseInt(entry.text) || 0
+    readonly property int page: parseInt(entry.text, 10) || 0
     readonly property bool fine: page >= 1 && page <= pages
 
     function ask(current, pages, then) {
@@ -25,7 +25,7 @@ Rectangle {
         entry.selectAll();
     }
     function done(ok) {
-        const typed = parseInt(entry.text) || 0;
+        const typed = parseInt(entry.text, 10) || 0;
         if (ok && (typed < 1 || typed > pages))
             return;
         const then = sheet.then;
@@ -107,12 +107,12 @@ Rectangle {
                 Keys.onEnterPressed: sheet.done(true)
                 Keys.onEscapePressed: sheet.done(false)
                 Keys.onUpPressed: {
-                    const cur = Math.max(1, Math.min(sheet.pages, (parseInt(text) || 1) + 1));
+                    const cur = Math.max(1, Math.min(sheet.pages, (parseInt(text, 10) || 1) + 1));
                     text = String(cur);
                     selectAll();
                 }
                 Keys.onDownPressed: {
-                    const cur = Math.max(1, Math.min(sheet.pages, (parseInt(text) || 1) - 1));
+                    const cur = Math.max(1, Math.min(sheet.pages, (parseInt(text, 10) || 1) - 1));
                     text = String(cur);
                     selectAll();
                 }

@@ -534,7 +534,7 @@ Window {
         opacity: enabled ? 1 : 0.5
         Accessible.role: Accessible.EditableText
         Accessible.name: name
-        onValueChanged: if (!input.activeFocus || parseInt(input.text) !== value) input.text = String(value)
+        onValueChanged: if (!input.activeFocus || parseInt(input.text, 10) !== value) input.text = String(value)
         Component.onCompleted: input.text = String(value)
 
         function focusAndSelect() {

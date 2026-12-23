@@ -338,7 +338,7 @@ Sheet {
                 width: 100
                 value: String(sheet.shown.mtu ?? "")
                 onCommitted: (typed) => {
-                    const mtu = parseInt(typed);
+                    const mtu = parseInt(typed, 10);
                     if (mtu >= 576 && mtu <= 9000)
                         sheet.change("mtu", mtu);
                     else
