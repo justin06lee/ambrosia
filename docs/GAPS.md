@@ -91,10 +91,12 @@ it is a copy.
    an app icon a notification brings as a file, the long tail of niche text
    and application types not listed in `design/icons.ts` (fonts, disk images,
    executables, iCalendar `.ics`, email `.eml`, vCard `.vcf`, certificates,
-   playlists `.m3u8`, SQLite databases, and 12 core hardware device icons —
-   internal/encrypted/USB removable drives, optical discs, SD cards, laptops,
-   displays, printers, headphones, speakers, network servers, and cameras in
-   `devices/scalable` & `devices/small` [R2211] — are now drawn in `design/icons.ts`;
+   playlists `.m3u8`, SQLite databases, e-books `.epub`/`.mobi`, vector `.ai`/`.eps`,
+   packages `.deb`/`.rpm`/`.flatpak`, `.torrent`, PGP keys, subtitles `.srt`/`.vtt`,
+   and 16 core hardware device icons — internal/encrypted/USB removable drives,
+   optical discs, SD cards, laptops, displays, printers, headphones, speakers,
+   network servers, cameras, phones, tablets, scanners, and studio microphones in
+   `devices/scalable` & `devices/small` [R2211–R2212] — are now drawn in `design/icons.ts`;
    a whole type's fallback can't be drawn without taking Breeze's action icons
    with it, see `tools/gen/lookup.ts`),
    and the one-color status and action icons inside Qt apps (a
