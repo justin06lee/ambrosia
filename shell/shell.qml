@@ -204,5 +204,14 @@ ShellRoot {
             const screen = Quickshell.screens.find(s => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height) ?? Quickshell.screens[0];
             Popups.openTilePopover(screen, window, x - screen.x, y - screen.y - Settings.menuBarHeight);
         }
+        // Frameless Wayland native apps don't know their global window origin,
+        // so they pass the green light's window-local (lx, ly) and the shell
+        // adds the focused window's compositor geometry.
+        function windowMenuLocal(lx: int, ly: int): void {
+            const g = Apps.focusedGeometry();
+            const gx = (g ? g.x : 0) + lx;
+            const gy = (g ? g.y : 0) + ly;
+            windowMenu(gx, gy);
+        }
     }
 }

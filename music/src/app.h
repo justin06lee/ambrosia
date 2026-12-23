@@ -42,6 +42,7 @@ public:
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
+    Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     bool active() const { return m_options.active; }
     QString grab() const { return m_options.grab; }
     QString userName() const { return m_userName; }

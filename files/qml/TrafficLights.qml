@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import Ambrosia
+import Files
 
 // Close, minimize and zoom, Finder's size and spacing. Gray while the
 // window is inactive; their glyphs show while the pointer is over them.
@@ -19,7 +20,7 @@ Row {
         model: [
             { color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, disabled: false, act: () => lights.window.shut ? lights.window.shut() : lights.window.close() },
             { color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, disabled: false, act: () => lights.window.showMinimized() },
-            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph, disabled: !lights.zoomEnabled,
+            { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph, disabled: !lights.zoomEnabled, isZoom: true,
               // Full screen, as a Mac's green light; with Option, the zoom.
               act: (keys) => (keys & Qt.AltModifier) ? (lights.window.visibility === Window.Maximized ? lights.window.showNormal() : lights.window.showMaximized())
                   : lights.window.visibility === Window.FullScreen ? lights.window.showNormal() : lights.window.showFullScreen() },
@@ -64,7 +65,29 @@ Row {
                     PathSvg { path: light.modelData.glyph }
                 }
             }
-            TapHandler { id: tap; enabled: light.usable; onTapped: light.modelData.act(tap.point.modifiers) }
+            HoverHandler {
+                id: lightHover
+                enabled: light.usable && light.modelData.isZoom === true
+                onHoveredChanged: {
+                    if (hovered && lights.active) tileLinger.restart();
+                    else tileLinger.stop();
+                }
+            }
+            Timer {
+                id: tileLinger
+                interval: 600
+                onTriggered: {
+                    if (!lightHover.hovered || tap.pressed || !lights.active) return;
+                    const pt = light.mapToItem(null, 0, light.height + 6);
+                    App.offerWindowMenu(Math.round(pt.x), Math.round(pt.y));
+                }
+            }
+            TapHandler {
+                id: tap
+                enabled: light.usable
+                onPressedChanged: if (pressed) tileLinger.stop()
+                onTapped: { tileLinger.stop(); light.modelData.act(tap.point.modifiers); }
+            }
         }
     }
 }
