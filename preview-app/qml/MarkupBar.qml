@@ -57,8 +57,12 @@ Item {
         width: menu ? 38 : 30
         height: Look.markupControl
         opacity: dimmed ? 0.36 : 1.0
+        activeFocusOnTab: bar.ready && !dimmed
         Accessible.role: Accessible.Button
         Accessible.name: name
+        Keys.onSpacePressed: (event) => { if (bar.ready && !tool.dimmed) { tool.clicked(); event.accepted = true; } }
+        Keys.onReturnPressed: (event) => { if (bar.ready && !tool.dimmed) { tool.clicked(); event.accepted = true; } }
+        Keys.onEnterPressed: (event) => { if (bar.ready && !tool.dimmed) { tool.clicked(); event.accepted = true; } }
         Rectangle {
             anchors.centerIn: parent
             width: parent.width - 2
@@ -66,6 +70,16 @@ Item {
             radius: 7
             color: Look.pressed
             visible: tool.pressed
+        }
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.width - 2
+            height: parent.height - 4
+            radius: 7
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+            visible: tool.activeFocus && bar.ready && !tool.dimmed
         }
         Glyph {
             visible: tool.glyph !== ""
@@ -107,7 +121,9 @@ Item {
             radius: 12
             color: Look.menu
             border.width: 1
-            border.color: Look.menuRim
+            border.color: (Theme.increaseContrast || Theme.showBorders)
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.32))
+                : Look.menuRim
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: true

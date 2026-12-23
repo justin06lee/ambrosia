@@ -17,6 +17,8 @@ Rectangle {
     height: Look.control
     radius: Look.controlRadius
     color: Look.controlFill
+    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+    border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24)
 
     Repeater {
         model: group.segments
@@ -29,6 +31,13 @@ Rectangle {
             x: index * group.each
             width: group.each
             height: group.height
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: modelData.key
+            Accessible.checked: !!modelData.on
+            Keys.onSpacePressed: (event) => { group.tapped(segment.modelData.key); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { group.tapped(segment.modelData.key); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { group.tapped(segment.modelData.key); event.accepted = true; }
 
             Rectangle {
                 anchors.fill: parent
@@ -38,6 +47,14 @@ Rectangle {
                 bottomLeftRadius: segment.modelData.on || segment.first ? group.radius : 0
                 topRightRadius: segment.modelData.on || segment.last ? group.radius : 0
                 bottomRightRadius: segment.modelData.on || segment.last ? group.radius : 0
+            }
+            Rectangle {
+                visible: segment.activeFocus
+                anchors.fill: parent
+                radius: group.radius
+                color: "transparent"
+                border.width: 2
+                border.color: Theme.accent.bg
             }
             // The rule before it, unless a chosen face is on either side.
             Rectangle {
