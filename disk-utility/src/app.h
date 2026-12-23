@@ -25,6 +25,7 @@ class App : public QObject
     Q_PROPERTY(QColor accent READ accent NOTIFY appearanceChanged)
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY appearanceChanged)
     Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY appearanceChanged)
+    Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY appearanceChanged)
     // Draw windows as the one in front (for grabs, where none is).
     Q_PROPERTY(bool active READ active CONSTANT)
     // Drawn with no screen (a grab on a machine without one): a mask draws
@@ -56,6 +57,7 @@ public:
     QColor accent() const;
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
+    bool reduceMotion() const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     bool active() const { return m_options.active; }

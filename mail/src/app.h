@@ -22,6 +22,7 @@ class App : public QObject {
     Q_PROPERTY(QColor accent READ accent NOTIFY accentChanged)
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY accentChanged)
     Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY accentChanged)
+    Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY accentChanged)
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
     Q_PROPERTY(QString initialMailto READ initialMailto CONSTANT)
@@ -46,6 +47,7 @@ public:
     QColor accent() const;
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
+    bool reduceMotion() const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     bool active() const { return m_options.active; }

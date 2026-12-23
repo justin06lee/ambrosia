@@ -67,6 +67,12 @@ Window {
         restoreMode: Binding.RestoreNone
         value: App.differentiateWithoutColor
     }
+    Binding {
+        target: Theme
+        property: "reduceMotion"
+        restoreMode: Binding.RestoreNone
+        value: App.reduceMotion
+    }
 
     readonly property int radius: 26
     readonly property int keySize: 48

@@ -83,6 +83,11 @@ bool App::differentiateWithoutColor() const
     return kitDifferentiateWithoutColor();
 }
 
+bool App::reduceMotion() const
+{
+    return kitReduceMotion();
+}
+
 void App::titleBarDoubleClick(QQuickWindow *window) const
 {
     kitTitleBarDoubleClick(window, false);
