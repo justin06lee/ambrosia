@@ -42,16 +42,16 @@ Item {
     readonly property var arrangeRow: optionHeld ? optionArrangeRow : defaultArrangeRow
 
     readonly property var defaultMoveRow: [
-        { name: "Left",   where: "Window Quick Tile Left",   kind: "left" },
-        { name: "Right",  where: "Window Quick Tile Right",  kind: "right" },
-        { name: "Top",    where: "Window Quick Tile Top",    kind: "top" },
-        { name: "Bottom", where: "Window Quick Tile Bottom", kind: "bottom" },
+        { name: "Left",   where: "Ambrosia Tile Left",   kind: "left" },
+        { name: "Right",  where: "Ambrosia Tile Right",  kind: "right" },
+        { name: "Top",    where: "Ambrosia Tile Top",    kind: "top" },
+        { name: "Bottom", where: "Ambrosia Tile Bottom", kind: "bottom" },
     ]
     readonly property var optionMoveRow: [
-        { name: "Top Left",     where: "Window Quick Tile Top Left",     kind: "tl" },
-        { name: "Top Right",    where: "Window Quick Tile Top Right",    kind: "tr" },
-        { name: "Bottom Left",  where: "Window Quick Tile Bottom Left",  kind: "bl" },
-        { name: "Bottom Right", where: "Window Quick Tile Bottom Right", kind: "br" },
+        { name: "Top Left",     where: "Ambrosia Tile Top Left",     kind: "tl" },
+        { name: "Top Right",    where: "Ambrosia Tile Top Right",    kind: "tr" },
+        { name: "Bottom Left",  where: "Ambrosia Tile Bottom Left",  kind: "bl" },
+        { name: "Bottom Right", where: "Ambrosia Tile Bottom Right", kind: "br" },
     ]
     readonly property var defaultArrangeRow: [
         { name: "Fill",            kind: "fill" },

@@ -209,18 +209,59 @@ function returnPreviousSize() {
     timer.start(0);
 }
 
+function tileSlot(kind) {
+    const active = workspace.activeWindow;
+    if (!active || !active.normalWindow)
+        return;
+    const area = workspace.clientArea(KWin.MaximizeArea, active);
+    const x0 = area.x + margin;
+    const y0 = area.y + margin;
+    const W = area.width - 2 * margin;
+    const H = area.height - 2 * margin;
+    const halfW = (W - margin) / 2;
+    const halfH = (H - margin) / 2;
+    if (kind === "left") placeRect(active, x0, y0, halfW, H);
+    else if (kind === "right") placeRect(active, x0 + halfW + margin, y0, halfW, H);
+    else if (kind === "top") placeRect(active, x0, y0, W, halfH);
+    else if (kind === "bottom") placeRect(active, x0, y0 + halfH + margin, W, halfH);
+    else if (kind === "tl") placeRect(active, x0, y0, halfW, halfH);
+    else if (kind === "tr") placeRect(active, x0 + halfW + margin, y0, halfW, halfH);
+    else if (kind === "bl") placeRect(active, x0, y0 + halfH + margin, halfW, halfH);
+    else if (kind === "br") placeRect(active, x0 + halfW + margin, y0 + halfH + margin, halfW, halfH);
+}
+
+registerShortcut("Ambrosia Tile Left", "Tile Window to Left Half", "Ctrl+Alt+Left", () => tileSlot("left"));
+registerShortcut("Ambrosia Tile Right", "Tile Window to Right Half", "Ctrl+Alt+Right", () => tileSlot("right"));
+registerShortcut("Ambrosia Tile Top", "Tile Window to Top Half", "Ctrl+Alt+Up", () => tileSlot("top"));
+registerShortcut("Ambrosia Tile Bottom", "Tile Window to Bottom Half", "Ctrl+Alt+Down", () => tileSlot("bottom"));
+registerShortcut("Ambrosia Tile Top Left", "Tile Window to Top Left Quarter", "", () => tileSlot("tl"));
+registerShortcut("Ambrosia Tile Top Right", "Tile Window to Top Right Quarter", "", () => tileSlot("tr"));
+registerShortcut("Ambrosia Tile Bottom Left", "Tile Window to Bottom Left Quarter", "", () => tileSlot("bl"));
+registerShortcut("Ambrosia Tile Bottom Right", "Tile Window to Bottom Right Quarter", "", () => tileSlot("br"));
 registerShortcut("Ambrosia Tile Fill", "Fill Window with Margin", "Ctrl+Alt+Return", fillActive);
 registerShortcut("Ambrosia Tile Center", "Center Window", "Ctrl+Alt+C", centerActive);
-registerShortcut("Ambrosia Arrange Left Right", "Arrange Windows Left & Right", "", () => {
+registerShortcut("Ambrosia Arrange Left Right", "Arrange Windows Left & Right", "Ctrl+Alt+Shift+Left", () => {
     arrangeWindows((x0, y0, W, H, halfW) => [
         [x0, y0, halfW, H],
         [x0 + halfW + margin, y0, halfW, H],
     ]);
 });
-registerShortcut("Ambrosia Arrange Right Left", "Arrange Windows Right & Left", "", () => {
+registerShortcut("Ambrosia Arrange Right Left", "Arrange Windows Right & Left", "Ctrl+Alt+Shift+Right", () => {
     arrangeWindows((x0, y0, W, H, halfW) => [
         [x0 + halfW + margin, y0, halfW, H],
         [x0, y0, halfW, H],
+    ]);
+});
+registerShortcut("Ambrosia Arrange Top Bottom", "Arrange Windows Top & Bottom", "Ctrl+Alt+Shift+Up", () => {
+    arrangeWindows((x0, y0, W, H, halfW, halfH) => [
+        [x0, y0, W, halfH],
+        [x0, y0 + halfH + margin, W, halfH],
+    ]);
+});
+registerShortcut("Ambrosia Arrange Bottom Top", "Arrange Windows Bottom & Top", "Ctrl+Alt+Shift+Down", () => {
+    arrangeWindows((x0, y0, W, H, halfW, halfH) => [
+        [x0, y0 + halfH + margin, W, halfH],
+        [x0, y0, W, halfH],
     ]);
 });
 registerShortcut("Ambrosia Arrange Left Quarters", "Arrange Windows Left & Quarters", "", () => {
