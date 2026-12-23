@@ -106,7 +106,7 @@ Window {
         radius: win.corner
         color: Theme.dark ? "#242222" : "#ffffff"
         border.width: 1
-        border.color: Theme.dark ? "#3e3e3e" : "#d8d8d8"
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#9a9a9a" : "#444444") : (Theme.dark ? "#3e3e3e" : "#d8d8d8")
         clip: true
 
         // 32pt macOS 27.3 titlebar with TrafficLights and centered window title.

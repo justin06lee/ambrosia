@@ -80,7 +80,7 @@ Window {
     }
 
     Shortcut {
-        sequences: ["Ctrl+W", "Meta+W"]
+        sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+."]
         onActivated: win.close()
     }
     Shortcut {
@@ -254,6 +254,8 @@ Window {
         anchors.fill: parent
         radius: Finder.infoRadius
         color: Finder.infoPage
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.dark ? "#9a9a9a" : "#444444"
 
         // The title bar: elevated macOS 26 Dark bar (#32302d) / white Light bar,
         // traffic lights, item icon, and bold title.

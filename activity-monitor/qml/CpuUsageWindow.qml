@@ -55,7 +55,7 @@ Window {
         }
     }
 
-    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+."]; onActivated: win.close() }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized() }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: App.activate(win.monitor) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.monitor.cpuHistoryRequested() }
@@ -74,7 +74,7 @@ Window {
         radius: Look.inspectorRadius
         color: Look.dark ? "#313030" : "#eeeceb"
         border.width: 1
-        border.color: Look.rim
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : Look.rim
 
         // Title bar (32pt, draggable)
         Rectangle {
