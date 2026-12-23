@@ -67,6 +67,7 @@ Rectangle {
         property alias inputItem: cbInput
         signal submitted(bool shift)
         signal clearedHistory()
+        onValueChanged: if (cbInput.text !== value) cbInput.text = value
         width: 411.5; height: 26; radius: 7
         color: root.fieldFill
         border.width: 1
@@ -153,6 +154,7 @@ Rectangle {
                         required property string modelData
                         text: modelData
                         onTriggered: {
+                            cbInput.text = modelData;
                             cb.value = modelData;
                             cbInput.forceActiveFocus();
                             cbInput.selectAll();

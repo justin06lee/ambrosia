@@ -10,7 +10,9 @@ Rectangle {
 
     property string message: ""
     property string documentName: ""
+    onDocumentNameChanged: if (nameInput.text !== documentName) nameInput.text = documentName
     property string tags: ""
+    onTagsChanged: if (tagsInput.text !== tags) tagsInput.text = tags
     property string locationLabel: "Documents"
     property bool locked: false
     property bool canMove: true

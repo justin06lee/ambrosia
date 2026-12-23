@@ -16,6 +16,7 @@ Rectangle {
     property bool dark: Theme.dark
     property string promptText: "Rename color list:"
     property string listName: ""
+    onListNameChanged: if (nameInput.text !== listName) nameInput.text = listName
 
     signal cancelClicked()
     signal renameClicked(string newName)
@@ -30,7 +31,7 @@ Rectangle {
 
     Keys.onEscapePressed: root.cancelClicked()
     Keys.onPressed: event => {
-        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
             root.cancelClicked();
             event.accepted = true;
         }

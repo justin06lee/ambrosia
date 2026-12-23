@@ -119,7 +119,7 @@ Window {
             return "";
         return extension !== "" && !typed.toLowerCase().endsWith(extension.toLowerCase()) ? typed + extension : typed;
     }
-    readonly property bool able: input.text.trim() !== "" && folder !== ""
+    readonly property bool able: fileName() !== "" && folder !== ""
 
     function present() {
         places = Places.list();

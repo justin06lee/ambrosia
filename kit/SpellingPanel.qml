@@ -16,6 +16,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property string word: ""
+    onWordChanged: if (wordInput.text !== word) wordInput.text = word
     property string grammarDetail: ""
     property var guesses: []
     property int selectedGuess: -1
@@ -136,7 +137,7 @@ Rectangle {
                 id: spellWordCtxMenu
                 Platform.MenuItem { text: "Cut"; enabled: wordInput.selectedText.length > 0; onTriggered: wordInput.cut() }
                 Platform.MenuItem { text: "Copy"; enabled: wordInput.selectedText.length > 0; onTriggered: wordInput.copy() }
-                Platform.MenuItem { text: "Paste"; onTriggered: wordInput.paste() }
+                Platform.MenuItem { text: "Paste"; enabled: wordInput.canPaste; onTriggered: wordInput.paste() }
                 Platform.MenuSeparator {}
                 Platform.MenuItem { text: "Select All"; enabled: wordInput.text.length > 0; onTriggered: wordInput.selectAll() }
             }
