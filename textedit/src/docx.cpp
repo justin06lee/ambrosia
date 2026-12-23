@@ -64,7 +64,7 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
             continue;
         }
         const auto *file = static_cast<const KArchiveFile *>(entry);
-        if (file->size() < 0 || file->size() > PartLimit || reading.taken + file->size() > WholeLimit)
+        if (!file->symLinkTarget().isEmpty() || file->size() < 0 || file->size() > PartLimit || reading.taken + file->size() > WholeLimit)
             continue;
         if (name.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".rels"), Qt::CaseInsensitive)) {
             const QByteArray bytes = file->data();
@@ -105,7 +105,8 @@ bool Docx::read(const QByteArray &data, QVariantMap *parts, QString *media, QStr
     KZip zip(&buffer);
     if (!zip.open(QIODevice::ReadOnly) || !zip.directory())
         return false;
-    const bool word = zip.directory()->entry(QStringLiteral("[Content_Types].xml"));
+    const KArchiveEntry *contentTypes = zip.directory()->entry(QStringLiteral("[Content_Types].xml"));
+    const bool word = contentTypes && contentTypes->isFile();
     bool open = false;
     if (!word) {
         const KArchiveEntry *type = zip.directory()->entry(QStringLiteral("mimetype"));
