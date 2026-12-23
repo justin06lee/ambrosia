@@ -241,6 +241,7 @@ inline std::array<uint8_t, 32> pbkdf2Sha256(const QByteArray &password, const QB
         for (size_t k = 0; k < 32; ++k)
             out[k] ^= bytes[k];
     }
+    secureZero(u.data(), size_t(u.size()));
     return out;
 }
 
@@ -279,7 +280,7 @@ inline QString encryptNote(const QString &plaintext, const QString &password, in
 
 inline bool decryptNote(const QString &encoded, const QString &password, QString *plaintextOut, int iterations = 100000)
 {
-    if (password.isEmpty())
+    if (password.isEmpty() || iterations < 1 || iterations > 1000000 || encoded.size() > (16 << 20))
         return false;
     const QStringList parts = encoded.trimmed().split(QLatin1Char(':'));
     if (parts.size() != 5 || parts[0] != QLatin1String("v1"))

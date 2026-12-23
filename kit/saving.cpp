@@ -134,11 +134,13 @@ void Places::shade(QQuickWindow *window, int radius)
 QVariantList Places::knownTags() const
 {
     QVariantList out;
-    const QString store = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/files/tags.json");
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + QStringLiteral("/.config");
+    const QString store = cfg + QStringLiteral("/ambrosia/files/tags.json");
     QFile f(store);
-    if (f.open(QIODevice::ReadOnly)) {
-        const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (f.open(QIODevice::ReadOnly) && f.size() <= (4 << 20)) {
+        const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20));
         const QJsonArray arr = doc.isArray() ? doc.array() : doc.object().value(QStringLiteral("tags")).toArray();
         for (const QJsonValue &v : arr) {
             const QJsonObject o = v.toObject();
@@ -183,9 +185,11 @@ void Places::applyTags(const QString &path, const QStringList &tags)
     // Retry shortly for asynchronous writers (e.g. Preview export).
     QTimer::singleShot(350, this, [path, clean] {
         if (!writeTagsXattr(path, clean)) {
-            QTimer::singleShot(1200, qApp, [path, clean] {
-                writeTagsXattr(path, clean);
-            });
+            if (auto *app = QGuiApplication::instance()) {
+                QTimer::singleShot(1200, app, [path, clean] {
+                    writeTagsXattr(path, clean);
+                });
+            }
         }
     });
 }
