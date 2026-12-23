@@ -3,6 +3,14 @@
 
 function decodeXmlEntities(str) {
     return str
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+            const cp = parseInt(hex, 16);
+            return Number.isFinite(cp) && cp > 0 && cp <= 0x10FFFF ? String.fromCodePoint(cp) : _;
+        })
+        .replace(/&#(\d+);/g, (_, dec) => {
+            const cp = parseInt(dec, 10);
+            return Number.isFinite(cp) && cp > 0 && cp <= 0x10FFFF ? String.fromCodePoint(cp) : _;
+        })
         .replace(/&amp;/g, "&")
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
@@ -47,5 +55,18 @@ export function parseRecentXbel(xml, limit = 10) {
         entries.push({ name, path, uri, ts });
     }
     entries.sort((a, b) => b.ts - a.ts);
-    return entries.slice(0, Math.max(0, limit));
+    const sliced = entries.slice(0, Math.max(0, limit));
+    // Disambiguate duplicate basenames with their parent folder name (matching macOS Recent Items).
+    const counts = new Map();
+    for (const e of sliced)
+        counts.set(e.name, (counts.get(e.name) || 0) + 1);
+    return sliced.map(e => {
+        if ((counts.get(e.name) || 0) <= 1) return e;
+        const clean = e.path.replace(/\/+$/, "");
+        const lastSlash = clean.lastIndexOf("/");
+        const dirPath = lastSlash > 0 ? clean.slice(0, lastSlash) : "";
+        const parentSlash = dirPath.lastIndexOf("/");
+        const parentName = parentSlash >= 0 ? dirPath.slice(parentSlash + 1) : dirPath;
+        return parentName ? Object.assign({}, e, { name: `${e.name} — ${parentName}` }) : e;
+    });
 }

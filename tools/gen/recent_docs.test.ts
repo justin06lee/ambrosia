@@ -29,4 +29,18 @@ describe("Ambrosia menu Recent Items Documents XBEL parser", () => {
         const docs = parseRecentXbel(xml, 2);
         expect(docs.map((d: { name: string }) => d.name)).toEqual(["c.txt", "b.txt"]);
     });
+
+    test("decodes numeric XML entities and disambiguates duplicate basenames with parent folder", () => {
+        const xml = `<xbel>
+  <bookmark href="file:///home/justin/Work/README.md" visited="2026-12-22T05:00:00Z"/>
+  <bookmark href="file:///home/justin/Personal/README.md" visited="2026-12-22T04:00:00Z"/>
+  <bookmark href="file:///home/justin/Notes/Justin&#39;s&#x20;Plan.txt" visited="2026-12-22T03:00:00Z"/>
+</xbel>`;
+        const docs = parseRecentXbel(xml, 10);
+        expect(docs.map((d: { name: string }) => d.name)).toEqual([
+            "README.md — Work",
+            "README.md — Personal",
+            "Justin's Plan.txt",
+        ]);
+    });
 });
