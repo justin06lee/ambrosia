@@ -403,6 +403,8 @@ export function info(family, details) {
 export function parseCollections(text) {
     try {
         const read = JSON.parse(text || "{}");
+        if (!read || typeof read !== "object" || Array.isArray(read))
+            return {};
         const out = {};
         for (const name of Object.keys(read)) {
             if (Array.isArray(read[name]))
@@ -422,17 +424,20 @@ function copied(collections) {
         out[name] = collections[name].slice();
     return out;
 }
+function hasKey(obj, key) {
+    return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
+}
 // A name no collection has yet: "Untitled", "Untitled 2", …
 export function freshName(collections, base) {
     const start = base || "Untitled";
     let name = start;
-    for (let n = 2; collections[name] !== undefined; ++n)
+    for (let n = 2; hasKey(collections, name); ++n)
         name = start + " " + n;
     return name;
 }
 export function withCollection(collections, name) {
     const out = copied(collections);
-    if (out[name] === undefined)
+    if (!hasKey(out, name))
         out[name] = [];
     return out;
 }
@@ -444,7 +449,7 @@ export function withoutCollection(collections, name) {
 // Renamed; a blank name, or one another collection has, changes nothing.
 export function renamed(collections, from, to) {
     const name = (to || "").trim();
-    if (name === "" || name === from || collections[from] === undefined || collections[name] !== undefined)
+    if (name === "" || name === from || !hasKey(collections, from) || hasKey(collections, name))
         return collections;
     const out = {};
     for (const key of Object.keys(collections))
@@ -453,13 +458,13 @@ export function renamed(collections, from, to) {
 }
 export function withMember(collections, name, family) {
     const out = copied(collections);
-    if (out[name] !== undefined && !out[name].includes(family))
+    if (hasKey(out, name) && !out[name].includes(family))
         out[name].push(family);
     return out;
 }
 export function withoutMember(collections, name, family) {
     const out = copied(collections);
-    if (out[name] !== undefined)
+    if (hasKey(out, name))
         out[name] = out[name].filter(member => member !== family);
     return out;
 }

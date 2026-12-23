@@ -24,7 +24,9 @@ export function sizeText(bytes) {
 
 // A count of bytes with its thousands marked (999,995,129,856).
 export function bytesText(bytes) {
-    const digits = String(Math.max(0, Math.round(bytes)));
+    if (!Number.isFinite(bytes) || bytes <= 0)
+        return "0";
+    const digits = String(Math.round(bytes));
     let out = "";
     for (let at = 0; at < digits.length; ++at) {
         if (at > 0 && (digits.length - at) % 3 === 0)
@@ -130,7 +132,9 @@ export function partitionSpecs(parts, totalBytes, scheme) {
 
 export function deviceImagePath(folder, name) {
     const dir = String(folder || "").replace(/\/+$/, "");
-    const clean = String(name || "Disk").trim().replace(/[/\\:*?"<>|]+/g, "-") || "Disk";
+    let clean = String(name || "Disk").trim().replace(/[/\\:*?"<>|]+/g, "-") || "Disk";
+    if (clean === "." || clean === "..")
+        clean = "Disk";
     return (dir !== "" ? dir + "/" : "") + clean + ".img";
 }
 export const schemes = [{ key: "gpt", name: "GUID Partition Map" }, { key: "dos", name: "Master Boot Record" }];

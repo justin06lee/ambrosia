@@ -112,7 +112,7 @@ function tokenize(expr) {
         if (out.length > 0) {
             const prev = out[out.length - 1];
             const prevVal = prev.type === "num" || (prev.type === "op" && (prev.value === ")" || prev.value === "%" || prev.value === "!"))
-                || (prev.type === "id" && !(prev.value.toLowerCase() in FUNCS));
+                || (prev.type === "id" && !Object.prototype.hasOwnProperty.call(FUNCS, prev.value.toLowerCase()));
             const curStarts = cur.type === "num" || cur.type === "id" || (cur.type === "op" && cur.value === "(");
             if (prevVal && curStarts) {
                 if (!(prev.type === "id" && cur.type === "op" && cur.value === "("))
@@ -129,16 +129,20 @@ export function evaluateExpr(expr, vars = {}) {
     if (!tokens || tokens.length === 0)
         return NaN;
     let pos = 0;
+    let depth = 0;
+    const MAX_DEPTH = 64;
     const peek = () => tokens[pos] ?? null;
     const take = () => tokens[pos++];
 
     function parseAdd() {
+        if (++depth > MAX_DEPTH) return NaN;
         let left = parseMul();
         while (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
             const op = take().value;
             const right = parseMul();
             left = op === "+" ? left + right : left - right;
         }
+        --depth;
         return left;
     }
 
@@ -153,22 +157,29 @@ export function evaluateExpr(expr, vars = {}) {
     }
 
     function parsePow() {
+        if (++depth > MAX_DEPTH) return NaN;
         let base = parseUnary();
         if (peek() && peek().type === "op" && peek().value === "^") {
             take();
             const exp = parsePow();
+            --depth;
             return Math.pow(base, exp);
         }
+        --depth;
         return base;
     }
 
     function parseUnary() {
+        if (++depth > MAX_DEPTH) return NaN;
         if (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
             const op = take().value;
             const val = parseUnary();
+            --depth;
             return op === "-" ? -val : val;
         }
-        return parsePostfix();
+        const val = parsePostfix();
+        --depth;
+        return val;
     }
 
     function parsePostfix() {
@@ -190,7 +201,7 @@ export function evaluateExpr(expr, vars = {}) {
         if (tok.type === "id") {
             take();
             const low = tok.value.toLowerCase();
-            if (peek() && peek().type === "op" && peek().value === "(" && (low in FUNCS)) {
+            if (peek() && peek().type === "op" && peek().value === "(" && Object.prototype.hasOwnProperty.call(FUNCS, low)) {
                 take(); // '('
                 const args = [];
                 if (!(peek() && peek().type === "op" && peek().value === ")")) {
@@ -247,13 +258,13 @@ export function formatNumber(value, options = {}) {
 
 export function evaluateMathNotes(text, options = {}) {
     const rawLines = String(text ?? "").split("\n");
-    const vars = {
+    const vars = Object.assign(Object.create(null), {
         pi: Math.PI,
         e: Math.E,
         tau: Math.PI * 2,
         phi: (1 + Math.sqrt(5)) / 2,
         ans: 0,
-    };
+    });
     const lines = [];
 
     for (let idx = 0; idx < rawLines.length; ++idx) {

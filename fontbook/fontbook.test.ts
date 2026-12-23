@@ -266,5 +266,9 @@ describe("filter bar facets and glyph codepoints", () => {
         expect(Book.glyphCodepoint("A")).toBe("U+0041");
         expect(Book.glyphCodepoint("😀")).toBe("U+1F600");
         expect(Book.glyphCodepoint("")).toBe("");
+        expect(Book.parseCollections("null")).toEqual({});
+        expect(Book.parseCollections("[[\"Inter\"]]")).toEqual({});
+        expect(Book.freshName({}, "toString")).toBe("toString");
+        expect(Book.withCollection({}, "constructor")).toEqual({ constructor: [] });
     });
 });
