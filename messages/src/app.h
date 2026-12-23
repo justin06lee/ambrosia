@@ -60,6 +60,7 @@ public:
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
+    Q_INVOKABLE void playSendSound() const;
     Q_INVOKABLE bool takeNewMessage();
 
 public Q_SLOTS:

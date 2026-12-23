@@ -2075,6 +2075,18 @@ Window {
                 source: win.file !== "" ? "image://icon/" + App.iconName(win.file) : ""
                 visible: status === Image.Ready && implicitWidth > 1
             }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                cursorShape: Qt.PointingHandCursor
+                onClicked: (mouse) => {
+                    const cmd = (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                    if (mouse.button === Qt.RightButton || cmd)
+                        titleRow.openPathPopup();
+                    else
+                        win.openTitlePopover();
+                }
+            }
         }
         Row {
             id: titleRow

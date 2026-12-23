@@ -10,6 +10,7 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDesktopServices>
+#include <QFile>
 #include <QFont>
 #include <QFontMetricsF>
 #include <QGuiApplication>
@@ -19,6 +20,7 @@
 #include <QPainter>
 #include <QPalette>
 #include <QPdfWriter>
+#include <QProcess>
 #include <QQuickWindow>
 #include <QSaveFile>
 #include <QStyleHints>
@@ -131,6 +133,15 @@ void App::openUrl(const QString &url)
     const QUrl parsed = QUrl::fromUserInput(url.trimmed());
     if (parsed.isValid())
         QDesktopServices::openUrl(parsed);
+}
+
+void App::playSendSound() const
+{
+    const QString soundPath = QStringLiteral("/usr/share/sounds/ambrosia/stereo/message-new-instant.wav");
+    if (!QFile::exists(soundPath))
+        return;
+    if (!QProcess::startDetached(QStringLiteral("pw-play"), { soundPath }))
+        QProcess::startDetached(QStringLiteral("paplay"), { soundPath });
 }
 
 bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, const QUrl &target, const QSizeF &paper) const
