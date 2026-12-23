@@ -634,6 +634,15 @@ Window {
     Item {
         id: frame
         anchors.fill: parent
+        Rectangle {
+            z: 999
+            visible: Theme.increaseContrast || Theme.showBorders
+            anchors.fill: parent
+            radius: win.corner
+            color: "transparent"
+            border.width: 1
+            border.color: Look.dark ? "#9a9a9a" : "#444444"
+        }
         TapHandler { acceptedButtons: Qt.BackButton; onTapped: if (win.opened !== "") win.back() }
 
         Item {
