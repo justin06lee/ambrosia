@@ -24,5 +24,19 @@
         <entry name="ShowDesktop" type="Bool">
             <default>true</default>
         </entry>
+        <!-- Hot Corners configured from Settings ▸ Desktop & Dock ▸ Hot Corners…:
+             "none", "overview" (Mission Control), "windows" (Application Windows), "search" (Spotlight). -->
+        <entry name="CornerTopLeft" type="String">
+            <default>none</default>
+        </entry>
+        <entry name="CornerTopRight" type="String">
+            <default>none</default>
+        </entry>
+        <entry name="CornerBottomLeft" type="String">
+            <default>none</default>
+        </entry>
+        <entry name="CornerBottomRight" type="String">
+            <default>none</default>
+        </entry>
     </group>
 </kcfg>

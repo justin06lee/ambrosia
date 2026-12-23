@@ -20,6 +20,7 @@ Sheet {
         { text: qsTr("Mission Control"), value: "overview" },
         { text: qsTr("Application Windows"), value: "windows" },
         { text: qsTr("Desktop"), value: "desktop" },
+        { text: qsTr("Spotlight"), value: "search" },
         { text: qsTr("Lock Screen"), value: "lock" },
     ]
     // Read again each time it opens; the choices then set them.
