@@ -1126,7 +1126,7 @@ PanelWindow {
         // Making room for one dragged past it.
         readonly property real shift: draggable ? dock.dragShift(slot) : 0
         property real shiftBy: shift
-        Behavior on shiftBy { NumberAnimation { duration: Theme.spring.smooth.duration; easing.type: Easing.OutQuart } }
+        Behavior on shiftBy { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.spring.smooth.duration; easing.type: Easing.OutQuart } }
         z: dragged ? 10 : 0
         transform: Translate {
             readonly property real along: item.shiftBy + (item.dragged ? item.dragAlong : 0)
@@ -1348,7 +1348,7 @@ PanelWindow {
             }
             // A launching app bounces until its window appears.
             SequentialAnimation {
-                running: item.starting && Settings.dockBounce
+                running: item.starting && Settings.dockBounce && !Settings.reduceMotion
                 loops: Animation.Infinite
                 alwaysRunToEnd: true
                 NumberAnimation { target: item; property: "hop"; to: 16; duration: 300; easing.type: Easing.OutQuad }

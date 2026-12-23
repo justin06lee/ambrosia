@@ -116,6 +116,7 @@ Singleton {
     property alias clickWallpaperToShowDesktop: adapter.clickWallpaperToShowDesktop
     // Accessibility & sound settings shared with System Settings.
     property alias reduceTransparency: adapter.reduceTransparency
+    property alias reduceMotion: adapter.reduceMotion
     property alias increaseContrast: adapter.increaseContrast
     property alias showBorders: adapter.showBorders
     property alias differentiateWithoutColor: adapter.differentiateWithoutColor
@@ -165,7 +166,7 @@ Singleton {
         "regionTemperature", "regionMeasurement", "regionFirstDay", "liveText",
         "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
-        "reduceTransparency", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
+        "reduceTransparency", "reduceMotion", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
         "startupSound", "bgSoundsEnabled", "bgSoundKind", "bgSoundVolume", "bgSoundEq", "bgSoundTimer", "bgSoundOffWhenIdle", "globeKeyAction", "welcome", "migrated", "dockRecents", "stackSort",
         "stackDisplay", "stackView", "menuBarOrder", "batteryPercentage", "recentItemsLimit", "menuBarSize", "screenshotSaveTo",
         "screenshotTimer", "screenshotThumbnail", "screenshotPointer",
@@ -326,6 +327,7 @@ Singleton {
             property bool stageManagerShowItems: false
             property string clickWallpaperToShowDesktop: "always"
             property bool reduceTransparency: false
+            property bool reduceMotion: false
             property bool increaseContrast: false
             property bool showBorders: false
             property bool differentiateWithoutColor: false
