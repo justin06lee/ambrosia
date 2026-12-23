@@ -30,6 +30,7 @@ public:
         QString appearance;
         QString grab;
         bool active = false;
+        bool newMessage = false;
     };
 
     explicit App(const Options &options, QObject *parent = nullptr);
@@ -59,14 +60,17 @@ public:
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
+    Q_INVOKABLE bool takeNewMessage();
 
 public Q_SLOTS:
     Q_SCRIPTABLE void Show(const QString &token);
+    Q_SCRIPTABLE void OpenNew(const QString &token);
 
 Q_SIGNALS:
     void darkChanged();
     void accentChanged();
     void raiseRequested();
+    void newMessageRequested();
     void speakingChanged();
 
 private:

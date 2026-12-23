@@ -93,7 +93,8 @@ int main(int argc, char *argv[])
     const QCommandLineOption view(QStringLiteral("view"), QStringLiteral("Open by day, week, month or year."), QStringLiteral("view"));
     const QCommandLineOption day(QStringLiteral("day"), QStringLiteral("Open on this day (2026-12-10)."), QStringLiteral("day"));
     const QCommandLineOption reminders(QStringLiteral("reminders"), QStringLiteral("Read Reminders' lists from this directory, not the usual one."), QStringLiteral("directory"));
-    parser.addOptions({appearance, grab, active, store, view, day, reminders});
+    const QCommandLineOption newEv(QStringList{QStringLiteral("n"), QStringLiteral("new")}, QStringLiteral("Create a new event immediately."));
+    parser.addOptions({appearance, grab, active, store, view, day, reminders, newEv});
     parser.process(app);
 
     App::Options options;
@@ -102,6 +103,7 @@ int main(int argc, char *argv[])
     options.active = parser.isSet(active);
     options.view = parser.value(view);
     options.day = parser.value(day);
+    options.newEvent = parser.isSet(newEv);
     for (const QString &file : parser.positionalArguments())
         options.files.append(QFileInfo(file).absoluteFilePath());
     const QString root = parser.isSet(store) ? QDir(parser.value(store)).absolutePath() : QString();
@@ -115,6 +117,13 @@ int main(int argc, char *argv[])
     QDBusConnection bus = QDBusConnection::sessionBus();
     const bool usual = options.grab.isEmpty() && root.isEmpty();
     if (usual && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.calendar"))) {
+        if (options.newEvent) {
+            QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.calendar"), QStringLiteral("/org/ambrosia/calendar"),
+                                                               QStringLiteral("org.ambrosia.Calendar"), QStringLiteral("OpenNew"));
+            call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+            return 0;
+        }
         QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.calendar"), QStringLiteral("/org/ambrosia/calendar"),
                                                            QStringLiteral("org.ambrosia.Calendar"), QStringLiteral("Show"));
         call << options.files << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");

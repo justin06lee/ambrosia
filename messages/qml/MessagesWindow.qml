@@ -180,6 +180,8 @@ Window {
             decorated = true;
             App.decorate(win, Look.windowRadius);
             App.shown(win);
+            if (App.takeNewMessage())
+                Qt.callLater(() => win.openNewChat());
         }
     }
     onVisibleChanged: ensureShown()
@@ -218,6 +220,7 @@ Window {
     Connections {
         target: App
         function onRaiseRequested() { App.activate(win); }
+        function onNewMessageRequested() { win.openNewChat(); }
     }
 
     Rectangle {

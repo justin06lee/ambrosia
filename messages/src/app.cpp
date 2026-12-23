@@ -221,6 +221,21 @@ void App::Show(const QString &token)
     Q_EMIT raiseRequested();
 }
 
+void App::OpenNew(const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT raiseRequested();
+    Q_EMIT newMessageRequested();
+}
+
+bool App::takeNewMessage()
+{
+    const bool v = m_options.newMessage;
+    m_options.newMessage = false;
+    return v;
+}
+
 bool App::saveTextFile(const QUrl &url, const QString &text) const
 {
     const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();

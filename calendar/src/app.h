@@ -60,6 +60,7 @@ public:
         // (with a store of its own, for tests) nowhere.
         QString reminders;
         bool apart = false; // on a store of its own
+        bool newEvent = false;
     };
 
     explicit App(const Options &options);
@@ -129,16 +130,19 @@ public:
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
+    Q_INVOKABLE bool takeNewEvent();
 
 public Q_SLOTS:
     // A second launch: bring the window forward, and take in its files.
     Q_SCRIPTABLE void Show(const QStringList &files, const QString &token);
+    Q_SCRIPTABLE void OpenNew(const QString &token);
     // And show this day ("2026-12-10").
     Q_SCRIPTABLE void Go(const QString &day);
 
 Q_SIGNALS:
     void appearanceChanged();
     void showRequested();
+    void newEventRequested();
     void dayAsked(const QString &day);
     void filesGiven(const QVariantList &files);
     // A list of Reminders' was made, changed or removed.

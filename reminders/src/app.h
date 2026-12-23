@@ -43,6 +43,7 @@ public:
         QString appearance; // "light" or "dark" forces it
         QString grab;       // save the window to this PNG once shown, then quit
         bool active = false;
+        bool newReminder = false;
         QStringList files;  // .ics files to import
     };
 
@@ -79,6 +80,7 @@ public:
     Q_INVOKABLE QVariantMap readIcsFile(const QUrl &url) const;
     Q_INVOKABLE bool writeIcsFile(const QUrl &url, const QString &text) const;
     Q_INVOKABLE QList<QUrl> takeFiles();
+    Q_INVOKABLE bool takeNewReminder();
     // File ▸ Share: Mail, Messages, Notes.
     Q_INVOKABLE void shareText(const QString &target, const QString &title, const QString &body) const;
     bool speaking() const { return m_speech.speaking(); }
@@ -89,10 +91,12 @@ public Q_SLOTS:
     // A second launch: bring the window forward.
     Q_SCRIPTABLE void Show(const QString &token);
     Q_SCRIPTABLE void OpenFiles(const QStringList &files, const QString &token);
+    Q_SCRIPTABLE void OpenNew(const QString &token);
 
 Q_SIGNALS:
     void appearanceChanged();
     void showRequested();
+    void newReminderRequested();
     void filesGiven(const QList<QUrl> &files);
     void speakingChanged();
 

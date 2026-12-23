@@ -35,20 +35,22 @@ int main(int argc, char *argv[])
     const QCommandLineOption appearance(QStringLiteral("appearance"), QStringLiteral("Force light or dark."), QStringLiteral("mode"));
     const QCommandLineOption grab(QStringLiteral("grab"), QStringLiteral("Save the window to a PNG once drawn, then quit."), QStringLiteral("file"));
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw windows as active (for grabs)."));
-    parser.addOptions({appearance, grab, active});
+    const QCommandLineOption newMsg(QStringList{QStringLiteral("n"), QStringLiteral("new")}, QStringLiteral("Start composing a new message."));
+    parser.addOptions({appearance, grab, active, newMsg});
     parser.process(app);
 
     App::Options options;
     options.appearance = parser.value(appearance);
     options.grab = parser.value(grab);
     options.active = parser.isSet(active);
+    options.newMessage = parser.isSet(newMsg);
 
     QDBusConnection bus = QDBusConnection::sessionBus();
     const bool usual = options.grab.isEmpty();
     if (usual && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.messages"))) {
         QDBusMessage call = QDBusMessage::createMethodCall(
             QStringLiteral("org.ambrosia.messages"), QStringLiteral("/org/ambrosia/messages"),
-            QStringLiteral("org.ambrosia.Messages"), QStringLiteral("Show"));
+            QStringLiteral("org.ambrosia.Messages"), options.newMessage ? QStringLiteral("OpenNew") : QStringLiteral("Show"));
         call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
         bus.call(call);
         return 0;

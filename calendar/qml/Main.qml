@@ -25,7 +25,14 @@ QtObject {
         function onFilesGiven(files) {
             main.window.takeIn(files);
         }
+        function onNewEventRequested() {
+            main.window.newEvent();
+        }
     }
 
-    Component.onCompleted: main.window.visible = true
+    Component.onCompleted: {
+        main.window.visible = true;
+        if (App.takeNewEvent())
+            Qt.callLater(() => main.window.newEvent());
+    }
 }
