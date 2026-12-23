@@ -74,6 +74,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.adminPassword
             font.family: Theme.uiFont
             font.pixelSize: 13

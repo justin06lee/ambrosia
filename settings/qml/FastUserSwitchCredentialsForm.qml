@@ -79,6 +79,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 13

@@ -57,6 +57,7 @@ Item {
             anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.password
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
             clip: true; renderType: Text.QtRendering

@@ -64,7 +64,7 @@ Rectangle {
     Rectangle {
         x: 19; y: 219; width: 364; height: 45; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
-        TextInput { x: 8; y: 6; width: parent.width - 16; height: 33; echoMode: root.showPassword ? TextInput.Normal : TextInput.Password; text: root.password; onTextChanged: root.password = text; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        TextInput { x: 8; y: 6; width: parent.width - 16; height: 33; echoMode: root.showPassword ? TextInput.Normal : TextInput.Password; Accessible.passwordEdit: echoMode === TextInput.Password; text: root.password; onTextChanged: root.password = text; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
     }
 
     // Password Assistant key button (SFPasswordAssistantButton, x: 397.5..406.0, y: 244.0..260.0)

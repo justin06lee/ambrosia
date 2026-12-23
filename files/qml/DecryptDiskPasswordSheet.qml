@@ -142,6 +142,7 @@ Item {
                 text: root.passwordText
                 onTextEdited: root.passwordText = text
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: root.textPrimary

@@ -51,6 +51,7 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.passphrase
             onTextEdited: root.passphrase = text
             onAccepted: root.accepted(root.passphrase)

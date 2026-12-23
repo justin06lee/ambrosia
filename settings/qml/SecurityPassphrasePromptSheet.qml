@@ -97,6 +97,7 @@ Rectangle {
             text: root.password
             onTextChanged: root.password = text
             echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
+            Accessible.passwordEdit: echoMode === TextInput.Password
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.labelInk

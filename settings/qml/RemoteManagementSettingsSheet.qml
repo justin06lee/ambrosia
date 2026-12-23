@@ -94,7 +94,7 @@ Rectangle {
         TextInput {
             id: vncInput
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
-            verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
+            verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
             font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelInk; clip: true
         }
     }

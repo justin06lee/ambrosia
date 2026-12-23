@@ -82,6 +82,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.oldPassword
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -145,6 +146,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.newPassword
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -208,6 +210,7 @@ Rectangle {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.verifyPassword
             font.family: Theme.uiFont
             font.pixelSize: 13

@@ -89,6 +89,7 @@ Item {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.oldPassword
             onTextEdited: root.oldPassword = text
             color: root.textPrimary
@@ -147,6 +148,7 @@ Item {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.newPassword
             onTextEdited: root.newPassword = text
             color: root.textPrimary
@@ -205,6 +207,7 @@ Item {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.verifyPassword
             onTextEdited: root.verifyPassword = text
             color: root.textPrimary

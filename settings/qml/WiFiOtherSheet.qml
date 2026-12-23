@@ -136,6 +136,7 @@ Sheet {
                 activeFocusOnTab: true
                 KeyNavigation.backtab: sheet.enterprise ? userField : nameField
                 echoMode: sheet.showPassword && !sheet.enterprise ? TextInput.Normal : TextInput.Password
+                Accessible.passwordEdit: echoMode === TextInput.Password
                 passwordCharacter: "•"
                 Accessible.name: qsTr("Password")
             }

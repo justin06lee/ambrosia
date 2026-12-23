@@ -37,7 +37,7 @@ Rectangle {
             x: 1; y: 1; width: 387.5; height: 24; radius: 6; color: root.fieldBg
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
-                verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password
+                verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 text: root.passphrase; color: root.labelInk
                 font.family: Theme.uiFont; font.pixelSize: 13
                 onTextEdited: root.passphrase = text

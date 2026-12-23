@@ -58,6 +58,7 @@ Item {
             anchors.rightMargin: 7
             text: root.oldPassword
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.inputText
@@ -98,6 +99,7 @@ Item {
             anchors.rightMargin: 7
             text: root.newPassword
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.inputText
@@ -138,6 +140,7 @@ Item {
             anchors.rightMargin: 7
             text: root.verifyPassword
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.inputText

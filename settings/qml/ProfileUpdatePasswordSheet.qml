@@ -80,6 +80,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: root.passwordText
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.primaryInk

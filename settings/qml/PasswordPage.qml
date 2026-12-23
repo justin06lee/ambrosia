@@ -85,6 +85,7 @@ Page {
                     activeFocusOnTab: true
                     KeyNavigation.tab: newField
                     echoMode: TextInput.Password
+                    Accessible.passwordEdit: true
                     passwordCharacter: "•"
                     Accessible.name: qsTr("Old password")
                 }
@@ -99,6 +100,7 @@ Page {
                     KeyNavigation.backtab: oldField
                     KeyNavigation.tab: verifyField
                     echoMode: TextInput.Password
+                    Accessible.passwordEdit: true
                     passwordCharacter: "•"
                     Accessible.name: qsTr("New password")
                 }
@@ -112,6 +114,7 @@ Page {
                     activeFocusOnTab: true
                     KeyNavigation.backtab: newField
                     echoMode: TextInput.Password
+                    Accessible.passwordEdit: true
                     passwordCharacter: "•"
                     Accessible.name: qsTr("Verify")
                 }

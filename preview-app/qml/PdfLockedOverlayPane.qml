@@ -62,7 +62,7 @@ Rectangle {
             }
             TextInput {
                 anchors.fill: parent; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                echoMode: TextInput.Password; text: root.password; color: root.labelInk
+                echoMode: TextInput.Password; Accessible.passwordEdit: true; text: root.password; color: root.labelInk
                 font.family: Theme.uiFont; font.pixelSize: 13
                 onTextEdited: root.password = text
                 onAccepted: root.unlockSubmitted(root.password)

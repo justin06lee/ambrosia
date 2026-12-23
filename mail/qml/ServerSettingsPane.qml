@@ -53,6 +53,7 @@ Rectangle {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             echoMode: sf.secret ? TextInput.Password : TextInput.Normal
+            Accessible.passwordEdit: echoMode === TextInput.Password
             text: sf.value
             onTextEdited: sf.edited(text)
             color: root.inkPrimary

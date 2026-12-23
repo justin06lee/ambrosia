@@ -51,6 +51,7 @@ Rectangle {
             anchors.fill: parent
             anchors.leftMargin: 6; anchors.rightMargin: 6
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.password
             onTextChanged: root.password = text
             font.family: Theme.uiFont; font.pixelSize: 13

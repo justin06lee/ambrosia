@@ -55,6 +55,7 @@ Rectangle {
             anchors.leftMargin: 6
             anchors.rightMargin: 6
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.currentPassword
             onTextChanged: root.currentPassword = text
             font.family: Theme.uiFont
@@ -94,6 +95,7 @@ Rectangle {
             anchors.leftMargin: 6
             anchors.rightMargin: 6
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.newPassword
             onTextChanged: root.newPassword = text
             font.family: Theme.uiFont
@@ -133,6 +135,7 @@ Rectangle {
             anchors.leftMargin: 6
             anchors.rightMargin: 6
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.verifyPassword
             onTextChanged: root.verifyPassword = text
             font.family: Theme.uiFont

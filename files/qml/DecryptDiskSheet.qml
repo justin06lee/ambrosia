@@ -175,6 +175,7 @@ Item {
                 anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 text: sheet.password
                 onTextEdited: sheet.password = text
                 font.family: Theme.uiFont

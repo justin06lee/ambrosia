@@ -329,6 +329,7 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk

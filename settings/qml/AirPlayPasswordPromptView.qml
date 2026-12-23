@@ -61,6 +61,7 @@ Item {
             height: 16
             text: root.password
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.inputText

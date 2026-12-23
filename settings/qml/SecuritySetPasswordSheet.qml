@@ -57,6 +57,7 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter
                 echoMode: parent.parent.secret ? TextInput.Password : TextInput.Normal
+                Accessible.passwordEdit: echoMode === TextInput.Password
                 text: parent.parent.value; onTextEdited: parent.parent.edited(text)
                 color: root.primaryText; font.family: Theme.uiFont; font.pixelSize: 13
                 renderType: Text.NativeRendering; clip: true

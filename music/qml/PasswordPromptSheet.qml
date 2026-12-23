@@ -87,6 +87,7 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
+                Accessible.passwordEdit: true
                 text: root.password
                 onTextEdited: root.password = text
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13

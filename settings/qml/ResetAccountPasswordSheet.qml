@@ -85,6 +85,7 @@ Item {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.newPassword
             onTextEdited: root.newPassword = text
             color: root.textColor
@@ -122,6 +123,7 @@ Item {
             anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.verifyPassword
             onTextEdited: root.verifyPassword = text
             color: root.textColor

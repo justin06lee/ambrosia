@@ -46,6 +46,7 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: parent.parent.secret ? TextInput.Password : TextInput.Normal
+                Accessible.passwordEdit: echoMode === TextInput.Password
                 font.family: Theme.uiFont; font.pixelSize: 13; color: root.primaryInk; clip: true
             }
         }

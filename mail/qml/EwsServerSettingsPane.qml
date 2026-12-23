@@ -46,6 +46,7 @@ Rectangle {
             text: parent.value
             onTextChanged: parent.value = text
             echoMode: parent.secret ? TextInput.Password : TextInput.Normal
+            Accessible.passwordEdit: echoMode === TextInput.Password
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11

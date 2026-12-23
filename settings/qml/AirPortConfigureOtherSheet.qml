@@ -59,7 +59,7 @@ Item {
         color: root.fieldBg; border.width: 1; border.color: root.fieldBorder
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
-            verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password
+            verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
             text: root.passwordText; onTextEdited: root.passwordText = text
             font.family: Theme.uiFont; font.pixelSize: 13; color: root.primaryInk; clip: true
         }

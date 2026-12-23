@@ -125,6 +125,7 @@ Item {
         TextInput {
             x: 8; y: 5; width: 250; height: 16
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.passwordText
             color: root.primaryText
             font.family: Theme.uiFont
@@ -153,6 +154,7 @@ Item {
         TextInput {
             x: 8; y: 5; width: 250; height: 16
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             text: root.verifyText
             color: root.primaryText
             font.family: Theme.uiFont

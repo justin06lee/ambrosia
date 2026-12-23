@@ -89,6 +89,7 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             echoMode: TextInput.Password
+            Accessible.passwordEdit: true
             enabled: sf.editable
             text: sf.value
             onTextEdited: sf.edited(text)

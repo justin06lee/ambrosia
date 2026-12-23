@@ -155,6 +155,7 @@ Item {
             anchors.leftMargin: 7; anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             echoMode: root.showPassword ? TextInput.Normal : TextInput.Password
+            Accessible.passwordEdit: echoMode === TextInput.Password
             text: root.passwordText
             font.family: Theme.uiFont
             font.pixelSize: 11
