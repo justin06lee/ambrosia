@@ -1095,3 +1095,41 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     }
     return null;
 }
+
+// Recognize direct filesystem paths typed into Spotlight ("~/Documents",
+// "~/.config/ambrosia", "/etc/hosts", "/usr/share"). Returns { path, name,
+// parent, display } or null if the query is not a path.
+export function parseFilePath(query, homeDir = "") {
+    const raw = String(query ?? "").trim();
+    if (!raw || /[\r\n\0]/.test(raw))
+        return null;
+    if (raw !== "~" && !raw.startsWith("~/") && !raw.startsWith("/"))
+        return null;
+    // Reject protocol-relative URLs ("//example.com") or bare "/" math confusion
+    if (raw.startsWith("//") || raw.includes("://"))
+        return null;
+    const cleanHome = String(homeDir ?? "").replace(/\/+$/, "");
+    let expanded;
+    if (raw === "~") {
+        if (!cleanHome)
+            return null;
+        expanded = cleanHome;
+    } else if (raw.startsWith("~/")) {
+        if (!cleanHome)
+            return null;
+        expanded = cleanHome + "/" + raw.slice(2);
+    } else {
+        expanded = raw;
+    }
+    // Collapse duplicate slashes and strip trailing slash except root "/".
+    let normalized = expanded.replace(/\/{2,}/g, "/");
+    if (normalized.length > 1)
+        normalized = normalized.replace(/\/+$/, "");
+    const slash = normalized.lastIndexOf("/");
+    const name = normalized === "/" ? "/" : normalized.slice(slash + 1);
+    const parent = normalized === "/" ? "/" : (slash === 0 ? "/" : normalized.slice(0, slash));
+    const display = (cleanHome && (normalized === cleanHome || normalized.startsWith(cleanHome + "/")))
+        ? "~" + normalized.slice(cleanHome.length)
+        : normalized;
+    return { path: normalized, name, parent, display };
+}

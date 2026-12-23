@@ -303,6 +303,22 @@ PanelWindow {
         const webTarget = (off.includes("web") || !Settings.searchRelatedContent) ? null : Convert.parseWebTarget(query.trim());
         if (webTarget !== null)
             found.push({ name: webTarget.display, copyValue: webTarget.url, detail: "Open Website", icon: "internet-web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
+        const directPath = (off.includes("files") && off.includes("folders")) ? null : Convert.parseFilePath(query.trim(), homeDir);
+        if (directPath !== null) {
+            const looksFile = directPath.name.includes(".") && !directPath.name.startsWith(".");
+            found.push({
+                name: directPath.name,
+                detail: directPath.display,
+                path: directPath.path,
+                copyValue: directPath.path,
+                dir: !looksFile,
+                icon: looksFile ? "ambrosia-document" : "ambrosia-folder",
+                fallback: looksFile ? "text-x-generic" : "folder",
+                category: looksFile ? "Files" : "Folders",
+                rank: 8.8,
+                open: () => Session.open(directPath.path)
+            });
+        }
         const customKeys = {};
         for (const entry of Settings.searchQuickKeys) {
             const sep = String(entry).indexOf("=");
