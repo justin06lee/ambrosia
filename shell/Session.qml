@@ -117,6 +117,19 @@ Singleton {
         run(pane ? ["ambrosia-settings", "--pane", pane] : ["ambrosia-settings"]);
     }
 
+    function openTerminal(path) {
+        const dir = String(path || Quickshell.env("HOME") || "/");
+        Quickshell.execDetached(["sh", "-c",
+            'd="$1"; [ -d "$d" ] || d=$(dirname -- "$d"); '
+            + 'if command -v konsole >/dev/null 2>&1; then exec konsole --workdir "$d"; '
+            + 'elif command -v ghostty >/dev/null 2>&1; then exec ghostty --working-directory="$d"; '
+            + 'elif command -v alacritty >/dev/null 2>&1; then exec alacritty --working-directory "$d"; '
+            + 'elif command -v kitty >/dev/null 2>&1; then exec kitty --directory "$d"; '
+            + 'elif command -v foot >/dev/null 2>&1; then exec foot --working-directory "$d"; '
+            + 'elif command -v xterm >/dev/null 2>&1; then cd "$d" && exec xterm; fi',
+            "sh", dir]);
+    }
+
     function lock() {
         Quickshell.execDetached(["loginctl", "lock-session"]);
     }

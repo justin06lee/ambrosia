@@ -657,6 +657,7 @@ Item {
         if (isImg && one !== "")
             entries.push({ text: "Set Desktop Picture", action: () => FileKinds.setDesktopPicture(one) });
         if (mime === "inode/directory" && one !== "") {
+            entries.push({ text: "New Terminal at Folder", action: () => Session.openTerminal(one) });
             const pinned = Array.from(Settings.dockFolders ?? []).includes(one);
             entries.push({
                 text: pinned ? "Remove from Dock" : "Add to Dock",
