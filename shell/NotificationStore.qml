@@ -48,8 +48,28 @@ Singleton {
     property int nextKey: 1
     property double lastChimeMs: 0
     property var mutedUntil: ({})
+    property bool screenLocked: false
     readonly property int keepLive: 32
     readonly property int keepRecords: 100
+
+    Timer {
+        interval: 10000
+        repeat: true
+        running: !Settings.notificationsWhenLocked
+        onTriggered: {
+            if (!lockStateProbe.running)
+                lockStateProbe.running = true;
+        }
+    }
+    Process {
+        id: lockStateProbe
+        command: ["sh", "-c", "qdbus6 org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.GetActive 2>/dev/null || qdbus org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver.GetActive 2>/dev/null || echo false"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                store.screenLocked = text.trim() === "true";
+            }
+        }
+    }
 
     function isAppMuted(app) {
         if (!app) return false;
@@ -201,9 +221,10 @@ Singleton {
             if (Settings.notificationsOff.includes(app)) return;
         }
         const urgent = notification.urgency === NotificationUrgency.Critical;
-        // Focus (DND), mirroring suppression, per-app temporary mute, or "Deliver Quietly" hold back banners & sounds while still keeping non-transient items in Notification Center.
+        // Focus (DND), mirroring/lock suppression, per-app temporary mute, or "Deliver Quietly" hold back banners & sounds while still keeping non-transient items in Notification Center.
         const mirroringQuiet = Quickshell.screens.length > 1 && Settings.notificationsWhenMirroring !== "allow";
-        const quiet = (Settings.doNotDisturb || mirroringQuiet || isAppMuted(app) || (Settings.notificationsQuiet ?? []).includes(app)) && !urgent;
+        const lockedQuiet = store.screenLocked && !Settings.notificationsWhenLocked;
+        const quiet = (Settings.doNotDisturb || mirroringQuiet || lockedQuiet || isAppMuted(app) || (Settings.notificationsQuiet ?? []).includes(app)) && !urgent;
         if (quiet && notification.transient) return;
 
         notification.tracked = true;

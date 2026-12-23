@@ -1310,15 +1310,23 @@ Page {
             FormRow {
                 label: qsTr("Smooth images")
                 Switch {
-                    checked: Preferences.all.zoomSmoothImages ?? true
-                    onToggled: Preferences.set("zoomSmoothImages", !checked)
+                    checked: Preferences.all.zoomSmoothImages ?? Access.zoomSmoothImages
+                    onToggled: {
+                        const next = !checked;
+                        Preferences.set("zoomSmoothImages", next);
+                        Access.zoomSmoothImages = next;
+                    }
                 }
             }
             FormRow {
                 label: qsTr("Zoom follows keyboard focus")
                 Switch {
-                    checked: Preferences.all.zoomFollowFocus ?? false
-                    onToggled: Preferences.set("zoomFollowFocus", !checked)
+                    checked: Preferences.all.zoomFollowFocus ?? Access.zoomFollowFocus
+                    onToggled: {
+                        const next = !checked;
+                        Preferences.set("zoomFollowFocus", next);
+                        Access.zoomFollowFocus = next;
+                    }
                 }
             }
         }
@@ -1450,8 +1458,12 @@ Page {
             FormRow {
                 label: qsTr("Beep when a modifier key is set")
                 Switch {
-                    checked: Preferences.all.stickyKeysBeep ?? true
-                    onToggled: Preferences.set("stickyKeysBeep", !checked)
+                    checked: Preferences.all.stickyKeysBeep ?? Access.stickyKeysBeep
+                    onToggled: {
+                        const next = !checked;
+                        Preferences.set("stickyKeysBeep", next);
+                        Access.stickyKeysBeep = next;
+                    }
                 }
             }
             FormRow {
