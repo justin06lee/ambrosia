@@ -2,6 +2,9 @@
 
 #include <KService>
 
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -36,6 +39,20 @@ QVariantMap Apps::badges() const
         return {};
     }
     return QJsonDocument::fromJson(file.readAll()).object().toVariantMap();
+}
+
+void Apps::invokeKWin(const QString &shortcut) const
+{
+    if (shortcut.isEmpty()) {
+        return;
+    }
+    QDBusMessage call = QDBusMessage::createMethodCall(
+        QStringLiteral("org.kde.kglobalaccel"),
+        QStringLiteral("/component/kwin"),
+        QStringLiteral("org.kde.kglobalaccel.Component"),
+        QStringLiteral("invokeShortcut"));
+    call << shortcut;
+    QDBusConnection::sessionBus().asyncCall(call);
 }
 
 }

@@ -29,6 +29,10 @@ public:
     // 1; under 0 for none). The shell hears them say it and keeps what
     // shows in a file (shell/Badges.qml); this reads that file.
     Q_INVOKABLE QVariantMap badges() const;
+
+    // Invokes a named KWin global shortcut asynchronously (e.g. "Ambrosia App Windows"
+    // when ↑/↓ is pressed on an app in ⌘Tab to open App Exposé).
+    Q_INVOKABLE void invokeKWin(const QString &shortcut) const;
 };
 
 }
