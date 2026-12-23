@@ -148,7 +148,11 @@ void App::openUrl(const QString &url) const
     if (trimmed.isEmpty())
         return;
     const QUrl parsed = QUrl::fromUserInput(trimmed);
-    if (parsed.isValid())
+    static const QStringList allowed = {
+        QStringLiteral("http"), QStringLiteral("https"), QStringLiteral("mailto"),
+        QStringLiteral("tel"), QStringLiteral("webcal"), QStringLiteral("geo"),
+    };
+    if (parsed.isValid() && allowed.contains(parsed.scheme().toLower()))
         QDesktopServices::openUrl(parsed);
 }
 
@@ -431,11 +435,12 @@ bool App::takeNewReminder()
 QVariantMap App::readIcsFile(const QUrl &url) const
 {
     const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    const QFileInfo info(path);
     QFile file(path);
-    if (path.isEmpty() || !file.open(QIODevice::ReadOnly))
+    if (path.isEmpty() || !info.isFile() || info.size() > 16 * 1024 * 1024 || !file.open(QIODevice::ReadOnly))
         return {};
     return {
-        {QStringLiteral("name"), QFileInfo(path).completeBaseName()},
+        {QStringLiteral("name"), info.completeBaseName()},
         {QStringLiteral("text"), QString::fromUtf8(file.readAll())},
     };
 }
@@ -448,7 +453,11 @@ bool App::writeIcsFile(const QUrl &url, const QString &text) const
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    file.write(text.toUtf8());
+    const QByteArray bytes = text.toUtf8();
+    if (file.write(bytes) != bytes.size()) {
+        file.cancelWriting();
+        return false;
+    }
     return file.commit();
 }
 
