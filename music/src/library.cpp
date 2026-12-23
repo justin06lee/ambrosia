@@ -1002,8 +1002,9 @@ void Library::loadFavorites()
     QFile f(m_favoritesFile);
     if (!f.open(QIODevice::ReadOnly) || f.size() > (8 << 20))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(8 << 20));
-    if (!doc.isArray())
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(8 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray())
         return;
     m_favorites.clear();
     for (const QJsonValue &v : doc.array()) {

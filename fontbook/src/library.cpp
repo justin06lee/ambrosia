@@ -631,8 +631,9 @@ void Library::loadDisabled()
     const QByteArray raw = f.read(kMaxDisabledStoreBytes + 1);
     if (raw.size() > kMaxDisabledStoreBytes)
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(raw);
-    if (!doc.isObject())
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
         return;
     const QJsonObject obj = doc.object();
     for (auto it = obj.constBegin(); it != obj.constEnd(); ++it) {

@@ -44,7 +44,9 @@ App::App(const Options &options, QObject *parent)
         if (f.open(QIODevice::ReadOnly)) {
             static constexpr qint64 kMaxIcloudBytes = 1 << 20;
             const QByteArray raw = f.read(kMaxIcloudBytes + 1);
-            const QJsonObject obj = raw.size() <= kMaxIcloudBytes ? QJsonDocument::fromJson(raw).object() : QJsonObject{};
+            QJsonParseError err;
+            const QJsonDocument doc = raw.size() <= kMaxIcloudBytes ? QJsonDocument::fromJson(raw, &err) : QJsonDocument{};
+            const QJsonObject obj = (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
             if (obj.value(QStringLiteral("signedIn")).toBool(false)) {
                 const QString dn = obj.value(QStringLiteral("displayName")).toString().trimmed();
                 if (!dn.isEmpty())

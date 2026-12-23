@@ -97,7 +97,11 @@ QJSValue Watcher::ask(const QString &name, const QJSValueList &arguments)
 QList<QJsonObject> Watcher::snoozed() const
 {
     QList<QJsonObject> all;
-    const QJsonArray kept = QJsonDocument::fromJson(m_state.value(QStringLiteral("snoozed")).toString().toUtf8()).array();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(m_state.value(QStringLiteral("snoozed")).toString().toUtf8(), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isArray())
+        return all;
+    const QJsonArray kept = doc.array();
     for (const QJsonValue &each : kept)
         all.append(each.toObject());
     return all;

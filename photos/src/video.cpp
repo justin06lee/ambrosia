@@ -92,7 +92,11 @@ bool Video::probe(const QString &path, Facts &facts)
                                  QStringLiteral("stream=width,height,duration:stream_tags=rotate:stream_side_data=rotation:format=duration:format_tags=creation_time"),
                                  QStringLiteral("-of"), QStringLiteral("json"), path},
                                 10000);
-    const QJsonObject all = QJsonDocument::fromJson(said).object();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(said, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return false;
+    const QJsonObject all = doc.object();
     const QJsonArray streams = all.value(QLatin1String("streams")).toArray();
     if (streams.isEmpty())
         return false;
@@ -143,7 +147,11 @@ bool Video::rotate(const QString &path, bool left)
                                  QStringLiteral("-of"), QStringLiteral("json"), path},
                                 10000);
     int cur = 0;
-    const QJsonArray streams = QJsonDocument::fromJson(said).object().value(QLatin1String("streams")).toArray();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(said, &err);
+    const QJsonArray streams = (err.error == QJsonParseError::NoError && doc.isObject())
+        ? doc.object().value(QLatin1String("streams")).toArray()
+        : QJsonArray{};
     if (!streams.isEmpty()) {
         const QJsonObject stream = streams.first().toObject();
         double rot = stream.value(QLatin1String("tags")).toObject().value(QLatin1String("rotate")).toString().toDouble();
