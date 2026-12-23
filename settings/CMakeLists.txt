@@ -26,8 +26,9 @@ qt_add_executable(ambrosia-settings
 target_compile_definitions(ambrosia-settings PRIVATE SETTINGS_VERSION="${PROJECT_VERSION}")
 set_source_files_properties(qml/Look.qml qml/Panes.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 # The About panel every app of ours shows, from one source (../kit).
+# Aliased to AboutPanel so it never collides with C++ singleton `About` (General › About).
 set_source_files_properties(../kit/AboutWindow.qml PROPERTIES QT_RESOURCE_ALIAS AboutWindow.qml)
-set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS About.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS AboutPanel.qml QT_QML_SINGLETON_TYPE TRUE)
 # The Colors panel (../kit; screencolor.h is the eyedropper).
 set_source_files_properties(../kit/ColorPanel.qml PROPERTIES QT_RESOURCE_ALIAS ColorPanel.qml)
 set_source_files_properties(../kit/Colors.qml PROPERTIES QT_RESOURCE_ALIAS Colors.qml QT_QML_SINGLETON_TYPE TRUE)

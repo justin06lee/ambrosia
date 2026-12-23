@@ -674,8 +674,11 @@ Window {
     }
     function openAddHoliday() {
         addHolidaySheet.open((region) => {
-            if (region)
-                Store.createCalendar(region + " Holidays", "#ff3b30");
+            if (region) {
+                const id = addCalendar(region + " Holidays", "#ff3b30");
+                sidebarShown = true;
+                listChosen = id;
+            }
         });
     }
     function openResendInvitations(people, cb) {
