@@ -538,6 +538,7 @@ Item {
                         }
                         if (command && event.key === Qt.Key_Period) {
                             if (panel.tonePopup) panel.tonePopup = null;
+                            else if (text !== "") text = "";
                             else Popups.close();
                             break;
                         }
@@ -880,6 +881,8 @@ Item {
         Item {
             width: 18.5
             height: strip.height
+            Accessible.role: Accessible.Button
+            Accessible.name: panel.symbolsMode ? "Show Emoji" : "Show Symbols"
             Rectangle {
                 anchors.centerIn: parent
                 width: 26
@@ -949,6 +952,8 @@ Item {
                     readonly property string variant: panel.tonePopup ? panel.applyTone(panel.tonePopup.base, modelData) : ""
                     width: 34
                     height: 34
+                    Accessible.role: Accessible.Button
+                    Accessible.name: panel.tonePopup ? (panel.tonePopup.name + " " + toneCell.variant) : toneCell.variant
 
                     Rectangle {
                         anchors.fill: parent
