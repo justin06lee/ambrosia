@@ -14,6 +14,7 @@
 #include <QDBusInterface>
 #include <QDBusMessage>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QStandardPaths>
 #include <QtEndian>
@@ -37,8 +38,16 @@ QString nameOf(const OutputPtr &output)
 {
     if (output->type() == Output::Panel)
         return QStringLiteral("Built-in Display");
-    const QString model = output->edid() ? output->edid()->name().trimmed() : QString();
-    return model.isEmpty() ? QStringLiteral("Display") : model;
+    if (output->edid()) {
+        const QString model = output->edid()->name().trimmed();
+        if (!model.isEmpty())
+            return model;
+        const QString vendor = output->edid()->vendor().trimmed();
+        if (!vendor.isEmpty())
+            return vendor + QStringLiteral(" Display");
+    }
+    const QString port = output->name().trimmed();
+    return port.isEmpty() ? QStringLiteral("Display") : port;
 }
 
 QString hertz(float rate)
@@ -72,14 +81,18 @@ QString profileName(const QString &path)
     const quint32 tags = u32(128);
     for (quint32 i = 0; i < tags && i < 256; ++i) {
         const qsizetype entry = 132 + 12 * i;
+        if (entry + 12 > icc.size())
+            break;
         if (icc.mid(entry, 4) != "desc")
             continue;
         const qsizetype at = u32(entry + 4);
+        if (at <= 0 || at + 12 > icc.size())
+            break;
         if (icc.mid(at, 4) == "desc") {
             const QString text = QString::fromLatin1(icc.mid(at + 12, u32(at + 8))).trimmed().remove(QChar(0));
             if (!text.isEmpty())
                 return text;
-        } else if (icc.mid(at, 4) == "mluc" && u32(at + 8) > 0) {
+        } else if (icc.mid(at, 4) == "mluc" && u32(at + 8) > 0 && at + 28 <= icc.size()) {
             const QByteArray utf16 = icc.mid(at + u32(at + 24), u32(at + 20));
             QString text;
             for (qsizetype c = 0; c + 1 < utf16.size(); c += 2)
@@ -92,7 +105,7 @@ QString profileName(const QString &path)
     return QFileInfo(path).completeBaseName();
 }
 
-// ICC profiles installed for anyone or for this user, by name.
+// ICC profiles installed for anyone or for this user (including colord/subdirectories), by name.
 QVariantList iccProfiles()
 {
     QStringList dirs = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("icc"), QStandardPaths::LocateDirectory);
@@ -100,10 +113,15 @@ QVariantList iccProfiles()
     QVariantList profiles;
     QSet<QString> seen;
     for (const QString &dir : std::as_const(dirs)) {
-        for (const QFileInfo &file : QDir(dir).entryInfoList({QStringLiteral("*.icc"), QStringLiteral("*.icm")}, QDir::Files)) {
-            if (seen.contains(file.canonicalFilePath()))
+        if (!QFileInfo(dir).isDir())
+            continue;
+        QDirIterator it(dir, {QStringLiteral("*.icc"), QStringLiteral("*.icm")}, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QFileInfo file(it.next());
+            const QString canon = file.canonicalFilePath();
+            if (canon.isEmpty() || seen.contains(canon))
                 continue;
-            seen.insert(file.canonicalFilePath());
+            seen.insert(canon);
             profiles.append(QVariantMap{{QStringLiteral("id"), file.absoluteFilePath()}, {QStringLiteral("name"), profileName(file.absoluteFilePath())}});
         }
     }
@@ -177,19 +195,35 @@ void Displays::readBrightness()
                           {QStringLiteral("max"), max},
                           {QStringLiteral("value"), display.property("Brightness").toInt() / double(max)}});
     }
+    QList<OutputPtr> unmatchedExternal;
     for (const OutputPtr &output : m_config->outputs()) {
         if (!output->isConnected() || !output->isEnabled())
             continue;
         const bool builtIn = output->type() == Output::Panel;
         const QString model = output->edid() ? output->edid()->name().trimmed() : QString();
+        bool matched = false;
         for (auto it = unclaimed.begin(); it != unclaimed.end(); ++it) {
             const bool internal = it->value(QStringLiteral("internal")).toBool();
-            if (builtIn ? internal : (!internal && !model.isEmpty() && it->value(QStringLiteral("label")).toString().contains(model))) {
+            if (builtIn ? internal : (!internal && !model.isEmpty() && it->value(QStringLiteral("label")).toString().contains(model, Qt::CaseInsensitive))) {
                 m_brightness.insert(output->id(), *it);
                 unclaimed.erase(it);
+                matched = true;
                 break;
             }
         }
+        if (!matched && !builtIn)
+            unmatchedExternal.append(output);
+    }
+    // Single external monitor with a single unclaimed DDC/CI brightness device: pair them
+    // even when PowerDevil's display label differs slightly from EDID product name.
+    if (unmatchedExternal.size() == 1) {
+        QList<QVariantMap> externalBright;
+        for (const QVariantMap &b : std::as_const(unclaimed)) {
+            if (!b.value(QStringLiteral("internal")).toBool())
+                externalBright.append(b);
+        }
+        if (externalBright.size() == 1)
+            m_brightness.insert(unmatchedExternal.first()->id(), externalBright.first());
     }
     refresh();
 }
