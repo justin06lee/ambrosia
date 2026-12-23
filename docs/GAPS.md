@@ -510,12 +510,15 @@ it is a copy.
     both ways. Since later rounds the Downloads stack also supports curved Fan
     view (`StackFan.qml`, `Fan`/`Grid`/`Automatic`), Sort By (`Name`/`Date
     Added`/`Kind`), Display as (`Folder`/`Stack`), its full right-click menu,
-    and dragging files straight out of the stack (`Drag.Automatic`). Still
-    missing: minimized windows in the Dock (KWin gives the
-    shell no picture of a window: no capture protocol a Wayland client
-    of its may use); no suggested apps (a Mac's come from Siri and
-    Handoff); recent apps can't be put in an order of one's own;
-    Firefox says no count of its own.
+    and dragging files straight out of the stack (`Drag.Automatic`). Since
+    round 1832 minimized windows also appear in the Dock's right section (with
+    app-icon badges and Show/Close/Quit menus) when "Minimize windows into
+    application icon" is off, and since round 1870 users can pin any custom
+    folder (`Settings.dockFolders`) beside Downloads as a full Dock Stack.
+    Still missing: live window thumbnail previews on minimized Dock tiles
+    (KWin gives the shell no capture protocol for minimized windows); no
+    suggested apps (a Mac's come from Siri and Handoff); recent apps can't be
+    put in an order of one's own; Firefox says no count of its own.
 12. **Tiling: the preview, the margins and the green light's menu are ours, seen on KWin.**
     Since round 17 a window dragged to a screen's edge shows where it will
     land as a rounded pane of glass a little inside the place, as a Mac

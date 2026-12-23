@@ -578,6 +578,16 @@ Item {
             entries.push({ text: "Open With", submenu: () => openWithRows });
         if (isImg && one !== "")
             entries.push({ text: "Set Desktop Picture", action: () => FileKinds.setDesktopPicture(one) });
+        if (mime === "inode/directory" && one !== "") {
+            const pinned = Array.from(Settings.dockFolders ?? []).includes(one);
+            entries.push({
+                text: pinned ? "Remove from Dock" : "Add to Dock",
+                action: () => {
+                    const cur = Array.from(Settings.dockFolders ?? []);
+                    Settings.dockFolders = cur.includes(one) ? cur.filter(p => p !== one) : cur.concat([one]);
+                }
+            });
+        }
         if ((isImg || isPdf) && one !== "")
             entries.push({ text: "Markup in Preview", action: () => Session.run(["ambrosia-preview", "--markup", one]) });
         entries.push(
