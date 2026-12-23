@@ -3286,7 +3286,7 @@ describe("QML runtime hygiene", () => {
                 missing.push(`${sf} missing Settings.uiSoundEffects gating`);
         }
         const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
-        if (!ncQml.includes("toISOString()") || !ncQml.includes('f"{path}.{os.getpid()}.tmp"'))
+        if (!ncQml.includes("toISOString()") || !ncQml.includes('f".{os.path.basename(path)}.{os.getpid()}.tmp"'))
             missing.push("shell/NotificationCenter.qml missing UTC COMPLETED timestamp or PID-scoped atomic tmp");
 
         // R2364–R2366: Preview EditProvider, Settings C++ backends & Watch daemons
@@ -3785,7 +3785,7 @@ describe("QML runtime hygiene", () => {
         // R2411–R2414: Shell process/prototype/symlink/XDG hardening
         if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("out=$(mktemp /tmp/ambrosia-note-XXXXXX.txt) || exit 1"))
             missing.push("shell/MenuBar.qml missing fixed mktemp template");
-        if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes('tmp="$c.$$.tmp"'))
+        if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes('tmp="$(dirname "$c")/.weather.$$.tmp"'))
             missing.push("shell/NotificationCenter.qml missing PID-scoped weather temp file");
         if (!readFileSync(join(ROOT, "shell/Session.qml"), "utf8").includes('IFS=$(printf "\\\\r\\\\n."); IFS=${IFS%.}'))
             missing.push("shell/Session.qml missing newline-preserving IFS in pasteFiles");
