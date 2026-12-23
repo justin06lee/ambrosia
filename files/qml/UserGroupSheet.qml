@@ -16,6 +16,7 @@ Item {
 
     property string promptText: "Enter the name of the group you want to add:"
     property string valueText: ""
+    onValueTextChanged: if (nameInput.text !== valueText) nameInput.text = valueText
     property bool isGroup: false
     property var onAccept: null
 

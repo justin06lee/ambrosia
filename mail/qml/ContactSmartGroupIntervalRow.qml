@@ -14,6 +14,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property string countText: ""
+    onCountTextChanged: if (countInput.text !== countText) countInput.text = countText
     property string unitText: "days"
 
     readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
@@ -25,6 +26,7 @@ Rectangle {
         x: 3; y: 1; width: 149; height: 26; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
+            id: countInput
             x: 6; y: 0; width: parent.width - 12; height: parent.height
             text: root.countText; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: TextInput.AlignVCenter

@@ -27,6 +27,7 @@ Item {
     // 0 = Striped (RAID 0), 1 = Mirrored (RAID 1), 2 = Concatenated (JBOD)
     property int raidType: 0
     property string volumeName: ""
+    onVolumeNameChanged: if (nameInput.text !== volumeName) nameInput.text = volumeName
     property string selectedFormat: "APFS"
     property var formatOptions: ["APFS", "APFS (Encrypted)", "ext4", "exFAT", "MS-DOS (FAT32)"]
     property string typeValue: raidType === 0 ? "Striped (RAID 0)" : raidType === 1 ? "Mirrored (RAID 1)" : "Concatenated (JBOD)"

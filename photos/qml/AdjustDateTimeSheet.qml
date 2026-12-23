@@ -25,6 +25,7 @@ Item {
     property string deltaText: "The original photos will be adjusted by 1 minute."
     property string timeZoneText: matchNib ? "Button" : "UTC+09:00 — Asia/Seoul"
     property string closestCity: ""
+    onClosestCityChanged: if (cityInput.text !== closestCity) cityInput.text = closestCity
     property int selectedBand: 21 // UTC+9 default
     property bool cityMenuOpen: false
 

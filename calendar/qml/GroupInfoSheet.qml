@@ -21,7 +21,9 @@ Item {
 
     property string groupTitle: "Group"
     property string groupName: ""
+    onGroupNameChanged: if (nameInput.text !== groupName) nameInput.text = groupName
     property string groupDescription: ""
+    onGroupDescriptionChanged: if (descEdit.text !== groupDescription) descEdit.text = groupDescription
     property var onSave: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"

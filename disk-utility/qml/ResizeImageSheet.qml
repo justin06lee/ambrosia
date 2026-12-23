@@ -17,6 +17,7 @@ Item {
     property bool sizeSelected: false
     property alias cardItem: card
     property string sizeText: ""
+    onSizeTextChanged: if (sizeInput.text !== sizeText) sizeInput.text = sizeText
     property string unit: "GB"
     property var units: ["KB", "MB", "GB", "TB"]
     property bool unitMenuOpen: false
