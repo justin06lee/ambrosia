@@ -172,6 +172,8 @@ Item {
 
     function answer(password) {
         if (open) {
+            pending = "";
+            held = false;
             Qt.quit();
         } else if (asked) {
             asked = false;
@@ -210,6 +212,9 @@ Item {
             authenticator.startAuthenticating();
         }
         function onSucceeded() {
+            lock.pending = "";
+            lock.held = false;
+            lock.asked = false;
             // Ends what is still asking, so nothing times out behind us.
             authenticator.stopAuthenticating();
             if (authenticator.hadPrompt) {
@@ -274,12 +279,13 @@ Item {
     ListModel {
         id: userModel
         readonly property int lastIndex: 0
-        readonly property string lastUser: kscreenlocker_userName
+        readonly property string lastUser: typeof kscreenlocker_userName === "string" ? kscreenlocker_userName : ""
         Component.onCompleted: {
+            const uname = typeof kscreenlocker_userName === "string" ? kscreenlocker_userName : "";
             const img = typeof kscreenlocker_userImage === "string" ? kscreenlocker_userImage : "";
             append({
-                name: kscreenlocker_userName,
-                realName: kscreenlocker_userName,
+                name: uname,
+                realName: uname,
                 icon: img === "" ? ""
                     : img.startsWith("file://") ? img
                     : "file://" + img.split("/").map(encodeURIComponent).join("/"),
@@ -364,7 +370,7 @@ Item {
                 text: lock.prefFocusLabel
                 color: Qt.rgba(1, 1, 1, 0.94)
                 font.family: Theme.uiFont
-                font.pixelSize: Math.round(12 * focusPill.u)
+                font.pixelSize: Math.max(1, Math.round(12 * focusPill.u))
                 font.weight: Font.Medium
             }
         }
@@ -414,7 +420,7 @@ Item {
                 text: lock.liveTimerLabel
                 color: Qt.rgba(1, 1, 1, 0.84)
                 font.family: Theme.uiFont
-                font.pixelSize: Math.round(12 * timerPill.u)
+                font.pixelSize: Math.max(1, Math.round(12 * timerPill.u))
                 font.weight: Font.Medium
             }
             Text {
@@ -422,7 +428,7 @@ Item {
                 text: lock.formatTimer(lock.liveTimerRemaining) + (lock.liveTimerPaused ? " · Paused" : "")
                 color: "#ffb340"
                 font.family: Theme.uiFont
-                font.pixelSize: Math.round(12 * timerPill.u)
+                font.pixelSize: Math.max(1, Math.round(12 * timerPill.u))
                 font.weight: Font.DemiBold
                 font.features: ({ "tnum": 1 })
             }
@@ -499,6 +505,7 @@ Item {
                         const u = String(model.artUrl || "");
                         return /^(?:https?|file):\/\//i.test(u) ? u : "";
                     }
+                    sourceSize: Qt.size(Math.max(1, Math.round(88 * mediaCard.u)), Math.max(1, Math.round(88 * mediaCard.u)))
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     visible: status === Image.Ready

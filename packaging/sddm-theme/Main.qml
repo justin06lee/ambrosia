@@ -39,7 +39,7 @@ Item {
 
     // Night from six to six, unless theme.conf says which.
     property date now: new Date()
-    readonly property string appearance: config.appearance || "auto"
+    readonly property string appearance: (typeof config !== "undefined" && config && config.appearance) ? config.appearance : "auto"
     readonly property bool night: appearance === "dark"
         || (appearance !== "light" && (now.getHours() < 6 || now.getHours() >= 18))
     Binding { target: Theme; property: "dark"; value: root.night }
@@ -104,6 +104,7 @@ Item {
         function onLoginSucceeded() {
             root.failedAttempts = 0;
             root.hintRevealed = false;
+            password.text = "";
             leave.start();
         }
     }
@@ -223,11 +224,11 @@ Item {
         id: picture
         anchors.fill: parent
         visible: !root.lockScreen
-        source: root.lockScreen ? "" : config.background
+        source: root.lockScreen ? "" : ((typeof config !== "undefined" && config && config.background) ? config.background : "")
             || "/usr/share/ambrosia/wallpapers/" + (root.night ? "nectar-night.png" : "nectar-day.png")
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        sourceSize: Qt.size(root.width, root.height)
+        sourceSize: Qt.size(Math.max(1, Math.round(root.width)), Math.max(1, Math.round(root.height)))
         opacity: status === Image.Ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: root.reduceMotion ? 0 : Theme.fade.slow } }
     }
@@ -766,7 +767,7 @@ Item {
                     anchors.fill: parent
                     anchors.margins: -Theme.space.s2 * root.u
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.sessionIndex = (root.sessionIndex + 1) % sessions.count
+                    onClicked: if (sessions.count > 0) root.sessionIndex = (root.sessionIndex + 1) % sessions.count
                 }
             }
         }

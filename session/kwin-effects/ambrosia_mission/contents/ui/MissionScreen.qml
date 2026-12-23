@@ -64,6 +64,8 @@ Item {
         const W = Math.max(200, area.width - 2 * m);
         const H = Math.max(200, area.height - 2 * m);
         const halfW = Math.floor((W - m) / 2);
+        if (leftWin.fullScreen) leftWin.fullScreen = false;
+        if (rightWin.fullScreen) rightWin.fullScreen = false;
         if (leftWin.setMaximize) leftWin.setMaximize(false, false);
         if (rightWin.setMaximize) rightWin.setMaximize(false, false);
         leftWin.frameGeometry = Qt.rect(Math.round(x0), Math.round(y0), halfW, Math.round(H));
@@ -494,7 +496,7 @@ Item {
                         TapHandler {
                             acceptedButtons: Qt.MiddleButton
                             gesturePolicy: TapHandler.ReleaseWithinBounds
-                            onTapped: cell.window.closeWindow()
+                            onTapped: if (cell.window && !cell.window.deleted) cell.window.closeWindow()
                         }
 
                         // Carried onto a desktop in the strip (or onto + to create a
@@ -520,21 +522,22 @@ Item {
                                 view.splitTargetIndex = -1;
                                 const at = centroid.scenePosition;
                                 if (bar.isOverPlus(at.x - bar.x, at.y - bar.y)) {
+                                    if (!cell.window || cell.window.deleted) return;
                                     KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "");
                                     const created = KWin.Workspace.desktops[KWin.Workspace.desktops.length - 1];
-                                    if (created)
+                                    if (created && !cell.window.deleted)
                                         cell.window.desktops = [created];
                                     return;
                                 }
                                 const row = bar.indexAt(at.x - bar.x, at.y - bar.y);
                                 const desktop = row >= 0 ? KWin.Workspace.desktops[row] : null;
-                                if (desktop && desktop !== KWin.Workspace.currentDesktop) {
+                                if (desktop && desktop !== KWin.Workspace.currentDesktop && cell.window && !cell.window.deleted) {
                                     cell.window.desktops = [desktop];
                                     return;
                                 }
-                                if (targetIdx >= 0) {
+                                if (targetIdx >= 0 && cell.window && !cell.window.deleted) {
                                     const other = cells.itemAt(targetIdx);
-                                    if (other && other.wanted && other.window)
+                                    if (other && other.wanted && other.window && !other.window.deleted)
                                         view.enterSplitView(other.window, cell.window);
                                 }
                             }
@@ -596,7 +599,7 @@ Item {
             const wins = KWin.Workspace.windowList();
             for (let i = 0; i < wins.length; i++) {
                 const w = wins[i];
-                if (!w || w.onAllDesktops || !w.desktops || w.desktops.length === 0)
+                if (!w || w.deleted || w.onAllDesktops || !w.desktops || w.desktops.length === 0)
                     continue;
                 const mapped = w.desktops.map(d => destForOld.get(d) ?? d);
                 w.desktops = mapped;
@@ -638,7 +641,7 @@ Item {
         shot: Item {
             id: small
 
-            readonly property QtObject desktop: parent ? parent.entry.desktop : null
+            readonly property QtObject desktop: (parent && parent.entry) ? parent.entry.desktop : null
 
             Item {
                 width: view.width

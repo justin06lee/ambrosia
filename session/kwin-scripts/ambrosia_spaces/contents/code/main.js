@@ -45,14 +45,15 @@ function enter(window) {
     const id = String(window.internalId);
     if (spaces.has(id) || !window.normalWindow) return;
     const everywhere = window.onAllDesktops;
-    const from = !everywhere && window.desktops.length > 0 ? window.desktops[0] : workspace.currentDesktop;
+    const from = !everywhere && window.desktops && window.desktops.length > 0 ? window.desktops[0] : workspace.currentDesktop;
     if (!from) return;
     // Full screen on a Space already: nothing to make.
     if (spaceOf(from)) return;
     // On one of ours that this run of the script didn't make (the script
     // started again with the window up): it is the window's own still.
     if (String(from.name).endsWith(mark)) {
-        spaces.set(id, { space: from, from: workspace.desktops[0], everywhere: false, window: window });
+        const baseDesk = (workspace.desktops && workspace.desktops.length > 0) ? workspace.desktops[0] : from;
+        spaces.set(id, { space: from, from: baseDesk, everywhere: false, window: window });
         return;
     }
     const at = workspace.desktops.length;
@@ -139,7 +140,7 @@ function watch(window) {
     // Opened while a full-screen Space is shown, and not that app's: to
     // the desktop the Space was made from.
     const shown = spaceOf(workspace.currentDesktop);
-    if (shown && shown.window && !shown.window.deleted && !window.onAllDesktops && !sameApp(window, shown.window) && window.desktops.indexOf(shown.space) >= 0) {
+    if (shown && shown.window && !shown.window.deleted && !window.onAllDesktops && !sameApp(window, shown.window) && window.desktops && window.desktops.indexOf(shown.space) >= 0) {
         const all = workspace.desktops;
         const back = all.indexOf(shown.from) >= 0 ? shown.from : (all.find(d => d !== shown.space) || all[0]);
         if (back) {

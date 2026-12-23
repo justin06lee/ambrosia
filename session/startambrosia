@@ -37,10 +37,10 @@ if [ -r /usr/share/ambrosia/mac-names ]; then
       for dir in $data_dirs; do
         [ -n "$dir" ] && [ -r "$dir/$kind/$id.desktop" ] || continue
         # The name in the entry's own group; an action's name is its own.
-        awk -v name="$name" '
+        AMB_NAME="$name" awk '
           /^\[/ { main = ($0 == "[Desktop Entry]") }
           main && /^Name\[/ { next }
-          main && /^Name=/ { print "Name=" name; next }
+          main && /^Name=/ { print "Name=" ENVIRON["AMB_NAME"]; next }
           main && /^X-KDE-Shortcuts=/ && /Ctrl\+Alt\+/ { next }
           { print }' "$dir/$kind/$id.desktop" > "$next/$kind/$id.desktop"
         break
