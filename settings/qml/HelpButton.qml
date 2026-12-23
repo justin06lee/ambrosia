@@ -15,8 +15,33 @@ Rectangle {
     height: Look.help
     radius: width / 2
     color: area.pressed ? Theme.color.fill.primary : Look.helpFace
+    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+    border.color: Theme.increaseContrast ? (Look.dark ? "#8e8c8a" : "#636366") : (Look.dark ? "#5a5856" : "#b8b8bc")
+    activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: "Help"
+
+    function activate() {
+        button.clicked();
+        const win = button.Window.window;
+        if (win && typeof win.showHelp === "function")
+            win.showHelp(button.topic);
+    }
+    Keys.onSpacePressed: activate()
+    Keys.onReturnPressed: activate()
+    Keys.onEnterPressed: activate()
+
+    Rectangle {
+        visible: button.activeFocus
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: height / 2
+        color: "transparent"
+        border.width: 2.5
+        border.color: Theme.accentName === "blue"
+            ? (Look.dark ? "#286d9b" : "#97b7fb")
+            : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
+    }
 
     Glyph {
         anchors.centerIn: parent
@@ -27,11 +52,6 @@ Rectangle {
     MouseArea {
         id: area
         anchors.fill: parent
-        onClicked: {
-            button.clicked();
-            const win = button.Window.window;
-            if (win && typeof win.showHelp === "function")
-                win.showHelp(button.topic);
-        }
+        onClicked: button.activate()
     }
 }

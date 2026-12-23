@@ -24,6 +24,20 @@ Item {
     Accessible.checkable: true
     Accessible.checked: checked
     Keys.onSpacePressed: toggled()
+    Keys.onReturnPressed: toggled()
+    Keys.onEnterPressed: toggled()
+
+    Rectangle {
+        visible: control.activeFocus
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: height / 2
+        color: "transparent"
+        border.width: 2.5
+        border.color: Theme.accentName === "blue"
+            ? (Look.dark ? "#286d9b" : "#97b7fb")
+            : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
+    }
 
     Rectangle {
         anchors.fill: parent
