@@ -1331,6 +1331,8 @@ Window {
                   if (Prefs.hasCustomFavorite(u)) Prefs.removeCustomFavorite(u);
                   else Prefs.addCustomFavorite(u);
               } },
+            { text: App.isInDock(folder.urlAt(shownRow)) ? "Remove from Dock" : "Add to Dock",
+              run: () => App.toggleDockFolder(folder.urlAt(shownRow)) },
         ] : [], [
             { text: "Open With", enabled: !inTrash, submenu: () => openWithEntries() },
         ], selectedCount === 1 && !isPanel && isPackage(shownRow) ? [
@@ -1379,6 +1381,11 @@ Window {
         const target = (selectedCount === 1 && folder.isDirAt(shownRow)) ? folder.urlAt(shownRow) : (local ? url : Qt.url(""));
         if (target.toString().startsWith("file://"))
             Prefs.addCustomFavorite(target);
+    }
+    function addToDock() {
+        const target = (selectedCount === 1 && folder.isDirAt(shownRow)) ? folder.urlAt(shownRow) : (local ? url : Qt.url(""));
+        if (target.toString().startsWith("file://"))
+            App.toggleDockFolder(target);
     }
     function sidebarPlaceMenu(placeItem, x, y) {
         if (!placeItem || placeItem.url === undefined)

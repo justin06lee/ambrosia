@@ -122,6 +122,9 @@ public:
     Q_INVOKABLE void markup(const QUrl &url);
     // Set Desktop Picture: updates Ambrosia's live wallpaper in settings.json.
     Q_INVOKABLE bool setDesktopPicture(const QUrl &url) const;
+    // Pin or unpin a local folder as a live Dock Stack in settings.json (`dockFolders`).
+    Q_INVOKABLE bool isInDock(const QUrl &url) const;
+    Q_INVOKABLE bool toggleDockFolder(const QUrl &url) const;
     // Get Info (⌘I): the item's Info window, brought forward if it's open.
     Q_INVOKABLE void openInfo(const QUrl &url);
     // An Open or Save panel (Portal): a Finder window with `panel` set, not
