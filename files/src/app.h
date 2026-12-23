@@ -118,6 +118,8 @@ public:
     Q_INVOKABLE void share(const QString &id);
     // Quick Look's Markup: the picture in Preview with its Markup toolbar.
     Q_INVOKABLE void markup(const QUrl &url);
+    // Set Desktop Picture: updates Ambrosia's live wallpaper in settings.json.
+    Q_INVOKABLE bool setDesktopPicture(const QUrl &url) const;
     // Get Info (⌘I): the item's Info window, brought forward if it's open.
     Q_INVOKABLE void openInfo(const QUrl &url);
     // An Open or Save panel (Portal): a Finder window with `panel` set, not

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../kit/speech.h"
+
 #include <QColor>
 #include <QObject>
 #include <QQuickWindow>
@@ -7,7 +9,6 @@
 #include <QtQml/qqmlregistration.h>
 
 class QNetworkAccessManager;
-class QProcess;
 
 class QQmlEngine;
 class QJSEngine;
@@ -89,5 +90,5 @@ private:
     double m_ratesAt = 0;
     double m_askedAt = 0;
     QNetworkAccessManager *m_network = nullptr;
-    QProcess *m_speech = nullptr;
+    KitSpeech m_speech{this, [](bool) {}};
 };

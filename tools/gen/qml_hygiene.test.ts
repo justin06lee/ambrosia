@@ -273,6 +273,11 @@ describe("QML runtime hygiene", () => {
             expect(mb).toContain("Stop Speaking");
             expect(readFileSync(join(ROOT, app, "src/app.h"), "utf8")).toContain("kit/speech.h");
         }
+        expect(readFileSync(join(ROOT, "calculator/src/app.h"), "utf8")).toContain("kit/speech.h");
+        for (const app of ["files", "photos", "preview-app"]) {
+            expect(readFileSync(join(ROOT, app, "src/app.cpp"), "utf8")).toContain("kit/wallpaper.h");
+            expect(readFileSync(join(ROOT, app, "src/app.h"), "utf8")).toContain("setDesktopPicture(");
+        }
         const emptyClicks: string[] = [];
         for (const file of collectQml(join(ROOT, "settings/qml")).filter(f => f.endsWith("Page.qml"))) {
             const src = readFileSync(file, "utf8");

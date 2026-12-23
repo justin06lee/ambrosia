@@ -5,6 +5,7 @@
 #include "../../kit/recents.h"
 #include "../../kit/resume.h"
 #include "../../kit/alert.h"
+#include "../../kit/wallpaper.h"
 #include "edits.h"
 #include "info.h"
 #include "shadow.h"
@@ -1646,6 +1647,11 @@ void App::reveal(const QUrl &file) const
         QStringLiteral("ShowItems"));
     call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
     QDBusConnection::sessionBus().asyncCall(call);
+}
+
+bool App::setDesktopPicture(const QUrl &file) const
+{
+    return kitSetDesktopPicture(file);
 }
 
 QStringList App::urls(const QStringList &arguments)

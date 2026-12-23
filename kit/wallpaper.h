@@ -1,0 +1,62 @@
+// Shared macOS "Set Desktop Picture" helper for Ambrosia native apps.
+// Atomically updates ~/.config/ambrosia/settings.json (`wallpaper` and
+// `wallpaperRecent`, max 12 entries), which the shell's Settings singleton
+// watches and applies live.
+#pragma once
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
+#include <QStandardPaths>
+#include <QString>
+#include <QUrl>
+
+inline bool kitSetDesktopPicture(const QString &filePath)
+{
+    const QFileInfo info(filePath);
+    if (filePath.isEmpty() || !info.exists() || !info.isFile())
+        return false;
+    const QString canonical = info.canonicalFilePath();
+    const QString path = canonical.isEmpty() ? info.absoluteFilePath() : canonical;
+
+    const QString settingsPath =
+        QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/settings.json");
+    QDir().mkpath(QFileInfo(settingsPath).path());
+
+    QJsonObject obj;
+    {
+        QFile in(settingsPath);
+        if (in.open(QIODevice::ReadOnly))
+            obj = QJsonDocument::fromJson(in.readAll()).object();
+    }
+
+    QJsonArray recent;
+    recent.append(path);
+    const QJsonArray prev = obj.value(QStringLiteral("wallpaperRecent")).toArray();
+    for (const QJsonValue &v : prev) {
+        const QString s = v.toString();
+        if (!s.isEmpty() && s != path && recent.size() < 12)
+            recent.append(s);
+    }
+    obj.insert(QStringLiteral("wallpaper"), path);
+    obj.insert(QStringLiteral("wallpaperRecent"), recent);
+
+    QSaveFile out(settingsPath);
+    if (!out.open(QIODevice::WriteOnly))
+        return false;
+    if (out.write(QJsonDocument(obj).toJson()) < 0)
+        return false;
+    return out.commit();
+}
+
+inline bool kitSetDesktopPicture(const QUrl &url)
+{
+    if (!url.isValid())
+        return false;
+    return kitSetDesktopPicture(url.isLocalFile() ? url.toLocalFile() : url.toString());
+}

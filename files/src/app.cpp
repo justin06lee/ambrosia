@@ -1,6 +1,7 @@
 #include "app.h"
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
+#include "../../kit/wallpaper.h"
 #include "format.h"
 #include "../../kit/alert.h"
 #include "../../kit/resume.h"
@@ -617,6 +618,11 @@ void App::openWith(const QList<QUrl> &urls, const QString &id)
     job->setUrls(urls);
     job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
     job->start();
+}
+
+bool App::setDesktopPicture(const QUrl &url) const
+{
+    return kitSetDesktopPicture(url);
 }
 
 void App::Trash(const QStringList &urls)

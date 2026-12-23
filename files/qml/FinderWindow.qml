@@ -1285,6 +1285,8 @@ Window {
             { text: one !== "" ? "Copy “" + one + "” as Pathname" : "Copy " + selectedCount + " Items as Pathnames", run: () => copyPathnames() },
         ].concat(local && localItems && !inTrash ? [
             { text: "New Folder with Selection (" + selectedCount + (selectedCount === 1 ? " Item)" : " Items)"), run: () => newFolderWithSelection() },
+        ] : [], selectedCount === 1 && localItems && !inTrash && FileOps.pictures(selectedUrls()) ? [
+            { text: "Set Desktop Picture", run: () => App.setDesktopPicture(selectedUrls()[0]) },
         ] : [], localItems && !inTrash ? [
             { text: "Share", submenu: () => shareItems(selectedUrls()) },
         ] : [], localItems ? [
