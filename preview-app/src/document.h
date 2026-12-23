@@ -5,6 +5,7 @@
 #include <QObject>
 #include <QPointF>
 #include <QRectF>
+#include <QRecursiveMutex>
 #include <QString>
 #include <QTimer>
 #include <QUrl>
@@ -113,6 +114,7 @@ private:
 
     QUrl m_source;
     QString m_id;
+    std::shared_ptr<QRecursiveMutex> m_lock;
     std::shared_ptr<QPdfDocument> m_document;
     QPdfSearchModel *m_search = nullptr;
     QVariantList m_pageSizes;

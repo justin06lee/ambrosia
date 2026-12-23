@@ -5,6 +5,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QLocale>
+#include <QMutexLocker>
 #include <QPdfBookmarkModel>
 #include <QPdfDocument>
 #include <QPdfLink>
@@ -25,13 +26,14 @@ int s_next = 1;
 Document::Document(QObject *parent)
     : QObject(parent)
     , m_id(QString::number(s_next++))
+    , m_lock(std::make_shared<QRecursiveMutex>())
     // A page still being drawn on the image thread may hold the last
     // reference: the document is deleted on its own thread either way.
     , m_document(new QPdfDocument, [](QPdfDocument *document) { document->deleteLater(); })
     , m_search(new QPdfSearchModel(this))
 {
     m_search->setDocument(m_document.get());
-    Pages::add(m_id, m_document);
+    Pages::add(m_id, m_document, m_lock);
     m_searchTimer.setInterval(0);
     connect(&m_searchTimer, &QTimer::timeout, this, &Document::searchMore);
 }
@@ -43,6 +45,7 @@ Document::~Document()
 
 int Document::pageCount() const
 {
+    QMutexLocker locker(m_lock.get());
     return m_locked || m_failed ? 0 : m_document->pageCount();
 }
 
@@ -51,13 +54,21 @@ void Document::setSource(const QUrl &source)
     if (source == m_source)
         return;
     m_source = source;
+    m_wasUnlocked = false;
+    {
+        QMutexLocker locker(m_lock.get());
+        m_document->setPassword(QString());
+    }
     Q_EMIT sourceChanged();
     load();
 }
 
 bool Document::unlock(const QString &password)
 {
-    m_document->setPassword(password);
+    {
+        QMutexLocker locker(m_lock.get());
+        m_document->setPassword(password);
+    }
     load();
     if (!m_locked && !m_failed)
         m_wasUnlocked = true;
@@ -73,45 +84,49 @@ void Document::load()
     m_locked = false;
     m_failed = false;
     setFind(QString());
-    if (m_source.isEmpty()) {
-        m_document->close();
-        Q_EMIT loaded();
-        return;
-    }
-    const QPdfDocument::Error error = m_document->load(m_source.toLocalFile());
-    m_locked = error == QPdfDocument::Error::IncorrectPassword;
-    m_failed = error != QPdfDocument::Error::None && !m_locked;
-    if (!m_locked && !m_failed) {
-        const int pages = m_document->pageCount();
-        m_pageSizes.reserve(pages);
-        for (int page = 0; page < pages; ++page)
-            m_pageSizes.append(m_document->pagePointSize(page));
+    {
+        QMutexLocker locker(m_lock.get());
+        if (m_source.isEmpty()) {
+            m_document->close();
+        } else {
+            const QPdfDocument::Error error = m_document->load(m_source.toLocalFile());
+            m_locked = error == QPdfDocument::Error::IncorrectPassword;
+            m_failed = error != QPdfDocument::Error::None && !m_locked;
+            if (!m_locked && !m_failed) {
+                const int pages = m_document->pageCount();
+                if (pages > 0 && pages <= 100000)
+                    m_pageSizes.reserve(pages);
+                for (int page = 0; page < pages && page < 100000; ++page)
+                    m_pageSizes.append(m_document->pagePointSize(page));
 
-        QPdfBookmarkModel bookmarks;
-        bookmarks.setDocument(m_document.get());
-        const std::function<void(const QModelIndex &, int)> walk = [&](const QModelIndex &parent, int depth) {
-            if (depth > 32 || m_outline.size() >= 10000)
-                return;
-            for (int row = 0; row < bookmarks.rowCount(parent); ++row) {
-                if (m_outline.size() >= 10000)
-                    return;
-                const QModelIndex index = bookmarks.index(row, 0, parent);
-                m_outline.append(QVariantMap{
-                    {QStringLiteral("title"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Title))},
-                    {QStringLiteral("page"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Page))},
-                    {QStringLiteral("level"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Level))},
-                    {QStringLiteral("y"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Location)).toPointF().y()},
-                });
-                walk(index, depth + 1);
+                QPdfBookmarkModel bookmarks;
+                bookmarks.setDocument(m_document.get());
+                const std::function<void(const QModelIndex &, int)> walk = [&](const QModelIndex &parent, int depth) {
+                    if (depth > 32 || m_outline.size() >= 10000)
+                        return;
+                    for (int row = 0; row < bookmarks.rowCount(parent); ++row) {
+                        if (m_outline.size() >= 10000)
+                            return;
+                        const QModelIndex index = bookmarks.index(row, 0, parent);
+                        m_outline.append(QVariantMap{
+                            {QStringLiteral("title"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Title))},
+                            {QStringLiteral("page"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Page))},
+                            {QStringLiteral("level"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Level))},
+                            {QStringLiteral("y"), bookmarks.data(index, int(QPdfBookmarkModel::Role::Location)).toPointF().y()},
+                        });
+                        walk(index, depth + 1);
+                    }
+                };
+                walk({}, 0);
             }
-        };
-        walk({}, 0);
+        }
     }
     Q_EMIT loaded();
 }
 
 QVariantList Document::info(int page) const
 {
+    QMutexLocker locker(m_lock.get());
     const QString path = m_source.toLocalFile();
     const auto row = [](const char *label, const QString &value) {
         return QVariant(QVariantList{QString::fromLatin1(label), value.isEmpty() ? QStringLiteral("-") : value});
@@ -134,15 +149,19 @@ QVariantList Document::info(int page) const
     QString size;
     if (open && page >= 0 && page < m_document->pageCount()) {
         const QSizeF points = m_document->pagePointSize(page);
-        const QLocale locale;
-        const bool inches = locale.measurementSystem() != QLocale::MetricSystem;
-        const auto side = [&](qreal value) {
-            QString text = locale.toString(inches ? value / 72 : value / 72 * 2.54, 'f', 2);
-            while (text.contains(locale.decimalPoint()) && (text.endsWith(QLatin1Char('0')) || text.endsWith(locale.decimalPoint())))
-                text.chop(1);
-            return text;
-        };
-        size = QStringLiteral("%1 × %2 %3").arg(side(points.width()), side(points.height()), inches ? QStringLiteral("inches") : QStringLiteral("cm"));
+        if (std::isfinite(points.width()) && std::isfinite(points.height())
+            && points.width() > 0 && points.height() > 0
+            && points.width() <= 1e6 && points.height() <= 1e6) {
+            const QLocale locale;
+            const bool inches = locale.measurementSystem() != QLocale::MetricSystem;
+            const auto side = [&](qreal value) {
+                QString text = locale.toString(inches ? value / 72 : value / 72 * 2.54, 'f', 2);
+                while (text.contains(locale.decimalPoint()) && (text.endsWith(QLatin1Char('0')) || text.endsWith(locale.decimalPoint())))
+                    text.chop(1);
+                return text;
+            };
+            size = QStringLiteral("%1 × %2 %3").arg(side(points.width()), side(points.height()), inches ? QStringLiteral("inches") : QStringLiteral("cm"));
+        }
     }
     QVariantList rows = Info::file(path);
     rows.append(QVariant(QVariantList()));
@@ -162,6 +181,7 @@ QVariantList Document::info(int page) const
 
 QStringList Document::keywords() const
 {
+    QMutexLocker locker(m_lock.get());
     if (m_locked || m_failed || m_document->pageCount() <= 0)
         return {};
     const QString raw = m_document->metaData(QPdfDocument::MetaDataField::Keywords).toString();
@@ -179,6 +199,7 @@ QStringList Document::keywords() const
 
 QVariantList Document::moreInfo(int page) const
 {
+    QMutexLocker locker(m_lock.get());
     const QString path = m_source.toLocalFile();
     const bool open = !m_locked && !m_failed && m_document->pageCount() > 0;
     const auto row = [](const QString &label, const QString &value) {
@@ -255,25 +276,28 @@ void Document::searchMore()
     QElapsedTimer spent;
     spent.start();
     static constexpr int kMaxSearchMatches = 20000;
-    const int pages = pageCount();
-    while (m_searched < pages && m_matches.size() < kMaxSearchMatches && spent.elapsed() < 10) {
-        const QList<QPdfLink> found = m_search->resultsOnPage(m_searched);
-        m_firstOnPage.append(found.isEmpty() ? -1 : int(m_matches.size()));
-        for (const QPdfLink &link : found) {
-            if (m_matches.size() >= kMaxSearchMatches)
-                break;
-            QString before = link.contextBefore().simplified();
-            if (before.size() > 44)
-                before = QStringLiteral("…") + before.right(43).trimmed();
-            QString after = link.contextAfter().simplified();
-            if (after.size() > 72)
-                after = after.left(71).trimmed() + QStringLiteral("…");
-            m_matches.append({m_searched, link.rectangles(), before, after});
+    {
+        QMutexLocker locker(m_lock.get());
+        const int pages = pageCount();
+        while (m_searched < pages && m_matches.size() < kMaxSearchMatches && spent.elapsed() < 10) {
+            const QList<QPdfLink> found = m_search->resultsOnPage(m_searched);
+            m_firstOnPage.append(found.isEmpty() ? -1 : int(m_matches.size()));
+            for (const QPdfLink &link : found) {
+                if (m_matches.size() >= kMaxSearchMatches)
+                    break;
+                QString before = link.contextBefore().simplified();
+                if (before.size() > 44)
+                    before = QStringLiteral("…") + before.right(43).trimmed();
+                QString after = link.contextAfter().simplified();
+                if (after.size() > 72)
+                    after = after.left(71).trimmed() + QStringLiteral("…");
+                m_matches.append({m_searched, link.rectangles(), before, after});
+            }
+            ++m_searched;
         }
-        ++m_searched;
+        if (m_searched >= pages || m_matches.size() >= kMaxSearchMatches)
+            m_searchTimer.stop();
     }
-    if (m_searched >= pages || m_matches.size() >= kMaxSearchMatches)
-        m_searchTimer.stop();
     ++m_matchRevision;
     Q_EMIT matchesChanged();
 }
@@ -391,6 +415,9 @@ QPointF Document::onText(int page, QPointF point) const
 
 QVariantMap Document::select(int page, QPointF from, QPointF to) const
 {
+    if (!std::isfinite(from.x()) || !std::isfinite(from.y()) || !std::isfinite(to.x()) || !std::isfinite(to.y()))
+        return {};
+    QMutexLocker locker(m_lock.get());
     if (page < 0 || page >= pageCount())
         return {};
     // PDFium selects between two letters: a drag that begins or ends off
@@ -400,6 +427,7 @@ QVariantMap Document::select(int page, QPointF from, QPointF to) const
 
 QVariantList Document::linksOn(int page) const
 {
+    QMutexLocker locker(m_lock.get());
     if (page < 0 || page >= pageCount())
         return {};
     const auto known = m_links.constFind(page);
@@ -440,6 +468,7 @@ QVariantList Document::linksOn(int page) const
 
 QVariantMap Document::selectAll(int page) const
 {
+    QMutexLocker locker(m_lock.get());
     if (page < 0 || page >= pageCount())
         return {};
     return packed(m_document->getAllText(page));
@@ -447,6 +476,7 @@ QVariantMap Document::selectAll(int page) const
 
 QString Document::allText() const
 {
+    QMutexLocker locker(m_lock.get());
     static constexpr qsizetype kMaxAllTextChars = 32 << 20;
     QString text;
     const int pages = pageCount();

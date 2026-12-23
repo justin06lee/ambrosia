@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QQuickImageProvider>
+#include <QRecursiveMutex>
 
 #include <memory>
 
@@ -15,7 +16,7 @@ public:
     Pages();
     QImage requestImage(const QString &id, QSize *size, const QSize &requested) override;
 
-    static void add(const QString &id, const std::shared_ptr<QPdfDocument> &document);
+    static void add(const QString &id, const std::shared_ptr<QPdfDocument> &document, const std::shared_ptr<QRecursiveMutex> &lock);
     static void remove(const QString &id);
     // The most pixels a page is drawn along its longer side: past it the
     // picture is stretched (a whole page at eight times would be gigabytes).
