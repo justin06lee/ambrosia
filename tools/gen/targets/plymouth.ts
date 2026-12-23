@@ -122,6 +122,7 @@ fun show_bar(progress) {
     bar.track_sprite.SetPosition(bar.x, bar.y, 10);
     bar.shown = 1;
   }
+  if (progress < 0) progress = 0;
   if (progress > 1) progress = 1;
   width = Math.Int(bar.width * progress);
   if (width < bar.height) width = bar.height;
@@ -131,6 +132,9 @@ fun show_bar(progress) {
   if (body > 0) {
     bar.body_sprite.SetImage(bar.fill.Crop(0, 0, body, bar.height));
     bar.body_sprite.SetPosition(bar.x, bar.y, 11);
+    bar.body_sprite.SetOpacity(1);
+  } else {
+    bar.body_sprite.SetOpacity(0);
   }
   bar.cap_sprite.SetImage(bar.cap);
   bar.cap_sprite.SetPosition(bar.x + body, bar.y, 11);
@@ -143,8 +147,10 @@ fun hide_bar() {
 }
 
 fun unhide_bar() {
+  if (!bar.shown) return;
   bar.track_sprite.SetOpacity(1);
-  bar.body_sprite.SetOpacity(1);
+  if (bar.filled > bar.height) bar.body_sprite.SetOpacity(1);
+  else bar.body_sprite.SetOpacity(0);
   bar.cap_sprite.SetOpacity(1);
 }
 
@@ -178,8 +184,11 @@ fun display_password(prompt, bullets) {
   field.sprite.SetPosition(field.x, field.y, 10);
   field.sprite.SetOpacity(1);
   step = Math.Int(field.dot.GetWidth() * 1.5);
+  if (step < 1) step = 1;
   # As many as fit; a longer password stops adding dots.
   fit = Math.Int((field.image.GetWidth() - field.image.GetHeight()) / step);
+  if (fit < 0) fit = 0;
+  if (bullets < 0) bullets = 0;
   if (bullets > fit) bullets = fit;
   left = Math.Int(field.x + field.image.GetHeight() / 2);
   top = Math.Int(field.y + (field.image.GetHeight() - field.dot.GetHeight()) / 2);

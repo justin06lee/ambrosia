@@ -112,7 +112,7 @@ export function synthesize(name: string, sound: Sound): Float64Array {
     else if (layer.kind === "noise") noise(out, layer, next);
     else grains(out, layer, next);
   });
-  const tail = Math.round(TAIL * RATE);
+  const tail = Math.min(out.length, Math.round(TAIL * RATE));
   for (let n = 0; n < tail; n++) out[out.length - 1 - n]! *= n / tail;
   let peak = 0;
   for (const sample of out) peak = Math.max(peak, Math.abs(sample));

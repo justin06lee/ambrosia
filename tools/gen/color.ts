@@ -89,7 +89,7 @@ export function contrast(a: RGBA, b: RGBA): number {
 export function ensureContrast(color: OKLCH, bg: RGBA, min: number, direction: -1 | 1): OKLCH {
   let c = { ...color };
   while (contrast(oklchToRgba(c), bg) < min && c.l > 0 && c.l < 1) {
-    c = { ...c, l: +(c.l + direction * 0.005).toFixed(4) };
+    c = { ...c, l: Math.max(0, Math.min(1, +(c.l + direction * 0.005).toFixed(4))) };
   }
   return c;
 }
