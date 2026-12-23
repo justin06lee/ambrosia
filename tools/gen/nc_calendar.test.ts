@@ -99,4 +99,39 @@ describe("Notification Center Calendar & Reminders widgets", () => {
         expect(remaining.length).toBe(1);
         expect(remaining[0].uid).toBe("todo-99");
     });
+
+    test("supports RFC 5545 WEEKLY BYDAY, RRULE COUNT limits, and multi-day DTEND spans", () => {
+        const ics = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "SUMMARY:Weekday Standup",
+            "DTSTART:20261221T100000", // Mon Dec 21
+            "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
+            "END:VEVENT",
+            "BEGIN:VEVENT",
+            "SUMMARY:3-Day Sprint",
+            "DTSTART:20261221T110000",
+            "RRULE:FREQ=DAILY;COUNT=3", // Dec 21, 22, 23 only
+            "END:VEVENT",
+            "BEGIN:VEVENT",
+            "SUMMARY:Winter Conference",
+            "DTSTART;VALUE=DATE:20261220",
+            "DTEND;VALUE=DATE:20261224", // Dec 20, 21, 22, 23 (exclusive end)
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ].join("\r\n");
+
+        // Wed Dec 23: all 3 events occur
+        expect(parseTodayEvents([ics], "2026-12-23").map((e: any) => e.title)).toEqual([
+            "Winter Conference",
+            "Weekday Standup",
+            "3-Day Sprint",
+        ]);
+        // Thu Dec 24: only Weekday Standup (Sprint ended after COUNT=3, Conference DTEND is exclusive)
+        expect(parseTodayEvents([ics], "2026-12-24").map((e: any) => e.title)).toEqual([
+            "Weekday Standup",
+        ]);
+        // Sat Dec 26: none (BYDAY is weekdays only)
+        expect(parseTodayEvents([ics], "2026-12-26")).toEqual([]);
+    });
 });

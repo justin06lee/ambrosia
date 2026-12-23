@@ -40,6 +40,14 @@ function daysBetweenIso(a, b) {
     return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
 }
 
+function weekdayIndexMon(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const sun0 = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    return (sun0 + 6) % 7; // Mon=0 .. Sun=6 (RFC 5545 default WKST=MO)
+}
+
+const ICS_DOW_MON = { MO: 0, TU: 1, WE: 2, TH: 3, FR: 4, SA: 5, SU: 6 };
+
 function occursOnDate(startDate, rrule, targetDate) {
     if (!startDate || !targetDate) return false;
     if (startDate === targetDate) return true;
@@ -54,23 +62,66 @@ function occursOnDate(startDate, rrule, targetDate) {
         if (u && targetDate > u.date) return false;
     }
     const interval = Math.max(1, parseInt(parts.INTERVAL || "1", 10) || 1);
+    const count = parts.COUNT ? (parseInt(parts.COUNT, 10) || 0) : 0;
     const freq = parts.FREQ || "";
     const diff = daysBetweenIso(startDate, targetDate);
-    if (freq === "DAILY") return diff % interval === 0;
-    if (freq === "WEEKLY") return diff % (7 * interval) === 0;
+    if (freq === "DAILY") {
+        if (diff % interval !== 0) return false;
+        const occ = Math.floor(diff / interval) + 1;
+        return count <= 0 || occ <= count;
+    }
+    if (freq === "WEEKLY") {
+        const startDow = weekdayIndexMon(startDate);
+        const targetDow = weekdayIndexMon(targetDate);
+        const byDays = parts.BYDAY
+            ? parts.BYDAY.split(",").map(s => ICS_DOW_MON[s.replace(/[^A-Z]/g, "")]).filter(n => n !== undefined)
+            : [startDow];
+        if (!byDays.includes(targetDow)) return false;
+        const weekDiff = Math.floor((diff + startDow) / 7);
+        if (weekDiff < 0 || weekDiff % interval !== 0) return false;
+        if (count > 0) {
+            const uniqueDays = Array.from(new Set(byDays)).sort((a, b) => a - b);
+            const fullIntervals = Math.floor(weekDiff / interval);
+            let occ = 0;
+            if (fullIntervals === 0) {
+                occ = uniqueDays.filter(d => d >= startDow && d <= targetDow).length;
+            } else {
+                const firstWeek = uniqueDays.filter(d => d >= startDow).length;
+                const midWeeks = Math.max(0, fullIntervals - 1) * uniqueDays.length;
+                const lastWeek = uniqueDays.filter(d => d <= targetDow).length;
+                occ = firstWeek + midWeeks + lastWeek;
+            }
+            if (occ > count) return false;
+        }
+        return true;
+    }
     if (freq === "MONTHLY") {
         const [sy, sm, sd] = startDate.split("-").map(Number);
         const [ty, tm, td] = targetDate.split("-").map(Number);
         const months = (ty - sy) * 12 + (tm - sm);
-        return months >= 0 && months % interval === 0 && sd === td;
+        if (months < 0 || months % interval !== 0 || sd !== td) return false;
+        const occ = Math.floor(months / interval) + 1;
+        return count <= 0 || occ <= count;
     }
     if (freq === "YEARLY") {
         const [sy, sm, sd] = startDate.split("-").map(Number);
         const [ty, tm, td] = targetDate.split("-").map(Number);
         const years = ty - sy;
-        return years >= 0 && years % interval === 0 && sm === tm && sd === td;
+        if (years < 0 || years % interval !== 0 || sm !== tm || sd !== td) return false;
+        const occ = Math.floor(years / interval) + 1;
+        return count <= 0 || occ <= count;
     }
     return false;
+}
+
+function spansDate(start, end, targetDate) {
+    if (!start || !end || !targetDate) return false;
+    if (end.date <= start.date) return false;
+    if (targetDate < start.date) return false;
+    // RFC 5545: DATE DTEND (all-day) and midnight DTEND are exclusive.
+    if (!start.time || end.time === "" || end.time === "00:00")
+        return targetDate < end.date;
+    return targetDate <= end.date;
 }
 
 // Parse a list of raw calendar .ics strings and return events occurring on `todayIso` ("YYYY-MM-DD").
@@ -87,15 +138,21 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
                 if (/^#[0-9a-fA-F]{6}/.test(c)) calColor = c.slice(0, 7);
             } else if (line === "BEGIN:VEVENT") {
                 inEvent = true;
-                cur = { title: "", start: null, rrule: "", exdates: [], color: calColor };
+                cur = { title: "", start: null, end: null, rrule: "", exdates: [], color: calColor };
             } else if (line === "END:VEVENT" && inEvent) {
                 inEvent = false;
-                if (cur && cur.start && occursOnDate(cur.start.date, cur.rrule, todayIso) && !cur.exdates.includes(todayIso)) {
+                const hit = cur && cur.start && (
+                    occursOnDate(cur.start.date, cur.rrule, todayIso)
+                    || (!cur.rrule && spansDate(cur.start, cur.end, todayIso))
+                );
+                if (hit && !cur.exdates.includes(todayIso)) {
+                    const continuation = cur.start.date < todayIso && !cur.rrule;
+                    const effTime = continuation ? "" : cur.start.time;
                     out.push({
                         title: cur.title || "Untitled Event",
-                        time: cur.start.time,
-                        timeLabel: cur.start.time ? (clock24 ? cur.start.time : formatClock12(cur.start.time)) : "All day",
-                        allDay: cur.start.time === "",
+                        time: effTime,
+                        timeLabel: effTime ? (clock24 ? effTime : formatClock12(effTime)) : "All day",
+                        allDay: effTime === "",
                         color: cur.color,
                     });
                 }
@@ -107,6 +164,7 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
                 const val = line.slice(colon + 1).trim();
                 if (key === "SUMMARY") cur.title = unescapeIcs(val);
                 else if (key === "DTSTART") cur.start = parseStamp(val);
+                else if (key === "DTEND") cur.end = parseStamp(val);
                 else if (key === "RRULE") cur.rrule = val;
                 else if (key === "EXDATE") {
                     for (const part of val.split(",")) {
