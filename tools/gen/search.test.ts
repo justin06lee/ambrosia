@@ -216,4 +216,15 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(formatCountdown(300)).toBe("05:00");
         expect(formatCountdown(3665)).toBe("1:01:05");
     });
+
+    test("evaluates Spotlight text utilities (wc, upper, lower, title, slug, camel, snake, reverse)", () => {
+        expect(evaluateQuickInfo("wc Hello brave new world")?.answer).toBe("4 words · 21 chars");
+        expect(evaluateQuickInfo("upper hello world")?.answer).toBe("HELLO WORLD");
+        expect(evaluateQuickInfo("lower HELLO WORLD")?.answer).toBe("hello world");
+        expect(evaluateQuickInfo("title macos golden gate")?.answer).toBe("Macos Golden Gate");
+        expect(evaluateQuickInfo("slug Café & Brunch Menu!")?.answer).toBe("cafe-brunch-menu");
+        expect(evaluateQuickInfo("camel hello world example")?.answer).toBe("helloWorldExample");
+        expect(evaluateQuickInfo("snake helloWorldExample")?.answer).toBe("hello_world_example");
+        expect(evaluateQuickInfo("reverse ambrosia")?.answer).toBe("aisorbma");
+    });
 });
