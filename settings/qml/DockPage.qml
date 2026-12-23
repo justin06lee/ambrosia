@@ -291,6 +291,46 @@ Page {
         }
         Item {
             width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Group Stacks by")
+            }
+            PopUpButton {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                enabled: Preferences.all.desktopStacks ?? false
+                items: [
+                    { text: qsTr("Kind"), value: "kind" },
+                    { text: qsTr("Date Modified"), value: "date" },
+                ]
+                current: Preferences.all.desktopStackGroup ?? "kind"
+                onChosen: (value) => Preferences.set("desktopStackGroup", value)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Desktop icon size")
+            }
+            PopUpButton {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                items: [
+                    { text: qsTr("Small"), value: 48 },
+                    { text: qsTr("Default"), value: 0 },
+                    { text: qsTr("Large"), value: 80 },
+                ]
+                current: (Preferences.all.desktopIconSize === 48 || Preferences.all.desktopIconSize === 80) ? Preferences.all.desktopIconSize : 0
+                onChosen: (value) => Preferences.set("desktopIconSize", value)
+            }
+        }
+        Item {
+            width: parent.width
             height: 66
             Column {
                 x: Look.boxPadding

@@ -121,7 +121,13 @@ Item {
             list.sort((a, b) => b.modified - a.modified || byName(a, b));
         else
             list.sort(byName);
-        return Stacks.buildDesktopItems(drives, list, Settings.desktopStacks, openStacks);
+        return Stacks.buildDesktopItems(drives, list, Settings.desktopStacks, openStacks, Settings.desktopStackGroup || "kind");
+    }
+    Connections {
+        target: Settings
+        function onDesktopStackGroupChanged() {
+            desk.openStacks = ({});
+        }
     }
 
     FontMetrics {
@@ -175,8 +181,13 @@ Item {
         }
         return line1 + "\n" + head.replace(/\s+$/, "") + ell + tail.replace(/^\s+/, "");
     }
-    readonly property int cellWidth: Theme.size.desktop.cellWidth
-    readonly property int cellHeight: Theme.size.desktop.cellHeight
+    readonly property int iconSize: Settings.desktopIconSize > 0
+        ? Math.max(32, Math.min(128, Settings.desktopIconSize))
+        : Theme.size.desktop.icon
+    readonly property int iconDelta: iconSize - Theme.size.desktop.icon
+    readonly property int spacingDelta: Math.max(-16, Math.min(32, Settings.desktopGridSpacing || 0))
+    readonly property int cellWidth: Math.max(76, Theme.size.desktop.cellWidth + iconDelta + spacingDelta)
+    readonly property int cellHeight: Math.max(82, Theme.size.desktop.cellHeight + iconDelta + spacingDelta)
     readonly property int margin: Theme.size.desktop.margin
     readonly property int rows: Math.max(1, Math.floor((height - insetTop - insetBottom - 2 * margin) / cellHeight))
     // Down the first column at the right, then the next to its left (or custom free position when Sort By is None).
@@ -786,7 +797,7 @@ Item {
             readonly property bool isDrive: Boolean(modelData.isDrive)
             readonly property bool picture: !isStack && !isDrive && FileKinds.isPicture(modelData.kind)
             readonly property point at: desk.place(index)
-            readonly property int icon: Theme.size.desktop.icon
+            readonly property int icon: desk.iconSize
 
             x: at.x
             y: at.y

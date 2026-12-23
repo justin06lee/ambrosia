@@ -31,6 +31,34 @@ describe("Desktop Stacks & Mounted External Drives", () => {
         expect(expanded.map((x: any) => x.name)).toEqual(["Backup", "Work", "Images", "a.png", "b.jpg", "solo.pdf"]);
     });
 
+    test("groups Desktop Stacks by Date Modified into chronological buckets", () => {
+        const now = new Date(2026, 11, 22, 15, 0, 0).getTime();
+        const today1 = new Date(2026, 11, 22, 10, 0, 0).getTime();
+        const today2 = new Date(2026, 11, 22, 12, 0, 0).getTime();
+        const yest = new Date(2026, 11, 21, 14, 0, 0).getTime();
+        const week1 = new Date(2026, 11, 18, 9, 0, 0).getTime();
+        const week2 = new Date(2026, 11, 17, 9, 0, 0).getTime();
+        const old = new Date(2025, 4, 1, 9, 0, 0).getTime();
+        expect(Stacks.stackDateBucket(today1, now)).toBe("Today");
+        expect(Stacks.stackDateBucket(yest, now)).toBe("Yesterday");
+        expect(Stacks.stackDateBucket(week1, now)).toBe("Previous 7 Days");
+        expect(Stacks.stackDateBucket(old, now)).toBe("2025");
+
+        const files = [
+            { name: "old.txt", path: "/d/old.txt", kind: "text/plain", modified: old },
+            { name: "w1.pdf", path: "/d/w1.pdf", kind: "application/pdf", modified: week1 },
+            { name: "w2.png", path: "/d/w2.png", kind: "image/png", modified: week2 },
+            { name: "t1.txt", path: "/d/t1.txt", kind: "text/plain", modified: today1 },
+            { name: "t2.jpg", path: "/d/t2.jpg", kind: "image/jpeg", modified: today2 },
+        ];
+        const grouped = Stacks.buildDesktopItems([], files, true, {}, "date", now);
+        expect(grouped.map((x: any) => x.name)).toEqual(["Today", "Previous 7 Days", "old.txt"]);
+        expect(grouped[0].isStack).toBe(true);
+        expect(grouped[0].stackCount).toBe(2);
+        expect(grouped[1].isStack).toBe(true);
+        expect(grouped[1].stackCount).toBe(2);
+    });
+
     test("extracts mounted external drives from lsblk JSON and excludes system partitions", () => {
         const sample = JSON.stringify({
             blockdevices: [

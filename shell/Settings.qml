@@ -87,6 +87,9 @@ Singleton {
     // shown on the Desktop / in Stage Manager, and wallpaper click-to-reveal.
     property alias desktopSort: adapter.desktopSort
     property alias desktopStacks: adapter.desktopStacks
+    property alias desktopStackGroup: adapter.desktopStackGroup
+    property alias desktopIconSize: adapter.desktopIconSize
+    property alias desktopGridSpacing: adapter.desktopGridSpacing
     property alias desktopShowItems: adapter.desktopShowItems
     property alias stageManagerShowItems: adapter.stageManagerShowItems
     property alias clickWallpaperToShowDesktop: adapter.clickWallpaperToShowDesktop
@@ -133,7 +136,7 @@ Singleton {
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds",
         "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities",
         "regionTemperature", "regionMeasurement", "regionFirstDay",
-        "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopShowItems",
+        "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
         "startupSound", "globeKeyAction", "welcome", "migrated", "dockRecents", "stackSort",
@@ -271,6 +274,9 @@ Singleton {
             property list<string> searchQuickKeys: []
             property string desktopSort: "name"
             property bool desktopStacks: false
+            property string desktopStackGroup: "kind"
+            property int desktopIconSize: 0
+            property int desktopGridSpacing: 0
             property bool desktopShowItems: true
             property bool stageManagerShowItems: false
             property string clickWallpaperToShowDesktop: "always"

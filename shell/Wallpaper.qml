@@ -104,6 +104,10 @@ PanelWindow {
             { text: "Edit Widgets…", action: () => Popups.openEditWidgets(window.screen) },
             { separator: true },
             { text: "Use Stacks", checked: Settings.desktopStacks, action: () => Settings.desktopStacks = !Settings.desktopStacks },
+            { text: "Group Stacks By", enabled: Settings.desktopStacks, submenu: () => [
+                { text: "Kind", checked: (Settings.desktopStackGroup || "kind") === "kind", action: () => Settings.desktopStackGroup = "kind" },
+                { text: "Date Modified", checked: Settings.desktopStackGroup === "date", action: () => Settings.desktopStackGroup = "date" },
+            ] },
             { text: "Clean Up", enabled: Settings.desktopSort === "none" && !Settings.desktopStacks, action: () => icons.item?.cleanUp() },
             { text: "Clean Up By", enabled: !Settings.desktopStacks, submenu: () => [
                 cleanBy("Name", "name"),
@@ -116,6 +120,15 @@ PanelWindow {
                 sort("Name", "name"),
                 sort("Kind", "kind"),
                 sort("Date Modified", "date"),
+            ] },
+            { text: "Icon Size", submenu: () => [
+                { text: "Small", checked: Settings.desktopIconSize === 48, action: () => Settings.desktopIconSize = 48 },
+                { text: "Default", checked: Settings.desktopIconSize === 0 || Settings.desktopIconSize === 64, action: () => Settings.desktopIconSize = 0 },
+                { text: "Large", checked: Settings.desktopIconSize === 80, action: () => Settings.desktopIconSize = 80 },
+                { separator: true },
+                { text: "Compact Spacing", checked: Settings.desktopGridSpacing < 0, action: () => Settings.desktopGridSpacing = -8 },
+                { text: "Default Spacing", checked: Settings.desktopGridSpacing === 0, action: () => Settings.desktopGridSpacing = 0 },
+                { text: "Wide Spacing", checked: Settings.desktopGridSpacing > 0, action: () => Settings.desktopGridSpacing = 14 },
             ] },
             { separator: true },
             { text: "Show View Options", shortcut: "⌘J", action: () => Session.settings("dock") },
