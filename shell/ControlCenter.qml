@@ -153,7 +153,8 @@ Item {
         if (settingsPane !== "")
             items.push({ text: settingsTitle, action: () => { Popups.close(); Session.settings(settingsPane); } });
         items.push({ text: "Menu Bar Settings…", action: () => { Popups.close(); Session.settings("menubar"); } });
-        const screen = QsWindow.window?.screen ?? Popups.screen ?? Quickshell.screens[0];
+        const screen = QsWindow.window?.screen ?? Popups.screen ?? (Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
+        if (!screen) return;
         const x = Math.max(8, Math.min((screen?.width ?? 1440) - 220, gx));
         Popups.openMenu(screen, "cc-mod-" + (menuBarKey || settingsPane), items, x, Math.max(8, gy));
     }
@@ -190,7 +191,7 @@ Item {
             if (sound.sink?.audio) {
                 sound.sink.audio.muted = false;
                 sound.sink.audio.volume = Math.max(0, Math.min(1, sound.sink.audio.volume + (delta > 0 ? 0.05 : -0.05)));
-                if (Settings.uiSoundEffects) Session.sound("audio-volume-change");
+                Session.sound("audio-volume-change");
             }
             break;
         case 11: {
