@@ -22,6 +22,7 @@ class Accounts : public QObject
     Q_PROPERTY(int admins READ admins NOTIFY changed)
     Q_PROPERTY(QStringList pictures READ pictures CONSTANT)
     Q_PROPERTY(bool changingPassword READ changingPassword NOTIFY changingPasswordChanged)
+    Q_PROPERTY(QString autoLoginUser READ autoLoginUser NOTIFY autoLoginChanged)
 
 public:
     explicit Accounts(QObject *parent = nullptr);
@@ -32,6 +33,7 @@ public:
     int admins() const;
     QStringList pictures() const;
     bool changingPassword() const { return m_child > 0; }
+    QString autoLoginUser() const { return m_autoLoginUser; }
 
     // Your password: done(true, "") or done(false, why), "old" when the old
     // one was wrong.
@@ -45,6 +47,7 @@ public:
     Q_INVOKABLE QString suggestName(const QString &fullName) const;
     // Why a short name can't be used, or "".
     Q_INVOKABLE QString nameProblem(const QString &name) const;
+    Q_INVOKABLE void setAutoLogin(const QString &username);
 
 public Q_SLOTS:
     void read();
@@ -52,6 +55,7 @@ public Q_SLOTS:
 Q_SIGNALS:
     void changed();
     void changingPasswordChanged();
+    void autoLoginChanged();
     void passwordDone(bool ok, const QString &message);
     // A user added or not (message why not).
     void createDone(bool ok, const QString &message);
@@ -62,9 +66,11 @@ private:
     bool m_ready = false;
     void ptyReady();
     void finishPassword(bool killed);
+    void readAutoLogin();
     void call(const QString &path, const QString &method, const QVariantList &arguments, const char *what);
 
     QVariantList m_users;
+    QString m_autoLoginUser = QStringLiteral("off");
     bool m_passwordSet = true;
     // The passwd being answered: its pid, its terminal, what it has said.
     int m_child = 0;

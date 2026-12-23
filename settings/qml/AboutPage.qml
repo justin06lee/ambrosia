@@ -11,6 +11,14 @@ Page {
     id: page
     topPad: 0
 
+    property bool showBuild: false
+    property bool copiedSpecs: false
+    Timer {
+        id: copiedTimer
+        interval: 1500
+        onTriggered: page.copiedSpecs = false
+    }
+
     Component.onCompleted: About.refresh()
 
     // The computer, centred: its picture 10 under the toolbar, the model
@@ -84,8 +92,16 @@ Page {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 visible: About.systemVersion !== ""
-                text: "Version " + About.systemVersion
+                text: page.showBuild
+                    ? ("Version " + About.systemVersion + " (" + About.kernelVersion + ")")
+                    : ("Version " + About.systemVersion)
                 color: Theme.color.label.secondary
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: page.showBuild = !page.showBuild
+                }
             }
         }
     }
@@ -157,18 +173,35 @@ Page {
                 color: Theme.color.label.secondary
             }
         }
+        FormRow {
+            PushButton {
+                text: qsTr("Storage Settings…")
+                onClicked: page.settings.choose("storage")
+            }
+        }
     }
 
-    // KDE's Info Center holds what a Mac's System Report does.
+    // System Report & Copy Specs.
     Item {
         width: Look.boxWidth
         height: Look.popupHeight + Look.boxGap
-        visible: App.has("kinfocenter")
-        PushButton {
+        Row {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Look.boxGap
-            text: "System Report…"
-            onClicked: App.run("kinfocenter")
+            spacing: 10
+            PushButton {
+                visible: App.has("kinfocenter")
+                text: qsTr("System Report…")
+                onClicked: App.run("kinfocenter")
+            }
+            PushButton {
+                text: page.copiedSpecs ? qsTr("Copied") : qsTr("Copy Specs")
+                onClicked: {
+                    About.copySummary();
+                    page.copiedSpecs = true;
+                    copiedTimer.restart();
+                }
+            }
         }
     }
 }

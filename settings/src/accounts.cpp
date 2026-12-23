@@ -9,8 +9,11 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusReply>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QProcess>
 #include <QRegularExpression>
+#include <QSettings>
 #include <QSocketNotifier>
 #include <QTimer>
 #include <QUrl>
@@ -54,6 +57,7 @@ Accounts::Accounts(QObject *parent)
     bus.connect(accounts, accountsPath, accounts, u"UserDeleted"_s, this, SLOT(read()));
     bus.connect(accounts, QString(), userInterface, u"Changed"_s, this, SLOT(read()));
     read();
+    readAutoLogin();
     m_ready = true;
 }
 
@@ -340,4 +344,62 @@ void Accounts::finishPassword(bool killed)
     }
     m_output.clear();
     Q_EMIT passwordDone(false, said.isEmpty() ? tr("The password couldn't be changed.") : said.join(u' '));
+}
+
+void Accounts::readAutoLogin()
+{
+    QString found = u"off"_s;
+    QStringList files;
+    files << u"/etc/sddm.conf"_s;
+    const QDir dir(u"/etc/sddm.conf.d"_s);
+    for (const QString &entry : dir.entryList({u"*.conf"_s}, QDir::Files, QDir::Name))
+        files << dir.filePath(entry);
+    for (const QString &path : files) {
+        if (!QFile::exists(path))
+            continue;
+        QSettings ini(path, QSettings::IniFormat);
+        ini.beginGroup(u"Autologin"_s);
+        const QString user = ini.value(u"User"_s).toString().trimmed();
+        ini.endGroup();
+        if (!user.isEmpty())
+            found = user;
+        else if (path.endsWith(u"/autologin.conf"_s))
+            found = u"off"_s;
+    }
+    if (found != m_autoLoginUser) {
+        m_autoLoginUser = found;
+        if (m_ready)
+            Q_EMIT autoLoginChanged();
+    }
+}
+
+void Accounts::setAutoLogin(const QString &username)
+{
+    const QString clean = username.trimmed();
+    const bool off = clean.isEmpty() || clean == "off"_L1;
+    static const QRegularExpression validUser(u"^[a-z_][a-z0-9_-]{0,31}$"_s);
+    if (!off && !validUser.match(clean).hasMatch())
+        return;
+    if ((off && m_autoLoginUser == "off"_L1) || (!off && m_autoLoginUser == clean))
+        return;
+    if (settingsDryRun()) {
+        m_autoLoginUser = off ? u"off"_s : clean;
+        Q_EMIT autoLoginChanged();
+        return;
+    }
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        readAutoLogin();
+        Q_EMIT autoLoginChanged();
+        proc->deleteLater();
+    });
+    if (off) {
+        proc->start(u"pkexec"_s, {u"sh"_s, u"-c"_s, u"rm -f /etc/sddm.conf.d/autologin.conf"_s});
+    } else {
+        proc->start(u"pkexec"_s, {
+            u"sh"_s, u"-c"_s,
+            u"mkdir -p /etc/sddm.conf.d && printf '[Autologin]\\nUser=%s\\nSession=ambrosia\\n' \"$1\" > /etc/sddm.conf.d/autologin.conf"_s,
+            u"sh"_s, clean,
+        });
+    }
 }
