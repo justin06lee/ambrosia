@@ -29,6 +29,7 @@ class App : public QObject
     Q_PROPERTY(QColor accent READ accent NOTIFY appearanceChanged)
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY appearanceChanged)
     Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY appearanceChanged)
+    Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY appearanceChanged)
     Q_PROPERTY(bool springLoading READ springLoading NOTIFY appearanceChanged)
     Q_PROPERTY(int springLoadingDelayMs READ springLoadingDelayMs NOTIFY appearanceChanged)
     Q_PROPERTY(bool showWindowTitleIcons READ showWindowTitleIcons NOTIFY appearanceChanged)
@@ -72,6 +73,7 @@ public:
     QColor accent() const;
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
+    bool reduceMotion() const;
     bool springLoading() const;
     int springLoadingDelayMs() const;
     bool showWindowTitleIcons() const;

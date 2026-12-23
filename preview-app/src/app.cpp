@@ -102,6 +102,13 @@ bool App::differentiateWithoutColor() const
     return kitDifferentiateWithoutColor();
 }
 
+bool App::reduceMotion() const
+{
+    if (!m_options.appearance.isEmpty())
+        return false;
+    return kitReduceMotion();
+}
+
 bool App::showWindowTitleIcons() const
 {
     if (!m_options.appearance.isEmpty())

@@ -35,6 +35,7 @@ class App : public QObject
     Q_PROPERTY(QColor accent READ accent NOTIFY appearanceChanged)
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY appearanceChanged)
     Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY appearanceChanged)
+    Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY appearanceChanged)
     Q_PROPERTY(bool showWindowTitleIcons READ showWindowTitleIcons NOTIFY appearanceChanged)
     // Draw windows as the one in front (for grabs, where none is).
     Q_PROPERTY(bool active READ active CONSTANT)
@@ -76,6 +77,7 @@ public:
     QColor accent() const;
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
+    bool reduceMotion() const;
     bool showWindowTitleIcons() const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;

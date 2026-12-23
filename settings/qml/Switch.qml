@@ -61,7 +61,7 @@ Item {
         height: control.height - 3
         radius: height / 2
         color: Look.knob
-        Behavior on x { enabled: control.animated; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
+        Behavior on x { enabled: control.animated && !Theme.reduceMotion; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true

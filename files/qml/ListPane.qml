@@ -445,7 +445,7 @@ FocusScope {
                     rotation: rowItem.expanded ? 90 : 0
                     Behavior on rotation {
                         enabled: !list.moving
-                        NumberAnimation { duration: Theme.fade.base; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.OutCubic }
                     }
                 }
                 FileIcon {

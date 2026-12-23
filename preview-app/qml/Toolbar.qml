@@ -379,7 +379,7 @@ Item {
             collapsed: !toolbar.searchWide
             enabled: toolbar.ready && toolbar.window.canFind
             width: collapsed ? Look.control : Math.min(Look.searchWidth, Math.max(160, toolbar.width - toolbar.titleLeft - 240))
-            Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
             note: toolbar.window.doc.matchCount > 0 ? (toolbar.view?.currentMatch ?? -1) + 1 + " of " + toolbar.window.doc.matchCount
                 : toolbar.window.doc.searching || toolbar.window.doc.find === "" ? "" : "Not found"
             onNext: (direction) => toolbar.view.findNext(direction)

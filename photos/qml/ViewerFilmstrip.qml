@@ -96,7 +96,7 @@ Item {
                 width: innerW + (isCurrent ? strip.activeGap * 2 : 0)
                 height: strip.tileHeight
 
-                Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
 
                 Rectangle {
                     id: thumbBox

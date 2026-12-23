@@ -76,7 +76,7 @@ Item {
                 width: pane.cardWidth
                 height: pane.cardHeight
                 scale: press.pressed ? 0.985 : 1
-                Behavior on scale { NumberAnimation { duration: 120 } }
+                Behavior on scale { NumberAnimation { duration: Theme.reduceMotion ? 0 : 120 } }
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     maskEnabled: true

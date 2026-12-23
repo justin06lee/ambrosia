@@ -105,7 +105,7 @@ Window {
     // How far the calendar list is out (it slides), and where the rest
     // starts.
     property real sidebarOut: sidebarShown ? 1 : 0
-    Behavior on sidebarOut { enabled: win.ready; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+    Behavior on sidebarOut { enabled: win.ready && !Theme.reduceMotion; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
     readonly property real paneX: Math.round(Look.sidebarWidth * sidebarOut)
     onActiveChanged: {
         if (active) {

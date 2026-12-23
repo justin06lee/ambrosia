@@ -552,7 +552,7 @@ Window {
                 smooth: true
                 mipmap: true
                 scale: look.imageZoom
-                Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
             }
             MouseArea {
                 anchors.fill: parent
