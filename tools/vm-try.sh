@@ -17,7 +17,7 @@
 # its firmware variables), such as one tools/vm.sh install just made.
 # The install it copies is never written to. Needs the Packaging lane's VM
 # key (/var/tmp/ambrosia-packaging/vmkey) and 5 GB of memory to spare.
-set -eu
+set -euo pipefail
 D=/var/tmp/vm-try
 root=$(cd "$(dirname "$0")/.." && pwd)
 key=/var/tmp/ambrosia-packaging/vmkey
@@ -27,12 +27,12 @@ cmd=${1:?usage: tools/vm-try.sh up|ssh|push|pull|type|key|shot|stop}
 shift
 case $cmd in
 up)
-  mkdir -p $D
-  [ ! -S $D/monitor.sock ] || { echo "vm-try: already up (tools/vm-try.sh stop)" >&2; exit 1; }
+  mkdir -p -- "$D"
+  [ ! -S "$D/monitor.sock" ] || { echo "vm-try: already up (tools/vm-try.sh stop)" >&2; exit 1; }
   avail=$(free -m | awk '/Mem:/{print $7}')
   [ "$avail" -ge 5000 ] || { echo "vm-try: only $avail MB available" >&2; exit 1; }
-  qemu-img create -q -f qcow2 -b "${VM_TRY_DISK:-$root/out/vm/fresh.qcow2}" -F qcow2 $D/disk.qcow2
-  cp "${VM_TRY_VARS:-$root/out/vm/vars-fresh.fd}" $D/vars.fd
+  qemu-img create -q -f qcow2 -b "${VM_TRY_DISK:-$root/out/vm/fresh.qcow2}" -F qcow2 "$D/disk.qcow2"
+  cp -- "${VM_TRY_VARS:-$root/out/vm/vars-fresh.fd}" "$D/vars.fd"
   keys=$(base64 -w0 < "$key.pub")
   unit=$(base64 -w0 <<'UNIT'
 [Unit]
@@ -49,11 +49,11 @@ UNIT
   dropin=$(printf '[Unit]\nWants=vm-access.service\n' | base64 -w0)
   nice -n 19 ionice -c3 qemu-system-x86_64 -enable-kvm -machine q35 -cpu host -smp 2 -m 3G \
     -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd \
-    -drive if=pflash,format=raw,file=$D/vars.fd \
-    -drive file=$D/disk.qcow2,if=virtio,format=qcow2 \
+    -drive "if=pflash,format=raw,file=$D/vars.fd" \
+    -drive "file=$D/disk.qcow2,if=virtio,format=qcow2" \
     -device virtio-vga,xres=1920,yres=1200 -display none \
     -nic user,model=virtio-net-pci,hostfwd=tcp::10022-:22 \
-    -monitor unix:$D/monitor.sock,server,nowait -daemonize -pidfile $D/qemu.pid \
+    -monitor "unix:$D/monitor.sock,server,nowait" -daemonize -pidfile "$D/qemu.pid" \
     -smbios "type=11,value=io.systemd.credential.binary:ssh.authorized_keys.root=$keys" \
     -smbios "type=11,value=io.systemd.credential.binary:systemd.extra-unit.vm-access.service=$unit" \
     -smbios "type=11,value=io.systemd.credential.binary:systemd.unit-dropin.multi-user.target=$dropin"
@@ -72,11 +72,15 @@ type)
     hmp sendkey "$k"; sleep 0.08
   done ;;
 key) for k in "$@"; do hmp sendkey "$k"; sleep 0.15; done ;;
-shot) hmp "screendump $D/$1.png -f png"; sleep 0.6; echo "$D/$1.png" ;;
+shot)
+  case "${1:-}" in
+  ""|*/*|.|..) echo "vm-try: invalid shot name" >&2; exit 1 ;;
+  esac
+  hmp "screendump $D/$1.png -f png"; sleep 0.6; echo "$D/$1.png" ;;
 stop)
-  pkill -F $D/qemu.pid 2>/dev/null || true
+  pkill -F "$D/qemu.pid" 2>/dev/null || true
   sleep 2
-  rm -rf $D
+  rm -rf -- "$D"
   echo "vm-try: stopped, overlay deleted" ;;
-*) echo "vm-try: up|ssh|push|type|key|shot|stop" >&2; exit 1 ;;
+*) echo "vm-try: up|ssh|push|pull|type|key|shot|stop" >&2; exit 1 ;;
 esac

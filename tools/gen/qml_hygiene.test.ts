@@ -3906,7 +3906,7 @@ describe("QML runtime hygiene", () => {
             missing.push("packaging/ambrosia-keyring.install missing pacman-key check in populate_ambrosia");
         if (!readFileSync(join(ROOT, "packaging/plymouth/boot-picture"), "utf8").includes("set -euo pipefail"))
             missing.push("packaging/plymouth/boot-picture missing pipefail");
-        if (!readFileSync(join(ROOT, "tools/build-iso.sh"), "utf8").includes("trap 'rm -rf \"$profile\"' EXIT"))
+        if (!readFileSync(join(ROOT, "tools/build-iso.sh"), "utf8").includes("trap 'rm -rf -- \"$profile\"' EXIT"))
             missing.push("tools/build-iso.sh missing profile cleanup trap");
         if (!readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml"), "utf8").includes("leftWin.deleted || rightWin.deleted"))
             missing.push("MissionScreen.qml missing deleted-window guards");
