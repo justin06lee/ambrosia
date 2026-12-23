@@ -174,9 +174,16 @@ Singleton {
         kind = "notificationCenter";
     }
 
+    function defaultScreen(screen) {
+        if (screen) return screen;
+        return (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null;
+    }
+
     function openEditWidgets(screen) {
+        const target = defaultScreen(screen);
+        if (!target) return;
         searchOpen = false;
-        popups.screen = screen ?? Quickshell.screens[0];
+        popups.screen = target;
         owner = "notificationCenter";
         levels = [];
         ncEditWidgets = true;
@@ -184,25 +191,28 @@ Singleton {
     }
 
     function openDesktopViewOptions(screen) {
-        if (kind === "desktopViewOptions" && popups.screen === (screen ?? Quickshell.screens[0])) {
+        const target = defaultScreen(screen);
+        if (!target) return;
+        if (kind === "desktopViewOptions" && popups.screen === target) {
             close();
             return;
         }
         searchOpen = false;
         query = "";
         helpPreview = null;
-        popups.screen = screen ?? Quickshell.screens[0];
+        popups.screen = target;
         owner = "desktop";
         levels = [];
         kind = "desktopViewOptions";
     }
 
     function confirm(screen, confirmation) {
+        if (!confirmation) return;
         // Taking its place refuses the one before.
         const before = refusal;
         refusal = null;
         searchOpen = false;
-        popups.screen = screen;
+        popups.screen = defaultScreen(screen);
         popups.confirmation = confirmation;
         owner = "";
         levels = [];
@@ -235,9 +245,11 @@ Singleton {
             forceQuitOpen = false;
             return;
         }
+        const target = defaultScreen(screen);
+        if (!target) return;
         searchOpen = false;
         close();
-        forceQuitScreen = screen ?? Quickshell.screens[0];
+        forceQuitScreen = target;
         forceQuitOpen = true;
     }
 
@@ -247,8 +259,10 @@ Singleton {
             close();
             return;
         }
+        const target = defaultScreen(screen);
+        if (!target) return;
         searchOpen = false;
-        popups.screen = screen;
+        popups.screen = target;
         owner = "";
         levels = [];
         kind = "emoji";
@@ -259,8 +273,10 @@ Singleton {
             searchOpen = false;
             return;
         }
+        const target = defaultScreen(screen);
+        if (!target) return;
         close();
-        searchScreen = screen ?? Quickshell.screens[0];
+        searchScreen = target;
         searchOpen = true;
     }
 

@@ -140,7 +140,10 @@ PanelWindow {
         path: (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/recently-used.xbel"
         watchChanges: true
         printErrors: false
-        onLoaded: bar.recentDocs = RecentDocs.parseRecentXbel(text(), 50)
+        onLoaded: {
+            const raw = text();
+            bar.recentDocs = (raw && raw.length <= (8 << 20)) ? RecentDocs.parseRecentXbel(raw, 50) : [];
+        }
         onFileChanged: reload()
         onLoadFailed: bar.recentDocs = []
     }
@@ -299,7 +302,7 @@ PanelWindow {
             { text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) },
             { text: "New Note from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
                 'txt=$(wl-paste --no-newline 2>/dev/null | head -c 32000); '
-                + 'if [ -n "$txt" ]; then out=$(mktemp /tmp/ambrosia-note-XXXXXX.txt) || exit 1; printf "%s\\n" "$txt" > "$out"; ambrosia-notes "$out" >/dev/null 2>&1 & '
+                + 'if [ -n "$txt" ]; then dir="${XDG_RUNTIME_DIR:-/tmp}"; out=$(mktemp "$dir/ambrosia-note-XXXXXX.txt") || exit 1; printf "%s\\n" "$txt" > "$out"; ambrosia-notes "$out" >/dev/null 2>&1 & '
                 + 'else ambrosia-notes --new >/dev/null 2>&1 & fi']) },
             { text: "New TextEdit Document", action: () => Session.run(["ambrosia-textedit", "--new"]) },
             { text: "Open URL from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
@@ -310,7 +313,7 @@ PanelWindow {
                 + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=\\"\\"))" "$body" 2>/dev/null) || exit 0; '
                 + 'ambrosia-mail "mailto:?body=$enc" >/dev/null 2>&1 &']) },
             { text: "Open Image from Clipboard in Preview", action: () => Quickshell.execDetached(["sh", "-c",
-                'out=$(mktemp /tmp/ambrosia-clip-XXXXXX.png) || exit 1; '
+                'dir="${XDG_RUNTIME_DIR:-/tmp}"; out=$(mktemp "$dir/ambrosia-clip-XXXXXX.png") || exit 1; '
                 + 'if wl-paste --type image/png > "$out" 2>/dev/null && [ -s "$out" ]; then ambrosia-preview "$out" >/dev/null 2>&1 & '
                 + 'else rm -f -- "$out"; ambrosia-preview >/dev/null 2>&1 & fi']) },
             { text: "Speak Clipboard Text", action: () => Quickshell.execDetached(["sh", "-c",
@@ -323,7 +326,7 @@ PanelWindow {
             { separator: true },
             { text: "Capture Screen…", shortcut: "⇧⌘5", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
             { text: "Extract Text from Screen", action: () => Quickshell.execDetached(["sh", "-c",
-                'sfx="$1"; tmp=$(mktemp /tmp/ambrosia-ocr-XXXXXX.png) || exit 1; trap "rm -f -- \\"$tmp\\"" EXIT; '
+                'sfx="$1"; dir="${XDG_RUNTIME_DIR:-/tmp}"; tmp=$(mktemp "$dir/ambrosia-ocr-XXXXXX.png") || exit 1; trap "rm -f -- \\"$tmp\\"" EXIT; '
                 + 'spectacle --background --nonotify --region --output "$tmp" >/dev/null 2>&1; [ -s "$tmp" ] || exit 0; '
                 + 'txt=$(tesseract "$tmp" stdout --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//"); '
                 + 'if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; notify-send -a "Live Text" -- "Copied Text from Screen" "$(printf "%s" "$txt" | head -c 120)"; '
