@@ -374,8 +374,8 @@ QTextCharFormat formatOf(const QVariantMap &run, const QTextDocument *document)
     if (!family.isEmpty())
         format.setFontFamilies({family});
     const qreal size = run.value(QStringLiteral("size")).toDouble();
-    if (size > 0)
-        format.setFontPointSize(size);
+    if (std::isfinite(size) && size > 0)
+        format.setFontPointSize(qBound(1.0, size, 2000.0));
     format.setFontWeight(run.value(QStringLiteral("bold")).toBool() ? QFont::Bold : QFont::Normal);
     format.setFontItalic(run.value(QStringLiteral("italic")).toBool());
     format.setFontUnderline(run.value(QStringLiteral("underline")).toBool());
@@ -1220,12 +1220,12 @@ void Editor::setSize(qreal size)
 
 void Editor::bigger(qreal by)
 {
-    if (m_readOnly)
+    if (m_readOnly || !std::isfinite(by))
         return;
     const QTextDocument *document = text_();
     if (!document)
         return;
-    changeChars([by, document](QTextCharFormat &format) { format.setFontPointSize(qMax(1.0, sizeOf(format, document) + by)); });
+    changeChars([by, document](QTextCharFormat &format) { format.setFontPointSize(qBound(1.0, sizeOf(format, document) + by, 2000.0)); });
 }
 
 void Editor::setColor(const QString &name)

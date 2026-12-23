@@ -700,8 +700,8 @@ export function parse(source, base, options) {
         if ((v = css["font-size"]) !== undefined) {
             const low = v.toLowerCase();
             const size = keywordSizes[low] ?? (low === "smaller" ? parent.size * 5 / 6 : low === "larger" ? parent.size * 1.2 : lengthOf(low, parent.size));
-            if (size !== undefined && size > 0) {
-                look.size = Math.max(1, size);
+            if (size !== undefined && Number.isFinite(size) && size > 0) {
+                look.size = Math.max(1, Math.min(2000, size));
                 look.exact = undefined;
             }
         }

@@ -149,12 +149,12 @@ function textProps(node, fonts) {
     if (size !== undefined) {
         if (/%\s*$/.test(size)) {
             const scale = parseFloat(size) / 100;
-            if (scale > 0)
-                out.scale = scale;
+            if (Number.isFinite(scale) && scale > 0)
+                out.scale = Math.min(100, scale);
         } else {
             const points = length(size);
-            if (points > 0)
-                out.size = points;
+            if (Number.isFinite(points) && points > 0)
+                out.size = Math.max(1, Math.min(2000, points));
         }
     }
     const weight = a["fo:font-weight"];
