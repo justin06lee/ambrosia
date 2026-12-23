@@ -34,6 +34,8 @@ export function formatClock12(hhmm) {
 function daysBetweenIso(a, b) {
     const pa = a.split("-").map(Number);
     const pb = b.split("-").map(Number);
+    if (pa.length < 3 || pb.length < 3 || pa.some(n => !Number.isFinite(n)) || pb.some(n => !Number.isFinite(n)))
+        return NaN;
     return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
 }
 
@@ -92,6 +94,7 @@ function occursOnDate(startDate, rrule, targetDate) {
     const count = parts.COUNT ? (parseInt(parts.COUNT, 10) || 0) : 0;
     const freq = parts.FREQ || "";
     const diff = daysBetweenIso(startDate, targetDate);
+    if (!Number.isFinite(diff) || diff < 0) return false;
     if (freq === "DAILY") {
         if (diff % interval !== 0) return false;
         const occ = Math.floor(diff / interval) + 1;

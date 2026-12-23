@@ -14,7 +14,7 @@ export const TAG_COLORS = {
 
 export function tagColor(tagName) {
     const key = String(tagName ?? "").trim().toLowerCase();
-    return TAG_COLORS[key] ?? "#8e8e93";
+    return Object.prototype.hasOwnProperty.call(TAG_COLORS, key) ? TAG_COLORS[key] : "#8e8e93";
 }
 
 export function parseTagList(raw) {
@@ -150,7 +150,7 @@ export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy 
             out.push(members[0]);
             continue;
         }
-        const isOpen = !!open[cat];
+        const isOpen = Object.prototype.hasOwnProperty.call(open, cat) && !!open[cat];
         out.push({
             name: cat,
             path: "stack://" + cat,
@@ -224,9 +224,10 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
         const top = mp.split("/")[1] || "";
         return top.startsWith(".") || sysTop.has(top);
     }
-    function walk(nodes, parentRemovable, parentTran) {
-        if (!Array.isArray(nodes)) return;
+    function walk(nodes, parentRemovable, parentTran, depth) {
+        if (!Array.isArray(nodes) || depth > 32) return;
         for (const node of nodes) {
+            if (!node || typeof node !== "object") continue;
             const rm = !!(node.rm === true || node.rm === 1 || node.rm === "1" || node.hotplug === true || node.hotplug === 1 || node.hotplug === "1" || parentRemovable);
             const tran = String(node.tran || parentTran || "").toLowerCase();
             const type = String(node.type || "").toLowerCase();
@@ -290,9 +291,9 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
                 }
             }
             if (Array.isArray(node.children))
-                walk(node.children, rm, tran);
+                walk(node.children, rm, tran, depth + 1);
         }
     }
-    walk(parsed.blockdevices, false, "");
+    walk(parsed.blockdevices, false, "", 0);
     return drives;
 }

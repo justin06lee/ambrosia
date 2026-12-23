@@ -126,10 +126,10 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
         const day1Hourly = Array.isArray(daysRaw[1]?.hourly) ? daysRaw[1].hourly : [];
         selectedSlots = hourlyRaw.slice(startIdx).concat(day1Hourly).slice(0, 5);
     }
-    const hourly = selectedSlots.map(slot => {
+    const hourly = selectedSlots.filter(slot => slot && typeof slot === "object").map(slot => {
         const t = parseInt(useFahrenheit ? slot.tempF : slot.tempC, 10);
         const k = weatherKind(slot.weatherCode);
-        const slotHour = Math.floor((parseInt(slot.time, 10) || 0) / 100) % 24;
+        const slotHour = ((Math.floor((parseInt(slot.time, 10) || 0) / 100) % 24) + 24) % 24;
         const slotMin = slotHour * 60;
         const slotNight = sunriseMin >= 0 && sunsetMin > sunriseMin
             ? (slotMin < sunriseMin || slotMin >= sunsetMin)
@@ -142,7 +142,7 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
         };
     });
 
-    const dailyParsed = daysRaw.slice(0, 3).map((d, idx) => {
+    const dailyParsed = daysRaw.slice(0, 3).filter(d => d && typeof d === "object").map((d, idx) => {
         const lo = parseInt(useFahrenheit ? d.mintempF : d.mintempC, 10);
         const hi = parseInt(useFahrenheit ? d.maxtempF : d.maxtempC, 10);
         const slots = Array.isArray(d.hourly) ? d.hourly : [];

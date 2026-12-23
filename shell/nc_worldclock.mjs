@@ -143,7 +143,8 @@ export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined
     }
     const localMin = asUtcMinutes(local);
 
-    return cities.map(city => {
+    const safeCities = Array.isArray(cities) ? cities.filter(c => c && typeof c === "object") : DEFAULT_CITIES;
+    return safeCities.map(city => {
         let p = local;
         try {
             p = zonedParts(d, city.tz);

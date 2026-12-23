@@ -152,6 +152,8 @@ export function isNoteLink(link) {
 // Allowlist for external URLs opened via Qt.openUrlExternally from note content.
 export function isSafeExternalUrl(link) {
     const s = String(link ?? "").trim();
+    if (!s || /[\x00-\x1f\x7f]/.test(s))
+        return false;
     return /^(https?:\/\/|mailto:|tel:|sms:|geo:|maps:|facetime:)/i.test(s);
 }
 

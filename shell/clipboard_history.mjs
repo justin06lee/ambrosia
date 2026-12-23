@@ -59,13 +59,20 @@ export function formatClipAge(ts, nowMs = Date.now()) {
 export function pruneClips(entries, nowMs = Date.now(), maxAgeMs = DEFAULT_MAX_AGE_MS) {
     if (!Array.isArray(entries))
         return [];
-    return entries.filter(e => e && typeof e.text === "string" && e.text.trim() !== "" && (nowMs - Number(e.ts || 0)) <= maxAgeMs);
+    const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+    const limitAge = Number.isFinite(Number(maxAgeMs)) ? Number(maxAgeMs) : DEFAULT_MAX_AGE_MS;
+    return entries.filter(e => {
+        if (!e || typeof e.text !== "string" || e.text.trim() === "")
+            return false;
+        const ts = Number(e.ts || 0);
+        return Number.isFinite(ts) && (now - ts) <= limitAge;
+    });
 }
 
 export function pushClip(entries, text, nowMs = Date.now(), opts = {}) {
-    const maxItems = opts.maxItems ?? DEFAULT_MAX_ITEMS;
-    const maxChars = opts.maxChars ?? DEFAULT_MAX_CHARS;
-    const maxAgeMs = opts.maxAgeMs ?? DEFAULT_MAX_AGE_MS;
+    const maxItems = Math.max(0, Math.floor(Number.isFinite(Number(opts.maxItems)) ? Number(opts.maxItems) : DEFAULT_MAX_ITEMS));
+    const maxChars = Math.max(1, Math.floor(Number.isFinite(Number(opts.maxChars)) ? Number(opts.maxChars) : DEFAULT_MAX_CHARS));
+    const maxAgeMs = Number.isFinite(Number(opts.maxAgeMs)) ? Number(opts.maxAgeMs) : DEFAULT_MAX_AGE_MS;
     const raw = typeof text === "string" ? text : String(text ?? "");
     if (raw.trim() === "")
         return pruneClips(entries, nowMs, maxAgeMs);
