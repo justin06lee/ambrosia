@@ -7,6 +7,8 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDateTime>
+#include <QProcess>
+#include <QRegularExpression>
 #include <QTimeZone>
 #include <QVariantMap>
 
@@ -89,6 +91,46 @@ void DateTime::setZone(const QString &zone)
     if (dryRun(qPrintable(u"set the time zone to "_s + zone + u" (timedated SetTimezone)"_s)))
         return;
     call(u"SetTimezone"_s, {zone, true});
+}
+
+void DateTime::detectZone()
+{
+    if (dryRun("detect time zone from network location"))
+        return;
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, this, [this, proc](int exitCode, QProcess::ExitStatus status) {
+        const QByteArray raw = proc->readAllStandardOutput().trimmed();
+        proc->deleteLater();
+        if (status != QProcess::NormalExit || exitCode != 0 || raw.isEmpty())
+            return;
+        const QString tz = QString::fromUtf8(raw);
+        if (tz != m_zone && QTimeZone::isTimeZoneIdAvailable(raw))
+            setZone(tz);
+    });
+    proc->start(u"curl"_s, {u"-fsS"_s, u"--max-time"_s, u"4"_s, u"https://ipapi.co/timezone/"_s});
+}
+
+void DateTime::setSource(const QString &server)
+{
+    const QString cleaned = server.trimmed();
+    // Only allow safe hostname/IP tokens (space-separated NTP servers).
+    static const QRegularExpression valid(u"^[A-Za-z0-9._:-]+(\\s+[A-Za-z0-9._:-]+)*$"_s);
+    if (!cleaned.isEmpty() && !valid.match(cleaned).hasMatch())
+        return;
+    if (dryRun(qPrintable(u"configure systemd-timesyncd NTP source to "_s + (cleaned.isEmpty() ? u"(default)"_s : cleaned))))
+        return;
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        proc->deleteLater();
+        read();
+    });
+    const QString script = cleaned.isEmpty()
+        ? u"rm -f /etc/systemd/timesyncd.conf.d/ambrosia.conf && systemctl restart systemd-timesyncd.service"_s
+        : u"mkdir -p /etc/systemd/timesyncd.conf.d && printf '[Time]\\nNTP=%s\\n' \"$1\" > /etc/systemd/timesyncd.conf.d/ambrosia.conf && systemctl restart systemd-timesyncd.service"_s;
+    QStringList args = {u"/bin/sh"_s, u"-c"_s, script, u"sh"_s};
+    if (!cleaned.isEmpty())
+        args << cleaned;
+    proc->start(u"pkexec"_s, args);
 }
 
 bool DateTime::setTime(const QString &text)

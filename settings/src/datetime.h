@@ -33,6 +33,10 @@ public:
     Q_INVOKABLE void read();
     Q_INVOKABLE void setAutomatic(bool on);
     Q_INVOKABLE void setZone(const QString &zone);
+    // Looks up the current IP timezone asynchronously and applies it if valid.
+    Q_INVOKABLE void detectZone();
+    // Configures systemd-timesyncd's NTP server via polkit and restarts it.
+    Q_INVOKABLE void setSource(const QString &server);
     // "yyyy-MM-dd HH:mm:ss"; false if it doesn't read as a time.
     Q_INVOKABLE bool setTime(const QString &text);
 
