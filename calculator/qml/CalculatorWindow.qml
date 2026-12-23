@@ -755,7 +755,7 @@ Window {
         radius: win.radius
         color: win.face
         border.width: 1
-        border.color: "#413f3c"
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? "#9a9a9a" : "#413f3c"
         focus: true
         Keys.onPressed: (event) => win.keyPressed(event)
 
