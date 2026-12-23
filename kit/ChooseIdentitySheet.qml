@@ -28,6 +28,18 @@ Rectangle {
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
+
+    Keys.onEscapePressed: root.cancelClicked()
+    Keys.onReturnPressed: root.chooseClicked()
+    Keys.onEnterPressed: root.chooseClicked()
+    Keys.onPressed: event => {
+        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+            root.cancelClicked();
+            event.accepted = true;
+        }
+    }
 
     Canvas {
         visible: root.showIcon
@@ -76,29 +88,69 @@ Rectangle {
     }
 
     Rectangle {
+        id: helpBtn
         x: 18; y: 457; width: 24; height: 24; radius: 12
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Help"
+        Keys.onSpacePressed: event => { root.helpClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.helpClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.helpClicked(); event.accepted = true; }
+        Rectangle { visible: helpBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: helpBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
         Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Normal; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 
     Rectangle {
+        id: certBtn
         x: 106; y: 457; width: 119; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: root.showingCertificate ? "Hide Certificate" : "Show Certificate"
+        Keys.onSpacePressed: event => { root.toggleCertificateClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.toggleCertificateClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.toggleCertificateClicked(); event.accepted = true; }
+        Rectangle { visible: certBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: certBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
         Text { anchors.centerIn: parent; text: root.showingCertificate ? "Hide Certificate" : "Show Certificate"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleCertificateClicked() }
     }
 
     Rectangle {
+        id: cancelBtn
         x: 366; y: 457; width: 70.5; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Cancel"
+        Keys.onSpacePressed: event => { root.cancelClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.cancelClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.cancelClicked(); event.accepted = true; }
+        Rectangle { visible: cancelBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: cancelBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
         Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
+        id: chooseBtn
         x: 448.5; y: 457; width: 70.5; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Choose"
+        Keys.onSpacePressed: event => { root.chooseClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.chooseClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.chooseClicked(); event.accepted = true; }
+        Rectangle { visible: chooseBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: chooseBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
         Text { anchors.centerIn: parent; text: "Choose"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chooseClicked() }
     }
