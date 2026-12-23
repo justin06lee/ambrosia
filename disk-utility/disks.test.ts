@@ -371,5 +371,14 @@ describe("image from folder, resize, and convert helpers", () => {
         expect(specs[1].format).toBe("vfat");
         expect(specs[1].name).toBe("SHARED FAT");
         expect(Disks.deviceImagePath("/home/mina/Backups/", "Backup / 2026")).toBe("/home/mina/Backups/Backup - 2026.img");
+        expect(Disks.imageFile(NaN as any)).toBe("");
+        expect(Disks.systemMount(null as any)).toBe(true);
+        expect(Disks.model(null as any, null as any)).toEqual({ disks: [] });
+        expect(Disks.find(null as any, "k")).toBeNull();
+        expect(Disks.sidebar(null as any, true, [])).toEqual([]);
+        expect(Disks.keys(null as any)).toEqual([]);
+        expect(Disks.first(null as any, false)).toBe("");
+        expect(Disks.keyOf(null as any, "sda", false)).toBe("");
+        expect(Disks.eraseFormats(null as any)).toEqual([]);
     });
 });

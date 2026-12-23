@@ -71,6 +71,8 @@ export function fsName(type, version) {
 // those UDisks2 can make on this computer (their tools are installed).
 const eraseNames = [["ext4", "ext4"], ["exfat", "ExFAT"], ["vfat", "MS-DOS (FAT)"], ["btrfs", "Btrfs"], ["xfs", "XFS"], ["ntfs", "Windows NT File System (NTFS)"]];
 export function eraseFormats(types) {
+    if (!Array.isArray(types))
+        return [];
     return eraseNames.filter(entry => types.includes(entry[0])).map(entry => ({ type: entry[0], name: entry[1] }));
 }
 export function eraseFormatsWithEncrypted(types) {
@@ -191,7 +193,9 @@ export const imageSchemes = [{ key: "gpt", name: "GUID Partition Map" }, { key: 
 // The file a new disk image is saved as, from what was typed: no slashes,
 // and ".img" unless it names a kind of image itself.
 export function imageFile(typed) {
-    const name = String(typed).trim().replace(/\//g, ":");
+    if (typeof typed !== "string")
+        return "";
+    const name = typed.trim().replace(/\//g, ":");
     if (name === "" || name === "." || name === "..")
         return "";
     return /\.(img|raw|iso|dmg)$/i.test(name) ? name : name + ".img";
@@ -258,6 +262,8 @@ const renamable = ["ext2", "ext3", "ext4", "vfat", "exfat", "ntfs", "btrfs", "xf
 // unmounts or erases it. What a person plugs in is mounted under
 // /run/media (or the older /media) and what they mount by hand under /mnt.
 export function systemMount(path) {
+    if (typeof path !== "string" || path === "")
+        return true;
     return !(path.startsWith("/run/media/") || path.startsWith("/media/") || path.startsWith("/mnt/"));
 }
 
@@ -314,15 +320,17 @@ function external(drive) {
 // an extended partition's shell) are `hidden`: a disk's bar counts them, the
 // sidebar doesn't list them.
 export function model(blocks, drives) {
+    const blockList = Array.isArray(blocks) ? blocks : [];
+    const driveList = Array.isArray(drives) ? drives : [];
     const byPath = new Map();
-    for (const block of blocks)
+    for (const block of blockList)
         byPath.set(block.path, block);
     const driveByPath = new Map();
-    for (const drive of drives)
+    for (const drive of driveList)
         driveByPath.set(drive.path, drive);
     // The opened inside of each encrypted block.
     const inside = new Map();
-    for (const block of blocks) {
+    for (const block of blockList) {
         if (block.backing)
             inside.set(block.backing, block);
     }
@@ -330,7 +338,7 @@ export function model(blocks, drives) {
     // A Btrfs file system over several devices is mounted from one of
     // them: the others are as much in use.
     const systemShared = new Set();
-    for (const block of blocks) {
+    for (const block of blockList) {
         if (block.type === "btrfs" && block.uuid && (block.mounts ?? []).some(systemMount))
             systemShared.add(block.uuid);
     }
@@ -365,7 +373,7 @@ export function model(blocks, drives) {
     const placed = new Set();
     // Whole disks: a block of a drive that is no partition, and a disk
     // image's loop device.
-    for (const block of blocks) {
+    for (const block of blockList) {
         if (block.partition || block.backing || !(block.size > 0))
             continue;
         const drive = driveByPath.get(block.drive) ?? null;
@@ -381,7 +389,7 @@ export function model(blocks, drives) {
         };
         placed.add(block.path);
         if (block.partitioned) {
-            const parts = blocks.filter(part => part.partition && part.partTable === block.path).sort((a, b) => a.offset - b.offset);
+            const parts = blockList.filter(part => part.partition && part.partTable === block.path).sort((a, b) => a.offset - b.offset);
             for (const part of parts) {
                 placed.add(part.path);
                 const made = volume(part, disk);
@@ -407,7 +415,7 @@ export function model(blocks, drives) {
     }
     // What stands on no disk we know (a logical volume, a RAID): a volume
     // of its own, listed with the internal ones.
-    for (const block of blocks) {
+    for (const block of blockList) {
         if (placed.has(block.path) || block.backing || block.loop || !(block.size > 0))
             continue;
         if (block.usage !== "filesystem" && block.usage !== "crypto")
@@ -430,6 +438,8 @@ export function model(blocks, drives) {
 
 // The disk or volume of this key, or null.
 export function find(all, key) {
+    if (!all || !Array.isArray(all.disks))
+        return null;
     for (const disk of all.disks) {
         if (disk.key === key && !disk.logical)
             return disk;
@@ -441,7 +451,7 @@ export function find(all, key) {
     return null;
 }
 export function diskOf(all, item) {
-    if (!item)
+    if (!item || !all || !Array.isArray(all.disks))
         return null;
     return item.kind === "disk" ? item : (all.disks.find(disk => disk.key === item.disk) ?? null);
 }
@@ -453,6 +463,8 @@ const sectionTitles = { internal: "Internal", external: "External", image: "Disk
 // volumes under it (Show All Devices); `collapsed` holds the keys of the
 // disks shut. A disk with no volume to list stands there itself either way.
 export function sidebar(all, everything, collapsed) {
+    if (!all || !Array.isArray(all.disks))
+        return [];
     const sections = [];
     for (const key of ["internal", "external", "image"]) {
         const rows = [];
@@ -477,12 +489,16 @@ export function sidebar(all, everything, collapsed) {
 
 // The keys of a sidebar's rows, top to bottom.
 export function keys(sections) {
+    if (!Array.isArray(sections))
+        return [];
     return sections.reduce((all, section) => all.concat(section.rows.map(row => row.key)), []);
 }
 
 // The first thing to choose when nothing is: the volume the system runs
 // from, or the first one listed.
 export function first(all, everything) {
+    if (!all || !Array.isArray(all.disks))
+        return "";
     for (const disk of all.disks) {
         const root = disk.volumes.find(part => part.fs.mounts?.includes("/"));
         if (root)
@@ -715,6 +731,8 @@ export function unlockedOn(all, item) {
 // The key of the thing whose device has this short name (sda1), a disk
 // first when `disks` says so; "" when there is none.
 export function keyOf(all, name, disks) {
+    if (!all || !Array.isArray(all.disks))
+        return "";
     const found = [];
     for (const disk of all.disks) {
         if (disk.block && shortName(disk.block.device) === name && !disk.logical)

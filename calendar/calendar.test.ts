@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import * as Ical from "../kit/ical.mjs";
 import * as C from "./qml/calendar.mjs";
 import * as W from "./qml/watch.mjs";
 
@@ -1030,5 +1031,13 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         expect(C.alertText(Infinity)).toBe("");
         const huge = C.parseQuickEvent("Meeting in 999999999999 days", "2026-12-10");
         expect(huge.day).toBe("2026-12-10");
+        expect(C.parseQuickEvent("Meeting on 2026-99-99", "2026-12-10").day).toBe("2026-12-10");
+        expect(C.parseQuickEvent("Meeting on 2026-02-30", "2026-12-10").day).toBe("2026-12-10");
+        expect(C.parseQuickEvent("Meeting on 2026-02-29", "2026-12-10").day).toBe("2026-12-10");
+        expect(C.parseQuickEvent("Meeting on 2028-02-29", "2026-12-10").day).toBe("2028-02-29");
+        expect(C.parseQuickEvent("Meeting at 0pm", "2026-12-10").time).toBe("");
+        expect(Ical.readDate("20260230")).toBeNull();
+        expect(Ical.readDate("20260229T100000Z")).toBeNull();
+        expect(Ical.readDate("20280229T100000Z")).toEqual({ date: "2028-02-29", time: "10:00", utc: true });
     });
 });
