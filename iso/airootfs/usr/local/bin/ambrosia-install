@@ -45,7 +45,7 @@ disks() {
     live_disk=/dev/${live_disk:-$(basename "$live_dev")}
   fi
   while read -r name size type model; do
-    [[ "$type" == disk && "$name" != "$live_disk" && "$name" != /dev/zram* ]] || continue
+    [[ "$type" == disk && "$name" != "$live_disk" && "$name" != /dev/zram* && "$name" != /dev/loop* ]] || continue
     printf '%s\t%s\t%s\n' "$name" "$size" "${model:-Disk}"
   done < <(lsblk -dnpo NAME,SIZE,TYPE,MODEL)
 }

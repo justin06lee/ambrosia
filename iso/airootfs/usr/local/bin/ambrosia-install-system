@@ -6,11 +6,15 @@
 # sits on a FAT partition at /boot, which both boot loaders read.
 set -euo pipefail
 
+[[ $# -eq 1 && -f "$1" ]] || { echo "usage: ambrosia-install-system ANSWERS" >&2; exit 2; }
 # shellcheck source=/dev/null
 source "$1" # disk fullname user hostname timezone password_hash
 step() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 
 [[ -b "$disk" ]] || { echo "no such disk: $disk" >&2; exit 1; }
+[[ "$user" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || { echo "invalid username: $user" >&2; exit 1; }
+[[ -n "${password_hash:-}" && "$password_hash" != *$'\n'* ]] || { echo "invalid password hash" >&2; exit 1; }
+trap 'gpgconf --homedir /mnt/etc/pacman.d/gnupg --kill all 2>/dev/null || true' EXIT
 # Partition names: sda1, vda1, but nvme0n1p1 and mmcblk0p1.
 part() { if [[ "$disk" =~ [0-9]$ ]]; then echo "${disk}p$1"; else echo "${disk}$1"; fi; }
 
@@ -76,7 +80,7 @@ CONF
 )
 block="$ambrosia" awk '/^\[core\]$/ && !done { print ENVIRON["block"] "\n"; done = 1 } { print }' \
   /mnt/etc/pacman.conf >/mnt/etc/pacman.conf.new
-mv /mnt/etc/pacman.conf.new /mnt/etc/pacman.conf
+mv -f -- /mnt/etc/pacman.conf.new /mnt/etc/pacman.conf
 grep -qx '\[ambrosia\]' /mnt/etc/pacman.conf || { echo "no [core] in the new pacman.conf" >&2; exit 1; }
 # PackageKit carries a section's SigLevel on to the next section with none, so
 # [ambrosia]'s Required would make Software Update drop Arch's unsigned
@@ -96,6 +100,7 @@ arch-chroot /mnt hwclock --systohc
 sed -i 's/^#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /mnt/etc/locale.gen
 arch-chroot /mnt locale-gen
 echo LANG=en_US.UTF-8 >/mnt/etc/locale.conf
+hostname=$(tr '[:upper:]' '[:lower:]' <<<"${hostname:-ambrosia}" | tr -c 'a-z0-9-\n' '-' | sed 's/^-*//;s/-*$//')
 hostname=${hostname:-ambrosia}
 echo "$hostname" >/mnt/etc/hostname
 
@@ -127,7 +132,9 @@ grep -q '^hosts:.*mdns_minimal' /mnt/etc/nsswitch.conf ||
 arch-chroot /mnt systemctl enable sddm NetworkManager bluetooth systemd-timesyncd fstrim.timer cups.socket avahi-daemon keyd
 
 step "Making it bootable"
-options="root=UUID=$(blkid -s UUID -o value "$root") rw quiet loglevel=3"
+root_uuid=$(blkid -s UUID -o value "$root")
+[[ -n "$root_uuid" ]] || { echo "failed to read UUID of $root" >&2; exit 1; }
+options="root=UUID=$root_uuid rw quiet loglevel=3"
 if [[ $firmware == uefi ]]; then
   arch-chroot /mnt bootctl install
   cat >/mnt/boot/loader/loader.conf <<LOADER
