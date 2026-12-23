@@ -220,9 +220,9 @@ Window {
         }
     }
 
-    Shortcut { sequences: ["Ctrl+[", "Meta+["]; enabled: !win.underSheet; onActivated: win.act("back", win.back); onActivatedAmbiguously: win.act("back", win.back) }
-    Shortcut { sequences: ["Ctrl+]", "Meta+]"]; enabled: !win.underSheet; onActivated: win.act("forward", win.forward); onActivatedAmbiguously: win.act("forward", win.forward) }
-    Shortcut { sequences: ["Ctrl+Up", "Meta+Up"]; enabled: !win.underSheet; onActivated: win.act("parent", win.goParent); onActivatedAmbiguously: win.act("parent", win.goParent) }
+    Shortcut { sequences: ["Ctrl+[", "Meta+[", "Alt+Left"]; enabled: !win.underSheet; onActivated: win.act("back", win.back); onActivatedAmbiguously: win.act("back", win.back) }
+    Shortcut { sequences: ["Ctrl+]", "Meta+]", "Alt+Right"]; enabled: !win.underSheet; onActivated: win.act("forward", win.forward); onActivatedAmbiguously: win.act("forward", win.forward) }
+    Shortcut { sequences: ["Ctrl+Up", "Meta+Up", "Ctrl+Home"]; enabled: !win.underSheet; onActivated: win.act("parent", win.goParent); onActivatedAmbiguously: win.act("parent", win.goParent) }
     Shortcut { sequences: ["Ctrl+Alt+Up", "Meta+Alt+Up"]; enabled: !win.underSheet; onActivated: win.act("prevPane", () => win.stepPane(-1)); onActivatedAmbiguously: win.act("prevPane", () => win.stepPane(-1)) }
     Shortcut { sequences: ["Ctrl+Alt+Down", "Meta+Alt+Down"]; enabled: !win.underSheet; onActivated: win.act("nextPane", () => win.stepPane(1)); onActivatedAmbiguously: win.act("nextPane", () => win.stepPane(1)) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F", "Ctrl+L", "Meta+L"]; enabled: !win.underSheet; onActivated: win.act("find", win.findPane); onActivatedAmbiguously: win.act("find", win.findPane) }

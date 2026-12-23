@@ -635,7 +635,7 @@ Window {
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.act("print", win.printCurrent); onActivatedAmbiguously: win.act("print", win.printCurrent) }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.act("reveal", win.revealSelected); onActivatedAmbiguously: win.act("reveal", win.revealSelected) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.act("search", win.find); onActivatedAmbiguously: win.act("search", win.find) }
-    Shortcut { sequences: ["Ctrl+[", "Meta+["]; enabled: win.opened !== ""; onActivated: win.act("back", win.back); onActivatedAmbiguously: win.act("back", win.back) }
+    Shortcut { sequences: ["Ctrl+[", "Meta+[", "Alt+Left"]; enabled: win.opened !== ""; onActivated: win.act("back", win.back); onActivatedAmbiguously: win.act("back", win.back) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("grid", () => win.setView("grid")); onActivatedAmbiguously: win.act("grid", () => win.setView("grid")) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("samples", () => win.setView("samples")); onActivatedAmbiguously: win.act("samples", () => win.setView("samples")) }
     Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.act("list", () => win.setView("list")); onActivatedAmbiguously: win.act("list", () => win.setView("list")) }
