@@ -37,4 +37,19 @@ describe("Calculator Math Notes", () => {
         const exported = formatNotesExport(note, { places: 2, grouped: true });
         expect(exported).toContain("price * (1 + tax) = 88");
     });
+
+    test("evaluates currency-prefixed budget notes and sum/avg/hyperbolic/angle functions", () => {
+        const budget = "rent = $1,800\nfood = $450\nutilities = $150\nsum(rent, food, utilities) =\navg(rent, food, utilities) =";
+        const solved = evaluateMathNotes(budget, { places: 2, grouped: true });
+        expect(solved.lines[0].showInline).toBe(false);
+        expect(solved.lines[3].formatted).toBe("2,400");
+        expect(solved.lines[4].formatted).toBe("800");
+        expect(evaluateExpr("hypot(3, 4)")).toBe(5);
+        expect(evaluateExpr("pow(2, 10)")).toBe(1024);
+        expect(evaluateExpr("min(10, 20, 5)")).toBe(5);
+        expect(evaluateExpr("max(10, 20, 5)")).toBe(20);
+        expect(evaluateExpr("deg(pi)", { pi: Math.PI })).toBeCloseTo(180, 8);
+        expect(evaluateExpr("rad(180)")).toBeCloseTo(Math.PI, 8);
+        expect(evaluateExpr("cosh(0)")).toBe(1);
+    });
 });
