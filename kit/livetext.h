@@ -23,15 +23,18 @@ inline bool kitLiveTextEnabled()
         cfgDir = QDir::homePath() + QStringLiteral("/.config");
     const QString cfg = cfgDir + QStringLiteral("/ambrosia/settings.json");
     static qint64 s_mtime = -2;
+    static qint64 s_size = -2;
     static bool s_enabled = true;
     const QFileInfo fi(cfg);
     const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
-    if (mt != s_mtime) {
+    const qint64 sz = fi.exists() ? fi.size() : -1;
+    if (mt != s_mtime || sz != s_size) {
         s_mtime = mt;
+        s_size = sz;
         s_enabled = true;
         QFile f(cfg);
-        if (f.size() <= 1024 * 1024 && f.open(QIODevice::ReadOnly)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonObject obj = QJsonDocument::fromJson(f.read(1024 * 1024)).object();
             s_enabled = obj.value(QStringLiteral("liveText")).toBool(true);
         }
     }

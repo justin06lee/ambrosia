@@ -76,7 +76,8 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
         auto *mime = new QMimeData();
         mime->setUrls(urls);
         mime->setText(paths.join(QLatin1Char('\n')));
-        if (paths.size() == 1 && QMimeDatabase().mimeTypeForFile(paths.constFirst()).name().startsWith(QLatin1String("image/"))) {
+        if (paths.size() == 1 && QFileInfo(paths.constFirst()).size() <= 32 * 1024 * 1024
+            && QMimeDatabase().mimeTypeForFile(paths.constFirst()).name().startsWith(QLatin1String("image/"))) {
             const QImage img(paths.constFirst());
             if (!img.isNull())
                 mime->setImageData(img);
@@ -124,6 +125,7 @@ inline void kitShareText(const QString &target, const QString &subject, const QS
             QTemporaryFile tmp(QDir::tempPath() + QStringLiteral("/ambrosia-share-note-XXXXXX.txt"));
             tmp.setAutoRemove(false);
             if (tmp.open()) {
+                tmp.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
                 const QByteArray payload = combined.toUtf8();
                 const bool wroteAll = (tmp.write(payload) == payload.size()) && tmp.flush();
                 const QString path = tmp.fileName();
