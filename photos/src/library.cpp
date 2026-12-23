@@ -439,7 +439,11 @@ void Library::loadIndex()
     QFile file(m_cache + QStringLiteral("/index.json"));
     if (!file.open(QIODevice::ReadOnly) || file.size() > (64 << 20))
         return;
-    const QJsonObject said = QJsonDocument::fromJson(file.read(64 << 20)).object();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(file.read(64 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return;
+    const QJsonObject said = doc.object();
     if (said.value(QLatin1String("version")).toInt() != 1 || said.value(QLatin1String("root")).toString() != m_root)
         return;
     const QJsonArray photos = said.value(QLatin1String("photos")).toArray();

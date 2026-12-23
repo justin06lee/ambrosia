@@ -278,7 +278,11 @@ bool App::saveRates(const QVariantMap &rates)
 
 bool App::takeJsonRates(const QByteArray &json)
 {
-    const QJsonObject root = QJsonDocument::fromJson(json).object();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(json, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return false;
+    const QJsonObject root = doc.object();
     const QJsonObject raw = root.value(QStringLiteral("rates")).toObject();
     if (raw.isEmpty())
         return false;

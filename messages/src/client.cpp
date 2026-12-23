@@ -360,7 +360,15 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
             Q_EMIT connectFinished(false, m_statusText);
             return;
         }
-        const QJsonObject root = QJsonDocument::fromJson(reply->read(1 << 20)).object();
+        QJsonParseError parseErr;
+        const QJsonDocument doc = QJsonDocument::fromJson(reply->read(1 << 20), &parseErr);
+        if (parseErr.error != QJsonParseError::NoError || !doc.isObject()) {
+            m_statusText = QStringLiteral("Connection failed: invalid server response");
+            Q_EMIT connectionChanged();
+            Q_EMIT connectFinished(false, m_statusText);
+            return;
+        }
+        const QJsonObject root = doc.object();
         const QJsonObject data = root.value(QStringLiteral("data")).toObject();
         const QString osVer = data.value(QStringLiteral("os_version")).toString();
         const QString srvVer = data.value(QStringLiteral("server_version")).toString();
@@ -408,7 +416,11 @@ void MessagesClient::refreshChats()
         reply->deleteLater();
         if (!m_connected || reply->error() != QNetworkReply::NoError)
             return;
-        const QJsonArray arr = QJsonDocument::fromJson(reply->read(8 << 20)).object().value(QStringLiteral("data")).toArray();
+        QJsonParseError parseErr;
+        const QJsonDocument doc = QJsonDocument::fromJson(reply->read(8 << 20), &parseErr);
+        if (parseErr.error != QJsonParseError::NoError || !doc.isObject())
+            return;
+        const QJsonArray arr = doc.object().value(QStringLiteral("data")).toArray();
         static const QStringList palette = {
             QStringLiteral("#5aa9ff"), QStringLiteral("#34c759"), QStringLiteral("#af52de"),
             QStringLiteral("#ff9500"), QStringLiteral("#ff2d55"), QStringLiteral("#5856d6"),
@@ -508,7 +520,11 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
         reply->deleteLater();
         if (!m_connected || reply->error() != QNetworkReply::NoError || chatGuid != m_activeChatGuid)
             return;
-        const QJsonArray arr = QJsonDocument::fromJson(reply->read(16 << 20)).object().value(QStringLiteral("data")).toArray();
+        QJsonParseError parseErr;
+        const QJsonDocument doc = QJsonDocument::fromJson(reply->read(16 << 20), &parseErr);
+        if (parseErr.error != QJsonParseError::NoError || !doc.isObject())
+            return;
+        const QJsonArray arr = doc.object().value(QStringLiteral("data")).toArray();
 
         // Fold tapback additions (2000–2005) and removals (3000–3005) in chronological
         // order (arr is DESC) so un-reacted tapbacks are removed cleanly.
@@ -766,7 +782,9 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
         if (!m_connected)
             return;
         if (reply->error() == QNetworkReply::NoError) {
-            const QJsonObject root = QJsonDocument::fromJson(reply->read(1 << 20)).object();
+            QJsonParseError parseErr;
+            const QJsonDocument doc = QJsonDocument::fromJson(reply->read(1 << 20), &parseErr);
+            const QJsonObject root = (parseErr.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
             const QString newGuid = root.value(QStringLiteral("data")).toObject().value(QStringLiteral("guid")).toString();
             if (!newGuid.isEmpty())
                 m_activeChatGuid = newGuid;

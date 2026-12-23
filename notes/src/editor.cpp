@@ -1740,8 +1740,12 @@ void Editor::paste()
     if (!document || !data)
         return;
     QVariantList ours;
-    if (data->hasFormat(ourMime))
-        ours = QJsonDocument::fromJson(data->data(ourMime)).array().toVariantList();
+    if (data->hasFormat(ourMime)) {
+        QJsonParseError err;
+        const QJsonDocument doc = QJsonDocument::fromJson(data->data(ourMime), &err);
+        if (err.error == QJsonParseError::NoError && doc.isArray())
+            ours = doc.array().toVariantList();
+    }
     // Picture files copied in a file manager; a picture itself (not the
     // one some programs send along with text that says the same).
     QStringList names;
