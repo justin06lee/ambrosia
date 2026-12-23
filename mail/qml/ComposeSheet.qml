@@ -1,6 +1,7 @@
 import QtQuick
 import Ambrosia
 import Mail
+import "mathnotes.mjs" as MathNotes
 
 // macOS 26 Mail Compose overlay sheet (To, Cc, Subject, Body, Save Draft, Send).
 Rectangle {
@@ -232,18 +233,73 @@ Rectangle {
                 renderType: Text.NativeRendering
             }
 
-            Flickable {
+            Item {
+                id: bodyArea
                 width: parent.width
                 height: 230
-                contentHeight: Math.max(height, bodyEdit.implicitHeight + 16)
-                clip: true
-                TextEdit {
-                    id: bodyEdit
-                    width: parent.width
-                    font.family: Theme.uiFont; font.pixelSize: 13
-                    color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink
-                    selectByMouse: true
-                    wrapMode: TextEdit.Wrap
+                readonly property string mathHint: {
+                    if (!bodyEdit.activeFocus) return "";
+                    const pos = bodyEdit.cursorPosition;
+                    const before = bodyEdit.text.slice(0, pos);
+                    const nl = before.lastIndexOf("\n");
+                    const curLine = before.slice(nl + 1);
+                    if (!/=\s*$/.test(curLine)) return "";
+                    const solved = MathNotes.evaluateNotes(before);
+                    if (!solved || solved.length === 0) return "";
+                    const last = solved[solved.length - 1];
+                    return (last && last.kind === "eval" && last.result) ? String(last.result) : "";
+                }
+                function acceptMathHint() {
+                    if (mathHint === "") return false;
+                    const pos = bodyEdit.cursorPosition;
+                    const needsSpace = pos > 0 && bodyEdit.text.charAt(pos - 1) !== " ";
+                    bodyEdit.insert(pos, (needsSpace ? " " : "") + mathHint);
+                    return true;
+                }
+                Flickable {
+                    anchors.fill: parent
+                    contentHeight: Math.max(height, bodyEdit.implicitHeight + 16)
+                    clip: true
+                    TextEdit {
+                        id: bodyEdit
+                        width: parent.width
+                        font.family: Theme.uiFont; font.pixelSize: 13
+                        color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink
+                        selectByMouse: true
+                        wrapMode: TextEdit.Wrap
+                        Keys.onPressed: (event) => {
+                            if ((event.key === Qt.Key_Space || event.key === Qt.Key_Tab) && bodyArea.mathHint !== "") {
+                                if (bodyArea.acceptMathHint()) {
+                                    if (event.key === Qt.Key_Space)
+                                        bodyEdit.insert(bodyEdit.cursorPosition, " ");
+                                    event.accepted = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    visible: bodyArea.mathHint !== ""
+                    anchors { right: parent.right; bottom: parent.bottom; rightMargin: 4; bottomMargin: 4 }
+                    width: mathLbl.implicitWidth + 18
+                    height: 24
+                    radius: 12
+                    color: Look.dark ? "#e63b2f16" : "#f5fff3d6"
+                    border.width: 1
+                    border.color: Look.dark ? "#ffb340" : "#d98200"
+                    Text {
+                        id: mathLbl
+                        anchors.centerIn: parent
+                        text: "= " + bodyArea.mathHint
+                        font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.DemiBold
+                        color: Look.dark ? "#ffd166" : "#a65d00"
+                        renderType: Text.NativeRendering
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bodyArea.acceptMathHint()
+                    }
                 }
             }
         }
