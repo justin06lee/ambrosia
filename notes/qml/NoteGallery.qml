@@ -247,16 +247,60 @@ Item {
         id: cardMenu
         property string about: ""
         readonly property var row: about !== "" ? gallery.window.rowOf(about) : null
+        readonly property bool gone: row?.folder === Logic.deleted
+        readonly property bool locked: !!row?.locked
         Platform.MenuItem { text: "Open Note"; onTriggered: gallery.window.openFromGallery(cardMenu.about) }
         Platform.MenuItem { text: "Open Note in New Window"; onTriggered: gallery.window.openWindow(cardMenu.about) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            visible: cardMenu.row !== null && cardMenu.row.folder !== Logic.deleted
+            visible: cardMenu.row !== null && !cardMenu.gone
             text: cardMenu.row?.pinned ? "Unpin Note" : "Pin Note"
             onTriggered: gallery.window.togglePin(cardMenu.about)
         }
         Platform.MenuItem {
-            text: cardMenu.row?.folder === Logic.deleted ? "Delete Note Permanently…" : "Delete Note"
+            visible: cardMenu.row !== null && !cardMenu.gone && !cardMenu.locked
+            text: "Duplicate Note"
+            onTriggered: gallery.window.duplicateNote(cardMenu.about)
+        }
+        Platform.MenuItem {
+            visible: cardMenu.row !== null && !cardMenu.gone
+            text: cardMenu.locked ? "Remove Lock…" : "Lock Note…"
+            onTriggered: cardMenu.locked ? gallery.window.removeLock(cardMenu.about) : gallery.window.lockNote(cardMenu.about)
+        }
+        Platform.MenuItem {
+            visible: cardMenu.gone
+            text: "Recover"
+            onTriggered: gallery.window.recover(cardMenu.about)
+        }
+        Platform.Menu {
+            id: galleryMoveMenu
+            title: "Move to"
+            visible: cardMenu.row !== null && !cardMenu.gone
+            Instantiator {
+                model: gallery.window.side.filter(folder => folder.key !== Logic.everything && folder.key !== Logic.deleted)
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    enabled: !cardMenu.row || modelData.key !== cardMenu.row.folder
+                    onTriggered: gallery.window.moveNote(cardMenu.about, modelData.key)
+                }
+                onObjectAdded: (index, object) => galleryMoveMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => galleryMoveMenu.removeItem(object)
+            }
+        }
+        Platform.MenuSeparator { visible: cardMenu.row !== null && !cardMenu.gone }
+        Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone && !cardMenu.locked; text: "Export as Markdown…"; onTriggered: gallery.window.exportMarkdown() }
+        Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone; text: "Export as PDF…"; onTriggered: gallery.window.exportPdf() }
+        Platform.Menu {
+            title: "Share"
+            visible: cardMenu.row !== null && !cardMenu.gone && !cardMenu.locked
+            Platform.MenuItem { text: "Mail"; onTriggered: gallery.window.shareNote("mail") }
+            Platform.MenuItem { text: "Messages"; onTriggered: gallery.window.shareNote("messages") }
+        }
+        Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone; text: "Print…"; onTriggered: gallery.window.printOut() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: cardMenu.gone ? "Delete Note Permanently…" : "Delete Note"
             onTriggered: gallery.window.deleteNote(cardMenu.about)
         }
     }

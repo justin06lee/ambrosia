@@ -300,8 +300,16 @@ Item {
                             }
                             MouseArea {
                                 anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: sidebar.window.toggleTag(tagPill.modelData.tag)
+                                onClicked: (mouse) => {
+                                    if (mouse.button === Qt.RightButton && tagPill.modelData.tag !== "") {
+                                        tagMenu.about = tagPill.modelData.tag;
+                                        tagMenu.open();
+                                        return;
+                                    }
+                                    sidebar.window.toggleTag(tagPill.modelData.tag);
+                                }
                             }
                         }
                     }
@@ -339,6 +347,19 @@ Item {
             visible: folderMenu.about !== ""
             text: folderMenu.aboutSmart ? "Delete Smart Folder" : "Delete Folder"
             onTriggered: folderMenu.aboutSmart ? sidebar.window.deleteSmartFolder(folderMenu.aboutSmartId) : sidebar.window.deleteFolder(folderMenu.about)
+        }
+    }
+
+    Platform.Menu {
+        id: tagMenu
+        property string about: ""
+        Platform.MenuItem {
+            text: "Rename Tag…"
+            onTriggered: sidebar.window.renameTag(tagMenu.about)
+        }
+        Platform.MenuItem {
+            text: "Delete Tag"
+            onTriggered: sidebar.window.deleteTag(tagMenu.about)
         }
     }
 }

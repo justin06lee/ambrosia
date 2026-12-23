@@ -539,4 +539,16 @@ describe("locked notes", () => {
         expect(all.links[0].url).toBe("https://example.com/flight");
         expect(all.links[0].host).toBe("example.com");
     });
+
+    test("replaceTagInNote renames and deletes #tags cleanly without matching prefix collisions", () => {
+        const note = Notes.parse("# Sprint\nPlan #work and #workplace (#WORK) items.", 4000);
+        expect(Notes.replaceTagInNote(note, "work", "office")).toBe(true);
+        expect(Notes.tagsOf(note)).toEqual(["office", "workplace"]);
+        expect(Notes.plainOf(note)).toContain("Plan #office and #workplace (#office) items.");
+
+        expect(Notes.replaceTagInNote(note, "office", "")).toBe(true);
+        expect(Notes.tagsOf(note)).toEqual(["workplace"]);
+        expect(Notes.plainOf(note)).not.toContain("#office");
+        expect(Notes.replaceTagInNote(note, "missing", "other")).toBe(false);
+    });
 });
