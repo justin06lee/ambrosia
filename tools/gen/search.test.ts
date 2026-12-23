@@ -403,4 +403,32 @@ describe("Spotlight unit conversions and natural math", () => {
         const br = evaluateQuickInfo("bitrate 8 Mbps for 10m");
         expect(br?.answer).toBe("600 MB");
     });
+
+    test("evaluates Spotlight RAID calculator, Ohm's Law, POSIX signals, errno, and ISO week of date", () => {
+        const r5 = evaluateQuickInfo("raid5 4x4TB");
+        expect(r5?.answer).toBe("12 TB usable");
+        expect(r5?.detail).toContain("1 drive fault tolerance");
+        const r10 = evaluateQuickInfo("raid10 4x2TB");
+        expect(r10?.answer).toBe("4 TB usable");
+
+        const p1 = evaluateQuickInfo("12V 2A");
+        expect(p1?.answer).toBe("24 W");
+        expect(p1?.detail).toContain("6 Ω");
+        const p2 = evaluateQuickInfo("5V 220 ohm");
+        expect(p2?.answer).toBe("22.73 mA");
+
+        const s1 = evaluateQuickInfo("sig 9");
+        expect(s1?.answer).toBe("SIGKILL (9)");
+        const s2 = evaluateQuickInfo("signal SIGTERM");
+        expect(s2?.answer).toBe("SIGTERM (15)");
+
+        const e1 = evaluateQuickInfo("errno 2");
+        expect(e1?.answer).toBe("ENOENT (2)");
+        const e2 = evaluateQuickInfo("errno EACCES");
+        expect(e2?.answer).toBe("EACCES (13)");
+
+        const w1 = evaluateQuickInfo("week of 2026-12-25");
+        expect(w1?.answer).toBe("Week 52");
+        expect(w1?.copyValue).toBe("W52");
+    });
 });

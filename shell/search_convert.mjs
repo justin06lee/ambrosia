@@ -1899,6 +1899,186 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             };
         }
     }
+
+    // RAID usable capacity & fault tolerance: "raid5 4x4TB", "raid10 4x2TB", "raid1 2x4TB"
+    const raidM = low.match(/^raid\s*(0|1|5|6|10)\s+(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(gb|tb)$/);
+    if (raidM) {
+        const lvl = raidM[1];
+        const n = parseInt(raidM[2], 10);
+        const cap = parseFloat(raidM[3]);
+        const unit = raidM[4].toUpperCase();
+        const valid = (lvl === "0" && n >= 2) || (lvl === "1" && n >= 2)
+            || (lvl === "5" && n >= 3) || (lvl === "6" && n >= 4)
+            || (lvl === "10" && n >= 4 && n % 2 === 0);
+        if (valid && cap > 0) {
+            const usable = lvl === "0" ? n * cap
+                : lvl === "1" ? cap
+                : lvl === "5" ? (n - 1) * cap
+                : lvl === "6" ? (n - 2) * cap
+                : (n / 2) * cap;
+            const tol = lvl === "0" ? "0 drive fault tolerance"
+                : lvl === "1" ? `${n - 1} drive fault tolerance`
+                : lvl === "5" ? "1 drive fault tolerance"
+                : lvl === "6" ? "2 drives fault tolerance"
+                : "1 drive per mirror fault tolerance";
+            const uStr = `${Number(usable.toFixed(2))} ${unit}`;
+            return {
+                answer: `${uStr} usable`,
+                copyValue: uStr,
+                detail: `RAID ${lvl} (${n}×${cap} ${unit} raw = ${Number((n * cap).toFixed(2))} ${unit}) · ${tol}`,
+                category: "Storage",
+                icon: "drive-harddisk",
+            };
+        }
+    }
+
+    // Ohm's Law & Electrical Power: "12V 2A", "5V 220 ohm", "120V 15A"
+    const ohmVaM = low.match(/^(\d+(?:\.\d+)?)\s*v(?:olts?)?\s+(\d+(?:\.\d+)?)\s*(ma|a|amps?)$/);
+    if (ohmVaM) {
+        const v = parseFloat(ohmVaM[1]);
+        const a = ohmVaM[3] === "ma" ? parseFloat(ohmVaM[2]) / 1000 : parseFloat(ohmVaM[2]);
+        if (v > 0 && a > 0) {
+            const w = v * a;
+            const r = v / a;
+            const wStr = w >= 1000 ? `${(w / 1000).toFixed(2).replace(/\.?0+$/, "")} kW` : `${Number(w.toFixed(2))} W`;
+            const rStr = `${Number(r.toFixed(2))} Ω`;
+            return {
+                answer: wStr,
+                copyValue: wStr,
+                detail: `Ohm’s Law: ${v} V × ${a} A = ${wStr} · Resistance ${rStr}`,
+                category: "Engineering",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+    const ohmVrM = low.match(/^(\d+(?:\.\d+)?)\s*v(?:olts?)?\s+(\d+(?:\.\d+)?)\s*(?:k?ohm|k?ohms|k?ω)$/);
+    if (ohmVrM) {
+        const v = parseFloat(ohmVrM[1]);
+        const isKilo = /\bk(?:ohm|ohms|ω)$/.test(low);
+        const r = parseFloat(ohmVrM[2]) * (isKilo ? 1000 : 1);
+        if (v > 0 && r > 0) {
+            const a = v / r;
+            const w = v * a;
+            const aStr = a < 1 ? `${Number((a * 1000).toFixed(2))} mA` : `${Number(a.toFixed(3))} A`;
+            const wStr = w < 1 ? `${Number((w * 1000).toFixed(1))} mW` : `${Number(w.toFixed(2))} W`;
+            return {
+                answer: aStr,
+                copyValue: aStr,
+                detail: `Ohm’s Law: ${v} V / ${r} Ω = ${aStr} · Power ${wStr}`,
+                category: "Engineering",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+
+    // POSIX Unix Signal reference: "sig 9", "signal SIGTERM", "sig 11"
+    const sigM = s.match(/^(?:sig|signal)\s+(?:sig)?([a-z0-9]+)$/i);
+    if (sigM) {
+        const sigTable = [
+            [1, "SIGHUP", "Hangup / reload configuration"],
+            [2, "SIGINT", "Interrupt from keyboard (Ctrl+C)"],
+            [3, "SIGQUIT", "Quit from keyboard with core dump"],
+            [4, "SIGILL", "Illegal instruction"],
+            [5, "SIGTRAP", "Trace / breakpoint trap"],
+            [6, "SIGABRT", "Abort signal from abort(3)"],
+            [7, "SIGBUS", "Bus error (bad memory access)"],
+            [8, "SIGFPE", "Floating-point arithmetic exception"],
+            [9, "SIGKILL", "Kill immediately (cannot be caught)"],
+            [10, "SIGUSR1", "User-defined signal 1"],
+            [11, "SIGSEGV", "Invalid memory reference (segfault)"],
+            [12, "SIGUSR2", "User-defined signal 2"],
+            [13, "SIGPIPE", "Broken pipe (write with no readers)"],
+            [14, "SIGALRM", "Timer signal from alarm(2)"],
+            [15, "SIGTERM", "Graceful termination request"],
+            [17, "SIGCHLD", "Child process stopped or terminated"],
+            [18, "SIGCONT", "Continue stopped process"],
+            [19, "SIGSTOP", "Stop process (cannot be caught)"],
+            [20, "SIGTSTP", "Stop typed at terminal (Ctrl+Z)"],
+            [28, "SIGWINCH", "Window resize signal"],
+        ];
+        const tok = sigM[1].toUpperCase();
+        const num = /^\d+$/.test(tok) ? parseInt(tok, 10) : -1;
+        const found = sigTable.find((row) => (num >= 0 ? row[0] === num : (row[1] === tok || row[1] === "SIG" + tok)));
+        if (found) {
+            return {
+                answer: `${found[1]} (${found[0]})`,
+                copyValue: String(found[1]),
+                detail: String(found[2]),
+                category: "Developer",
+                icon: "utilities-terminal",
+            };
+        }
+    }
+
+    // POSIX errno reference: "errno 2", "errno EACCES", "errno 28"
+    const errM = s.match(/^errno\s+([a-z0-9]+)$/i);
+    if (errM) {
+        const errTable = [
+            [1, "EPERM", "Operation not permitted"],
+            [2, "ENOENT", "No such file or directory"],
+            [3, "ESRCH", "No such process"],
+            [4, "EINTR", "Interrupted system call"],
+            [5, "EIO", "Input/output error"],
+            [9, "EBADF", "Bad file descriptor"],
+            [11, "EAGAIN", "Resource temporarily unavailable (EWOULDBLOCK)"],
+            [12, "ENOMEM", "Cannot allocate memory"],
+            [13, "EACCES", "Permission denied"],
+            [14, "EFAULT", "Bad address"],
+            [16, "EBUSY", "Device or resource busy"],
+            [17, "EEXIST", "File exists"],
+            [20, "ENOTDIR", "Not a directory"],
+            [21, "EISDIR", "Is a directory"],
+            [22, "EINVAL", "Invalid argument"],
+            [24, "EMFILE", "Too many open files"],
+            [28, "ENOSPC", "No space left on device"],
+            [30, "EROFS", "Read-only file system"],
+            [32, "EPIPE", "Broken pipe"],
+            [36, "ENAMETOOLONG", "File name too long"],
+            [38, "ENOSYS", "Function not implemented"],
+            [39, "ENOTEMPTY", "Directory not empty"],
+            [98, "EADDRINUSE", "Address already in use"],
+            [104, "ECONNRESET", "Connection reset by peer"],
+            [110, "ETIMEDOUT", "Connection timed out"],
+            [111, "ECONNREFUSED", "Connection refused"],
+            [113, "EHOSTUNREACH", "No route to host"],
+        ];
+        const tok = errM[1].toUpperCase();
+        const num = /^\d+$/.test(tok) ? parseInt(tok, 10) : -1;
+        const found = errTable.find((row) => (num >= 0 ? row[0] === num : row[1] === tok));
+        if (found) {
+            return {
+                answer: `${found[1]} (${found[0]})`,
+                copyValue: String(found[1]),
+                detail: String(found[2]),
+                category: "Developer",
+                icon: "utilities-terminal",
+            };
+        }
+    }
+
+    // ISO week number of a specific date: "week of 2026-12-25", "iso week 2027-01-04"
+    const isoWkDateM = low.match(/^(?:iso\s+week|week\s+of|week\s+number\s+(?:of|for))\s+(\d{4})-(\d{2})-(\d{2})$/);
+    if (isoWkDateM) {
+        const y = parseInt(isoWkDateM[1], 10);
+        const mo = parseInt(isoWkDateM[2], 10);
+        const da = parseInt(isoWkDateM[3], 10);
+        const dt = new Date(Date.UTC(y, mo - 1, da));
+        if (dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === da) {
+            const tmp = new Date(dt.getTime());
+            const dayNum = tmp.getUTCDay() || 7;
+            tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+            const yrStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((tmp - yrStart) / 86400000) + 1) / 7);
+            const isoYear = tmp.getUTCFullYear();
+            return {
+                answer: `Week ${weekNo}`,
+                copyValue: `W${String(weekNo).padStart(2, "0")}`,
+                detail: `${isoWkDateM[1]}-${isoWkDateM[2]}-${isoWkDateM[3]} · ISO ${isoYear}-W${String(weekNo).padStart(2, "0")}`,
+                category: "Date",
+                icon: "org.ambrosia.calendar",
+            };
+        }
+    }
     return null;
 }
 
