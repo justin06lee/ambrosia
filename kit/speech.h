@@ -49,6 +49,10 @@ public:
             program = p;
             args << QStringLiteral("--stdin");
             useStdin = true;
+        } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("say")); !p.isEmpty()) {
+            program = p;
+            args << QStringLiteral("-f") << QStringLiteral("-");
+            useStdin = true;
         } else {
             return false;
         }
