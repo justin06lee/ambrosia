@@ -619,6 +619,14 @@ Window {
         maximized ? showNormal() : showMaximized();
     }
     function keyPressed(event) {
+        const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        if (cmd && !(event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Period) {
+            if (renaming !== "") renaming = "";
+            else if (snapshotsShown) snapshotsShown = false;
+            else return;
+            event.accepted = true;
+            return;
+        }
         if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))
             return;
         const row = Logic.keys(sections).includes(chosen) ? sections.reduce((found, section) => found ?? section.rows.find(entry => entry.key === chosen), undefined) : undefined;
@@ -637,6 +645,11 @@ Window {
             break;
         case Qt.Key_Right:
             if (row && row.children && row.shut) toggleShut(chosen);
+            break;
+        case Qt.Key_Escape:
+            if (renaming !== "") renaming = "";
+            else if (snapshotsShown) snapshotsShown = false;
+            else return;
             break;
         default:
             return;

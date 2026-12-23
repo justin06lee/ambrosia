@@ -1034,7 +1034,16 @@ Window {
                     else
                         win.clearPicked();
                     break;
-                case Qt.Key_Period: win.toggleFavorite(); break;
+                case Qt.Key_Period:
+                    if (command) {
+                        if (win.viewing)
+                            win.closeViewer();
+                        else
+                            win.clearPicked();
+                    } else {
+                        win.toggleFavorite();
+                    }
+                    break;
                 case Qt.Key_Z:
                     if (command || !win.viewing)
                         return;
