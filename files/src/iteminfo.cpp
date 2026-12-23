@@ -47,9 +47,19 @@ QString localPath(const QUrl &url)
 {
     if (url.isLocalFile())
         return url.toLocalFile();
-    if (url.scheme() == QLatin1String("trash") && url.path().startsWith(QLatin1String("/0-")))
-        return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
-            + QLatin1String("/Trash/files/") + url.path().mid(3);
+    if (url.scheme() == QLatin1String("trash") && url.path().startsWith(QLatin1String("/0-"))) {
+        QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+        if (data.isEmpty())
+            data = QDir::homePath() + QLatin1String("/.local/share");
+        const QString trashDir = QDir::cleanPath(data + QLatin1String("/Trash/files"));
+        const QString rel = url.path().mid(3);
+        if (rel.isEmpty() || rel.contains(QChar(0)))
+            return {};
+        const QString joined = QDir::cleanPath(trashDir + QLatin1Char('/') + rel);
+        if (!joined.startsWith(trashDir + QLatin1Char('/')))
+            return {};
+        return joined;
+    }
     return {};
 }
 
@@ -155,7 +165,9 @@ void ItemInfo::refresh()
 
 bool ItemInfo::setDefaultApp(const QString &desktopId)
 {
-    if (desktopId.isEmpty() || m_mimeType.isEmpty())
+    if (desktopId.isEmpty() || m_mimeType.isEmpty()
+        || desktopId.startsWith(QLatin1Char('-')) || desktopId.contains(QLatin1Char('/'))
+        || desktopId.contains(QLatin1Char('\\')) || desktopId.contains(QChar(0)))
         return false;
     const int rc = QProcess::execute(QStringLiteral("xdg-mime"), {QStringLiteral("default"), desktopId, m_mimeType});
     if (rc != 0)
@@ -437,11 +449,14 @@ void ItemInfo::follow()
 void ItemInfo::countFolder()
 {
     const QByteArray root = QFile::encodeName(localPath(m_url));
+    if (root.isEmpty())
+        return;
     const dev_t dev = dev_t(m_dev);
     auto count = std::make_shared<Count>();
     m_count = count;
     QThreadPool::globalInstance()->start([count, root, dev] {
         std::vector<std::string> folders{root.toStdString()};
+        QSet<quint64> seenDirs;
         while (!folders.empty() && !count->cancel) {
             const std::string folder = std::move(folders.back());
             folders.pop_back();
@@ -451,6 +466,12 @@ void ItemInfo::countFolder()
                 fd = ::open(folder.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
             if (fd < 0)
                 continue;
+            struct stat dirSt;
+            if (::fstat(fd, &dirSt) != 0 || seenDirs.contains(quint64(dirSt.st_ino))) {
+                ::close(fd);
+                continue;
+            }
+            seenDirs.insert(quint64(dirSt.st_ino));
             DIR *d = fdopendir(fd);
             if (!d) {
                 ::close(fd);
@@ -519,6 +540,8 @@ void ItemInfo::setComment(const QString &comment)
     if (comment == m_comment || !m_exists)
         return;
     const QByteArray native = QFile::encodeName(localPath(m_url));
+    if (native.isEmpty())
+        return;
     const QByteArray value = comment.toUtf8();
     const int result = value.isEmpty() ? removexattr(native.constData(), commentKey)
                                        : setxattr(native.constData(), commentKey, value.constData(), value.size(), 0);
@@ -551,6 +574,8 @@ void ItemInfo::setStationery(bool stationery)
     if (stationery == m_stationery || !m_exists)
         return;
     const QByteArray native = QFile::encodeName(localPath(m_url));
+    if (native.isEmpty())
+        return;
     const int result = stationery ? setxattr(native.constData(), stationeryKey, "1", 1, 0)
                                   : removexattr(native.constData(), stationeryKey);
     if (result != 0 && !(!stationery && errno == ENODATA)) {
@@ -571,6 +596,8 @@ void ItemInfo::setHideExtension(bool hide)
     if (hide == m_hideExtension || !m_exists)
         return;
     const QByteArray native = QFile::encodeName(localPath(m_url));
+    if (native.isEmpty())
+        return;
     const int result = hide ? setxattr(native.constData(), hideExtensionKey, "1", 1, 0)
                             : removexattr(native.constData(), hideExtensionKey);
     if (result != 0 && !(!hide && errno == ENODATA)) {
