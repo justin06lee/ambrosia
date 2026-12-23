@@ -135,4 +135,30 @@ describe("Desktop Stacks & Mounted External Drives", () => {
         expect(stacked[1].isStack).toBe(true);
         expect(stacked[1].stackCount).toBe(2);
     });
+
+    test("groups same-year older files by month name and parses lsblk mountpoints arrays", () => {
+        const now = new Date(2026, 11, 22, 15, 0, 0).getTime();
+        const mar = new Date(2026, 2, 15, 10, 0, 0).getTime();
+        const aug = new Date(2026, 7, 10, 10, 0, 0).getTime();
+        expect(Stacks.stackDateBucket(mar, now)).toBe("March");
+        expect(Stacks.stackDateBucket(aug, now)).toBe("August");
+        const grouped = Stacks.buildDesktopItems([], [
+            { name: "m1.txt", path: "/d/m1.txt", kind: "text/plain", modified: mar },
+            { name: "m2.txt", path: "/d/m2.txt", kind: "text/plain", modified: mar },
+            { name: "a1.txt", path: "/d/a1.txt", kind: "text/plain", modified: aug },
+            { name: "a2.txt", path: "/d/a2.txt", kind: "text/plain", modified: aug },
+        ], true, {}, "date", now);
+        expect(grouped.map((x: any) => x.name)).toEqual(["August", "March"]);
+
+        expect(Stacks.stackCategory({ name: "notebook.ipynb", kind: "" })).toBe("Developer");
+        expect(Stacks.stackCategory({ name: "album.alac", kind: "" })).toBe("Music");
+        expect(Stacks.stackCategory({ name: "book.epub", kind: "" })).toBe("Documents");
+
+        const mpArr = JSON.stringify({
+            blockdevices: [{ name: "sdb", rm: true, tran: "usb", children: [
+                { name: "sdb1", mountpoints: ["/run/media/u/Thumb"], label: "Thumb", size: "64G" },
+            ]}],
+        });
+        expect(Stacks.parseExternalDrives(mpArr).map((d: any) => d.name)).toEqual(["Thumb"]);
+    });
 });
