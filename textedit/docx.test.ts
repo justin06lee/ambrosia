@@ -439,4 +439,17 @@ test("XML reader guards prototype entity/namespace keys, null source, and deep f
     expect(Xml.xml(null as any).c).toEqual([]);
     expect(Xml.find(undefined, "x")).toBeUndefined();
     expect(Xml.escaped(null as any)).toBe("");
+
+    // Prototype style/highlight/alignment names and invalid <w:sym> code points do not crash Docx.parse
+    const tricky = `<?xml version="1.0" encoding="UTF-8"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+  <w:p>
+    <w:pPr><w:pStyle w:val="constructor"/><w:jc w:val="toString"/></w:pPr>
+    <w:r><w:rPr><w:highlight w:val="constructor"/></w:rPr><w:sym w:font="Arial" w:char="FFFFFFFF"/><w:t>Safe</w:t></w:r>
+  </w:p>
+</w:body></w:document>`;
+    const parsed = Docx.parse({ "word/document.xml": tricky });
+    expect(parsed.paragraphs[0].align).toBe("left");
+    expect(parsed.paragraphs[0].runs[0].text).toBe("Safe");
+    expect(parsed.paragraphs[0].runs[0].background).toBe("");
 });

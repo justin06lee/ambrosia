@@ -96,7 +96,7 @@ function colorOf(value) {
     return "";
 }
 
-const alignments = { start: "left", left: "left", center: "center", end: "right", right: "right", justify: "justify" };
+const alignments = Object.assign(Object.create(null), { start: "left", left: "left", center: "center", end: "right", right: "right", justify: "justify" });
 
 // What a document that says nothing looks like.
 const runDefaults = { family: "Times New Roman", size: 12, bold: false, italic: false, underline: false, strike: false,
@@ -307,7 +307,7 @@ function cellProps(node) {
     return out;
 }
 
-const pictures = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", tif: "image/tiff", tiff: "image/tiff", bmp: "image/bmp" };
+const pictures = Object.assign(Object.create(null), { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", tif: "image/tiff", tiff: "image/tiff", bmp: "image/bmp" });
 
 function suffix(name) {
     const dot = name.lastIndexOf(".");
@@ -350,7 +350,7 @@ export function parse(parts) {
     const ours = /<meta:generator>Ambrosia TextEdit</.test(parts["meta.xml"] ?? "");
 
     // The fonts by the names styles call them.
-    const fonts = {};
+    const fonts = Object.create(null);
     for (const part of [common, content]) {
         for (const face of children(child(part, "office:font-face-decls"), "style:font-face")) {
             fonts[face.a["style:name"] ?? ""] = familyOf(face.a["svg:font-family"]);
@@ -359,7 +359,7 @@ export function parse(parts) {
 
     // The styles, by family and name: each one's own properties and what
     // it comes from; the lists' styles, by name.
-    const styles = {}, usual = {}, listStyles = {};
+    const styles = Object.create(null), usual = Object.create(null), listStyles = Object.create(null);
     const take = (holder, automatic) => {
         if (!holder)
             return;
@@ -375,9 +375,9 @@ export function parse(parts) {
                 if (style.n === "style:default-style")
                     usual[family] = one;
                 else
-                    (styles[family] ?? (styles[family] = {}))[one.name] = one;
+                    (styles[family] ?? (styles[family] = Object.create(null)))[one.name] = one;
             } else if (style.n === "text:list-style") {
-                const levels = {};
+                const levels = Object.create(null);
                 for (const level of style.c) {
                     const depth = level.a["text:level"] ?? "1";
                     if (level.n === "text:list-level-style-bullet") {
@@ -402,7 +402,7 @@ export function parse(parts) {
     take(child(common, "office:styles"), false);
     take(child(content, "office:automatic-styles"), true);
 
-    const chains = {};
+    const chains = Object.create(null);
     // A style and those it comes from, the first of them first.
     const chain = (family, name) => {
         const of = styles[family];
@@ -428,7 +428,7 @@ export function parse(parts) {
         }
         return into;
     };
-    const bases = {};
+    const bases = Object.create(null);
     // What a paragraph of a style starts from.
     const inherited = (name) => {
         const key = name ?? "";
@@ -481,7 +481,7 @@ export function parse(parts) {
     const said = (node) => node ? node.c.map(c => c.n === "#" ? c.t : said(c)).join("") : "";
     let tables = 0, lists = 0;
     // The lists met, by the names later ones go on from them under.
-    const listIds = {};
+    const listIds = Object.create(null);
     let lastList = null;
 
     // What a paragraph holds that says nothing where it stands.

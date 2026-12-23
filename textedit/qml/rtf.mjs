@@ -173,10 +173,11 @@ export function fontFromName(name) {
  *  bytes)` turns bytes of a code page this doesn't know itself (the East
  *  Asian ones Cocoa writes) into text, and may be left out. */
 export function parse(source, decode) {
-    const fonts = {};
+    source = typeof source === "string" ? source : String(source ?? "");
+    const fonts = Object.create(null);
     const colors = [];
     const lists = [];
-    const overrides = {};
+    const overrides = Object.create(null);
     const paragraphs = [];
     let view = null, viewWidth = 0, viewHeight = 0;
     let paged = false, zoom = 100, readOnly = false;
@@ -376,7 +377,7 @@ export function parse(source, decode) {
     function endGraphic() {
         const name = graphic.name.trim();
         graphic = null;
-        if (name === "" || name.includes("/"))
+        if (name === "" || name.includes("/") || name.includes("\\") || name === "." || name === ".." || name.includes(".."))
             return;
         const made = Object.assign({ text: attachmentChar }, format());
         made.attachment = name;
