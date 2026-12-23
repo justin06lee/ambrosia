@@ -90,7 +90,7 @@ Item {
                         : cur.concat([menuBarKey]);
                 }
             });
-            if (menuBarKey === "focus" || menuBarKey === "nowplaying" || menuBarKey === "sound" || menuBarKey === "mirror" || menuBarKey === "display") {
+            if (menuBarKey === "focus" || menuBarKey === "nowplaying" || menuBarKey === "sound" || menuBarKey === "hearing" || menuBarKey === "mirror" || menuBarKey === "display") {
                 const always = Array.from(Settings.menuBarAlways ?? []);
                 const isAlways = always.includes(menuBarKey);
                 items.push({
