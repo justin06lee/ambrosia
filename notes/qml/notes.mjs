@@ -79,6 +79,8 @@ function escaped(text, inLink) {
             out += "\\" + c;
         else if (c === "~" && (before === "~" || after === "~"))
             out += "\\~";
+        else if (c === "=" && (before === "=" || after === "="))
+            out += "\\=";
         else if (c === "<" && (text.startsWith("u>", at + 1) || text.startsWith("/u>", at + 1) || text.startsWith("mark", at + 1) || text.startsWith("/mark>", at + 1)))
             out += "\\<";
         else if (c === "_" && !isWord(before) && after !== undefined && !isSpace(after))
@@ -97,9 +99,18 @@ function escaped(text, inLink) {
     return out;
 }
 
+function countChar(str, ch) {
+    let n = 0;
+    for (let i = 0; i < str.length; ++i) {
+        if (str[i] === ch)
+            ++n;
+    }
+    return n;
+}
+
 // The web address that begins at a place in text, as Markdown takes one
 // for a link without being told: to the next space, less what closes a
-// sentence or a mark after it. "" when none does.
+// sentence or an unmatched delimiter after it. "" when none does.
 export function addressAt(text, at) {
     const found = /^https?:\/\/[^\s<>]+/i.exec(text.slice(at));
     if (!found)
@@ -107,7 +118,10 @@ export function addressAt(text, at) {
     let url = found[0];
     for (;;) {
         const last = url[url.length - 1];
-        if (".,;:!?*_~'\"".includes(last) || (last === ")" && !url.includes("(")))
+        if (".,;:!?*_~'\"".includes(last)
+            || (last === ")" && countChar(url, ")") > countChar(url, "("))
+            || (last === "]" && countChar(url, "]") > countChar(url, "["))
+            || (last === "}" && countChar(url, "}") > countChar(url, "{")))
             url = url.slice(0, -1);
         else
             break;
@@ -366,7 +380,7 @@ function inlineIn(source) {
     let at = 0;
     while (at < source.length) {
         const c = source[at];
-        if (c === "\\" && at + 1 < source.length && /[\\`*_{}\[\]()#+\-.!~<>|:]/.test(source[at + 1])) {
+        if (c === "\\" && at + 1 < source.length && /[\\`*_{}\[\]()#+\-.!~<>|:=]/.test(source[at + 1])) {
             buffer += source[at + 1];
             at += 2;
             continue;
@@ -389,7 +403,7 @@ function inlineIn(source) {
             }
         }
         if (c === "[") {
-            const link = /^\[((?:\\.|[^\]\\])*)\]\((?:<([^<>]*)>|([^()\s<>]*))\)/.exec(source.slice(at));
+            const link = /^\[((?:\\.|[^\]\\])*)\]\((?:<([^<>]*)>|([^()\s<>]*(?:\([^()\s<>]*\)[^()\s<>]*)*))\)/.exec(source.slice(at));
             const where = link ? (link[2] !== undefined ? link[2] : link[3]) : "";
             if (link && where !== "" && link[1] !== "") {
                 for (const run of inlineIn(link[1]))
@@ -398,8 +412,8 @@ function inlineIn(source) {
                 continue;
             }
         }
-        if (c === "<" && /^<https?:\/\//i.test(source.slice(at, at + 9))) {
-            const link = /^<(https?:\/\/[^\s<>]+)>/i.exec(source.slice(at));
+        if (c === "<" && /^<(?:https?:\/\/|mailto:)/i.test(source.slice(at, at + 9))) {
+            const link = /^<((?:https?:\/\/|mailto:)[^\s<>]+)>/i.exec(source.slice(at));
             if (link) {
                 special(link[1], { link: link[1] });
                 at += link[0].length;
@@ -577,10 +591,10 @@ function tableOut(paragraphs, at) {
     return { lines: lines, end: end };
 }
 
-// Some of a paragraph's text is bold, italic, underlined or struck, or a
-// link, or a picture.
+// Some of a paragraph's text is bold, italic, underlined, struck, highlighted,
+// a link, or a picture.
 function marked(para) {
-    return (para.runs || []).some(run => run.text !== "" && /[^ \t\u2028\u00a0]/.test(run.text) && (run.link || run.picture || flags.some(flag => run[flag])));
+    return (para.runs || []).some(run => run.text !== "" && /[^ \t\u2028\u00a0]/.test(run.text) && (run.link || run.picture || run.highlight || flags.some(flag => run[flag])));
 }
 
 function iso(when) {
@@ -915,13 +929,13 @@ export function linksOf(note) {
     const out = [];
     const seen = new Set();
     const pushUrl = (raw) => {
-        const clean = String(raw || "").trim().replace(/[.,!?;:)\]]+$/, "");
-        if (!/^https?:\/\//i.test(clean) || seen.has(clean))
+        const clean = addressAt(String(raw || "").trim(), 0);
+        if (!clean || seen.has(clean))
             return;
         seen.add(clean);
         out.push(clean);
     };
-    const re = /https?:\/\/[^\s<>()]+/gi;
+    const re = /https?:\/\/[^\s<>]+/gi;
     for (const para of note.paragraphs || []) {
         for (const run of para.runs || []) {
             if (run.link)
@@ -990,18 +1004,23 @@ export function lockedNote(note, payload, hint) {
 }
 
 // The unique #tags in a note's text (first-seen casing, deduplicated).
-// Ignores Markdown headings (# Title), pure numbers (#42), and URL anchors.
+// Supports ASCII and Unicode letters; ignores Markdown headings (# Title),
+// pure numbers (#42), and URL anchors.
+const tagLead = "A-Za-z\\u00c0-\\u024f\\u0370-\\u1fff\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af";
+const tagBody = tagLead + "0-9_-";
+const tagScanRe = new RegExp(`(?:^|[\\s(\\[])#([${tagLead}][${tagBody}]*)`, "g");
+const tagValidRe = new RegExp(`^[${tagLead}][${tagBody}]*$`);
+
 export function tagsOf(note) {
     if (note && note.locked)
         return [];
     const out = [];
     const seen = new Set();
-    const re = /(?:^|[\s(])#([A-Za-z][A-Za-z0-9_-]*)/g;
     for (const para of note.paragraphs || []) {
         const text = textOf(para);
-        re.lastIndex = 0;
+        tagScanRe.lastIndex = 0;
         let m;
-        while ((m = re.exec(text)) !== null) {
+        while ((m = tagScanRe.exec(text)) !== null) {
             const name = m[1];
             const low = name.toLowerCase();
             if (!seen.has(low)) {
@@ -1392,10 +1411,10 @@ export function replaceTagInNote(note, oldTag, newTag) {
     const cleanNew = String(newTag ?? "").replace(/^#+/, "").trim();
     if (!cleanOld)
         return false;
-    if (cleanNew !== "" && !/^[A-Za-z][A-Za-z0-9_-]*$/.test(cleanNew))
+    if (cleanNew !== "" && !tagValidRe.test(cleanNew))
         return false;
     const escaped = cleanOld.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const re = new RegExp(`(^|[\\s(])#${escaped}(?![A-Za-z0-9_-])`, "gi");
+    const re = new RegExp(`(^|[\\s(\\[])#${escaped}(?![${tagBody}])`, "gi");
     let changed = false;
     for (const para of note.paragraphs || []) {
         for (const run of para.runs || []) {
@@ -1403,7 +1422,7 @@ export function replaceTagInNote(note, oldTag, newTag) {
                 continue;
             const next = run.text.replace(re, (_, lead) => {
                 changed = true;
-                return cleanNew === "" ? (lead === "(" ? "(" : "") : `${lead}#${cleanNew}`;
+                return cleanNew === "" ? (lead === "(" || lead === "[" ? lead : "") : `${lead}#${cleanNew}`;
             });
             if (next !== run.text)
                 run.text = cleanNew === "" ? next.replace(/ {2,}/g, " ").replace(/^ +(?=\S)/, "") : next;

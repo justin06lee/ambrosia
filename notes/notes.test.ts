@@ -564,4 +564,35 @@ describe("locked notes", () => {
         expect(Notes.plainOf(note)).not.toContain("#office");
         expect(Notes.replaceTagInNote(note, "missing", "other")).toBe(false);
     });
+
+    test("balanced-parenthesis URLs, plain == escaping, highlighted mono, mailto autolinks, and Unicode #tags", () => {
+        // Balanced vs unmatched trailing delimiters in addressAt & linksOf
+        expect(Notes.addressAt("https://en.wikipedia.org/wiki/Rust_(programming_language)).", 0))
+            .toBe("https://en.wikipedia.org/wiki/Rust_(programming_language)");
+        expect(Notes.addressAt("https://example.com/path]", 0)).toBe("https://example.com/path");
+        expect(Notes.addressAt("https://example.com/path}", 0)).toBe("https://example.com/path");
+        const wikiNote = Notes.parse("See (https://en.wikipedia.org/wiki/Rust_(programming_language)) and [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) and <mailto:hi@example.com>.", 1000);
+        const linkRuns = wikiNote.paragraphs[0].runs.filter((r: any) => r.link);
+        expect(linkRuns.map((r: any) => [r.text, r.link])).toEqual([
+            ["https://en.wikipedia.org/wiki/Rust_(programming_language)", "https://en.wikipedia.org/wiki/Rust_(programming_language)"],
+            ["Rust", "https://en.wikipedia.org/wiki/Rust_(programming_language)"],
+            ["mailto:hi@example.com", "mailto:hi@example.com"],
+        ]);
+        expect(Notes.linksOf(wikiNote)).toEqual(["https://en.wikipedia.org/wiki/Rust_(programming_language)"]);
+
+        // Plain ==text== must round-trip without silently becoming a highlight
+        const eqNote = note([para("body", "plain ==not highlighted== and x == y")]);
+        expect(there(eqNote).paragraphs[0]).toEqual(eqNote.paragraphs[0]);
+
+        // Highlighted run inside a mono paragraph must survive serialize -> parse
+        const hlMono = note([para("mono", [run("let "), run("key", { highlight: "mint" }), run(" = 1;")])]);
+        expect(body(Notes.serialize(hlMono))).toBe('<code>let <mark class="mint">key</mark> = 1;</code>\n');
+        expect(there(hlMono).paragraphs[0]).toEqual(hlMono.paragraphs[0]);
+
+        // Unicode #tags (Latin accents, Korean, Japanese) in tagsOf & replaceTagInNote
+        const uni = Notes.parse("Trip [#café] #서울 #日本語 and #Café", 1000);
+        expect(Notes.tagsOf(uni)).toEqual(["café", "서울", "日本語"]);
+        expect(Notes.replaceTagInNote(uni, "서울", "부산")).toBe(true);
+        expect(Notes.tagsOf(uni)).toEqual(["café", "부산", "日本語"]);
+    });
 });
