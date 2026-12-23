@@ -34,7 +34,9 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e5e5e5" : "#303030"
     readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#2e2c2c" : "#ebebeb"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#2e2c2c" : "#ebebeb")
     readonly property color calBg: dark ? "#2d2d2d" : "#ffffff"
     readonly property color calTopRim: dark ? "#414040" : "#e9e9e9"
     readonly property color calBotRim: dark ? "#5d5b5b" : "#c8c8c8"
@@ -458,6 +460,12 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 renderType: Text.NativeRendering
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.isPM = !root.isPM
+                }
             }
         }
 
@@ -468,6 +476,8 @@ Item {
             width: 72.5; height: 24
             radius: 7
             color: remMa.pressed ? root.btnPressed : root.btnBg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Remove"
@@ -489,6 +499,8 @@ Item {
             width: 66; height: 24
             radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -510,6 +522,8 @@ Item {
             width: 80.5; height: 24
             radius: 7
             color: schedMa.pressed ? (root.activeControls ? "#0060c0" : root.btnPressed) : root.primaryBtnBg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: root.confirmLabel
@@ -526,4 +540,12 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: root.cancelled()
+    Keys.onReturnPressed: root.scheduled(root.year, root.month, root.selectedDay, root.hour12, root.minute, root.isPM)
+    Keys.onEnterPressed: root.scheduled(root.year, root.month, root.selectedDay, root.hour12, root.minute, root.isPM)
+    Keys.onLeftPressed: root.stepDay(-1)
+    Keys.onRightPressed: root.stepDay(1)
+    Keys.onUpPressed: root.stepMinute(1)
+    Keys.onDownPressed: root.stepMinute(-1)
 }
