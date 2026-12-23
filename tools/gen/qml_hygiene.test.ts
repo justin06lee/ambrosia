@@ -5239,4 +5239,89 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("85. R2581–R2589 MenuBar shortcut conflict/bare-key focus guards, 100% kioclient --, Spotlight exact date/cron/UTF-8/nullMap, iCal/Calendar/Disks/Notes/Calc/Clipboard/Site/Preview hardening", () => {
+        const missing: string[] = [];
+
+        // 1. All 15 native apps' MenuBar.qml: ZERO duplicate static shortcuts & ZERO unconditional bare single-key shortcuts
+        const appDirs = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files",
+            "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        for (const app of appDirs) {
+            const rel = `${app}/qml/MenuBar.qml`;
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            const seen = new Map<string, number>();
+            for (const m of txt.matchAll(/shortcut:\s*"([^"]+)"/g)) {
+                const sc = m[1] ?? "";
+                seen.set(sc, (seen.get(sc) ?? 0) + 1);
+                if (!sc.includes("+")) {
+                    missing.push(`${rel}: unconditional bare shortcut "${sc}" can steal text input`);
+                }
+            }
+            for (const [sc, cnt] of seen.entries()) {
+                if (cnt > 1) missing.push(`${rel}: duplicate static shortcut "${sc}" (x${cnt})`);
+            }
+        }
+
+        // 2. 100% shell/ kioclient invocations use "--" option-injection guard
+        for (const rel of ["shell/Session.qml", "shell/DesktopIcons.qml"]) {
+            const lines = readFileSync(join(ROOT, rel), "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const s = (lines[i] ?? "").trim();
+                if (s.startsWith("//")) continue;
+                if (s.includes("kioclient") && !s.includes("--")) {
+                    missing.push(`${rel}:${i + 1}: kioclient invocation missing -- option guard`);
+                }
+            }
+        }
+
+        // 3. Spotlight search_convert.mjs: ZERO Date.parse(), strict validUtcDate, validCronField, stripLatinAccents, 4-byte UTF-8 Base64, compact timers
+        const sc = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        if (sc.includes("Date.parse("))
+            missing.push("shell/search_convert.mjs still contains rollover-prone Date.parse()");
+        for (const needle of [
+            "function validUtcDate(",
+            "function stripLatinAccents(",
+            "const validCronField =",
+            "const c = payload.codePointAt(i);",
+            "cp < 0xD800 || cp > 0xDFFF",
+            "const HTTP_STATUS = nullMap(",
+            "const mimes = nullMap(",
+            "const airports = nullMap(",
+            "const papers = nullMap(",
+            "(?=\\s|$|\\d)\\s*/i;",
+        ]) {
+            if (!sc.includes(needle)) missing.push(`shell/search_convert.mjs missing ${needle}`);
+        }
+
+        // 4. R2581–R2589 targeted markers across Notes, Calculator, ClipboardHistory, Preview/Site, iCal/Calendar, Disk Utility, Session
+        if (!readFileSync(join(ROOT, "notes/qml/notes.mjs"), "utf8").includes("if (!Number.isFinite(d.getTime()))"))
+            missing.push("notes/qml/notes.mjs missing NaN guard in dayStart");
+        if (!readFileSync(join(ROOT, "calculator/qml/history.mjs"), "utf8").includes("if (!Number.isFinite(date.getTime()))"))
+            missing.push("calculator/qml/history.mjs missing NaN guard in midnight");
+        if (!readFileSync(join(ROOT, "shell/clipboard_history.mjs"), "utf8").includes("export function isSensitiveClip("))
+            missing.push("shell/clipboard_history.mjs missing isSensitiveClip PEM guard");
+        if (!readFileSync(join(ROOT, "shell/ClipboardHistory.qml"), "utf8").includes("onEnabledChanged: if (!enabled) clear()"))
+            missing.push("shell/ClipboardHistory.qml missing clear-on-disable privacy guard");
+        if (!readFileSync(join(ROOT, "preview/preview.js"), "utf8").includes("e.target instanceof Element"))
+            missing.push("preview/preview.js missing Element instanceof event target guard");
+        if (!readFileSync(join(ROOT, "site/main.ts"), "utf8").includes("const readStorage ="))
+            missing.push("site/main.ts missing try/catch storage wrapper");
+        if (!readFileSync(join(ROOT, "site/review.ts"), "utf8").includes("function validReview("))
+            missing.push("site/review.ts missing server/storage payload validator");
+        if (!readFileSync(join(ROOT, "site/specimens.ts"), "utf8").includes("pointercancel"))
+            missing.push("site/specimens.ts missing pointercancel rubber-band reset");
+        if (!readFileSync(join(ROOT, "kit/ical.mjs"), "utf8").includes("function daysInMonth("))
+            missing.push("kit/ical.mjs missing exact daysInMonth validation");
+        if (!readFileSync(join(ROOT, "calendar/qml/calendar.mjs"), "utf8").includes("isoD <= daysIn(isoY, isoMo)"))
+            missing.push("calendar/qml/calendar.mjs missing exact ISO month-day validation in parseQuickEvent");
+        if (!readFileSync(join(ROOT, "disk-utility/qml/disks.mjs"), "utf8").includes('if (typeof typed !== "string")'))
+            missing.push("disk-utility/qml/disks.mjs missing non-string guard in imageFile");
+        if (!readFileSync(join(ROOT, "shell/Session.qml"), "utf8").includes('run(["ambrosia-preview", "--", String(path)])'))
+            missing.push("shell/Session.qml missing -- guard in quickLook");
+
+        expect(missing).toEqual([]);
+    });
 });
