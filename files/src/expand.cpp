@@ -27,6 +27,8 @@ namespace {
 // steps; empty for one that climbs out with "..", which is not expanded at all.
 QString safePath(const QString &path)
 {
+    if (path.contains(QChar(0)))
+        return {};
     QString normalized = path;
     normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
     QStringList steps;
@@ -198,6 +200,9 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
         const QString path = safePath(raw ? stemOf(info.fileName()) : entryPath(entry));
         if (path.isEmpty())
             continue; // the archive's own top, or a path out of it
+        const mode_t ftype = archive_entry_filetype(entry);
+        if (ftype == AE_IFBLK || ftype == AE_IFCHR || ftype == AE_IFIFO || ftype == AE_IFSOCK)
+            continue;
         archive_entry_copy_pathname(entry, QFile::encodeName(root + QLatin1Char('/') + path).constData());
         // A hard link names another entry: it must stay inside too.
         if (const char *link = archive_entry_hardlink(entry)) {
@@ -364,10 +369,10 @@ bool ExpandJob::doKill()
 namespace {
 
 // One item into the zip under `name`, a folder with all that is in it.
-bool zipOne(KZip &zip, const QString &path, const QString &name, CompressJob::State &state)
+bool zipOne(KZip &zip, const QString &path, const QString &name, CompressJob::State &state, int depth = 0)
 {
-    if (state.stop.load())
-        return false;
+    if (state.stop.load() || depth > 64)
+        return depth > 64;
     const QFileInfo info(path);
     struct stat st;
     if (::lstat(QFile::encodeName(path).constData(), &st) != 0)
@@ -380,7 +385,7 @@ bool zipOne(KZip &zip, const QString &path, const QString &name, CompressJob::St
             return false;
         const QStringList inside = QDir(path).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot, QDir::Name);
         for (const QString &one : inside) {
-            if (!zipOne(zip, path + QLatin1Char('/') + one, name + QLatin1Char('/') + one, state))
+            if (!zipOne(zip, path + QLatin1Char('/') + one, name + QLatin1Char('/') + one, state, depth + 1))
                 return false;
         }
         return true;

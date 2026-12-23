@@ -3640,7 +3640,7 @@ describe("QML runtime hygiene", () => {
         const metaCpp = readFileSync(join(ROOT, "files/src/metadata.cpp"), "utf8");
         if (!metaCpp.includes("tiff.u16(2) != 42") || !metaCpp.includes("256 * 1024"))
             missing.push("files/src/metadata.cpp missing TIFF magic 42 or 256KiB PNG iCCP cap");
-        if (!readFileSync(join(ROOT, "files/src/tags.cpp"), "utf8").includes("file.read(4 << 20)"))
+        if (!readFileSync(join(ROOT, "files/src/tags.cpp"), "utf8").includes("file.read(kMaxTagsBytes + 1)"))
             missing.push("files/src/tags.cpp missing 4MiB tags.json cap");
 
         // R2398: Notes/Calendar/Reminders store fallbacks & backslash guard, Music atomic copy & read caps
