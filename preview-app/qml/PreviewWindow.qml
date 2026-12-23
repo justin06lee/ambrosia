@@ -182,6 +182,41 @@ Window {
     }
     function renameDocument() { relocateDocument("rename"); }
     function moveDocument() { relocateDocument("move"); }
+    function duplicateDocument() {
+        const at = pdf ? 0 : index;
+        const cur = files[at] ?? "";
+        if (!cur || !showsDocument)
+            return;
+        const dup = App.duplicateFile(cur);
+        if (String(dup) === "") {
+            alert.ask("Could not duplicate document.", "Check permissions on the destination folder.",
+                      [{ text: "OK", role: "ok", primary: true }], () => {});
+            return;
+        }
+        App.noteRecent([String(dup)]);
+        if (win.app)
+            win.app.open([String(dup)]);
+    }
+    function trashDocument() {
+        const at = pdf ? 0 : index;
+        const cur = files[at] ?? "";
+        if (!cur || !showsDocument)
+            return;
+        if (!App.moveToTrash(cur)) {
+            alert.ask("Could not move document to Trash.", "The file could not be trashed.",
+                      [{ text: "OK", role: "ok", primary: true }], () => {});
+            return;
+        }
+        if (pdf || files.length <= 1) {
+            win.close();
+            return;
+        }
+        const next = files.slice();
+        next.splice(at, 1);
+        win.files = next;
+        if (win.index >= next.length)
+            win.index = next.length - 1;
+    }
     function revealDocument() {
         const at = pdf ? 0 : index;
         const cur = files[at] ?? "";
