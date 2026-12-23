@@ -133,8 +133,8 @@ test("a folder's color moves its blues and leaves its paper", () => {
 });
 
 test("all hardware device icons are emitted in devices/scalable and devices/small with Qt-safe SVG", () => {
-  expect(Object.keys(d.deviceIcons).length).toBeGreaterThanOrEqual(20);
-  for (const kind of ["ebook", "vector", "installerPkg", "torrent", "pgpKey", "subtitle", "model3d", "config", "bytecode", "geodata"]) {
+  expect(Object.keys(d.deviceIcons).length).toBeGreaterThanOrEqual(26);
+  for (const kind of ["ebook", "vector", "installerPkg", "torrent", "pgpKey", "subtitle", "model3d", "config", "bytecode", "geodata", "notebook", "packetCapture", "circuitBoard"]) {
     expect(d.fileKinds[kind]).toBeDefined();
   }
   for (const app of [

@@ -1174,6 +1174,43 @@ export const fileKinds: Record<string, FileKind> = {
       `<circle cx="8" cy="8.8" r="0.9" fill="${white}"/>`,
     names: ["application-geo+json", "application-gpx+xml", "application-vnd.google-earth.kml+xml", "application-vnd.google-earth.kmz"],
   },
+  // Interactive scientific notebook (.ipynb): warm-orange orbit & cell bars on a page.
+  notebook: {
+    on: "page",
+    art:
+      `<ellipse cx="64" cy="74" rx="22" ry="12" fill="none" stroke="#f37726" stroke-width="4.5"/>` +
+      `<circle cx="46" cy="60" r="4.5" fill="#7c7e86"/>` +
+      `<circle cx="82" cy="88" r="5" fill="#7c7e86"/>` +
+      line("M52 74h24", "#f37726", 4.5),
+    small:
+      `<ellipse cx="8" cy="9.4" rx="3" ry="1.8" fill="none" stroke="#f37726" stroke-width="0.9"/>` +
+      `<circle cx="5.6" cy="7.3" r="0.7" fill="#7c7e86"/><circle cx="10.4" cy="11.4" r="0.7" fill="#7c7e86"/>`,
+    names: ["application-x-ipynb+json"],
+  },
+  // Network packet capture (.pcap, .pcapng): oceanic-blue wave & node badge on a page.
+  packetCapture: {
+    on: "page",
+    art:
+      `<rect x="38" y="54" width="52" height="44" rx="9" fill="#0a84ff"/>` +
+      line("M46 82c6-18 14-18 18 0s12-18 18 0", white, 4.2),
+    small:
+      `<rect x="5" y="7.2" width="6" height="5" rx="1" fill="#0a84ff"/>` +
+      line("M5.8 10.6l1.4-2.2 1.4 2.2 1.4-2.2", white, 0.75),
+    names: ["application-vnd.tcpdump.pcap", "application-x-pcapng"],
+  },
+  // PCB & Electronic schematic (.kicad_pro, .kicad_pcb, .kicad_sch): deep-emerald circuit traces on a page.
+  circuitBoard: {
+    on: "page",
+    art:
+      `<rect x="38" y="54" width="52" height="44" rx="8" fill="#1b8a5a"/>` +
+      line("M48 66h12l6 8h14M48 84h14l6-6h12", "#c8f7dc", 3.6) +
+      `<circle cx="48" cy="66" r="4" fill="#ffd60a"/><circle cx="80" cy="74" r="4" fill="#ffd60a"/>` +
+      `<circle cx="48" cy="84" r="4" fill="#ffd60a"/><circle cx="80" cy="78" r="4" fill="#ffd60a"/>`,
+    small:
+      `<rect x="5" y="7.2" width="6" height="5" rx="1" fill="#1b8a5a"/>` +
+      line("M6 8.8h4M6 10.6h4", "#ffd60a", 0.8),
+    names: ["application-x-kicad-project", "application-x-kicad-pcb", "application-x-kicad-schematic"],
+  },
 };
 
 export type DeviceIcon = {
@@ -1504,5 +1541,89 @@ export const deviceIcons: Record<string, DeviceIcon> = {
       `<rect x="2.2" y="1.8" width="11.6" height="12.4" rx="1.6" fill="#c8c8d0" stroke="#707078" stroke-width="0.8"/>` +
       line("M4 4.8h8M4 8h8M4 11.2h8", "#585860", 1.1),
     names: ["drive-multidisk"],
+  },
+  // AirPort-style pearl-white mesh router / modem.
+  router: {
+    defs: aluDefs,
+    art:
+      `<rect x="26" y="18" width="76" height="92" rx="18" fill="url(#alu)" stroke="#9a9aa2" stroke-width="2.2"/>` +
+      `<rect x="34" y="26" width="60" height="76" rx="13" fill="#f7f7fa"/>` +
+      `<circle cx="64" cy="92" r="4" fill="#30d158"/>` +
+      `<path d="M52 56a18 18 0 0 1 24 0" fill="none" stroke="#8e94a0" stroke-width="4" stroke-linecap="round"/>` +
+      `<path d="M44 46a29 29 0 0 1 40 0" fill="none" stroke="#b0b5c0" stroke-width="4" stroke-linecap="round"/>` +
+      `<circle cx="64" cy="64" r="4" fill="#68707d"/>`,
+    small:
+      `<rect x="3.4" y="2" width="9.2" height="12" rx="2" fill="#e8e8ee" stroke="#787880" stroke-width="0.8"/>` +
+      `<circle cx="8" cy="11.4" r="1" fill="#30d158"/>`,
+    names: ["modem", "network-modem"],
+  },
+  // Creative drawing pen tablet & stylus.
+  drawingTablet: {
+    defs: aluDefs,
+    art:
+      `<rect x="14" y="28" width="100" height="72" rx="10" fill="#2c2d33" stroke="#62646c" stroke-width="2.2"/>` +
+      `<rect x="24" y="38" width="72" height="52" rx="4" fill="#1b1c20" stroke="#45474f" stroke-width="1.5"/>` +
+      `<circle cx="105" cy="48" r="3" fill="#6c6e76"/><circle cx="105" cy="60" r="3" fill="#6c6e76"/>` +
+      `<circle cx="105" cy="72" r="3" fill="#6c6e76"/>` +
+      `<path d="M56 76L94 38l8 8-38 38-11 3z" fill="url(#alu)" stroke="#52545c" stroke-width="1.8"/>`,
+    small:
+      `<rect x="1.8" y="3.5" width="12.4" height="9" rx="1.4" fill="#34353c" stroke="#707078" stroke-width="0.8"/>` +
+      line("M6 10.5L11.5 5", "#e4e4ec", 1.2),
+    names: ["input-tablet"],
+  },
+  // Uninterruptible Power Supply (UPS) tower.
+  ups: {
+    defs: aluDefs,
+    art:
+      `<rect x="32" y="16" width="64" height="96" rx="10" fill="#2e3036" stroke="#6a6c74" stroke-width="2.2"/>` +
+      `<rect x="42" y="28" width="44" height="32" rx="5" fill="#181a1e" stroke="#4d4f57" stroke-width="1.5"/>` +
+      `<path d="M67 33l-10 12h8l-4 10 12-13h-8z" fill="#30d158"/>` +
+      `<rect x="44" y="72" width="40" height="6" rx="3" fill="#30d158"/>` +
+      `<rect x="44" y="86" width="40" height="6" rx="3" fill="#52545c"/>`,
+    small:
+      `<rect x="4" y="1.8" width="8" height="12.4" rx="1.4" fill="#34363d" stroke="#707078" stroke-width="0.8"/>` +
+      `<rect x="5.6" y="4" width="4.8" height="3.2" rx="0.6" fill="#30d158"/>`,
+    names: ["uninterruptible-power-supply"],
+  },
+  // Classic anodized portable media player with click wheel.
+  mediaPlayer: {
+    defs: aluDefs + screenDefs,
+    art:
+      `<rect x="34" y="14" width="60" height="100" rx="11" fill="url(#alu)" stroke="#7c7c84" stroke-width="2.2"/>` +
+      `<rect x="41" y="22" width="46" height="34" rx="4" fill="url(#scr)" stroke="#5c606c" stroke-width="1.5"/>` +
+      `<circle cx="64" cy="84" r="20" fill="#f7f7fa" stroke="#a0a0a8" stroke-width="1.8"/>` +
+      `<circle cx="64" cy="84" r="7.5" fill="url(#alu)" stroke="#a0a0a8" stroke-width="1.2"/>`,
+    small:
+      `<rect x="4.2" y="1.6" width="7.6" height="12.8" rx="1.4" fill="#d8d8e0" stroke="#707078" stroke-width="0.8"/>` +
+      `<rect x="5.4" y="3" width="5.2" height="4" rx="0.5" fill="#3a82f7"/>` +
+      `<circle cx="8" cy="10.8" r="2.2" fill="#f7f7fa" stroke="#8a8a92" stroke-width="0.6"/>`,
+    names: ["multimedia-player", "pda"],
+  },
+  // LTO magnetic tape backup cartridge.
+  tapeDrive: {
+    defs: aluDefs,
+    art:
+      `<rect x="14" y="28" width="100" height="72" rx="10" fill="#3a3c44" stroke="#70727a" stroke-width="2.2"/>` +
+      `<rect x="24" y="38" width="80" height="36" rx="5" fill="#ececf0"/>` +
+      `<circle cx="46" cy="56" r="11" fill="#3a3c44"/><circle cx="46" cy="56" r="4.5" fill="#ececf0"/>` +
+      `<circle cx="82" cy="56" r="11" fill="#3a3c44"/><circle cx="82" cy="56" r="4.5" fill="#ececf0"/>` +
+      `<rect x="34" y="82" width="60" height="8" rx="4" fill="#0a84ff"/>`,
+    small:
+      `<rect x="1.8" y="3.5" width="12.4" height="9" rx="1.4" fill="#464850" stroke="#74767e" stroke-width="0.8"/>` +
+      `<circle cx="5.6" cy="7.6" r="1.6" fill="#ececf0"/><circle cx="10.4" cy="7.6" r="1.6" fill="#ececf0"/>`,
+    names: ["media-tape"],
+  },
+  // External Thunderbolt / FireWire studio drive.
+  thunderboltDrive: {
+    defs: aluDefs,
+    art:
+      `<rect x="18" y="24" width="92" height="80" rx="12" fill="url(#alu)" stroke="#7c7c84" stroke-width="2.2"/>` +
+      `<rect x="18" y="84" width="92" height="20" rx="6" fill="url(#aluSide)"/>` +
+      `<path d="M68 38L52 60h11l-5 16 18-22H65z" fill="#0a84ff"/>` +
+      `<circle cx="94" cy="94" r="3" fill="#ffffff"/>`,
+    small:
+      `<rect x="2.2" y="3" width="11.6" height="10" rx="1.6" fill="#d4d4dc" stroke="#707078" stroke-width="0.8"/>` +
+      line("M8.6 4.8L6.8 8h2.4L7.4 11.2", "#0a84ff", 1.1),
+    names: ["drive-harddisk-ieee1394"],
   },
 };
