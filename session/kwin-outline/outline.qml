@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Window
+import org.kde.kirigami as Kirigami
 import org.ambrosia.kwin as AmbrosiaKWin
 import Ambrosia
 
@@ -49,7 +50,7 @@ Window {
         border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(1, 1, 1, 0.86)
 
         opacity: outline.active ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
+        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration === 0 ? 0 : Theme.fade.fast } }
 
         // Subtle inner vertical specular meniscus matching macOS 26 Liquid Glass.
         Rectangle {

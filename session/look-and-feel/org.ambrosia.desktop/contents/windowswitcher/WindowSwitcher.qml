@@ -16,6 +16,8 @@ import Ambrosia
 KWin.TabBoxSwitcher {
     id: tabBox
 
+    Binding { target: Theme; property: "reduceMotion"; value: Kirigami.Units.longDuration === 0 }
+
     // Asks our module about a desktop file: its app's "name" or "icon". A
     // KWin still running from before an upgrade may hold a module without
     // Apps, or with less of it: then "".
