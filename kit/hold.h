@@ -40,7 +40,7 @@ public:
             return;
         s.asked = true;
 #if defined(Q_OS_LINUX) && QT_CONFIG(wayland)
-        if (QGuiApplication::platformName() != QLatin1String("wayland"))
+        if (!qGuiApp || QGuiApplication::platformName() != QLatin1String("wayland"))
             return;
         auto *wayland = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>();
         if (!wayland || !wayland->display())
@@ -65,7 +65,7 @@ public:
     {
 #if defined(Q_OS_LINUX) && QT_CONFIG(wayland)
         State &s = state();
-        if (!s.gestures)
+        if (!s.gestures || !qGuiApp)
             return;
         auto *wayland = qGuiApp->nativeInterface<QNativeInterface::QWaylandApplication>();
         void *pointer = wayland ? wayland->pointer() : nullptr;
@@ -168,7 +168,8 @@ private:
                 // wl_registry.bind (request 0): name, interface, version, new id.
                 s.gestures = s.marshal(registry, 0, &gesturesInterface(), 3, 0, name, gesturesInterface().name, 3, nullptr);
                 // Not from inside libwayland's reading of the connection.
-                QTimer::singleShot(0, qGuiApp, [] { KitHold::look(); });
+                if (qGuiApp)
+                    QTimer::singleShot(0, qGuiApp, [] { KitHold::look(); });
             },
             [](void *, void *, uint32_t) {},
         };

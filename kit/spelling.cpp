@@ -212,14 +212,16 @@ void Spelling::setCursorPosition(int position)
 // Whether nothing but a word's letters lies between two places in the text.
 bool Spelling::sameWord(int one, int other) const
 {
-    if (!m_document)
+    if (!m_document || one < 0 || other < 0)
         return false;
     const int from = qMin(one, other), to = qMax(one, other);
     const QTextBlock block = m_document->findBlock(from);
     if (!block.isValid() || to > block.position() + block.length() - 1)
         return false;
     const QString text = block.text();
-    for (int i = from - block.position(); i < to - block.position(); ++i) {
+    const int startIdx = qMax(0, from - block.position());
+    const int endIdx = qMin(to - block.position(), text.size());
+    for (int i = startIdx; i < endIdx; ++i) {
         if (!text.at(i).isLetter() && !apostrophe(text.at(i)))
             return false;
     }
@@ -455,7 +457,7 @@ void Spelling::replace(int start, int length, const QString &with)
     if (!m_document || start < 0 || length <= 0)
         return;
     const int maxPos = qMax(0, m_document->characterCount() - 1);
-    if (start + length > maxPos)
+    if (start > maxPos || length > maxPos - start)
         return;
     QTextCursor cursor(m_document);
     cursor.setPosition(start);
