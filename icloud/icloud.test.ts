@@ -183,9 +183,13 @@ beforeAll(() => {
             items: [
               { type: "FILE", name: "Roadmap", extension: "txt", downloadUrl: `${baseUrl}/files/roadmap.txt` },
               { type: "FILE", name: "BlockedLocal", extension: "txt", downloadUrl: "file:///etc/passwd" },
+              { type: "FILE", name: "BlockedRedirect", extension: "txt", downloadUrl: `${baseUrl}/files/evil-redirect` },
             ],
           },
         ]);
+      }
+      if (path === "/files/evil-redirect") {
+        return new Response("", { status: 302, headers: { Location: "file:///etc/passwd" } });
       }
       if (path === "/files/roadmap.txt") {
         return new Response("Ambrosia iCloud Drive Sync OK\n");
@@ -302,8 +306,9 @@ test("Tier 2: iCloud Web 2FA flow unlocks Drive, Photos, Notes, and Reminders sy
   expect(Array.isArray(drivePostBodies[0])).toBe(true);
   expect((drivePostBodies[0] as Array<{ drivewsid?: string }>)[0]?.drivewsid).toBe("FOLDER::com.apple.CloudDocs::root");
   expect(readFileSync(join(tmpRoot, "iCloud Drive", "Roadmap.txt"), "utf8")).toContain("Ambrosia iCloud Drive Sync OK");
-  // Non-HTTP downloadUrl (file://) must be rejected and never written locally
+  // Non-HTTP downloadUrl (file://) and HTTP->file:// redirects must be rejected and never written locally
   expect(existsSync(join(tmpRoot, "iCloud Drive", "BlockedLocal.txt"))).toBe(false);
+  expect(existsSync(join(tmpRoot, "iCloud Drive", "BlockedRedirect.txt"))).toBe(false);
   expect(existsSync(join(tmpRoot, "Pictures", "iCloud Photos", "sunset.jpg"))).toBe(true);
   // Colliding note titles deduplicate instead of overwriting each other
   expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "packing-list.md"), "utf8")).toContain("- Charger");

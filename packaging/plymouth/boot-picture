@@ -54,6 +54,7 @@ hooks=/etc/mkinitcpio.conf
 for conf in /etc/mkinitcpio.conf.d/*.conf; do
   [[ -f $conf ]] && grep -q '^HOOKS=' "$conf" && hooks=$conf
 done
+[[ -f "$hooks" ]] || { echo "boot-picture: $hooks not found" >&2; exit 1; }
 if ! grep -qE '^HOOKS=.*\<plymouth\>' "$hooks"; then
   sed -i -E '/^HOOKS=/s/\<(systemd|udev)\>/\1 plymouth/' "$hooks"
   grep -qE '^HOOKS=.*\<plymouth\>' "$hooks" ||
