@@ -24,7 +24,9 @@ Item {
 
     readonly property bool recordingMode: mode.startsWith("record-")
     readonly property color ink: Theme.dark ? "#e8e8ea" : "#404042"
-    readonly property color sepColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
+    readonly property color sepColor: Theme.increaseContrast
+        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.32))
+        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14))
     readonly property color pillColor: Theme.dark ? "#575757" : "#d1d1d1"
     readonly property color hoverColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
 
@@ -117,6 +119,10 @@ Item {
             anchors.fill: parent
             radius: 10
             color: btn.selected ? bar.pillColor : (btnMouse.containsMouse ? bar.hoverColor : "transparent")
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: btn.selected
+                ? Theme.accent.bg
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.26))
         }
 
         // Main 27.5x21.5 screen/window/portion glyph (shifted up-left when record badge is present)
@@ -349,6 +355,8 @@ Item {
             anchors.fill: parent
             radius: 10
             color: optMouse.pressed ? bar.pillColor : (optMouse.containsMouse ? bar.hoverColor : "transparent")
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28)
         }
 
         Row {
@@ -400,6 +408,8 @@ Item {
         height: 36
         radius: 10
         color: actMouse.pressed ? Theme.accent.pressed : Theme.accent.bg
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.35)
 
         Label {
             anchors.centerIn: parent

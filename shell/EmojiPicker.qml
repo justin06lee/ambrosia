@@ -420,8 +420,12 @@ Item {
             anchors.fill: parent
             radius: height / 2
             color: Theme.dark ? "#707071" : "#ebebec"
-            border.width: 0.5
-            border.color: field.activeFocus ? "transparent" : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.18))
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+            border.color: field.activeFocus
+                ? "transparent"
+                : ((Theme.increaseContrast || Theme.showBorders)
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.40))
+                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.18)))
 
             // macOS 27.3 full-capsule blue outer focus ring while search field is focused
             Rectangle {
@@ -510,9 +514,15 @@ Item {
                         break;
                     case Qt.Key_Return:
                     case Qt.Key_Enter:
-                        panel.accept();
+                        if (event.modifiers & Qt.ShiftModifier) panel.copyCurrent();
+                        else panel.accept();
                         break;
                     default:
+                        if (command && event.key === Qt.Key_X && selectedText !== "") {
+                            Session.copyText(selectedText);
+                            remove(selectionStart, selectionEnd);
+                            break;
+                        }
                         if (command && event.key === Qt.Key_A) {
                             selectAll();
                             break;
@@ -637,6 +647,8 @@ Item {
                             height: 40
                             radius: 9
                             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08)
+                            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                            border.color: Theme.accent.bg
                             visible: cell.chosen
                         }
                         Text {
@@ -745,8 +757,10 @@ Item {
         height: 20
         radius: 10
         color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.88) : Qt.rgba(0.98, 0.98, 0.99, 0.92)
-        border.width: 0.5
-        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.36))
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12))
 
         Row {
             id: hoverRow
@@ -794,7 +808,9 @@ Item {
         y: 400
         width: parent.width
         height: 0.5
-        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08)
+        color: Theme.increaseContrast
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08))
     }
 
     // Bottom category strip: 9 categories (31.75 pt pitch) + trailing '>' Symbols
@@ -829,8 +845,12 @@ Item {
                     color: tab.here
                         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.10))
                         : (press.containsMouse && panel.wanted === "" ? Theme.color.fill.secondary : "transparent")
-                    border.width: tab.here ? 0.5 : 0
-                    border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.10)
+                    border.width: tab.here
+                        ? ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
+                        : ((Theme.increaseContrast || Theme.showBorders) ? 0.5 : 0)
+                    border.color: (Theme.increaseContrast || Theme.showBorders)
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(0, 0, 0, 0.36))
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.10))
                 }
                 Icon {
                     anchors.centerIn: parent
