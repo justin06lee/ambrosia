@@ -81,7 +81,11 @@ bool Store::write(const QString &id, const QString &text)
     QSaveFile target(path);
     if (!target.open(QIODevice::WriteOnly))
         return false;
-    target.write(text.toUtf8());
+    const QByteArray bytes = text.toUtf8();
+    if (target.write(bytes) != bytes.size()) {
+        target.cancelWriting();
+        return false;
+    }
     return target.commit();
 }
 

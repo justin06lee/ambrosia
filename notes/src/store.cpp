@@ -178,12 +178,13 @@ double Store::stampOf(const QString &folder, const QString &id) const
 QVariantMap Store::one(const QString &folder, const QString &id) const
 {
     const QString path = file(folder, id);
+    const QFileInfo info(path);
     QFile source(path);
-    if (path.isEmpty() || !source.open(QIODevice::ReadOnly))
+    if (path.isEmpty() || info.size() > largest || !source.open(QIODevice::ReadOnly))
         return {};
     return {
         {QStringLiteral("text"), QString::fromUtf8(source.readAll())},
-        {QStringLiteral("stamp"), QFileInfo(path).lastModified().toMSecsSinceEpoch()},
+        {QStringLiteral("stamp"), info.lastModified().toMSecsSinceEpoch()},
     };
 }
 
@@ -196,7 +197,11 @@ bool Store::write(const QString &folder, const QString &id, const QString &text)
     QSaveFile target(path);
     if (!target.open(QIODevice::WriteOnly))
         return false;
-    target.write(text.toUtf8());
+    const QByteArray bytes = text.toUtf8();
+    if (target.write(bytes) != bytes.size()) {
+        target.cancelWriting();
+        return false;
+    }
     return target.commit();
 }
 
@@ -278,7 +283,11 @@ bool Store::saveSmartFolders(const QVariantList &list)
     QSaveFile target(m_root + QStringLiteral("/.smart-folders.json"));
     if (!target.open(QIODevice::WriteOnly))
         return false;
-    target.write(QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Indented));
+    const QByteArray bytes = QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Indented);
+    if (target.write(bytes) != bytes.size()) {
+        target.cancelWriting();
+        return false;
+    }
     return target.commit();
 }
 
@@ -304,14 +313,18 @@ bool Store::writeExternalFile(const QUrl &target, const QString &text) const
     QSaveFile out(path);
     if (!out.open(QIODevice::WriteOnly))
         return false;
-    out.write(text.toUtf8());
+    const QByteArray bytes = text.toUtf8();
+    if (out.write(bytes) != bytes.size()) {
+        out.cancelWriting();
+        return false;
+    }
     return out.commit();
 }
 
 QVariantMap Store::readExternalFile(const QString &path) const
 {
     const QFileInfo info(path);
-    if (!info.exists() || !info.isFile())
+    if (!info.exists() || !info.isFile() || info.size() > largest)
         return {{QStringLiteral("ok"), false}};
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
