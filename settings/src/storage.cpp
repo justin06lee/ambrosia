@@ -1,11 +1,16 @@
 #include "storage.h"
+#include "dryrun.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QSet>
 #include <QStandardPaths>
 #include <QStorageInfo>
 #include <QVariantMap>
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -53,6 +58,55 @@ Storage::Storage(QObject *parent)
         Q_EMIT changed();
         next();
     });
+    connect(&m_detailDu, &QProcess::finished, this, [this](int, QProcess::ExitStatus) {
+        struct Entry {
+            QString name;
+            QString path;
+            qint64 bytes;
+        };
+        QList<Entry> rows;
+        const QString home = QDir::homePath();
+        const QList<QByteArray> lines = m_detailDu.readAllStandardOutput().trimmed().split('\n');
+        QSet<QString> roots;
+        for (const Category &c : categoriesToScan()) {
+            if (tr(c.name) == m_detailCategory) {
+                for (const QString &p : c.paths)
+                    roots.insert(QDir::cleanPath(p));
+            }
+        }
+        roots.insert(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/Trash/files"_s);
+        for (const QByteArray &rawLine : lines) {
+            const int tab = rawLine.indexOf('\t');
+            if (tab <= 0)
+                continue;
+            const qint64 bytes = rawLine.left(tab).toLongLong();
+            const QString path = QDir::cleanPath(QString::fromLocal8Bit(rawLine.mid(tab + 1)));
+            if (bytes <= 0 || path.isEmpty() || roots.contains(path))
+                continue;
+            QString label = QFileInfo(path).fileName();
+            if (label.isEmpty())
+                label = path;
+            rows.append({label, path, bytes});
+        }
+        std::sort(rows.begin(), rows.end(), [](const Entry &a, const Entry &b) { return a.bytes > b.bytes; });
+        QVariantList out;
+        const int cap = std::min<int>(rows.size(), 18);
+        for (int i = 0; i < cap; ++i) {
+            QString display = rows[i].path;
+            if (display.startsWith(home + u"/"_s))
+                display = u"~"_s + display.mid(home.size());
+            out.append(QVariantMap{
+                {u"name"_s, rows[i].name},
+                {u"path"_s, rows[i].path},
+                {u"displayPath"_s, display},
+                {u"bytes"_s, qreal(rows[i].bytes)},
+                {u"text"_s, bytesText(rows[i].bytes)},
+            });
+        }
+        m_details = out;
+        m_detailsLoading = false;
+        Q_EMIT detailsChanged();
+    });
 }
 
 void Storage::start()
@@ -71,6 +125,89 @@ void Storage::stop()
         m_du.kill();
         m_du.waitForFinished(1000);
     }
+    if (m_detailDu.state() != QProcess::NotRunning) {
+        m_detailDu.kill();
+        m_detailDu.waitForFinished(500);
+    }
+}
+
+void Storage::loadCategory(const QString &name)
+{
+    if (m_detailDu.state() != QProcess::NotRunning) {
+        m_detailDu.kill();
+        m_detailDu.waitForFinished(500);
+    }
+    m_detailCategory = name;
+    m_details.clear();
+    QStringList paths;
+    if (name == tr("Trash")) {
+        const QString trashFiles = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/Trash/files"_s;
+        if (QFileInfo::exists(trashFiles))
+            paths << trashFiles;
+    } else if (name == tr("System Data")) {
+        for (const QString &p : {u"/var"_s, QStandardPaths::writableLocation(QStandardPaths::CacheLocation),
+                                 QDir::homePath() + u"/.cache"_s, QDir::homePath() + u"/.local/share"_s}) {
+            if (QFileInfo::exists(p) && !paths.contains(p))
+                paths << p;
+        }
+    } else {
+        for (const Category &c : categoriesToScan()) {
+            if (tr(c.name) == name) {
+                for (const QString &p : c.paths) {
+                    if (QFileInfo::exists(p))
+                        paths << p;
+                }
+                break;
+            }
+        }
+    }
+    if (paths.isEmpty()) {
+        m_detailsLoading = false;
+        Q_EMIT detailsChanged();
+        return;
+    }
+    m_detailsLoading = true;
+    Q_EMIT detailsChanged();
+    m_detailDu.start(u"ionice"_s, QStringList{u"-c3"_s, u"nice"_s, u"-n19"_s, u"du"_s, u"-xbd"_s, u"1"_s} + paths);
+}
+
+void Storage::revealInFiles(const QString &path) const
+{
+    if (path.isEmpty() || dryRun("reveal path in Files"))
+        return;
+    const QFileInfo fi(path);
+    if (fi.isDir())
+        QProcess::startDetached(u"ambrosia-files"_s, {path});
+    else
+        QProcess::startDetached(u"ambrosia-files"_s, {u"--select"_s, path});
+}
+
+void Storage::trashItem(const QString &path, const QString &categoryName)
+{
+    if (path.isEmpty() || dryRun("move storage item to Trash"))
+        return;
+    // Only allow trashing user home files from the Documents category.
+    const QString home = QDir::homePath() + u"/"_s;
+    if (!path.startsWith(home))
+        return;
+    if (QFile::moveToTrash(path)) {
+        loadCategory(categoryName);
+        start();
+    }
+}
+
+void Storage::emptyTrashNow()
+{
+    if (dryRun("empty Trash (ktrash6 --empty)"))
+        return;
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, this, [this, proc] {
+        proc->deleteLater();
+        loadCategory(tr("Trash"));
+        start();
+    });
+    connect(proc, &QProcess::errorOccurred, this, [proc] { proc->deleteLater(); });
+    proc->start(u"ktrash6"_s, {u"--empty"_s});
 }
 
 void Storage::next()
