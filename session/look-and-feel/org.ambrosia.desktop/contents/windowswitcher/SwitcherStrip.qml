@@ -126,7 +126,7 @@ Item {
                     height: strip.tileCanvas
                     tiled: strip.tiledOf(app.model)
                     opacity: (strip.hiddenRev >= 0 && strip.hiddenOf(app.model)) ? 0.5 : 1.0
-                    Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.fast } }
 
                     Loader {
                         readonly property var entry: app.model

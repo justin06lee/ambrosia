@@ -30,9 +30,12 @@ Item {
     property int dragFrom: -1
     property int dragTarget: -1
 
+    property bool reduceMotion: false
+
     // 0 names only, 1 pictures: everything between follows it.
     property real reveal: open ? 1 : 0
     Behavior on reveal {
+        enabled: !bar.reduceMotion
         NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic }
     }
 

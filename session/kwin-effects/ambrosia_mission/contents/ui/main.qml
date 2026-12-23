@@ -1,5 +1,6 @@
 import QtQuick
 import org.kde.kwin as KWin
+import org.kde.kirigami as Kirigami
 import Ambrosia
 
 // Mission Control: every window of this desktop spread out so each can be
@@ -21,8 +22,9 @@ KWin.SceneEffect {
     // Whether the windows are spread out. Off first, so they fly back, and
     // the effect ends when they have.
     property bool shown: false
-    readonly property int duration: (configuration.Duration ?? 0) > 0
-        ? configuration.Duration : Theme.exit.smooth.duration
+    readonly property bool reduceMotion: Kirigami.Units.longDuration === 0
+    readonly property int duration: reduceMotion ? 0
+        : ((configuration.Duration ?? 0) > 0 ? configuration.Duration : Theme.exit.smooth.duration)
 
     function show(what) {
         if (visible && shown && mode === what) {
@@ -43,7 +45,10 @@ KWin.SceneEffect {
     function hide() {
         if (!visible) return;
         shown = false;
-        leave.restart();
+        if (duration <= 0)
+            effect.visible = false;
+        else
+            leave.restart();
     }
 
     // Trackpad gesture preferences from Settings ▸ Trackpad ▸ More Gestures.

@@ -23,6 +23,7 @@ Item {
     // 0 the windows where they are, 1 spread out.
     property real spread: mission.shown && expo.ready ? 1 : 0
     Behavior on spread {
+        enabled: !view.mission.reduceMotion
         NumberAnimation { duration: view.mission.duration; easing.type: Easing.OutQuart }
     }
     // The window the arrows are on, as a row of the layout, or -1.
@@ -352,10 +353,10 @@ Item {
 
                     // A window that closes or opens meanwhile: the others
                     // glide to their new places.
-                    Behavior on x { enabled: cell.settled; NumberAnimation { duration: view.mission.duration; easing.type: Easing.OutQuart } }
-                    Behavior on y { enabled: cell.settled; NumberAnimation { duration: view.mission.duration; easing.type: Easing.OutQuart } }
-                    Behavior on width { enabled: cell.settled; NumberAnimation { duration: view.mission.duration; easing.type: Easing.OutQuart } }
-                    Behavior on height { enabled: cell.settled; NumberAnimation { duration: view.mission.duration; easing.type: Easing.OutQuart } }
+                    Behavior on x { enabled: cell.settled && !view.mission.reduceMotion; NumberAnimation { duration: view.mission.duration; easing.type: Easing.OutQuart } }
+                    Behavior on y { enabled: cell.settled && !view.mission.reduceMotion; NumberAnimation { duration: view.mission.duration; easing.type: Easing.OutQuart } }
+                    Behavior on width { enabled: cell.settled && !view.mission.reduceMotion; NumberAnimation { duration: view.mission.duration; easing.type: Easing.OutQuart } }
+                    Behavior on height { enabled: cell.settled && !view.mission.reduceMotion; NumberAnimation { duration: view.mission.duration; easing.type: Easing.OutQuart } }
 
                     contentItem: Item {
                         id: face
@@ -366,8 +367,8 @@ Item {
                         // How far it has been carried from its place.
                         property real dx: carry.active ? carry.activeTranslation.x : 0
                         property real dy: carry.active ? carry.activeTranslation.y : 0
-                        Behavior on dx { enabled: !carry.active; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
-                        Behavior on dy { enabled: !carry.active; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
+                        Behavior on dx { enabled: !carry.active && !view.mission.reduceMotion; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
+                        Behavior on dy { enabled: !carry.active && !view.mission.reduceMotion; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
 
                         readonly property bool peeked: view.peekedIndex === cell.index && cell.settled && !carry.active
                         parent: stage
@@ -376,7 +377,7 @@ Item {
                         // A minimized window has no place to fly from.
                         opacity: cell.window.minimized ? view.spread : 1
                         scale: peeked ? Math.min(1.35, Math.max(1.18, 0.85 / Math.max(0.25, face.ratio))) : 1.0
-                        Behavior on scale { NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
+                        Behavior on scale { enabled: !view.mission.reduceMotion; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
                         transform: Translate { x: face.dx; y: face.dy }
 
                         RectangularShadow {
@@ -508,6 +509,7 @@ Item {
     // The desktops. Out of the way while one app's windows are shown.
     SpacesBar {
         id: bar
+        reduceMotion: view.mission.reduceMotion
 
         // Once the pointer has been on it, it stays open, as a Mac's does.
         property bool visited: false
