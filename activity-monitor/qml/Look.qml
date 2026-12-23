@@ -64,13 +64,13 @@ QtObject {
     readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
     readonly property color ground: dark ? "#272423" : "#ffffff"
     readonly property color band: dark ? "#33312f" : "#f4f5f5"
-    readonly property color headerRule: dark ? "#4c4b4a" : "#e5e5e5"
-    readonly property color columnRule: dark ? "#545352" : "#e5e5e5"
-    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color headerRule: Theme.increaseContrast ? (dark ? "#8a8988" : "#969696") : (dark ? "#4c4b4a" : "#e5e5e5")
+    readonly property color columnRule: Theme.increaseContrast ? (dark ? "#8d8c8b" : "#969696") : (dark ? "#545352" : "#e5e5e5")
+    readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     // Live active macOS 27.3 Golden Gate Activity Monitor true sRGB (Round 795).
     readonly property color capsule: dark ? "#52514f" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#82817e" : "#f0f0f0"
-    readonly property color capsuleDivider: dark ? "#686766" : "#d8d8d8"
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2b1ae" : "#8c8c8c") : (dark ? "#82817e" : "#f0f0f0")
+    readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#a4a3a2" : "#8a8a8a") : (dark ? "#686766" : "#d8d8d8")
     readonly property color tabChosen: dark ? "#656461" : "#e8e8e8"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, a tab's name and the title: in the window in front,
@@ -107,12 +107,12 @@ QtObject {
     readonly property int titleBar: 32
     // Live active macOS 27.3 Golden Gate Activity Monitor Inspector true sRGB (Round 796).
     readonly property color inspectorBar: dark ? "#2d2c2c" : "#ffffff"
-    readonly property color inspectorBarRule: dark ? "#373636" : "#e8e8e8"
+    readonly property color inspectorBarRule: Theme.increaseContrast ? (dark ? "#7a7979" : "#9c9c9c") : (dark ? "#373636" : "#e8e8e8")
     readonly property color inspectorTitle: dark ? "#a3a2a2" : "#565656"
     readonly property color inspectorGround: dark ? "#232222" : "#ffffff"
     readonly property color inspectorInk: dark ? "#e2e2e2" : "#2b2b2b"
     readonly property color inspectorBox: dark ? "#2c2b2b" : "#f8f8f8"
-    readonly property color inspectorBoxRim: dark ? "#4a4949" : "#efefef"
+    readonly property color inspectorBoxRim: Theme.increaseContrast ? (dark ? "#868585" : "#9c9c9c") : (dark ? "#4a4949" : "#efefef")
     readonly property color segments: dark ? "#373737" : "#efefef"
     readonly property color segmentChosen: dark ? "#606060" : "#f9f9f9"
     readonly property color segmentChosenRim: dark ? "#858282" : "#dcdcdc"

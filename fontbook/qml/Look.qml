@@ -80,12 +80,12 @@ QtObject {
     readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
     readonly property color sidebarFill: dark ? "#302c28" : "#f0efef"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
-    readonly property color sidebarRule: dark ? "#4e4a46" : "#dbdada"
+    readonly property color sidebarRule: Theme.increaseContrast ? (dark ? "#8c8884" : "#8c8b8b") : (dark ? "#4e4a46" : "#dbdada")
     readonly property color ground: dark ? "#242322" : "#ffffff"
-    readonly property color hairline: dark ? "#383837" : "#e8e8e8"
+    readonly property color hairline: Theme.increaseContrast ? (dark ? "#7c7c7b" : "#9c9c9c") : (dark ? "#383837" : "#e8e8e8")
     readonly property color cardFill: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color cardRim: dark ? "#474747" : "transparent"
-    readonly property color glyphBoxRim: dark ? "#474747" : "#e5e5e5"
+    readonly property color cardRim: Theme.increaseContrast ? (dark ? "#858585" : "#9c9c9c") : (dark ? "#474747" : "transparent")
+    readonly property color glyphBoxRim: Theme.increaseContrast ? (dark ? "#858585" : "#969696") : (dark ? "#474747" : "#e5e5e5")
     readonly property color cardLock: dark ? "#666666" : "#b5b6b6"
     readonly property color sampleFill: dark ? "#2d2b28" : "#ffffff"
     readonly property color sampleRim: dark ? "#4b4946" : "transparent"
@@ -94,20 +94,20 @@ QtObject {
     readonly property color styleSelectedRim: dark ? "#545454" : "transparent"
     readonly property color stylePill: dark ? "#2f2c29" : "#fdfdfd"
     readonly property color band: dark ? "#32312f" : "#f4f5f5"
-    readonly property color headerRule: dark ? "#514f4b" : "#e6e6e6"
+    readonly property color headerRule: Theme.increaseContrast ? (dark ? "#8c8a86" : "#969696") : (dark ? "#514f4b" : "#e6e6e6")
     readonly property color listHeaderFill: dark ? "#2c2a27" : "#ffffff"
     readonly property color listHeaderTopRule: dark ? "#3e3b39" : "#e8e8e8"
     readonly property color listGround: dark ? "#242322" : "#ffffff"
     readonly property color listSecondary: dark ? "#a5a5a4" : "#8b8b8b"
     readonly property color infoFill: dark ? "#2f2a27" : "#f0efee"
-    readonly property color infoLeftRule: dark ? "#4e4946" : "#dad9d9"
-    readonly property color infoTopRule: dark ? "#403b39" : "#dad9d8"
-    readonly property color infoRule: dark ? "#46413e" : "#dfdedd"
+    readonly property color infoLeftRule: Theme.increaseContrast ? (dark ? "#8c8784" : "#8c8b8b") : (dark ? "#4e4946" : "#dad9d9")
+    readonly property color infoTopRule: Theme.increaseContrast ? (dark ? "#807b79" : "#8c8b8a") : (dark ? "#403b39" : "#dad9d8")
+    readonly property color infoRule: Theme.increaseContrast ? (dark ? "#827d7a" : "#969594") : (dark ? "#46413e" : "#dfdedd")
     readonly property color infoHeading: dark ? "#827d7c" : "#939291"
-    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color capsule: dark ? "#514f4d" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#666565" : "#f0f0f0"
-    readonly property color capsuleDivider: dark ? "#81807f" : "#cfcfcf"
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#666565" : "#f0f0f0")
+    readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#adaaa9" : "#8a8a8a") : (dark ? "#81807f" : "#cfcfcf")
     readonly property color segmentChosen: dark ? "#666463" : "#eaeaea"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color track: dark ? "#626060" : "#e2e2e2"
