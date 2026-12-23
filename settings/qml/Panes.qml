@@ -63,7 +63,7 @@ QtObject {
         ],
         [
             { id: "keyboard", name: "Keyboard", glyph: "keyboard", tint: "gray", page: "keyboard",
-              keywords: ["key repeat", "input sources", "layout", "shortcuts"] },
+              keywords: ["key repeat", "input sources", "layout", "shortcuts", "keyboard shortcuts", "modifier keys", "caps lock", "text replacements", "dictation"] },
             { id: "mouse", name: "Mouse", glyph: "mouse", tint: "gray", page: "mouse", device: "mouse",
               keywords: ["pointer", "tracking speed", "scrolling", "click"] },
             { id: "trackpad", name: "Trackpad", glyph: "trackpad", tint: "gray", page: "trackpad", device: "trackpad",
