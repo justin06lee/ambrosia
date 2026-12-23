@@ -84,7 +84,7 @@ Item {
         border.color: Finder.sidebarRim
 
         Behavior on color {
-            ColorAnimation { duration: 120 }
+            ColorAnimation { duration: Theme.reduceMotion ? 0 : 120 }
         }
     }
 

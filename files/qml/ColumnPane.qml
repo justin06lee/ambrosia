@@ -246,7 +246,7 @@ FocusScope {
                     radius: height / 2
                     color: Finder.columnScrollThumb
                     opacity: parent.size < 1 ? (parent.active ? 0.95 : 0.85) : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
                 background: Rectangle {
                     visible: parent.size < 1
@@ -427,7 +427,7 @@ FocusScope {
                     radius: width / 2
                     color: Finder.columnScrollThumb
                     opacity: parent.active && parent.size < 1 ? 0.92 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
                 background: null
             }

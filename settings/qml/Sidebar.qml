@@ -26,7 +26,7 @@ Item {
     property color fillTint: clear ? Look.sidebarGlass : Look.sidebar
 
     Behavior on fillTint {
-        ColorAnimation { duration: 120 }
+        ColorAnimation { duration: Theme.reduceMotion ? 0 : 120 }
     }
 
     // Floating-mode shadow (unused when flush).

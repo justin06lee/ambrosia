@@ -35,7 +35,7 @@ Item {
             x: root.useCoverPage ? 16 : 2
             y: 2; width: 26; height: 16; radius: 8
             color: "#ffffff"
-            Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor

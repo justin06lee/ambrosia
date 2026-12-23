@@ -35,7 +35,7 @@ Item {
             x: root.applyWatermark ? 13.5 : 1.5
             y: 1.5; width: 21; height: 13; radius: 6.5
             color: "#ffffff"
-            Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
