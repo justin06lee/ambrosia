@@ -282,8 +282,15 @@ static std::optional<QStringConverter::Encoding> named(const QString &encoding)
 
 QVariantMap App::read(const QUrl &file, const QString &encoding) const
 {
-    const bool package = QFileInfo(file.toLocalFile()).isDir();
-    QFile source(package ? file.toLocalFile() + QStringLiteral("/TXT.rtf") : file.toLocalFile());
+    const QString local = file.toLocalFile();
+    const bool package = QFileInfo(local).isDir();
+    const QString sourcePath = package ? local + QStringLiteral("/TXT.rtf") : local;
+    const QFileInfo sourceInfo(sourcePath);
+    if (!sourceInfo.isFile())
+        return {{QStringLiteral("ok"), false},
+                {QStringLiteral("error"), package ? QStringLiteral("It is a folder without a rich text document’s text in it.")
+                                                  : QStringLiteral("The file could not be read.")}};
+    QFile source(sourcePath);
     if (!source.open(QIODevice::ReadOnly))
         return {{QStringLiteral("ok"), false},
                 {QStringLiteral("error"), package ? QStringLiteral("It is a folder without a rich text document’s text in it.") : source.errorString()}};
@@ -386,13 +393,15 @@ QVariantMap App::pictures(const QStringList &sources) const
             }
         } else {
             const QUrl url(source);
-            QFile file(url.isLocalFile() ? url.toLocalFile() : QString());
-            if (url.isLocalFile() && file.size() <= 64ll * 1024 * 1024 && file.open(QIODevice::ReadOnly)) {
+            const QString localPath = url.isLocalFile() ? url.toLocalFile() : QString();
+            const QFileInfo fi(localPath);
+            QFile file(localPath);
+            if (url.isLocalFile() && fi.isFile() && fi.size() <= 64ll * 1024 * 1024 && file.open(QIODevice::ReadOnly)) {
                 bytes = file.read(64ll * 1024 * 1024 + 1);
                 if (bytes.size() > 64ll * 1024 * 1024)
                     bytes.clear();
                 else
-                    name = QFileInfo(file).fileName();
+                    name = fi.fileName();
             }
         }
         QString made;
@@ -405,7 +414,8 @@ QVariantMap App::pictures(const QStringList &sources) const
         if (!folder.isEmpty() && !bytes.isEmpty() && held + bytes.size() <= 512ll * 1024 * 1024 && reader.canRead() && !format.isEmpty()
             && format != "pdf" && !format.startsWith("svg")) {
             // A picture that came with no name is "unknown", as Cocoa calls it.
-            if (name.isEmpty() || name.contains(QLatin1Char('/')))
+            if (name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\'))
+                || name.contains(QChar(0)) || name == QLatin1String(".") || name == QLatin1String(".."))
                 name = QStringLiteral("unknown.") + QString::fromLatin1(format == "jpeg" ? QByteArray("jpg") : format);
             const QFileInfo info(name);
             QString free = name;
@@ -639,10 +649,13 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
         return {};
     }
     // Fallback across filesystems for regular files.
-    if (srcInfo.isFile() && QFile::copy(src, dst)) {
-        QFile::remove(src);
-        cleanupBackup();
-        return {};
+    if (srcInfo.isFile()) {
+        if (QFile::copy(src, dst)) {
+            QFile::remove(src);
+            cleanupBackup();
+            return {};
+        }
+        QFile::remove(dst);
     }
     restoreBackup();
     return QStringLiteral("The document could not be moved or renamed.");
@@ -727,11 +740,13 @@ QPixmap Icons::requestPixmap(const QString &id, QSize *size, const QSize &reques
     // The size asked is in points: the theme's art for that size (a
     // document's small one has an edge that shows on a light title bar,
     // which its large one, made smaller, has not), drawn for the screen.
-    const QSize want = requestedSize.isValid() ? requestedSize : QSize(16, 16);
+    const QSize want = requestedSize.isValid() && requestedSize.width() > 0 && requestedSize.height() > 0
+        ? QSize(qBound(1, requestedSize.width(), 1024), qBound(1, requestedSize.height(), 1024))
+        : QSize(16, 16);
     QIcon icon = QIcon::fromTheme(id);
     if (icon.isNull())
         icon = QIcon::fromTheme(QStringLiteral("text-x-generic"));
-    const QPixmap pixmap = icon.pixmap(want, qGuiApp->devicePixelRatio());
+    const QPixmap pixmap = icon.pixmap(want, qGuiApp ? qGuiApp->devicePixelRatio() : 1.0);
     if (size)
         *size = pixmap.size();
     return pixmap;

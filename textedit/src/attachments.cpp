@@ -338,7 +338,12 @@ QVariantList Editor::attachmentsIn(int start, int end) const
 {
     QTextDocument *document = text_();
     QVariantList found;
-    if (!document || start >= end)
+    if (!document)
+        return found;
+    const int maxPos = qMax(0, document->characterCount() - 1);
+    start = qBound(0, start, maxPos);
+    end = qBound(start, end, maxPos);
+    if (start >= end)
         return found;
     // (Laid out to its end first: this is asked as the text changes.)
     document->documentLayout()->documentSize();
@@ -527,11 +532,14 @@ void Editor::put(const QStringList &ids, const QStringList &names)
     QTextDocument *document = text_();
     if (!document || ids.isEmpty())
         return;
+    const int maxPos = qMax(0, document->characterCount() - 1);
+    const int start = qBound(0, m_start, maxPos);
+    const int end = qBound(start, m_end, maxPos);
     const QTextCharFormat base = charFormat();
     m_pendingAt = -1;
     QTextCursor cursor(document);
-    cursor.setPosition(m_start);
-    cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+    cursor.setPosition(start);
+    cursor.setPosition(end, QTextCursor::KeepAnchor);
     cursor.beginEditBlock();
     cursor.removeSelectedText();
     for (int i = 0; i < ids.size(); ++i)
@@ -578,16 +586,21 @@ bool Editor::copy() const
     QTextDocument *document = text_();
     if (!document || m_start == m_end)
         return false;
-    const QVariantList held = attachmentsIn(m_start, m_end);
+    const int maxPos = qMax(0, document->characterCount() - 1);
+    const int start = qBound(0, m_start, maxPos);
+    const int end = qBound(start, m_end, maxPos);
+    if (start == end)
+        return false;
+    const QVariantList held = attachmentsIn(start, end);
     QTextCursor cursor(document);
-    cursor.setPosition(m_start);
-    cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+    cursor.setPosition(start);
+    cursor.setPosition(end, QTextCursor::KeepAnchor);
     // Cells of a table, or a whole table among other text: copied as
     // cells, with their looks.
     bool cells = cursor.hasComplexSelection();
     const QList<QTextTable *> tables = Tables::all(document);
     for (const QTextTable *table : tables)
-        cells = cells || (table->firstPosition() >= m_start && table->lastPosition() < m_end);
+        cells = cells || (table->firstPosition() >= start && table->lastPosition() < end);
     if (held.isEmpty() && !cells)
         return false;
     const QTextDocumentFragment fragment(cursor);
@@ -598,7 +611,7 @@ bool Editor::copy() const
         data->setHtml(fragment.toHtml());
     }
     // A picture by itself is a picture to other programs too.
-    if (m_end - m_start == 1) {
+    if (end - start == 1) {
         const QImage image = Attachments::image(Attachments::idOf(cursor.charFormat()));
         if (!image.isNull())
             data->setImageData(image);
@@ -624,13 +637,16 @@ bool Editor::paste()
     if (!document || !data)
         return false;
     if (data->hasFormat(ourMime) && data->data(ourMime) == copiedMark() && !copied().isEmpty()) {
+        const int maxPos = qMax(0, document->characterCount() - 1);
+        const int start = qBound(0, m_start, maxPos);
+        const int end = qBound(start, m_end, maxPos);
         m_pendingAt = -1;
         QTextCursor cursor(document);
-        cursor.setPosition(m_start);
-        cursor.setPosition(m_end, QTextCursor::KeepAnchor);
+        cursor.setPosition(start);
+        cursor.setPosition(end, QTextCursor::KeepAnchor);
         // Cells go in as a table of their own; in a table (we have none
         // inside another) as their words.
-        if (copiedCells() && (Tables::at(document, m_start) || Tables::at(document, m_end))) {
+        if (copiedCells() && (Tables::at(document, start) || Tables::at(document, end))) {
             cursor.insertText(copied().toPlainText().remove(QChar::ObjectReplacementCharacter));
             return true;
         }
