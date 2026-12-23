@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { convertUnits, evaluateMath, evaluateQuickInfo, formatCountdown, parseDefineQuery, parseDictionaryJson, parseFilePath, parseLocalItems, parseTimerQuery, parseWeatherQuery, parseWebTarget, parseWordNetText } from "../../shell/search_convert.mjs";
+import { convertUnits, evaluateMath, evaluateQuickInfo, formatCountdown, matchSystemStatusQuery, parseDefineQuery, parseDictionaryJson, parseFilePath, parseLocalItems, parseSystemStatus, parseTimerQuery, parseWeatherQuery, parseWebTarget, parseWordNetText } from "../../shell/search_convert.mjs";
 
 describe("Spotlight unit conversions and natural math", () => {
     test("converts length, compound height, mass, temperature, volume, data, speed, area, time, and angles", () => {
@@ -236,5 +236,30 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(parseWeatherQuery("weather")).toBe("");
         expect(parseWeatherQuery("weather today")).toBe("");
         expect(parseWeatherQuery("forecast")).toBe("");
+    });
+
+    test("parses and matches live Spotlight system status queries (ip, uptime, ram, disk)", () => {
+        const status = parseSystemStatus([
+            "host=ambrosia-book",
+            "ip=192.168.1.42",
+            "uptimeSec=274320",
+            "memUsedMb=12698",
+            "memTotalMb=32768",
+            "diskAvailGb=184",
+            "diskTotalGb=500",
+        ].join("\n"));
+        expect(status.host).toBe("ambrosia-book");
+        expect(status.ip).toBe("192.168.1.42");
+        expect(status.uptime).toBe("3d 4h 12m");
+        expect(status.memSummary).toBe("12.4 GB / 32.0 GB (39%)");
+        expect(status.diskSummary).toBe("184 GB available of 500 GB");
+
+        expect(matchSystemStatusQuery("my ip", status)?.answer).toBe("192.168.1.42");
+        expect(matchSystemStatusQuery("uptime", status)?.answer).toBe("3d 4h 12m");
+        expect(matchSystemStatusQuery("ram", status)?.kind).toBe("memory");
+        expect(matchSystemStatusQuery("disk space", status)?.kind).toBe("disk");
+        expect(matchSystemStatusQuery("storage", status)?.answer).toBe("184 GB available of 500 GB");
+        expect(matchSystemStatusQuery("unknown", status)).toBeNull();
+        expect(matchSystemStatusQuery("ip", parseSystemStatus(""))).toBeNull();
     });
 });

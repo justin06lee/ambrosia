@@ -159,6 +159,8 @@ PanelWindow {
     readonly property string weatherCity: Convert.parseWeatherQuery(query)
     // Local Ambrosia Notes, Calendar events, and Reminders scanned on open.
     property var localItems: []
+    // Live system status snapshot (IP, uptime, RAM, root storage) refreshed on open.
+    property var sysStatus: null
     // Spotlight live Dictionary Lookup (`define <word>`) cache + async lookup.
     property var dictCache: ({})
     property int dictRev: 0
@@ -385,6 +387,23 @@ PanelWindow {
         stdout: StdioCollector {
             onStreamFinished: {
                 search.localItems = Convert.parseLocalItems(text);
+            }
+        }
+    }
+
+    Process {
+        id: sysStatusReader
+        command: [
+            "sh", "-c",
+            'printf "host=%s\\n" "$(hostname 2>/dev/null || true)"; '
+            + 'printf "ip=%s\\n" "$(hostname -I 2>/dev/null | awk \'{print $1}\')"; '
+            + 'awk \'{printf "uptimeSec=%d\\n", $1}\' /proc/uptime 2>/dev/null || true; '
+            + 'awk \'/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{if(t>0) printf "memUsedMb=%d\\nmemTotalMb=%d\\n", int((t-a)/1024), int(t/1024)}\' /proc/meminfo 2>/dev/null || true; '
+            + 'df -BG --output=avail,size / 2>/dev/null | awk \'NR==2{gsub(/G/,""); printf "diskAvailGb=%s\\ndiskTotalGb=%s\\n", $1, $2}\''
+        ]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                search.sysStatus = Convert.parseSystemStatus(text);
             }
         }
     }
@@ -665,6 +684,15 @@ PanelWindow {
         const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim(), new Date(), { clock24: Settings.clock24 });
         if (quickInfo !== null)
             found.push({ name: quickInfo.answer, copyValue: quickInfo.copyValue, detail: quickInfo.detail, icon: quickInfo.icon, swatch: quickInfo.swatch || "", category: quickInfo.category, calc: true, expr: quickInfo.detail || query.trim(), rank: 9.3, open: () => { Session.copyText(quickInfo.copyValue); } });
+        const sysHit = (conv !== null || quickInfo !== null || off.includes("calculator")) ? null : Convert.matchSystemStatusQuery(query.trim(), sysStatus);
+        if (sysHit !== null) {
+            const sysAction = sysHit.kind === "memory"
+                ? () => Session.launch("org.ambrosia.activitymonitor")
+                : sysHit.kind === "disk"
+                    ? () => Session.settings("storage")
+                    : () => Session.copyText(sysHit.copyValue);
+            found.push({ name: sysHit.answer, copyValue: sysHit.copyValue, detail: sysHit.detail, icon: sysHit.icon, category: sysHit.category, calc: true, expr: sysHit.detail, rank: 9.45, open: sysAction });
+        }
         // Spotlight live Dictionary Lookup (`define <word>` / `definition of <word>`).
         const defWord = (dictRev, defineWord);
         if (defWord !== "") {
@@ -918,6 +946,7 @@ PanelWindow {
         if (open) {
             field.forceActiveFocus();
             if (!localScanner.running) localScanner.running = true;
+            if (!sysStatusReader.running) sysStatusReader.running = true;
         }
     }
     onResultsChanged: current = 0
