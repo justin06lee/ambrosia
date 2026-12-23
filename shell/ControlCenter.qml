@@ -283,7 +283,7 @@ Item {
         Behavior on opacity {
             NumberAnimation {
                 id: fade
-                duration: cc.open ? Theme.choreography.controlCenter.fadeIn : Theme.choreography.controlCenter.fadeOut
+                duration: Settings.reduceMotion ? 0 : (cc.open ? Theme.choreography.controlCenter.fadeIn : Theme.choreography.controlCenter.fadeOut)
                 easing.type: Easing.BezierSpline
                 easing.bezierCurve: [...Theme.fade.curve, 1, 1]
             }
@@ -799,8 +799,8 @@ Item {
         height: width
         radius: width / 2
         color: showOn ? "#ffffff" : Qt.rgba(1, 1, 1, 0.18)
-        scale: toggleArea.pressed ? 0.92 : 1
-        Behavior on color { ColorAnimation { duration: cc.lit ? Theme.choreography.controlCenter.lightUp : 0 } }
+        scale: (!Settings.reduceMotion && toggleArea.pressed) ? 0.92 : 1
+        Behavior on color { ColorAnimation { duration: (!Settings.reduceMotion && cc.lit) ? Theme.choreography.controlCenter.lightUp : 0 } }
         Behavior on scale { SpringAnimation { spring: 8; damping: 0.5 } }
 
         Icon {

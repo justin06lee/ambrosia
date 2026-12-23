@@ -17,6 +17,20 @@ Page {
     readonly property string numberFormatPref: Preferences.all.regionNumberFormat ?? (Region.numberFormat || "1,234,567.89")
     readonly property string sortOrderPref: Preferences.all.regionSortOrder ?? "universal"
     readonly property bool liveTextOn: Preferences.all.liveText ?? true
+    readonly property string liveSampleLong: {
+        const d = new Date(2026, 7, 19, 9, 41, 0);
+        const h24 = Preferences.all.clock24 ?? false;
+        const timeStr = Qt.formatTime(d, h24 ? "HH:mm" : "h:mm AP");
+        if (calendarKind === "japanese") return "Reiwa 8, August 19 at " + timeStr;
+        if (calendarKind === "buddhist") return "August 19, 2569 BE at " + timeStr;
+        if (calendarKind === "iso8601") return "2026-W34-3 at " + timeStr;
+        return Region.sampleLong !== "" ? Region.sampleLong : ("Wednesday, August 19, 2026 at " + timeStr);
+    }
+    readonly property string liveSampleShort: {
+        const num = numberFormatPref || Region.sampleNumbers || "1,234,567.89";
+        const dt = dateFormatPref || Region.sampleShort || "8/19/26";
+        return dt + "   " + num;
+    }
 
     PickList {
         heading: qsTr("Preferred Languages")
@@ -41,14 +55,14 @@ Page {
                     horizontalAlignment: Text.AlignHCenter
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
-                    text: Region.sampleLong
+                    text: page.liveSampleLong
                 }
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
-                    text: Region.sampleShort + "   " + Region.sampleNumbers
+                    text: page.liveSampleShort
                 }
             }
         }
