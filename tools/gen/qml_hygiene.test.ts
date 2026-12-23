@@ -953,4 +953,34 @@ describe("QML runtime hygiene", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("every shell/*.qml access to Settings.<member> resolves to a declared property, function, or signal in shell/Settings.qml", () => {
+        const settingsSrc = readFileSync(join(ROOT, "shell/Settings.qml"), "utf8");
+        const members = new Set<string>(["objectName", "parent", "children"]);
+        for (const m of settingsSrc.matchAll(/^\s*(?:readonly\s+|required\s+)?property\s+(?:list<[^>]+>|\S+)\s+(\w+)\s*(?:[:=]|$)/gm))
+            members.add(m[1] ?? "");
+        for (const m of settingsSrc.matchAll(/^\s*function\s+(\w+)\s*\(/gm))
+            members.add(m[1] ?? "");
+        for (const m of settingsSrc.matchAll(/^\s*signal\s+(\w+)/gm))
+            members.add(m[1] ?? "");
+
+        const bad: string[] = [];
+        for (const file of collectQml(join(ROOT, "shell"))) {
+            const rel = relative(ROOT, file);
+            if (rel === "shell/Settings.qml") continue;
+            const lines = readFileSync(file, "utf8").split("\n");
+            lines.forEach((raw, idx) => {
+                const clean = raw
+                    .replace(/\/\/.*$/, "")
+                    .replace(/"(?:\\.|[^"\\])*"/g, '""')
+                    .replace(/'(?:\\.|[^'\\])*'/g, "''");
+                for (const m of clean.matchAll(/(?<![.\w])Settings\.(\w+)\b/g)) {
+                    const prop = m[1] ?? "";
+                    if (!members.has(prop) && !prop.endsWith("Changed"))
+                        bad.push(`${rel}:${idx + 1}: Settings.${prop}`);
+                }
+            });
+        }
+        expect(bad).toEqual([]);
+    });
 });
