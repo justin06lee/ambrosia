@@ -295,6 +295,10 @@ QQuickWindow *App::makeWindow(const QUrl &url, const QString &select, const QVar
         return nullptr;
     }
     auto *window = qobject_cast<QQuickWindow *>(object);
+    if (!window) {
+        object->deleteLater();
+        return nullptr;
+    }
     m_windows.append(window);
     connect(window, &QQuickWindow::closing, this, [this, window] { left(window); });
     connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
@@ -309,7 +313,10 @@ namespace {
 
 QString keptPath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/ambrosia/files-windows.json");
+    QString state = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+    if (state.isEmpty())
+        state = QDir::homePath() + QStringLiteral("/.local/state");
+    return state + QStringLiteral("/ambrosia/files-windows.json");
 }
 
 // Whether a tab kept can be shown again: a folder that is still there, or
@@ -410,9 +417,9 @@ int App::restore()
 {
     m_keeping = true;
     QFile file(keptPath());
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
         return 0;
-    const QJsonArray windows = QJsonDocument::fromJson(file.readAll()).object().value(QLatin1String("windows")).toArray();
+    const QJsonArray windows = QJsonDocument::fromJson(file.read(4 << 20)).object().value(QLatin1String("windows")).toArray();
     int came = 0;
     for (const QJsonValue &each : windows) {
         QJsonObject kept = each.toObject();
@@ -458,6 +465,10 @@ QQuickWindow *App::openPanel(const QUrl &folder, const QVariantMap &panel)
         return nullptr;
     }
     auto *window = qobject_cast<QQuickWindow *>(object);
+    if (!window) {
+        object->deleteLater();
+        return nullptr;
+    }
     connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
     return window;
 }
@@ -498,7 +509,9 @@ QString App::roomOn(const QUrl &url) const
     if (!disk.isValid() || !disk.isReady())
         return {};
     const qint64 room = disk.bytesAvailable();
-    // Two places past a gigabyte, as Finder's status bar counts.
+    // Two places past a gigabyte/terabyte, as Finder's status bar counts.
+    if (room >= 1000000000000LL)
+        return QLocale().toString(double(room) / 1e12, 'f', 2) + QStringLiteral(" TB");
     if (room >= 1000000000)
         return QLocale().toString(double(room) / 1e9, 'f', 2) + QStringLiteral(" GB");
     return Format::size(room);
@@ -521,6 +534,10 @@ void App::openInfo(const QUrl &url)
         return;
     }
     auto *window = qobject_cast<QQuickWindow *>(object);
+    if (!window) {
+        object->deleteLater();
+        return;
+    }
     connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
     m_infos << window;
     if (!m_options.info.isEmpty() && !m_options.grab.isEmpty()) {
@@ -722,8 +739,10 @@ bool App::setDesktopPicture(const QUrl &url) const
 
 static QString ambrosiaSettingsPath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/settings.json");
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + QStringLiteral("/.config");
+    return cfg + QStringLiteral("/ambrosia/settings.json");
 }
 
 static QString canonicalFolderPath(const QUrl &url)
@@ -745,7 +764,7 @@ bool App::isInDock(const QUrl &url) const
     QFile in(ambrosiaSettingsPath());
     if (!in.open(QIODevice::ReadOnly))
         return false;
-    const QJsonArray arr = QJsonDocument::fromJson(in.readAll()).object().value(QStringLiteral("dockFolders")).toArray();
+    const QJsonArray arr = QJsonDocument::fromJson(in.read(1 << 20)).object().value(QStringLiteral("dockFolders")).toArray();
     for (const QJsonValue &v : arr) {
         if (v.toString() == path)
             return true;
@@ -764,7 +783,7 @@ bool App::toggleDockFolder(const QUrl &url) const
     {
         QFile in(settingsPath);
         if (in.open(QIODevice::ReadOnly))
-            obj = QJsonDocument::fromJson(in.readAll()).object();
+            obj = QJsonDocument::fromJson(in.read(1 << 20)).object();
     }
     QJsonArray next;
     bool removed = false;

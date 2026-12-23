@@ -3652,8 +3652,10 @@ QImage Previews::font(QFile &file, int box)
     const qreal width = std::max(box, 256);
     const qreal scale = width * 95 / 112 / bounds.width();
     const qreal baseline = width * 9 / 112 - bounds.top() * scale;
-    const int height = qRound(baseline + width * 8 / 112);
+    const int height = std::clamp(qRound(baseline + width * 8 / 112), 1, int(width * 4));
     QImage tile(int(width), height, QImage::Format_ARGB32_Premultiplied);
+    if (tile.isNull())
+        return {};
     tile.fill(Qt::white);
     QPainter painter(&tile);
     painter.setRenderHint(QPainter::Antialiasing);
@@ -3695,7 +3697,7 @@ QImage Previews::audioCover(QFile &file, int box)
             break;
         }
     const TagLib::ByteVector bytes = chosen.value("data").toByteVector();
-    if (bytes.isEmpty())
+    if (bytes.isEmpty() || bytes.size() > (32 << 20))
         return {};
     return decode(QByteArray(bytes.data(), int(bytes.size())), box);
 }
@@ -3778,15 +3780,15 @@ std::shared_ptr<const Previews::Flow> Previews::Flow::read(QFile &file, const QS
     d.sheet = sheet;
     qreal top = 3, bottom = 3;
     if (sheet) {
-        d.width = text.pageW / 20 + 25;
-        d.page = text.pageH / 20;
-        d.x = text.left / 20;
+        d.width = std::clamp<qreal>(text.pageW / 20 + 25, 100, 4096);
+        d.page = std::clamp<qreal>(text.pageH / 20, 100, 8192);
+        d.x = std::clamp<qreal>(text.left / 20, 0, d.width / 2);
         d.across = (text.pageW - text.left - text.right) / 20;
-        top = text.top / 20;
-        bottom = text.bottom / 20;
+        top = std::max<qreal>(0, text.top / 20);
+        bottom = std::max<qreal>(0, text.bottom / 20);
     } else {
         // (The 33: a scroller's 17, the view's 3 and Cocoa's 5 on each side.)
-        d.width = text.view > 0 ? text.view / 20 + 16 : 806;
+        d.width = std::clamp<qreal>(text.view > 0 ? text.view / 20 + 16 : 806, 100, 4096);
         d.page = text.view > 0 ? 800 : 806;
         d.x = 8;
         d.across = d.width - 33;
@@ -3810,7 +3812,11 @@ QImage Previews::Flow::strip(qreal from, qreal tall, qreal scale) const
     tall = std::min(tall, d->height - from);
     if (tall <= 0 || scale <= 0)
         return {};
-    QImage image(std::max(1, qCeil(d->width * scale)), std::max(1, qCeil(tall * scale)), QImage::Format_ARGB32_Premultiplied);
+    const int imgW = std::clamp(qCeil(d->width * scale), 1, 8192);
+    const int imgH = std::clamp(qCeil(tall * scale), 1, 8192);
+    QImage image(imgW, imgH, QImage::Format_ARGB32_Premultiplied);
+    if (image.isNull())
+        return {};
     image.fill(Qt::transparent);
     QPainter painter(&image);
     painter.setRenderHint(QPainter::Antialiasing);
