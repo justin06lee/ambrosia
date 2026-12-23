@@ -30,6 +30,11 @@ Singleton {
         dmg: "application-x-apple-diskimage", iso: "application-x-cd-image", img: "application-x-raw-disk-image",
         appimage: "application-vnd.appimage",
         ttf: "font-ttf", otf: "font-otf", woff: "font-woff", woff2: "font-woff2",
+        ics: "text-calendar", eml: "message-rfc822", mbox: "application-mbox",
+        vcf: "text-vcard",
+        pem: "application-x-pem-file", crt: "application-x-x509-ca-cert", cer: "application-pkix-cert", p12: "application-x-pkcs12",
+        m3u: "audio-x-mpegurl", m3u8: "application-vnd.apple.mpegurl", pls: "audio-x-scpls",
+        sqlite: "application-vnd.sqlite3", sqlite3: "application-vnd.sqlite3", db: "application-x-sqlite3",
     })
 
     function url(path) {
@@ -71,9 +76,14 @@ Singleton {
     function openWithEntries(path, mime) {
         if (!path) return [];
         const m = String(mime || "");
+        const lower = String(path).toLowerCase();
         const isImg = m.startsWith("image/");
         const isPdf = m === "application/pdf";
         const isDir = m === "inode/directory";
+        const isIcs = m === "text/calendar" || lower.endsWith(".ics");
+        const isMail = m === "message/rfc822" || lower.endsWith(".eml");
+        const isAudio = m.startsWith("audio/") || /\.(mp3|m4a|flac|wav|ogg|aac|m3u8?|pls)$/.test(lower);
+        const isFont = m.startsWith("font/") || /\.(ttf|otf|woff2?)$/.test(lower);
         const rows = [];
         if (isDir) {
             rows.push({ text: "Files", action: () => Session.open(path) });
@@ -83,6 +93,16 @@ Singleton {
                 rows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", path]) });
             if (isImg)
                 rows.push({ text: "Photos", action: () => Session.run(["ambrosia-photos", path]) });
+            if (isIcs) {
+                rows.push({ text: "Calendar", action: () => Session.run(["ambrosia-calendar", path]) });
+                rows.push({ text: "Reminders", action: () => Session.run(["ambrosia-reminders", path]) });
+            }
+            if (isMail)
+                rows.push({ text: "Mail", action: () => Session.run(["ambrosia-mail", path]) });
+            if (isAudio)
+                rows.push({ text: "Music", action: () => Session.run(["ambrosia-music", path]) });
+            if (isFont)
+                rows.push({ text: "Font Book", action: () => Session.run(["ambrosia-fontbook", path]) });
             rows.push({ text: "TextEdit", action: () => Session.run(["ambrosia-textedit", path]) });
             if (!isImg && !isPdf)
                 rows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", path]) });
